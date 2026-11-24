@@ -1,0 +1,14 @@
+tdl: 0.1
+name: Angle connector with two gears
+parts:
+  conn: {part: angle-connector-6}
+  axle_a: {part: axle-5, color: red}
+  axle_b: {part: axle-5, color: black}
+  gear_a: {part: gear-24}
+  gear_b: {part: gear-24}
+anchor: conn
+connect:
+  - {insert: axle_a, into: conn.hole[1], at: 0.5}
+  - {insert: axle_b, into: conn.hole[3], at: 0.5}
+  - {mount: gear_a, on: axle_a, at: 3}
+  - {mount: gear_b, on: axle_b, at: 3}

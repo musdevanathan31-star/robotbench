@@ -1,0 +1,21 @@
+tdl: 0.1
+name: Compact 15:1 reduction
+parts:
+  frame_l: {part: beam-9, color: black}
+  frame_r: {part: beam-9, color: black}
+  in_axle: {part: axle-5, color: red}
+  mid_axle: {part: axle-5}
+  out_axle: {part: axle-5}
+  g8a: {part: gear-8}
+  g24: {part: gear-24}
+  g8b: {part: gear-8}
+  g40: {part: gear-40}
+anchor: frame_l
+connect:
+  - {insert: in_axle, into: [frame_l.hole[2], frame_r.hole[2]], at: [1, 4], drive: true}
+  - {insert: mid_axle, into: [frame_l.hole[4], frame_r.hole[4]], at: [1, 4]}
+  - {insert: out_axle, into: [frame_l.hole[7], frame_r.hole[7]], at: [1, 4]}
+  - {mount: g8a, on: in_axle, at: 2}
+  - {mount: g24, on: mid_axle, at: 2}
+  - {mount: g8b, on: mid_axle, at: 3}
+  - {mount: g40, on: out_axle, at: 3}

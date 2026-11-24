@@ -1,0 +1,38 @@
+tdl: 0.1
+name: Three-gear train with idler
+
+# A gear-8 on the input axle drives a gear-24 idler, which drives a gear-24 on the output
+# axle. The idler adds no reduction of its own: the train is 3:1 overall, the same as
+# gear-8 driving gear-24 directly. With the idler the output turns in the same direction
+# as the input, where a direct pair would reverse it. 1 degree of freedom.
+parts:
+  beam_a: {part: beam-9, color: black}
+  beam_b: {part: beam-9, color: black}
+  in_axle: {part: axle-6, color: red}
+  idler_axle: {part: axle-6, color: black}
+  out_axle: {part: axle-6, color: black}
+  g_in: {part: gear-8}
+  g_idler: {part: gear-24}
+  g_out: {part: gear-24}
+  bush_1: {part: bush}
+  bush_2: {part: bush}
+  bush_3: {part: bush}
+  bush_4: {part: bush}
+  bush_5: {part: bush}
+  bush_6: {part: bush}
+
+anchor: beam_a
+
+connect:
+  - {insert: in_axle, into: [beam_a.hole[2], beam_b.hole[2]], at: [1.5, 4.5], drive: true}
+  - {insert: idler_axle, into: [beam_a.hole[4], beam_b.hole[4]], at: [1.5, 4.5]}
+  - {insert: out_axle, into: [beam_a.hole[7], beam_b.hole[7]], at: [1.5, 4.5]}
+  - {mount: g_in, on: in_axle, at: 3}
+  - {mount: g_idler, on: idler_axle, at: 3}
+  - {mount: g_out, on: out_axle, at: 3}
+  - {mount: bush_1, on: in_axle, at: 0.5}
+  - {mount: bush_2, on: in_axle, at: 5.5}
+  - {mount: bush_3, on: idler_axle, at: 0.5}
+  - {mount: bush_4, on: idler_axle, at: 5.5}
+  - {mount: bush_5, on: out_axle, at: 0.5}
+  - {mount: bush_6, on: out_axle, at: 5.5}

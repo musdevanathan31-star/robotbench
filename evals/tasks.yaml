@@ -1,0 +1,131 @@
+# Eval tasks for models that write TDL. Each task has a prompt and checks computed from the
+# assembled model (see technik/llm/evals.py):
+#   valid: no errors from validate (always checked)
+#   dof: degrees of freedom, idle spins excluded
+#   speeds: list of {motor: port letter, value: deg/s, tol: fraction}; some part must turn at
+#           that speed with the motor at 100%
+#   uses: {catalog name: minimum count}
+#   meshes: minimum number of gear meshes
+#   ports: {port letter: catalog name}
+#   max_size: [x, y, z] studs, compared with the sorted bounding box
+#   max_parts: most parts allowed, auto pins included
+- id: gear-pair-3to1
+  prompt: Two beam-9s three studs apart hold two axles. A gear-8 on one axle drives a gear-24 on the other.
+  checks: {uses: {gear-8: 1, gear-24: 1}, meshes: 1, dof: 1}
+- id: gear-pair-5to1
+  prompt: A gear-8 drives a gear-40 on parallel axles held by two beams.
+  checks: {uses: {gear-8: 1, gear-40: 1}, meshes: 1, dof: 1}
+- id: gear-pair-speedup
+  prompt: A gear-40 drives a gear-8 for a 1:5 speed-up, on axles held by two parallel beams.
+  checks: {uses: {gear-8: 1, gear-40: 1}, meshes: 1, dof: 1}
+- id: gear-equal
+  prompt: Two gear-24s mesh 1:1 on parallel axles between two beam-7s.
+  checks: {uses: {gear-24: 2}, meshes: 1, dof: 1}
+- id: idler
+  prompt: Three gear-24s in a row on three axles between two beam-15s, so the outer two turn the same way.
+  checks: {uses: {gear-24: 3}, meshes: 2, dof: 1}
+- id: two-stage-15
+  prompt: A two-stage reduction of 15:1 using gear-8, gear-24, gear-8 and gear-40 on three axles between two beam-15s.
+  checks: {uses: {gear-8: 2, gear-24: 1, gear-40: 1}, meshes: 2, dof: 1}
+- id: two-stage-9
+  prompt: A 9:1 reduction in two stages of 3:1, each a gear-8 driving a gear-24.
+  checks: {uses: {gear-8: 2, gear-24: 2}, meshes: 2, dof: 1}
+- id: motor-direct-wheel
+  prompt: A spike-large-motor on port A drives a wheel-56 directly through an axle in its output. Fix the motor housing to two beams with pins.
+  checks: {uses: {spike-large-motor: 1, wheel-56: 1}, ports: {A: spike-large-motor}, speeds: [{motor: A, value: 1050, tol: 0.01}]}
+- id: motor-reduction-3
+  prompt: A spike-medium-motor on port B, its housing pinned to a frame, drives a gear-8 that turns a gear-24 on an output axle.
+  checks: {uses: {spike-medium-motor: 1, gear-8: 1, gear-24: 1}, ports: {B: spike-medium-motor}, speeds: [{motor: B, value: 370, tol: 0.02}], meshes: 1}
+- id: motor-reduction-5
+  prompt: A spike-large-motor on port A, housing fixed with pins, drives a gear-8 meshing with a gear-40. The output axle turns at 210 deg/s at full speed.
+  checks: {uses: {spike-large-motor: 1, gear-40: 1}, ports: {A: spike-large-motor}, speeds: [{motor: A, value: 210, tol: 0.02}], meshes: 1}
+- id: motor-speedup
+  prompt: A spike-large-motor on port C drives a gear-24 that turns a gear-8, so the output turns 3 times faster than the motor.
+  checks: {uses: {spike-large-motor: 1, gear-24: 1, gear-8: 1}, ports: {C: spike-large-motor}, speeds: [{motor: C, value: 3150, tol: 0.02}]}
+- id: motor-15to1
+  prompt: A spike-large-motor on port A with a 15:1 two-stage reduction to an output axle. Fix the housing to the frame.
+  checks: {uses: {spike-large-motor: 1}, ports: {A: spike-large-motor}, speeds: [{motor: A, value: 70, tol: 0.02}], meshes: 2}
+- id: worm-24
+  prompt: A worm on one axle drives a gear-24 on an axle at a right angle to it, for a 24:1 reduction.
+  checks: {uses: {worm: 1, gear-24: 1}, meshes: 1, dof: 1}
+- id: worm-40-motor
+  prompt: A spike-medium-motor on port A turns a worm that drives a gear-40 (40:1). The motor housing is fixed.
+  checks: {uses: {worm: 1, gear-40: 1, spike-medium-motor: 1}, ports: {A: spike-medium-motor}, speeds: [{motor: A, value: 27.75, tol: 0.03}]}
+- id: bevel-1to1
+  prompt: Two gear-20-double-bevel gears mesh at a right angle, turning a vertical axle from a horizontal one.
+  checks: {uses: {gear-20-double-bevel: 2}, meshes: 1, dof: 1}
+- id: bevel-12-36
+  prompt: A gear-12-double-bevel drives a gear-36-double-bevel at a right angle for a 3:1 reduction.
+  checks: {uses: {gear-12-double-bevel: 1, gear-36-double-bevel: 1}, meshes: 1, dof: 1}
+- id: double-bevel-parallel
+  prompt: A gear-12-double-bevel drives a gear-20-double-bevel on parallel axles two studs apart.
+  checks: {uses: {gear-12-double-bevel: 1, gear-20-double-bevel: 1}, meshes: 1, dof: 1}
+- id: four-bar
+  prompt: A crank-rocker four-bar linkage from beams and pins, with the crank on an axle so it can be driven.
+  checks: {dof: 1, max_parts: 14}
+- id: crank-slider
+  prompt: A crank-slider mechanism. A crank on an axle drives a connecting link that pushes a slider back and forth.
+  checks: {dof: 1}
+- id: parallelogram
+  prompt: A parallelogram linkage made of two beam-7s and two beam-5s joined by pins at their ends, with one beam-7 held still as the base.
+  checks: {uses: {beam-7: 2, beam-5: 2}, dof: 1}
+- id: rigid-frame
+  prompt: A rigid rectangular frame of two beam-9s and two beam-5s pinned at the corners with two pins per corner where possible, so nothing can move.
+  checks: {dof: 0}
+- id: axle-two-beams
+  prompt: An axle-8 through hole 1 of two beam-5s that are 4 studs apart, with a bush on each outer end.
+  checks: {uses: {axle-8: 1, beam-5: 2, bush: 2}}
+- id: gear-on-motor
+  prompt: A gear-24 mounted on a short axle in the output of a spike-medium-motor on port A. Fix the housing to a beam with two pins.
+  checks: {uses: {spike-medium-motor: 1, gear-24: 1}, ports: {A: spike-medium-motor}, speeds: [{motor: A, value: 1110, tol: 0.01}]}
+- id: two-motors
+  prompt: Two spike-large-motors on ports A and B, side by side on one frame, each turning its own wheel-56.
+  checks: {uses: {spike-large-motor: 2, wheel-56: 2}, ports: {A: spike-large-motor, B: spike-large-motor}}
+- id: hub-and-motor
+  prompt: A spike-hub with a spike-large-motor pinned to its side, motor on port E.
+  checks: {uses: {spike-hub: 1, spike-large-motor: 1}, ports: {E: spike-large-motor}}
+- id: color-sensor-down
+  prompt: A spike-color-sensor pinned to a beam-7, facing down, wired to port C of a spike-hub that is attached to the same beam.
+  checks: {uses: {spike-color-sensor: 1, spike-hub: 1}, ports: {C: spike-color-sensor}}
+- id: distance-sensor-front
+  prompt: A spike-distance-sensor on the front of a frame-7x11, wired to port D of a spike-hub on the frame.
+  checks: {uses: {spike-distance-sensor: 1, spike-hub: 1, frame-7x11: 1}, ports: {D: spike-distance-sensor}}
+- id: force-sensor-bumper
+  prompt: A spike-force-sensor as a front bumper on a frame, wired to port F of a spike-hub.
+  checks: {uses: {spike-force-sensor: 1, spike-hub: 1}, ports: {F: spike-force-sensor}}
+- id: wheel-and-tire
+  prompt: A wheel-18 with a tire-23 on an axle held by a beam.
+  checks: {uses: {wheel-18: 1, tire-23: 1}}
+- id: ball-caster
+  prompt: A ball caster from a beam-H-3x5-ball-socket and a ball-19, pinned under a beam-11.
+  checks: {uses: {beam-H-3x5-ball-socket: 1, ball-19: 1, beam-11: 1}}
+- id: driving-base
+  prompt: A two-motor driving base. A spike-hub in the middle, spike-large-motors on ports A and B driving wheel-56s on opposite sides, and a ball caster at the back.
+  checks: {uses: {spike-hub: 1, spike-large-motor: 2, wheel-56: 2, ball-19: 1}, ports: {A: spike-large-motor, B: spike-large-motor}}
+- id: driving-base-sensors
+  prompt: A two-motor driving base on ports A and B with a downward color sensor on port C and a forward distance sensor on port D.
+  checks: {uses: {spike-hub: 1, spike-large-motor: 2, spike-color-sensor: 1, spike-distance-sensor: 1}, ports: {A: spike-large-motor, B: spike-large-motor, C: spike-color-sensor, D: spike-distance-sensor}}
+- id: lift-arm
+  prompt: A spike-medium-motor on port C raises a beam-11 arm attached to its output with two pins. The motor housing is fixed to a frame.
+  checks: {uses: {spike-medium-motor: 1, beam-11: 1}, ports: {C: spike-medium-motor}, speeds: [{motor: C, value: 1110, tol: 0.01}]}
+- id: geared-arm
+  prompt: A spike-medium-motor on port D lifts an arm through a gear-8 to gear-24 reduction. The arm is a beam-9 fixed to the output axle.
+  checks: {uses: {spike-medium-motor: 1, gear-8: 1, gear-24: 1, beam-9: 1}, speeds: [{motor: D, value: 370, tol: 0.02}]}
+- id: turntable
+  prompt: A turntable-28-top on a turntable-28-base, the top driven by a gear-8 on a vertical axle.
+  checks: {uses: {turntable-28-top: 1, turntable-28-base: 1, gear-8: 1}}
+- id: compact-15
+  prompt: A 15:1 reduction that fits within 5 x 5 x 9 studs.
+  checks: {meshes: 2, max_size: [9, 5, 5]}
+- id: small-model
+  prompt: The smallest model that has a gear-8 driving a gear-24. Use at most 8 parts including pins.
+  checks: {uses: {gear-8: 1, gear-24: 1}, meshes: 1, max_parts: 8}
+- id: angled-connector
+  prompt: Two axles joined at 90 degrees by an angle-connector-6, each axle carrying a gear-24.
+  checks: {uses: {angle-connector-6: 1, gear-24: 2}}
+- id: cross-block-frame
+  prompt: Two beam-7s joined at a right angle with a cross-block-1x3 and an axle.
+  checks: {uses: {beam-7: 2, cross-block-1x3: 1}, dof: 0}
+- id: gear-ratio-check
+  prompt: A gear train between two beam-15s whose output turns at exactly 1/3 the input speed and in the opposite direction.
+  checks: {meshes: 1, dof: 1}

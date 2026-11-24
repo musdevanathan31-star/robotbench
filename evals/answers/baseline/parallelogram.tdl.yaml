@@ -1,0 +1,12 @@
+tdl: 0.1
+name: Parallelogram linkage
+parts:
+  base: {part: beam-7, color: dark-bluish-gray}
+  left: {part: beam-5, color: red}
+  right: {part: beam-5, color: red}
+  top: {part: beam-7, color: yellow}
+connect:
+  - {join: [base.hole[1], left.hole[1]], angle: 60, drive: true}
+  - {join: [base.hole[7], right.hole[1]]}
+  - {join: [left.hole[5], top.hole[1]]}
+  - {join: [right.hole[5], top.hole[7]]}

@@ -125,3 +125,22 @@ def _maybe_default_library() -> Library | None:
         return default_library()
     except FileNotFoundError:
         return None
+
+
+def ldraw_line(color: int, matrix: np.ndarray, file: str) -> str:
+    """A type 1 LDraw line placing ``file`` with a 4x4 matrix."""
+    m = np.where(np.abs(matrix) < 1e-9, 0.0, matrix)
+    nums = [m[0, 3], m[1, 3], m[2, 3], *m[0, :3], *m[1, :3], *m[2, :3]]
+    text = " ".join(f"{v:.6f}".rstrip("0").rstrip(".") for v in nums)
+    return f"1 {color} {text} {file}"
+
+
+def from_placements(
+    items: list[tuple[int, np.ndarray, str]],
+    name: str = "model.ldr",
+    library: Library | None = None,
+    cables: bool = False,
+) -> Model:
+    """A Model from (color, matrix, LDraw file) triples."""
+    text = "\n".join(ldraw_line(c, m, f) for c, m, f in items)
+    return load_text(text, name, library=library, cables=cables)

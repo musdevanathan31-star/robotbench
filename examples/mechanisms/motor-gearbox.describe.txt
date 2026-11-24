@@ -1,0 +1,6 @@
+Motor gearbox: 8 parts + 3 pins and joiners, 6 rigid bodies, 1 degree of freedom
+Inputs: motor A (spike-medium-motor 'motor')
+Gear meshes: small (8) -> big (40) 5:1.
+Motor 'motor' at 100% (1110 deg/s on in_axle): out_axle 222 deg/s, opposite direction.
+Spin freely in place: _join1, _join2, _join3.
+BOM: axle-3 x1 red, axle-8 x1 black, beam-3 x1 black, bush x1 light-bluish-gray, frame-5x7 x1 light-bluish-gray, gear-40 x1 light-bluish-gray, gear-8 x1 light-bluish-gray, pin-friction x3 light-bluish-gray, spike-medium-motor x1 white.

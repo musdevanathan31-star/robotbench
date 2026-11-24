@@ -292,9 +292,11 @@ def _cache_path(name: str, stamp: str, skip: frozenset[str]) -> str:
 
 
 def save_mesh(path: str, m: PartMesh) -> None:
+    # Write to a temporary file and rename it, so parallel processes never read half a file.
     g = np.array([list(x) for x in m.groups], np.int64).reshape(-1, 4)
+    tmp = f"{path}.{os.getpid()}.tmp.npz"
     np.savez_compressed(
-        path,
+        tmp,
         positions=m.positions,
         normals=m.normals,
         indices=m.indices,
@@ -305,6 +307,7 @@ def save_mesh(path: str, m: PartMesh) -> None:
         cond_colors=m.cond_colors,
         bbox=m.bbox,
     )
+    os.replace(tmp, path)
 
 
 def load_mesh(path: str, name: str) -> PartMesh:

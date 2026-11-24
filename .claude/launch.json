@@ -1,0 +1,36 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "anim-viewer",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": [
+        "run",
+        "python",
+        "-m",
+        "http.server",
+        "8765",
+        "--directory",
+        "out/anim"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "block-editor",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": [
+        "run",
+        "technik",
+        "spike",
+        "serve",
+        "--model",
+        "examples/reduction.tdl.yaml",
+        "--program",
+        "examples/programs/reduction.blocks",
+        "--port",
+        "8770"
+      ],
+      "port": 8770
+    }
+  ]
+}

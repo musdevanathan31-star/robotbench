@@ -1,0 +1,27 @@
+tdl: 0.1
+name: Two motors with wheels
+parts:
+  beam_top: {part: beam-15, color: black}
+  beam_bot: {part: beam-15, color: black}
+  motor_a: {part: spike-large-motor}
+  motor_b: {part: spike-large-motor}
+  axle_a: {part: axle-4, color: black}
+  axle_b: {part: axle-4, color: black}
+  wheel_a: {part: wheel-56}
+  wheel_b: {part: wheel-56}
+anchor: beam_top
+connect:
+  - join: [beam_top.hole[2], motor_a.right[1]]
+  - join: [beam_top.hole[8], motor_a.right[5]]
+  - join: [beam_bot.hole[2], motor_a.right[2]]
+  - join: [beam_bot.hole[8], motor_a.right[6]]
+  - {join: [beam_top.hole[9], motor_b.left[1]], side: "-"}
+  - {join: [beam_top.hole[15], motor_b.left[5]], side: "-"}
+  - {join: [beam_bot.hole[9], motor_b.left[2]], side: "-"}
+  - {join: [beam_bot.hole[15], motor_b.left[6]], side: "-"}
+  - {insert: axle_a, into: motor_a.output, at: 0.5}
+  - {mount: wheel_a, on: axle_a, at: 3}
+  - {insert: axle_b, into: motor_b.output, at: 0.5}
+  - {mount: wheel_b, on: axle_b, at: 3}
+electronics:
+  ports: {A: motor_a, B: motor_b}

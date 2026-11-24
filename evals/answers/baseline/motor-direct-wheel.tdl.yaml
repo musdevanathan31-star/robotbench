@@ -1,0 +1,18 @@
+tdl: 0.1
+name: Motor driving a wheel directly
+parts:
+  beam_top: {part: beam-11, color: black}
+  beam_bot: {part: beam-11, color: black}
+  motor: {part: spike-large-motor}
+  wheel_axle: {part: axle-4, color: black}
+  wheel: {part: wheel-56}
+anchor: beam_top
+connect:
+  - join: [beam_top.hole[2], motor.right[1]]
+  - join: [beam_top.hole[8], motor.right[5]]
+  - join: [beam_bot.hole[2], motor.right[2]]
+  - join: [beam_bot.hole[8], motor.right[6]]
+  - {insert: wheel_axle, into: motor.output, at: 0.5}
+  - {mount: wheel, on: wheel_axle, at: 3}
+electronics:
+  ports: {A: motor}

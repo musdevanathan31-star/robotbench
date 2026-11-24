@@ -1,0 +1,4 @@
+"""Stand-in for the SPIKE 3 color module."""
+
+BLACK, MAGENTA, PURPLE, BLUE, AZURE, TURQUOISE, GREEN, YELLOW, ORANGE, RED, WHITE = range(11)
+UNKNOWN = -1

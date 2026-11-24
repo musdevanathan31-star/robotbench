@@ -1,0 +1,11 @@
+tdl: 0.1
+name: Right-angle beam joint
+parts:
+  beam_a: {part: beam-7, color: black}
+  beam_b: {part: beam-7, color: black}
+  block: {part: cross-block-1x3, color: medium-azure}
+  axle: {part: axle-3, color: red}
+anchor: beam_a
+connect:
+  - {join: [beam_a.hole[1], block.hole[2]], angle: 90}
+  - {insert: axle, into: [block.hole[1], beam_b.hole[1]], at: [0.5, 2.5]}

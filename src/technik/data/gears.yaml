@@ -1,0 +1,20 @@
+# Gear facts by catalog name. Technic gears have a module of 1 mm, so the pitch radius is
+# 1.25 LDU per tooth unless pitch_radius says otherwise. type is one of spur, bevel,
+# double_bevel, worm, rack, ring. hub names the connector on the gear's axis when the
+# nearest hole to the part origin is not it.
+gear-8: {teeth: 8, type: spur}
+gear-12-bevel: {teeth: 12, type: bevel}
+gear-12-double-bevel: {teeth: 12, type: double_bevel}
+gear-16: {teeth: 16, type: spur}
+gear-20-bevel: {teeth: 20, type: bevel}
+gear-20-double-bevel: {teeth: 20, type: double_bevel}
+gear-20-double-bevel-old: {teeth: 20, type: double_bevel}
+gear-20-clutch: {teeth: 20, type: double_bevel}
+gear-24: {teeth: 24, type: spur}
+gear-24-clutch: {teeth: 24, type: spur, clutch: true}
+gear-28-double-bevel: {teeth: 28, type: double_bevel}
+gear-36-double-bevel: {teeth: 36, type: double_bevel}
+gear-40: {teeth: 40, type: spur}
+worm: {teeth: 1, type: worm, pitch_radius: 10}
+turntable-28-top: {teeth: 28, type: spur}
+turntable-60-top: {teeth: 60, type: spur}

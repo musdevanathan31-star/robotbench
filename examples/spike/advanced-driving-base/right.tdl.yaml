@@ -1,0 +1,138 @@
+tdl: 0.1
+name: Advanced Driving Base, right side (book 2)
+
+parts:
+  motor: {part: spike-large-motor}
+  # step 1: pins in the motor
+  pin_front_1: {part: pin-friction, color: black}
+  pin_front_2: {part: pin-friction, color: black}
+  pin_side_front: {part: pin-friction, color: black}
+  pin_side_mid: {part: pin-friction, color: black}
+  pin_side_back: {part: pin-friction, color: black}
+  # step 2
+  frame: {part: frame-5x7, color: black}
+  # step 3
+  hub_pin_1: {part: pin-friction, color: black}
+  hub_pin_2: {part: pin-friction, color: black}
+  frame_bush_pin: {part: pin-3-bush, color: light-bluish-gray}
+  frame_pin_1: {part: pin-3-friction, color: blue}
+  frame_pin_2: {part: pin-3-friction, color: blue}
+  # step 4
+  wheel: {part: wheel-56}
+  # step 5
+  wheel_pin_1: {part: pin-3-friction, color: blue}
+  wheel_pin_2: {part: pin-3-friction, color: blue}
+  # step 6
+  wheel_block: {part: beam-3x3-block, color: magenta}
+  # steps 7 to 12: arm over the wheel
+  arm_axle: {part: axle-5, color: light-bluish-gray}
+  arm_block_1: {part: cross-block-1x2, color: black}
+  arm_beam_1: {part: beam-bent-double, color: black}
+  arm_block_2: {part: cross-block-1x2, color: black}
+  arm_link: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  link_axle: {part: axle-3, color: yellow}
+  arm_beam_2: {part: beam-bent-double, color: black}
+  arm_block_3: {part: cross-block-1x2, color: black}
+  arm_bush_pin: {part: pin-3-bush, color: light-bluish-gray}
+  # step 14
+  wheel_axle: {part: axle-4-stop, color: dark-bluish-gray}
+  # step 15
+  back_pin_1: {part: pin-friction, color: black}
+  back_pin_2: {part: pin-friction, color: black}
+  # steps 16 to 21: brace from the motor's back end to the arm
+  brace_block_1: {part: cross-block-3x2, color: light-bluish-gray}
+  brace_pin_1: {part: pin-3-friction, color: blue}
+  brace_pin_2: {part: pin-3-friction, color: blue}
+  brace_beam: {part: beam-bent-double, color: black}
+  brace_block_2: {part: cross-block-3x2, color: light-bluish-gray}
+  brace_axle_pin_1: {part: axle-pin-3, color: red}
+  brace_axle_pin_2: {part: axle-pin-3, color: red}
+  brace_h: {part: beam-H-3x5, color: light-bluish-gray}
+  brace_foot: {part: beam-3, color: yellow}
+  # steps 23 and 24: cable clip
+  clip_pin: {part: axle-pin-friction, color: blue}
+  cable_clip: {part: cable-clip, color: magenta}
+
+anchor: motor
+
+connect:
+  # step 1
+  - {insert: pin_front_1.a, into: motor.front[1], step: true}
+  - {insert: pin_front_2.a, into: motor.front[2]}
+  - {insert: pin_side_front.a, into: motor.right[2]}
+  - {insert: pin_side_mid.a, into: motor.right[6]}
+  - {insert: pin_side_back.a, into: motor.right[8]}
+  # step 2
+  - {mount: frame.hole[6], on: pin_front_1.b, step: true}
+  - {mount: frame.hole[14], on: pin_front_2.b}
+  # step 3
+  - {insert: hub_pin_1.a, into: motor.output_pin[2], step: true}
+  - {insert: hub_pin_2.a, into: motor.output_pin[4]}
+  - {insert: frame_bush_pin.b, into: frame.hole[20]}
+  - {insert: frame_pin_1.a, into: frame.hole[7], side: "-"}
+  - {insert: frame_pin_2.a, into: frame.hole[11], side: "-"}
+  # step 4
+  - {mount: wheel.hole[4], on: hub_pin_1.b, step: true}
+  - {mount: wheel.hole[6], on: hub_pin_2.b}
+  # step 5
+  - {insert: wheel_pin_1.a, into: motor.output_pin[1], step: true}
+  - {insert: wheel_pin_1.b, into: wheel.hole[2]}
+  - {insert: wheel_pin_2.a, into: motor.output_pin[3]}
+  - {insert: wheel_pin_2.b, into: wheel.hole[8]}
+  # step 6
+  - {mount: wheel_block.hole[4], on: wheel_pin_1.c, step: true}
+  - {mount: wheel_block.hole[6], on: wheel_pin_2.c}
+  # step 7
+  - {insert: arm_axle, into: arm_block_1.hole[1], at: 0.5, step: true}
+  # step 8
+  - {mount: arm_beam_1.hole[10], on: arm_axle, at: 1.5, step: true}
+  - {mount: arm_block_2.hole[1], on: arm_axle, at: 2.5}
+  # step 9
+  - {insert: arm_link.pin[1], into: arm_beam_1.hole[2], step: true, side: "-"}
+  - {insert: arm_link.pin[3], into: arm_beam_1.hole[4]}
+  - {insert: link_axle, into: arm_beam_1.hole[1], at: 1.5}
+  # step 10
+  - {mount: arm_beam_2.hole[10], on: arm_axle, at: 3.5, step: true}
+  - {mount: arm_beam_2.hole[2], on: arm_link.pin[2], side: "-"}
+  - {mount: arm_beam_2.hole[4], on: arm_link.pin[4]}
+  # step 11
+  - {mount: arm_block_3.hole[1], on: arm_axle, at: 4.5, step: true}
+  # step 12
+  - {insert: arm_bush_pin.a, into: arm_block_3.hole[2], angle: 270, step: true}
+  # step 13
+  - {mount: arm_block_1.hole[2], on: frame_pin_1.b, angle: 90, step: true}
+  - {mount: arm_block_2.hole[2], on: frame_pin_2.b, angle: 90}
+  - {insert: arm_bush_pin.b, into: frame.hole[15], side: "-"}
+  # step 14
+  - {insert: wheel_axle, into: [wheel_block.hole[5], motor.output], at: [1.5, 3.5], step: true}
+  - {mount: wheel.center, on: wheel_axle, at: 2.5}
+  - {mount: arm_link.hole[1], on: wheel_axle, at: 0.5, angle: 270}
+  # step 15
+  - {insert: back_pin_1.a, into: motor.back[1], step: true}
+  - {insert: back_pin_2.a, into: motor.back[2]}
+  # step 16
+  - {insert: brace_pin_1.a, into: brace_block_1.hole[3], step: true}
+  - {insert: brace_pin_2.a, into: brace_block_1.hole[4]}
+  # step 17
+  - {mount: brace_beam.hole[9], on: brace_pin_1.b, step: true}
+  - {mount: brace_beam.hole[8], on: brace_pin_2.b}
+  # step 18
+  - {mount: brace_block_2.hole[3], on: brace_pin_1.c, step: true}
+  - {mount: brace_block_2.hole[4], on: brace_pin_2.c}
+  # step 19
+  - {insert: brace_axle_pin_1.axle, into: brace_block_1.hole[2], spin: 90, step: true}
+  - {insert: brace_axle_pin_2.axle, into: brace_block_2.hole[2], spin: 90}
+  # step 20
+  - {mount: brace_h.hole[4], on: brace_axle_pin_1.b, side: "-", step: true}
+  - {mount: brace_h.hole[6], on: brace_axle_pin_2.b, side: "-"}
+  # step 21
+  - {mount: brace_foot.hole[1], on: brace_axle_pin_1.a, step: true}
+  - {mount: brace_foot.hole[3], on: brace_axle_pin_2.a}
+  # step 22
+  - {mount: brace_h.hole[1], on: back_pin_1.b, step: true}
+  - {mount: brace_h.hole[7], on: back_pin_2.b}
+  - {mount: brace_beam.hole[1], on: link_axle, at: 0.5, side: "-", spin: 180}
+  # step 23
+  - {insert: clip_pin.axle, into: cable_clip.hole[1], step: true}
+  # step 24
+  - {insert: clip_pin.pin, into: motor.output_back_pin, angle: 270, step: true}

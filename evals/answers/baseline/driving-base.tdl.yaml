@@ -1,0 +1,27 @@
+tdl: 0.1
+name: Driving base
+parts:
+  hub: {part: spike-hub}
+  motor_a: {part: spike-large-motor}
+  motor_b: {part: spike-large-motor}
+  axle_a: {part: axle-4}
+  axle_b: {part: axle-4}
+  wheel_a: {part: wheel-56}
+  wheel_b: {part: wheel-56}
+  caster_beam: {part: beam-H-3x5-ball-socket}
+  ball: {part: ball-19}
+anchor: hub
+connect:
+  - join: [hub.left[4], motor_a.bottom[1]]
+  - join: [hub.left[5], motor_a.bottom[3]]
+  - join: [hub.right[4], motor_b.bottom[2]]
+  - join: [hub.right[5], motor_b.bottom[4]]
+  - {insert: axle_a, into: motor_a.output, at: 0.5}
+  - {mount: wheel_a, on: axle_a, at: 3}
+  - {insert: axle_b, into: motor_b.output, at: 0.5}
+  - {mount: wheel_b, on: axle_b, at: 3}
+  - {join: [hub.back[3], caster_beam.hole[1]]}
+  - {join: [hub.back[6], caster_beam.hole[5]]}
+  - {insert: ball, into: caster_beam.socket}
+electronics:
+  ports: {A: motor_a, B: motor_b}

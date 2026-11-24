@@ -1,0 +1,18 @@
+tdl: 0.1
+name: Bevel gears 12 to 36, 3:1 at a right angle
+parts:
+  frame: {part: frame-11x15, color: light-bluish-gray}
+  in_axle: {part: axle-8, color: red}
+  out_axle: {part: axle-8, color: black}
+  g_in: {part: gear-12-double-bevel}
+  g_out: {part: gear-36-double-bevel}
+  bush_in: {part: bush}
+  bush_out: {part: bush}
+anchor: frame
+connect:
+  - {insert: in_axle, into: frame.hole[6], at: 1.5, flip: true, drive: true}
+  - {mount: bush_in, on: in_axle, at: 0.5}
+  - {mount: g_in, on: in_axle, at: 6.25}
+  - {insert: out_axle, into: frame.hole[24], at: 1.5, flip: true}
+  - {mount: bush_out, on: out_axle, at: 0.5}
+  - {mount: g_out, on: out_axle, at: 5.75}

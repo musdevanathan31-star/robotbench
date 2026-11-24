@@ -21,6 +21,14 @@ def ldraw_dir() -> Path:
     return d
 
 
+def generated_dir() -> Path:
+    """Folder for generated and imported parts: <cache>/generated, or TECHNIK_PARTS_DIR."""
+    env = os.environ.get("TECHNIK_PARTS_DIR")
+    d = Path(env) if env else cache_root() / "generated"
+    (d / "parts").mkdir(parents=True, exist_ok=True)
+    return d
+
+
 def mesh_cache_dir() -> Path:
     d = cache_root() / "meshes"
     d.mkdir(parents=True, exist_ok=True)

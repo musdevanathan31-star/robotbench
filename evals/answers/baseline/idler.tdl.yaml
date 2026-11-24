@@ -1,0 +1,21 @@
+tdl: 0.1
+name: Idler train
+parts:
+  beam_a: {part: beam-15, color: black}
+  beam_b: {part: beam-15, color: black}
+  in_axle: {part: axle-6, color: red}
+  mid_axle: {part: axle-6, color: black}
+  out_axle: {part: axle-6, color: black}
+  g_in: {part: gear-24}
+  g_mid: {part: gear-24}
+  g_out: {part: gear-24}
+anchor: beam_a
+connect:
+  - {insert: in_axle, into: [beam_a.hole[3], beam_b.hole[3]], at: [1.5, 4.5], drive: true}
+  - {insert: mid_axle, into: [beam_a.hole[6], beam_b.hole[6]], at: [1.5, 4.5]}
+  - {insert: out_axle, into: [beam_a.hole[9], beam_b.hole[9]], at: [1.5, 4.5]}
+  - {mount: g_in, on: in_axle, at: 3}
+  - {mount: g_mid, on: mid_axle, at: 3}
+  - {mount: g_out, on: out_axle, at: 3}
+  - {mesh: [g_in, g_mid]}
+  - {mesh: [g_mid, g_out]}

@@ -1,0 +1,7 @@
+Two-stage reduction with crank: 11 parts, 6 rigid bodies, 2 degrees of freedom
+Inputs: motor A (spike-large-motor 'motor')
+Gear meshes: g8a (8) -> g24 (24) 3:1; g8b (8) -> g40 (40) 5:1.
+Motor 'motor' at 100% (1050 deg/s on in_axle): mid_axle 350 deg/s, opposite direction; out_axle 70 deg/s, same direction.
+Motor 'motor' housing isn't fixed to the frame; its speeds assume it is held still.
+Free motion not driven by a motor: 1 degree of freedom.
+BOM: axle-5 x1 dark-bluish-gray, axle-5 x1 light-bluish-gray, axle-8 x1 black, beam-15 x2 black, beam-thin-3 x1 red, gear-24 x1 light-bluish-gray, gear-40 x1 light-bluish-gray, gear-8 x2 light-bluish-gray, spike-large-motor x1 white.

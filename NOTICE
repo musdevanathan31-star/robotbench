@@ -9,6 +9,17 @@ LDraw parts library
   under CC BY 2.0. Meshes derived from it carry the same attribution: "LDraw parts
   library, LDraw.org, https://www.ldraw.org".
 
+LDCad shadow library
+  technik downloads the LDCad shadow library from
+  https://github.com/RolandMelkert/LDCadShadowLibrary and reads its connection data at
+  run time. It does not include the library or data derived from it. The shadow library
+  is by Roland Melkert and licensed under CC BY-SA 4.0.
+
+fll-practice
+  src/technik/spike/blocks/spec.py is a port of js/spec.js from
+  https://github.com/mrubens/fll-practice, and tests/data/llsp3/guided-mission-bioglow-11.llsp3
+  comes from the same repository. MIT License, Copyright (c) 2026 Matt Rubens.
+
 Test models (tests/data/omr)
   42037-1.mpd, 42075-1.mpd and 42099-1.mpd come from the LDraw Official Model
   Repository (https://library.ldraw.org/omr). Author: Philippe Hurbain. License:

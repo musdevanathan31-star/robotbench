@@ -1,0 +1,437 @@
+{
+ "answers": "evals\\answers\\baseline",
+ "tasks": 40,
+ "passed": 35,
+ "pass_rate": 0.875,
+ "results": [
+  {
+   "id": "gear-pair-3to1",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "dof": true,
+    "meshes": true
+   },
+   "notes": []
+  },
+  {
+   "id": "gear-pair-5to1",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "dof": true,
+    "meshes": true
+   },
+   "notes": []
+  },
+  {
+   "id": "gear-pair-speedup",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "dof": true,
+    "meshes": true
+   },
+   "notes": []
+  },
+  {
+   "id": "gear-equal",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "dof": true,
+    "meshes": true
+   },
+   "notes": []
+  },
+  {
+   "id": "idler",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "dof": true,
+    "meshes": true
+   },
+   "notes": []
+  },
+  {
+   "id": "two-stage-15",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "dof": true,
+    "meshes": true
+   },
+   "notes": []
+  },
+  {
+   "id": "two-stage-9",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "dof": true,
+    "meshes": true
+   },
+   "notes": []
+  },
+  {
+   "id": "motor-direct-wheel",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "ports": true,
+    "speed0": true
+   },
+   "notes": []
+  },
+  {
+   "id": "motor-reduction-3",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "meshes": true,
+    "ports": true,
+    "speed0": true
+   },
+   "notes": []
+  },
+  {
+   "id": "motor-reduction-5",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "meshes": true,
+    "ports": true,
+    "speed0": true
+   },
+   "notes": []
+  },
+  {
+   "id": "motor-speedup",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "ports": true,
+    "speed0": true
+   },
+   "notes": []
+  },
+  {
+   "id": "motor-15to1",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "meshes": true,
+    "ports": true,
+    "speed0": true
+   },
+   "notes": []
+  },
+  {
+   "id": "worm-24",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "dof": true,
+    "meshes": true
+   },
+   "notes": []
+  },
+  {
+   "id": "worm-40-motor",
+   "passed": false,
+   "checks": {
+    "valid": false,
+    "uses": true,
+    "ports": true,
+    "speed0": false
+   },
+   "notes": [
+    "E301 frame-5x7 'frame_hi' and gear-40 'gear' overlap near (0.1, -3.4, -0.0) studs.",
+    "speeds [1110.0]"
+   ]
+  },
+  {
+   "id": "bevel-1to1",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "dof": true,
+    "meshes": true
+   },
+   "notes": []
+  },
+  {
+   "id": "bevel-12-36",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "dof": true,
+    "meshes": true
+   },
+   "notes": []
+  },
+  {
+   "id": "double-bevel-parallel",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "dof": true,
+    "meshes": true
+   },
+   "notes": []
+  },
+  {
+   "id": "four-bar",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "dof": true,
+    "max_parts": true
+   },
+   "notes": []
+  },
+  {
+   "id": "crank-slider",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "dof": true
+   },
+   "notes": []
+  },
+  {
+   "id": "parallelogram",
+   "passed": false,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "dof": false
+   },
+   "notes": [
+    "dof 2, wanted 1"
+   ]
+  },
+  {
+   "id": "rigid-frame",
+   "passed": false,
+   "checks": {
+    "valid": true,
+    "dof": false
+   },
+   "notes": [
+    "dof 1, wanted 0"
+   ]
+  },
+  {
+   "id": "axle-two-beams",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true
+   },
+   "notes": []
+  },
+  {
+   "id": "gear-on-motor",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "ports": true,
+    "speed0": true
+   },
+   "notes": []
+  },
+  {
+   "id": "two-motors",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "ports": true
+   },
+   "notes": []
+  },
+  {
+   "id": "hub-and-motor",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "ports": true
+   },
+   "notes": []
+  },
+  {
+   "id": "color-sensor-down",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "ports": true
+   },
+   "notes": []
+  },
+  {
+   "id": "distance-sensor-front",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "ports": true
+   },
+   "notes": []
+  },
+  {
+   "id": "force-sensor-bumper",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "ports": true
+   },
+   "notes": []
+  },
+  {
+   "id": "wheel-and-tire",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true
+   },
+   "notes": []
+  },
+  {
+   "id": "ball-caster",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true
+   },
+   "notes": []
+  },
+  {
+   "id": "driving-base",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "ports": true
+   },
+   "notes": []
+  },
+  {
+   "id": "driving-base-sensors",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "ports": true
+   },
+   "notes": []
+  },
+  {
+   "id": "lift-arm",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "ports": true,
+    "speed0": true
+   },
+   "notes": []
+  },
+  {
+   "id": "geared-arm",
+   "passed": false,
+   "checks": {
+    "valid": false,
+    "uses": true,
+    "speed0": false
+   },
+   "notes": [
+    "E203 gear-8 'small' and gear-24 'big' don't mesh: their centers are 7.35 studs apart and 8 + 24 teeth need 2.00.",
+    "speeds [1110.0]"
+   ]
+  },
+  {
+   "id": "turntable",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true
+   },
+   "notes": []
+  },
+  {
+   "id": "compact-15",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "meshes": true,
+    "max_size": true
+   },
+   "notes": []
+  },
+  {
+   "id": "small-model",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "meshes": true,
+    "max_parts": true
+   },
+   "notes": []
+  },
+  {
+   "id": "angled-connector",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "uses": true
+   },
+   "notes": []
+  },
+  {
+   "id": "cross-block-frame",
+   "passed": false,
+   "checks": {
+    "valid": true,
+    "uses": true,
+    "dof": false
+   },
+   "notes": [
+    "dof 2, wanted 0"
+   ]
+  },
+  {
+   "id": "gear-ratio-check",
+   "passed": true,
+   "checks": {
+    "valid": true,
+    "dof": true,
+    "meshes": true
+   },
+   "notes": []
+  }
+ ],
+ "time": "2026-11-24 00:00:24"
+}

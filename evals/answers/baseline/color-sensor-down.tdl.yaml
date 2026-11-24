@@ -1,0 +1,13 @@
+tdl: 0.1
+name: Color sensor facing down
+parts:
+  beam: {part: beam-7, color: black}
+  hub: {part: spike-hub}
+  sensor: {part: spike-color-sensor}
+anchor: beam
+connect:
+  - {join: [beam.hole[1], hub.left[4]], side: "-"}
+  - {join: [beam.hole[5], hub.left[5]], side: "-"}
+  - {join: [beam.hole[7], sensor.right[1]], angle: 0}
+electronics:
+  ports: {C: sensor}

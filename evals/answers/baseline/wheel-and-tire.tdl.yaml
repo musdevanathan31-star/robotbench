@@ -1,0 +1,14 @@
+tdl: 0.1
+name: Wheel and tire on an axle
+parts:
+  beam: {part: beam-5, color: black}
+  axle: {part: axle-4, color: red}
+  bush: {part: bush}
+  wheel: {part: wheel-18}
+  tire: {part: tire-23}
+anchor: beam
+connect:
+  - {insert: axle, into: beam.hole[3], at: 1.5}
+  - {mount: bush, on: axle, at: 0.5}
+  - {mount: wheel, on: axle, at: 3}
+  - {mount: tire, on: wheel.rim}

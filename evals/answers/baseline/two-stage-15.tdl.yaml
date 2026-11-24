@@ -1,0 +1,23 @@
+tdl: 0.1
+name: Two-stage 15:1
+parts:
+  frame_l: {part: beam-15, color: black}
+  frame_r: {part: beam-15, color: black}
+  in_axle: {part: axle-6, color: red}
+  mid_axle: {part: axle-6}
+  out_axle: {part: axle-6}
+  g8a: {part: gear-8}
+  g24: {part: gear-24}
+  g8b: {part: gear-8}
+  g40: {part: gear-40}
+anchor: frame_l
+connect:
+  - {insert: in_axle, into: [frame_l.hole[3], frame_r.hole[3]], at: [1.5, 4.5], drive: true}
+  - {insert: mid_axle, into: [frame_l.hole[5], frame_r.hole[5]], at: [1.5, 4.5]}
+  - {insert: out_axle, into: [frame_l.hole[8], frame_r.hole[8]], at: [1.5, 4.5]}
+  - {mount: g8a, on: in_axle, at: 2.5}
+  - {mount: g24, on: mid_axle, at: 2.5}
+  - {mount: g8b, on: mid_axle, at: 3.5}
+  - {mount: g40, on: out_axle, at: 3.5}
+  - {mesh: [g8a, g24]}
+  - {mesh: [g8b, g40]}

@@ -1,0 +1,25 @@
+tdl: 0.1
+name: Bevel gears at a right angle
+
+# A gear-12-double-bevel on the input axle drives a gear-20-double-bevel on the output
+# axle. Both axles enter one frame-5x7 from two sides at a right angle and stop short of
+# each other where their center lines cross. Expected: 20:12 = 1.67:1 reduction, the
+# output axle turns at a right angle to the input. 1 degree of freedom.
+parts:
+  frame: {part: frame-5x7, color: light-bluish-gray}
+  in_axle: {part: axle-4, color: red}
+  out_axle: {part: axle-4, color: black}
+  small: {part: gear-12-double-bevel}
+  big: {part: gear-20-double-bevel}
+  bush_in: {part: bush}
+  bush_out: {part: bush}
+
+anchor: frame
+
+connect:
+  - {insert: in_axle, into: frame.hole[3], at: 1.5, flip: true, drive: true}
+  - {mount: bush_in, on: in_axle, at: 0.5}
+  - {mount: small, on: in_axle, at: 3.25}
+  - {insert: out_axle, into: frame.hole[10], at: 1.5, flip: true}
+  - {mount: bush_out, on: out_axle, at: 0.5}
+  - {mount: big, on: out_axle, at: 2.75}

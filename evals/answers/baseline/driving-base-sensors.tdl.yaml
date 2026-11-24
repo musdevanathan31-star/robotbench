@@ -1,0 +1,36 @@
+tdl: 0.1
+name: Driving base with sensors
+parts:
+  hub: {part: spike-hub}
+  motor_a: {part: spike-large-motor}
+  motor_b: {part: spike-large-motor}
+  axle_a: {part: axle-4}
+  axle_b: {part: axle-4}
+  wheel_a: {part: wheel-56}
+  wheel_b: {part: wheel-56}
+  caster_beam: {part: beam-H-3x5-ball-socket}
+  ball: {part: ball-19}
+  color: {part: spike-color-sensor}
+  dist: {part: spike-distance-sensor}
+  front_beam: {part: beam-7, color: black}
+anchor: hub
+connect:
+  - join: [hub.left[4], motor_a.bottom[1]]
+  - join: [hub.left[5], motor_a.bottom[3]]
+  - join: [hub.right[4], motor_b.bottom[2]]
+  - join: [hub.right[5], motor_b.bottom[4]]
+  - {insert: axle_a, into: motor_a.output, at: 0.5}
+  - {mount: wheel_a, on: axle_a, at: 3}
+  - {insert: axle_b, into: motor_b.output, at: 0.5}
+  - {mount: wheel_b, on: axle_b, at: 3}
+  - {join: [hub.back[3], caster_beam.hole[1]]}
+  - {join: [hub.back[6], caster_beam.hole[5]]}
+  - {insert: ball, into: caster_beam.socket}
+  - join: [hub.front[3], front_beam.hole[2]]
+  - join: [hub.front[6], front_beam.hole[6]]
+  - join: [front_beam.hole[1], dist.back[1]]
+  - join: [front_beam.hole[7], dist.back[2]]
+  - join: [hub.bottom[2], color.back[1]]
+  - join: [hub.bottom[3], color.back[2]]
+electronics:
+  ports: {A: motor_a, B: motor_b, C: color, D: dist}

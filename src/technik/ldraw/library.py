@@ -27,6 +27,9 @@ OFFICIAL_URL = "https://library.ldraw.org/library/updates/complete.zip"
 UNOFFICIAL_URL = "https://library.ldraw.org/library/unofficial/ldrawunf.zip"
 OFFICIAL_ZIP = "complete.zip"
 UNOFFICIAL_ZIP = "ldrawunf.zip"
+# LDCad shadow library (CC BY-SA 4.0): connection data for LDraw parts.
+SHADOW_URL = "https://codeload.github.com/RolandMelkert/LDCadShadowLibrary/zip/refs/heads/main"
+SHADOW_ZIP = "ldcad-shadow.zip"
 INDEX_VERSION = 1
 
 SEARCH_DIRS = ("p", "parts", "models")
@@ -223,6 +226,11 @@ def default_roots(unofficial: bool = True) -> list[Path]:
     u = ldraw_dir() / UNOFFICIAL_ZIP
     if unofficial and u.exists():
         roots.append(u)
+    from technik.paths import generated_dir
+
+    g = generated_dir()
+    if any((g / "parts").glob("*.dat")):
+        roots.append(g)
     return roots
 
 

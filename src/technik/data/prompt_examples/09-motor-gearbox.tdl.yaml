@@ -1,0 +1,33 @@
+tdl: 0.1
+name: Motor gearbox
+
+# A spike-medium-motor stands on a frame-5x7, held by two pins from frame holes into two
+# of its bottom holes, so the housing is fixed to the frame. A gear-8 on the motor output
+# drives a gear-40 on its own axle, which turns in a frame hole and in a beam-3 pinned on
+# top of the frame. Expected: 5:1 reduction (1:5 in speed), the output axle turns at 1/5
+# of motor speed in the opposite direction. The motor is on port A.
+
+parts:
+  frame: {part: frame-5x7, color: light-bluish-gray}
+  motor: {part: spike-medium-motor}
+  cap: {part: beam-3, color: black}
+  in_axle: {part: axle-3, color: red}
+  out_axle: {part: axle-8, color: black}
+  small: {part: gear-8}
+  big: {part: gear-40}
+  out_bush: {part: bush}
+
+anchor: frame
+
+connect:
+  - join: [frame.hole[8], motor.bottom[2]]
+  - join: [frame.hole[1], motor.bottom[3]]
+  - {insert: in_axle, into: motor.output, at: 0.5}
+  - {mount: small, on: in_axle, at: 1.5}
+  - join: [frame.hole[16], cap.hole[3]]
+  - {insert: out_axle, into: [frame.hole[12], cap.hole[1]], at: [1.5, 2.5]}
+  - {mount: out_bush, on: out_axle, at: 0.5}
+  - {mount: big, on: out_axle, at: 6.5}
+
+electronics:
+  ports: {A: motor}

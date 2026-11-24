@@ -1,0 +1,16 @@
+tdl: 0.1
+name: Smallest gear pair
+parts:
+  beam_a: {part: beam-3, color: black}
+  beam_b: {part: beam-3, color: black}
+  in_axle: {part: axle-6, color: red}
+  out_axle: {part: axle-6, color: black}
+  small: {part: gear-8}
+  big: {part: gear-24}
+anchor: beam_a
+connect:
+  - {insert: in_axle, into: [beam_a.hole[1], beam_b.hole[1]], at: [1.5, 4.5], drive: true}
+  - {insert: out_axle, into: [beam_a.hole[3], beam_b.hole[3]], at: [1.5, 4.5]}
+  - {mount: small, on: in_axle, at: 3}
+  - {mount: big, on: out_axle, at: 3}
+  - {mesh: [small, big]}

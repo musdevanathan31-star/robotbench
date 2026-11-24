@@ -1,0 +1,15 @@
+tdl: 0.1
+name: Gear on motor
+parts:
+  motor: {part: spike-medium-motor}
+  beam: {part: beam-5, color: black}
+  axle: {part: axle-3, color: red}
+  gear: {part: gear-24}
+anchor: beam
+connect:
+  - join: [beam.hole[1], motor.bottom[2]]
+  - join: [beam.hole[3], motor.bottom[3]]
+  - {insert: axle, into: motor.output, at: 0.5}
+  - {mount: gear, on: axle, at: 1.5}
+electronics:
+  ports: {A: motor}

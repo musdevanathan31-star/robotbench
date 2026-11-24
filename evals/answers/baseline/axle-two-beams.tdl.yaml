@@ -1,0 +1,15 @@
+tdl: 0.1
+name: Axle through two beams
+parts:
+  beam_a: {part: beam-5, color: black}
+  beam_b: {part: beam-5, color: black}
+  axle: {part: axle-8, color: red}
+  bush_1: {part: bush}
+  bush_2: {part: bush}
+  spacer_1: {part: axle-6}
+anchor: beam_a
+connect:
+  - {insert: spacer_1, into: [beam_a.hole[5], beam_b.hole[5]], at: [1, 5]}
+  - {insert: axle, into: [beam_a.hole[1], beam_b.hole[1]], at: [1.5, 5.5]}
+  - {mount: bush_1, on: axle, at: 0.5}
+  - {mount: bush_2, on: axle, at: 6.5}

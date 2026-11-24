@@ -1,0 +1,31 @@
+tdl: 0.1
+name: Motor with worm and gear-40
+parts:
+  frame_lo: {part: frame-5x7, color: light-bluish-gray}
+  frame_hi: {part: frame-5x7, color: light-bluish-gray}
+  post_1: {part: axle-4, color: black}
+  post_2: {part: axle-4, color: black}
+  post_3: {part: axle-4, color: black}
+  post_4: {part: axle-4, color: black}
+  motor: {part: spike-medium-motor}
+  worm_axle: {part: axle-12, color: red}
+  gear_axle: {part: axle-8, color: black}
+  worm: {part: worm}
+  gear: {part: gear-40}
+  bush_1: {part: bush}
+  bush_2: {part: bush}
+anchor: frame_lo
+connect:
+  - {insert: post_1, into: [frame_lo.hole[1], frame_hi.hole[1]], at: [0.5, 3.5]}
+  - {insert: post_2, into: [frame_lo.hole[5], frame_hi.hole[5]], at: [0.5, 3.5]}
+  - {insert: post_3, into: [frame_lo.hole[16], frame_hi.hole[16]], at: [0.5, 3.5]}
+  - {insert: post_4, into: [frame_lo.hole[20], frame_hi.hole[20]], at: [0.5, 3.5]}
+  - {insert: worm_axle, into: [frame_lo.hole[3], frame_lo.hole[18]], at: [3, 9], drive: true}
+  - {mount: worm, on: worm_axle, at: 6}
+  - {mount: bush_1, on: worm_axle, at: 10}
+  - {mount: motor.output, on: worm_axle, at: 12}
+  - {insert: gear_axle, into: [frame_hi.hole[10], frame_hi.hole[11]], at: [2, 6]}
+  - {mount: gear, on: gear_axle, at: 4}
+  - {mount: bush_2, on: gear_axle, at: 0.5}
+electronics:
+  ports: {A: motor}

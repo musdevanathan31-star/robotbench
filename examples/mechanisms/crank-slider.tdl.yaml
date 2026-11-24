@@ -1,0 +1,30 @@
+tdl: 0.1
+name: Crank and slider
+
+# The crank axle turns in a corner hole of a frame-5x7 and carries a beam-2-axle crank
+# with 1 stud between its holes. A beam-5 link, 4 studs between pins, runs from the crank
+# pin to a cross block on the slider, an axle-16 that slides lengthwise through the
+# frame's two end holes. One crank turn moves the slider out and back once, a stroke of
+# about 2 studs. 1 degree of freedom.
+
+parts:
+  frame: {part: frame-5x7, color: light-bluish-gray}
+  crank_axle: {part: axle-3, color: red}
+  crank_bush: {part: bush}
+  crank: {part: beam-2-axle, color: red}
+  link: {part: beam-5, color: yellow}
+  slider: {part: axle-16, color: black}
+  block: {part: cross-block-1x2, color: medium-azure}
+  link_pin: {part: pin-3-friction}
+
+anchor: frame
+
+connect:
+  - {insert: crank_axle, into: frame.hole[20], at: 1.5, drive: true}
+  - {mount: crank_bush, on: crank_axle, at: 0.5}
+  - {mount: crank.hole[1], on: crank_axle, at: 2.5}
+  - {join: [crank.hole[2], link.hole[1]]}
+  - {insert: slider, into: [frame.hole[3], frame.hole[18]], at: [5.5, 11.5], slide: true}
+  - {mount: block.hole[1], on: slider, at: 15.5}
+  - {insert: link_pin.c, into: block.hole[2]}
+  - {insert: link_pin.a, into: link.hole[5]}

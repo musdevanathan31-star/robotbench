@@ -1,0 +1,19 @@
+tdl: 0.1
+name: Motor speed-up gear pair
+parts:
+  frame_l: {part: beam-15, color: black}
+  frame_r: {part: beam-15, color: black}
+  motor: {part: spike-large-motor}
+  in_axle: {part: axle-5, color: dark-bluish-gray}
+  out_axle: {part: axle-5}
+  big: {part: gear-24}
+  small: {part: gear-8}
+anchor: frame_l
+connect:
+  - {insert: in_axle, into: [frame_l.hole[3], frame_r.hole[3]], at: [1, 4]}
+  - {insert: out_axle, into: [frame_l.hole[5], frame_r.hole[5]], at: [1, 4]}
+  - {mount: big, on: in_axle, at: 2}
+  - {mount: small, on: out_axle, at: 2}
+  - {insert: in_axle, into: motor.output, at: 0}
+electronics:
+  ports: {C: motor}

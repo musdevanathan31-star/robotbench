@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block editor</title>
+<style>
+  :root { --bg: #f4f5f7; --panel: #ffffff; --text: #1d2125; --muted: #5f6670; --line: #d8dce1; --accent: #2f6fd8; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #16181b; --panel: #202327; --text: #e8eaed; --muted: #a0a6ad; --line: #353a40; --accent: #6aa0f0; }
+  }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #app { display: grid; grid-template-columns: 1fr 420px; grid-template-rows: auto 1fr; height: 100%; }
+  header { grid-column: 1 / 3; display: flex; gap: 10px; align-items: center; padding: 8px 14px;
+    border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+  header h1 { font-size: 15px; margin: 0 10px 0 0; }
+  button { font: inherit; padding: 5px 14px; border-radius: 6px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text); cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  #blockly { min-height: 300px; }
+  #side { display: grid; grid-template-rows: 320px auto 1fr; border-left: 1px solid var(--line); background: var(--panel); min-width: 0; }
+  #view { position: relative; }
+  #status { padding: 8px 12px; border-top: 1px solid var(--line); color: var(--muted); white-space: pre-wrap; }
+  textarea { width: 100%; height: 100%; box-sizing: border-box; border: 0; border-top: 1px solid var(--line);
+    background: var(--panel); color: var(--text); font: 13px/1.45 ui-monospace, Consolas, monospace; padding: 10px; resize: none; }
+  .muted { color: var(--muted); }
+  @media (max-width: 800px) {
+    #app { grid-template-columns: 1fr; grid-template-rows: auto 420px auto; }
+    header { grid-column: 1; }
+    #side { border-left: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+<script src="https://unpkg.com/blockly@10.4.3/blockly_compressed.js"></script>
+<script src="https://unpkg.com/blockly@10.4.3/blocks_compressed.js"></script>
+<script src="https://unpkg.com/blockly@10.4.3/msg/en.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Block editor</h1>
+    <button id="run" class="primary">Run</button>
+    <button id="from-text">Load text</button>
+    <label class="muted">Seconds <input id="secs" type="number" value="20" min="1" max="300" style="width:60px"></label>
+    <span id="model" class="muted"></span>
+  </header>
+  <div id="blockly"></div>
+  <div id="side">
+    <div id="view"></div>
+    <div id="status">Press Run to simulate the program.</div>
+    <textarea id="text" spellcheck="false"></textarea>
+  </div>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const setup = await (await fetch("/setup.json")).json();
+Blockly.defineBlocksWithJsonArray(setup.definitions);
+const workspace = Blockly.inject("blockly", { toolbox: setup.toolbox, trashcan: true, zoom: { controls: true } });
+if (setup.workspace) Blockly.serialization.workspaces.load(setup.workspace, workspace);
+document.getElementById("model").textContent = setup.model ? "Model: " + setup.model : "No model loaded";
+
+const status = document.getElementById("status");
+const textBox = document.getElementById("text");
+async function post(path, body) {
+  const r = await fetch(path, { method: "POST", body: JSON.stringify(body) });
+  const data = await r.json();
+  if (!r.ok) throw new Error(data.error || r.statusText);
+  return data;
+}
+async function refreshText() {
+  try { textBox.value = (await post("/to-text", { workspace: Blockly.serialization.workspaces.save(workspace) })).text; }
+  catch (e) { /* half-built programs don't convert; keep the last text */ }
+}
+workspace.addChangeListener(e => { if (!e.isUiEvent) refreshText(); });
+refreshText();
+
+// 3D view
+const view = document.getElementById("view");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+view.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(getComputedStyle(document.body).getPropertyValue("--panel").trim() || "#ffffff");
+const camera = new THREE.PerspectiveCamera(30, 1, 0.001, 100);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x888888, 1.6));
+const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(-1, 2, 1.5); scene.add(key);
+const controls = new OrbitControls(camera, renderer.domElement);
+let mixer = null, current = null;
+function resize() {
+  const w = view.clientWidth, h = view.clientHeight;
+  renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", () => { resize(); Blockly.svgResize(workspace); });
+resize();
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => { if (mixer) mixer.update(clock.getDelta()); controls.update(); renderer.render(scene, camera); });
+
+function show(glbBase64) {
+  const bytes = Uint8Array.from(atob(glbBase64), c => c.charCodeAt(0));
+  new GLTFLoader().parse(bytes.buffer, "", gltf => {
+    if (current) scene.remove(current);
+    current = gltf.scene; scene.add(current);
+    const box = new THREE.Box3().setFromObject(current);
+    const size = box.getSize(new THREE.Vector3()).length(), center = box.getCenter(new THREE.Vector3());
+    controls.target.copy(center);
+    camera.position.copy(center).add(new THREE.Vector3(0.8, 0.6, 1.0).normalize().multiplyScalar(size * 1.9));
+    camera.near = size / 100; camera.far = size * 20; camera.updateProjectionMatrix();
+    mixer = null;
+    if (gltf.animations.length) { mixer = new THREE.AnimationMixer(current); mixer.clipAction(gltf.animations[0]).play(); }
+  });
+}
+
+document.getElementById("run").onclick = async () => {
+  status.textContent = "Running...";
+  try {
+    const res = await post("/run", { workspace: Blockly.serialization.workspaces.save(workspace),
+                                     seconds: document.getElementById("secs").value });
+    textBox.value = res.text;
+    const motors = Object.entries(res.motors).map(([p, d]) => `${p}: ${d} degrees`).join(", ");
+    const events = res.events.map(([t, e]) => `${t} s  ${e}`).join("\n");
+    status.textContent = `Simulated ${res.time} s. ${motors || "No motors."}` + (events ? "\n" + events : "");
+    if (res.glb) show(res.glb);
+  } catch (e) { status.textContent = "Error: " + e.message; }
+};
+document.getElementById("from-text").onclick = async () => {
+  try {
+    const res = await post("/from-text", { text: textBox.value });
+    workspace.clear();
+    Blockly.serialization.workspaces.load(res.workspace, workspace);
+    status.textContent = "Loaded the text into the workspace.";
+  } catch (e) { status.textContent = "Error: " + e.message; }
+};
+</script>
+</body>
+</html>

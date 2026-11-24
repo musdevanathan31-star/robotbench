@@ -1,0 +1,39 @@
+tdl: 0.1
+name: Worm drive
+
+# A worm on the input axle drives a gear-24 on the output axle. Two frame-5x7s sit 2 studs
+# apart on four axle-3 posts. The worm axle runs along the lower frame's long axis and the
+# gear axle runs across the upper frame, so the two axles cross at a right angle, 2 studs
+# apart. Expected: 24:1 reduction, one worm turn moves the gear one tooth. 1 degree of
+# freedom.
+parts:
+  frame_lo: {part: frame-5x7, color: light-bluish-gray}
+  frame_hi: {part: frame-5x7, color: light-bluish-gray}
+  post_1: {part: axle-3, color: black}
+  post_2: {part: axle-3, color: black}
+  post_3: {part: axle-3, color: black}
+  post_4: {part: axle-3, color: black}
+  worm_axle: {part: axle-10, color: red}
+  gear_axle: {part: axle-7, color: black}
+  worm: {part: worm}
+  gear: {part: gear-24}
+  bush_1: {part: bush}
+  bush_2: {part: bush}
+  bush_3: {part: bush}
+  bush_4: {part: bush}
+
+anchor: frame_lo
+
+connect:
+  - {insert: post_1, into: [frame_lo.hole[1], frame_hi.hole[1]], at: [0.5, 2.5]}
+  - {insert: post_2, into: [frame_lo.hole[5], frame_hi.hole[5]], at: [0.5, 2.5]}
+  - {insert: post_3, into: [frame_lo.hole[16], frame_hi.hole[16]], at: [0.5, 2.5]}
+  - {insert: post_4, into: [frame_lo.hole[20], frame_hi.hole[20]], at: [0.5, 2.5]}
+  - {insert: worm_axle, into: [frame_lo.hole[3], frame_lo.hole[18]], at: [1.5, 7.5], drive: true}
+  - {mount: worm, on: worm_axle, at: 4.5}
+  - {mount: bush_1, on: worm_axle, at: 0.5}
+  - {mount: bush_2, on: worm_axle, at: 8.5}
+  - {insert: gear_axle, into: [frame_hi.hole[10], frame_hi.hole[11]], at: [1.5, 5.5]}
+  - {mount: gear, on: gear_axle, at: 3.5}
+  - {mount: bush_3, on: gear_axle, at: 0.5}
+  - {mount: bush_4, on: gear_axle, at: 6.5}

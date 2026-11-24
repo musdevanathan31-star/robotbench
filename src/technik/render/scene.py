@@ -153,7 +153,7 @@ class Outlines:
         self.conds = np.concatenate(c_pts).reshape(-1, 4, 3) if c_pts else np.zeros((0, 4, 3))
         self.cond_rgba = np.concatenate(c_col) if c_col else np.zeros((0, 4))
         self.material = gfx.LineSegmentMaterial(thickness=thickness, color_mode="vertex", aa=True)
-        self.line: gfx.Line | None = None
+        self.line: gfx.WorldObject | None = None
 
     @staticmethod
     def _line_color(colors: ColorTable, code: int, main: int):
@@ -189,7 +189,7 @@ class Outlines:
         b = d[:, 0] * (p[:, 3, 1] - p[:, 0, 1]) - d[:, 1] * (p[:, 3, 0] - p[:, 0, 0])
         return a * b > 0
 
-    def update(self, view: View, bias: float = 0.6) -> gfx.Line:
+    def update(self, view: View, bias: float = 0.6) -> gfx.WorldObject:
         """Build the line object for this view. Lines move ``bias`` LDU toward the camera so
         they draw over the faces they lie on."""
         mask = self.visible_conditionals(view)
@@ -201,6 +201,9 @@ class Outlines:
         else:
             segs = segs - bias * view.forward
         cols = np.repeat(cols, 2, axis=0)
+        if len(segs) == 0:
+            self.line = gfx.Group()
+            return self.line
         geo = gfx.Geometry(positions=segs.astype(np.float32), colors=cols.astype(np.float32))
         self.line = gfx.Line(geo, self.material)
         return self.line

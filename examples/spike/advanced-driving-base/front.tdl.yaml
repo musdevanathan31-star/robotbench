@@ -1,0 +1,289 @@
+tdl: 0.1
+name: Advanced Driving Base, front part (book 1)
+
+# Frame layout used in the hole comments below. The frame lies flat with its
+# long sides along Z. Side A is the long side at x = +100 (the motor side),
+# side B the short side at z = -140, side C the long side at x = -100 and
+# side D the short side at z = +140.
+
+parts:
+  frame: {part: frame-11x15, color: medium-azure}
+
+  # parts for steps 1 to 3: beam 9 with two 4-pin connectors
+  beam9: {part: beam-9, color: black}
+  beam9_pin_4: {part: pin-friction, color: black}
+  beam9_pin_6: {part: pin-friction, color: black}
+  conn_l: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  conn_r: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  conn_l_pin: {part: pin-friction, color: black}
+  conn_r_pin: {part: pin-friction, color: black}
+
+  # parts for step 5: horizontal pins in the frame
+  frame_pin_d8: {part: pin-friction, color: black}
+  frame_pin_d10: {part: pin-friction, color: black}
+  frame_pin_a8: {part: pin-friction, color: black}
+  frame_pin_b2: {part: pin-friction, color: black}
+  frame_pin_b4: {part: pin-friction, color: black}
+
+  # parts for step 6: white cross blocks with blue axle pins
+  block_front: {part: cross-block-1x3, color: white}
+  block_back: {part: cross-block-1x3, color: white}
+  block_front_pin: {part: axle-pin-friction, color: blue}
+  block_back_pin: {part: axle-pin-friction, color: blue}
+
+  # parts for step 7: vertical pins in the frame
+  frame_pin_c1: {part: pin-friction, color: black}
+  frame_pin_c3: {part: pin-friction, color: black}
+  frame_pin_c13: {part: pin-friction, color: black}
+  frame_pin_c15: {part: pin-friction, color: black}
+  frame_pin_b3: {part: pin-friction, color: black}
+  frame_pin_d9: {part: pin-friction, color: black}
+
+  # parts for steps 8 and 9: medium motor with cable clips
+  motor: {part: spike-medium-motor}
+  motor_front_axle_pin: {part: axle-pin-friction, color: blue}
+  motor_back_axle_pin: {part: axle-pin-friction, color: blue}
+  motor_clip_front: {part: cross-block-1x2, color: blue}
+  motor_clip_back: {part: cross-block-1x2, color: green}
+
+  # parts for steps 11 to 15: magenta block on the motor with an H-beam on each side
+  motor_block: {part: beam-3x3-block, color: magenta}
+  motor_block_pin_1: {part: pin-friction, color: black}
+  motor_block_pin_3: {part: pin-friction, color: black}
+  motor_block_pin_7: {part: pin-friction, color: black}
+  motor_block_pin_9: {part: pin-friction, color: black}
+  inner_h: {part: beam-H-3x5, color: light-bluish-gray}
+  inner_h_axle_pin: {part: axle-pin-friction, color: blue}
+  inner_h_clip: {part: cross-block-1x2, color: red}
+  outer_h: {part: beam-H-3x5, color: light-bluish-gray}
+
+  # parts for steps 16 to 22: right color sensor with ball caster (side B, robot's right)
+  right_sensor: {part: spike-color-sensor}
+  right_sensor_pin_1: {part: pin-3-friction, color: blue}
+  right_sensor_pin_2: {part: pin-3-friction, color: blue}
+  right_sensor_conn: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  right_caster: {part: beam-H-3x5-ball-socket, color: medium-azure}
+  right_ball: {part: ball-19, color: white}
+  right_caster_pin_top: {part: pin-friction, color: black}
+  right_caster_pin_bottom: {part: pin-friction, color: black}
+  right_l_beam: {part: beam-L-3x5, color: medium-azure}
+
+  # parts for steps 23 to 29: left color sensor with ball caster (side D, robot's left)
+  left_sensor: {part: spike-color-sensor}
+  left_sensor_pin_1: {part: pin-3-friction, color: blue}
+  left_sensor_pin_2: {part: pin-3-friction, color: blue}
+  left_sensor_conn: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  left_caster: {part: beam-H-3x5-ball-socket, color: medium-azure}
+  left_ball: {part: ball-19, color: white}
+  left_caster_pin_top: {part: pin-friction, color: black}
+  left_caster_pin_bottom: {part: pin-friction, color: black}
+  left_l_beam: {part: beam-L-3x5, color: medium-azure}
+
+  # parts for step 30: beam 15 across the front on the four blue pins
+  front_beam: {part: beam-15, color: black}
+
+  # parts for steps 31 to 33: yellow bricks across the ends of the front beam
+  right_brick: {part: brick-2x4-axle-holes, color: yellow}
+  right_brick_pin_outer: {part: axle-pin-3, color: red}
+  right_brick_pin_inner: {part: axle-pin-3, color: red}
+  right_brick_spacer: {part: beam-1, color: black}
+  left_brick: {part: brick-2x4-axle-holes, color: yellow}
+  left_brick_pin_outer: {part: axle-pin-3, color: red}
+  left_brick_pin_inner: {part: axle-pin-3, color: red}
+  left_brick_spacer: {part: beam-1, color: black}
+
+  # parts for steps 34 and 35: magenta blocks standing on the front beam
+  right_post: {part: beam-3x3-block, color: magenta}
+  right_post_pin_1: {part: pin-friction, color: black}
+  right_post_pin_2: {part: pin-friction, color: black}
+  left_post: {part: beam-3x3-block, color: magenta}
+  left_post_pin_1: {part: pin-friction, color: black}
+  left_post_pin_2: {part: pin-friction, color: black}
+
+  # parts for steps 37 and 38: 24-tooth gear on the motor hub
+  motor_gear: {part: gear-24, color: light-bluish-gray}
+  motor_gear_pin_1: {part: pin-friction, color: black}
+  motor_gear_pin_2: {part: pin-friction, color: black}
+
+anchor: frame
+
+connect:
+  # step 1
+  - {insert: beam9_pin_4.a, into: beam9.hole[4], side: "-", step: true}
+  - {insert: beam9_pin_6.a, into: beam9.hole[6], side: "-"}
+
+  # step 2
+  - {insert: conn_l.pin[2], into: beam9.hole[1], step: true}
+  - {insert: conn_l.pin[4], into: beam9.hole[3]}
+  - {insert: conn_r.pin[2], into: beam9.hole[9]}
+  - {insert: conn_r.pin[4], into: beam9.hole[7]}
+
+  # step 3
+  - {insert: conn_l_pin.a, into: conn_l.hole[1], side: "-", step: true}
+  - {insert: conn_r_pin.a, into: conn_r.hole[1]}
+
+  # step 4: the connectors' free pins go into side A, positions 4, 6, 10 and 12
+  - {insert: conn_l.pin[1], into: frame.hole[33], side: "-", step: true}
+  - {insert: conn_l.pin[3], into: frame.hole[29]}
+  - {insert: conn_r.pin[1], into: frame.hole[17], side: "-"}
+  - {insert: conn_r.pin[3], into: frame.hole[21]}
+
+  # step 5
+  - {insert: frame_pin_d8.a, into: frame.hole[45], side: "-", step: true}
+  - {insert: frame_pin_d10.a, into: frame.hole[47], side: "-"}
+  - {insert: frame_pin_b2.a, into: frame.hole[10]}
+  - {insert: frame_pin_b4.a, into: frame.hole[8]}
+  - {insert: frame_pin_a8.a, into: frame.hole[25]}
+
+  # step 6
+  - {insert: block_front_pin.axle, into: block_front.hole[3], step: true}
+  - {insert: block_back_pin.axle, into: block_back.hole[3]}
+
+  # step 7
+  - {insert: frame_pin_c1.a, into: frame.hole[38], step: true}
+  - {insert: frame_pin_c3.a, into: frame.hole[34]}
+  - {insert: frame_pin_c13.a, into: frame.hole[14]}
+  - {insert: frame_pin_c15.a, into: frame.hole[1]}
+  - {insert: frame_pin_b3.a, into: frame.hole[9]}
+  - {insert: frame_pin_d9.a, into: frame.hole[46]}
+  - {insert: block_front_pin.pin, into: frame.hole[35], spin: 180}
+  - {insert: block_back_pin.pin, into: frame.hole[15]}
+
+  # step 8
+  - {insert: motor_front_axle_pin.pin, into: motor.right[2], step: true}
+  - {insert: motor_back_axle_pin.pin, into: motor.right[6]}
+
+  # step 9
+  - {mount: motor_clip_front.hole[1], on: motor_front_axle_pin.axle, spin: -90, step: true}
+  - {mount: motor_clip_back.hole[1], on: motor_back_axle_pin.axle, spin: -90}
+
+  # step 10: the motor's bottom holes go onto the pins from step 3
+  - {insert: conn_l_pin.b, into: motor.bottom[1], step: true}
+  - {insert: conn_r_pin.b, into: motor.bottom[4]}
+
+  # step 11
+  - {insert: motor_block_pin_1.a, into: motor_block.hole[1], step: true}
+  - {insert: motor_block_pin_3.a, into: motor_block.hole[3]}
+  - {insert: motor_block_pin_7.a, into: motor_block.hole[7]}
+  - {insert: motor_block_pin_9.a, into: motor_block.hole[9]}
+
+  # step 12
+  - {mount: inner_h.hole[3], on: motor_block_pin_7.b, step: true}
+  - {mount: inner_h.hole[1], on: motor_block_pin_9.b}
+  - {insert: inner_h_axle_pin.pin, into: inner_h.hole[2]}
+
+  # step 13
+  - {mount: inner_h_clip.hole[1], on: inner_h_axle_pin.axle, step: true}
+
+  # step 14: the block sits on the motor, and the inner H-beam's lower middle
+  # hole goes onto the pin from step 5 in side A, position 8
+  - {mount: inner_h.hole[8], on: frame_pin_a8.b, angle: -90, step: true}
+
+  # step 15
+  - {mount: outer_h.hole[1], on: motor_block_pin_1.b, step: true}
+  - {mount: outer_h.hole[3], on: motor_block_pin_3.b}
+  - {mount: outer_h.hole[7], on: beam9_pin_4.b}
+  - {mount: outer_h.hole[9], on: beam9_pin_6.b}
+
+  # step 16
+  - {insert: right_sensor_pin_1.a, into: right_sensor.back[1], step: true}
+  - {insert: right_sensor_pin_2.a, into: right_sensor.back[2]}
+
+  # step 17
+  - {insert: right_sensor_conn.pin[1], into: right_sensor.left[2], step: true}
+  - {insert: right_sensor_conn.pin[3], into: right_sensor.left[1]}
+
+  # step 18
+  - {insert: right_ball.ball, into: right_caster.socket, step: true}
+
+  # step 19
+  - {mount: right_caster.hole[4], on: right_sensor_conn.pin[2], step: true}
+  - {mount: right_caster.hole[2], on: right_sensor_conn.pin[4]}
+
+  # step 20
+  - {insert: right_caster_pin_top.a, into: right_caster.hole[5], step: true}
+  - {insert: right_caster_pin_bottom.a, into: right_caster.hole[7]}
+
+  # step 21
+  - {mount: right_l_beam.hole[7], on: right_caster_pin_top.b, side: "-", step: true}
+  - {mount: right_l_beam.hole[5], on: right_caster_pin_bottom.b, side: "-"}
+
+  # step 22: the L-beam's long arm goes onto the pins in side B, positions 2 and 4
+  - {mount: right_l_beam.hole[1], on: frame_pin_b4.b, step: true}
+  - {mount: right_l_beam.hole[3], on: frame_pin_b2.b, side: "-"}
+
+  # step 23
+  - {insert: left_sensor_pin_1.a, into: left_sensor.back[1], step: true}
+  - {insert: left_sensor_pin_2.a, into: left_sensor.back[2]}
+
+  # step 24
+  - {insert: left_sensor_conn.pin[1], into: left_sensor.right[2], step: true}
+  - {insert: left_sensor_conn.pin[3], into: left_sensor.right[1]}
+
+  # step 25
+  - {insert: left_ball.ball, into: left_caster.socket, step: true}
+
+  # step 26
+  - {mount: left_caster.hole[4], on: left_sensor_conn.pin[2], step: true}
+  - {mount: left_caster.hole[6], on: left_sensor_conn.pin[4]}
+
+  # step 27
+  - {insert: left_caster_pin_top.a, into: left_caster.hole[1], step: true}
+  - {insert: left_caster_pin_bottom.a, into: left_caster.hole[3]}
+
+  # step 28
+  - {mount: left_l_beam.hole[7], on: left_caster_pin_top.b, step: true}
+  - {mount: left_l_beam.hole[5], on: left_caster_pin_bottom.b}
+
+  # step 29: the L-beam's long arm goes onto the pins in side D, positions 8 and 10
+  - {mount: left_l_beam.hole[1], on: frame_pin_d8.b, step: true}
+  - {mount: left_l_beam.hole[3], on: frame_pin_d10.b}
+
+  # step 30
+  - {mount: front_beam.hole[3], on: right_sensor_pin_1.b, step: true}
+  - {mount: front_beam.hole[5], on: right_sensor_pin_2.b}
+  - {mount: front_beam.hole[11], on: left_sensor_pin_1.b}
+  - {mount: front_beam.hole[13], on: left_sensor_pin_2.b}
+
+  # step 31: the bricks are upside down here, the red pins' axle ends go into
+  # the two outer axle holes
+  - {insert: right_brick_pin_outer.axle, into: right_brick.hole[9], side: "-", at: 0.7, step: true}
+  - {insert: right_brick_pin_inner.axle, into: right_brick.hole[3], side: "-", at: 0.7}
+  - {insert: left_brick_pin_outer.axle, into: left_brick.hole[3], side: "-", at: 0.7}
+  - {insert: left_brick_pin_inner.axle, into: left_brick.hole[9], side: "-", at: 0.7}
+
+  # step 32
+  - {mount: right_brick_spacer.hole[1], on: right_brick_pin_inner.b, step: true}
+  - {mount: left_brick_spacer.hole[1], on: left_brick_pin_inner.b}
+
+  # step 33: each brick lies across an end of the front beam. The outer red pin
+  # goes through the beam's end hole into the caster's cross bar below it, and
+  # the inner red pin, with its spacer, goes into the cross bar's other hole.
+  - {insert: right_brick_pin_outer.b, into: front_beam.hole[1], step: true}
+  - {insert: right_brick_pin_outer.a, into: right_caster.bar_hole[1]}
+  - {insert: right_brick_pin_inner.a, into: right_caster.bar_hole[2]}
+  - {insert: left_brick_pin_outer.b, into: front_beam.hole[15]}
+  - {insert: left_brick_pin_outer.a, into: left_caster.bar_hole[2]}
+  - {insert: left_brick_pin_inner.a, into: left_caster.bar_hole[1]}
+
+  # step 34
+  - {insert: right_post_pin_1.a, into: right_post.hole[7], step: true}
+  - {insert: right_post_pin_2.a, into: right_post.hole[9]}
+  - {insert: left_post_pin_1.a, into: left_post.hole[7]}
+  - {insert: left_post_pin_2.a, into: left_post.hole[9]}
+
+  # step 35: the blocks stand on the blue pins next to the bricks
+  - {mount: right_post.hole[1], on: right_sensor_pin_1.c, step: true}
+  - {mount: right_post.hole[3], on: right_sensor_pin_2.c}
+  - {mount: left_post.hole[1], on: left_sensor_pin_1.c}
+  - {mount: left_post.hole[3], on: left_sensor_pin_2.c}
+
+  # step 36 turns the model around and adds no parts
+
+  # step 37: two pins in opposite holes of the gear
+  - {insert: motor_gear_pin_1.a, into: motor_gear.hole[1], step: true}
+  - {insert: motor_gear_pin_2.a, into: motor_gear.hole[5]}
+
+  # step 38: the gear's pins go into two neighboring pin holes of the motor hub
+  - {insert: motor_gear_pin_1.b, into: motor.output_pin[1], step: true}
+  - {insert: motor_gear_pin_2.b, into: motor.output_pin[2]}

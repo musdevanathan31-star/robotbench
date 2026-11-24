@@ -1,0 +1,13 @@
+tdl: 0.1
+name: Rigid rectangular frame
+parts:
+  top: {part: beam-9, color: black}
+  bottom: {part: beam-9, color: black}
+  left: {part: beam-5, color: red}
+  right: {part: beam-5, color: red}
+anchor: top
+connect:
+  - {join: [top.hole[1], left.hole[1]], angle: 90}
+  - {join: [top.hole[9], right.hole[1]], angle: 90}
+  - {join: [bottom.hole[1], left.hole[5]], side: "-"}
+  - {join: [bottom.hole[9], right.hole[5]], side: "-"}

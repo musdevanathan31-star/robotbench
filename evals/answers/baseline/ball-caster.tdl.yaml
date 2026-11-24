@@ -1,0 +1,11 @@
+tdl: 0.1
+name: Ball caster
+parts:
+  beam: {part: beam-11, color: black}
+  socket_beam: {part: beam-H-3x5-ball-socket, color: black}
+  ball: {part: ball-19}
+anchor: beam
+connect:
+  - join: [beam.hole[1], socket_beam.hole[2]]
+  - join: [beam.hole[5], socket_beam.hole[6]]
+  - {insert: ball.ball, into: socket_beam.socket}

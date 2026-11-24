@@ -1,0 +1,22 @@
+tdl: 0.1
+name: Geared arm
+parts:
+  frame: {part: frame-5x7, color: light-bluish-gray}
+  motor: {part: spike-medium-motor}
+  in_axle: {part: axle-3, color: red}
+  out_axle: {part: axle-8, color: black}
+  small: {part: gear-8}
+  big: {part: gear-24}
+  arm: {part: beam-9, color: yellow}
+anchor: frame
+connect:
+  - join: [frame.hole[12], motor.bottom[2]]
+  - join: [frame.hole[8], motor.bottom[3]]
+  - {insert: in_axle, into: motor.output, at: 0.5}
+  - {mount: small, on: in_axle, at: 1.5}
+  - {insert: out_axle, into: frame.hole[14], at: 1.5}
+  - {mount: big, on: out_axle, at: 6.5}
+  - {mount: arm.hole[1], on: out_axle, at: 7.5}
+  - {mesh: [small, big]}
+electronics:
+  ports: {D: motor}

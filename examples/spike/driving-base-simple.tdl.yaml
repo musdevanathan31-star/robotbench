@@ -1,0 +1,71 @@
+tdl: 0.1
+name: Simple SPIKE driving base
+
+# Forward is LDraw -Z. Up is -Y. Driving toward -Z, the robot's left side is
+# at +X and its right side at -X.
+#
+# The 11 x 15 frame lies flat at y = 0 with its long sides along Z. The two
+# large motors hang under the long sides, output facing out, and the wheels sit
+# on 3-stud axles in the motor outputs. The hub sits on top of the frame, turned
+# so its long side runs along X. The color sensor hangs under the front of the
+# frame on one spacer beam, looking down. The ball caster hangs behind the frame
+# on two upright 5-beams.
+
+parts:
+  frame: {part: frame-11x15, color: light-bluish-gray}
+  hub: {part: spike-hub}
+
+  motor_left: {part: spike-large-motor}
+  motor_right: {part: spike-large-motor}
+  axle_left: {part: axle-3, color: dark-bluish-gray}
+  axle_right: {part: axle-3, color: dark-bluish-gray}
+  wheel_left: {part: wheel-56}
+  wheel_right: {part: wheel-56}
+
+  sensor: {part: spike-color-sensor}
+  sensor_spacer: {part: beam-5, color: black}
+
+  caster_post_right: {part: beam-5, color: black}
+  caster_post_left: {part: beam-5, color: black}
+  caster: {part: beam-H-3x5-ball-socket, color: medium-azure}
+  caster_ball: {part: ball-19, color: white}
+
+anchor: frame
+
+connect:
+  # Motors under the long sides of the frame, two pins each.
+  - {join: [frame.hole[23], motor_left.left[3]], side: "-", step: true}
+  - {join: [frame.hole[35], motor_left.left[7]], side: "-"}
+  - {join: [frame.hole[22], motor_right.right[3]], side: "-"}
+  - {join: [frame.hole[34], motor_right.right[7]], side: "-"}
+
+  # Wheels on short axles in the motor outputs.
+  - {insert: axle_left, into: motor_left.output, at: 0.5, step: true}
+  - {mount: wheel_left, on: axle_left, at: 2}
+  - {insert: axle_right, into: motor_right.output, at: 0.5}
+  - {mount: wheel_right, on: axle_right, at: 2}
+
+  # Hub on top of the frame, four pins.
+  - {join: [frame.hole[30], hub.bottom[1]], step: true}
+  - {join: [frame.hole[18], hub.bottom[4]]}
+  - {join: [frame.hole[31], hub.bottom[9]]}
+  - {join: [frame.hole[19], hub.bottom[12]]}
+
+  # Color sensor under the front edge of the frame, looking down.
+  - {stack: [frame.hole[5], sensor_spacer.hole[2], sensor.back[1]], with: pin-3-friction, side: "-", step: true}
+  - {stack: [frame.hole[7], sensor_spacer.hole[4], sensor.back[2]], with: pin-3-friction, side: "-"}
+
+  # Ball caster behind the frame, socket down.
+  - {join: [frame.hole[41], caster_post_right.hole[1]], side: "-", angle: 90, step: true}
+  - {join: [caster_post_right.hole[3], caster.hole[5]], side: "-", angle: 90}
+  - {join: [caster_post_right.hole[4], caster.hole[6]], side: "-"}
+  - {join: [caster.hole[1], caster_post_left.hole[3]]}
+  - {join: [caster.hole[2], caster_post_left.hole[4]]}
+  - {join: [frame.hole[45], caster_post_left.hole[1]], side: "-", angle: 90}
+  - {insert: caster_ball.ball, into: caster.socket}
+
+electronics:
+  ports:
+    A: motor_left
+    B: motor_right
+    C: sensor

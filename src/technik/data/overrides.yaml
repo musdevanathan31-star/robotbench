@@ -1,0 +1,56 @@
+# Connector overrides by catalog name.
+#   bodies: split a part into rigid bodies, each an LDraw file with an offset in LDU.
+#   naming: faces names the main body's holes <face>[i] (see connectors.name_by_face).
+#   name_at: [{name, near: [x, y, z], kind, body}] names the connector nearest a point.
+#   rename: {automatic name: new name}
+#   aliases: {name: [extra names]}
+#   drop: [names]
+#   add: [{name, kind, center, axis, length, body}]
+spike-large-motor: &motor
+  bodies:
+    main: {ldraw: u9367c01}
+    output: {ldraw: u9363, offset: [0, -50, 0], color: 322}
+  naming: faces
+  # Connectors on the turning hub, found by position in the motor's coordinates.
+  name_at:
+    - {name: output, near: [0, -40, 0], kind: axle_hole, body: output}
+    - {name: output_back, near: [0, 20, 0], kind: axle_hole, body: output, axis: [0, 1, 0]}
+    - {name: "output_pin[1]", near: [-20, -40, 0], kind: pin_hole, body: output}
+    - {name: "output_pin[2]", near: [0, -40, 20], kind: pin_hole, body: output}
+    - {name: "output_pin[3]", near: [20, -40, 0], kind: pin_hole, body: output}
+  # The hub has a fourth pin hole opposite output_pin[2] that the LDCad data leaves out.
+  add:
+    - {name: "output_pin[4]", kind: pin_hole, center: [0, -40, -20], axis: [0, -1, 0],
+       length: 20, body: output}
+    # The back of the hub takes a pin as well as an axle.
+    - {name: output_back_pin, kind: pin_hole, center: [0, 20, 0], axis: [0, 1, 0],
+       length: 20, body: output, outward: true}
+spike-medium-motor:
+  <<: *motor
+  bodies:
+    main: {ldraw: u9364c01}
+    output: {ldraw: u9363, offset: [0, -50, 0], color: 322}
+spike-hub: {naming: faces}
+spike-color-sensor: {naming: faces}
+spike-distance-sensor: {naming: faces}
+spike-force-sensor: {naming: faces}
+ball-19:
+  add:
+    - {name: ball, kind: ball, center: [0, 0, 0], axis: [0, -1, 0], length: 48}
+wheel-18:
+  add:
+    - {name: rim, kind: rim, center: [0, 0, 0], axis: [0, 0, -1], length: 18}
+tire-23:
+  add:
+    - {name: tire, kind: tire, center: [0, 0, 0], axis: [0, 0, -1], length: 18}
+wheel-56:
+  # The hub's axle hole sits in the plane of the spoke holes, 1 LDU from where the LDCad
+  # data puts it.
+  set:
+    - {name: "hole[5]", center: [0, 0, 0], length: 20}
+beam-H-3x5-ball-socket:
+  add:
+    - {name: socket, kind: socket, center: [0, 46, 0], axis: [0, 1, 0], length: 48}
+    # Vertical holes through the cross bar, drawn with peghole.dat, which has no LDCad data.
+    - {name: "bar_hole[1]", kind: pin_hole, center: [0, 0, -20], axis: [0, -1, 0], length: 20}
+    - {name: "bar_hole[2]", kind: pin_hole, center: [0, 0, 20], axis: [0, -1, 0], length: 20}

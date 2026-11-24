@@ -1,0 +1,20 @@
+tdl: 0.1
+name: Four-bar linkage
+
+# A crank-rocker: ground 7 studs between pivots, crank 2, coupler 6, rocker 5 (studs
+# between the pins). The crank turns all the way round and the rocker swings.
+parts:
+  ground: {part: beam-9, color: dark-bluish-gray}
+  crank: {part: beam-thin-3, color: red}
+  coupler: {part: beam-7, color: yellow}
+  rocker: {part: beam-7, color: medium-azure}
+  crank_axle: {part: axle-3}
+
+anchor: ground
+
+connect:
+  - {insert: crank_axle, into: ground.hole[2], at: 1.5, angle: 60, drive: true}
+  - {mount: crank.hole[1], on: crank_axle, at: 2.5}
+  - {join: [crank.hole[3], coupler.hole[1]]}
+  - {join: [ground.hole[9], rocker.hole[1]], side: "-"}
+  - {join: [coupler.hole[7], rocker.hole[6]]}

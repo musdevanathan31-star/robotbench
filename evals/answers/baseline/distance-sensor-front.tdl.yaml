@@ -1,0 +1,15 @@
+tdl: 0.1
+name: Distance sensor on frame front
+parts:
+  frame: {part: frame-7x11, color: black}
+  hub: {part: spike-hub}
+  sensor: {part: spike-distance-sensor}
+anchor: frame
+connect:
+  - {join: [frame.hole[1], hub.top[1]], side: "-"}
+  - {join: [frame.hole[7], hub.top[2]], side: "-"}
+  - {join: [frame.hole[26], hub.top[3]], side: "-"}
+  - {join: [frame.hole[32], hub.top[4]], side: "-"}
+  - join: [frame.hole[2], sensor.back[1]]
+electronics:
+  ports: {D: sensor}

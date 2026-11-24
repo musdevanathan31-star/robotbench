@@ -1,0 +1,14 @@
+tdl: 0.1
+name: Motor lift arm
+parts:
+  frame: {part: frame-5x7, color: light-bluish-gray}
+  motor: {part: spike-medium-motor}
+  arm: {part: beam-11, color: yellow}
+anchor: frame
+connect:
+  - join: [frame.hole[8], motor.bottom[2]]
+  - join: [frame.hole[1], motor.bottom[3]]
+  - join: [motor.output_pin[1], arm.hole[1]]
+  - join: [motor.output_pin[3], arm.hole[3]]
+electronics:
+  ports: {C: motor}

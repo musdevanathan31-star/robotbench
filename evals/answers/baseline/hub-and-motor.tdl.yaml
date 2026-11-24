@@ -1,0 +1,11 @@
+tdl: 0.1
+name: Hub with motor
+parts:
+  hub: {part: spike-hub}
+  motor: {part: spike-large-motor}
+anchor: hub
+connect:
+  - {join: [hub.right[1], motor.left[1]]}
+  - {join: [hub.right[3], motor.left[2]]}
+electronics:
+  ports: {E: motor}

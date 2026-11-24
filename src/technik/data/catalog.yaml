@@ -1,0 +1,169 @@
+# Curated part catalog. Friendly names follow <kind>-<size>[-<variant>].
+# ldraw: LDraw file name without .dat. color: default LDraw color name.
+# title: LDraw part title, for reference.
+
+# Thick beams (liftarms)
+beam-1: {ldraw: "18654", kind: beam, length: 1, thickness: "thick", color: black, in_set: true, title: "Technic Beam 1"}
+beam-2: {ldraw: "43857", kind: beam, length: 2, thickness: "thick", title: "Technic Beam 2"}
+beam-3: {ldraw: "32523", kind: beam, length: 3, thickness: "thick", color: yellow, in_set: true, title: "Technic Beam 3"}
+beam-5: {ldraw: "32316", kind: beam, length: 5, thickness: "thick", color: magenta, in_set: true, title: "Technic Beam 5"}
+beam-7: {ldraw: "32524", kind: beam, length: 7, thickness: "thick", color: medium-azure, in_set: true, title: "Technic Beam 7"}
+beam-9: {ldraw: "40490", kind: beam, length: 9, thickness: "thick", color: black, in_set: true, title: "Technic Beam 9"}
+beam-11: {ldraw: "32525", kind: beam, length: 11, thickness: "thick", color: magenta, in_set: true, title: "Technic Beam 11"}
+beam-13: {ldraw: "41239", kind: beam, length: 13, thickness: "thick", color: medium-azure, in_set: true, title: "Technic Beam 13"}
+beam-15: {ldraw: "32278", kind: beam, length: 15, thickness: "thick", color: black, in_set: true, title: "Technic Beam 15"}
+beam-2-axle: {ldraw: "60483", kind: beam, length: 2, thickness: "thick", color: medium-azure, in_set: true, title: "Technic Beam 2 Liftarm"}
+beam-L-2x4: {ldraw: "32140", kind: beam, thickness: "thick", color: yellow, in_set: true, title: "Technic Beam 2 x 4 Liftarm Bent 90"}
+beam-L-3x5: {ldraw: "32526", kind: beam, thickness: "thick", color: medium-azure, in_set: true, title: "Technic Beam 3 x 5 Bent 90"}
+beam-bent-4x4: {ldraw: "32348", kind: beam, thickness: "thick", color: black, in_set: true, title: "Technic Beam 4 x 4 Liftarm Bent 53.13"}
+beam-bent-4x6: {ldraw: "6629", kind: beam, thickness: "thick", color: white, in_set: true, title: "Technic Beam 4 x 6 Liftarm Bent 53.13"}
+beam-bent-3x7: {ldraw: "32271", kind: beam, thickness: "thick", color: yellow, in_set: true, title: "Technic Beam 3 x 7 Liftarm Bent 53.13"}
+beam-bent-double: {ldraw: "32009", kind: beam, thickness: "thick", color: black, in_set: true, title: "Technic Beam 3 x 3.8 x 7 Liftarm Bent 45 Double"}
+beam-T-3x3: {ldraw: "60484", kind: beam, thickness: "thick", color: black, in_set: true, title: "Technic Beam 3 x 3 T-shaped"}
+beam-H-3x5: {ldraw: "14720", kind: beam, thickness: "thick", color: light-bluish-gray, in_set: true, title: "Technic Beam 5 x 3 H-shaped"}
+beam-H-3x5-ball-socket: {ldraw: "39370", kind: beam, thickness: "thick", color: medium-azure, in_set: true, title: "Technic Beam 5 x 3 H-shaped with Ball Socket"}
+beam-3x3-block: {ldraw: "39793", kind: beam, thickness: "thick", color: magenta, in_set: true, title: "Technic Connector Block 3 x 3 with 9 Perpendicular Holes"}
+# Thin beams
+beam-thin-2: {ldraw: "41677", kind: beam, length: 2, thickness: "thin", title: "Technic Beam 2 x 0.5 Liftarm"}
+beam-thin-3: {ldraw: "6632", kind: beam, length: 3, thickness: "thin", title: "Technic Beam 3 x 0.5 Liftarm"}
+beam-thin-4: {ldraw: "32449", kind: beam, length: 4, thickness: "thin", title: "Technic Beam 4 x 0.5 Liftarm"}
+beam-thin-5: {ldraw: "11478", kind: beam, length: 5, thickness: "thin", title: "Technic Beam 5 x 0.5 Liftarm with Axle Holes at Both Ends"}
+beam-thin-6: {ldraw: "32063", kind: beam, length: 6, thickness: "thin", title: "Technic Beam 6 x 0.5"}
+beam-thin-7: {ldraw: "32065", kind: beam, length: 7, thickness: "thin", title: "Technic Beam 7 x 0.5"}
+beam-thin-triangle: {ldraw: "99773", kind: beam, thickness: "thin", color: yellow, in_set: true, title: "Technic Beam 5 x 3 x 0.5 Liftarm Triangle Type 2"}
+link-6: {ldraw: "32005", kind: beam, thickness: "thin", color: black, in_set: true, title: "Technic Steering Link 6L Type 2"}
+# Frames
+frame-5x7: {ldraw: "64179", kind: frame, color: black, in_set: true, title: "Technic Beam 7 x 5 with Open Center 5 x 3"}
+frame-7x11: {ldraw: "39794", kind: frame, color: magenta, in_set: true, title: "Technic Beam 11 x 7 with Open Center 9 x 5"}
+frame-11x15: {ldraw: "39790", kind: frame, color: medium-azure, in_set: true, title: "Technic Beam 15 x 11 with Open Center 13 x 9"}
+frame-11x15-plate: {ldraw: "65817", kind: frame, color: magenta, in_set: true, title: "Technic Beam 15 x 11 with Perforated Centre Plate 13 x 9"}
+frame-11x19-base: {ldraw: "39369", kind: frame, color: yellow, in_set: true, title: "Technic Beam 19 x 11 Baseplate"}
+# Axles
+axle-2: {ldraw: "32062", kind: axle, length: 2, color: red, in_set: true, title: "Technic Axle 2 Notched"}
+axle-3: {ldraw: "4519", kind: axle, length: 3, color: yellow, in_set: true, title: "Technic Axle 3"}
+axle-4: {ldraw: "3705", kind: axle, length: 4, color: black, in_set: true, title: "Technic Axle 4"}
+axle-5: {ldraw: "32073", kind: axle, length: 5, color: light-bluish-gray, in_set: true, title: "Technic Axle 5"}
+axle-6: {ldraw: "3706", kind: axle, length: 6, color: red, in_set: true, title: "Technic Axle 6"}
+axle-7: {ldraw: "44294", kind: axle, length: 7, color: yellow, in_set: true, title: "Technic Axle 7"}
+axle-8: {ldraw: "3707", kind: axle, length: 8, color: black, in_set: true, title: "Technic Axle 8"}
+axle-9: {ldraw: "60485", kind: axle, length: 9, color: light-bluish-gray, in_set: true, title: "Technic Axle 9"}
+axle-10: {ldraw: "3737", kind: axle, length: 10, title: "Technic Axle 10"}
+axle-11: {ldraw: "23948", kind: axle, length: 11, color: yellow, in_set: true, title: "Technic Axle 11"}
+axle-12: {ldraw: "3708", kind: axle, length: 12, color: red, in_set: true, title: "Technic Axle 12"}
+axle-16: {ldraw: "50451", kind: axle, length: 16, title: "Technic Axle 16"}
+axle-32: {ldraw: "50450", kind: axle, length: 32, color: black, in_set: true, title: "Technic Axle 32"}
+axle-3-stop: {ldraw: "24316", kind: axle, length: 3, stop: "end", title: "Technic Axle 3 with Stop"}
+axle-4-stop: {ldraw: "87083", kind: axle, length: 4, stop: "end", color: dark-bluish-gray, in_set: true, title: "Technic Axle 4 with Stop"}
+axle-5-stop: {ldraw: "15462", kind: axle, length: 5, stop: "end", color: reddish-brown, in_set: true, title: "Technic Axle 5 with Stop"}
+axle-8-stop: {ldraw: "55013", kind: axle, length: 8, stop: "end", color: dark-bluish-gray, in_set: true, title: "Technic Axle 8 with Stop"}
+axle-3-stud: {ldraw: "6587", kind: axle, length: 3, title: "Technic Axle 3 with Stud"}
+axle-1.5-joiner: {ldraw: "6553", kind: axle, length: 1.5, color: light-bluish-gray, in_set: true, title: "Technic Connector (Axle) with Axle 1.5"}
+# Pins
+pin: {ldraw: "3673", kind: pin, length: 2, friction: false, color: light-bluish-gray, in_set: true, title: "Technic Pin"}
+pin-friction: {ldraw: "2780", kind: pin, length: 2, friction: true, color: black, title: "Technic Pin with Friction and Slots"}
+pin-friction-2: {ldraw: "61332", kind: pin, length: 2, friction: true, color: black, in_set: true, title: "Technic Pin with Friction Type 2"}
+pin-half: {ldraw: "4274", kind: pin, length: 1, friction: false, color: blue, in_set: true, title: "Technic Pin 1/2"}
+pin-3: {ldraw: "32556a", kind: pin, length: 3, friction: false, title: "~Moved to 32556a"}
+pin-3-friction: {ldraw: "6558", kind: pin, length: 3, friction: true, color: blue, in_set: true, title: "Technic Pin Long with Friction and Slot"}
+pin-3-smooth: {ldraw: "39888", kind: pin, length: 3, friction: false, color: tan, in_set: true, title: "Technic Pin Long without Friction Type 2"}
+pin-3-bush: {ldraw: "32054", kind: pin, length: 3, friction: true, color: light-bluish-gray, in_set: true, title: "Technic Pin Long with Stop Bush"}
+pin-3-hole: {ldraw: "87082", kind: pin, length: 3, friction: true, color: light-bluish-gray, in_set: true, title: "Technic Pin Long with Pin Hole Type 1"}
+pin-towball: {ldraw: "66906", kind: pin, length: 1, friction: true, color: black, in_set: true, title: "=Technic Pin Towball with Friction"}
+axle-pin: {ldraw: "3749", kind: axle_pin, length: 2, friction: false, color: tan, in_set: true, title: "Technic Axle Pin"}
+axle-pin-friction: {ldraw: "43093", kind: axle_pin, length: 2, friction: true, color: blue, in_set: true, title: "Technic Axle Pin with Friction"}
+axle-pin-3: {ldraw: "11214", kind: axle_pin, length: 3, friction: true, color: red, in_set: true, title: "Technic Axle Pin Long with Friction with 2L Pin"}
+axle-pin-3-long-axle: {ldraw: "18651", kind: axle_pin, length: 3, friction: true, color: black, in_set: true, title: "Technic Axle Pin Long with Friction with 2L Axle"}
+# Bushes and axle joiners
+bush: {ldraw: "3713", kind: bush, color: light-bluish-gray, in_set: true, title: "Technic Bush with Two Flanges"}
+bush-half: {ldraw: "32123b", kind: bush, color: yellow, in_set: true, title: "Technic Bush 1/2 Smooth with Axle Hole Semi-Reduced"}
+bush-half-toothed: {ldraw: "32123a", kind: bush, title: "Technic Bush 1/2 Toothed"}
+axle-joiner: {ldraw: "59443", kind: connector, color: white, in_set: true, title: "Technic Axle Joiner Inline Smooth"}
+axle-joiner-ridged: {ldraw: "6538a", kind: connector, title: "Technic Axle Joiner"}
+axle-joiner-reinforced: {ldraw: "42135", kind: connector, color: black, in_set: true, title: "Technic Connector (Axle/Bush) Type 2"}
+axle-joiner-flexible: {ldraw: "45590", kind: connector, color: black, in_set: true, title: "Technic Axle Joiner Double Flexible"}
+pin-joiner-round: {ldraw: "62462", kind: connector, color: yellow, in_set: true, title: "Technic Pin Joiner Round with Slot"}
+axle-pin-hole: {ldraw: "22961", kind: connector, color: white, in_set: true, title: "Technic Axle with Perpendicular Pin Hole"}
+# Cross blocks and pin connectors
+cross-block-1x2: {ldraw: "6536", kind: connector, color: black, in_set: true, title: "Technic Cross Block 1 x 2 (Axle/Pin)"}
+cross-block-1x3: {ldraw: "32184", kind: connector, color: white, in_set: true, title: "Technic Cross Block 1 x 3 (Axle/Pin/Axle)"}
+cross-block-1x3-pins: {ldraw: "42003", kind: connector, color: red, in_set: true, title: "Technic Cross Block 1 x 3 (Axle/Pin/Pin)"}
+cross-block-2x2: {ldraw: "32291", kind: connector, color: black, in_set: true, title: "Technic Cross Block 2 x 2 (Axle/Twin Pin)"}
+cross-block-2x2-split: {ldraw: "41678", kind: connector, color: red, in_set: true, title: "Technic Cross Block 2 x 2 Split (Axle/Twin Pin)"}
+cross-block-3x2: {ldraw: "63869", kind: connector, color: light-bluish-gray, in_set: true, title: "Technic Cross Block 3 x 2 (Axle/Triple Pin)"}
+axle-joiner-bush: {ldraw: "32039", kind: connector, title: "Technic Connector (Axle/Bush) Type 1"}
+pin-connector-3-4pins: {ldraw: "48989", kind: connector, color: light-bluish-gray, in_set: true, title: "Technic Cross Block 1 x 3 (Pin/Pin/Pin) with 4 Pins"}
+pin-connector-3-4pins-square: {ldraw: "65489", kind: connector, color: light-bluish-gray, in_set: true, title: "Technic Cross Block 1 x 3 (Pin/Pin/Pin) with 4 Pins Rectangular Centre Hole"}
+pin-connector-bent-4pins: {ldraw: "55615", kind: connector, color: light-bluish-gray, in_set: true, title: "Technic Pin Connector Perpendicular 3 x 3 Bent 90 with 4 Pins, Slots Along Beam"}
+pin-connector-bent-4pins-b: {ldraw: "49130", kind: connector, color: light-bluish-gray, in_set: true, title: "Technic Pin Connector Perpendicular 3 x 3 Bent 90 with 4 Pins, Slots Across Beam"}
+toggle-joint: {ldraw: "87408", kind: connector, color: black, in_set: true, title: "Technic Connector Toggle Joint Double with Axle and Pin Holes"}
+barrel-connector: {ldraw: "98585", kind: connector, color: black, in_set: true, title: "Technic Connector Circular with 2 Pin Holes and 3 Axle Holes"}
+angle-connector-1: {ldraw: "32013", kind: connector, color: light-bluish-gray, in_set: true, title: "Technic Angle Connector #1"}
+angle-connector-2: {ldraw: "32034", kind: connector, color: black, in_set: true, title: "Technic Angle Connector #2 (180 degree)"}
+angle-connector-3: {ldraw: "32016", kind: connector, color: medium-azure, in_set: true, title: "Technic Angle Connector #3 (157.5 degree)"}
+angle-connector-4: {ldraw: "32192", kind: connector, color: white, in_set: true, title: "Technic Angle Connector #4 (135 degree)"}
+angle-connector-5: {ldraw: "32015", kind: connector, color: black, in_set: true, title: "Technic Angle Connector #5 (112.5 degree)"}
+angle-connector-6: {ldraw: "32014", kind: connector, color: yellow, in_set: true, title: "Technic Angle Connector #6 (90 degree)"}
+# Gears
+gear-8: {ldraw: "3647", kind: gear, teeth: 8, title: "Technic Gear 8 Tooth"}
+gear-12-bevel: {ldraw: "6589", kind: gear, teeth: 12, color: tan, in_set: true, title: "Technic Gear 12 Tooth Bevel"}
+gear-12-double-bevel: {ldraw: "32270", kind: gear, teeth: 12, color: black, in_set: true, title: "Technic Gear 12 Tooth Double Bevel"}
+gear-16: {ldraw: "94925", kind: gear, teeth: 16, title: "Technic Gear 16 Tooth Reinforced"}
+gear-20-bevel: {ldraw: "32198a", kind: gear, teeth: 20, color: tan, in_set: true, title: "Technic Gear 20 Tooth Bevel with Two Axlehole Slots"}
+gear-20-double-bevel: {ldraw: "18575", kind: gear, teeth: 20, color: tan, in_set: true, title: "Technic Gear 20 Tooth Double Bevel Reinforced"}
+gear-20-double-bevel-old: {ldraw: "32269", kind: gear, teeth: 20, title: "Technic Gear 20 Tooth Double Bevel"}
+gear-20-clutch: {ldraw: "35185", kind: gear, teeth: 20, color: blue, in_set: true, title: "Technic Gear 20 Tooth Double Bevel with Clutch on Both Sides"}
+gear-24: {ldraw: "3648b", kind: gear, teeth: 24, title: "Technic Gear 24 Tooth with Single Axle Hole"}
+gear-24-clutch: {ldraw: "76019", kind: gear, teeth: 24, title: "~Moved to 76019"}
+gear-28-double-bevel: {ldraw: "46372", kind: gear, teeth: 28, color: light-bluish-gray, in_set: true, title: "Technic Gear 28 Tooth Double Bevel"}
+gear-36-double-bevel: {ldraw: "32498", kind: gear, teeth: 36, color: black, in_set: true, title: "Technic Gear 36 Tooth Double Bevel"}
+gear-40: {ldraw: "3649", kind: gear, teeth: 40, title: "Technic Gear 40 Tooth"}
+worm: {ldraw: "4716", kind: gear, teeth: 1, title: "Technic Worm Gear 2L"}
+rack-7: {ldraw: "87761", kind: gear, color: black, in_set: true, title: "Technic Gear Rack 1 x 7 with Pegholes and Axleholes"}
+rack-13: {ldraw: "64781", kind: gear, color: black, in_set: true, title: "Technic Gear Rack 1 x 13 with Pegholes and Axleholes"}
+gear-ring-quarter: {ldraw: "24121", kind: gear, teeth: 35, color: black, in_set: true, title: "Technic Gear Ring Quarter 11 x 11 with 35 Teeth"}
+turntable-28-top: {ldraw: "99010", kind: gear, teeth: 28, color: light-bluish-gray, in_set: true, title: "Technic Turntable 28 Tooth Top"}
+turntable-28-base: {ldraw: "99009", kind: turntable, color: black, in_set: true, title: "Technic Turntable 28 Tooth Bottom"}
+turntable-60-top: {ldraw: "18938", kind: gear, teeth: 60, color: black, in_set: true, title: "Technic Turntable 60 Tooth Top"}
+turntable-60-base: {ldraw: "18939", kind: turntable, color: light-bluish-gray, in_set: true, title: "Technic Turntable 60 Tooth Bottom"}
+# Wheels and tires
+wheel-56: {ldraw: "39367p01", kind: wheel, diameter_mm: 56, color: black, in_set: true, title: "Wheel 14 x 48 with 4 Spokes with Integral Medium Azure Tyre"}
+wheel-88: {ldraw: "49295p01", kind: wheel, diameter_mm: 88, color: black, in_set: true, title: "Wheel 14 x 80 with 4 Spokes with Integral Medium Azure Tyre"}
+wheel-18: {ldraw: "56903", kind: wheel, diameter_mm: 18, color: white, in_set: true, title: "Wheel Rim 8 x 18 with Deep Centre Groove and Axle Hole"}
+tire-23: {ldraw: "61254", kind: tire, diameter_mm: 23, color: black, in_set: true, title: "Tyre 7/ 45 x 17 Offset Tread with Middle Band"}
+pulley: {ldraw: "4185a", kind: wheel, color: black, in_set: true, title: "Technic Wedge Belt Wheel - Not Reinforced"}
+pulley-tire: {ldraw: "2815", kind: tire, color: black, in_set: true, title: "Technic Wedge Belt Wheel Tyre"}
+ball-19: {ldraw: "52629", kind: ball, color: white, in_set: true, title: "Technic Ball 19mm for Ball Castor"}
+# SPIKE Prime electronics
+spike-hub: {ldraw: "45601c01", kind: hub, color: white, in_set: true, title: "Electric Powered Up 6 Port Hub with Yellow Bottom"}
+spike-large-motor: {ldraw: "54675c01", kind: motor, max_speed_dps: 1050, color: white, in_set: true, title: "Electric Powered Up Large Angular Motor with Medium Azure Back with Coiled Cable"}
+spike-medium-motor: {ldraw: "54696p01c01", kind: motor, max_speed_dps: 1110, color: white, in_set: true, title: "Electric Powered Up Medium Angular Motor with Medium Azure Back and Hub with Coiled Cable"}
+spike-color-sensor: {ldraw: "37308c01", kind: sensor, color: white, in_set: true, title: "Electric Powered Up Colour Sensor with Coiled Cable"}
+spike-distance-sensor: {ldraw: "37316c01", kind: sensor, color: white, in_set: true, title: "Electric Powered Up Distance Sensor with Coiled Cable"}
+spike-force-sensor: {ldraw: "37312c01", kind: sensor, color: white, in_set: true, title: "Electric Powered Up Force Sensor with Coiled Cable"}
+# Panels
+panel-3x11: {ldraw: "15458", kind: panel, color: black, in_set: true, title: "Technic Panel 3 x 11"}
+panel-curved-3x7: {ldraw: "24119", kind: panel, color: black, in_set: true, title: "Technic Panel Smooth 7 x 2 x 3"}
+panel-curved-3x11: {ldraw: "11954", kind: panel, color: medium-azure, in_set: true, title: "Technic Panel Smooth 11 x 2 x 3 with 10 Front Pin Holes"}
+# Bricks, plates and other parts
+brick-2x2: {ldraw: "3003", kind: brick, color: white, in_set: true, title: "Brick 2 x 2"}
+brick-2x2-round: {ldraw: "3941", kind: brick, color: white, in_set: true, title: "Brick 2 x 2 Round without Reinforcement"}
+brick-2x4-axle-holes: {ldraw: "39789", kind: brick, color: magenta, in_set: true, title: "Brick 2 x 4 with 3 Axleholes Vertical"}
+brick-curved-3x2: {ldraw: "24309", kind: brick, color: yellow, in_set: true, title: "Slope Brick Curved 3 x 2"}
+brick-curved-6x1: {ldraw: "42022", kind: brick, color: yellow, in_set: true, title: "Slope Brick Curved 6 x 1"}
+brick-curved-6x2: {ldraw: "44126", kind: brick, color: black, in_set: true, title: "Slope Brick Curved 6 x 2"}
+slope-curved-8x3-right: {ldraw: "41749", kind: brick, color: medium-azure, in_set: true, title: "Slope Brick Round 3 x 8 x 2 Right"}
+slope-curved-8x3-left: {ldraw: "41750", kind: brick, color: medium-azure, in_set: true, title: "Slope Brick Round 3 x 8 x 2 Left"}
+slope-1x2: {ldraw: "85984", kind: brick, color: yellow, in_set: true, title: "Slope Brick 31 1 x 2 x 0.667"}
+windscreen-8x6: {ldraw: "41751", kind: brick, color: medium-azure, in_set: true, title: "Windscreen 8 x 6 x 2 Curved"}
+plate-2x2-round-axle: {ldraw: "4032a", kind: plate, color: medium-azure, in_set: true, title: "Plate 2 x 2 Round with Axlehole"}
+plate-2x2-jumper: {ldraw: "18674", kind: plate, color: medium-azure, in_set: true, title: "Plate 2 x 2 Round with 1 Centre Stud"}
+plate-2x8-holes: {ldraw: "3738", kind: plate, color: black, in_set: true, title: "Technic Plate 2 x 8 with Holes"}
+plate-2x16: {ldraw: "4282", kind: plate, color: magenta, in_set: true, title: "Plate 2 x 16"}
+bracket-5x2: {ldraw: "11215", kind: plate, color: white, in_set: true, title: "Bracket 5 x 2 x 1.333 with Understud in Centre"}
+tile-2x2-round: {ldraw: "14769", kind: plate, color: white, in_set: true, title: "Tile 2 x 2 Round with Round Underside Stud"}
+tile-2x2-round-hole: {ldraw: "15535", kind: plate, color: black, in_set: true, title: "Tile 2 x 2 Round with Hole"}
+tile-1x1-round: {ldraw: "98138", kind: plate, color: black, in_set: true, title: "Tile 1 x 1 Round with Groove"}
+dish-6x6: {ldraw: "44375b", kind: plate, color: trans-clear, in_set: true, title: "Dish 6 x 6 Inverted with Solid Studs"}
+technic-tooth: {ldraw: "48267", kind: misc, color: white, in_set: true, title: "Technic Tooth 1 x 3 with Axlehole with Straight Bottom Cavity"}
+cable-clip: {ldraw: "49283", kind: misc, color: red, in_set: true, title: "Technic Cable Clip"}
+chicken: {ldraw: "95342", kind: misc, color: white, in_set: true, title: "Animal Chicken"}

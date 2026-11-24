@@ -1,0 +1,28 @@
+tdl: 0.1
+name: Wheel on an axle
+
+# The simplest model: a wheel-56 on an axle-7 that turns in the middle holes of two
+# parallel beam-5s. A bush on each side of the beam pair stops the axle sliding, and
+# two axle-4 spacers through the end holes hold the beams in line.
+# Expected motion: the axle and wheel turn together as one body. describe counts that as
+# 1 degree of freedom not driven by a motor and lists the two spacers as spinning freely
+# in place.
+parts:
+  beam_a: {part: beam-5, color: black}
+  beam_b: {part: beam-5, color: black}
+  spacer_1: {part: axle-4}
+  spacer_2: {part: axle-4}
+  axle: {part: axle-7}
+  bush_in: {part: bush, color: red}
+  bush_out: {part: bush, color: red}
+  wheel: {part: wheel-56}
+
+anchor: beam_a
+
+connect:
+  - {insert: spacer_1, into: [beam_a.hole[1], beam_b.hole[1]], at: [1, 3]}
+  - {insert: spacer_2, into: [beam_a.hole[5], beam_b.hole[5]], at: [1, 3]}
+  - {insert: axle, into: [beam_a.hole[3], beam_b.hole[3]], at: [1.5, 3.5]}
+  - {mount: bush_in, on: axle, at: 0.5}
+  - {mount: bush_out, on: axle, at: 4.5}
+  - {mount: wheel, on: axle, at: 6}

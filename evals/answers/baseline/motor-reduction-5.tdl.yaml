@@ -1,0 +1,22 @@
+tdl: 0.1
+name: Motor reduction 5:1
+parts:
+  beam: {part: beam-9, color: black}
+  motor: {part: spike-large-motor}
+  in_axle: {part: axle-3, color: red}
+  out_axle: {part: axle-8, color: black}
+  small: {part: gear-8}
+  big: {part: gear-40}
+  out_bush: {part: bush}
+anchor: beam
+connect:
+  - join: [beam.hole[3], motor.bottom[1]]
+  - join: [beam.hole[7], motor.bottom[2]]
+  - {insert: in_axle, into: motor.output, at: 0.5}
+  - {mount: small, on: in_axle, at: 1.5}
+  - {insert: out_axle, into: beam.hole[8], at: 1.5}
+  - {mount: out_bush, on: out_axle, at: 0.5}
+  - {mount: big, on: out_axle, at: 6.5}
+  - {mesh: [small, big]}
+electronics:
+  ports: {A: motor}

@@ -1,0 +1,14 @@
+tdl: 0.1
+name: Turntable with gear drive
+parts:
+  base: {part: turntable-28-base}
+  top: {part: turntable-28-top}
+  drive_axle: {part: axle-4, color: red}
+  gear: {part: gear-8}
+anchor: base
+connect:
+  - {place: base, pose: {pos: [0, 0, 0], rot: [0, 0, 0]}}
+  - {place: top, pose: {pos: [0, 0, 0], rot: [0, 0, 0]}}
+  - {place: drive_axle, pose: {pos: [2.25, 0, 0], rot: [0, 0, 90]}}
+  - {mount: gear, on: drive_axle, at: 2}
+  - {mesh: [gear, top]}

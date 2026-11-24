@@ -13,10 +13,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
-      - run: uv sync --python 3.13
-      - run: uv run ruff check src tests
-      - run: uv run ruff format --check src tests
+      - run: uv sync --no-group full --python 3.13
+      - run: uv run --no-sync ruff check src tests
+      - run: uv run --no-sync ruff format --check src tests
       # Runners have no GPU and no LDraw library, so render and library tests skip.
-      - run: uv run pytest -q -rs
+      - run: uv run --no-sync pytest -q -rs
         env:
           TECHNIK_NO_GPU: "1"

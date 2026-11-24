@@ -43,6 +43,7 @@ _COLOUR = re.compile(r"^\s*0\s+!COLOUR\s+(\S+)\s+(.*)$", re.I)
 class ColorTable:
     def __init__(self, ldconfig_text: str | None = None):
         self.colors: dict[int, Color] = {}
+        self._names: dict[str, int] | None = None
         if ldconfig_text:
             self._parse(ldconfig_text)
         self.colors.setdefault(MAIN, Color(MAIN, "Main_Colour", (0.5, 0.5, 0.5), (0.2, 0.2, 0.2)))
@@ -110,3 +111,23 @@ class ColorTable:
 
     def is_main(self, code: int) -> bool:
         return code in (MAIN, EDGE)
+
+
+def color_key(name: str) -> str:
+    """Normalized color name: lower case, hyphens, American 'gray'."""
+    return name.strip().lower().replace("_", "-").replace(" ", "-").replace("grey", "gray")
+
+
+def lookup(table: ColorTable, value: str | int) -> int | None:
+    """LDraw color code for a name such as ``dark-bluish-gray``, a code, or None."""
+    if isinstance(value, int):
+        return value if value in table.colors or value >= 0x2000000 else None
+    s = str(value).strip()
+    if s.lstrip("-").isdigit():
+        return lookup(table, int(s))
+    if s.startswith("#") and len(s) == 7:
+        return 0x2000000 | int(s[1:], 16)
+    key = color_key(s)
+    if table._names is None:
+        table._names = {color_key(c.name): code for code, c in table.colors.items()}
+    return table._names.get(key)

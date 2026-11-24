@@ -1,0 +1,32 @@
+tdl: 0.1
+name: SPIKE wheel module
+
+# A spike-large-motor lies on its right side across two parallel beam-11s, held by four
+# pins, so the housing is fixed to the beams. A spike-hub hangs under the same beams on
+# four more pins. A wheel-56 sits on an axle-4 in the motor output. Expected: the wheel
+# turns 1:1 with the motor output, the only degree of freedom. The motor is on port A.
+
+parts:
+  beam_top: {part: beam-11, color: black}
+  beam_bot: {part: beam-11, color: black}
+  motor: {part: spike-large-motor}
+  hub: {part: spike-hub}
+  wheel_axle: {part: axle-4, color: black}
+  wheel: {part: wheel-56}
+
+anchor: beam_top
+
+connect:
+  - join: [beam_top.hole[2], motor.right[1]]
+  - join: [beam_top.hole[8], motor.right[5]]
+  - join: [beam_bot.hole[2], motor.right[2]]
+  - join: [beam_bot.hole[8], motor.right[6]]
+  - {join: [beam_top.hole[1], hub.left[1]], side: "-"}
+  - {join: [beam_top.hole[9], hub.left[6]], side: "-"}
+  - {join: [beam_bot.hole[1], hub.left[3]], side: "-"}
+  - {join: [beam_bot.hole[9], hub.left[8]], side: "-"}
+  - {insert: wheel_axle, into: motor.output, at: 0.5}
+  - {mount: wheel, on: wheel_axle, at: 3}
+
+electronics:
+  ports: {A: motor}

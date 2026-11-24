@@ -12,6 +12,25 @@ This plan covers five things you asked for:
 
 Facts in this plan were checked against the sources listed at the end on November 23, 2026.
 
+## Status on November 24, 2026
+
+All milestones from M0 to M11 are built and tested, and the table below gives the result for each one. Three exit criteria couldn't be checked as written. For M3, LeoCAD isn't installed here, so each exported `.mpd` was rendered with the library's own LDraw renderer and compared pixel by pixel with the TDL render instead. For M6, no API key was available for `technik eval run`, so the baseline in `evals/baseline.md` was run with Claude Sonnet 5.5 through Claude Code agents. For M9, a `.llsp3` file saved from the SPIKE App reads, converts both ways and runs, but there's no physical robot here for the 5-degree comparison with real motor angles.
+
+| Milestone | Result |
+|---|---|
+| M2 | The catalog has 153 parts, with connectors from the LDCad shadow library, hand-written overrides and the gear table, a check sheet for every part, and SPIKE motors split into a housing and a turning output. |
+| M3 | All five books of the LEGO Education Advanced Driving Base instructions are transcribed into TDL, and every connection places without error (234 parts in the assembled robot). The overlap check still finds 25 overlaps in the assembled robot, and its wheels sit about 16 mm above its ball casters, so the transcription needs another pass against the books. `.mpd` export round-trips to the same placement. |
+| M4 | The four-bar closes with 1 degree of freedom, the reduction example gives 15:1 as calculated by hand, and every diagnostic code has its own test. |
+| M5 | The library writes build-step PDFs, four-view sheets and selection-colored renders, and renders Blender Cycles stills on the GPU. |
+| M6 | The LLM toolkit has the part reference, a prompt pack with 10 worked examples, a JSON Schema, an MCP server, 40 eval tasks with a baseline of 35 passed, and LDraw import. |
+| M7 | The reduction's output turns at 1/15 of the input speed, the four-bar runs through full turns, and the glTF animation plays in the three.js viewer. |
+| M8 | `motor.run_for_degrees(port.A, 360, 500)` turns the output of the 15:1 train by 24.0 degrees on the virtual hub. |
+| M9 | The `.llsp3` reader and writer, the text form of word blocks, the interpreter and the Blockly editor all work and are tested. |
+| M10 | MuJoCo simulates motor torque limits, gear backlash, tire friction and a floor mat, and both the compact driving base and the Advanced Driving Base follow a line with their color sensors. |
+| M11 | A generated 15-hole beam has the same connectors as LDraw `32278`, and generated or imported parts join the catalog. |
+
+Backlash, tire slip and member flex are in the simulation so that students can design robots that keep working despite them. Gear backlash and tire friction are part of M10, and `describe` reports the play in each gear train, the force pushing gears apart at motor stall, and gears that sit on overhanging axles. Beam and axle flex, gear separation under load and tooth skipping are proposed as M12 in `docs/research/backlash-slip-flex.md`, together with a plan for measuring them, because none of those values has been measured for LEGO parts.
+
 ## Decisions
 
 These are the choices the rest of the plan depends on. Each one is explained in its own section.
