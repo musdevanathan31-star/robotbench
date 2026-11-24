@@ -1,0 +1,19 @@
+0 Test Cube 20 LDU
+0 Name: cube.dat
+0 !LDRAW_ORG Part
+0 BFC CERTIFY CCW
+0 // top: plain placement
+1 16 0 -10 0 10 0 0 0 10 0 0 0 10 face.dat
+0 // bottom: mirrored matrix, winding must flip from the determinant
+1 16 0 10 0 10 0 0 0 -10 0 0 0 10 face.dat
+0 // front (-Z): proper rotation
+1 16 0 0 -10 10 0 0 0 0 -10 0 10 0 face.dat
+0 // back (+Z): same rotation as the front, flipped by INVERTNEXT
+0 BFC INVERTNEXT
+1 16 0 0 10 10 0 0 0 0 -10 0 10 0 face.dat
+0 // left (-X)
+1 16 -10 0 0 0 10 0 0 0 10 10 0 0 face.dat
+0 // right (+X): in a CW subpart with a fixed color
+1 16 0 0 0 1 0 0 0 1 0 0 0 1 s/cubes01.dat
+0 // a conditional line along the top front edge
+5 24 -10 -10 -10 10 -10 -10 0 -10 0 0 0 -10

@@ -1,0 +1,27 @@
+"""Cache locations. Override the cache root with the TECHNIK_CACHE environment variable."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from platformdirs import user_cache_dir
+
+
+def cache_root() -> Path:
+    env = os.environ.get("TECHNIK_CACHE")
+    root = Path(env) if env else Path(user_cache_dir("technik", appauthor=False))
+    root.mkdir(parents=True, exist_ok=True)
+    return root
+
+
+def ldraw_dir() -> Path:
+    d = cache_root() / "ldraw"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def mesh_cache_dir() -> Path:
+    d = cache_root() / "meshes"
+    d.mkdir(parents=True, exist_ok=True)
+    return d

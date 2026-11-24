@@ -1,0 +1,16 @@
+0 FILE main.ldr
+0 Test model with a submodel used twice
+0 Name: main.ldr
+1 16 0 0 0 1 0 0 0 1 0 0 0 1 cube.dat
+0 STEP
+1 4 40 0 0 1 0 0 0 1 0 0 0 1 sub.ldr
+1 16 -40 0 0 0 0 1 0 1 0 -1 0 0 sub.ldr
+0 STEP
+1 14 0 30 0 1 0 0 0 1 0 0 0 1 plate.dat
+1 7 0 0 60 1 0 0 0 1 0 0 0 1 notapart.dat
+0 NOFILE
+0 FILE sub.ldr
+0 Name: sub.ldr
+1 16 0 0 0 1 0 0 0 1 0 0 0 1 cube.dat
+1 0 0 -20 0 1 0 0 0 1 0 0 0 1 cube.dat
+0 NOFILE
