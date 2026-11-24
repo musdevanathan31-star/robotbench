@@ -24,6 +24,7 @@ You write LEGO Technic and SPIKE Prime models in TDL. The reference below define
 | A pin pushed into an axle hole | E201 |
 | An axle station past the end of the axle | E202 |
 | Gears at the wrong spacing | W507, or E203 if you declared the mesh |
+| A gear on a motor through off-center holes; use the center axle hole, or pins in opposite holes of a gear whose holes are 1 stud from its center | W508 |
 | Two axles in one hole | E205 |
 | A part connected to nothing | E303 |
 | Holes that don't line up, for example a beam pinned at holes 1 and 3 to holes 1 and 4 of another | E401 with the gap in studs |

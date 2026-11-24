@@ -228,6 +228,23 @@ def corner_points(model: Model, hidden: set[str] | None = None) -> np.ndarray:
     return np.concatenate(pts) if pts else np.zeros((8, 3))
 
 
+def view_direction(view: str) -> tuple[np.ndarray, np.ndarray]:
+    """Direction from the target toward the camera, and the up vector, for a view string."""
+    if view in VIEWS:
+        return tuple(np.array(v, float) for v in VIEWS[view])
+    try:
+        az, el = (np.radians(float(v)) for v in view.split(","))
+    except ValueError:
+        raise ValueError(
+            f"unknown view {view!r}; use one of {', '.join(VIEWS)} or AZ,EL in degrees"
+        ) from None
+    d = np.array([np.sin(az) * np.cos(el), np.sin(el), np.cos(az) * np.cos(el)])
+    up = np.array([0.0, 1.0, 0.0])
+    if abs(d[1]) > 0.999:
+        up = np.array([-np.sin(az), 0.0, -np.cos(az)]) * np.sign(d[1])
+    return d, up
+
+
 def fit_view(
     points: np.ndarray,
     view: str,
@@ -236,10 +253,13 @@ def fit_view(
     margin: float = 0.06,
     fov: float = 30.0,
 ) -> View:
-    """Place a camera for a named view so that all points fit with a margin."""
-    if view not in VIEWS:
-        raise ValueError(f"unknown view {view!r}; use one of {', '.join(VIEWS)}")
-    direction, up = (np.array(v, float) for v in VIEWS[view])
+    """Place a camera for a view so that all points fit with a margin.
+
+    ``view`` is a name from VIEWS or "AZ,EL" in degrees. The azimuth turns from the front (+Z in
+    the scene, LDraw -Z) toward the right (+X), and the elevation is the angle above the horizon,
+    so "45,30" is close to "iso".
+    """
+    direction, up = view_direction(view)
     direction /= np.linalg.norm(direction)
     lo, hi = points.min(0), points.max(0)
     target = (lo + hi) / 2

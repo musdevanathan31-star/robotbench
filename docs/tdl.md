@@ -238,6 +238,7 @@ Import paths are relative to the importing file.
 | W505 | Axle placed without `at`, so it was centered |
 | W506 | Part with no connections |
 | W507 | Two gears close to meshing but at the wrong spacing |
+| W508 | A gear turns about an axis that misses its center, for example a 24-tooth gear pinned to a motor through two of its off-center holes |
 
 ## Working method
 

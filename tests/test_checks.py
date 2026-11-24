@@ -37,6 +37,20 @@ def codes(a):
     return [d.code for d in a.diagnostics]
 
 
+GEAR_ON_MOTOR = """tdl: 0.1
+parts:
+  motor: {{part: spike-medium-motor}}
+  gear: {{part: {gear}}}
+  p1: {{part: pin-friction}}
+  p2: {{part: pin-friction}}
+connect:
+  - {{insert: p1.a, into: gear.{h1}}}
+  - {{insert: p2.a, into: gear.{h2}}}
+  - {{insert: p1.b, into: motor.output_pin[1]}}
+  - {{insert: p2.b, into: motor.{o2}}}
+"""
+
+
 FRAME = """tdl: 0.1
 parts:
   b1: {part: beam-9}
@@ -96,6 +110,7 @@ CASES = {
     + "  g1: {part: gear-8}\n  g2: {part: gear-16}\nconnect:\n"
     + AXLES
     + "  - {mount: g1, on: ax_a, at: 2}\n  - {mount: g2, on: ax_b, at: 2}\n",
+    "W508": GEAR_ON_MOTOR.format(gear="gear-24", h1="hole[1]", h2="hole[5]", o2="output_pin[2]"),
 }
 
 
@@ -146,3 +161,13 @@ def test_describe_mentions_ratio(cat):
     text = describe(a, run_checks(a, collisions=False))
     assert "out_axle 70 deg/s, same direction" in text
     assert "3:1" in text and "5:1" in text
+
+
+def test_gear_pinned_through_opposite_holes_is_centered(cat):
+    a = run(
+        cat,
+        GEAR_ON_MOTOR.format(
+            gear="gear-28-double-bevel", h1="hole[1]", h2="hole[5]", o2="output_pin[3]"
+        ),
+    )
+    assert "W508" not in codes(a), [d.message for d in a.diagnostics]

@@ -119,4 +119,4 @@ def test_advanced_driving_base_follows_a_line(ldraw):
     src = (EXAMPLES / "programs" / "adb-line-follow.py").read_text(encoding="utf-8")
     r = run(EXAMPLES / "spike" / "advanced-driving-base" / "robot.tdl.yaml", src, seconds=12)
     assert r.distance_travelled() > 0.6
-    assert r.worst(after=1.0) < 0.06  # a long sensor arm makes it weave more than the compact base
+    assert r.worst(after=1.0) < 0.03  # within 3 cm of the line

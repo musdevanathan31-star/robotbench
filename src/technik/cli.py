@@ -82,11 +82,19 @@ def render(
     view: Annotated[
         str,
         typer.Option(
-            help="iso, iso-back, front, back, left, right, top, bottom, or sheet "
+            help="iso, iso-back, front, back, left, right, top, bottom, AZ,EL in degrees "
+            "(azimuth from the front toward the right, elevation above the horizon), or sheet "
             "for four views in one image"
         ),
     ] = "iso",
     size: Annotated[str, typer.Option(help="Image size as WIDTHxHEIGHT")] = "1280x960",
+    step: Annotated[
+        int | None,
+        typer.Option(
+            help="TDL only: show the model after this build step, with the parts added in "
+            "that step in color and earlier parts faded"
+        ),
+    ] = None,
     edges: Annotated[bool, typer.Option(help="Draw instruction-style outlines")] = True,
     perspective: Annotated[bool, typer.Option(help="Perspective instead of orthographic")] = False,
     cables: Annotated[bool, typer.Option(help="Show the coiled cables on electronics")] = False,
@@ -94,13 +102,21 @@ def render(
     highlight: Annotated[
         str, typer.Option(help="TDL part ids to show in color, comma-separated; others gray")
     ] = "",
-    engine: Annotated[str, typer.Option(help="builtin (pygfx) or blender (Cycles)")] = "builtin",
+    engine: Annotated[
+        str, typer.Option(help="builtin (pygfx), blender (Cycles) or leocad (LeoCAD)")
+    ] = "builtin",
     samples: Annotated[int, typer.Option(help="Cycles samples for --engine blender")] = 128,
 ) -> None:
     """Render an LDraw or TDL model to a PNG file."""
     from technik.render.offscreen import render_file
 
     w, _, h = size.lower().partition("x")
+    if engine == "leocad":
+        from technik.render.leocad import render_leocad
+
+        render_leocad(model, out, view=view, size=(int(w), int(h)), perspective=perspective)
+        typer.echo(f"Wrote {out} with LeoCAD.")
+        return
     if engine == "blender":
         from technik.render.blender import render_blender
         from technik.tdl.render import is_tdl, to_model
@@ -115,6 +131,17 @@ def render(
             m = ldmodel.load(model, cables=cables)
         info = render_blender(m, out, view=view, size=(int(w), int(h)), samples=samples)
         typer.echo(f"Wrote {out} with Blender Cycles on {info['device']}.")
+        return
+    if step is not None:
+        from technik.render.instructions import part_steps, step_model
+        from technik.render.offscreen import render_model, save_png
+        from technik.tdl.assemble import load
+
+        asm = load(model)
+        m = step_model(asm, step, part_steps(asm))
+        img = render_model(m, view=view, size=(int(w), int(h)), perspective=perspective)
+        save_png(img, out)
+        typer.echo(f"Wrote {out}.")
         return
     if highlight:
         from technik.render.instructions import selection_model

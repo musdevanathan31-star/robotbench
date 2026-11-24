@@ -92,3 +92,27 @@ def test_m1_exit_500_part_model_under_5_s(ldraw, gpu):
     stats = render_file(DATA / "omr" / "42037-1.mpd", OUTPUT / "42037_iso.png", size=(1280, 960))
     assert stats["instances"] == 498
     assert stats["timing"]["total"] < 5.0, stats["timing"]
+
+
+def test_view_direction_accepts_azimuth_and_elevation():
+    from technik.render.scene import view_direction
+
+    d, up = view_direction("0,0")
+    assert np.allclose(d, [0, 0, 1]) and np.allclose(up, [0, 1, 0])
+    d, _ = view_direction("90,0")
+    assert np.allclose(d, [1, 0, 0])
+    d, up = view_direction("0,90")
+    assert np.allclose(d, [0, 1, 0]) and np.allclose(up, [0, 0, -1])
+    iso = np.array(VIEWS["iso"][0])
+    d, _ = view_direction("45,30")
+    assert np.dot(d, iso / np.linalg.norm(iso)) > 0.99
+    with pytest.raises(ValueError):
+        view_direction("sideways")
+
+
+def test_leocad_camera_angles_follow_view():
+    from technik.render.leocad import camera_angles
+
+    assert np.allclose(camera_angles("front"), (0, 0), atol=1e-6)
+    assert np.allclose(camera_angles("40,30"), (30, 40), atol=1e-6)
+    assert np.allclose(camera_angles("right"), (0, 90), atol=1e-6)

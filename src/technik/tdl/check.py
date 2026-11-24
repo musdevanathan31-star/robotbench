@@ -14,7 +14,7 @@ from technik.tdl.diagnostics import Diagnostic
 
 
 def run_checks(asm: Assembly, collisions: bool = True) -> Mechanism | None:
-    """Add E203, E301, E402 and W507 diagnostics to the assembly. Returns the mechanism."""
+    """Add E203, E301, E402, W507 and W508 diagnostics to the assembly. Returns the mechanism."""
     if not asm.placed():
         return None
     mech = analyze(asm)
@@ -35,6 +35,19 @@ def run_checks(asm: Assembly, collisions: bool = True) -> Mechanism | None:
                 f"{need / cn.STUD:.2f}.",
                 "Move one axle, or use gears whose teeth add up to 16 times the spacing in studs.",
                 asm.instances[b].line,
+            )
+        )
+    for gid, off in _off_center_gears(asm, mech):
+        inst = asm.instances[gid]
+        asm.diagnostics.append(
+            Diagnostic(
+                "W508",
+                inst.path,
+                f"{inst.part.name} '{gid}' turns about an axis {off / cn.STUD:.2f} studs from "
+                "its center, so it wobbles and can't stay in mesh.",
+                "Mount a gear through its center hole, or with pins in opposite holes into "
+                "holes that are centered on the shaft.",
+                inst.line,
             )
         )
     for motor in _motors(asm):
@@ -65,6 +78,35 @@ def run_checks(asm: Assembly, collisions: bool = True) -> Mechanism | None:
                 )
             )
     return mech
+
+
+def _off_center_gears(asm: Assembly, mech: Mechanism) -> list[tuple[str, float]]:
+    """Gears whose rigid body turns about a parallel axis that misses the gear's center."""
+    out = []
+    for inst in asm.placed():
+        gear = inst.part.gear
+        if gear is None or inst.matrix is None or (inst.id, "main") not in mech.group_of:
+            continue
+        g = mech.group(inst.id)
+        if g == mech.ground:
+            continue
+        frame = inst.matrix @ gear.frame()
+        center, axis = frame[:3, 3], frame[:3, 2]
+        offsets = []
+        for j in mech.joints:
+            if j.kind not in ("revolute", "motor") or g not in (
+                mech.group_of.get(j.a),
+                mech.group_of.get(j.b),
+            ):
+                continue
+            ax = j.axis / np.linalg.norm(j.axis)
+            if abs(float(np.dot(ax, axis))) < 0.99:
+                continue
+            d = center - j.point
+            offsets.append(float(np.linalg.norm(d - np.dot(d, ax) * ax)))
+        if offsets and min(offsets) > 1.0:
+            out.append((inst.id, min(offsets)))
+    return out
 
 
 def _mesh_message(asm: Assembly, a: str, b: str) -> str:

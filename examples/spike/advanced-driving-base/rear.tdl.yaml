@@ -1,15 +1,49 @@
 tdl: 0.1
 name: Advanced Driving Base, rear part
 
-# Book 4 of 5 of the LEGO SPIKE Prime Advanced Driving Base instructions.
-# Side a of the motor (motor.left holes) carries hbeam_a, the white brackets,
-# the 13-long beams and the yellow joiners. Side b (motor.right holes) carries
-# hbeam_b, the 9-long side beams, the cable clip and the 7-long posts.
-# "out" is the white output end of the motor, "tail" the azure cable end.
-# The medium motor is colored white so its front body renders white; the azure
-# back and hub keep their fixed LDraw colors.
+# Book 4 of 5 of the LEGO SPIKE Prime Advanced Driving Base instructions
+# (refs/spike-bi/png/b4p01.png to b4p31.png). TDL step N is book step N.
+#
+# Axes: the place statement on base_beam_a turns the part so that it sits in
+# the robot's frame (robot.tdl.yaml): -Y up, +X toward the front of the robot
+# (the hub), -Z toward the robot's right side. The medium motor ends up with no
+# rotation: its output faces up, its white output end points to the robot's
+# right (-Z) and its azure cable end to the robot's left (+Z). The place
+# statement puts the motor center at the origin. To put the motor center at P
+# (studs) in robot.tdl.yaml, use {pose: {pos: P + [1, 2, 3], rot: [0, 180, -90]}}.
+# "out" in a part id means the white output end of the motor (robot right),
+# "tail" the azure cable end (robot left).
+# Motor side "left" (motor.left holes, -X, the robot's rear) carries hbeam_a,
+# the two brackets and the 13-long beams. Motor side "right" (motor.right
+# holes, +X, toward the hub) carries hbeam_b, the 9-long beams, the cable clip
+# and the two 7-long posts.
+#
+# Ports used by book 5 (b5p12 to b5p17, steps 9 to 14):
+#   hub_axle_right, hub_axle_left   black axles at the top of the posts; step 9
+#                                   puts them into the hub's lower side holes
+#   post_axle_right, post_axle_left black axles at the bottom of the posts; they
+#                                   go into the front frame and step 14 puts a
+#                                   bush on each
+#   block_right_top/_mid/_bottom    holes of the gray cross block beside the
+#   block_left_top/_mid/_bottom     white end (right) and the azure end (left);
+#                                   step 9 pushes the blue pins of the side
+#                                   frames into them from the front (+X side),
+#                                   the top and bottom holes, 2 studs apart
+#   frame_front_right, frame_front_left
+#                                   front corners of the magenta frame (hole[26]
+#                                   and hole[1], the holes robot.tdl.yaml used)
+#   red_pin_right, red_pin_left     bush holes of the red pins at the back of
+#                                   the frame; book 5 leaves them free for
+#                                   attachments
+# Positions in this file's frame (studs, motor center at the origin):
+#   gray block holes  x = -2, z = -3 (right) and z = +9 (left), y = -1, 0, +1,
+#                     hole axis along X
+#   hub axles         x = 3.5 to 5.5, y = -4, z = -1 (right) and z = +7 (left)
+#   post axles        x = 4.5 to 6.5, y = +2, z = -1 and z = +7
+# The medium motor (id motor) is hub port C.
 
 parts:
+  # steps 1 to 4: base
   base_beam_a: {part: beam-9, color: black}
   base_beam_b: {part: beam-9, color: black}
   base_conn_1: {part: pin-connector-3-4pins, color: light-bluish-gray}
@@ -20,11 +54,13 @@ parts:
   hbeam_pin_a6: {part: pin-friction, color: black}
   hbeam_pin_b4: {part: pin-friction, color: black}
   hbeam_pin_b6: {part: pin-friction, color: black}
+  # steps 5 and 6: motor
   motor: {part: spike-medium-motor, color: white}
   side_pin_out_top: {part: pin-friction, color: black}
   side_pin_out_bottom: {part: pin-friction, color: black}
   side_pin_tail_top: {part: pin-friction, color: black}
   side_pin_tail_bottom: {part: pin-friction, color: black}
+  # steps 7 to 10: magenta block and the two H-beams
   top_block: {part: beam-3x3-block, color: magenta}
   block_pin_a1: {part: pin-friction, color: black}
   block_pin_a3: {part: pin-friction, color: black}
@@ -32,6 +68,7 @@ parts:
   block_pin_b9: {part: pin-friction, color: black}
   hbeam_a: {part: beam-H-3x5, color: light-bluish-gray}
   hbeam_b: {part: beam-H-3x5, color: light-bluish-gray}
+  # steps 11 to 13: long gray pins on blue axle pins, and the 9-long beams
   long_pin_out_top: {part: pin-3-bush, color: light-bluish-gray}
   long_pin_out_bottom: {part: pin-3-bush, color: light-bluish-gray}
   long_pin_tail_top: {part: pin-3-bush, color: light-bluish-gray}
@@ -42,38 +79,45 @@ parts:
   long_pin_axle_tail_bottom: {part: axle-pin-friction, color: blue}
   side_beam_top: {part: beam-9, color: black}
   side_beam_bottom: {part: beam-9, color: black}
+  # steps 14 and 15: cable clip
   cable_clip_pin: {part: axle-pin-friction, color: blue}
   cable_clip: {part: cable-clip, color: medium-azure}
+  # steps 16 to 19: two brackets
   bracket_out_xblock_bottom: {part: cross-block-1x3, color: white}
-  bracket_out_axle_hub: {part: axle-3, color: yellow}
+  bracket_out_axle_block: {part: axle-3, color: yellow}
   bracket_out_axle_arm: {part: axle-3, color: yellow}
   bracket_out_block: {part: cross-block-3x2, color: light-bluish-gray}
   bracket_out_arm: {part: beam-2-axle, color: medium-azure}
   bracket_out_xblock_top: {part: cross-block-1x3, color: white}
   bracket_tail_xblock_bottom: {part: cross-block-1x3, color: white}
-  bracket_tail_axle_hub: {part: axle-3, color: yellow}
+  bracket_tail_axle_block: {part: axle-3, color: yellow}
   bracket_tail_axle_arm: {part: axle-3, color: yellow}
   bracket_tail_block: {part: cross-block-3x2, color: light-bluish-gray}
   bracket_tail_arm: {part: beam-2-axle, color: medium-azure}
   bracket_tail_xblock_top: {part: cross-block-1x3, color: white}
+  # steps 20 to 22: 13-long beams
   beam13_bottom: {part: beam-13, color: medium-azure}
   beam13_pin_4: {part: pin-3-friction, color: blue}
   beam13_pin_10: {part: pin-3-friction, color: blue}
   beam13_top: {part: beam-13, color: medium-azure}
+  # steps 23 and 24: yellow joiners
   joiner_tail: {part: pin-joiner-round, color: yellow}
   joiner_out: {part: pin-joiner-round, color: yellow}
   joiner_tail_pin_bottom: {part: pin-friction, color: black}
   joiner_tail_pin_top: {part: pin-friction, color: black}
   joiner_out_pin_bottom: {part: pin-friction, color: black}
   joiner_out_pin_top: {part: pin-friction, color: black}
+  # steps 25 and 26: gear on the motor output
   gear: {part: gear-28-double-bevel, color: light-bluish-gray}
   gear_pin_1: {part: pin-friction, color: black}
   gear_pin_2: {part: pin-friction, color: black}
+  # steps 27 to 29: magenta frame
   top_frame: {part: frame-7x11, color: magenta}
   frame_red_pin_tail: {part: pin-3-bush, color: red}
   frame_red_pin_out: {part: pin-3-bush, color: red}
   frame_axle_pin_tail: {part: axle-pin-3-long-axle, color: black}
   frame_axle_pin_out: {part: axle-pin-3-long-axle, color: black}
+  # steps 30 and 31: posts
   side_post_tail: {part: beam-7, color: medium-azure}
   side_post_out: {part: beam-7, color: medium-azure}
   side_post_axle_pin_tail: {part: axle-pin-3-long-axle, color: black}
@@ -82,127 +126,188 @@ parts:
 anchor: base_beam_a
 
 connect:
-  # step 1
-  - {place: base_beam_a, pose: {pos: [0, 0, 0], rot: [0, 0, -90]}, step: true}
+  # step 1 (b4p01): two 4-pin connectors into holes 1, 3 and 7, 9 of a 9-long
+  # beam. base_beam_a ends up on the front (+X) side, under motor.right.
+  - {place: base_beam_a, pose: {pos: [1, 2, 3], rot: [0, 180, -90]}, step: true}
   - {insert: base_conn_1.pin[2], into: base_beam_a.hole[1]}
   - {insert: base_conn_1.pin[4], into: base_beam_a.hole[3]}
   - {insert: base_conn_9.pin[2], into: base_beam_a.hole[9]}
   - {insert: base_conn_9.pin[4], into: base_beam_a.hole[7]}
-  # step 2
+
+  # step 2 (b4p02): second 9-long beam on the other pins
   - {mount: base_beam_b.hole[1], on: base_conn_1.pin[1], step: true}
   - {mount: base_beam_b.hole[3], on: base_conn_1.pin[3]}
   - {mount: base_beam_b.hole[9], on: base_conn_9.pin[1]}
   - {mount: base_beam_b.hole[7], on: base_conn_9.pin[3]}
-  # step 3
-  - {insert: motor_pin_1.a, into: base_conn_1.hole[1], step: true}
+
+  # step 3 (b4p03): a pin standing up in the outer end hole of each connector
+  - {insert: motor_pin_1.a, into: base_conn_1.hole[1], side: "-", step: true}
   - {insert: motor_pin_9.a, into: base_conn_9.hole[1]}
-  # step 4
+
+  # step 4 (b4p04): pins in holes 4 and 6 of both beams, pointing outward
   - {insert: hbeam_pin_a4.a, into: base_beam_a.hole[4], side: "-", step: true}
   - {insert: hbeam_pin_a6.a, into: base_beam_a.hole[6], side: "-"}
   - {insert: hbeam_pin_b4.a, into: base_beam_b.hole[4]}
   - {insert: hbeam_pin_b6.a, into: base_beam_b.hole[6]}
-  # step 5
+
+  # step 5 (b4p05): medium motor on the two pins, output up
   - {mount: motor.bottom[4], on: motor_pin_1.b, step: true}
   - {mount: motor.bottom[1], on: motor_pin_9.b}
-  # step 6
+
+  # step 6 (b4p06): pins in the top and bottom holes at both ends of the
+  # motor's left side, the side above base_beam_b
   - {insert: side_pin_out_top.a, into: motor.left[1], step: true}
   - {insert: side_pin_out_bottom.a, into: motor.left[2]}
   - {insert: side_pin_tail_top.a, into: motor.left[5]}
   - {insert: side_pin_tail_bottom.a, into: motor.left[6]}
-  # step 7
+
+  # step 7 (b4p07, sub-assembly): pins in the four side holes of the magenta
+  # block
   - {insert: block_pin_a1.a, into: top_block.hole[1], step: true}
   - {insert: block_pin_a3.a, into: top_block.hole[3]}
   - {insert: block_pin_b7.a, into: top_block.hole[7]}
   - {insert: block_pin_b9.a, into: top_block.hole[9]}
-  # step 8
+
+  # step 8 (b4p08, sub-assembly): H-beam on two of them, hanging down
   - {insert: block_pin_a1.b, into: hbeam_a.hole[1], step: true}
   - {insert: block_pin_a3.b, into: hbeam_a.hole[3]}
-  # step 9
-  - {mount: hbeam_a.hole[7], on: hbeam_pin_a4.b, side: "-", step: true}
-  - {mount: hbeam_a.hole[9], on: hbeam_pin_a6.b}
-  # step 10
+
+  # step 9 (b4p09): the block sits on the motor; the H-beam's lower bar goes
+  # on the pins in holes 4 and 6 of base_beam_b
+  - {mount: hbeam_a.hole[7], on: hbeam_pin_b4.b, side: "-", step: true}
+  - {mount: hbeam_a.hole[9], on: hbeam_pin_b6.b}
+
+  # step 10 (b4p10, model turned around): second H-beam on the other side
   - {mount: hbeam_b.hole[1], on: block_pin_b7.b, step: true}
   - {mount: hbeam_b.hole[3], on: block_pin_b9.b}
-  - {mount: hbeam_b.hole[7], on: hbeam_pin_b4.b}
-  - {mount: hbeam_b.hole[9], on: hbeam_pin_b6.b}
-  # step 11
+  - {mount: hbeam_b.hole[7], on: hbeam_pin_a4.b}
+  - {mount: hbeam_b.hole[9], on: hbeam_pin_a6.b}
+
+  # step 11 (b4p11, sub-assembly): blue axle pins into the bush of four long
+  # gray pins
   - {insert: long_pin_axle_out_top.axle, into: long_pin_out_top.hole[1], step: true}
   - {insert: long_pin_axle_out_bottom.axle, into: long_pin_out_bottom.hole[1]}
   - {insert: long_pin_axle_tail_top.axle, into: long_pin_tail_top.hole[1]}
   - {insert: long_pin_axle_tail_bottom.axle, into: long_pin_tail_bottom.hole[1]}
-  # step 12
+
+  # step 12 (b4p12): into the four corner holes of the motor's right side
   - {insert: long_pin_axle_out_top.pin, into: motor.right[1], step: true}
   - {insert: long_pin_axle_out_bottom.pin, into: motor.right[2]}
   - {insert: long_pin_axle_tail_top.pin, into: motor.right[5]}
   - {insert: long_pin_axle_tail_bottom.pin, into: motor.right[6]}
-  # step 13
+
+  # step 13 (b4p13): two 9-long beams on the gray pins, hole 1 at the white end
   - {mount: side_beam_top.hole[1], on: long_pin_out_top.a, step: true}
   - {mount: side_beam_top.hole[9], on: long_pin_tail_top.a}
   - {mount: side_beam_bottom.hole[1], on: long_pin_out_bottom.a}
   - {mount: side_beam_bottom.hole[9], on: long_pin_tail_bottom.a}
-  # step 14
+
+  # step 14 (b4p14, sub-assembly): blue axle pin in the cable clip
   - {insert: cable_clip_pin.axle, into: cable_clip.hole[1], step: true}
-  # step 15
+
+  # step 15 (b4p15): clip in hole 6 of the upper 9-long beam, hanging down
   - {insert: cable_clip_pin.pin, into: side_beam_top.hole[6], angle: 90, step: true}
-  # step 16
-  - {insert: bracket_out_axle_hub, into: bracket_out_xblock_bottom.hole[1], at: 0.5, step: true}
+
+  # step 16 (b4p16, sub-assemblies): two 3-long axles standing in the axle
+  # holes of a white cross block, for each bracket
+  - {insert: bracket_out_axle_block, into: bracket_out_xblock_bottom.hole[1], at: 0.5, step: true}
   - {insert: bracket_out_axle_arm, into: bracket_out_xblock_bottom.hole[3], at: 0.5}
-  - {insert: bracket_tail_axle_hub, into: bracket_tail_xblock_bottom.hole[3], at: 0.5}
+  - {insert: bracket_tail_axle_block, into: bracket_tail_xblock_bottom.hole[3], at: 0.5}
   - {insert: bracket_tail_axle_arm, into: bracket_tail_xblock_bottom.hole[1], at: 0.5}
-  # step 17
-  - {mount: bracket_out_block.hole[2], on: bracket_out_axle_hub, at: 1.5, spin: 180, step: true}
+
+  # step 17 (b4p17): gray cross block on the outer axle, its row of three pin
+  # holes one stud farther out along the motor; azure 2-long arm on the inner
+  # axle, pointing back
+  - {mount: bracket_out_block.hole[2], on: bracket_out_axle_block, at: 1.5, spin: 180, step: true}
   - {mount: bracket_out_arm.hole[1], on: bracket_out_axle_arm, at: 1.5, spin: 270}
-  - {mount: bracket_tail_block.hole[2], on: bracket_tail_axle_hub, at: 1.5}
+  - {mount: bracket_tail_block.hole[2], on: bracket_tail_axle_block, at: 1.5}
   - {mount: bracket_tail_arm.hole[1], on: bracket_tail_axle_arm, at: 1.5, spin: 270}
-  # step 18
-  - {mount: bracket_out_xblock_top.hole[1], on: bracket_out_axle_hub, at: 2.5, step: true}
+
+  # step 18 (b4p18): second white cross block on top
+  - {mount: bracket_out_xblock_top.hole[1], on: bracket_out_axle_block, at: 2.5, step: true}
   - {mount: bracket_out_xblock_top.hole[3], on: bracket_out_axle_arm, at: 2.5}
-  - {mount: bracket_tail_xblock_top.hole[3], on: bracket_tail_axle_hub, at: 2.5}
+  - {mount: bracket_tail_xblock_top.hole[3], on: bracket_tail_axle_block, at: 2.5}
   - {mount: bracket_tail_xblock_top.hole[1], on: bracket_tail_axle_arm, at: 2.5}
-  # step 19
+
+  # step 19 (b4p19): brackets on the pins of step 6, through the middle holes
+  # of the white cross blocks
   - {mount: bracket_tail_xblock_top.hole[2], on: side_pin_tail_top.b, step: true}
   - {mount: bracket_tail_xblock_bottom.hole[2], on: side_pin_tail_bottom.b}
   - {mount: bracket_out_xblock_top.hole[2], on: side_pin_out_top.b}
   - {mount: bracket_out_xblock_bottom.hole[2], on: side_pin_out_bottom.b}
-  # step 20
+
+  # step 20 (b4p20, sub-assembly): long blue pins in holes 4 and 10 of a
+  # 13-long beam, two studs sticking up
   - {insert: beam13_pin_4.a, into: beam13_bottom.hole[4], step: true}
   - {insert: beam13_pin_10.a, into: beam13_bottom.hole[10]}
-  # step 21
+
+  # step 21 (b4p21): the pins go up through the azure arms
   - {insert: beam13_pin_4.b, into: bracket_tail_arm.hole[2], step: true}
   - {insert: beam13_pin_10.b, into: bracket_out_arm.hole[2]}
-  # step 22
+
+  # step 22 (b4p22): second 13-long beam on top
   - {mount: beam13_top.hole[4], on: beam13_pin_4.c, step: true}
   - {mount: beam13_top.hole[10], on: beam13_pin_10.c}
-  # step 23
+
+  # step 23 (b4p23, sub-assembly): a pin in each end of two yellow joiners
   - {insert: joiner_tail_pin_bottom.b, into: joiner_tail.hole[1], step: true}
   - {insert: joiner_out_pin_bottom.b, into: joiner_out.hole[1]}
   - {insert: joiner_tail_pin_top.a, into: joiner_tail.hole[2], side: "-"}
   - {insert: joiner_out_pin_top.a, into: joiner_out.hole[2], side: "-"}
-  # step 24
+
+  # step 24 (b4p24): joiners standing in holes 2 and 12 of the upper 13-long
+  # beam
   - {insert: joiner_tail_pin_bottom.a, into: beam13_top.hole[2], step: true}
   - {insert: joiner_out_pin_bottom.a, into: beam13_top.hole[12]}
-  # step 25
+
+  # step 25 (b4p25, sub-assembly): pins in two opposite holes of the gear
   - {insert: gear_pin_1.a, into: gear.hole[1], step: true}
   - {insert: gear_pin_2.a, into: gear.hole[5]}
-  # step 26
+
+  # step 26 (b4p26): gear on the motor output's pin holes
   - {insert: gear_pin_1.b, into: motor.output_pin[1], step: true}
   - {insert: gear_pin_2.b, into: motor.output_pin[3]}
-  # step 27
+
+  # step 27 (b4p27, sub-assembly): red bush pins in the side holes 3 studs
+  # from each end of one long side of the frame (the back side)
   - {insert: frame_red_pin_tail.b, into: top_frame.hole[13], side: "-", step: true}
   - {insert: frame_red_pin_out.b, into: top_frame.hole[21], side: "-"}
-  # step 28
+
+  # step 28 (b4p28): black axle pins in the side holes 1 stud from each end of
+  # the other long side (the front side), axles pointing out
   - {insert: frame_axle_pin_tail.pin, into: top_frame.hole[8], step: true}
   - {insert: frame_axle_pin_out.pin, into: top_frame.hole[24]}
-  # step 29
+
+  # step 29 (b4p29): frame on the pins at the top of the yellow joiners
   - {mount: top_frame.hole[7], on: joiner_tail_pin_top.b, step: true}
   - {mount: top_frame.hole[32], on: joiner_out_pin_top.b}
-  # step 30
+
+  # step 30 (b4p30, sub-assemblies): black axle pin in the end hole of each
+  # 7-long post
   - {insert: side_post_axle_pin_tail.pin, into: side_post_tail.hole[7], step: true}
   - {insert: side_post_axle_pin_out.pin, into: side_post_out.hole[7]}
-  # step 31
+
+  # step 31 (b4p31, model turned around): posts on the frame's axle pins (top
+  # hole) and on the ends of the long gray pins (holes 4 and 6)
   - {mount: side_post_tail.hole[1], on: frame_axle_pin_tail.axle, at: 0.5, step: true}
   - {mount: side_post_tail.hole[4], on: long_pin_tail_top.b}
   - {mount: side_post_tail.hole[6], on: long_pin_tail_bottom.b}
   - {mount: side_post_out.hole[1], on: frame_axle_pin_out.axle, at: 0.5}
   - {mount: side_post_out.hole[4], on: long_pin_out_top.b}
   - {mount: side_post_out.hole[6], on: long_pin_out_bottom.b}
+
+ports:
+  hub_axle_right: frame_axle_pin_out.axle
+  hub_axle_left: frame_axle_pin_tail.axle
+  post_axle_right: side_post_axle_pin_out.axle
+  post_axle_left: side_post_axle_pin_tail.axle
+  block_right_top: bracket_out_block.hole[1]
+  block_right_mid: bracket_out_block.hole[3]
+  block_right_bottom: bracket_out_block.hole[4]
+  block_left_top: bracket_tail_block.hole[1]
+  block_left_mid: bracket_tail_block.hole[3]
+  block_left_bottom: bracket_tail_block.hole[4]
+  frame_front_right: top_frame.hole[26]
+  frame_front_left: top_frame.hole[1]
+  red_pin_right: frame_red_pin_out.hole[1]
+  red_pin_left: frame_red_pin_tail.hole[1]

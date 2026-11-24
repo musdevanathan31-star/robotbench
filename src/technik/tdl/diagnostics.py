@@ -36,6 +36,7 @@ CODES = {
     "W505": "default station used for an axle",
     "W506": "part has no connections",
     "W507": "gear near another gear without meshing",
+    "W508": "gear turns about an axis off its center",
 }
 
 

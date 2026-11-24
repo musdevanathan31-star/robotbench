@@ -38,8 +38,12 @@ def faded(table: ColorTable, code: int, amount: float = 0.6) -> int:
 def part_steps(asm: Assembly) -> dict[str, int]:
     """Build step of each placed part: the step of the first statement that connects it."""
     step: dict[str, int] = {}
-    if asm.anchor:
-        step[asm.anchor] = 0
+    # Parts of a top-level subassembly ('use') arrive in the step of the use statement,
+    # whatever step numbers they had in their own file.
+    for prefix in asm.units:
+        for iid, inst in asm.instances.items():
+            if iid.startswith(prefix):
+                step[iid] = inst.step
     marked = any(c.step for c in asm.connections)
     order: dict[str, int] = {}
     for c in asm.connections:

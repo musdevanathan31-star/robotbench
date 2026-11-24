@@ -1,5 +1,39 @@
 tdl: 0.1
-name: Advanced Driving Base, right side (book 2)
+name: Advanced Driving Base, wheel side from book 2
+
+# Book 2 of the SPIKE Prime Advanced Driving Base: a large motor with the
+# wheel on its output, a black 5 x 7 frame on its white front end, an arm of
+# two bent beams over the wheel, and a brace from the motor's back end up to
+# the arm. Every book step is a TDL step with the same number.
+#
+# In book 5 this part becomes the robot's LEFT side (the far side in book 5
+# steps 1 to 6, with the ball casters and color sensors at the front). Its
+# motor goes to hub port A (book 5 step 3 and the port map on page 23). The
+# file name right.tdl.yaml is kept because robot.tdl.yaml imports it.
+#
+# Motor axes (the anchor): output up (-Y), white front end at -Z, blue back
+# end at +Z, the side with the three step 1 pins at +X. In the robot, +X
+# points up, -X rests on the book 1 frame, the output and wheel face outward
+# and the back end faces the robot's front.
+#
+# Ports used by book 5:
+#   base_hole_1, base_hole_2, base_hole_3
+#       motor.left[1], left[2], left[7]: holes in the motor's -X face. Book 5
+#       step 6 pushes three pins of the book 1 frame into them.
+#   hub_pin_mid, hub_pin_back
+#       the pins in motor.right[6] and right[8], pointing up in the robot.
+#       The hub's bottom goes on them in book 5 step 8.
+#   rear_frame_pin
+#       the pin in motor.right[2]. The rear part's top frame goes on it in
+#       book 5 step 9.
+#   rear_block_pin_1, rear_block_pin_2
+#       the free third studs of the two blue pins in the 5 x 7 frame, pointing
+#       to the robot's back. The rear part's gray cross blocks go on them in
+#       book 5 step 9.
+#   corner_hole_1, corner_hole_2, corner_hole_3
+#       brace_block_2.hole[1], brace_beam.hole[10], brace_block_1.hole[1]: one
+#       vertical line at the robot's front. Book 5 step 13 pushes a 5 axle
+#       down through them into the book 1 frame.
 
 parts:
   motor: {part: spike-large-motor}
@@ -18,13 +52,13 @@ parts:
   frame_pin_1: {part: pin-3-friction, color: blue}
   frame_pin_2: {part: pin-3-friction, color: blue}
   # step 4
-  wheel: {part: wheel-56}
+  wheel: {part: wheel-88}  # 88 mm wheel from the SPIKE Prime Expansion Set
   # step 5
   wheel_pin_1: {part: pin-3-friction, color: blue}
   wheel_pin_2: {part: pin-3-friction, color: blue}
   # step 6
   wheel_block: {part: beam-3x3-block, color: magenta}
-  # steps 7 to 12: arm over the wheel
+  # steps 7 to 12: the arm over the wheel, built on its own
   arm_axle: {part: axle-5, color: light-bluish-gray}
   arm_block_1: {part: cross-block-1x2, color: black}
   arm_beam_1: {part: beam-bent-double, color: black}
@@ -39,7 +73,7 @@ parts:
   # step 15
   back_pin_1: {part: pin-friction, color: black}
   back_pin_2: {part: pin-friction, color: black}
-  # steps 16 to 21: brace from the motor's back end to the arm
+  # steps 16 to 21: the brace behind the motor, built on its own
   brace_block_1: {part: cross-block-3x2, color: light-bluish-gray}
   brace_pin_1: {part: pin-3-friction, color: blue}
   brace_pin_2: {part: pin-3-friction, color: blue}
@@ -56,83 +90,153 @@ parts:
 anchor: motor
 
 connect:
-  # step 1
+  # step 1 (page 1): five black pins. Two go into the round holes of the
+  # white front end, three into the bottom row of the right face (+X).
   - {insert: pin_front_1.a, into: motor.front[1], step: true}
   - {insert: pin_front_2.a, into: motor.front[2]}
   - {insert: pin_side_front.a, into: motor.right[2]}
   - {insert: pin_side_mid.a, into: motor.right[6]}
   - {insert: pin_side_back.a, into: motor.right[8]}
-  # step 2
+
+  # step 2 (page 2): the 5 x 7 frame lies flat in front of the motor. The
+  # two front pins go into side holes 2 and 6 of one long side.
   - {mount: frame.hole[6], on: pin_front_1.b, step: true}
   - {mount: frame.hole[14], on: pin_front_2.b}
-  # step 3
+
+  # step 3 (page 3): two black pins in opposite pin holes of the output,
+  # a gray pin with stop bush standing up in the far +X corner of the frame,
+  # and two blue long pins in side holes 2 and 4 of the frame's far long
+  # side, pointing away from the motor.
   - {insert: hub_pin_1.a, into: motor.output_pin[2], step: true}
   - {insert: hub_pin_2.a, into: motor.output_pin[4]}
-  - {insert: frame_bush_pin.b, into: frame.hole[20]}
+  # The bush pin is shown pushed in, as after book 5 step 10: its inner
+  # stud reaches into the rear part's magenta frame.
+  - {insert: frame_bush_pin.a, into: frame.hole[20], side: "-"}
   - {insert: frame_pin_1.a, into: frame.hole[7], side: "-"}
   - {insert: frame_pin_2.a, into: frame.hole[11], side: "-"}
-  # step 4
-  - {mount: wheel.hole[4], on: hub_pin_1.b, step: true}
-  - {mount: wheel.hole[6], on: hub_pin_2.b}
-  # step 5
+
+  # step 4 (page 4): the wheel goes onto the two black pins
+  - {mount: wheel.hole[14], on: hub_pin_1.b, step: true}
+  - {mount: wheel.hole[16], on: hub_pin_2.b}
+
+  # step 5 (page 5): blue long pins through the wheel's other two inner
+  # holes into the remaining output pin holes
   - {insert: wheel_pin_1.a, into: motor.output_pin[1], step: true}
-  - {insert: wheel_pin_1.b, into: wheel.hole[2]}
+  - {insert: wheel_pin_1.b, into: wheel.hole[10]}
   - {insert: wheel_pin_2.a, into: motor.output_pin[3]}
-  - {insert: wheel_pin_2.b, into: wheel.hole[8]}
-  # step 6
+  - {insert: wheel_pin_2.b, into: wheel.hole[20]}
+
+  # step 6 (page 6): magenta 3 x 3 block on the blue pins, its side tubes
+  # running along the motor
   - {mount: wheel_block.hole[4], on: wheel_pin_1.c, step: true}
   - {mount: wheel_block.hole[6], on: wheel_pin_2.c}
-  # step 7
+
+  # step 7 (page 7): start the arm. The 5 axle goes into the axle hole of a
+  # black cross block, flush at the block's back.
   - {insert: arm_axle, into: arm_block_1.hole[1], at: 0.5, step: true}
-  # step 8
+
+  # step 8 (page 8): a double bent beam by the end axle hole of its short
+  # arm, then a second cross block
   - {mount: arm_beam_1.hole[10], on: arm_axle, at: 1.5, step: true}
   - {mount: arm_block_2.hole[1], on: arm_axle, at: 2.5}
-  # step 9
-  - {insert: arm_link.pin[1], into: arm_beam_1.hole[2], step: true, side: "-"}
+
+  # step 9 (page 9): the 1 x 3 connector with 4 pins goes into holes 2 and 4
+  # of the long arm. The yellow 3 axle goes into the end axle hole. The book
+  # shows it sticking 2 studs out of the outer face until step 22 pushes it
+  # through; the file gives its final place, through both arm beams.
+  - {insert: arm_link.pin[1], into: arm_beam_1.hole[2], side: "-", step: true}
   - {insert: arm_link.pin[3], into: arm_beam_1.hole[4]}
-  - {insert: link_axle, into: arm_beam_1.hole[1], at: 1.5}
-  # step 10
+  - {insert: link_axle, into: arm_beam_1.hole[1], at: 0.5}
+
+  # step 10 (page 10): the second bent beam on the axle and on the other two
+  # pins of the connector
   - {mount: arm_beam_2.hole[10], on: arm_axle, at: 3.5, step: true}
   - {mount: arm_beam_2.hole[2], on: arm_link.pin[2], side: "-"}
   - {mount: arm_beam_2.hole[4], on: arm_link.pin[4]}
-  # step 11
+
+  # step 11 (page 11): third cross block on the end of the axle
   - {mount: arm_block_3.hole[1], on: arm_axle, at: 4.5, step: true}
-  # step 12
-  - {insert: arm_bush_pin.a, into: arm_block_3.hole[2], angle: 270, step: true}
-  # step 13
+
+  # step 12 (page 12): a gray pin with stop bush in the third block's pin hole
+  - {insert: arm_bush_pin.a, into: arm_block_3.hole[2], step: true}
+
+  # step 13 (page 13): the arm goes over the wheel. The two blue pins of the
+  # frame go into the pin holes of the first two blocks, and the bush pin is
+  # pushed through the third block into side hole 6 of the frame. The blue
+  # pins' third stud sticks out past the blocks for book 5.
   - {mount: arm_block_1.hole[2], on: frame_pin_1.b, angle: 90, step: true}
   - {mount: arm_block_2.hole[2], on: frame_pin_2.b, angle: 90}
   - {insert: arm_bush_pin.b, into: frame.hole[15], side: "-"}
-  # step 14
-  - {insert: wheel_axle, into: [wheel_block.hole[5], motor.output], at: [1.5, 3.5], step: true}
-  - {mount: wheel.center, on: wheel_axle, at: 2.5}
-  - {mount: arm_link.hole[1], on: wheel_axle, at: 0.5, angle: 270}
-  # step 15
+
+  # step 14 (page 14): the 4 axle with stop goes down through the connector,
+  # the magenta block and the wheel into the motor output, stop end on top.
+  # The placer reaches the connector through this axle before it reaches the
+  # arm through the frame pins, so the connector's turn and facing are given.
+  - {insert: wheel_axle, into: motor.output, at: 0.5, step: true}
+  - {mount: wheel.center, on: wheel_axle, at: 1.5}
+  - {mount: wheel_block.hole[5], on: wheel_axle, at: 2.5}
+  - {mount: arm_link.hole[1], on: wheel_axle, at: 3.5, angle: 270, side: "-"}
+
+  # step 15 (page 15): turn the model. Two black pins in the round holes of
+  # the motor's blue back end.
   - {insert: back_pin_1.a, into: motor.back[1], step: true}
   - {insert: back_pin_2.a, into: motor.back[2]}
-  # step 16
+
+  # step 16 (page 16): start the brace. Two blue long pins in the middle and
+  # one end hole of a gray 3 x 2 cross block.
   - {insert: brace_pin_1.a, into: brace_block_1.hole[3], step: true}
   - {insert: brace_pin_2.a, into: brace_block_1.hole[4]}
-  # step 17
+
+  # step 17 (page 17): a double bent beam by the two pin holes of its short
+  # arm, so its end axle hole lines up with the block's free hole
   - {mount: brace_beam.hole[9], on: brace_pin_1.b, step: true}
   - {mount: brace_beam.hole[8], on: brace_pin_2.b}
-  # step 18
+
+  # step 18 (page 18): a second 3 x 2 cross block on the other ends of the pins
   - {mount: brace_block_2.hole[3], on: brace_pin_1.c, step: true}
   - {mount: brace_block_2.hole[4], on: brace_pin_2.c}
-  # step 19
+
+  # step 19 (page 19): red axle pins in the axle holes of both blocks, the
+  # pin ends pointing to the side of the free pin holes
   - {insert: brace_axle_pin_1.axle, into: brace_block_1.hole[2], spin: 90, step: true}
   - {insert: brace_axle_pin_2.axle, into: brace_block_2.hole[2], spin: 90}
-  # step 20
+
+  # step 20 (page 20): the H beam on the red pins by holes 1 and 3 of its
+  # cross bar
   - {mount: brace_h.hole[4], on: brace_axle_pin_1.b, side: "-", step: true}
   - {mount: brace_h.hole[6], on: brace_axle_pin_2.b, side: "-"}
-  # step 21
+
+  # step 21 (page 21): a yellow 3 beam on the ends of the red pins
   - {mount: brace_foot.hole[1], on: brace_axle_pin_1.a, step: true}
   - {mount: brace_foot.hole[3], on: brace_axle_pin_2.a}
-  # step 22
+
+  # step 22 (page 22): the brace goes onto the motor. The bottom holes of the
+  # H beam's two bars go onto the back pins, and the end axle hole of the
+  # brace's long arm goes between the two arm beams, where the yellow axle is
+  # pushed through it into the second arm beam.
   - {mount: brace_h.hole[1], on: back_pin_1.b, step: true}
   - {mount: brace_h.hole[7], on: back_pin_2.b}
-  - {mount: brace_beam.hole[1], on: link_axle, at: 0.5, side: "-", spin: 180}
-  # step 23
+  - {mount: brace_beam.hole[1], on: link_axle, at: 1.5, spin: 180}
+  - {mount: arm_beam_2.hole[1], on: link_axle, at: 2.5}
+
+  # step 23 (page 23): a blue axle pin in the magenta cable clip
   - {insert: clip_pin.axle, into: cable_clip.hole[1], step: true}
-  # step 24
-  - {insert: clip_pin.pin, into: motor.output_back_pin, angle: 270, step: true}
+
+  # step 24 (page 24): turn the model. The clip's pin goes into the bottom
+  # face hole 2 studs from the back of the output, toward the motor's left
+  # face, with the clip reaching back toward the output. The cable runs
+  # through it.
+  - {insert: clip_pin.pin, into: motor.bottom[1], angle: 270, step: true}
+
+ports:
+  base_hole_1: motor.left[1]
+  base_hole_2: motor.left[2]
+  base_hole_3: motor.left[7]
+  hub_pin_mid: pin_side_mid.b
+  hub_pin_back: pin_side_back.b
+  rear_frame_pin: pin_side_front.b
+  rear_block_pin_1: frame_pin_1.c
+  rear_block_pin_2: frame_pin_2.c
+  corner_hole_1: brace_block_2.hole[1]
+  corner_hole_2: brace_beam.hole[10]
+  corner_hole_3: brace_block_1.hole[1]
