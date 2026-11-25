@@ -268,8 +268,36 @@ class ProgramTab:
                     }
                 )
             if done:
+                await asyncio.to_thread(self._score, run)
                 await self.send(run.done_message())
                 return
+
+    def environment_path(self) -> Path | None:
+        """The project's environment folder from project.yaml, or None without one."""
+        env = (self.sess.project.settings or {}).get("environment")
+        if not env:
+            return None
+        p = Path(str(env)).expanduser()
+        return p if p.is_absolute() else self.root / p
+
+    def _score(self, run: live.LiveRun) -> None:
+        """Score the finished run with technik.environment when the project has an
+        environment. A scoring failure is shown in the score panel and the run still ends."""
+        path = self.environment_path()
+        if path is None:
+            return
+        from technik.environment.scoring import environment_folder, score_run
+
+        if environment_folder(path) is None:
+            run.score = {"error": "Environment not found"}
+            return
+        try:
+            run.score = score_run(path, run.world, run.hub)
+        except Exception as e:
+            run.score = {"error": f"Scoring failed: {e}"}
+            return
+        if run.score:
+            run.environment = run.score.get("environment")
 
     async def stop_run(self) -> None:
         run = self.run

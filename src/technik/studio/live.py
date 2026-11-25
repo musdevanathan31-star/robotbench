@@ -456,6 +456,9 @@ class LiveRun:
     started_wall: float = 0.0
     sim_wall: float = 0.0  # wall seconds spent running, not waiting, for the speed
     state: str = "preparing"  # preparing, running, done
+    # The environment's name and the run's score, set by the Program tab after the run ends.
+    environment: str | None = None
+    score: dict | None = None
 
     def __post_init__(self):
         self.ctl = Control(self.settings.speed)
@@ -859,6 +862,7 @@ class LiveRun:
             "t": r.seconds,
             "wall": round(r.wall, 3),
             "rate": round(self.rate(), 3),
+            "score": self.score,
         }
 
     def save(self, folder: Path) -> Path:
@@ -894,8 +898,8 @@ class LiveRun:
             "conditions": self.settings.conditions(),
             "settings": asdict(self.settings),
             "start": asdict(self.start),
-            "environment": None,
-            "score": None,
+            "environment": self.environment,
+            "score": self.score,
             "random_changes": {"on": self.settings.random_changes},
         }
         (folder / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")

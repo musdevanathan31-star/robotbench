@@ -826,6 +826,7 @@ function setup() {
 
   function beginRun(id) {
     run = { id, frames: [], simT: 0, rate: 0, throttled: false, done: false, groups: null, instances: [], started: false };
+    S.score.clear();
     play.t = 0;
     play.playing = false;
     play.paused = false;
@@ -901,6 +902,7 @@ function setup() {
       play.t = last;
     }
     run.wallPerSim = msg.t ? msg.wall / msg.t : 0;
+    showScore(msg.score);
     lastDoneRun = run;
     $("sim-state").innerHTML = `<span class="filled"></span>Simulator ready`;
     showState();
@@ -1326,10 +1328,22 @@ function setup() {
     },
     clear() {
       $("score-none").hidden = false;
+      $("score-none").textContent = "No environment, so there's no score.";
       $("score-total").hidden = true;
       $("score-missions").innerHTML = "";
     },
   };
+
+  // The score from technik.environment.scoring, sent with run_done when the project has an
+  // environment. Missions are listed with their id, such as "M04 Lucky leaves 20".
+  function showScore(score) {
+    if (!score || score.error || !score.list) {
+      S.score.clear();
+      if (score && score.error) $("score-none").textContent = score.error;
+      return;
+    }
+    S.score.set(score.total, score.list.map((m) => ({ name: `${m.id} ${m.name}`, points: m.points })));
+  }
 
   // --- divider between the editor and the right column -----------------------------------
 
