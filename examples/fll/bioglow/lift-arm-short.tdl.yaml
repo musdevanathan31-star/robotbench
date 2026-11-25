@@ -1,0 +1,109 @@
+tdl: 0.1
+name: Short lift arm (SPIKE Prime ADB)
+
+# A shorter version of the SPIKE Prime lift arm, the one the 6006 Tech
+# Warriors videos for M13 Keystone Species and M14 Seeds of Renewal call "a
+# shortened version of the lift arm in the SPIKE App". M13 and M14 put their
+# tools at its tip.
+#
+# It keeps steps 1 to 17 of LEGO's lift arm instructions
+# (lift-arm-bi-pdf-book1of1.pdf) except the 9 beam: the black 5x7 frame, the
+# magenta block, the yellow joiners, the blue pins, the drive axle with its
+# 36- and 12-tooth gears, the yellow T-beams, the pivot axle with the red stop
+# and the two tan 20-tooth gears, and the two upper bent beams. It leaves out
+# steps 18 to 21 (the lower bent beams and the rack). A black 7 beam takes
+# the 9 beam's place between the bent beams, on the same two pins. The
+# statements are copied from lift-arm.tdl.yaml, not imported, so a change to
+# one file doesn't move the other.
+#
+# Coordinates are robot.tdl.yaml's: +X is the robot's front, -Y is up, +Z is
+# the robot's left. Mounting and drive are the lift arm's: the frame lies in
+# the magenta front frame's opening, two red pins go through the magenta
+# frame into frame holes 7 and 15 (ports hang_r and hang_l), and the 36-tooth
+# gear meshes with the front motor's 28-tooth gear. The arm turns at 0.47 of
+# the motor's speed.
+#
+# The file shows the arm raised level (pivot angle 90): the 7 beam runs from
+# x = 8.8 to x = 14.8, 12.9 studs (103 mm) above the mat, and its tip hole is
+# 8.8 studs ahead of the pivot. Holes 6 and 7 of the 7 beam stick out past the
+# bent beams, so tools can pin on either side of them (ports tip_back and
+# tip).
+
+parts:
+  # steps 1 to 4: magenta block and yellow joiners in the black frame
+  block: {part: beam-3x3-block, color: magenta}
+  block_pin_1: {part: pin-friction, color: black}
+  block_pin_2: {part: pin-friction, color: black}
+  joiner_1: {part: pin-joiner-round, color: yellow}
+  joiner_2: {part: pin-joiner-round, color: yellow}
+  frame: {part: frame-5x7, color: black}
+  end_pin_r1: {part: pin-3-friction, color: blue}
+  end_pin_r2: {part: pin-3-friction, color: blue}
+  end_pin_l1: {part: pin-3-friction, color: blue}
+  end_pin_l2: {part: pin-3-friction, color: blue}
+  # steps 5 to 7: vertical drive axle
+  drive_axle: {part: axle-4, color: black}
+  drive_bevel: {part: gear-12-double-bevel, color: tan}
+  drive_gear: {part: gear-36-double-bevel, color: black}
+  # steps 8 and 17: T-beams that carry the pivot axle
+  post_r: {part: beam-T-3x3, color: yellow}
+  post_l: {part: beam-T-3x3, color: yellow}
+  # steps 9 to 15: pivot axle, gears and upper arm
+  pivot: {part: axle-9, color: light-bluish-gray}
+  stop: {part: cross-block-1x3-pins, color: red}
+  stop_pin: {part: pin-friction, color: black}
+  pivot_gear: {part: gear-20-double-bevel, color: tan}
+  pivot_gear_2: {part: gear-20-double-bevel, color: tan}
+  upper_a: {part: beam-bent-4x6, color: black}
+  upper_b: {part: beam-bent-4x6, color: black}
+  # the short reach, in place of the 9 beam
+  reach: {part: beam-7, color: black}
+
+anchor: frame
+
+connect:
+  # frame flat in the magenta frame's opening, long sides across the robot
+  - {place: frame, pose: {pos: [6, -6, 0], rot: [0, 0, 0]}}
+  # steps 1 to 4: block at the robot's right end of the opening, joiners on two
+  # pins toward the left end, blue pins through both frame ends
+  - {insert: end_pin_r1.b, into: frame.hole[2], side: "-", step: true}
+  - {insert: end_pin_r2.b, into: frame.hole[4], side: "-"}
+  - {mount: block.hole[1], on: end_pin_r1.c}
+  - {mount: block.hole[3], on: end_pin_r2.c}
+  - {insert: block_pin_1.a, into: block.hole[7]}
+  - {insert: block_pin_2.a, into: block.hole[9]}
+  - {mount: joiner_1.hole[1], on: block_pin_1.b}
+  - {mount: joiner_2.hole[1], on: block_pin_2.b}
+  - {insert: end_pin_l1.b, into: frame.hole[17]}
+  - {insert: end_pin_l2.b, into: frame.hole[19]}
+  - {mount: joiner_1.hole[2], on: end_pin_l1.c}
+  - {mount: joiner_2.hole[2], on: end_pin_l2.c}
+  # steps 5 to 7: drive axle down through the block's center hole
+  - {insert: drive_axle, into: block.hole[5], at: 1.75, step: true}
+  - {mount: drive_bevel, on: drive_axle, at: 0.75}
+  - {mount: drive_gear, on: drive_axle, at: 2.75}
+  # steps 8 and 17: T-beams on the blue pins sticking out of the frame ends
+  - {mount: post_r.hole[1], on: end_pin_r1.a, step: true}
+  - {mount: post_r.hole[5], on: end_pin_r2.a}
+  - {mount: post_l.hole[1], on: end_pin_l1.a, side: "-"}
+  - {mount: post_l.hole[5], on: end_pin_l2.a}
+  # steps 9 to 15: pivot axle through the tops of the T-beams. angle: 90 holds
+  # the 7 beam level.
+  - {insert: pivot, into: [post_r.hole[2], post_l.hole[2]], at: [0.5, 8.5], angle: 90, step: true}
+  - {mount: stop.hole[1], on: pivot, at: 4.25, spin: 270}
+  - {insert: stop_pin.a, into: stop.hole[3]}
+  - {mount: pivot_gear_2, on: pivot, at: 1.75}
+  - {mount: pivot_gear, on: pivot, at: 2.75}
+  - {mount: upper_a.hole[9], on: pivot, at: 5.5, spin: 270}
+  - {mount: upper_b.hole[9], on: pivot, at: 7.5, spin: 270}
+  # the 7 beam on the two pins that hold the 9 beam in step 15
+  - {stack: [upper_a.hole[5], reach.hole[1], upper_b.hole[5]], with: pin-3-friction}
+  - {stack: [upper_a.hole[3], reach.hole[3], upper_b.hole[3]], with: pin-3-friction}
+
+ports:
+  hang_r: frame.hole[7]
+  hang_l: frame.hole[15]
+  drive_gear: drive_gear.teeth
+  pivot: pivot.axle
+  tip: reach.hole[7]
+  tip_back: reach.hole[6]
