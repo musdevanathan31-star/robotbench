@@ -467,6 +467,7 @@ class LiveRun:
         self._events_seen = 0
         self._last_light = None
         self._last_tick_wall = 0.0
+        self._in_tick = False
         self._next_frame = 0.0
         self._blocks: list[str] = []
         self._step_from: list[str] | None = None
@@ -592,14 +593,20 @@ class LiveRun:
         released = [time.perf_counter()]
 
         def tick():
-            self.sim_wall += time.perf_counter() - released[0]
-            if self.sim_wall > 0:
-                self.ctl.rate = hub.time / self.sim_wall
-            self.ctl.before_tick(hub.time)
-            released[0] = time.perf_counter()
-            original()
-            self._last_tick_wall = time.perf_counter()
-            self._after_tick()
+            # The watchdog only counts time spent in the program, outside this function,
+            # because one tick of a large kinematic model can take seconds.
+            self._in_tick = True
+            try:
+                self.sim_wall += time.perf_counter() - released[0]
+                if self.sim_wall > 0:
+                    self.ctl.rate = hub.time / self.sim_wall
+                self.ctl.before_tick(hub.time)
+                released[0] = time.perf_counter()
+                original()
+                self._after_tick()
+            finally:
+                self._last_tick_wall = time.perf_counter()
+                self._in_tick = False
 
         hub.tick = tick
 
@@ -813,10 +820,12 @@ class LiveRun:
             if thread is None or not thread.is_alive() or self.state != "running":
                 continue
             now = time.perf_counter()
-            if self.ctl.stop and now - self.ctl.stop_time > STOP_GRACE_S and not self.ctl.waiting:
+            if self._in_tick:
+                continue
+            if self.ctl.stop and now - self.ctl.stop_time > STOP_GRACE_S:
                 _raise_in(thread, RunStopped)
                 self.ctl.stop_time = now + 5
-            elif not self.ctl.waiting and now - self._last_tick_wall > WATCHDOG_S:
+            elif now - self._last_tick_wall > WATCHDOG_S:
                 self._no_wait_line = _thread_line(thread, self.program.name)
                 _raise_in(thread, NoWaitLoop)
                 self._last_tick_wall = now + 5
