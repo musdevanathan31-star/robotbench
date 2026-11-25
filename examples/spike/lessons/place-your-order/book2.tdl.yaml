@@ -65,32 +65,32 @@ subassemblies:
       - {mount: magenta.hole[1], on: axle, at: 1.5, flip: true}
   pair_magenta:
     parts:
-      lower: {part: ldraw:3001, color: magenta}
-      upper: {part: ldraw:3001, color: magenta}
+      lower: {part: brick-2x4, color: magenta}
+      upper: {part: brick-2x4, color: magenta}
     anchor: lower
     connect:
       - {mount: upper.hole[1], on: lower.stud[8]}
       - {mount: upper.hole[8], on: lower.stud[1]}
   pair_red:
     parts:
-      lower: {part: ldraw:3001, color: red}
-      upper: {part: ldraw:3001, color: red}
+      lower: {part: brick-2x4, color: red}
+      upper: {part: brick-2x4, color: red}
     anchor: lower
     connect:
       - {mount: upper.hole[1], on: lower.stud[8]}
       - {mount: upper.hole[8], on: lower.stud[1]}
   pair_blue:
     parts:
-      lower: {part: ldraw:3001, color: blue}
-      upper: {part: ldraw:3001, color: blue}
+      lower: {part: brick-2x4, color: blue}
+      upper: {part: brick-2x4, color: blue}
     anchor: lower
     connect:
       - {mount: upper.hole[1], on: lower.stud[8]}
       - {mount: upper.hole[8], on: lower.stud[1]}
   pair_green:
     parts:
-      lower: {part: ldraw:3001, color: green}
-      upper: {part: ldraw:3001, color: green}
+      lower: {part: brick-2x4, color: green}
+      upper: {part: brick-2x4, color: green}
     anchor: lower
     connect:
       - {mount: upper.hole[1], on: lower.stud[8]}

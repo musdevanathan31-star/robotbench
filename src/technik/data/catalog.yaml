@@ -68,6 +68,7 @@ pin-3-friction: {ldraw: "6558", kind: pin, length: 3, friction: true, color: blu
 pin-3-smooth: {ldraw: "39888", kind: pin, length: 3, friction: false, color: tan, in_set: true, title: "Technic Pin Long without Friction Type 2"}
 pin-3-bush: {ldraw: "32054", kind: pin, length: 3, friction: true, color: light-bluish-gray, in_set: true, title: "Technic Pin Long with Stop Bush"}
 pin-3-hole: {ldraw: "87082", kind: pin, length: 3, friction: true, color: light-bluish-gray, in_set: true, title: "Technic Pin Long with Pin Hole Type 1"}
+pin-with-hole: {ldraw: "15100", kind: pin, length: 1, friction: true, color: light-bluish-gray, in_set: true, title: "Technic Pin with Friction with Perpendicular Pin Hole Type 1"}
 pin-towball: {ldraw: "66906", kind: pin, length: 1, friction: true, color: black, in_set: true, title: "=Technic Pin Towball with Friction"}
 axle-pin: {ldraw: "3749", kind: axle_pin, length: 2, friction: false, color: tan, in_set: true, title: "Technic Axle Pin"}
 axle-pin-friction: {ldraw: "43093", kind: axle_pin, length: 2, friction: true, color: blue, in_set: true, title: "Technic Axle Pin with Friction"}
@@ -89,6 +90,7 @@ cross-block-1x3: {ldraw: "32184", kind: connector, color: white, in_set: true, t
 cross-block-1x3-pins: {ldraw: "42003", kind: connector, color: red, in_set: true, title: "Technic Cross Block 1 x 3 (Axle/Pin/Pin)"}
 cross-block-2x2: {ldraw: "32291", kind: connector, color: black, in_set: true, title: "Technic Cross Block 2 x 2 (Axle/Twin Pin)"}
 cross-block-2x2-split: {ldraw: "41678", kind: connector, color: red, in_set: true, title: "Technic Cross Block 2 x 2 Split (Axle/Twin Pin)"}
+cross-block-2x3: {ldraw: "32557", kind: connector, color: black, in_set: true, title: "Technic Cross Block 2 x 3 (Pin/Pin/Twin Pin)"}
 cross-block-3x2: {ldraw: "63869", kind: connector, color: light-bluish-gray, in_set: true, title: "Technic Cross Block 3 x 2 (Axle/Triple Pin)"}
 axle-joiner-bush: {ldraw: "32039", kind: connector, title: "Technic Connector (Axle/Bush) Type 1"}
 pin-connector-3-4pins: {ldraw: "48989", kind: connector, color: light-bluish-gray, in_set: true, title: "Technic Cross Block 1 x 3 (Pin/Pin/Pin) with 4 Pins"}
@@ -146,11 +148,14 @@ panel-curved-3x7: {ldraw: "24119", kind: panel, color: black, in_set: true, titl
 panel-curved-3x11: {ldraw: "11954", kind: panel, color: medium-azure, in_set: true, title: "Technic Panel Smooth 11 x 2 x 3 with 10 Front Pin Holes"}
 # Bricks, plates and other parts
 brick-2x2: {ldraw: "3003", kind: brick, color: white, in_set: true, title: "Brick 2 x 2"}
+brick-2x4: {ldraw: "3001", kind: brick, color: magenta, in_set: true, title: "Brick 2 x 4"}
 brick-2x2-round: {ldraw: "3941", kind: brick, color: white, in_set: true, title: "Brick 2 x 2 Round without Reinforcement"}
 brick-2x4-axle-holes: {ldraw: "39789", kind: brick, color: magenta, in_set: true, title: "Brick 2 x 4 with 3 Axleholes Vertical"}
 brick-curved-3x2: {ldraw: "24309", kind: brick, color: yellow, in_set: true, title: "Slope Brick Curved 3 x 2"}
+brick-curved-2x2: {ldraw: "15068", kind: brick, color: yellow, in_set: true, title: "Slope Brick Curved 2 x 2 x 0.667"}
 brick-curved-6x1: {ldraw: "42022", kind: brick, color: yellow, in_set: true, title: "Slope Brick Curved 6 x 1"}
 brick-curved-6x2: {ldraw: "44126", kind: brick, color: black, in_set: true, title: "Slope Brick Curved 6 x 2"}
+brick-curved-8x2: {ldraw: "42918", kind: brick, color: medium-azure, in_set: true, title: "Slope Brick Curved 8 x 2"}
 slope-curved-8x3-right: {ldraw: "41749", kind: brick, color: medium-azure, in_set: true, title: "Slope Brick Round 3 x 8 x 2 Right"}
 slope-curved-8x3-left: {ldraw: "41750", kind: brick, color: medium-azure, in_set: true, title: "Slope Brick Round 3 x 8 x 2 Left"}
 slope-1x2: {ldraw: "85984", kind: brick, color: yellow, in_set: true, title: "Slope Brick 31 1 x 2 x 0.667"}
@@ -158,11 +163,13 @@ windscreen-8x6: {ldraw: "41751", kind: brick, color: medium-azure, in_set: true,
 plate-2x2-round-axle: {ldraw: "4032a", kind: plate, color: medium-azure, in_set: true, title: "Plate 2 x 2 Round with Axlehole"}
 plate-2x2-jumper: {ldraw: "18674", kind: plate, color: medium-azure, in_set: true, title: "Plate 2 x 2 Round with 1 Centre Stud"}
 plate-2x8-holes: {ldraw: "3738", kind: plate, color: black, in_set: true, title: "Technic Plate 2 x 8 with Holes"}
+plate-2x8: {ldraw: "3034", kind: plate, color: black, in_set: true, title: "Plate 2 x 8"}
 plate-2x16: {ldraw: "4282", kind: plate, color: magenta, in_set: true, title: "Plate 2 x 16"}
 bracket-5x2: {ldraw: "11215", kind: plate, color: white, in_set: true, title: "Bracket 5 x 2 x 1.333 with Understud in Centre"}
 tile-2x2-round: {ldraw: "14769", kind: plate, color: white, in_set: true, title: "Tile 2 x 2 Round with Round Underside Stud"}
 tile-2x2-round-hole: {ldraw: "15535", kind: plate, color: black, in_set: true, title: "Tile 2 x 2 Round with Hole"}
 tile-1x1-round: {ldraw: "98138", kind: plate, color: black, in_set: true, title: "Tile 1 x 1 Round with Groove"}
+tile-1x1-round-eye: {ldraw: "98138p07", kind: plate, color: black, in_set: true, title: "Tile 1 x 1 Round with Eye Pattern"}
 dish-6x6: {ldraw: "44375b", kind: plate, color: trans-clear, in_set: true, title: "Dish 6 x 6 Inverted with Solid Studs"}
 technic-tooth: {ldraw: "48267", kind: misc, color: white, in_set: true, title: "Technic Tooth 1 x 3 with Axlehole with Straight Bottom Cavity"}
 cable-clip: {ldraw: "49283", kind: misc, color: red, in_set: true, title: "Technic Cable Clip"}

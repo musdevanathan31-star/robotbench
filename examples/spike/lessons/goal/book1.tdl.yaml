@@ -33,12 +33,12 @@ parts:
   # step 6
   kicker_axle: {part: axle-3, color: yellow}
   # steps 7 to 11: the kicker
-  kicker_plate: {part: "ldraw:3034", color: black}
+  kicker_plate: {part: plate-2x8, color: black}
   kicker_round_brick: {part: brick-2x2-round, color: white}
   kicker_brick_back: {part: brick-2x4-axle-holes, color: magenta}
   kicker_slope: {part: brick-curved-6x2, color: black}
   kicker_brick_hub: {part: brick-2x4-axle-holes, color: magenta}
-  kicker_blade: {part: "ldraw:42918", color: medium-azure}
+  kicker_blade: {part: brick-curved-8x2, color: medium-azure}
   kicker_round_plate: {part: plate-2x2-round-axle, color: medium-azure}
 
 anchor: hub

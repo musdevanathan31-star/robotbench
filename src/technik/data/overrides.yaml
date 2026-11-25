@@ -54,3 +54,15 @@ beam-H-3x5-ball-socket:
     # Vertical holes through the cross bar, drawn with peghole.dat, which has no LDCad data.
     - {name: "bar_hole[1]", kind: pin_hole, center: [0, 0, -20], axis: [0, -1, 0], length: 20}
     - {name: "bar_hole[2]", kind: pin_hole, center: [0, 0, 20], axis: [0, -1, 0], length: 20}
+brick-curved-2x2:
+  # The LDCad data puts the two back antistuds 8 LDU up inside the slope and adds a stud
+  # pointing down from the inside of the slope. The underside is flat, so all four
+  # antistuds sit 2 LDU above it, and the part has no studs.
+  drop: ["stud[1]"]
+  set:
+    - {name: "antistud[3]", center: [-10, -2, 10]}
+    - {name: "antistud[4]", center: [10, -2, 10]}
+brick-curved-8x2:
+  # The LDCad data reads the tube under the high end as a short pin and a stud pointing
+  # down. The part has no studs or pins on its top.
+  drop: [pin, "stud[1]"]

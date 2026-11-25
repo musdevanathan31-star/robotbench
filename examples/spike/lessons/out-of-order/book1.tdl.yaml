@@ -118,12 +118,12 @@ parts:
   # steps 35 to 38: the bridge
   bridge_plate_1: {part: plate-2x16, color: magenta}
   bridge_plate_2: {part: plate-2x16, color: magenta}
-  bridge_yellow_1: {part: ldraw:3001, color: yellow}
-  bridge_yellow_2: {part: ldraw:3001, color: yellow}
-  bridge_green_1: {part: ldraw:3001, color: green}
-  bridge_green_2: {part: ldraw:3001, color: green}
-  bridge_blue_1: {part: ldraw:3001, color: blue}
-  bridge_blue_2: {part: ldraw:3001, color: blue}
+  bridge_yellow_1: {part: brick-2x4, color: yellow}
+  bridge_yellow_2: {part: brick-2x4, color: yellow}
+  bridge_green_1: {part: brick-2x4, color: green}
+  bridge_green_2: {part: brick-2x4, color: green}
+  bridge_blue_1: {part: brick-2x4, color: blue}
+  bridge_blue_2: {part: brick-2x4, color: blue}
 
 anchor: plate
 

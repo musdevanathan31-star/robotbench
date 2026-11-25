@@ -21,10 +21,10 @@ name: Automate It, book 2 (steps 1 to 24)
 
 parts:
   # steps 1 and 2
-  block_a: {part: "ldraw:32557", color: black}
+  block_a: {part: cross-block-2x3, color: black}
   block_a_pin_1: {part: pin-friction, color: black}
   block_a_pin_2: {part: pin-friction, color: black}
-  block_b: {part: "ldraw:32557", color: black}
+  block_b: {part: cross-block-2x3, color: black}
   block_b_pin_1: {part: pin-friction, color: black}
   block_b_pin_2: {part: pin-friction, color: black}
   # step 3
