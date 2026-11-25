@@ -600,5 +600,9 @@ def spike_run(
         typer.echo(f"Wrote {out} and {out.with_suffix('.html')}.")
 
 
+from technik.testing.command import spike_test  # noqa: E402
+
+spike_app.command("test")(spike_test)
+
 if __name__ == "__main__":
     app()
