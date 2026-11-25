@@ -102,7 +102,7 @@ CASES = {
     "  - {mount: g8, on: ax_b, at: 2}\n  - {mount: g16b, on: ax_b, at: 3}\n"
     "  - {insert: ax_a, into: m.output, at: 0}\nelectronics: {ports: {A: m}}\n",
     "W503": "tdl: 0.1\nparts: {m: spike-medium-motor}\n",
-    "W504": "tdl: 0.1\nparts: {a: 'ldraw:3001'}\n",
+    "W504": "tdl: 0.1\nparts: {a: 'ldraw:3002'}\n",
     "W505": FRAME + "connect:\n  - {insert: ax_a, into: b1.hole[1]}\n",
     "W506": "tdl: 0.1\nparts: {a: beam-3, b: beam-3}\nconnect:\n"
     "  - {place: b, pose: {pos: [5, 0, 0]}}\n",

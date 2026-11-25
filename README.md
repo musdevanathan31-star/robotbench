@@ -42,7 +42,7 @@ uv run technik render gears.tdl.yaml --view sheet -o gears.png
 
 `validate` lists problems with a code, the line and a suggested fix. `describe` reports the rigid bodies, the degrees of freedom, every gear mesh with its ratio, and how fast each part turns at full motor speed. It also reports what makes a design fragile: the play in each gear train, the force pushing gears apart at motor stall, and gears that sit past the last support of their axle.
 
-`technik catalog list` shows the 153 catalog parts, `technik catalog show beam-15` lists a part's connectors, and `technik catalog sheets` draws a check sheet for every part with its connectors as labeled arrows.
+`technik catalog list` shows the 160 catalog parts, `technik catalog show beam-15` lists a part's connectors, and `technik catalog sheets` draws a check sheet for every part with its connectors as labeled arrows.
 
 ## Commands
 
