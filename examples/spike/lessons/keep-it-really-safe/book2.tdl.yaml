@@ -79,6 +79,8 @@ parts:
 
   # steps 22 and 23: yellow beam on the back edge of the right panel
   back_beam: {part: beam-3, color: yellow}
+  back_pin_1: {part: pin-3-friction, color: blue}
+  back_pin_3: {part: pin-3-friction, color: blue}
 
   # steps 29 to 32: second baseplate as a roof
   roof: {part: frame-11x19-base, color: yellow}
@@ -224,17 +226,14 @@ connect:
   # step 21 (page 24) plugs the motor cables into the hub and adds no parts
   - {step: true}
 
-  # step 22 (page 25): the book puts blue 3L pins in both end holes of a
-  # yellow 3L beam. They go into two holes in the right panel's back edge,
-  # which the catalog panel (panel-curved-3x11, LDraw 11954) doesn't have,
-  # so the pins are left out.
-  - {step: true}
+  # step 22 (page 25): blue 3L pins in both end holes of a yellow 3L beam
+  - {insert: back_pin_1.c, into: back_beam.hole[1], step: true}
+  - {insert: back_pin_3.c, into: back_beam.hole[3]}
 
-  # step 23 (page 26): the beam stands 1 stud behind the right panel's back
-  # edge, over the cable, its end holes in line with where the edge holes
-  # are, 2 and 4 studs above the panel's middle. It is placed because its
-  # pins are left out.
-  - {place: back_beam, pose: {pos: [-1.5, -1, 8], rot: [0, 270, 270]}, step: true}
+  # step 23 (page 26): the pins go into the middle two holes of the right
+  # panel's back edge, the beam 1 stud away from the edge, over the cable
+  - {insert: back_pin_1.a, into: panel_r.bottom[4], step: true}
+  - {insert: back_pin_3.a, into: panel_r.bottom[3]}
 
   # step 24 (page 27), seen from the back: pins in the upper and lower pin
   # holes of the medium motor's hub, and in two holes of the hub's back next
