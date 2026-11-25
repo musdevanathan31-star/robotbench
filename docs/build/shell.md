@@ -41,7 +41,7 @@ Measured on November 25, 2026 on this machine, with other build agents running a
 
 The first placement in a fresh process is slow because the catalog loads part meshes and closes two loops. `technik studio PROJECT` places the robot in a background thread as soon as the server starts, so the browser's first request finds the work done. A project opened from the start screen pays that cost on its first open.
 
-The browser numbers come from `window.studioTiming` in the page (`sceneShownMs` and `edits`), read with Playwright. The server numbers are printed by `uv run pytest tests/test_studio.py -k server_session -s`, which also asserts both targets.
+The browser numbers come from `window.studioTiming` in the page (`sceneShownMs` and `edits`), read with Playwright. `uv run --with playwright python scripts/studio_timing.py` repeats the measurement on a new Advanced Driving Base project and exits with 1 when a target is missed. A run on November 25, 2026 gave a 0.95 s load and 0.18 to 0.21 s per edit (0.70 to 0.73 s from the keystroke), in headless Edge. The server numbers are printed by `uv run pytest tests/test_studio.py -k server_session -s`, which also asserts both targets.
 
 ## Server module layout
 
@@ -111,6 +111,7 @@ From the server to the page:
 | `release` | | Another tab wants the project. Send unsaved edits, then `released` |
 | `released` | `message` | This tab no longer holds the project |
 | `error` | `message`, `fatal` | Shown in the top bar |
+| `pong` | `t` | Answer to `ping`, with the page's `t` |
 
 Placement fields are `file`, `seq`, `name`, `diagnostics`, `errors`, `warnings`, `parts` and `seconds`. A diagnostic is `{code, path, message, fix, line, severity}`, from `Diagnostic.to_dict` plus `severity`. A `path` with a `:` comes from an imported file, and the page doesn't mark those lines in the text pane.
 

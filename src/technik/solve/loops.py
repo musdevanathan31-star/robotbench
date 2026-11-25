@@ -165,7 +165,8 @@ def close_loops(asm: Assembly, placer: Placer) -> None:
 
     def finish(worst: float, flip, x) -> None:
         if worst >= TOL:
-            # Leave the placement as it was rather than tilting parts that were right.
+            # The loop didn't close, so restore the starting angles. Parts that were placed
+            # right stay where they were.
             fun(x0)
         else:
             for e in flip:
