@@ -24,6 +24,8 @@ SIM-1 (must). Build a world from a robot assembly and an environment folder. The
 
 SIM-2 (must). Make the border walls solid, so a robot that drives into a wall stops or turns against it. Teams square their robots against the walls, so a wall push has to behave like the real one.
 
+SIM-50 (must). Make the border walls wooden boards with their own friction against plastic and against rubber, stored as ranges like SIM-6. Some robots and attachments slide along a wall to line up or to reach a mission, so a robot that meets a wall at a small angle has to turn parallel to it and slide along it, and a tire or guide wheel that rubs the wall has to drag the way rubber on wood does.
+
 SIM-3 (must). Keep the mat as the floor, with its printed size and offset from the walls, and with the mat image available for the color sensor.
 
 ## Contact
@@ -150,6 +152,7 @@ SIM-41 (must). Run a full field with about 20 mission models and a robot with at
 | Check | Pass |
 |---|---|
 | Wall push | The Advanced Driving Base driven into a wall at 200 deg/s for 2 s ends square to the wall within 2 degrees |
+| Wall slide | The Advanced Driving Base driven at 300 deg/s into a wall at 3 degrees ends parallel to the wall within 2 degrees, against it, and more than 1000 mm along it after 5 s |
 | Hinged model | A hinged mission model turns past its scoring angle when the robot pushes it |
 | Dual Lock | A Dual Lock model stays put under a 5 N push and comes loose above its set force |
 | Carry | A loose piece carried in an attachment basket drops inside a target area |
@@ -168,3 +171,20 @@ SIM-41 (must). Run a full field with about 20 mission models and a robot with at
 ## Out of scope
 
 Pneumatics, chains, treads, string and flexible hoses stay out of scope, as in `PLAN.md`. Cables stay hidden and don't collide.
+
+## To do
+
+SIM-49 (must). Simulate the jerk that backlash causes when a load's inertia crosses the gap. When a motor starts, stops or reverses, the driven side keeps moving and crosses the backlash gap freely, and the teeth then hit the other side of the gap. A heavy arm overshoots its target by up to the backlash angle and swings back, and a robot that brakes hard rocks forward on its gear train. The shock travels to the hub's accelerometer and to any piece the attachment carries.
+
+Today each gear mesh with backlash is a tendon with a range the size of the gap. The gear turns freely inside that range, and its limit uses `solreflimit="0.002 1"`, which is stiff and critically damped. Teeth that meet therefore stop dead with no bounce, and nothing checks the size of the jerk. The work:
+
+1. Give the tendon limit a stiffness and damping that let the teeth bounce, from a coefficient of restitution for ABS gear teeth. The value is unmeasured, so record a range and a measurement method in `docs/research/backlash-slip-flex.md`, the same as the friction ranges.
+2. Keep the motor encoder on the motor side of the gap, so the hub's controller sees the motor settle while the output still swings, as on a real robot.
+3. Report the peak angular acceleration across each mesh and the hub's acceleration spike in `state()`, so the app can plot them.
+4. Use the per-mesh backlash values from SIM-26, so the "Wobbly gears" random change makes the jerk larger.
+
+| Check | Pass |
+|---|---|
+| Arm overshoot | The BIOGLOW lift arm with a 50 g load, stopped from 500 deg/s, overshoots its target by more than the ideal gear train does and settles within the backlash angle of the target |
+| Reverse jerk | A geared arm that reverses at full speed shows a hub acceleration spike when the gap closes, and the spike grows when the backlash grows |
+| No backlash | With backlash set to 0, neither jerk appears |

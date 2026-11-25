@@ -1,0 +1,16 @@
+tdl: 0.1
+name: Test crate
+
+# A loose game piece for the simulator tests: three 5 x 7 frames stacked flat and
+# held by two 3-stud pins in opposite corners.
+
+parts:
+  f1: {part: frame-5x7, color: yellow}
+  f2: {part: frame-5x7, color: yellow}
+  f3: {part: frame-5x7, color: yellow}
+
+anchor: f1
+
+connect:
+  - {stack: [f1.hole[1], f2.hole[1], f3.hole[1]], with: pin-3}
+  - {stack: [f1.hole[12], f2.hole[12], f3.hole[12]], with: pin-3}

@@ -120,3 +120,24 @@ def test_advanced_driving_base_follows_a_line(ldraw):
     r = run(EXAMPLES / "spike" / "advanced-driving-base" / "robot.tdl.yaml", src, seconds=12)
     assert r.distance_travelled() > 0.6
     assert r.worst(after=1.0) < 0.03  # within 3 cm of the line
+
+
+def test_tire_and_caster_friction_reach_the_floor_contacts(ldraw):
+    """Tires and casters use their own friction on the floor, not the floor's 1.0."""
+    import mujoco
+
+    from technik.physics.world import MujocoWorld, Realism
+    from technik.tdl.assemble import load
+    from technik.tdl.check import run_checks
+
+    asm = load(EXAMPLES / "spike" / "driving-base-simple.tdl.yaml")
+    w = MujocoWorld(run_checks(asm, collisions=False), realism=Realism(tire_mu=0.6, caster_mu=0.1))
+    for _ in range(50):
+        mujoco.mj_step(w.model, w.data)
+    floor = w.model.geom("floor").id
+    seen = set()
+    for i in range(w.data.ncon):
+        c = w.data.contact[i]
+        if floor in (c.geom1, c.geom2):
+            seen.add(round(float(c.friction[0]), 3))
+    assert seen == {0.6, 0.1}

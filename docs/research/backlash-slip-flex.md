@@ -271,6 +271,30 @@ Keep a pair-override table (`data/gear_pairs.yaml`) keyed by the two gear names,
 
 A materials table (`data/materials.yaml`) holds E, Poisson's ratio and density per material, so the stiffness fields can be computed for any beam or axle length and the mass of an axle uses POM's density.
 
+## Contact friction on the field
+
+The field simulation (`physics/field.py`, requirement SIM-6) needs sliding friction for six material pairs. None of them has been measured for LEGO parts on an FLL mat, so `world.FRICTION` stores each one as a range with a default, and the test runner can draw values across the range. November 2026.
+
+| Pair | Range | Default | Basis |
+|---|---|---|---|
+| Rubber on mat (tires) | 0.6 to 1.0 | 0.85 | soft rubber on dry concrete, UF design lab; same as `Realism.tire_mu` |
+| Rubber on plastic (tire against a model) | 0.5 to 0.9 | 0.7 | estimate, no source found |
+| Plastic on mat (a part dragged on the mat) | 0.2 to 0.45 | 0.3 | estimate, no source found |
+| Plastic on plastic (robot against a model) | 0.2 to 0.5 | 0.35 | POM on POM is 0.37 (Wikipedia); no ABS on ABS value found |
+| Plastic on wood (robot sliding along a border wall) | 0.25 to 0.5 | 0.35 | estimate, no source found; FLL walls are painted or bare softwood boards |
+| Rubber on wood (tire or guide wheel against a border wall) | 0.5 to 0.9 | 0.7 | estimate, no source found |
+
+All six are unmeasured. MuJoCo takes the larger of two geoms' friction values unless one geom has a higher `priority`. The field world gives tires and casters priority 2 and the mat and the border walls priority 1, so tire on mat uses the tire value, plastic on mat uses the mat value, and plastic on a wall uses the plastic-on-wood value. Tires and casters touching a wall or a model get their values from explicit contact pairs. The robot-only `MujocoWorld` gives tires and casters priority 2 and its floor priority 1 too, so `tire_mu` and `caster_mu` set the friction there. Before November 25, 2026, the floor's 1.0 won in that world, and both settings had no effect.
+
+Measure each pair with a tilt test on a board that you can raise at one end:
+
+1. Cover the board with the surface: a piece of FLL mat for the mat pairs, a layer of Technic plates and panels for the plastic pairs, or a length of the table's wall board for the wood pairs.
+2. Make a sled with the other material underneath: a 5 x 7 frame for plastic, or the robot with both drive motors holding position for rubber.
+3. Load the sled to about the weight it carries on the robot, raise the board slowly, and read the angle θ with the SPIKE hub's tilt reading at the moment the sled starts to slide.
+4. Repeat 10 times and record μ = tan θ for each try. Set the default to the mean and the range to the lowest and highest value.
+
+Do the plastic pairs with both a clean mat and one that has been used for a season, because dust and wear change the result.
+
 ## Sources
 
 - Air et al., paper on LEGO bricks as a benchmarking tool for 3D printers, DESIGN 2024, University of Strathclyde. https://strathprints.strath.ac.uk/89604/1/play-well-print-well-using-lego-bricks-as-an-intuitive-benchmarking-tool-for-3d-printers.pdf

@@ -338,12 +338,17 @@ class VirtualHub:
         hubs = [i.id for i in self.asm.placed() if i.part.kind == "hub"]
         if not hubs:
             return (0, 0, 0)
-        r = self.world.body_pose(hubs[0])[:3, :3] @ np.linalg.inv(
-            self.asm.instances[hubs[0]].matrix[:3, :3]
-        )
-        yaw = math.degrees(math.atan2(r[0, 2], r[2, 2])) - self.yaw_offset
-        pitch = math.degrees(math.asin(max(-1, min(1, -r[1, 2]))))
-        roll = math.degrees(math.atan2(r[1, 0], r[1, 1]))
+        from technik.physics.world import tilt_angles
+
+        if hasattr(self.world, "hub_rotation"):
+            # A field world measures against its tilted gravity, like the hub's own sensor.
+            r = self.world.hub_rotation(hubs[0])
+        else:
+            r = self.world.body_pose(hubs[0])[:3, :3] @ np.linalg.inv(
+                self.asm.instances[hubs[0]].matrix[:3, :3]
+            )
+        yaw, pitch, roll = tilt_angles(r)
+        yaw -= self.yaw_offset
         return (int(round(yaw * 10)), int(round(pitch * 10)), int(round(roll * 10)))
 
     # --- scheduler -----------------------------------------------------------------------

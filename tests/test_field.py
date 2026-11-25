@@ -1,0 +1,390 @@
+"""The FLL field world: environment folders, contact, random changes, reset and replay."""
+
+import math
+import time
+
+import numpy as np
+import pytest
+
+from .conftest import DATA
+
+EXAMPLES = DATA.parent.parent / "examples"
+FIELD = DATA / "environments" / "test-field"
+COMPACT = EXAMPLES / "spike" / "driving-base-simple.tdl.yaml"
+ADB = EXAMPLES / "spike" / "advanced-driving-base" / "robot.tdl.yaml"
+
+# Drive both motors of a pair at one speed for a time. The compact base pairs A and B, the
+# Advanced Driving Base pairs A and E.
+DRIVE = """
+from hub import port
+import motor_pair, runloop
+async def main():
+    motor_pair.pair(motor_pair.PAIR_1, port.A, port.{right})
+    motor_pair.move(motor_pair.PAIR_1, 0, velocity={speed})
+    await runloop.sleep_ms({ms})
+runloop.run(main())
+"""
+
+
+def _drive(world, speed: int, ms: int, right: str = "B", on_tick=None):
+    from technik.spike.hub import VirtualHub
+    from technik.spike.runner import run_program
+
+    hub = VirtualHub(world.asm, world, world.env)
+    if on_tick is not None:
+        tick = hub.tick
+
+        def traced():
+            tick()
+            on_tick(hub)
+
+        hub.tick = traced
+    run_program(DRIVE.format(right=right, speed=speed, ms=ms), hub, seconds=ms / 1000, settle=0)
+    return hub
+
+
+# --- without MuJoCo ----------------------------------------------------------------------
+
+
+def test_environment_folder_reads_table_mat_areas_and_models():
+    from technik.physics.field_env import load_field_environment
+
+    env = load_field_environment(FIELD)
+    assert env.inside_mm == (2438, 1219)
+    # bottom-center: the mat lies on the bottom wall, centered between the side walls
+    assert env.mat_offset_mm == pytest.approx((38, 0))
+    assert env.walls_mm == pytest.approx((-38, 0, 2400, 1219))
+    assert env.mat_image is not None and env.mat_image.exists()
+    assert [(m.name, m.mount) for m in env.models] == [
+        ("barrier", "dual-lock"),
+        ("side-barrier", "dual-lock"),
+        ("crate", "loose"),
+    ]
+    assert env.models[1].at == (2000, 700, 90)
+    assert set(env.areas) == {"home", "target"}
+
+
+def test_area_relation():
+    from technik.physics.field import area_relation
+
+    area = np.array([[0, 0], [100, 0], [100, 100], [0, 100]], float)
+    square = np.array([[0, 0], [10, 0], [10, 10], [0, 10]], float)
+    assert area_relation(square + 20, area) == "inside"
+    assert area_relation(square + [95, 50], area) == "partly"
+    assert area_relation(square + 200, area) == "outside"
+    # A body bigger than the area, covering it, is partly inside.
+    assert area_relation(square * 30 - 50, area) == "partly"
+
+
+def test_friction_ranges_hold_their_defaults():
+    from technik.physics.world import FRICTION, Realism
+
+    for r in FRICTION.values():
+        assert r.low <= r.default <= r.high
+    assert set(Realism().friction) == set(FRICTION) - {"rubber-mat"}
+    assert FRICTION["rubber-mat"].default == Realism().tire_mu
+
+
+# --- the compact driving base on the test field -------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def compact(ldraw):
+    pytest.importorskip("mujoco")
+    from technik.physics.field import FieldWorld
+
+    return FieldWorld(COMPACT, FIELD, start=(600, 300, 0))
+
+
+@pytest.mark.library
+def test_field_world_has_walls_mounts_and_hulls(compact):
+    import mujoco
+
+    w = compact
+    w.reset(0, start=(600, 300, 0))
+    m = w.model
+    for wall in w.WALLS:
+        assert m.geom(wall).type == mujoco.mjtGeom.mjGEOM_BOX
+    # Every robot body that isn't hidden in another one has a hull. Pins inside the frame
+    # have none.
+    assert 2 <= len(w._robot_hulls) < w.n
+    barrier, crate = w._owners[1], w._owners[3]
+    assert m.body_jntnum[barrier.root] == 0  # Dual Lock: welded to the world
+    assert m.jnt_type[m.body_jntadr[crate.root]] == mujoco.mjtJoint.mjJNT_FREE
+    # Footprints land where the environment puts them.
+    x, y, h = w.pose_of("side-barrier")
+    assert (x, y, h) == pytest.approx((2000, 700, 90), abs=0.01)
+    assert w.pose_of("robot")[:2] == pytest.approx((600, 300), abs=0.01)
+    # The robot stands on its tires and caster, and the crate on the mat.
+    w.step(0.2, {})
+    z = {m.geom(g).name for c in w.data.contact[: w.data.ncon] for g in (c.geom1, c.geom2)}
+    assert any(n.startswith("tire") for n in z) and any(n.startswith("ball") for n in z)
+    assert any(n.startswith("m2_hull") for n in z)
+
+
+@pytest.mark.library
+def test_mat_image_reaches_the_color_sensor_and_areas_report(compact):
+    from technik.spike.hub import VirtualHub
+
+    w = compact
+    w.reset(0, start=(200, 165, 0))
+    hub = VirtualHub(w.asm, w, w.env)
+    assert hub.read("C", "color") == 6  # the green home area printed on the test mat
+    s = w.state()
+    assert s["areas"]["robot"] == {"home": "inside", "target": "outside"}
+    assert s["areas"]["crate"]["home"] == "outside"
+    assert not s["tipped"]
+    assert s["contacts"] == [] and w.events() == []
+    w.place_robot((400, 165, 0))
+    assert w.state()["areas"]["robot"]["home"] == "partly"
+
+
+@pytest.mark.library
+def test_drawn_values_come_from_the_seed(compact):
+    from technik.physics.field import RandomChanges
+
+    w = compact
+    ch = RandomChanges(start_xy_mm=3, start_heading_deg=1, model_xy_mm=2, one_tire_loss=0.1)
+    a, b, c = w.reset(5, ch), w.reset(5, ch), w.reset(6, ch)
+    assert a == b and a != c
+    assert all(abs(v) <= 3 for v in a["start_offset"][:2])
+    assert sorted(a["tire_mu"].values()) == pytest.approx([0.85 * 0.9, 0.85])
+    # Turning on another change doesn't move the values already drawn.
+    tilted = w.reset(5, RandomChanges(**{**ch.__dict__, "tilt_deg": 0.5}))
+    assert tilted["start_offset"] == a["start_offset"]
+    assert tilted["model_offsets"] == a["model_offsets"]
+    x, y, _ = w.pose_of("crate")
+    dx, dy, _ = tilted["model_offsets"]["crate"]
+    assert (x, y) == pytest.approx((800 + dx, 500 + dy), abs=0.01)
+    w.reset(0, RandomChanges())
+
+
+@pytest.mark.library
+def test_reset_is_fast_and_replay_is_exact(compact):
+    """Reset and Replay checks: a reset takes under 1 s, and the same seed and inputs give
+    the same final poses to within 0.01 mm."""
+    from technik.physics.field import RandomChanges
+
+    w = compact
+    ch = RandomChanges(
+        start_xy_mm=3,
+        start_heading_deg=1,
+        model_xy_mm=2,
+        model_heading_deg=1,
+        tire_grip=0.9,
+        one_tire_loss=0.1,
+        tilt_deg=0.5,
+        motor_scale=0.95,
+        wheel_radius_scale=0.995,
+        contact_friction=True,
+    )
+    ends = []
+    for _ in range(2):
+        t = time.perf_counter()
+        w.reset(11, ch, start=(600, 500, 90))
+        assert time.perf_counter() - t < 1.0
+        _drive(w, 400, 1500)
+        ends.append(np.array([w.data.xpos[o.root] for o in w._owners]))
+    assert np.abs(ends[0] - ends[1]).max() * 1000 < 0.01
+    w.reset(0, RandomChanges())
+
+
+@pytest.mark.library
+def test_one_wheel_slips_more(compact):
+    """With the left tire at 75% of the right tire's grip, a straight 1 m drive at
+    500 deg/s ends to the left of the line. The compact base drives toward -y as built,
+    so heading 90 drives it along +x with its left side toward +y."""
+    from technik.physics.world import Realism
+
+    w = compact
+    ends = {}
+    for left in (1.0, 0.75):
+        w.base = Realism(tire_mu_each={"wheel_left": 0.85 * left})
+        w.reset(0, start=(300, 600, 90))
+        _drive(w, 500, int(1000 / (math.pi * 56) * 360 / 500 * 1000))
+        ends[left] = w.pose_of()
+    w.base = Realism()
+    w.reset(0)
+    assert ends[1.0][0] > 1150  # it drove about 1 m along +x
+    assert abs(ends[1.0][1] - 600) < 5  # straight with equal grip
+    assert ends[0.75][1] > 600 + 20  # left of the line
+
+
+@pytest.mark.library
+def test_table_not_level(compact):
+    """With a 1.5 degree tilt the hub reads 15 decidegrees. A robot holding its motors
+    stays put, a coasting robot rolls only downhill, and on a slippery mat it slides
+    downhill."""
+    from technik.physics.field import RandomChanges
+    from technik.physics.world import Realism
+    from technik.spike.hub import VirtualHub
+
+    w = compact
+    d = w.reset(3, RandomChanges(tilt_deg=1.5), start=(1500, 800, 0))
+    hub = VirtualHub(w.asm, w, w.env)
+    _, pitch, roll = hub.tilt_angles()
+    assert math.hypot(pitch, roll) == pytest.approx(15, abs=1)
+    assert w.state()["hub"]["tilt_deg"] == pytest.approx(1.5, abs=0.01)
+    a = math.radians(d["tilt_toward_deg"])
+    downhill = np.array([math.cos(a), math.sin(a)])
+
+    def moved():
+        start = np.array(w.pose_of()[:2])
+        hold = {m: (w.motor_angle(m)[0], 0.0) for m in w._act}
+        return hold, start
+
+    hold, start = moved()
+    for _ in range(200):
+        w.step(0.01, hold)
+    assert np.linalg.norm(np.array(w.pose_of()[:2]) - start) < 1.0
+
+    w.reset(3, RandomChanges(tilt_deg=1.5), start=(1500, 800, 0))
+    _, start = moved()
+    for _ in range(200):
+        w.step(0.01, {})
+    rolled = np.array(w.pose_of()[:2]) - start
+    assert rolled @ downhill > 0.5  # rolls downhill along its wheels
+
+    slippery = {k: 0.01 for k in Realism().friction}
+    w.base = Realism(tire_mu=0.01, caster_mu=0.01, friction=slippery)
+    w.reset(3, RandomChanges(tilt_deg=1.5), start=(1500, 800, 0))
+    hold, start = moved()
+    for _ in range(200):
+        w.step(0.01, hold)
+    slid = np.array(w.pose_of()[:2]) - start
+    w.base = Realism()
+    w.reset(0, RandomChanges())
+    assert np.linalg.norm(slid) > 5
+    assert slid @ downhill > 0.9 * np.linalg.norm(slid)
+
+
+def _wall_contacts(world) -> dict[int, float]:
+    """Friction of each contact between a wall and another geom, by that geom's id."""
+    walls = {world.model.geom(n).id for n in world.WALLS}
+    out = {}
+    for i in range(world.data.ncon):
+        c = world.data.contact[i]
+        if c.geom1 in walls or c.geom2 in walls:
+            other = c.geom2 if c.geom1 in walls else c.geom1
+            out[int(other)] = round(float(c.friction[0]), 3)
+    return out
+
+
+@pytest.mark.library
+def test_walls_are_wood(compact):
+    """A tire on a border wall uses rubber-on-wood friction and the frame uses
+    plastic-on-wood. The compact base's right tire sticks out past its frame, so driving
+    it at 5 degrees into the bottom wall brings both against the wall."""
+    from technik.physics.world import FRICTION
+
+    w = compact
+    w.reset(0, start=(600, 90, 85))
+    seen: dict[int, float] = {}
+    _drive(w, 300, 4000, on_tick=lambda hub: seen.update(_wall_contacts(w)))
+    tires = {g for g in seen if g in w._tires}
+    hulls = {g for g in seen if g in w._robot_hulls}
+    assert tires and hulls
+    assert {seen[g] for g in tires} == {FRICTION["rubber-wood"].default}
+    assert {seen[g] for g in hulls} == {FRICTION["plastic-wood"].default}
+
+
+@pytest.mark.library
+def test_robot_pushes_a_loose_piece(compact):
+    w = compact
+    w.reset(0, start=(560, 500, 90))  # facing +x, 240 mm short of the crate's middle
+    x0 = w.pose_of("crate")[0]
+    _drive(w, 400, 2000)
+    assert w.pose_of("crate")[0] - x0 > 30
+    assert w.peak_overlap < 0.001
+    w.reset(0)
+
+
+@pytest.mark.library
+def test_worlds_share_no_state(compact):
+    from technik.physics.field import FieldWorld, RandomChanges
+
+    w2 = FieldWorld(compact.mech, FIELD, RandomChanges(tilt_deg=1.5), seed=1)
+    compact.reset(0, RandomChanges())
+    assert compact.model is not w2.model and compact.data is not w2.data
+    assert compact.model.opt.gravity[:2] == pytest.approx([0, 0])
+    assert np.linalg.norm(w2.model.opt.gravity[:2]) > 0.2
+
+
+# --- the Advanced Driving Base ------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def adb(ldraw):
+    pytest.importorskip("mujoco")
+    from technik.physics.field import FieldWorld
+
+    return FieldWorld(ADB, FIELD)
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_wall_push_squares_the_robot(adb):
+    """The Advanced Driving Base driven into a wall at 200 deg/s for 2 s ends square to
+    the wall within 2 degrees. It drives toward +x as built, and its front is 108 mm
+    ahead of its middle, so it starts at least 60 mm short of the right wall at x = 2400."""
+    for heading in (6, -6):
+        adb.reset(0, start=(2400 - 108 - 60, 600, heading))
+        _drive(adb, 200, 2000, right="E")
+        x, _, h = adb.pose_of()
+        assert abs(h) < 2
+        assert 2400 - 108 < x < 2400 - 95  # against the wall, not in it
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_hard_hits_stay_stable(adb):
+    """SIM-43: at top speed into a wall, a corner and a Dual Lock model, the robot doesn't
+    pass through, doesn't launch, and overlaps by less than 1 mm."""
+    cases = [
+        ((2400 - 108 - 200, 600, 0), "wall_right"),
+        ((2400 - 108 - 200, 1219 - 150, 30), "corner"),
+        ((1200 - 108 - 200, 900, 0), "barrier"),
+        ((1200 - 108 - 200, 900, 10), "barrier"),
+    ]
+    q, v = adb._root_q, adb._root_v
+    for start, target in cases:
+        adb.reset(0, start=start)
+        z0 = float(adb.data.qpos[q + 2])
+        rec = []
+
+        def sample(hub, rec=rec, z0=z0):
+            speed = float(np.linalg.norm(adb.data.qvel[v : v + 3]))
+            rec.append((speed, float(adb.data.qpos[q + 2]) - z0, adb.peak_overlap))
+
+        _drive(adb, 1050, 1500, right="E", on_tick=sample)
+        rec = np.array(rec)
+        hit = int(np.argmax(rec[:, 2] > 0))
+        assert rec[hit, 2] > 0, f"{target}: no contact"
+        assert adb.peak_overlap < 0.001, target
+        assert rec[:, 1].max() < 0.01, target  # no launch: the robot rises less than 10 mm
+        # Driving flat out, the robot reaches about 0.55 m/s. A hit that threw it would
+        # make it faster than that.
+        assert rec[hit:, 0].max() < 0.6, target
+        assert adb.data.warning.number.sum() == 0
+        x, _, _ = adb.pose_of()
+        # The robot's hull reaches 100 mm ahead of its middle, so it can't get closer to
+        # the 7 mm barrier at x = 1200 or the wall at x = 2400 than about that.
+        assert x < (1200 - 3.6 if target == "barrier" else 2400) - 95, target
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_robot_slides_along_a_wall(adb):
+    """A robot that drives into a wall at a small angle turns parallel to it and slides
+    along it at its normal speed. Teams use this to line up on a wall. The Advanced
+    Driving Base starts 3 degrees off the top wall, with its side 8 mm from it."""
+    top = 1219
+    adb.reset(0, start=(500, top - 100, 3))
+    _drive(adb, 300, 5000, right="E")
+    x, y, h = adb.pose_of()
+    # Without the wall, 3 degrees over 1100 mm would carry it 58 mm further toward +y.
+    assert abs(h) < 2  # parallel to the wall
+    assert top - 95 < y < top - 90  # against the wall, side within a few mm of it
+    # 300 deg/s on 88 mm wheels is 230 mm/s, so 5 s covers about 1150 mm with the
+    # start. Rubbing on the wall costs little.
+    assert x - 500 > 1000

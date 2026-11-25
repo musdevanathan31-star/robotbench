@@ -1,0 +1,21 @@
+tdl: 0.1
+name: Test barrier
+
+# A wall 15 studs long and 6 beams high, made for the simulator tests. Six 15-hole
+# beams lie flat on top of each other, held by three 6-stud axles through holes 1, 8
+# and 15. The environment holds it to the mat with Dual Lock.
+
+parts:
+  b1: {part: beam-15, color: black}
+  b2: {part: beam-15, color: black}
+  b3: {part: beam-15, color: black}
+  b4: {part: beam-15, color: black}
+  b5: {part: beam-15, color: black}
+  b6: {part: beam-15, color: black}
+
+anchor: b1
+
+connect:
+  - {stack: [b1.hole[1], b2.hole[1], b3.hole[1], b4.hole[1], b5.hole[1], b6.hole[1]], with: axle-6}
+  - {stack: [b1.hole[8], b2.hole[8], b3.hole[8], b4.hole[8], b5.hole[8], b6.hole[8]], with: axle-6}
+  - {stack: [b1.hole[15], b2.hole[15], b3.hole[15], b4.hole[15], b5.hole[15], b6.hole[15]], with: axle-6}

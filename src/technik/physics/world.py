@@ -5,9 +5,11 @@ becomes the MuJoCo body tree, and every joint left over closes a loop through tw
 ``connect`` equality constraints on its axis. Coordinates convert from LDraw (LDU, -Y up)
 to MuJoCo (meters, +Z up) as (x, z, -y) * 0.0004.
 
-Only wheels, tires, balls and the floor collide. Connected parts touch everywhere, and
-contacts between them add nothing but cost. Masses come from each part's mesh hull at ABS
-density with a fill factor, except electronics, which use their measured masses.
+In ``MujocoWorld`` only wheels, tires, balls and the floor collide. Connected parts touch
+everywhere, and contacts between them add nothing but cost. ``mechanism_xml`` can also give
+every rigid body a convex hull, which ``physics.field.FieldWorld`` uses for a robot on an
+FLL field. Masses come from each part's mesh hull at ABS density with a fill factor, except
+electronics, which use their measured masses.
 
 Motors are torque actuators. Each hub tick (10 ms) a PD controller tracks the position and
 speed the hub's motion profile asks for, limited by a straight torque-speed line from the
@@ -43,6 +45,29 @@ KP, KD = 0.04, 0.0006  # N m per degree, N m per deg/s
 TIMESTEP = 0.001
 
 
+@dataclass(frozen=True)
+class FrictionRange:
+    """A sliding friction coefficient that nobody has measured yet: a range to test across
+    and the value used when nothing is drawn."""
+
+    low: float
+    high: float
+    default: float
+
+
+# Sliding friction per material pair (SIM-6). None of these are measured for LEGO parts on
+# an FLL mat; docs/research/backlash-slip-flex.md gives the sources and a tilt test to
+# measure each one. "rubber-mat" is the tire grip that Realism.tire_mu sets.
+FRICTION = {
+    "rubber-mat": FrictionRange(0.6, 1.0, 0.85),
+    "rubber-plastic": FrictionRange(0.5, 0.9, 0.7),
+    "plastic-mat": FrictionRange(0.2, 0.45, 0.3),
+    "plastic-plastic": FrictionRange(0.2, 0.5, 0.35),
+    "plastic-wood": FrictionRange(0.25, 0.5, 0.35),
+    "rubber-wood": FrictionRange(0.5, 0.9, 0.7),
+}
+
+
 @dataclass
 class Realism:
     """Effects that make a simulated robot behave like a real one, so designs can be
@@ -52,11 +77,46 @@ class Realism:
         exists for LEGO gears; 0.1 mm is a placeholder until someone measures it.
     tire_mu: sliding friction of tires on the mat. 0.85 is soft rubber on a dry hard floor.
     caster_mu: sliding friction of a caster ball.
+    mesh_backlash_mm: backlash for each gear mesh in ``mech.meshes`` order. It replaces
+        backlash_mm for the meshes it covers.
+    tire_mu_each: tire friction for single wheel or tire instances, by instance id. It
+        replaces tire_mu for the tires it names.
+    wheel_radius_scale: scale on the radius of every wheel and tire, 1 for new tires.
+    motor_torque_scale, motor_speed_scale: scales on each motor's stall torque and no-load
+        speed, 1 for a full battery.
+    gravity_tilt_deg, gravity_tilt_toward_deg: tilt of the gravity vector, and the direction
+        (degrees from +x, counterclockwise) it tilts toward, which is downhill.
+    friction: sliding friction for the other material pairs, by FRICTION key. Only
+        FieldWorld uses it, because MujocoWorld has nothing but tires and casters.
     """
 
     backlash_mm: float = 0.1
     tire_mu: float = 0.85
     caster_mu: float = 0.1
+    mesh_backlash_mm: list[float] | None = None
+    tire_mu_each: dict[str, float] = field(default_factory=dict)
+    wheel_radius_scale: float = 1.0
+    motor_torque_scale: float = 1.0
+    motor_speed_scale: float = 1.0
+    gravity_tilt_deg: float = 0.0
+    gravity_tilt_toward_deg: float = 0.0
+    friction: dict[str, float] = field(
+        default_factory=lambda: {k: r.default for k, r in FRICTION.items() if k != "rubber-mat"}
+    )
+
+    def lash(self, k: int) -> float:
+        """Backlash (mm) of gear mesh k."""
+        if self.mesh_backlash_mm is not None and k < len(self.mesh_backlash_mm):
+            return float(self.mesh_backlash_mm[k])
+        return self.backlash_mm
+
+    def tire(self, iid: str) -> float:
+        return float(self.tire_mu_each.get(iid, self.tire_mu))
+
+    def gravity(self) -> np.ndarray:
+        """The gravity vector (m/s^2) in MuJoCo axes."""
+        t, d = math.radians(self.gravity_tilt_deg), math.radians(self.gravity_tilt_toward_deg)
+        return 9.81 * np.array([math.sin(t) * math.cos(d), math.sin(t) * math.sin(d), -math.cos(t)])
 
 
 IDEAL = Realism(backlash_mm=0.0, tire_mu=1.0, caster_mu=0.1)
@@ -64,6 +124,15 @@ IDEAL = Realism(backlash_mm=0.0, tire_mu=1.0, caster_mu=0.1)
 
 def _mj(p: np.ndarray) -> np.ndarray:
     return (TO_MJ @ p) * LDU
+
+
+def tilt_angles(r: np.ndarray) -> tuple[float, float, float]:
+    """(yaw, pitch, roll) in degrees of a hub turned by rotation r (LDraw axes) from how
+    it was built."""
+    yaw = math.degrees(math.atan2(r[0, 2], r[2, 2]))
+    pitch = math.degrees(math.asin(max(-1, min(1, -r[1, 2]))))
+    roll = math.degrees(math.atan2(r[1, 0], r[1, 1]))
+    return yaw, pitch, roll
 
 
 @dataclass
@@ -148,74 +217,240 @@ def _group_inertia(asm, mech: Mechanism, g: int):
     return total, com, inert
 
 
-def _colliders(asm, mech: Mechanism, g: int, real: Realism | None = None) -> list[str]:
-    """Collision geoms (MJCF) for wheels, tires and balls in body group g."""
-    real = real or Realism()
+@dataclass(frozen=True)
+class GeomClass:
+    """Contact settings shared by one kind of collision geom."""
+
+    contype: int = 1
+    conaffinity: int = 1
+    priority: int = 0
+    group: int = 0
+    solref: str = ""
+    solimp: str = ""
+
+    def attrs(self) -> str:
+        s = f'contype="{self.contype}" conaffinity="{self.conaffinity}"'
+        if self.priority:
+            s += f' priority="{self.priority}"'
+        if self.group:
+            s += f' group="{self.group}"'
+        if self.solref:
+            s += f' solref="{self.solref}"'
+        if self.solimp:
+            s += f' solimp="{self.solimp}"'
+        return s
+
+
+PLAIN = GeomClass()
+WHEEL_KINDS = ("wheel", "tire", "ball")
+MAX_HULL_VERTS = 48  # vertices kept in one body's collision hull
+
+
+@dataclass
+class BuildOptions:
+    """How ``mechanism_xml`` writes one mechanism. The defaults give the robot-only world
+    of ``to_mjcf``, where tires and caster balls collide and nothing else does.
+
+    prefix: put in front of every body, joint, geom, tendon and equality name, so several
+        mechanisms fit in one model.
+    root_pos, root_quat: pose of the root body ("x y z", "w x y z").
+    hulls: give every rigid body one convex hull geom built from its parts' meshes (SIM-4).
+        Wheels, tires and balls stay out of the hull while ``primitives`` is on.
+    primitives: cylinders for wheels and tires and spheres for caster balls.
+    skip_contained: leave out a hull that lies inside another body's hull, such as a pin
+        in a beam. It can't touch anything before the outer hull does.
+    switchable_lash: write every gear mesh as both a joint equality and a backlash tendon,
+        so a reset can pick either one without compiling the model again.
+    actuators: add a torque actuator per motor.
+    named: name every collision geom.
+    """
+
+    prefix: str = ""
+    free: bool = False
+    root_pos: str = ""
+    root_quat: str = ""
+    hulls: bool = False
+    primitives: bool = True
+    skip_contained: bool = False
+    switchable_lash: bool = False
+    actuators: bool = True
+    named: bool = False
+    tire: GeomClass = PLAIN
+    hull: GeomClass = PLAIN
+    hull_friction: float = 0.35
+
+
+@dataclass
+class MechanismXml:
+    """MJCF pieces for one mechanism, to be joined into a model."""
+
+    body: list[str]
+    assets: list[str]
+    equalities: list[str]
+    tendons: list[str]
+    actuators: list[str]
+    names: dict
+
+
+def group_points(asm, mech: Mechanism, g: int, skip: tuple[str, ...] = ()) -> np.ndarray:
+    """Mesh vertices (m, MuJoCo axes, model as built) of the parts in body group g."""
+    pts = []
+    for iid, bname in mech.bodies[g]:
+        inst = asm.instances[iid]
+        if inst.part.kind in skip or inst.hidden or inst.matrix is None:
+            continue
+        body = inst.part.body(bname)
+        mesh = asm.catalog.meshes.get(body.ldraw)
+        if mesh is None or not len(mesh.positions):
+            continue
+        m = inst.matrix @ body.matrix
+        p = mesh.positions.astype(float) @ m[:3, :3].T + m[:3, 3]
+        pts.append(p @ TO_MJ.T * LDU)
+    return np.vstack(pts) if pts else np.zeros((0, 3))
+
+
+def hull_points(pts: np.ndarray, max_verts: int = MAX_HULL_VERTS) -> np.ndarray | None:
+    """Vertices of a simplified convex hull of the points, or None for too few points.
+
+    The hull keeps at most max_verts of its vertices, picked farthest first, so the
+    corners stay and rounded edges lose detail. A flat set of points gets 0.25 mm of
+    thickness on each side, because MuJoCo needs a hull with volume.
+    """
+    if len(pts) < 4:
+        return None
+    from scipy.spatial import ConvexHull
+
+    pts = np.unique(np.round(pts, 4), axis=0)
+    if len(pts) < 4:
+        return None
+    ext = pts.max(0) - pts.min(0)
+    if ext.max() < 1e-4:
+        return None
+    for ax in np.flatnonzero(ext < 5e-4):
+        off = np.zeros(3)
+        off[ax] = 2.5e-4
+        pts = np.vstack([pts - off, pts + off])
+    try:
+        v = pts[ConvexHull(pts).vertices]
+    except Exception:
+        return None
+    if len(v) > max_verts:
+        c = v.mean(0)
+        keep = [int(np.argmax(np.linalg.norm(v - c, axis=1)))]
+        d = np.linalg.norm(v - v[keep[0]], axis=1)
+        while len(keep) < max_verts:
+            k = int(np.argmax(d))
+            keep.append(k)
+            d = np.minimum(d, np.linalg.norm(v - v[k], axis=1))
+        v = v[keep]
+    return v
+
+
+def _inside(points: np.ndarray, hull: np.ndarray, tol: float = 5e-4) -> bool:
+    from scipy.spatial import ConvexHull
+
+    try:
+        eq = ConvexHull(hull).equations
+    except Exception:
+        return False
+    return bool(np.all(points @ eq[:, :3].T + eq[:, 3] <= tol))
+
+
+def _primitives(
+    asm, mech: Mechanism, g: int, real: Realism, opts: BuildOptions
+) -> list[tuple[str, str, str, str]]:
+    """(kind, instance id, geom name, MJCF geom) for the wheels, tires and balls in
+    body group g. The name is empty unless ``opts.named``."""
     out = []
     for iid, bname in mech.bodies[g]:
         inst = asm.instances[iid]
         kind = inst.part.kind
-        if kind not in ("wheel", "tire", "ball"):
+        if kind not in WHEEL_KINDS:
             continue
         mesh = asm.catalog.meshes.get(inst.part.body(bname).ldraw)
         bb = mesh.bbox
         center = inst.matrix[:3, :3] @ ((bb[0] + bb[1]) / 2) + inst.matrix[:3, 3]
         ext = bb[1] - bb[0]
         c = _mj(center)
+        kind = "ball" if kind == "ball" else "tire"
+        gname = f"{opts.prefix}{kind}{g}_{len(out)}" if opts.named else ""
+        name = f'name="{gname}" ' if gname else ""
         if kind == "ball":
             r = float(ext.max()) / 2 * LDU
-            out.append(
-                f'<geom type="sphere" size="{r:.5f}" pos="{c[0]:.5f} {c[1]:.5f} {c[2]:.5f}" '
-                f'friction="{real.caster_mu} 0.005 0.0001" contype="1" conaffinity="1"/>'
+            geom = (
+                f'<geom {name}type="sphere" size="{r:.5f}" '
+                f'pos="{c[0]:.5f} {c[1]:.5f} {c[2]:.5f}" '
+                f'friction="{real.caster_mu} 0.005 0.0001" {opts.tire.attrs()}/>'
             )
-            continue
-        axis_local = np.zeros(3)
-        axis_local[int(np.argmin(ext))] = 1.0
-        axis = TO_MJ @ (inst.matrix[:3, :3] @ axis_local)
-        r = float(np.sort(ext)[-1]) / 2 * LDU
-        half = float(ext.min()) / 2 * LDU
-        p0, p1 = c - axis * half, c + axis * half
-        out.append(
-            f'<geom type="cylinder" size="{r:.5f}" fromto="{p0[0]:.5f} {p0[1]:.5f} '
-            f'{p0[2]:.5f} {p1[0]:.5f} {p1[1]:.5f} {p1[2]:.5f}" '
-            f'friction="{real.tire_mu} 0.02 0.001" '
-            f'condim="4" contype="1" conaffinity="1"/>'
-        )
+        else:
+            axis_local = np.zeros(3)
+            axis_local[int(np.argmin(ext))] = 1.0
+            axis = TO_MJ @ (inst.matrix[:3, :3] @ axis_local)
+            r = float(np.sort(ext)[-1]) / 2 * LDU * real.wheel_radius_scale
+            half = float(ext.min()) / 2 * LDU
+            p0, p1 = c - axis * half, c + axis * half
+            geom = (
+                f'<geom {name}type="cylinder" size="{r:.5f}" fromto="{p0[0]:.5f} {p0[1]:.5f} '
+                f'{p0[2]:.5f} {p1[0]:.5f} {p1[1]:.5f} {p1[2]:.5f}" '
+                f'friction="{real.tire(iid)} 0.02 0.001" '
+                f'condim="4" {opts.tire.attrs()}/>'
+            )
+        out.append((kind, iid, gname, geom))
     return out
 
 
-def to_mjcf(
-    asm, mech: Mechanism, free: bool = False, floor: bool = True, real: Realism | None = None
-) -> tuple[str, dict]:
-    """MJCF text and a map with joint names per motor and per connection."""
+def _colliders(asm, mech: Mechanism, g: int, real: Realism | None = None) -> list[str]:
+    """Collision geoms (MJCF) for wheels, tires and balls in body group g."""
+    return [x[3] for x in _primitives(asm, mech, g, real or Realism(), BuildOptions())]
+
+
+def mechanism_xml(
+    asm, mech: Mechanism, real: Realism | None = None, opts: BuildOptions | None = None
+) -> MechanismXml:
+    """The body tree, gear couplings and motors of one mechanism as MJCF pieces."""
     real = real or Realism()
+    opts = opts or BuildOptions()
+    p = opts.prefix
     bodies, loops = _tree(mech)
-    names: dict = {"motors": {}, "bodies": {}}
-    lines = [
-        '<mujoco model="technik">',
-        f'  <option timestep="{TIMESTEP}" integrator="implicitfast"'
-        ' cone="elliptic" impratio="10"/>',
-        '  <default><geom contype="0" conaffinity="0" rgba="0.6 0.6 0.6 1"/>'
-        '<joint damping="0.0005" armature="0.00002"/></default>',
-        "  <worldbody>",
-    ]
-    if floor:
-        lines.append(
-            '    <geom name="floor" type="plane" size="5 5 0.1" contype="1" '
-            'conaffinity="1" friction="1.0 0.02 0.001" rgba="0.9 0.9 0.9 1"/>'
-        )
+    names: dict = {
+        "motors": {},
+        "bodies": {},
+        "tires": {},
+        "balls": [],
+        "hulls": {},
+        "hull_points": {},
+        "meshes": [],
+        "joints": {},
+        "loops": [],
+    }
+    lines: list[str] = []
+    assets: list[str] = []
+    hulls: dict[int, np.ndarray] = {}
+    if opts.hulls:
+        skip = WHEEL_KINDS if opts.primitives else ()
+        for g in range(len(mech.bodies)):
+            h = hull_points(group_points(asm, mech, g, skip))
+            if h is not None:
+                hulls[g] = h
+        if opts.skip_contained:
+            for g in sorted(hulls, key=lambda g: np.ptp(hulls[g], axis=0).prod()):
+                if any(o != g and _inside(hulls[g], hulls[o]) for o in hulls):
+                    del hulls[g]
 
     def emit(g: int, depth: int):
         b = bodies[g]
         pad = "  " * depth
         mass, com, inert = _group_inertia(asm, mech, g)
-        names["bodies"][g] = f"b{g}"
-        lines.append(f'{pad}<body name="b{g}" pos="0 0 0">')
-        if g == mech.ground and free:
-            lines.append(f'{pad}  <freejoint name="root"/>')
+        names["bodies"][g] = f"{p}b{g}"
+        frame = ' pos="0 0 0"'
+        if g == mech.ground and (opts.root_pos or opts.root_quat):
+            frame = f' pos="{opts.root_pos or "0 0 0"}" quat="{opts.root_quat or "1 0 0 0"}"'
+        lines.append(f'{pad}<body name="{p}b{g}"{frame}>')
+        if g == mech.ground and opts.free:
+            lines.append(f'{pad}  <freejoint name="{p}root"/>')
         j = b.joint
         if j is not None:
-            p, ax = _mj(j.point), TO_MJ @ j.axis
+            pt, ax = _mj(j.point), TO_MJ @ j.axis
             jtype = {
                 "revolute": "hinge",
                 "motor": "hinge",
@@ -223,9 +458,10 @@ def to_mjcf(
                 "spherical": "ball",
             }.get(j.kind)
             if jtype:
-                jn = f"j{g}"
+                jn = f"{p}j{g}"
+                names["joints"][g] = jn
                 extra = ' damping="0.002"' if j.kind == "motor" else ""
-                attrs = f'name="{jn}" type="{jtype}" pos="{p[0]:.6f} {p[1]:.6f} {p[2]:.6f}"'
+                attrs = f'name="{jn}" type="{jtype}" pos="{pt[0]:.6f} {pt[1]:.6f} {pt[2]:.6f}"'
                 if jtype != "ball":
                     attrs += f' axis="{ax[0]:.6f} {ax[1]:.6f} {ax[2]:.6f}"'
                 lines.append(f"{pad}  <joint {attrs}{extra}/>")
@@ -240,30 +476,45 @@ def to_mjcf(
             f'mass="{mass:.6f}" fullinertia="{fi[0, 0]:.3e} {fi[1, 1]:.3e} {fi[2, 2]:.3e} '
             f'{fi[0, 1]:.3e} {fi[0, 2]:.3e} {fi[1, 2]:.3e}"/>'
         )
-        for geom in _colliders(asm, mech, g, real):
-            lines.append(f"{pad}  {geom}")
+        if opts.primitives:
+            for kind, iid, gname, geom in _primitives(asm, mech, g, real, opts):
+                lines.append(f"{pad}  {geom}")
+                if gname and kind == "tire":
+                    names["tires"][gname] = iid
+                elif gname:
+                    names["balls"].append(gname)
+        if g in hulls:
+            v = hulls[g]
+            names["hulls"][g] = f"{p}hull{g}"
+            names["hull_points"][g] = v
+            coords = " ".join(f"{x:.6f}" for x in v.ravel())
+            assets.append(f'<mesh name="{p}h{g}" vertex="{coords}"/>')
+            lines.append(
+                f'{pad}  <geom name="{p}hull{g}" type="mesh" mesh="{p}h{g}" '
+                f'friction="{opts.hull_friction} 0.005 0.0001" {opts.hull.attrs()}/>'
+            )
         for c in b.children:
             emit(c, depth + 1)
         lines.append(f"{pad}</body>")
 
     emit(mech.ground, 2)
-    lines.append("  </worldbody>")
-    eqs = []
-    for k, j in enumerate(loops):
+    eqs, tendons = [], []
+    for j in loops:
         ga, gb = mech.group_of[j.a], mech.group_of[j.b]
+        names["loops"].append((ga, gb))
         pts = [j.point] if j.kind == "spherical" else [j.point - j.axis * 10, j.point + j.axis * 10]
         if j.kind == "fixed":
-            eqs.append(f'<weld body1="b{ga}" body2="b{gb}"/>')
+            eqs.append(f'<weld body1="{p}b{ga}" body2="{p}b{gb}"/>')
             continue
-        for p in pts:
-            q = _mj(p)
+        for pt in pts:
+            q = _mj(pt)
             eqs.append(
-                f'<connect body1="b{ga}" body2="b{gb}" anchor="{q[0]:.6f} {q[1]:.6f} {q[2]:.6f}"/>'
+                f'<connect body1="{p}b{ga}" body2="{p}b{gb}" '
+                f'anchor="{q[0]:.6f} {q[1]:.6f} {q[2]:.6f}"/>'
             )
-        del k
     # Gear meshes between two hinged bodies on the same parent: q_a * k_a = q_b * k_b, where
     # k is how fast each gear's pitch point moves along the tooth direction per radian.
-    for gm in mech.meshes:
+    for k, gm in enumerate(mech.meshes):
         ia, ib = asm.instances[gm.a], asm.instances[gm.b]
         ga = mech.group_of[(gm.a, ia.part.gear.body)]
         gb = mech.group_of[(gm.b, ib.part.gear.body)]
@@ -277,40 +528,82 @@ def to_mjcf(
         kb = float(np.cross(jb.axis, gm.contact - jb.point) @ gm.tangent)
         if abs(ka) < 1e-9:
             continue
-        if real.backlash_mm > 0:
-            # A tendon whose length is the difference in pitch-circle travel of the two
-            # gears, limited to the backlash: the teeth turn freely across the gap and push
-            # once it closes.
-            half = real.backlash_mm / 0.4 / 2 * LDU
-            names.setdefault("lash", []).append(
-                f'<fixed name="lash{len(names.get("lash", []))}" limited="true" '
-                f'range="{-half:.7f} {half:.7f}" solreflimit="0.002 1">'
-                f'<joint joint="j{ga}" coef="{ka * LDU:.8f}"/>'
-                f'<joint joint="j{gb}" coef="{-kb * LDU:.8f}"/></fixed>'
-            )
-        else:
-            eqs.append(f'<joint joint1="j{ga}" joint2="j{gb}" polycoef="0 {kb / ka:.8f} 0 0 0"/>')
-    if eqs:
-        lines.append("  <equality>")
-        lines += ["    " + e for e in eqs]
-        lines.append("  </equality>")
-    if names.get("lash"):
-        lines.append("  <tendon>")
-        lines += ["    " + t for t in names["lash"]]
-        lines.append("  </tendon>")
-    acts = []
-    for motor, (jn, _sign) in names["motors"].items():
-        stall = MOTOR.get(asm.instances[motor].part.name, (0.2, 1000.0))[0]
-        acts.append(
-            f'<motor name="m_{motor}" joint="{jn}" gear="1" ctrllimited="true" '
-            f'ctrlrange="{-stall} {stall}"/>'
+        lash = real.lash(k)
+        # A tendon whose length is the difference in pitch-circle travel of the two gears,
+        # limited to the backlash: the teeth turn freely across the gap and push once it
+        # closes.
+        tn = f"{p}lash{len(tendons)}"
+        half = lash / 0.4 / 2 * LDU
+        span = f"{-half:.7f} {half:.7f}"
+        if opts.switchable_lash and lash <= 0:
+            span = "-1 1"  # so wide that the tendon never acts while the equality holds
+        tendon = (
+            f'<fixed name="{tn}" limited="true" range="{span}" solreflimit="0.002 1">'
+            f'<joint joint="{p}j{ga}" coef="{ka * LDU:.8f}"/>'
+            f'<joint joint="{p}j{gb}" coef="{-kb * LDU:.8f}"/></fixed>'
         )
-    if acts:
-        lines.append("  <actuator>")
-        lines += ["    " + a for a in acts]
-        lines.append("  </actuator>")
+        couple = f'joint1="{p}j{ga}" joint2="{p}j{gb}" polycoef="0 {kb / ka:.8f} 0 0 0"'
+        if opts.switchable_lash:
+            # Both kinds, so a reset can switch between them: the equality while the mesh
+            # has no backlash, the tendon otherwise.
+            en = f"{p}gear{k}"
+            active = "true" if lash <= 0 else "false"
+            tendons.append(tendon)
+            eqs.append(f'<joint name="{en}" {couple} active="{active}"/>')
+            names["meshes"].append((k, en, tn, ga, gb, ka, kb))
+        elif lash > 0:
+            tendons.append(tendon)
+            names["meshes"].append((k, None, tn, ga, gb, ka, kb))
+        else:
+            eqs.append(f"<joint {couple}/>")
+            names["meshes"].append((k, None, None, ga, gb, ka, kb))
+    acts = []
+    if opts.actuators:
+        for motor, (jn, _sign) in names["motors"].items():
+            stall = MOTOR.get(asm.instances[motor].part.name, (0.2, 1000.0))[0]
+            stall *= real.motor_torque_scale
+            acts.append(
+                f'<motor name="{p}m_{motor}" joint="{jn}" gear="1" ctrllimited="true" '
+                f'ctrlrange="{-stall} {stall}"/>'
+            )
+    # Kept for callers of the old map: the tendon XML of each mesh with backlash.
+    names["lash"] = list(tendons)
+    return MechanismXml(lines, assets, eqs, tendons, acts, names)
+
+
+def to_mjcf(
+    asm, mech: Mechanism, free: bool = False, floor: bool = True, real: Realism | None = None
+) -> tuple[str, dict]:
+    """MJCF text and a map with joint names per motor and per connection."""
+    # Tires and casters outrank the floor, so a contact uses the tire's or caster's own
+    # friction. MuJoCo otherwise takes the larger of the two values, which is the floor's.
+    part = mechanism_xml(asm, mech, real, BuildOptions(free=free, tire=GeomClass(priority=2)))
+    lines = [
+        '<mujoco model="technik">',
+        f'  <option timestep="{TIMESTEP}" integrator="implicitfast"'
+        ' cone="elliptic" impratio="10"/>',
+        '  <default><geom contype="0" conaffinity="0" rgba="0.6 0.6 0.6 1"/>'
+        '<joint damping="0.0005" armature="0.00002"/></default>',
+        "  <worldbody>",
+    ]
+    if floor:
+        lines.append(
+            '    <geom name="floor" type="plane" size="5 5 0.1" contype="1" '
+            'conaffinity="1" priority="1" friction="1.0 0.02 0.001" rgba="0.9 0.9 0.9 1"/>'
+        )
+    lines += part.body
+    lines.append("  </worldbody>")
+    for tag, items in (
+        ("equality", part.equalities),
+        ("tendon", part.tendons),
+        ("actuator", part.actuators),
+    ):
+        if items:
+            lines.append(f"  <{tag}>")
+            lines += ["    " + e for e in items]
+            lines.append(f"  </{tag}>")
     lines.append("</mujoco>")
-    return "\n".join(lines) + "\n", names
+    return "\n".join(lines) + "\n", part.names
 
 
 # --- floor mats and sensors -------------------------------------------------------------------
@@ -452,6 +745,7 @@ class MujocoWorld:
             for m, (jn, s) in self.names["motors"].items()
         }
         self._act = {m: self.model.actuator(f"m_{m}").id for m in self.names["motors"]}
+        self.model.opt.gravity[:] = self.realism.gravity()
         if free:
             self._settle_on_floor()
         mujoco.mj_forward(self.model, self.data)
@@ -502,22 +796,31 @@ class MujocoWorld:
 
     def step(self, dt: float, refs: dict[str, tuple[float, float]]) -> None:
         """Advance dt seconds. refs: motor id -> (SPIKE angle reference, speed reference)."""
-        import mujoco
-
         n = max(1, int(round(dt / self.model.opt.timestep)))
         for _ in range(n):
             for motor, (ang_ref, vel_ref) in refs.items():
                 if motor not in self._act:
                     continue
                 ang, vel = self.motor_angle(motor)
-                stall, top = MOTOR.get(self.asm.instances[motor].part.name, (0.2, 1000.0))
+                stall, top = self._motor_limits(motor)
                 tau = KP * (ang_ref - ang) + KD * (vel_ref - vel)  # SPIKE sign
                 limit = stall * max(0.0, 1.0 - abs(vel) / top) if tau * vel > 0 else stall
                 tau = max(-limit, min(limit, tau))
                 _, _, sign = self._jadr[motor]
                 self.data.ctrl[self._act[motor]] = -tau * sign
-            mujoco.mj_step(self.model, self.data)
+            self._substep()
         self.time += dt
+
+    def _substep(self) -> None:
+        import mujoco
+
+        mujoco.mj_step(self.model, self.data)
+
+    def _motor_limits(self, motor: str) -> tuple[float, float]:
+        """Stall torque (N m) and no-load speed (deg/s) of a motor with this battery."""
+        stall, top = MOTOR.get(self.asm.instances[motor].part.name, (0.2, 1000.0))
+        r = self.realism
+        return stall * r.motor_torque_scale, top * r.motor_speed_scale
 
     def body_pose(self, iid: str, body: str = "main") -> np.ndarray:
         inst = self.asm.instances[iid]
