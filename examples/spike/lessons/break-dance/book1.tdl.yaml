@@ -103,8 +103,10 @@ connect:
   # step 10 (page 13): towball pin in hole 6, ball to the front
   - {insert: right_leg_ball.pin, into: right_leg.hole[6], side: "-", step: true}
 
-  # step 11 (page 14): the black link goes on the towball. The catalog has no
-  # ball socket connectors on link-6, so step 12 places it with a pose.
+  # step 11 (page 14): the black link goes on the towball. The two towballs
+  # sit 0.4 studs apart along their axes, so the link tilts about 5 degrees.
+  # The solver turns a part on a ball joint only about the ball's axis, so it
+  # can't tilt the link, and step 12 places it with a pose.
   - {step: true}
 
   # step 12 (page 15): the leg's bottom hole goes on the axle near the E

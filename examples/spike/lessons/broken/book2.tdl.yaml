@@ -254,8 +254,8 @@ connect:
   # is pushed into the side hole of the magenta block at that end;
   # base.tdl.yaml writes the pin pushed in. Known fault: the upright arm of
   # the base's far azure L beam overlaps the side arm's black block (E301).
-  - {use: base, as: base, pose: {pos: [-2, 2, 1], rot: [0, 180, 0]}, step: true}
-  - {insert: base/long_pin.a, into: block_r.hole[7]}
+  - {use: base, as: base, step: true}
+  - {insert: base/long_pin.a, into: block_r.hole[7], angle: 180}
 
   # steps 34 and 35 (pages 36 and 37): turn the model and plug in the cables
   - {step: true}
