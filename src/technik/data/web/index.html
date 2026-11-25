@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[App name]</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://unpkg.com/codemirror@5.65.16/lib/codemirror.css">
+<link rel="stylesheet" href="/web/studio.css">
+<script src="https://unpkg.com/codemirror@5.65.16/lib/codemirror.js"></script>
+<script src="https://unpkg.com/codemirror@5.65.16/mode/yaml/yaml.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+
+<!-- Start screen -->
+<main id="start" hidden>
+  <header class="topbar">
+    <span class="appname">[App name]</span>
+    <span class="spacer"></span>
+    <button class="plain" data-help>Help</button>
+  </header>
+  <div id="start-body" class="start">
+    <section class="start-actions" aria-labelledby="h-new">
+      <h1 id="h-new">New project</h1>
+      <form id="new-form">
+        <label>Project name <input name="name" required autocomplete="off" placeholder="Team 4 runs"></label>
+        <label>Folder to put it in <input name="parent" required autocomplete="off"></label>
+        <fieldset>
+          <legend>Starting robot</legend>
+          <div id="starters"></div>
+        </fieldset>
+        <button class="primary" type="submit">New project</button>
+        <p class="error" id="new-error" role="alert"></p>
+      </form>
+      <h2>Open project</h2>
+      <form id="open-form">
+        <label>Project folder <input name="path" required autocomplete="off"></label>
+        <button type="submit">Open project</button>
+        <p class="error" id="open-error" role="alert"></p>
+      </form>
+    </section>
+    <section class="start-lists">
+      <h2>Recent projects</h2>
+      <ul id="recent" class="rows" role="list"></ul>
+      <h2>Environments</h2>
+      <ul class="rows" role="list">
+        <li class="row"><span>Competition Ready training field</span><span class="muted">Built in. Field setup arrives with environment support.</span></li>
+      </ul>
+      <p class="muted">To run on a season field, import the environment folder your coach gives you.</p>
+    </section>
+  </div>
+  <div id="no-library" class="start" hidden>
+    <section class="panel">
+      <h1>Parts library</h1>
+      <p>The parts library isn't on this computer yet. It's a 147 MB download, and after that the app works offline.</p>
+      <p>Run <code>technik ldraw fetch</code> in a terminal, then reload this page.</p>
+    </section>
+  </div>
+</main>
+
+<!-- Project -->
+<main id="project" hidden>
+  <header class="topbar">
+    <span class="appname">[App name]</span>
+    <div class="menu">
+      <button id="project-button" class="plain" aria-haspopup="true" aria-expanded="false"><span id="project-name">Project</span> &#9662;</button>
+      <div id="project-menu" class="menu-list" role="menu" hidden>
+        <button role="menuitem" data-go="new">New project</button>
+        <button role="menuitem" data-go="open">Open project</button>
+        <button role="menuitem" data-go="folder">Show project folder</button>
+        <button role="menuitem" data-go="close">Close project</button>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Areas">
+      <button role="tab" data-tab="build" aria-selected="true">Build<span class="dot" hidden></span></button>
+      <button role="tab" data-tab="field" aria-selected="false">Field</button>
+      <button role="tab" data-tab="program" aria-selected="false">Program</button>
+      <button role="tab" data-tab="match" aria-selected="false">Match</button>
+      <button role="tab" data-tab="tests" aria-selected="false">Tests</button>
+    </nav>
+    <span class="spacer"></span>
+    <span id="status-msg" class="muted"></span>
+    <span id="save-state" class="state">Saved</span>
+    <span id="sim-state" class="state"><span class="filled"></span>Simulator ready</span>
+    <button class="plain" data-help>Help</button>
+    <button class="plain" id="close-project">Close</button>
+  </header>
+  <div id="context" class="context"></div>
+  <div id="offline" class="offline" role="alert" hidden>
+    Not connected to the app's server. Changes you make now are kept in this browser. Start technik studio again, then click Reconnect.
+    <button id="reconnect">Reconnect</button>
+  </div>
+  <div id="locked" class="locked" hidden>
+    <p id="locked-msg">This project is open in another tab.</p>
+    <button class="primary" id="take-over">Open here instead</button>
+  </div>
+  <div id="work" class="work">
+    <section id="area-build" class="area build" aria-labelledby="h-build">
+      <h1 id="h-build" class="sr">Build</h1>
+      <aside id="palette" class="palette" aria-label="Parts">
+        <div class="pal-head">
+          <button id="pal-toggle" class="plain" aria-expanded="true" title="Hide the part list">&#9664;</button>
+          <input id="pal-search" type="search" placeholder="Search parts" aria-label="Search parts" autocomplete="off">
+        </div>
+        <label class="pal-color">Color <select id="pal-color">
+          <option value="">Usual color</option>
+          <option>black</option><option>white</option><option>light-bluish-gray</option>
+          <option>dark-bluish-gray</option><option>medium-azure</option><option>magenta</option>
+          <option>yellow</option><option>red</option><option>blue</option><option>green</option>
+          <option>tan</option><option>orange</option>
+        </select></label>
+        <div id="pal-list" class="pal-list"><p class="muted">Loading parts</p></div>
+      </aside>
+      <div class="buildmain">
+        <div class="toolbar" role="toolbar" aria-label="Build tools">
+          <label class="tb-file">Editing <select id="file-picker"></select></label>
+          <button id="tb-robot" aria-pressed="false" disabled>Show robot</button>
+          <button id="tb-import">Import model file</button>
+          <button id="tb-undo" title="Ctrl+Z" disabled>Undo</button>
+          <button id="tb-redo" title="Ctrl+Y" disabled>Redo</button>
+          <span class="spacer"></span>
+          <button id="tb-delete" class="danger" title="Delete" disabled>Delete part</button>
+        </div>
+        <div class="toolbar row2" role="toolbar" aria-label="Last connection">
+          <span class="tb-label">Last connection</span>
+          <button id="tb-rotate" title="R" disabled><span aria-hidden="true">&#8635;</span> Rotate on axle</button>
+          <button id="tb-flip" title="F" disabled><span aria-hidden="true">&#8693;</span> Flip side</button>
+          <button id="tb-spin" title="S" disabled><span aria-hidden="true">&#10227;</span> Spin in hole</button>
+          <button id="tb-prev" aria-label="Previous fit" disabled>&#9664;</button>
+          <span id="tb-fit" class="tb-fit">Fit</span>
+          <button id="tb-next" aria-label="Next fit" disabled>&#9654;</button>
+          <label class="tb-with" id="tb-with-label" hidden>Pin <select id="tb-with">
+            <option>pin-friction</option><option>pin</option><option>pin-3-friction</option>
+            <option>pin-3</option><option>axle-pin-friction</option><option>axle-pin</option>
+          </select></label>
+          <span class="spacer"></span>
+          <button id="tb-conn" aria-pressed="false" title="C">Connectors</button>
+        </div>
+        <div class="viewslot" id="build-view">
+          <div id="build-hint" class="build-hint" hidden></div>
+          <div id="pick-box" class="pick-box" hidden>
+            <div class="pick-head"><span id="pick-title"></span><button id="pick-cancel" class="plain" title="Esc">Cancel</button></div>
+            <div id="pick-canvas" class="pick-canvas"></div>
+            <div id="pick-label" class="pick-label"></div>
+          </div>
+          <div id="labels3d" class="labels3d" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="textpane" id="textpane">
+        <div id="editor" class="editor"></div>
+      </div>
+      <aside class="rightpanel">
+        <div class="ptabs" role="tablist" aria-label="Build panels">
+          <button role="tab" data-ptab="checks" aria-selected="true"><span id="checks-label">Checks</span> <span id="placing" class="placing" hidden><span class="spinner"></span>Placing</span></button>
+          <button role="tab" data-ptab="describe" aria-selected="false">Describe</button>
+          <button role="tab" data-ptab="ports" aria-selected="false">Ports</button>
+          <button role="tab" data-ptab="try" aria-selected="false">Try</button>
+          <button role="tab" data-ptab="text" aria-selected="false" id="ptab-text">Text</button>
+        </div>
+        <div class="pbody" data-pbody="checks"><p id="checks-state" class="muted"></p><ul id="checks" class="rows" role="list"></ul></div>
+        <div class="pbody" data-pbody="describe" hidden>
+          <p id="describe-summary">Working out the summary.</p>
+          <button id="describe-more" aria-expanded="false" aria-controls="describe-details">Details</button>
+          <pre id="describe-details" class="details" hidden></pre>
+        </div>
+        <div class="pbody" data-pbody="ports" hidden>
+          <div id="hub-ports" class="hub-ports" role="group" aria-label="Hub ports"></div>
+          <p id="ports-note" class="muted">Click a motor or sensor in the 3D view or in the list, then click a port letter.</p>
+          <ul id="ports-problems" class="rows" role="list"></ul>
+          <h2>Devices</h2>
+          <ul id="ports-devices" class="rows" role="list"></ul>
+        </div>
+        <div class="pbody" data-pbody="try" hidden>
+          <ul id="try-motors" class="rows" role="list"></ul>
+          <button id="try-reset">Reset</button>
+          <p id="try-state" class="muted" role="status"></p>
+        </div>
+        <div class="pbody textslot" data-pbody="text" hidden id="text-slot"></div>
+      </aside>
+    </section>
+    <section id="area-field" class="area empty" hidden><h1>Field</h1><p>Field setup arrives with environment support. Until then, drag the robot in the Program tab.</p></section>
+    <section id="area-program" class="area empty" hidden><h1>Program</h1><p>Programs and live runs aren't in this version yet. Use <code>technik spike run</code> to run a program now.</p></section>
+    <section id="area-match" class="area empty" hidden><h1>Match</h1><p>Field setup arrives with environment support. Until then, drag the robot in the Program tab.</p></section>
+    <section id="area-tests" class="area empty" hidden><h1>Tests</h1><p>Tests aren't available yet. Run your program several times from the Program tab.</p></section>
+  </div>
+</main>
+
+<!-- 3D view, moved into the area that shows it -->
+<div id="view3d" class="view3d" hidden>
+  <div class="viewbuttons">
+    <button data-view="top">Top</button>
+    <button data-view="front">Front</button>
+    <button data-view="side">Side</button>
+    <button data-view="robot">Robot</button>
+  </div>
+  <div id="view-note" class="view-note" hidden></div>
+  <div id="view-loading" class="view-loading" hidden></div>
+</div>
+
+<dialog id="chooser" class="chooser" aria-labelledby="chooser-title">
+  <h2 id="chooser-title"></h2>
+  <p id="chooser-note" class="muted"></p>
+  <ul id="chooser-list" class="rows" role="list"></ul>
+  <button id="chooser-cancel">Cancel</button>
+</dialog>
+
+<aside id="help" class="help" hidden aria-labelledby="h-help">
+  <h2 id="h-help">Help</h2>
+  <table>
+    <tr><th>Left-drag</th><td>Orbit</td></tr>
+    <tr><th>Right-drag, or Shift and left-drag</th><td>Pan</td></tr>
+    <tr><th>Mouse wheel</th><td>Zoom toward the cursor</td></tr>
+    <tr><th>Double-click a part</th><td>Center the view on that part</td></tr>
+    <tr><th>Ctrl+Z, Ctrl+Y</th><td>Undo, redo</td></tr>
+    <tr><th>R, F, S</th><td>Rotate, flip or spin the last connection, when the 3D view has focus</td></tr>
+    <tr><th>C</th><td>Show every free connector</td></tr>
+    <tr><th>T</th><td>Open the Try tab</td></tr>
+    <tr><th>Delete</th><td>Delete the selected part</td></tr>
+    <tr><th>Esc</th><td>Put the part back in the list</td></tr>
+  </table>
+  <h3>Adding a part</h3>
+  <p>Click a part in the list on the left. It shows in a box at the bottom left of the 3D view. Click one of its connectors there, then click a free connector on the model.</p>
+  <p>To put a pin or axle through holes already on the model, pick it from the list and click a hole on the model without picking a connector first. Holes that line up are found for you. Hold Shift to click the holes yourself, then press Enter.</p>
+  <p>The model text places the model again half a second after you stop typing. Every change is saved to the project folder, and there's no Save button.</p>
+  <button id="help-close">Close help</button>
+</aside>
+
+<script type="module" src="/web/studio.js"></script>
+</body>
+</html>

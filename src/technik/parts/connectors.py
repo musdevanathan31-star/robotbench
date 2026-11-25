@@ -78,9 +78,11 @@ class Connector:
     def frame(self, station: float | None = None) -> np.ndarray:
         """4x4 frame with columns ref, axis x ref, axis and the origin at the center or station."""
         m = np.eye(4)
-        x = self.ref
-        y = np.cross(self.axis, x)
-        m[:3, 0], m[:3, 1], m[:3, 2] = x, y, self.axis
+        x, a = self.ref, self.axis
+        # axis x ref, written out: np.cross costs about ten times as much on 3-vectors, and
+        # placement calls this tens of thousands of times.
+        y = (a[1] * x[2] - a[2] * x[1], a[2] * x[0] - a[0] * x[2], a[0] * x[1] - a[1] * x[0])
+        m[:3, 0], m[:3, 1], m[:3, 2] = x, y, a
         m[:3, 3] = self.center if station is None else self.point(station)
         return m
 

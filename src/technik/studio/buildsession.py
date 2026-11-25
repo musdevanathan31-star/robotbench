@@ -1,0 +1,519 @@
+"""The Build tab's side of a session: builder actions, checks, describe, ports and Try.
+
+The page sends ``{"type": "build", "op": ...}`` messages. Message format: docs/build/builder.md.
+A builder action edits the file's text on the server, writes the file, sends the new text
+to the page and hands the placement it already made to the session's placement loop, so the
+model isn't placed twice.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import os
+import re
+import threading
+from pathlib import Path
+
+from technik.studio import buildinfo
+from technik.studio.builder import Builder
+from technik.studio.scene import place_text
+
+ACTIONS = {
+    "add_first", "connect", "pin", "rotate", "flip", "spin", "fit", "set_with",
+    "delete_part", "set_port", "undo", "redo", "import_model",
+}
+ATTACHMENT = """tdl: 0.1
+name: {name}
+
+# An attachment, in the robot's coordinates.
+
+parts: {{}}
+"""
+
+
+class Latest:
+    """Runs jobs one at a time in a daemon thread. A job submitted while another runs
+    replaces any job still waiting, so only the newest one runs next. ``done`` is called on
+    the event loop with the result, or with the exception the job raised.
+
+    A daemon thread, rather than the event loop's executor, so a long check doesn't hold up
+    the server when it stops."""
+
+    def __init__(self):
+        self._job = None
+        self._lock = threading.Lock()
+        self._thread: threading.Thread | None = None
+
+    def submit(self, fn, done) -> None:
+        loop = asyncio.get_running_loop()
+        with self._lock:
+            self._job = (fn, done, loop)
+            if self._thread is None:
+                self._thread = threading.Thread(target=self._run, name="studio-checks", daemon=True)
+                self._thread.start()
+
+    def _run(self) -> None:
+        while True:
+            with self._lock:
+                job, self._job = self._job, None
+                if job is None:
+                    self._thread = None
+                    return
+            fn, done, loop = job
+            try:
+                result = fn()
+            except Exception as e:
+                result = e
+            with contextlib.suppress(RuntimeError):  # the loop has closed
+                loop.call_soon_threadsafe(done, result)
+
+
+class BuildTools:
+    def __init__(self, session):
+        self.s = session
+        self.builders: dict[str, Builder] = {}
+        self.trying = None  # (file, TryRun)
+        self._try_task: asyncio.Task | None = None
+        self._palette = None
+        self._tasks: set[asyncio.Task] = set()
+        self._overlaps: dict[str, buildinfo.OverlapState] = {}
+        self._checker = Latest()
+        self._describer = Latest()
+        self._shown_asm = None  # (file, seq, assembly) of the newest placement
+
+    def spawn(self, coro) -> asyncio.Task:
+        """Run ``coro`` in the background, keeping a reference until it ends."""
+        t = asyncio.create_task(coro)
+        self._tasks.add(t)
+        t.add_done_callback(self._tasks.discard)
+        return t
+
+    # --- builders -------------------------------------------------------------------------
+
+    def builder(self, rel: str) -> Builder:
+        b = self.builders.get(rel)
+        if b is None:
+            path = self.s.project.path(rel)
+            cat, meshes = self.s.catalog, self.s.meshes
+
+            def place(text: str, path: Path = path):
+                return place_text(text, path, cat, meshes)
+
+            b = Builder(self.s.read(rel), place, cat)
+            self.builders[rel] = b
+        return b
+
+    def typed(self, rel: str, text: str) -> None:
+        b = self.builders.get(rel)
+        if b is not None:
+            b.typed(text)
+
+    def placed(self, rel: str, res) -> None:
+        """A placement the session made, kept so the builder can reuse it."""
+        b = self.builders.get(rel)
+        if b is not None and res.assembly is not None:
+            b.remember(self.s.read(rel), res)
+
+    # --- messages -------------------------------------------------------------------------
+
+    async def handle(self, client, msg: dict) -> None:
+        op = msg.get("op")
+        if op == "palette":
+            await client.send({"type": "palette", "groups": await asyncio.to_thread(self.palette)})
+        elif op == "part":
+            info = await asyncio.to_thread(self.part_info, str(msg.get("part", "")))
+            await client.send(info)
+        elif op == "act":
+            await self.act(client, str(msg.get("action", "")), msg.get("args") or {})
+        elif op == "fits":
+            b = self.builder(self.s.file)
+            await client.send({"type": "fits", **await asyncio.to_thread(b.fits)})
+        elif op == "describe":
+            self.request_describe()
+        elif op == "try":
+            await self.try_motor(client, msg)
+        elif op == "new_file":
+            await self.new_file(client, str(msg.get("folder", "attachments")), str(msg.get("name", "")))
+        elif op == "ghost":
+            await self.ghost(client, str(msg.get("file", "robot.tdl.yaml")))
+        elif op == "library":
+            kind = str(msg.get("kind", "import"))
+            await client.send({"type": "library", "kind": kind, "items": library_items(kind)})
+        elif op == "import":
+            await self.import_from_library(client, str(msg.get("key", "")))
+        elif op == "add_attachment":
+            await self.add_attachment(client, str(msg.get("key", "")))
+
+    async def import_from_library(self, client, key: str) -> None:
+        src = library_source(key)
+        if src is None:
+            await client.send({"type": "act_result", "ok": False,
+                               "message": "That model isn't in the library."})
+            return
+        name = re.sub(r"\W", "_", key.split(":", 1)[1]).strip("_")
+        dest = await asyncio.to_thread(copy_model, src, self.s.project.root / "library" / name)
+        here = self.s.project.path(self.s.file).parent
+        rel = os.path.relpath(dest, here).replace("\\", "/")
+        await self.act(client, "import_model", {"path": rel, "name": name})
+
+    async def add_attachment(self, client, key: str) -> None:
+        src = library_source(key)
+        if src is None:
+            await client.send({"type": "act_result", "ok": False,
+                               "message": "That attachment isn't in the library."})
+            return
+        dest = await asyncio.to_thread(copy_model, src, self.s.project.root / "attachments")
+        await client.send(self.s.project_message() | {"file": self.s.file})
+        await self.s.open_file(dest.relative_to(self.s.project.root).as_posix())
+
+    def palette(self) -> list[dict]:
+        if self._palette is None:
+            self._palette = buildinfo.palette(self.s.catalog)
+        return self._palette
+
+    def part_info(self, name: str) -> dict:
+        from technik.export.gltf import gltf_matrix
+        from technik.ldraw.colors import ColorTable, lookup
+
+        try:
+            part = self.s.catalog.get(name)
+        except KeyError:
+            return {"type": "part_info", "part": name, "error": f"There's no part '{name}'."}
+        table = ColorTable(self.s.catalog.library.ldconfig)
+        main = lookup(table, part.color or "light-bluish-gray") or 71
+        bodies = []
+        for body in part.bodies:
+            color = lookup(table, body.color) if body.color is not None else main
+            m = gltf_matrix(body.matrix)
+            bodies.append(
+                {
+                    "mesh": self.s.meshes.register(body.ldraw, color or main),
+                    "m": [round(float(v), 6) for v in m.T.ravel()],
+                }
+            )
+        return {
+            "type": "part_info",
+            "part": name,
+            "title": part.title,
+            "kind": part.kind,
+            "bodies": bodies,
+            "connectors": buildinfo.part_connectors(part),
+        }
+
+    async def act(self, client, action: str, args: dict) -> None:
+        rel = self.s.file
+        if client is not self.s.owner:
+            await client.send({"type": "act_result", "ok": False,
+                               "message": "This project is open in another tab."})
+            return
+        if action not in ACTIONS:
+            await client.send({"type": "act_result", "ok": False,
+                               "message": f"Unknown action '{action}'."})
+            return
+        b = self.builder(rel)
+        disk = self.s.read(rel)
+        if disk != b.text:
+            b.typed(disk)
+        fn = getattr(b, action)
+        try:
+            out = await asyncio.to_thread(fn, **_args(action, args))
+        except TypeError as e:
+            await client.send({"type": "act_result", "ok": False, "message": f"Bad request: {e}"})
+            return
+        except Exception as e:  # a bug in an action must not stop the session
+            await client.send({"type": "act_result", "ok": False, "message": f"That didn't work: {e}"})
+            return
+        if out.changed:
+            ok = await self.write(client, rel, out.text)
+            if not ok:
+                return
+            if out.placement is not None:
+                path = self.s.project.path(rel)
+                self.s.prewarmed[(str(path), out.text)] = out.placement
+            self.s.request_placement()
+        await client.send(
+            {
+                "type": "act_result",
+                "action": action,
+                "ok": out.ok,
+                "message": out.message,
+                "diagnostic": out.diagnostic,
+                "confirm": out.confirm,
+                "part": out.part,
+                "history": {"undo": b.can_undo(), "redo": b.can_redo()},
+                "fits": _quick_fits(b),
+                "join": b.last is not None and bool({"join", "stack"} & set(b.last.stmt)),
+            }
+        )
+        if out.changed and b.last is not None and b.last.axes and b.last.fits is None:
+            self.spawn(self._send_fits(client, b))
+
+    async def _send_fits(self, client, b: Builder) -> None:
+        with contextlib.suppress(Exception):
+            info = await asyncio.to_thread(b.fits)
+            await client.send({"type": "fits", **info})
+
+    async def write(self, client, rel: str, text: str) -> bool:
+        try:
+            path = self.s.project.path(rel)
+            tmp = path.with_name(path.name + ".saving")
+            tmp.write_text(text, encoding="utf-8")
+            os.replace(tmp, path)
+        except OSError as e:
+            await client.send({"type": "act_result", "ok": False, "message": f"Not saved: {e}"})
+            return False
+        self.s.texts[rel] = text
+        await client.send({"type": "text", "file": rel, "text": text})
+        return True
+
+    # --- after each placement ---------------------------------------------------------------
+
+    async def after_place(self, rel: str, res, seq: int = 0) -> None:
+        """Send the connectors, checks, describe summary and ports of a new placement.
+        ``seq`` is the placement's number, so the page can drop answers that come late."""
+        asm = res.assembly
+        if asm is None or self.s.owner is None:
+            return
+        self.placed(rel, res)
+        if self.trying is not None and self.trying[0] == rel:
+            self.trying = None
+        try:
+            info = await asyncio.to_thread(self._info, rel, asm)
+        except Exception as e:  # a bug here must not stop the session
+            info = {"error": f"Checks failed: {e}"}
+        await self.s._to_owner({"type": "build_info", "file": rel, "seq": seq, **info})
+        # Validation beyond placement and the overlap check take seconds on a large robot,
+        # so they run in a background thread and only the newest placement is checked.
+        state = self._overlaps.setdefault(rel, buildinfo.OverlapState())
+        self._checker.submit(
+            lambda: buildinfo.checks(asm, state),
+            lambda rows: self._send_later({"type": "build_checks", "file": rel, "seq": seq,
+                                           "checks": rows}),
+        )
+        self._shown_asm = (rel, seq, asm)
+
+    def _send_later(self, msg: dict) -> None:
+        if isinstance(msg.get("checks"), Exception) or isinstance(msg.get("describe"), Exception):
+            err = msg.get("checks") or msg.get("describe")
+            msg = {**msg, "checks": None, "describe": None, "error": f"Checks failed: {err}"}
+        self.spawn(self.s._to_owner(msg))
+
+    def request_describe(self) -> None:
+        if self._shown_asm is None:
+            return
+        rel, seq, asm = self._shown_asm
+        self._describer.submit(
+            lambda: buildinfo.describe(asm),
+            lambda d: self._send_later({"type": "build_describe", "file": rel, "seq": seq,
+                                        "describe": d}),
+        )
+
+    def _info(self, rel: str, asm) -> dict:
+        b = self.builder(rel)
+        checks = buildinfo.placement_rows(asm)
+        devices = b.devices()
+        motors = [d for d in devices if d["kind"] == "motor"]
+        problems = []
+        if len(motors) > 4:
+            problems.append(f"The model has {len(motors)} motors. A match allows 4.")
+        return {
+            "connectors": buildinfo.free_connectors(asm),
+            "checks": checks,
+            "devices": devices,
+            "device_problems": problems,
+            "history": {"undo": b.can_undo(), "redo": b.can_redo()},
+            "fits": _quick_fits(b),
+            "empty": not asm.instances,
+            "used": sorted({i.part.name for i in asm.instances.values() if not i.auto}),
+            "names": {i.id: buildinfo.part_name(i) for i in asm.instances.values()},
+        }
+
+    # --- Try --------------------------------------------------------------------------------
+
+    async def try_motor(self, client, msg: dict) -> None:
+        from technik.studio.trymotor import TryRun
+
+        cmd = str(msg.get("cmd", ""))
+        motor = str(msg.get("motor", ""))
+        rel = self.s.file
+        if self._try_task is not None and not self._try_task.done():
+            self._try_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError, Exception):
+                await self._try_task
+        if cmd == "stop":
+            await client.send({"type": "try_state", "running": None})
+            return
+        shown = self.s.shown
+        if shown is None or shown.assembly is None:
+            await client.send({"type": "try_state", "running": None,
+                               "message": "Place the model first."})
+            return
+        if self.trying is None or self.trying[0] != rel or self.trying[1].asm is not shown.assembly:
+            run = await asyncio.to_thread(TryRun, shown.assembly)
+            self.trying = (rel, run)
+        run = self.trying[1]
+        if cmd == "reset":
+            moved = await asyncio.to_thread(run.reset)
+            await client.send({"type": "pose", "m": moved})
+            await client.send({"type": "try_state", "running": None, "angles": run.angle})
+            return
+        if motor not in run.motor_ids:
+            await client.send({"type": "try_state", "running": None,
+                               "message": f"'{motor}' isn't a motor in this model."})
+            return
+        if not await asyncio.to_thread(run.can_turn, motor):
+            await client.send({"type": "try_state", "running": None, "locked": motor,
+                               "message": f"{_motor_words(self, motor)} can't turn. Something "
+                               "in the mechanism stops it."})
+            return
+        degrees = {"+90": 90.0, "-90": -90.0, "run": None, "back": None}.get(cmd, 90.0)
+        speed = float(msg.get("speed") or 180)
+        if cmd == "back":
+            speed = -abs(speed)
+        self._try_task = asyncio.create_task(self._stream(client, run, motor, degrees, speed))
+
+    async def _stream(self, client, run, motor, degrees, speed) -> None:
+        loop = asyncio.get_running_loop()
+        await client.send({"type": "try_state", "running": motor})
+        frames = run.frames(motor, degrees, speed)
+        t0 = loop.time()
+        k = 0
+        try:
+            while True:
+                moved = await asyncio.to_thread(next, frames, None)
+                if moved is None:
+                    break
+                k += 1
+                await client.send({"type": "pose", "m": moved})
+                wait = t0 + k / 30 - loop.time()
+                if wait > 0:
+                    await asyncio.sleep(wait)
+        finally:
+            await client.send({"type": "try_state", "running": None, "angles": run.angle})
+
+    # --- files ----------------------------------------------------------------------------
+
+    async def new_file(self, client, folder: str, name: str) -> None:
+        if folder not in ("attachments", "pieces"):
+            folder = "attachments"
+        clean = re.sub(r"[^\w -]", "", name).strip()
+        if not clean:
+            await client.send({"type": "act_result", "ok": False, "message": "Type a name."})
+            return
+        stem = re.sub(r"\s+", "-", clean.lower())
+        rel = f"{folder}/{stem}.tdl.yaml"
+        path = self.s.project.path(rel)
+        n = 2
+        while path.exists():
+            rel = f"{folder}/{stem}-{n}.tdl.yaml"
+            path = self.s.project.path(rel)
+            n += 1
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(ATTACHMENT.format(name=clean), encoding="utf-8")
+        await client.send(self.s.project_message() | {"file": self.s.file})
+        await self.s.open_file(rel)
+
+    async def ghost(self, client, rel: str) -> None:
+        """The robot as a gray model behind an attachment."""
+        try:
+            path = self.s.project.path(rel)
+            text = self.s.read(rel)
+        except Exception as e:
+            await client.send({"type": "ghost", "instances": [], "message": str(e)})
+            return
+        res = await asyncio.to_thread(place_text, text, path, self.s.catalog, self.s.meshes)
+        await client.send({"type": "ghost", "file": rel, "instances": res.instances})
+
+
+def library_items(kind: str) -> list[dict]:
+    """Models the toolbar's Import offers, or attachments "Add from library" offers."""
+    from technik.studio import project as projects
+
+    out = []
+    if kind == "attachment":
+        folder = projects.examples_dir() / "fll" / "bioglow"
+        for p in sorted(folder.glob("*.tdl.yaml")):
+            out.append({"key": f"bioglow:{p.name}", "label": _model_name(p) or p.name})
+        return out
+    for key, (label, folder, main) in projects.STARTERS.items():
+        if folder is not None:
+            out.append({"key": f"starter:{key}", "label": label})
+    return out
+
+
+def library_source(key: str) -> Path | None:
+    from technik.studio import project as projects
+
+    kind, _, name = key.partition(":")
+    if kind == "starter" and name in projects.STARTERS:
+        _label, folder, main = projects.STARTERS[name]
+        if folder is None:
+            return None
+        p = projects.examples_dir() / folder / main
+    elif kind == "bioglow" and re.match(r"^[\w.-]+\.tdl\.yaml$", name):
+        p = projects.examples_dir() / "fll" / "bioglow" / name
+    else:
+        return None
+    return p if p.exists() else None
+
+
+def copy_model(src: Path, dest_dir: Path) -> Path:
+    """Copy a TDL file and every file it imports into ``dest_dir``, keeping their relative
+    paths. Files already there are left as they are. Returns the copy of ``src``."""
+    import shutil
+
+    from technik.studio.project import _imports
+
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    todo = [(src, dest_dir / src.name)]
+    seen = set()
+    while todo:
+        s, d = todo.pop()
+        if s in seen:
+            continue
+        seen.add(s)
+        if not d.exists():
+            d.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(s, d)
+        for rel in _imports(s.read_text(encoding="utf-8")).values():
+            todo.append(((s.parent / rel).resolve(), (d.parent / rel)))
+    return dest_dir / src.name
+
+
+def _model_name(path: Path) -> str:
+    for line in path.read_text(encoding="utf-8").splitlines()[:5]:
+        if line.startswith("name:"):
+            return line[5:].strip()
+    return ""
+
+
+def _args(action: str, args: dict) -> dict:
+    allowed = {
+        "add_first": ("part", "pid", "color"),
+        "connect": ("part", "conn", "target", "pid", "color", "at"),
+        "pin": ("holes", "with_", "pid"),
+        "fit": ("step",),
+        "set_with": ("part",),
+        "delete_part": ("pid", "confirm"),
+        "set_port": ("letter", "device"),
+        "import_model": ("path", "name"),
+    }.get(action, ())
+    return {k: v for k, v in args.items() if k in allowed}
+
+
+def _quick_fits(b: Builder) -> dict:
+    """The fit count if it's known already, without placing anything."""
+    last = b.last
+    if last is None or not last.axes:
+        return {"n": 0, "of": 0, "axes": []}
+    if last.alts or last.fits is not None:
+        return b.fits()
+    return {"n": 1, "of": None, "axes": list(last.axes)}
+
+
+def _motor_words(tools: BuildTools, motor: str) -> str:
+    for d in tools.builder(tools.s.file).devices():
+        if d["id"] == motor and d["port"]:
+            return f"The motor on port {d['port']}"
+    return f"The motor '{motor}'"

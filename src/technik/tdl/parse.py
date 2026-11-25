@@ -90,6 +90,8 @@ class Document:
     program: dict | str | None = None
     source: str = ""
     ports: dict[str, str] = field(default_factory=dict)
+    # (path, text) of every file this document imports, directly or through another import.
+    deps: list[tuple[str, str]] = field(default_factory=list)
 
 
 def _line(node: Any, key: Any = None) -> int | None:
@@ -251,11 +253,14 @@ def parse_text(text: str, source: str = "") -> tuple[Document, list[Diagnostic]]
                 )
             )
             continue
+        sub_text = target.read_text(encoding="utf-8")
         _stack.add(str(target))
         try:
-            sub, sub_diags = parse_text(target.read_text(encoding="utf-8"), str(target))
+            sub, sub_diags = _parse_import(sub_text, str(target))
         finally:
             _stack.discard(str(target))
+        doc.deps.append((str(target), sub_text))
+        doc.deps.extend(sub.deps)
         for d in sub_diags:
             d.path = f"{target.name}:{d.path}"
         diags.extend(sub_diags)
@@ -377,6 +382,32 @@ def _parse_statements(node: Any, path: str, diags: list[Diagnostic]) -> list[Stm
             data.pop("step")
         out.append(Stmt(kinds[0], data, p, line, step))
     return out
+
+
+# Parsed imports by path. An app that places the same model after every edit parses the
+# imported files again each time, and YAML parsing is most of a placement's time. An entry
+# is used only when the file and every file it imports still have the text it was parsed
+# from, and the caller gets a deep copy.
+_IMPORTS: dict[str, tuple[str, Document, list[Diagnostic]]] = {}
+_IMPORTS_MAX = 64
+
+
+def _parse_import(text: str, path: str) -> tuple[Document, list[Diagnostic]]:
+    import copy
+
+    hit = _IMPORTS.get(path)
+    if hit is not None and hit[0] == text:
+        try:
+            fresh = all(Path(p).read_text(encoding="utf-8") == t for p, t in hit[1].deps)
+        except OSError:
+            fresh = False
+        if fresh:
+            return copy.deepcopy((hit[1], hit[2]))
+    sub, diags = parse_text(text, path)
+    if len(_IMPORTS) >= _IMPORTS_MAX:
+        _IMPORTS.pop(next(iter(_IMPORTS)))
+    _IMPORTS[path] = (text, sub, diags)
+    return copy.deepcopy((sub, diags))
 
 
 def parse_file(path: str | Path) -> tuple[Document, list[Diagnostic]]:

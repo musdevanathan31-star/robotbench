@@ -1027,8 +1027,11 @@ dependencies = [
     { name = "rendercanvas" },
     { name = "ruamel-yaml" },
     { name = "scipy" },
+    { name = "starlette" },
     { name = "trimesh" },
     { name = "typer" },
+    { name = "uvicorn" },
+    { name = "websockets" },
     { name = "wgpu" },
 ]
 
@@ -1069,8 +1072,11 @@ requires-dist = [
     { name = "rendercanvas", specifier = ">=2.0" },
     { name = "ruamel-yaml", specifier = ">=0.18" },
     { name = "scipy", specifier = ">=1.14" },
+    { name = "starlette", specifier = ">=0.40" },
     { name = "trimesh", specifier = ">=4.5" },
     { name = "typer", specifier = ">=0.15" },
+    { name = "uvicorn", specifier = ">=0.30" },
+    { name = "websockets", specifier = ">=13" },
     { name = "wgpu", specifier = ">=0.22" },
 ]
 provides-extras = ["blender", "mcp", "physics"]
