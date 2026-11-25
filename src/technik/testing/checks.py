@@ -1,12 +1,12 @@
 """Checks on a finished run, and the hook into environment scoring.
 
 Each check gives "pass", "fail" or "skipped". A skipped check doesn't count against the
-run, and the report says why it was skipped. Score, total and robot-in-home checks need the
-FLL environment package (``technik.environment``). Until it exists they are skipped.
+run, and the report says why it was skipped. Score, total and robot-in-home checks need a
+field that is an FLL environment folder. With a mat image they are skipped.
 
-The scoring hook calls ``technik.environment.scoring.score_run(field, world, hub)`` when
-that function exists. It should return a mapping with ``total`` (points) and ``missions``
-(mission id to points), and may add ``in_home`` (True or False).
+The scoring hook calls ``technik.environment.scoring.score_run(field, world, hub)``. It
+returns None for a mat image, or a mapping with ``total`` (points) and ``missions`` (mission
+id to points), and ``in_home`` (True or False) when the world reports where the robot ended.
 """
 
 from __future__ import annotations
@@ -27,7 +27,9 @@ def score(spec, built) -> tuple[dict | None, str | None]:
         out = fn(spec.field, built.world, built.hub)
     except Exception as e:  # a scoring bug shouldn't lose the rest of the run
         return None, f"Scoring failed: {e}"
-    return dict(out or {}), None
+    if out is None:
+        return None, "The field is a mat image, so there are no missions to score."
+    return dict(out), None
 
 
 def evaluate(

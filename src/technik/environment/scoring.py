@@ -16,6 +16,7 @@ import fnmatch
 import math
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import numpy as np
 
@@ -432,6 +433,69 @@ def score(
     if tokens_left is not None and env.rules.precision_tokens is not None:
         pts = env.rules.precision_tokens.points_for(tokens_left)
     return MatchScore(results, inspection_points, tokens_left, pts)
+
+
+# --- the score of one run, for the test runner and the Program tab -----------------------
+
+
+def environment_folder(path) -> Path | None:
+    """The environment folder a field path names, or None for a mat image or no field.
+
+    A test file's ``field`` and a project's ``environment`` setting may name the folder or
+    its environment.yaml.
+    """
+    if path is None:
+        return None
+    p = Path(path)
+    if p.is_file() and p.name == "environment.yaml":
+        return p.parent
+    if p.is_dir() and (p / "environment.yaml").is_file():
+        return p
+    return None
+
+
+def summary(match: MatchScore) -> dict:
+    """A MatchScore as plain data: total, points per mission id, and a list for display."""
+    out = {
+        "total": match.total,
+        "missions": {m.id: m.points for m in match.missions},
+        "list": [
+            {"id": m.id, "name": m.name, "points": m.points, "not_scored": m.not_scored}
+            for m in match.missions
+        ],
+    }
+    return out
+
+
+def score_run(field_path, world=None, hub=None) -> dict | None:
+    """Score the field at the end of a run. None when the field isn't an environment.
+
+    A world whose ``state()`` gives a FieldState (the FieldWorld of SIM-38) is scored as it
+    stands, with its ``events()``. Any other world is scored on the field as it was set up
+    at the start of the match, with placeholder boxes for the model bodies: the MuJoCo
+    world of a live run or a test has no mission models, and ``physics.field.FieldWorld``
+    reports a plain dict that nothing converts to a FieldState yet. ``in_home`` is in the
+    result only when the world gives a FieldState.
+    """
+    from technik.environment.field import StaticField
+    from technik.environment.load import load
+
+    folder = environment_folder(field_path)
+    if folder is None:
+        return None
+    loaded = load(folder)
+    state = world.state() if callable(getattr(world, "state", None)) else None
+    if isinstance(state, FieldState):
+        events = world.events() if callable(getattr(world, "events", None)) else []
+        out = summary(score(loaded.env, state, events))
+        out["in_home"] = state.home is not None
+    else:
+        st = StaticField(loaded, measure=False)
+        st.step(0.0)
+        out = summary(score(loaded.env, st.state(), st.events()))
+        out["static_field"] = True
+    out["environment"] = f"{loaded.env.season}, version {loaded.env.version}"
+    return out
 
 
 # --- watching conditions during a match ---------------------------------------------------

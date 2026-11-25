@@ -9,8 +9,10 @@ that depends on what the physics can do lives here. Today that is the MuJoCo wor
 - Wobbly gears: ``Realism.backlash_mm`` is set for every gear mesh.
 
 The other changes are drawn and recorded but have no effect, and the report lists them as
-waiting for physics. When the physics session adds the ``FieldWorld`` of SIM-38 in
-docs/simulator-requirements.md, ``build`` is the one place to switch over.
+waiting for physics. A field that is an FLL environment folder gives its mat image and mat
+size, and ``checks.score`` scores the run with ``technik.environment.scoring``. The mission
+models aren't in the world yet. ``physics.field.FieldWorld`` (SIM-38) adds them, and
+``build`` is the one place to switch over to it.
 """
 
 from __future__ import annotations
@@ -66,18 +68,34 @@ def _mat(path: Path, size_mm: tuple[float, float]):
     return _cache[key]
 
 
+def _environment_mat(spec) -> Path | None:
+    """The mat image of an FLL environment field, with the test's mat size set to the
+    environment's printed mat size so start positions use the environment's coordinates.
+
+    The robot drives on the mat alone: mission models aren't in the MuJoCo world until the
+    physics FieldWorld (SIM-38) is used here, so the score is the field as set up.
+    """
+    from technik.environment.load import load
+    from technik.environment.scoring import environment_folder
+
+    folder = environment_folder(spec.field)
+    if folder is None:
+        raise RuntimeError(f"The field {spec.field} isn't a mat image or an environment folder.")
+    mat = load(folder).env.mat
+    spec.mat_size_mm = (float(mat.size_mm[0]), float(mat.size_mm[1]))
+    return folder / mat.image if mat.image else None
+
+
 def build(spec, drawn: dict) -> Built:
     """A hub and world for one run of a test, with the drawn values the physics supports."""
     from technik.physics.world import Environment, MujocoWorld, Realism
     from technik.spike.hub import VirtualHub
 
+    mat_path = spec.field
     if spec.field is not None and not spec.field_is_mat:
-        raise RuntimeError(
-            "The field is an FLL environment, and environment fields need the field world "
-            "from the physics session (SIM-1 and SIM-38). Use a mat image for now."
-        )
+        mat_path = _environment_mat(spec)
     asm, mech = _mechanism(spec.model)
-    env = Environment(_mat(spec.field, spec.mat_size_mm) if spec.field else None)
+    env = Environment(_mat(mat_path, spec.mat_size_mm) if mat_path else None)
     grip = drawn.get("dusty_wheels", {}).get("grip", 1.0)
     backlash = drawn.get("wobbly_gears", {}).get("backlash_mm", 0.0)
     realism = Realism(backlash_mm=backlash, tire_mu=NORMAL_TIRE_MU * grip, caster_mu=CASTER_MU)
