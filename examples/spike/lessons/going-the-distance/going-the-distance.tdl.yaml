@@ -78,25 +78,28 @@ connect:
   - {insert: button_axle, into: sensor.front[1], at: 0.5}
 
   # step 5 (page 7): two eyes, each a white 2 x 2 round brick with a white
-  # round tile with hole on top. TDL has no stud joints, so the tiles are
-  # placed with the bricks in step 7.
+  # round tile with hole on top. The tiles are written with the bricks in
+  # step 7.
   # step 6 (page 8): a black 1 x 1 round tile in the hole of each eye tile
-  # step 7 (page 9): the eyes go on the tan axle pins
+  # step 7 (page 9): the eyes go on the tan axle pins. A 1 x 1 tile seated in
+  # the hole of a round tile has no connector pair in the catalog, so the
+  # pupils are placed with a pose.
   - {mount: eye_l.hole[1], on: eye_pin_l.axle, step: true}
   - {mount: eye_r.hole[1], on: eye_pin_r.axle}
-  - {place: eye_tile_l, pose: {pos: [-3.8, -2.5, -11.0], rot: [-90, -90, 0]}}
-  - {place: pupil_l, pose: {pos: [-4.2, -2.5, -11.0], rot: [-90, -90, 0]}}
-  - {place: eye_tile_r, pose: {pos: [3.8, -2.5, -11.0], rot: [90, -90, 0]}}
-  - {place: pupil_r, pose: {pos: [4.2, -2.5, -11.0], rot: [90, -90, 0]}}
+  - {mount: eye_tile_l.antistud[1], on: eye_l.stud[4]}
+  - {mount: eye_tile_l.antistud[4], on: eye_l.stud[1]}
+  - {place: pupil_l, pose: {pos: [-3.4, -2.5, -11.0], rot: [-90, -90, 0]}}
+  - {mount: eye_tile_r.antistud[1], on: eye_r.stud[4]}
+  - {mount: eye_tile_r.antistud[4], on: eye_r.stud[1]}
+  - {place: pupil_r, pose: {pos: [3.4, -2.5, -11.0], rot: [90, -90, 0]}}
 
   # step 8 (page 10): a magenta 2 x 4 brick with axle holes
   # step 9 (page 11): a black 6 x 2 curved slope on the brick and a black
   # 2 x 2 round tile on the slope's top studs
   # step 10 (page 12): the brick goes on the yellow axle by its middle axle
-  # hole, standing on end with its studs forward. TDL has no stud joints, so
-  # the slope and the round tile are placed: the slope's stud end on the
-  # brick's lower two rows of studs, the curve rising above the brick, and the
-  # tile on the slope's studs.
+  # hole, standing on end with its studs forward. The slope's stud end sits on
+  # the brick's lower two rows of studs, the curve rising above the brick, and
+  # the tile sits on the slope's studs.
   - {mount: bumper_brick.hole[6], on: button_axle, at: 2.2, spin: 90, step: true}
   - {mount: bumper_slope.antistud[9], on: bumper_brick.stud[7]}
   - {mount: bumper_slope.antistud[6], on: bumper_brick.stud[1]}
