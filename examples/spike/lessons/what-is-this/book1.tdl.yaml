@@ -174,9 +174,7 @@ connect:
   - {insert: back_block_pin_2.a, into: back_block.hole[9]}
 
   # step 7 (page 10): a round plate on the four studs at one end of each
-  # brick. Studs and plates have no connectors the solver can join, so the
-  # round plates and slopes are placed by pose, on the bricks' final places
-  # (step 10).
+  # brick
   - {mount: left_round.antistud[4], on: left_brick.stud[5], step: true}
   - {mount: left_round.antistud[1], on: left_brick.stud[8]}
   - {mount: right_round.antistud[4], on: right_brick.stud[5]}
@@ -184,8 +182,10 @@ connect:
 
   # step 8 (page 11): a curved slope on the other four studs, the high side
   # next to the round plate
-  - {place: left_slope, pose: {pos: [7.5, -8.0, 6.0], rot: [0.0, 0.0, 90.0]}, step: true}
-  - {place: right_slope, pose: {pos: [-7.5, -8.0, 6.0], rot: [180.0, 0.0, 90.0]}}
+  - {mount: left_slope.antistud[1], on: left_brick.stud[1], step: true}
+  - {mount: left_slope.antistud[4], on: left_brick.stud[4]}
+  - {mount: right_slope.antistud[1], on: right_brick.stud[1]}
+  - {mount: right_slope.antistud[4], on: right_brick.stud[4]}
 
   # step 9 (page 12): tan axle pins in the two end axle holes, from the bottom
   - {insert: left_brick_pin_1.axle, into: left_brick.hole[3], side: "-", at: 0.7, step: true}
