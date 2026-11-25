@@ -1,0 +1,31 @@
+tdl: 0.1
+name: racecar
+
+parts:
+  p95646c01_1: {part: ldraw:95646c01, color: white}
+  p95658_1: {part: ldraw:95658, color: light-bluish-gray}
+  p95658_2: {part: ldraw:95658, color: light-bluish-gray}
+  p56908_1: {part: ldraw:56908, color: light-bluish-gray}
+  p41897_1: {part: ldraw:41897, color: black}
+  p56908_2: {part: ldraw:56908, color: light-bluish-gray}
+  p41897_2: {part: ldraw:41897, color: black}
+  p99455_1: {part: ldraw:99455, color: light-bluish-gray}
+  pulley_tire_1: {part: pulley-tire, color: black}
+  pulley_tire_2: {part: pulley-tire, color: black}
+  p99380_1: {part: ldraw:99380, color: light-bluish-gray}
+  p95652_1: {part: ldraw:95652, color: light-bluish-gray}
+
+anchor: p95646c01_1
+
+connect:
+  - {place: p95658_1, pose: {pos: [-7.5, 3.5, 5.05], rot: [0, -0, 0]}}
+  - {place: p95658_2, pose: {pos: [7.5, 3.5, 5.05], rot: [0, -0, 0]}}
+  - {place: p56908_1, pose: {pos: [-13, 2.5, 3], rot: [-0, 90, 0]}}
+  - {place: p41897_1, pose: {pos: [-13, 2.5, 3], rot: [-0, 90, 0]}}
+  - {place: p56908_2, pose: {pos: [13, 2.5, 3], rot: [-0, 90, 0]}}
+  - {place: p41897_2, pose: {pos: [13, 2.5, 3], rot: [-0, 90, 0]}}
+  - {place: p99455_1, pose: {pos: [0, 2, -16.5], rot: [0, -0, 0]}}
+  - {place: pulley_tire_1, pose: {pos: [-3.5, 3, -12], rot: [-0, 90, 0]}}
+  - {place: pulley_tire_2, pose: {pos: [3.5, 3, -12], rot: [-0, 90, 0]}}
+  - {place: p99380_1, pose: {pos: [0, -1.4, 0], rot: [0, -0, 0]}}
+  - {place: p95652_1, pose: {pos: [0, 1.5, -17.95], rot: [0, -0, 0]}}

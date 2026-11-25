@@ -1,0 +1,310 @@
+tdl: 0.1
+name: sarrus-lift
+
+parts:
+  p3811_1: {part: ldraw:3811, color: dark-bluish-gray}
+  p3700_1: {part: ldraw:3700, color: dark-bluish-gray}
+  p32064a_1: {part: ldraw:32064a, color: dark-bluish-gray}
+  p3700_2: {part: ldraw:3700, color: dark-bluish-gray}
+  p3700_3: {part: ldraw:3700, color: dark-bluish-gray}
+  p2456_1: {part: ldraw:2456, color: dark-bluish-gray}
+  p2456_2: {part: ldraw:2456, color: dark-bluish-gray}
+  p2456_3: {part: ldraw:2456, color: dark-bluish-gray}
+  p2456_4: {part: ldraw:2456, color: dark-bluish-gray}
+  p2456_5: {part: ldraw:2456, color: dark-bluish-gray}
+  p2456_6: {part: ldraw:2456, color: dark-bluish-gray}
+  p2456_7: {part: ldraw:2456, color: dark-bluish-gray}
+  p2456_8: {part: ldraw:2456, color: dark-bluish-gray}
+  p2456_9: {part: ldraw:2456, color: dark-bluish-gray}
+  p2456_10: {part: ldraw:2456, color: dark-bluish-gray}
+  axle_6_1: {part: axle-6, color: black}
+  bush_half_toothed_1: {part: bush-half-toothed, color: light-bluish-gray}
+  bush_half_toothed_2: {part: bush-half-toothed, color: light-bluish-gray}
+  p3700_4: {part: ldraw:3700, color: dark-bluish-gray}
+  pin_friction_1: {part: pin-friction, color: black}
+  p3700_5: {part: ldraw:3700, color: dark-bluish-gray}
+  pin_friction_2: {part: pin-friction, color: black}
+  p3700_6: {part: ldraw:3700, color: dark-bluish-gray}
+  pin_friction_3: {part: pin-friction, color: black}
+  p3700_7: {part: ldraw:3700, color: dark-bluish-gray}
+  pin_friction_4: {part: pin-friction, color: black}
+  p3004_1: {part: ldraw:3004, color: dark-bluish-gray}
+  p3004_2: {part: ldraw:3004, color: dark-bluish-gray}
+  p3004_3: {part: ldraw:3004, color: dark-bluish-gray}
+  p3004_4: {part: ldraw:3004, color: dark-bluish-gray}
+  p3004_5: {part: ldraw:3004, color: dark-bluish-gray}
+  p3004_6: {part: ldraw:3004, color: dark-bluish-gray}
+  p3004_7: {part: ldraw:3004, color: dark-bluish-gray}
+  p3004_8: {part: ldraw:3004, color: dark-bluish-gray}
+  p2456_11: {part: ldraw:2456, color: dark-bluish-gray}
+  p2456_12: {part: ldraw:2456, color: dark-bluish-gray}
+  p2456_13: {part: ldraw:2456, color: dark-bluish-gray}
+  p2456_14: {part: ldraw:2456, color: dark-bluish-gray}
+  p2456_15: {part: ldraw:2456, color: dark-bluish-gray}
+  p2456_16: {part: ldraw:2456, color: dark-bluish-gray}
+  p15100_1: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_friction_5: {part: pin-friction, color: black}
+  p6541_1: {part: ldraw:6541, color: dark-bluish-gray}
+  p3005_1: {part: ldraw:3005, color: dark-bluish-gray}
+  p3024_1: {part: ldraw:3024, color: dark-bluish-gray}
+  p87580_1: {part: ldraw:87580, color: dark-bluish-gray}
+  p15100_2: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_friction_6: {part: pin-friction, color: black}
+  p6541_2: {part: ldraw:6541, color: dark-bluish-gray}
+  p3005_2: {part: ldraw:3005, color: dark-bluish-gray}
+  p3024_2: {part: ldraw:3024, color: dark-bluish-gray}
+  p87580_2: {part: ldraw:87580, color: dark-bluish-gray}
+  p15100_3: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_friction_7: {part: pin-friction, color: black}
+  p6541_3: {part: ldraw:6541, color: dark-bluish-gray}
+  p3005_3: {part: ldraw:3005, color: dark-bluish-gray}
+  p3024_3: {part: ldraw:3024, color: dark-bluish-gray}
+  p87580_3: {part: ldraw:87580, color: dark-bluish-gray}
+  p15100_4: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_friction_8: {part: pin-friction, color: black}
+  p6541_4: {part: ldraw:6541, color: dark-bluish-gray}
+  p3005_4: {part: ldraw:3005, color: dark-bluish-gray}
+  p3024_4: {part: ldraw:3024, color: dark-bluish-gray}
+  p87580_4: {part: ldraw:87580, color: dark-bluish-gray}
+  p45601_1: {part: ldraw:45601, color: white}
+  p6541_5: {part: ldraw:6541, color: dark-bluish-gray}
+  p3005_5: {part: ldraw:3005, color: dark-bluish-gray}
+  p3005_6: {part: ldraw:3005, color: dark-bluish-gray}
+  beam_1_1: {part: beam-1, color: dark-bluish-gray}
+  pin_3_friction_1: {part: pin-3-friction, color: blue}
+  p6541_6: {part: ldraw:6541, color: dark-bluish-gray}
+  p3005_7: {part: ldraw:3005, color: dark-bluish-gray}
+  p3005_8: {part: ldraw:3005, color: dark-bluish-gray}
+  beam_1_2: {part: beam-1, color: dark-bluish-gray}
+  pin_3_friction_2: {part: pin-3-friction, color: blue}
+  p6541_7: {part: ldraw:6541, color: dark-bluish-gray}
+  p3005_9: {part: ldraw:3005, color: dark-bluish-gray}
+  p3005_10: {part: ldraw:3005, color: dark-bluish-gray}
+  beam_1_3: {part: beam-1, color: dark-bluish-gray}
+  pin_3_friction_3: {part: pin-3-friction, color: blue}
+  p6541_8: {part: ldraw:6541, color: dark-bluish-gray}
+  p3005_11: {part: ldraw:3005, color: dark-bluish-gray}
+  p3005_12: {part: ldraw:3005, color: dark-bluish-gray}
+  beam_1_4: {part: beam-1, color: dark-bluish-gray}
+  pin_3_friction_4: {part: pin-3-friction, color: blue}
+  p3622_1: {part: ldraw:3622, color: yellow}
+  p3004_9: {part: ldraw:3004, color: yellow}
+  p3004_10: {part: ldraw:3004, color: yellow}
+  p3004_11: {part: ldraw:3004, color: yellow}
+  p3004_12: {part: ldraw:3004, color: yellow}
+  p3004_13: {part: ldraw:3004, color: yellow}
+  p3004_14: {part: ldraw:3004, color: yellow}
+  p3004_15: {part: ldraw:3004, color: yellow}
+  p3023b_1: {part: ldraw:3023b, color: yellow}
+  p6588_1: {part: ldraw:6588, color: dark-bluish-gray}
+  beam_7_1: {part: beam-7, color: black}
+  p32002_1: {part: ldraw:32002, color: light-bluish-gray}
+  p32002_2: {part: ldraw:32002, color: light-bluish-gray}
+  beam_7_2: {part: beam-7, color: black}
+  p32002_3: {part: ldraw:32002, color: light-bluish-gray}
+  p32002_4: {part: ldraw:32002, color: light-bluish-gray}
+  gear_24_1: {part: gear-24, color: dark-bluish-gray}
+  worm_1: {part: worm, color: light-bluish-gray}
+  axle_8_1: {part: axle-8, color: black}
+  bush_1: {part: bush, color: dark-bluish-gray}
+  bush_2: {part: bush, color: dark-bluish-gray}
+  axle_12_1: {part: axle-12, color: black}
+  bush_half_toothed_3: {part: bush-half-toothed, color: light-bluish-gray}
+  bush_half_toothed_4: {part: bush-half-toothed, color: light-bluish-gray}
+  bush_3: {part: bush, color: dark-bluish-gray}
+  p54696p01_1: {part: ldraw:54696p01, color: white}
+  beam_7_3: {part: beam-7, color: red}
+  beam_7_4: {part: beam-7, color: red}
+  beam_thin_5_1: {part: beam-thin-5, color: red}
+  beam_thin_5_2: {part: beam-thin-5, color: red}
+  pin_3_friction_5: {part: pin-3-friction, color: blue}
+  pin_3_friction_6: {part: pin-3-friction, color: blue}
+  beam_7_5: {part: beam-7, color: red}
+  pin_3_1: {part: pin-3, color: light-gray}
+  beam_7_6: {part: beam-7, color: blue}
+  beam_7_7: {part: beam-7, color: blue}
+  beam_1_5: {part: beam-1, color: blue}
+  beam_1_6: {part: beam-1, color: blue}
+  pin_3_friction_7: {part: pin-3-friction, color: blue}
+  pin_3_friction_8: {part: pin-3-friction, color: blue}
+  beam_7_8: {part: beam-7, color: blue}
+  pin_3_2: {part: pin-3, color: light-gray}
+  pin_3_3: {part: pin-3, color: light-gray}
+  pin_3_4: {part: pin-3, color: light-gray}
+  p3700_8: {part: ldraw:3700, color: dark-bluish-gray}
+  p3700_9: {part: ldraw:3700, color: dark-bluish-gray}
+  p3700_10: {part: ldraw:3700, color: dark-bluish-gray}
+  p3700_11: {part: ldraw:3700, color: dark-bluish-gray}
+  p41539_1: {part: ldraw:41539, color: light-bluish-gray}
+  brick_2x2_1: {part: brick-2x2, color: yellow}
+  p3068b_1: {part: ldraw:3068b, color: yellow}
+  p3070b_1: {part: ldraw:3070b, color: yellow}
+  p3070b_2: {part: ldraw:3070b, color: yellow}
+  p3070b_3: {part: ldraw:3070b, color: yellow}
+  p3070b_4: {part: ldraw:3070b, color: yellow}
+  p3023b_2: {part: ldraw:3023b, color: dark-bluish-gray}
+  p3023b_3: {part: ldraw:3023b, color: dark-bluish-gray}
+  p3023b_4: {part: ldraw:3023b, color: dark-bluish-gray}
+  p3023b_5: {part: ldraw:3023b, color: dark-bluish-gray}
+
+anchor: axle_12_1
+
+connect:
+  - {insert: axle_12_1.axle, into: p3700_1.hole[1], at: 6, flip: true, angle: 45}
+  - {insert: axle_12_1.axle, into: p3700_2.hole[1], at: 10, flip: true, angle: 45}
+  - {insert: axle_12_1.axle, into: p6588_1.hole[5], at: 1.75, flip: false, angle: 135}
+  - {insert: axle_12_1.axle, into: p6588_1.hole[4], at: 3.25, flip: false, angle: 135}
+  - {insert: axle_12_1.axle, into: beam_7_1.hole[4], at: 4, flip: false, angle: 135}
+  - {insert: axle_12_1.axle, into: beam_7_2.hole[4], at: 1, flip: false, angle: 135}
+  - {insert: axle_12_1.axle, into: gear_24_1.hole[3], at: 2.5, flip: false, spin: 90}
+  - {insert: axle_12_1.axle, into: bush_half_toothed_3.hole[1], at: 0.25, flip: true}
+  - {insert: axle_12_1.axle, into: bush_half_toothed_4.hole[1], at: 10.75, flip: true}
+  - {insert: axle_12_1.axle, into: bush_3.hole[1], at: 5, flip: true}
+  - {insert: axle_12_1.axle, into: beam_thin_5_1.hole[1], at: 7.75, flip: true}
+  - {insert: axle_12_1.axle, into: beam_thin_5_2.hole[1], at: 8.25, flip: true}
+  - {insert: axle_12_1.axle, into: beam_7_3.hole[1], at: 7, flip: true}
+  - {insert: axle_12_1.axle, into: beam_7_4.hole[1], at: 9, flip: true}
+  - {insert: p32002_1.b, into: p6588_1.hole[1], at: 0.25, flip: true}
+  - {insert: p32002_2.b, into: p6588_1.hole[6], at: 0.25, flip: true}
+  - {insert: p32002_3.b, into: p6588_1.hole[2], at: 0.25, flip: false, angle: 180}
+  - {insert: p32002_4.b, into: p6588_1.hole[7], at: 0.25, flip: false, angle: 180}
+  - {insert: axle_8_1.axle, into: p6588_1.hole[3], at: 4.5, flip: true, angle: 135}
+  - {insert: axle_8_1.axle, into: p6588_1.hole[8], at: 6.5, flip: false, angle: 225}
+  - {insert: pin_friction_3.a, into: beam_7_1.hole[1], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_friction_4.a, into: beam_7_1.hole[7], at: 0.5, flip: false, angle: 270}
+  - {insert: p32002_1.a, into: beam_7_1.hole[3], at: 0.5, flip: true}
+  - {insert: p32002_2.a, into: beam_7_1.hole[5], at: 0.5, flip: true}
+  - {insert: pin_friction_1.b, into: beam_7_2.hole[1], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_friction_2.b, into: beam_7_2.hole[7], at: 0.5, flip: false, angle: 270}
+  - {insert: p32002_3.a, into: beam_7_2.hole[3], at: 0.5, flip: false, angle: 180}
+  - {insert: p32002_4.a, into: beam_7_2.hole[5], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_3_friction_6.b, into: beam_thin_5_1.hole[4], at: 0.25, flip: true, angle: 225}
+  - {insert: pin_3_friction_5.b, into: beam_thin_5_1.hole[2], at: 0.25, flip: true, angle: 225}
+  - {insert: pin_3_friction_6.b, into: beam_thin_5_2.hole[4], at: 0.75, flip: true, angle: 225}
+  - {insert: pin_3_friction_5.b, into: beam_thin_5_2.hole[2], at: 0.75, flip: true, angle: 225}
+  - {insert: pin_3_friction_6.a, into: beam_7_3.hole[4], at: 0.5, flip: true, angle: 225}
+  - {insert: pin_3_friction_5.a, into: beam_7_3.hole[2], at: 0.5, flip: true, angle: 225}
+  - {insert: pin_3_1.a, into: beam_7_3.hole[7], at: 0.5, flip: true, angle: 225}
+  - {insert: pin_3_friction_6.c, into: beam_7_4.hole[4], at: 0.5, flip: true, angle: 225}
+  - {insert: pin_3_friction_5.c, into: beam_7_4.hole[2], at: 0.5, flip: true, angle: 225}
+  - {insert: pin_3_1.c, into: beam_7_4.hole[7], at: 0.5, flip: true, angle: 225}
+  - {insert: axle_8_1.axle, into: worm_1.hole[2], at: 6, flip: true}
+  - {insert: axle_8_1.axle, into: worm_1.hole[1], at: 5, flip: true}
+  - {insert: axle_8_1.axle, into: bush_1.hole[1], at: 3.5, flip: true}
+  - {insert: axle_8_1.axle, into: bush_2.hole[1], at: 7.5, flip: true}
+  - {insert: axle_8_1.axle, into: p54696p01_1.hole[7], at: 0.5, flip: false, spin: 135}
+  - {insert: pin_friction_3.b, into: p3700_6.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_4.b, into: p3700_7.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_1.a, into: p3700_4.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_2.a, into: p3700_5.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_1.b, into: beam_7_5.hole[1], at: 0.5, flip: true, angle: 135}
+  - {insert: pin_friction_5.a, into: p54696p01_1.hole[2], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_friction_6.a, into: p54696p01_1.hole[5], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_friction_7.a, into: p54696p01_1.hole[14], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_friction_8.a, into: p54696p01_1.hole[16], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_3_3.b, into: beam_7_5.hole[7], at: 0.5, flip: true, angle: 135}
+  - {insert: pin_friction_5.b, into: p15100_1.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_6.b, into: p15100_2.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_7.b, into: p15100_3.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_8.b, into: p15100_4.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_3.a, into: p3700_8.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_3.c, into: p3700_10.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: p15100_1.pin, into: p6541_1.hole[1], at: 0.5, flip: true}
+  - {insert: p15100_2.pin, into: p6541_2.hole[1], at: 0.5, flip: false}
+  - {insert: p15100_3.pin, into: p6541_3.hole[1], at: 0.5, flip: true}
+  - {insert: p15100_4.pin, into: p6541_4.hole[1], at: 0.5, flip: false}
+  - {place: p3811_1, pose: {pos: [1.5, 19.7, -2], rot: [0, -0, 0]}}
+  - {place: p32064a_1, pose: {pos: [4.5, 12.5, -1.5], rot: [0, -0, 0]}}
+  - {place: p3700_3, pose: {pos: [4.5, 12.5, 2.5], rot: [0, -0, 0]}}
+  - {place: p2456_1, pose: {pos: [0.5, 13.7, -5], rot: [0, -0, 0]}}
+  - {place: p2456_2, pose: {pos: [4.5, 13.7, 1], rot: [-0, 90, 0]}}
+  - {place: p2456_3, pose: {pos: [0.5, 14.9, -5], rot: [0, -0, 0]}}
+  - {place: p2456_4, pose: {pos: [4.5, 14.9, 1], rot: [-0, 90, 0]}}
+  - {place: p2456_5, pose: {pos: [0.5, 16.1, -5], rot: [0, -0, 0]}}
+  - {place: p2456_6, pose: {pos: [4.5, 16.1, 1], rot: [-0, 90, 0]}}
+  - {place: p2456_7, pose: {pos: [0.5, 17.3, -5], rot: [0, -0, 0]}}
+  - {place: p2456_8, pose: {pos: [4.5, 17.3, 1], rot: [-0, 90, 0]}}
+  - {place: p2456_9, pose: {pos: [0.5, 18.5, -5], rot: [0, -0, 0]}}
+  - {place: p2456_10, pose: {pos: [4.5, 18.5, 1], rot: [-0, 90, 0]}}
+  - {place: axle_6_1, pose: {pos: [4.5, 13, 0.5], rot: [-90, -90, 0]}}
+  - {place: bush_half_toothed_1, pose: {pos: [4.5, 13, -2.25], rot: [0, -0, 0]}}
+  - {place: bush_half_toothed_2, pose: {pos: [4.5, 13, 3.25], rot: [0, -0, 0]}}
+  - {place: p3004_1, pose: {pos: [-8, 13.7, -8], rot: [-0, 90, 0]}}
+  - {place: p3004_2, pose: {pos: [-3, 13.7, -8], rot: [-0, 90, 0]}}
+  - {place: p3004_3, pose: {pos: [-8, 13.7, -2], rot: [-0, 90, 0]}}
+  - {place: p3004_4, pose: {pos: [-3, 13.7, -2], rot: [-0, 90, 0]}}
+  - {place: p3004_5, pose: {pos: [-8, 14.9, -8], rot: [-0, 90, 0]}}
+  - {place: p3004_6, pose: {pos: [-3, 14.9, -8], rot: [-0, 90, 0]}}
+  - {place: p3004_7, pose: {pos: [-8, 14.9, -2], rot: [-0, 90, 0]}}
+  - {place: p3004_8, pose: {pos: [-3, 14.9, -2], rot: [-0, 90, 0]}}
+  - {place: p2456_11, pose: {pos: [-5.5, 16.1, -8], rot: [0, -0, 0]}}
+  - {place: p2456_12, pose: {pos: [-5.5, 16.1, -2], rot: [0, -0, 0]}}
+  - {place: p2456_13, pose: {pos: [-5.5, 17.3, -8], rot: [0, -0, 0]}}
+  - {place: p2456_14, pose: {pos: [-5.5, 17.3, -2], rot: [0, -0, 0]}}
+  - {place: p2456_15, pose: {pos: [-5.5, 18.5, -8], rot: [0, -0, 0]}}
+  - {place: p2456_16, pose: {pos: [-5.5, 18.5, -2], rot: [0, -0, 0]}}
+  - {place: p3005_1, pose: {pos: [-4.5, 17.7, -10], rot: [0, -0, 0]}}
+  - {place: p3024_1, pose: {pos: [-4.5, 18.9, -10], rot: [0, -0, 0]}}
+  - {place: p87580_1, pose: {pos: [-4.5, 19.3, -10], rot: [0, -0, 0]}}
+  - {place: p3005_2, pose: {pos: [-4.5, 17.7, -14], rot: [0, -0, 0]}}
+  - {place: p3024_2, pose: {pos: [-4.5, 18.9, -14], rot: [0, -0, 0]}}
+  - {place: p87580_2, pose: {pos: [-4.5, 19.3, -14], rot: [0, -0, 0]}}
+  - {place: p3005_3, pose: {pos: [-6.5, 17.7, -10], rot: [0, -0, 0]}}
+  - {place: p3024_3, pose: {pos: [-6.5, 18.9, -10], rot: [0, -0, 0]}}
+  - {place: p87580_3, pose: {pos: [-6.5, 19.3, -10], rot: [0, -0, 0]}}
+  - {place: p3005_4, pose: {pos: [-6.5, 17.7, -14], rot: [0, -0, 0]}}
+  - {place: p3024_4, pose: {pos: [-6.5, 18.9, -14], rot: [0, -0, 0]}}
+  - {place: p87580_4, pose: {pos: [-6.5, 19.3, -14], rot: [0, -0, 0]}}
+  - {place: p45601_1, pose: {pos: [-2, 17.1, 4.5], rot: [0, -0, 0]}}
+  - {place: p6541_5, pose: {pos: [-7, 16.1, 0.5], rot: [-0, 90, 0]}}
+  - {place: p3005_5, pose: {pos: [-7, 17.3, 0.5], rot: [0, -0, 0]}}
+  - {place: p3005_6, pose: {pos: [-7, 18.5, 0.5], rot: [0, -0, 0]}}
+  - {place: beam_1_1, pose: {pos: [-6, 16.6, 0.5], rot: [180, -0, 90]}}
+  - {place: pin_3_friction_1, pose: {pos: [-6, 16.6, 0.5], rot: [-90, -0, 0]}}
+  - {place: p6541_6, pose: {pos: [-7, 16.1, 8.5], rot: [-0, 90, 0]}}
+  - {place: p3005_7, pose: {pos: [-7, 17.3, 8.5], rot: [0, -0, 0]}}
+  - {place: p3005_8, pose: {pos: [-7, 18.5, 8.5], rot: [0, -0, 0]}}
+  - {place: beam_1_2, pose: {pos: [-6, 16.6, 8.5], rot: [180, -0, 90]}}
+  - {place: pin_3_friction_2, pose: {pos: [-6, 16.6, 8.5], rot: [-90, -0, 0]}}
+  - {place: p6541_7, pose: {pos: [3, 16.1, 0.5], rot: [-0, 90, 0]}}
+  - {place: p3005_9, pose: {pos: [3, 17.3, 0.5], rot: [0, -0, 0]}}
+  - {place: p3005_10, pose: {pos: [3, 18.5, 0.5], rot: [0, -0, 0]}}
+  - {place: beam_1_3, pose: {pos: [2, 16.6, 0.5], rot: [180, -0, 90]}}
+  - {place: pin_3_friction_3, pose: {pos: [2, 16.6, 0.5], rot: [-90, -0, 0]}}
+  - {place: p6541_8, pose: {pos: [3, 16.1, 8.5], rot: [-0, 90, 0]}}
+  - {place: p3005_11, pose: {pos: [3, 17.3, 8.5], rot: [0, -0, 0]}}
+  - {place: p3005_12, pose: {pos: [3, 18.5, 8.5], rot: [0, -0, 0]}}
+  - {place: beam_1_4, pose: {pos: [2, 16.6, 8.5], rot: [180, -0, 90]}}
+  - {place: pin_3_friction_4, pose: {pos: [2, 16.6, 8.5], rot: [-90, -0, 0]}}
+  - {place: p3622_1, pose: {pos: [0, 9.7, -3.5], rot: [-0, 90, 0]}}
+  - {place: p3004_9, pose: {pos: [0, 10.9, -3], rot: [-0, 90, 0]}}
+  - {place: p3004_10, pose: {pos: [0, 12.1, -3], rot: [-0, 90, 0]}}
+  - {place: p3004_11, pose: {pos: [0, 13.3, -3], rot: [-0, 90, 0]}}
+  - {place: p3004_12, pose: {pos: [0, 14.5, -3], rot: [-0, 90, 0]}}
+  - {place: p3004_13, pose: {pos: [0, 15.7, -3], rot: [-0, 90, 0]}}
+  - {place: p3004_14, pose: {pos: [0, 16.9, -3], rot: [-0, 90, 0]}}
+  - {place: p3004_15, pose: {pos: [0, 18.1, -3], rot: [-0, 90, 0]}}
+  - {place: p3023b_1, pose: {pos: [0, 19.3, -3], rot: [-0, 90, 0]}}
+  - {place: beam_7_6, pose: {pos: [6.621, 10.879, -0.5], rot: [90, -0, 45]}}
+  - {place: beam_7_7, pose: {pos: [6.621, 10.879, 1.5], rot: [90, -0, 45]}}
+  - {place: beam_1_5, pose: {pos: [5.914, 11.586, 0.5], rot: [90, -0, 45]}}
+  - {place: beam_1_6, pose: {pos: [7.328, 10.172, 0.5], rot: [90, -0, 45]}}
+  - {place: pin_3_friction_7, pose: {pos: [5.914, 11.586, 0.5], rot: [-90, -90, 0]}}
+  - {place: pin_3_friction_8, pose: {pos: [7.328, 10.172, 0.5], rot: [-90, -90, 0]}}
+  - {place: beam_7_8, pose: {pos: [6.621, 6.636, 0.5], rot: [90, -0, -45]}}
+  - {place: pin_3_2, pose: {pos: [8.743, 8.757, 0.5], rot: [-90, -90, 0]}}
+  - {place: pin_3_4, pose: {pos: [4.5, 4.515, 0.5], rot: [-90, -90, 0]}}
+  - {place: p3700_9, pose: {pos: [4.5, 4.015, -0.5], rot: [0, -0, 0]}}
+  - {place: p3700_11, pose: {pos: [4.5, 4.015, 1.5], rot: [0, -0, 0]}}
+  - {place: p41539_1, pose: {pos: [1.5, 3.215, -2], rot: [0, -0, 0]}}
+  - {place: brick_2x2_1, pose: {pos: [1.5, 2.015, -2], rot: [0, -0, 0]}}
+  - {place: p3068b_1, pose: {pos: [1.5, 1.615, -2], rot: [0, -0, 0]}}
+  - {place: p3070b_1, pose: {pos: [-2, 2.815, -5.5], rot: [0, -0, 0]}}
+  - {place: p3070b_2, pose: {pos: [-2, 2.815, 1.5], rot: [0, -0, 0]}}
+  - {place: p3070b_3, pose: {pos: [5, 2.815, -5.5], rot: [0, -0, 0]}}
+  - {place: p3070b_4, pose: {pos: [5, 2.815, 1.5], rot: [0, -0, 0]}}
+  - {place: p3023b_2, pose: {pos: [-1, 3.615, -5], rot: [-0, 90, 0]}}
+  - {place: p3023b_3, pose: {pos: [1, 3.615, -5], rot: [-0, 90, 0]}}
+  - {place: p3023b_4, pose: {pos: [4.5, 3.615, -0.5], rot: [0, -0, 0]}}
+  - {place: p3023b_5, pose: {pos: [4.5, 3.615, 1.5], rot: [0, -0, 0]}}
+  - {place: axle_12_1, pose: {pos: [-2, 13, -5], rot: [-135, -0, 0]}}

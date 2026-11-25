@@ -1,0 +1,16 @@
+tdl: 0.1
+name: fll-field-target-lever
+
+parts:
+  beam_11_1: {part: beam-11, color: yellow}
+  beam_3_1: {part: beam-3, color: orange}
+  beam_3_2: {part: beam-3, color: orange}
+  pin_3_friction_1: {part: pin-3-friction, color: black}
+
+anchor: beam_11_1
+
+connect:
+  - {place: beam_3_1, pose: {pos: [10, 0, -1], rot: [-90, -90, 0]}}
+  - {place: beam_3_2, pose: {pos: [10, 0, 1], rot: [-90, -90, 0]}}
+  - {place: pin_3_friction_1, pose: {pos: [10, 0, 0], rot: [-0, -90, 0]}}
+  - {place: beam_11_1, pose: {pos: [5, 0, 0], rot: [-0, 90, 0]}}

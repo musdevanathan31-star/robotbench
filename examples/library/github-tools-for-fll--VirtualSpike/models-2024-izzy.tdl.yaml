@@ -1,0 +1,44 @@
+tdl: 0.1
+name: Izzy
+
+parts:
+  p33909_1: {part: ldraw:33909, color: white}
+  p3709b_1: {part: ldraw:3709b, color: white}
+  axle_4_stop_1: {part: axle-4-stop, color: dark-bluish-gray}
+  brick_2x2_round_1: {part: brick-2x2-round, color: white}
+  p79851_1: {part: ldraw:79851, color: orange}
+  bush_1: {part: bush, color: light-bluish-gray}
+  plate_2x2_round_axle_1: {part: plate-2x2-round-axle, color: medium-lilac}
+  p42511_1: {part: ldraw:42511, color: medium-lilac}
+  p2496_1: {part: ldraw:2496, color: black}
+  p2496_2: {part: ldraw:2496, color: black}
+  p41879b_1: {part: ldraw:41879b, color: medium-lavender}
+  p3626cp7l_1: {part: ldraw:3626cp7l, color: yellow}
+  p80577p02_1: {part: ldraw:80577p02, color: black}
+  p973_1: {part: ldraw:973, color: dark-turquoise}
+  p3818_1: {part: ldraw:3818, color: dark-turquoise}
+  p3819_1: {part: ldraw:3819, color: dark-turquoise}
+  p3820_1: {part: ldraw:3820, color: yellow}
+  p3820_2: {part: ldraw:3820, color: yellow}
+
+anchor: axle_4_stop_1
+
+connect:
+  - {insert: axle_4_stop_1.axle, into: bush_1.hole[1], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_4_stop_1.axle, into: brick_2x2_round_1.hole[1], at: 2.9, flip: true, spin: 180}
+  - {insert: axle_4_stop_1.axle, into: p79851_1.hole[1], at: 1.5, flip: false, spin: 180}
+  - {insert: axle_4_stop_1.axle, into: plate_2x2_round_axle_1.hole[1], at: 2.1, flip: true, spin: 180}
+  - {insert: axle_4_stop_1.axle, into: p3709b_1.hole[3], at: 3.8, flip: true, angle: 90}
+  - {place: p33909_1, pose: {pos: [0, -0.8, -1], rot: [180, -0, 180]}}
+  - {place: p42511_1, pose: {pos: [0, -1.2, -1.5], rot: [0, -0, 0]}}
+  - {place: p2496_1, pose: {pos: [-1.48, -0.485, -1.5], rot: [-0, -90, 0]}}
+  - {place: p2496_2, pose: {pos: [1.48, -0.485, -1.5], rot: [-0, -90, 0]}}
+  - {place: p41879b_1, pose: {pos: [0, -2.4, -1.5], rot: [0, -0, 0]}}
+  - {place: p3626cp7l_1, pose: {pos: [0, -5.2, -1.5], rot: [0, -0, 0]}}
+  - {place: p80577p02_1, pose: {pos: [0, -5.2, -1.5], rot: [0, -0, 0]}}
+  - {place: p973_1, pose: {pos: [0, -4, -1.5], rot: [0, -0, 0]}}
+  - {place: p3818_1, pose: {pos: [-0.779, -3.555, -1.5], rot: [0, -0, 9.7706]}}
+  - {place: p3819_1, pose: {pos: [0.774, -3.556, -1.5], rot: [-45, -0, -9.8268]}}
+  - {place: p3820_1, pose: {pos: [-1.186, -2.661, -1.975], rot: [44.5814, 6.892, 2.8282]}}
+  - {place: p3820_2, pose: {pos: [1.074, -3.285, -2.525], rot: [-0.0001, -0, 0]}}
+  - {place: axle_4_stop_1, pose: {pos: [0, -1.9, 1], rot: [0, -0, 90]}}

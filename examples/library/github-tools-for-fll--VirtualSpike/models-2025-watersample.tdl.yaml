@@ -1,0 +1,67 @@
+tdl: 0.1
+name: WaterSample
+
+parts:
+  p75937_1: {part: ldraw:75937, color: light-bluish-gray}
+  plate_2x2_jumper_1: {part: plate-2x2-jumper, color: light-bluish-gray}
+  plate_2x2_round_axle_1: {part: plate-2x2-round-axle, color: light-bluish-gray}
+  p2566_1: {part: ldraw:2566, color: black}
+  p4589_1: {part: ldraw:4589, color: dark-bluish-gray}
+  p85861_1: {part: ldraw:85861, color: white}
+  p11610_1: {part: ldraw:11610, color: dark-bluish-gray}
+  p4589_2: {part: ldraw:4589, color: dark-bluish-gray}
+  p4589_3: {part: ldraw:4589, color: dark-bluish-gray}
+  p4589_4: {part: ldraw:4589, color: dark-bluish-gray}
+  p85861_2: {part: ldraw:85861, color: white}
+  p85861_3: {part: ldraw:85861, color: white}
+  p85861_4: {part: ldraw:85861, color: white}
+  p11610_2: {part: ldraw:11610, color: dark-bluish-gray}
+  p11610_3: {part: ldraw:11610, color: dark-bluish-gray}
+  p11610_4: {part: ldraw:11610, color: dark-bluish-gray}
+  p85861_5: {part: ldraw:85861, color: black}
+  p85861_6: {part: ldraw:85861, color: black}
+  p85861_7: {part: ldraw:85861, color: black}
+  p85861_8: {part: ldraw:85861, color: black}
+  p75937_2: {part: ldraw:75937, color: light-bluish-gray}
+  plate_2x2_round_axle_2: {part: plate-2x2-round-axle, color: light-bluish-gray}
+  p63965_1: {part: ldraw:63965, color: black}
+  p24122_1: {part: ldraw:24122, color: black}
+  axle_7_1: {part: axle-7, color: white}
+  pin_joiner_round_1: {part: pin-joiner-round, color: yellow}
+  pin_joiner_round_2: {part: pin-joiner-round, color: yellow}
+  p79851_1: {part: ldraw:79851, color: black}
+
+anchor: axle_7_1
+
+connect:
+  - {insert: axle_7_1.axle, into: pin_joiner_round_1.hole[1], at: 4.5, flip: true}
+  - {insert: axle_7_1.axle, into: pin_joiner_round_1.hole[2], at: 5.5, flip: true}
+  - {insert: axle_7_1.axle, into: pin_joiner_round_2.hole[1], at: 1.5, flip: true}
+  - {insert: axle_7_1.axle, into: pin_joiner_round_2.hole[2], at: 2.5, flip: true}
+  - {insert: axle_7_1.axle, into: p24122_1.hole[1], at: 3.5, flip: false, spin: 180}
+  - {insert: axle_7_1.axle, into: p79851_1.hole[2], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_7_1.axle, into: p79851_1.hole[1], at: 6.5, flip: false, spin: 270}
+  - {place: p75937_1, pose: {pos: [0, -0.4, 0], rot: [0, -0, 0]}}
+  - {place: plate_2x2_jumper_1, pose: {pos: [0, 0, 0], rot: [0, -0, 0]}}
+  - {place: plate_2x2_round_axle_1, pose: {pos: [0, -0.8, 0], rot: [0, -0, 0]}}
+  - {place: p2566_1, pose: {pos: [0, -2, 0], rot: [0, -0, 0]}}
+  - {place: p4589_1, pose: {pos: [0.5, -2.222, -0.5], rot: [0, -0, 180]}}
+  - {place: p85861_1, pose: {pos: [0.5, -3.423, -0.5], rot: [180, -0, 0]}}
+  - {place: p11610_1, pose: {pos: [0.5, -3.822, -0.5], rot: [180, -0, 0]}}
+  - {place: p4589_2, pose: {pos: [-0.5, -2.222, 0.5], rot: [0, -0, 180]}}
+  - {place: p4589_3, pose: {pos: [-0.5, -2.222, -0.5], rot: [0, -0, 180]}}
+  - {place: p4589_4, pose: {pos: [0.5, -2.222, 0.5], rot: [0, -0, 180]}}
+  - {place: p85861_2, pose: {pos: [0.5, -3.423, 0.5], rot: [180, -0, 0]}}
+  - {place: p85861_3, pose: {pos: [-0.5, -3.423, -0.5], rot: [180, -0, 0]}}
+  - {place: p85861_4, pose: {pos: [-0.5, -3.423, 0.5], rot: [180, -0, 0]}}
+  - {place: p11610_2, pose: {pos: [-0.5, -3.823, -0.5], rot: [180, -0, 0]}}
+  - {place: p11610_3, pose: {pos: [0.5, -3.823, 0.5], rot: [180, -0, 0]}}
+  - {place: p11610_4, pose: {pos: [-0.5, -3.823, 0.5], rot: [180, -0, 0]}}
+  - {place: p85861_5, pose: {pos: [-0.5, -5.248, -0.5], rot: [0, -0, 0]}}
+  - {place: p85861_6, pose: {pos: [-0.5, -5.248, 0.5], rot: [0, -0, 0]}}
+  - {place: p85861_7, pose: {pos: [0.5, -5.248, -0.5], rot: [0, -0, 0]}}
+  - {place: p85861_8, pose: {pos: [0.5, -5.248, 0.5], rot: [0, -0, 0]}}
+  - {place: p75937_2, pose: {pos: [0, -5.648, 0], rot: [0, -0, 0]}}
+  - {place: plate_2x2_round_axle_2, pose: {pos: [0, -6.048, 0], rot: [0, -0, 0]}}
+  - {place: p63965_1, pose: {pos: [-0, -6.422, 0], rot: [0, -0, 180]}}
+  - {place: axle_7_1, pose: {pos: [-0, -7.822, 0], rot: [0, -0, 0]}}

@@ -1,0 +1,376 @@
+tdl: 0.1
+name: m02
+
+parts:
+  frame_5x7_1: {part: frame-5x7, color: light-bluish-gray}
+  pin_friction_2_1: {part: pin-friction-2, color: black}
+  pin_friction_2_2: {part: pin-friction-2, color: black}
+  p42924_1: {part: ldraw:42924, color: blue}
+  beam_5_1: {part: beam-5, color: dark-bluish-gray}
+  pin_friction_2_3: {part: pin-friction-2, color: black}
+  pin_friction_2_4: {part: pin-friction-2, color: black}
+  beam_5_2: {part: beam-5, color: dark-bluish-gray}
+  beam_T_3x3_1: {part: beam-T-3x3, color: light-bluish-gray}
+  pin_friction_2_5: {part: pin-friction-2, color: black}
+  pin_friction_2_6: {part: pin-friction-2, color: black}
+  beam_11_1: {part: beam-11, color: lime}
+  beam_bent_3x7_1: {part: beam-bent-3x7, color: lime}
+  pin_friction_2_7: {part: pin-friction-2, color: black}
+  pin_friction_2_8: {part: pin-friction-2, color: black}
+  pin_friction_2_9: {part: pin-friction-2, color: black}
+  pin_friction_2_10: {part: pin-friction-2, color: black}
+  beam_7_1: {part: beam-7, color: lime}
+  angle_connector_5_1: {part: angle-connector-5, color: lime}
+  axle_2_1: {part: axle-2, color: red}
+  angle_connector_3_1: {part: angle-connector-3, color: yellow}
+  p42924_2: {part: ldraw:42924, color: blue}
+  p42924_3: {part: ldraw:42924, color: blue}
+  axle_2_2: {part: axle-2, color: red}
+  angle_connector_3_2: {part: angle-connector-3, color: yellow}
+  p89678_1: {part: ldraw:89678, color: red}
+  axle_3_1: {part: axle-3, color: light-bluish-gray}
+  p32607_1: {part: ldraw:32607, color: lime}
+  p85861_1: {part: ldraw:85861, color: dark-pink}
+  p87994_1: {part: ldraw:87994, color: bright-green}
+  p32607_2: {part: ldraw:32607, color: lime}
+  axle_joiner_reinforced_1: {part: axle-joiner-reinforced, color: yellow}
+  axle_joiner_reinforced_2: {part: axle-joiner-reinforced, color: yellow}
+  p63965a_1: {part: ldraw:63965a, color: bright-green}
+  beam_7_2: {part: beam-7, color: lime}
+  p89678_2: {part: ldraw:89678, color: red}
+  p89678_3: {part: ldraw:89678, color: red}
+  p80674_1: {part: ldraw:80674, color: medium-lilac}
+  p32607_3: {part: ldraw:32607, color: lime}
+  p33183_1: {part: ldraw:33183, color: lime}
+  p32607_4: {part: ldraw:32607, color: lime}
+  p33183_2: {part: ldraw:33183, color: lime}
+  p3917_1: {part: ldraw:3917, color: pearl-gold}
+  p87618_1: {part: ldraw:87618, color: reddish-brown}
+  p85861_2: {part: ldraw:85861, color: tan}
+  bush_1: {part: bush, color: red}
+  bush_2: {part: bush, color: red}
+  p15395_1: {part: ldraw:15395, color: reddish-brown}
+  p6141_1: {part: ldraw:6141, color: tan}
+  p6141_2: {part: ldraw:6141, color: tan}
+  p15469_1: {part: ldraw:15469, color: reddish-brown}
+  plate_2x2_jumper_1: {part: plate-2x2-jumper, color: reddish-brown}
+  p3917_2: {part: ldraw:3917, color: pearl-gold}
+  p78258_1: {part: ldraw:78258, color: reddish-brown}
+  p15395_2: {part: ldraw:15395, color: reddish-brown}
+  p6141_3: {part: ldraw:6141, color: tan}
+  p6141_4: {part: ldraw:6141, color: tan}
+  p15469_2: {part: ldraw:15469, color: reddish-brown}
+  plate_2x2_jumper_2: {part: plate-2x2-jumper, color: reddish-brown}
+  p57539k01_1: {part: ldraw:57539k01, color: lime}
+  p57539k02_1: {part: ldraw:57539k02, color: lime}
+  p57539k02_2: {part: ldraw:57539k02, color: lime}
+  p57539k02_3: {part: ldraw:57539k02, color: lime}
+  p57539k02_4: {part: ldraw:57539k02, color: lime}
+  p57539k02_5: {part: ldraw:57539k02, color: lime}
+  p57539k02_6: {part: ldraw:57539k02, color: lime}
+  p57539k02_7: {part: ldraw:57539k02, color: lime}
+  p57539k02_8: {part: ldraw:57539k02, color: lime}
+  p57539k02_9: {part: ldraw:57539k02, color: lime}
+  p57539k02_10: {part: ldraw:57539k02, color: lime}
+  p57539k02_11: {part: ldraw:57539k02, color: lime}
+  p57539k02_12: {part: ldraw:57539k02, color: lime}
+  p57539k02_13: {part: ldraw:57539k02, color: lime}
+  p57539k02_14: {part: ldraw:57539k02, color: lime}
+  p57539k02_15: {part: ldraw:57539k02, color: lime}
+  p57539k02_16: {part: ldraw:57539k02, color: lime}
+  p57539k02_17: {part: ldraw:57539k02, color: lime}
+  p57539k02_18: {part: ldraw:57539k02, color: lime}
+  p57539k02_19: {part: ldraw:57539k02, color: lime}
+  p57539k02_20: {part: ldraw:57539k02, color: lime}
+  p57539k02_21: {part: ldraw:57539k02, color: lime}
+  p57539k02_22: {part: ldraw:57539k02, color: lime}
+  p57539k02_23: {part: ldraw:57539k02, color: lime}
+  p57539k02_24: {part: ldraw:57539k02, color: lime}
+  p57539k02_25: {part: ldraw:57539k02, color: lime}
+  p57539k02_26: {part: ldraw:57539k02, color: lime}
+  p57539k02_27: {part: ldraw:57539k02, color: lime}
+  p57539k02_28: {part: ldraw:57539k02, color: lime}
+  p57539k02_29: {part: ldraw:57539k02, color: lime}
+  p57539k02_30: {part: ldraw:57539k02, color: lime}
+  p57539k02_31: {part: ldraw:57539k02, color: lime}
+  p57539k02_32: {part: ldraw:57539k02, color: lime}
+  p57539k02_33: {part: ldraw:57539k02, color: lime}
+  p57539k02_34: {part: ldraw:57539k02, color: lime}
+  p57539k02_35: {part: ldraw:57539k02, color: lime}
+  p57539k02_36: {part: ldraw:57539k02, color: lime}
+  p57539k02_37: {part: ldraw:57539k02, color: lime}
+  p57539k02_38: {part: ldraw:57539k02, color: lime}
+  p57539k02_39: {part: ldraw:57539k02, color: lime}
+  p57539k02_40: {part: ldraw:57539k02, color: lime}
+  p57539k02_41: {part: ldraw:57539k02, color: lime}
+  p57539k02_42: {part: ldraw:57539k02, color: lime}
+  p57539k02_43: {part: ldraw:57539k02, color: lime}
+  p57539k02_44: {part: ldraw:57539k02, color: lime}
+  p57539k02_45: {part: ldraw:57539k02, color: lime}
+  p57539k02_46: {part: ldraw:57539k02, color: lime}
+  p57539k02_47: {part: ldraw:57539k02, color: lime}
+  p57539k02_48: {part: ldraw:57539k02, color: lime}
+  p57539k02_49: {part: ldraw:57539k02, color: lime}
+  p57539k02_50: {part: ldraw:57539k02, color: lime}
+  p57539k02_51: {part: ldraw:57539k02, color: lime}
+  p57539k02_52: {part: ldraw:57539k02, color: lime}
+  p57539k02_53: {part: ldraw:57539k02, color: lime}
+  p57539k02_54: {part: ldraw:57539k02, color: lime}
+  p57539k02_55: {part: ldraw:57539k02, color: lime}
+  p57539k01_2: {part: ldraw:57539k01, color: lime}
+  p3917_3: {part: ldraw:3917, color: pearl-gold}
+  p78258_2: {part: ldraw:78258, color: reddish-brown}
+  p15395_3: {part: ldraw:15395, color: reddish-brown}
+  p6141_5: {part: ldraw:6141, color: tan}
+  p6141_6: {part: ldraw:6141, color: tan}
+  p15469_3: {part: ldraw:15469, color: reddish-brown}
+  plate_2x2_jumper_3: {part: plate-2x2-jumper, color: reddish-brown}
+  p57539k01_3: {part: ldraw:57539k01, color: lime}
+  p57539k02_56: {part: ldraw:57539k02, color: lime}
+  p57539k02_57: {part: ldraw:57539k02, color: lime}
+  p57539k02_58: {part: ldraw:57539k02, color: lime}
+  p57539k02_59: {part: ldraw:57539k02, color: lime}
+  p57539k02_60: {part: ldraw:57539k02, color: lime}
+  p57539k02_61: {part: ldraw:57539k02, color: lime}
+  p57539k02_62: {part: ldraw:57539k02, color: lime}
+  p57539k02_63: {part: ldraw:57539k02, color: lime}
+  p57539k02_64: {part: ldraw:57539k02, color: lime}
+  p57539k02_65: {part: ldraw:57539k02, color: lime}
+  p57539k02_66: {part: ldraw:57539k02, color: lime}
+  p57539k02_67: {part: ldraw:57539k02, color: lime}
+  p57539k02_68: {part: ldraw:57539k02, color: lime}
+  p57539k02_69: {part: ldraw:57539k02, color: lime}
+  p57539k02_70: {part: ldraw:57539k02, color: lime}
+  p57539k02_71: {part: ldraw:57539k02, color: lime}
+  p57539k02_72: {part: ldraw:57539k02, color: lime}
+  p57539k02_73: {part: ldraw:57539k02, color: lime}
+  p57539k02_74: {part: ldraw:57539k02, color: lime}
+  p57539k02_75: {part: ldraw:57539k02, color: lime}
+  p57539k02_76: {part: ldraw:57539k02, color: lime}
+  p57539k02_77: {part: ldraw:57539k02, color: lime}
+  p57539k02_78: {part: ldraw:57539k02, color: lime}
+  p57539k02_79: {part: ldraw:57539k02, color: lime}
+  p57539k02_80: {part: ldraw:57539k02, color: lime}
+  p57539k02_81: {part: ldraw:57539k02, color: lime}
+  p57539k02_82: {part: ldraw:57539k02, color: lime}
+  p57539k02_83: {part: ldraw:57539k02, color: lime}
+  p57539k02_84: {part: ldraw:57539k02, color: lime}
+  p57539k02_85: {part: ldraw:57539k02, color: lime}
+  p57539k02_86: {part: ldraw:57539k02, color: lime}
+  p57539k02_87: {part: ldraw:57539k02, color: lime}
+  p57539k02_88: {part: ldraw:57539k02, color: lime}
+  p57539k02_89: {part: ldraw:57539k02, color: lime}
+  p57539k02_90: {part: ldraw:57539k02, color: lime}
+  p57539k02_91: {part: ldraw:57539k02, color: lime}
+  p57539k02_92: {part: ldraw:57539k02, color: lime}
+  p57539k02_93: {part: ldraw:57539k02, color: lime}
+  p57539k02_94: {part: ldraw:57539k02, color: lime}
+  p57539k02_95: {part: ldraw:57539k02, color: lime}
+  p57539k02_96: {part: ldraw:57539k02, color: lime}
+  p57539k02_97: {part: ldraw:57539k02, color: lime}
+  p57539k02_98: {part: ldraw:57539k02, color: lime}
+  p57539k02_99: {part: ldraw:57539k02, color: lime}
+  p57539k02_100: {part: ldraw:57539k02, color: lime}
+  p57539k02_101: {part: ldraw:57539k02, color: lime}
+  p57539k02_102: {part: ldraw:57539k02, color: lime}
+  p57539k02_103: {part: ldraw:57539k02, color: lime}
+  p57539k02_104: {part: ldraw:57539k02, color: lime}
+  p57539k02_105: {part: ldraw:57539k02, color: lime}
+  p57539k02_106: {part: ldraw:57539k02, color: lime}
+  p57539k02_107: {part: ldraw:57539k02, color: lime}
+  p57539k02_108: {part: ldraw:57539k02, color: lime}
+  p57539k02_109: {part: ldraw:57539k02, color: lime}
+  p57539k02_110: {part: ldraw:57539k02, color: lime}
+  p57539k01_4: {part: ldraw:57539k01, color: lime}
+
+anchor: frame_5x7_1
+
+connect:
+  - {insert: pin_friction_2_1.a, into: frame_5x7_1.hole[11], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_2_2.b, into: frame_5x7_1.hole[7], at: 0.5, flip: false, angle: 180}
+  - {insert: p42924_1.b, into: frame_5x7_1.hole[15], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_2_3.a, into: frame_5x7_1.hole[6], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_2_4.a, into: frame_5x7_1.hole[14], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_2_1.b, into: beam_T_3x3_1.hole[1], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_2_2.a, into: beam_5_1.hole[1], at: 0.5, flip: false, angle: 180}
+  - {insert: p42924_1.a, into: beam_5_1.hole[5], at: 0.5, flip: false, angle: 180}
+  - {insert: p42924_1.c, into: beam_T_3x3_1.hole[5], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_2_3.b, into: beam_5_2.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2_4.b, into: beam_5_2.hole[5], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2_5.a, into: beam_T_3x3_1.hole[4], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_2_6.a, into: beam_T_3x3_1.hole[2], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_friction_2_5.b, into: beam_11_1.hole[11], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_friction_2_6.b, into: beam_11_1.hole[9], at: 0.5, flip: false}
+  - {insert: pin_friction_2_7.b, into: beam_11_1.hole[3], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2_8.b, into: beam_11_1.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2_7.a, into: beam_bent_3x7_1.hole[2], at: 0.5, flip: false}
+  - {insert: pin_friction_2_8.a, into: beam_bent_3x7_1.hole[4], at: 0.5, flip: false}
+  - {insert: pin_friction_2_9.a, into: beam_bent_3x7_1.hole[7], at: 0.5, flip: false}
+  - {insert: pin_friction_2_10.a, into: beam_bent_3x7_1.hole[8], at: 0.5, flip: false, angle: 306.87}
+  - {insert: pin_friction_2_9.b, into: beam_7_1.hole[5], at: 0.5, flip: true, angle: 306.87}
+  - {insert: pin_friction_2_10.b, into: beam_7_1.hole[6], at: 0.5, flip: true}
+  - {insert: p42924_2.a, into: beam_7_1.hole[4], at: 0.5, flip: true}
+  - {insert: p42924_3.a, into: beam_7_1.hole[7], at: 0.5, flip: true}
+  - {insert: p42924_2.b, into: angle_connector_5_1.hole[2], at: 0.5, flip: false, angle: 180}
+  - {insert: p42924_2.c, into: beam_7_2.hole[4], at: 0.5, flip: true}
+  - {insert: p42924_3.b, into: angle_connector_3_1.hole[2], at: 0.5, flip: true}
+  - {insert: p42924_3.c, into: beam_7_2.hole[7], at: 0.5, flip: true}
+  - {insert: axle_2_1.axle, into: angle_connector_5_1.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: p89678_2.pin, into: beam_7_2.hole[6], at: 0.5, flip: false, angle: 180}
+  - {insert: p89678_3.pin, into: beam_7_2.hole[3], at: 0.5, flip: false, angle: 180}
+  - {insert: axle_2_1.axle, into: angle_connector_3_1.hole[1], at: 1.5, flip: true, spin: 270}
+  - {insert: axle_2_2.axle, into: angle_connector_3_1.hole[3], at: 0.5, flip: true, spin: 270}
+  - {insert: p89678_3.stud[1], into: p80674_1.hole[1], at: 0.244, flip: false, angle: 216.87}
+  - {insert: axle_2_2.axle, into: angle_connector_3_2.hole[3], at: 1.5, flip: false, spin: 270}
+  - {insert: p89678_1.pin, into: angle_connector_3_2.hole[2], at: 0.5, flip: false, angle: 180}
+  - {insert: axle_3_1.axle, into: angle_connector_3_2.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_3_1.axle, into: axle_joiner_reinforced_1.hole[1], at: 1.5, flip: true}
+  - {insert: axle_3_1.axle, into: axle_joiner_reinforced_2.hole[1], at: 2.5, flip: true, spin: 180}
+  - {place: p32607_1, pose: {pos: [0.1, -17.281, 4.128], rot: [0, -53.1301, -90]}}
+  - {place: p85861_1, pose: {pos: [-0.3, -17.281, 4.128], rot: [0, -53.1301, -90]}}
+  - {place: p87994_1, pose: {pos: [-0.3, -17.281, 4.128], rot: [0, -53.1301, -90]}}
+  - {place: p32607_2, pose: {pos: [1.9, -17.281, 4.128], rot: [180, 36.8699, -90]}}
+  - {place: p63965a_1, pose: {pos: [1, -14.006, -1.672], rot: [59.4165, -0, 0]}}
+  - {place: p32607_3, pose: {pos: [2.9, -14.1, 1.8], rot: [180, 36.8699, -90]}}
+  - {place: p33183_1, pose: {pos: [1.9, -14.1, 1.8], rot: [0, -0, 90]}}
+  - {place: p32607_4, pose: {pos: [-1.9, -14.7, 2.6], rot: [90, 90, 0]}}
+  - {place: p33183_2, pose: {pos: [-0.9, -14.7, 2.6], rot: [0, -0, -90]}}
+  - {place: p3917_1, pose: {pos: [2.4, -14.1, -3.01], rot: [0, -30.5839, -90]}}
+  - {place: p87618_1, pose: {pos: [3.24, -14.1, -3.01], rot: [-180, -90, 0]}}
+  - {place: p85861_2, pose: {pos: [2.54, -14.1, -3.01], rot: [0, -0, 90]}}
+  - {place: bush_1, pose: {pos: [3.24, -13.325, -3.01], rot: [-90, -0, 0]}}
+  - {place: bush_2, pose: {pos: [3.24, -12.325, -3.01], rot: [-90, -0, 0]}}
+  - {place: p15395_1, pose: {pos: [3.24, -8.175, -3.01], rot: [0, -0, 0]}}
+  - {place: p6141_1, pose: {pos: [3.24, -8.575, -3.01], rot: [0, -0, 0]}}
+  - {place: p6141_2, pose: {pos: [3.24, -8.975, -3.01], rot: [0, -0, 0]}}
+  - {place: p15469_1, pose: {pos: [3.24, -10.375, -3.01], rot: [0, -0, 0]}}
+  - {place: plate_2x2_jumper_1, pose: {pos: [3.24, -10.775, -3.01], rot: [0, -0, 0]}}
+  - {place: p3917_2, pose: {pos: [-0.4, -14.66, -3.957], rot: [180, -30.5839, -90]}}
+  - {place: p78258_1, pose: {pos: [-0.6, -14.66, -3.957], rot: [-90, 90, 0]}}
+  - {place: p15395_2, pose: {pos: [-1.2, -14.66, -3.957], rot: [-90, -90, 0]}}
+  - {place: p6141_3, pose: {pos: [-1.6, -14.66, -3.957], rot: [-90, -90, 0]}}
+  - {place: p6141_4, pose: {pos: [-2, -14.66, -3.957], rot: [-90, -90, 0]}}
+  - {place: p15469_2, pose: {pos: [-3.4, -14.66, -3.957], rot: [-90, -90, 0]}}
+  - {place: plate_2x2_jumper_2, pose: {pos: [-3.8, -14.66, -3.957], rot: [-90, -90, 0]}}
+  - {place: p57539k01_1, pose: {pos: [-1, -19.081, 6.528], rot: [90.0172, 90, 0]}}
+  - {place: p57539k02_1, pose: {pos: [-1.668, -19.065, 6.49], rot: [92.7501, 83.4136, 0]}}
+  - {place: p57539k02_2, pose: {pos: [-1.955, -19.048, 6.45], rot: [93.9536, 80.5747, 0]}}
+  - {place: p57539k02_3, pose: {pos: [-2.239, -19.025, 6.395], rot: [95.1532, 77.6609, 0]}}
+  - {place: p57539k02_4, pose: {pos: [-2.519, -18.996, 6.326], rot: [96.2771, 74.884, 0]}}
+  - {place: p57539k02_5, pose: {pos: [-2.795, -18.962, 6.244], rot: [97.3953, 72.0824, 0]}}
+  - {place: p57539k02_6, pose: {pos: [-3.066, -18.922, 6.149], rot: [98.4585, 69.3415, 0]}}
+  - {place: p57539k02_7, pose: {pos: [-3.332, -18.876, 6.042], rot: [99.4861, 66.6643, 0]}}
+  - {place: p57539k02_8, pose: {pos: [-3.591, -18.826, 5.923], rot: [100.429, 64.1187, 0]}}
+  - {place: p57539k02_9, pose: {pos: [-3.845, -18.771, 5.793], rot: [101.352, 61.5701, 0]}}
+  - {place: p57539k02_10, pose: {pos: [-4.091, -18.712, 5.653], rot: [102.218, 59.0928, 0]}}
+  - {place: p57539k02_11, pose: {pos: [-4.331, -18.649, 5.502], rot: [103.037, 56.6784, 0]}}
+  - {place: p57539k02_12, pose: {pos: [-4.563, -18.581, 5.343], rot: [103.788, 54.4098, 0]}}
+  - {place: p57539k02_13, pose: {pos: [-4.789, -18.511, 5.175], rot: [104.516, 52.1201, 0]}}
+  - {place: p57539k02_14, pose: {pos: [-5.007, -18.436, 4.998], rot: [105.177, 49.9693, 0]}}
+  - {place: p57539k02_15, pose: {pos: [-5.217, -18.359, 4.815], rot: [105.793, 47.8593, 0]}}
+  - {place: p57539k02_16, pose: {pos: [-5.421, -18.278, 4.624], rot: [106.381, 45.8073, 0]}}
+  - {place: p57539k02_17, pose: {pos: [-5.616, -18.195, 4.427], rot: [106.929, 43.7966, 0]}}
+  - {place: p57539k02_18, pose: {pos: [-5.804, -18.109, 4.223], rot: [107.459, 41.7591, 0]}}
+  - {place: p57539k02_19, pose: {pos: [-5.985, -18.021, 4.014], rot: [107.944, 39.8217, 0]}}
+  - {place: p57539k02_20, pose: {pos: [-6.158, -17.931, 3.8], rot: [108.4, 37.9229, 0]}}
+  - {place: p57539k02_21, pose: {pos: [-6.323, -17.838, 3.58], rot: [108.825, 36.0435, 0]}}
+  - {place: p57539k02_22, pose: {pos: [-6.481, -17.744, 3.356], rot: [109.232, 34.1804, 0]}}
+  - {place: p57539k02_23, pose: {pos: [-6.631, -17.647, 3.128], rot: [109.606, 32.3371, 0]}}
+  - {place: p57539k02_24, pose: {pos: [-6.773, -17.549, 2.895], rot: [109.966, 30.4974, 0]}}
+  - {place: p57539k02_25, pose: {pos: [-6.908, -17.449, 2.658], rot: [110.3, 28.6658, 0]}}
+  - {place: p57539k02_26, pose: {pos: [-7.034, -17.348, 2.417], rot: [110.631, 26.7694, 0]}}
+  - {place: p57539k02_27, pose: {pos: [-7.152, -17.245, 2.173], rot: [110.925, 24.923, 0]}}
+  - {place: p57539k02_28, pose: {pos: [-7.262, -17.141, 1.926], rot: [111.215, 22.9981, 0]}}
+  - {place: p57539k02_29, pose: {pos: [-7.364, -17.035, 1.676], rot: [111.477, 21.0511, 0]}}
+  - {place: p57539k02_30, pose: {pos: [-7.456, -16.929, 1.423], rot: [111.728, 19.0686, 0]}}
+  - {place: p57539k02_31, pose: {pos: [-7.54, -16.821, 1.167], rot: [111.963, 16.9777, 0]}}
+  - {place: p57539k02_32, pose: {pos: [-7.613, -16.712, 0.908], rot: [112.177, 14.8328, 0]}}
+  - {place: p57539k02_33, pose: {pos: [-7.677, -16.602, 0.648], rot: [112.365, 12.6268, 0]}}
+  - {place: p57539k02_34, pose: {pos: [-7.731, -16.491, 0.385], rot: [112.536, 10.2766, 0]}}
+  - {place: p57539k02_35, pose: {pos: [-7.773, -16.38, 0.121], rot: [112.669, 7.828, 0]}}
+  - {place: p57539k02_36, pose: {pos: [-7.803, -16.268, -0.145], rot: [112.777, 5.2729, 0]}}
+  - {place: p57539k02_37, pose: {pos: [-7.821, -16.155, -0.412], rot: [112.846, 2.4415, 0]}}
+  - {place: p57539k02_38, pose: {pos: [-7.826, -16.042, -0.679], rot: [112.862, -0.55, 0]}}
+  - {place: p57539k02_39, pose: {pos: [-7.816, -15.93, -0.946], rot: [112.816, -3.7958, 0]}}
+  - {place: p57539k02_40, pose: {pos: [-7.791, -15.818, -1.212], rot: [112.698, -7.2443, 0]}}
+  - {place: p57539k02_41, pose: {pos: [-7.748, -15.706, -1.476], rot: [112.484, -11.017, 0]}}
+  - {place: p57539k02_42, pose: {pos: [-7.687, -15.596, -1.738], rot: [112.146, -15.1353, 0]}}
+  - {place: p57539k02_43, pose: {pos: [-7.607, -15.488, -1.994], rot: [111.659, -19.6394, 0]}}
+  - {place: p57539k02_44, pose: {pos: [-7.506, -15.382, -2.245], rot: [110.981, -24.5445, 0]}}
+  - {place: p57539k02_45, pose: {pos: [-7.382, -15.28, -2.486], rot: [110.107, -29.7423, 0]}}
+  - {place: p57539k02_46, pose: {pos: [-7.235, -15.183, -2.716], rot: [108.984, -35.324, 0]}}
+  - {place: p57539k02_47, pose: {pos: [-7.064, -15.092, -2.932], rot: [107.591, -41.2541, 0]}}
+  - {place: p57539k02_48, pose: {pos: [-6.871, -15.008, -3.131], rot: [105.989, -47.189, 0]}}
+  - {place: p57539k02_49, pose: {pos: [-6.656, -14.933, -3.31], rot: [104.192, -53.1588, 0]}}
+  - {place: p57539k02_50, pose: {pos: [-6.422, -14.867, -3.468], rot: [102.272, -58.9258, 0]}}
+  - {place: p57539k02_51, pose: {pos: [-6.171, -14.81, -3.602], rot: [100.271, -64.5552, 0]}}
+  - {place: p57539k02_52, pose: {pos: [-5.908, -14.763, -3.713], rot: [98.3217, -69.7018, 0]}}
+  - {place: p57539k02_53, pose: {pos: [-5.634, -14.726, -3.802], rot: [96.4764, -74.3654, 0]}}
+  - {place: p57539k02_54, pose: {pos: [-5.353, -14.697, -3.869], rot: [94.7491, -78.6374, 0]}}
+  - {place: p57539k02_55, pose: {pos: [-5.068, -14.678, -3.916], rot: [93.1012, -82.5684, 0]}}
+  - {place: p57539k01_2, pose: {pos: [-4.4, -14.66, -3.957], rot: [89.9828, 90, 0]}}
+  - {place: p3917_3, pose: {pos: [2.4, -15.271, -4.99], rot: [0, -30.5839, -90]}}
+  - {place: p78258_2, pose: {pos: [2.6, -15.271, -4.99], rot: [-90, -90, 0]}}
+  - {place: p15395_3, pose: {pos: [3.2, -15.271, -4.99], rot: [-90, 90, 0]}}
+  - {place: p6141_5, pose: {pos: [3.6, -15.271, -4.99], rot: [-90, 90, 0]}}
+  - {place: p6141_6, pose: {pos: [4, -15.271, -4.99], rot: [-90, 90, 0]}}
+  - {place: p15469_3, pose: {pos: [5.4, -15.271, -4.99], rot: [-90, 90, 0]}}
+  - {place: plate_2x2_jumper_3, pose: {pos: [5.8, -15.271, -4.99], rot: [-90, 90, 0]}}
+  - {place: p57539k01_3, pose: {pos: [3, -18.481, 5.728], rot: [90.0115, -90, 0]}}
+  - {place: p57539k02_56, pose: {pos: [3.668, -18.47, 5.691], rot: [91.9243, -83.5143, 0]}}
+  - {place: p57539k02_57, pose: {pos: [3.955, -18.458, 5.651], rot: [92.7754, -80.7157, 0]}}
+  - {place: p57539k02_58, pose: {pos: [4.24, -18.442, 5.597], rot: [93.5832, -77.9046, 0]}}
+  - {place: p57539k02_59, pose: {pos: [4.521, -18.422, 5.53], rot: [94.3987, -75.1276, 0]}}
+  - {place: p57539k02_60, pose: {pos: [4.799, -18.398, 5.449], rot: [95.1756, -72.3828, 0]}}
+  - {place: p57539k02_61, pose: {pos: [5.071, -18.369, 5.355], rot: [95.9496, -69.6194, 0]}}
+  - {place: p57539k02_62, pose: {pos: [5.339, -18.337, 5.248], rot: [96.6704, -66.9993, 0]}}
+  - {place: p57539k02_63, pose: {pos: [5.601, -18.302, 5.13], rot: [97.3812, -64.3559, 0]}}
+  - {place: p57539k02_64, pose: {pos: [5.858, -18.263, 5], rot: [98.0442, -61.8603, 0]}}
+  - {place: p57539k02_65, pose: {pos: [6.108, -18.221, 4.859], rot: [98.6639, -59.429, 0]}}
+  - {place: p57539k02_66, pose: {pos: [6.351, -18.176, 4.708], rot: [99.2652, -56.9926, 0]}}
+  - {place: p57539k02_67, pose: {pos: [6.588, -18.128, 4.547], rot: [99.8225, -54.6864, 0]}}
+  - {place: p57539k02_68, pose: {pos: [6.817, -18.077, 4.378], rot: [100.362, -52.3822, 0]}}
+  - {place: p57539k02_69, pose: {pos: [7.04, -18.023, 4.199], rot: [100.859, -50.1925, 0]}}
+  - {place: p57539k02_70, pose: {pos: [7.255, -17.968, 4.013], rot: [101.322, -48.0647, 0]}}
+  - {place: p57539k02_71, pose: {pos: [7.463, -17.91, 3.819], rot: [101.76, -45.9885, 0]}}
+  - {place: p57539k02_72, pose: {pos: [7.663, -17.849, 3.619], rot: [102.183, -43.8919, 0]}}
+  - {place: p57539k02_73, pose: {pos: [7.856, -17.787, 3.411], rot: [102.571, -41.8975, 0]}}
+  - {place: p57539k02_74, pose: {pos: [8.041, -17.723, 3.197], rot: [102.934, -39.9486, 0]}}
+  - {place: p57539k02_75, pose: {pos: [8.219, -17.658, 2.978], rot: [103.276, -38.0246, 0]}}
+  - {place: p57539k02_76, pose: {pos: [8.389, -17.59, 2.753], rot: [103.597, -36.1286, 0]}}
+  - {place: p57539k02_77, pose: {pos: [8.551, -17.521, 2.523], rot: [103.914, -34.1942, 0]}}
+  - {place: p57539k02_78, pose: {pos: [8.705, -17.451, 2.287], rot: [104.202, -32.3371, 0]}}
+  - {place: p57539k02_79, pose: {pos: [8.852, -17.379, 2.048], rot: [104.479, -30.4243, 0]}}
+  - {place: p57539k02_80, pose: {pos: [8.99, -17.306, 1.803], rot: [104.739, -28.581, 0]}}
+  - {place: p57539k02_81, pose: {pos: [9.12, -17.231, 1.555], rot: [104.982, -26.6795, 0]}}
+  - {place: p57539k02_82, pose: {pos: [9.242, -17.156, 1.303], rot: [105.215, -24.7652, 0]}}
+  - {place: p57539k02_83, pose: {pos: [9.354, -17.079, 1.047], rot: [105.436, -22.8301, 0]}}
+  - {place: p57539k02_84, pose: {pos: [9.458, -17.001, 0.788], rot: [105.634, -20.8793, 0]}}
+  - {place: p57539k02_85, pose: {pos: [9.553, -16.923, 0.525], rot: [105.831, -18.8263, 0]}}
+  - {place: p57539k02_86, pose: {pos: [9.638, -16.843, 0.26], rot: [106.003, -16.7383, 0]}}
+  - {place: p57539k02_87, pose: {pos: [9.714, -16.763, -0.009], rot: [106.171, -14.5249, 0]}}
+  - {place: p57539k02_88, pose: {pos: [9.778, -16.682, -0.28], rot: [106.311, -12.3158, 0]}}
+  - {place: p57539k02_89, pose: {pos: [9.832, -16.6, -0.553], rot: [106.439, -9.8925, 0]}}
+  - {place: p57539k02_90, pose: {pos: [9.874, -16.518, -0.827], rot: [106.541, -7.4407, 0]}}
+  - {place: p57539k02_91, pose: {pos: [9.903, -16.435, -1.104], rot: [106.624, -4.7323, 0]}}
+  - {place: p57539k02_92, pose: {pos: [9.919, -16.352, -1.381], rot: [106.664, -1.8911, 0]}}
+  - {place: p57539k02_93, pose: {pos: [9.921, -16.269, -1.659], rot: [106.67, 1.1059, 0]}}
+  - {place: p57539k02_94, pose: {pos: [9.908, -16.186, -1.936], rot: [106.628, 4.4506, 0]}}
+  - {place: p57539k02_95, pose: {pos: [9.878, -16.103, -2.213], rot: [106.521, 8.0073, 0]}}
+  - {place: p57539k02_96, pose: {pos: [9.83, -16.021, -2.487], rot: [106.335, 11.888, 0]}}
+  - {place: p57539k02_97, pose: {pos: [9.763, -15.94, -2.757], rot: [106.052, 16.1349, 0]}}
+  - {place: p57539k02_98, pose: {pos: [9.675, -15.86, -3.021], rot: [105.655, 20.6587, 0]}}
+  - {place: p57539k02_99, pose: {pos: [9.565, -15.784, -3.278], rot: [105.116, 25.5882, 0]}}
+  - {place: p57539k02_100, pose: {pos: [9.433, -15.71, -3.525], rot: [104.41, 30.9173, 0]}}
+  - {place: p57539k02_101, pose: {pos: [9.276, -15.639, -3.759], rot: [103.54, 36.5055, 0]}}
+  - {place: p57539k02_102, pose: {pos: [9.097, -15.574, -3.977], rot: [102.47, 42.4231, 0]}}
+  - {place: p57539k02_103, pose: {pos: [8.895, -15.514, -4.177], rot: [101.266, 48.3312, 0]}}
+  - {place: p57539k02_104, pose: {pos: [8.673, -15.461, -4.355], rot: [99.9621, 54.1155, 0]}}
+  - {place: p57539k02_105, pose: {pos: [8.433, -15.414, -4.511], rot: [98.5623, 59.8371, 0]}}
+  - {place: p57539k02_106, pose: {pos: [8.178, -15.375, -4.643], rot: [97.142, 65.2715, 0]}}
+  - {place: p57539k02_107, pose: {pos: [7.911, -15.342, -4.752], rot: [95.7747, 70.2541, 0]}}
+  - {place: p57539k02_108, pose: {pos: [7.636, -15.316, -4.839], rot: [94.4812, 74.8621, 0]}}
+  - {place: p57539k02_109, pose: {pos: [7.354, -15.297, -4.904], rot: [93.2748, 78.9918, 0]}}
+  - {place: p57539k02_110, pose: {pos: [7.068, -15.283, -4.95], rot: [92.2026, 82.6575, 0]}}
+  - {place: p57539k01_4, pose: {pos: [6.4, -15.271, -4.99], rot: [89.9885, -90, 0]}}
+  - {place: frame_5x7_1, pose: {pos: [0, -0.5, 0], rot: [0, -0, 0]}}

@@ -1,0 +1,49 @@
+tdl: 0.1
+name: boost-rover
+
+parts:
+  p26910_1: {part: ldraw:26910, color: light-bluish-gray}
+  axle_8_1: {part: axle-8, color: black}
+  wheel_56_1: {part: wheel-56, color: white}
+  axle_8_2: {part: axle-8, color: black}
+  wheel_56_2: {part: wheel-56, color: white}
+  beam_7_1: {part: beam-7, color: light-bluish-gray}
+  pin_friction_1: {part: pin-friction, color: black}
+  pin_friction_2: {part: pin-friction, color: black}
+  beam_H_3x5_ball_socket_1: {part: beam-H-3x5-ball-socket, color: light-bluish-gray}
+  ball_19_1: {part: ball-19, color: white}
+  pin_friction_3: {part: pin-friction, color: black}
+  pin_friction_4: {part: pin-friction, color: black}
+  beam_7_2: {part: beam-7, color: light-bluish-gray}
+  pin_friction_5: {part: pin-friction, color: black}
+  pin_friction_6: {part: pin-friction, color: black}
+  beam_H_3x5_ball_socket_2: {part: beam-H-3x5-ball-socket, color: light-bluish-gray}
+  ball_19_2: {part: ball-19, color: white}
+  pin_friction_7: {part: pin-friction, color: black}
+  pin_friction_8: {part: pin-friction, color: black}
+
+anchor: p26910_1
+
+connect:
+  - {insert: axle_8_1.axle, into: p26910_1.hole[9], at: 7.5, flip: true, spin: 90}
+  - {insert: axle_8_2.axle, into: p26910_1.hole[10], at: 0.5, flip: true, spin: 90}
+  - {insert: pin_friction_1.b, into: p26910_1.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_2.b, into: p26910_1.hole[5], at: 0.5, flip: true}
+  - {insert: pin_friction_5.a, into: p26910_1.hole[2], at: 0.5, flip: false}
+  - {insert: pin_friction_6.a, into: p26910_1.hole[6], at: 0.5, flip: false}
+  - {insert: axle_8_1.axle, into: wheel_56_1.hole[5], at: 3.75, flip: true, spin: 90}
+  - {insert: axle_8_2.axle, into: wheel_56_2.hole[5], at: 4.25, flip: true, spin: 90}
+  - {insert: pin_friction_1.a, into: beam_7_1.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_2.a, into: beam_7_1.hole[3], at: 0.5, flip: true}
+  - {insert: pin_friction_5.b, into: beam_7_2.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_6.b, into: beam_7_2.hole[3], at: 0.5, flip: true}
+  - {insert: pin_friction_3.b, into: beam_7_1.hole[4], at: 0.5, flip: true}
+  - {insert: pin_friction_4.b, into: beam_7_1.hole[6], at: 0.5, flip: true}
+  - {insert: pin_friction_7.a, into: beam_7_2.hole[4], at: 0.5, flip: true}
+  - {insert: pin_friction_8.a, into: beam_7_2.hole[6], at: 0.5, flip: true}
+  - {insert: pin_friction_3.a, into: beam_H_3x5_ball_socket_1.hole[4], at: 0.5, flip: true}
+  - {insert: pin_friction_4.a, into: beam_H_3x5_ball_socket_1.hole[6], at: 0.5, flip: true}
+  - {insert: pin_friction_7.b, into: beam_H_3x5_ball_socket_2.hole[4], at: 0.5, flip: true}
+  - {insert: pin_friction_8.b, into: beam_H_3x5_ball_socket_2.hole[6], at: 0.5, flip: true}
+  - {insert: ball_19_1.ball, into: beam_H_3x5_ball_socket_1.socket, at: 1.2, flip: true, angle: 90}
+  - {insert: ball_19_2.ball, into: beam_H_3x5_ball_socket_2.socket, at: 1.2, flip: true, angle: 90}

@@ -1,0 +1,38 @@
+tdl: 0.1
+name: fll-field-target-base
+
+parts:
+  p3958_1: {part: ldraw:3958, color: dark-bluish-gray}
+  p3001_1: {part: ldraw:3001, color: yellow}
+  p3004_1: {part: ldraw:3004, color: yellow}
+  p3004_2: {part: ldraw:3004, color: yellow}
+  p3001_2: {part: ldraw:3001, color: yellow}
+  p3004_3: {part: ldraw:3004, color: yellow}
+  p3004_4: {part: ldraw:3004, color: yellow}
+  p3001_3: {part: ldraw:3001, color: yellow}
+  p3004_5: {part: ldraw:3004, color: yellow}
+  p3004_6: {part: ldraw:3004, color: yellow}
+  p3700_1: {part: ldraw:3700, color: light-bluish-gray}
+  p3700_2: {part: ldraw:3700, color: light-bluish-gray}
+  axle_6_1: {part: axle-6, color: light-bluish-gray}
+  bush_1: {part: bush, color: black}
+  bush_2: {part: bush, color: black}
+
+anchor: axle_6_1
+
+connect:
+  - {insert: axle_6_1.axle, into: p3700_1.hole[1], at: 1.5, flip: true, angle: 270}
+  - {insert: axle_6_1.axle, into: p3700_2.hole[1], at: 4.5, flip: true, angle: 270}
+  - {insert: axle_6_1.axle, into: bush_1.hole[1], at: 0.5, flip: true, spin: 270}
+  - {insert: axle_6_1.axle, into: bush_2.hole[1], at: 5.5, flip: true, spin: 270}
+  - {place: p3958_1, pose: {pos: [0, -0.4, 0], rot: [0, -0, 0]}}
+  - {place: p3001_1, pose: {pos: [0, -1.6, 0], rot: [-0, 90, 0]}}
+  - {place: p3004_1, pose: {pos: [0, -2.8, -1.5], rot: [0, -0, 0]}}
+  - {place: p3004_2, pose: {pos: [0, -2.8, 1.5], rot: [0, -0, 0]}}
+  - {place: p3001_2, pose: {pos: [0, -4, 0], rot: [-0, 90, 0]}}
+  - {place: p3004_3, pose: {pos: [0, -5.2, -1.5], rot: [0, -0, 0]}}
+  - {place: p3004_4, pose: {pos: [0, -5.2, 1.5], rot: [0, -0, 0]}}
+  - {place: p3001_3, pose: {pos: [0, -6.4, 0], rot: [-0, 90, 0]}}
+  - {place: p3004_5, pose: {pos: [0, -7.6, -1.5], rot: [0, -0, 0]}}
+  - {place: p3004_6, pose: {pos: [0, -7.6, 1.5], rot: [0, -0, 0]}}
+  - {place: axle_6_1, pose: {pos: [0, -8.3, 0], rot: [-0, -90, 0]}}

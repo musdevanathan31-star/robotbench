@@ -1,0 +1,28 @@
+tdl: 0.1
+name: fll-field-obstacle
+
+parts:
+  p3027_1: {part: ldraw:3027, color: dark-bluish-gray}
+  p3027_2: {part: ldraw:3027, color: dark-bluish-gray}
+  frame_11x15_1: {part: frame-11x15, color: medium-azure}
+  frame_11x15_2: {part: frame-11x15, color: medium-azure}
+  beam_15_1: {part: beam-15, color: yellow}
+  beam_15_2: {part: beam-15, color: yellow}
+  pin_friction_1: {part: pin-friction, color: black}
+  pin_friction_2: {part: pin-friction, color: black}
+  pin_friction_3: {part: pin-friction, color: black}
+  pin_friction_4: {part: pin-friction, color: black}
+
+anchor: p3027_1
+
+connect:
+  - {place: p3027_2, pose: {pos: [8, -0.4, 0], rot: [0, -0, 0]}}
+  - {place: frame_11x15_1, pose: {pos: [-7.5, -5.9, 0], rot: [90, -0, 90]}}
+  - {place: frame_11x15_2, pose: {pos: [7.5, -5.9, 0], rot: [90, -0, 90]}}
+  - {place: beam_15_1, pose: {pos: [-7.5, -5.9, 1], rot: [-0, 90, 0]}}
+  - {place: beam_15_2, pose: {pos: [7.5, -5.9, 1], rot: [-0, 90, 0]}}
+  - {place: pin_friction_1, pose: {pos: [-14.5, -5.9, 0.5], rot: [-0, -90, 0]}}
+  - {place: pin_friction_2, pose: {pos: [-0.5, -5.9, 0.5], rot: [-0, -90, 0]}}
+  - {place: pin_friction_3, pose: {pos: [0.5, -5.9, 0.5], rot: [-0, -90, 0]}}
+  - {place: pin_friction_4, pose: {pos: [14.5, -5.9, 0.5], rot: [-0, -90, 0]}}
+  - {place: p3027_1, pose: {pos: [-8, -0.4, 0], rot: [0, -0, 0]}}

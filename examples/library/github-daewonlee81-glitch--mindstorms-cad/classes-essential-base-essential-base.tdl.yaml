@@ -1,0 +1,68 @@
+tdl: 0.1
+name: Essential-Base
+
+parts:
+  p3895_1: {part: ldraw:3895, color: bright-light-orange}
+  plate_2x8_holes_1: {part: plate-2x8-holes, color: bright-green}
+  p3895_2: {part: ldraw:3895, color: bright-light-orange}
+  plate_2x8_holes_2: {part: plate-2x8-holes, color: bright-green}
+  p41539_1: {part: ldraw:41539, color: white}
+  plate_2x8_holes_3: {part: plate-2x8-holes, color: bright-green}
+  p65826_1: {part: ldraw:65826, color: bright-green}
+  p65826_2: {part: ldraw:65826, color: bright-green}
+  p65826_3: {part: ldraw:65826, color: bright-green}
+  p65826_4: {part: ldraw:65826, color: bright-green}
+  p67351c01_1: {part: ldraw:67351c01, color: white}
+  pin_friction_2_1: {part: pin-friction-2, color: black}
+  pin_friction_2_2: {part: pin-friction-2, color: black}
+  p68488_1: {part: ldraw:68488, color: white}
+  axle_3_1: {part: axle-3, color: yellow}
+  pin_friction_2_3: {part: pin-friction-2, color: black}
+  pin_friction_2_4: {part: pin-friction-2, color: black}
+  p65834p01_1: {part: ldraw:65834p01, color: white}
+  bush_1: {part: bush, color: red}
+  pin_friction_2_5: {part: pin-friction-2, color: black}
+  pin_friction_2_6: {part: pin-friction-2, color: black}
+  p68488_2: {part: ldraw:68488, color: white}
+  axle_3_2: {part: axle-3, color: yellow}
+  pin_friction_2_7: {part: pin-friction-2, color: black}
+  pin_friction_2_8: {part: pin-friction-2, color: black}
+  p65834p01_2: {part: ldraw:65834p01, color: white}
+  bush_2: {part: bush, color: red}
+  p32001_1: {part: ldraw:32001, color: dark-azure}
+  p3709b_1: {part: ldraw:3709b, color: bright-light-orange}
+  p2654a_1: {part: ldraw:2654a, color: magenta}
+
+anchor: p67351c01_1
+
+connect:
+  - {insert: p65826_1.pin, into: p67351c01_1.hole[3], at: 0.5, flip: false}
+  - {insert: p65826_2.pin, into: p67351c01_1.hole[12], at: 0.5, flip: false}
+  - {insert: p65826_3.pin, into: p67351c01_1.hole[23], at: 0.5, flip: false}
+  - {insert: p65826_4.pin, into: p67351c01_1.hole[15], at: 0.5, flip: false}
+  - {place: p3895_1, pose: {pos: [0, -1.2, 2], rot: [0, -0, 0]}}
+  - {place: plate_2x8_holes_1, pose: {pos: [-5, 0, -1.5], rot: [-0, 90, 0]}}
+  - {place: p3895_2, pose: {pos: [0, -1.2, -5], rot: [0, -0, 0]}}
+  - {place: plate_2x8_holes_2, pose: {pos: [5, 0, -1.5], rot: [-0, 90, 0]}}
+  - {place: p41539_1, pose: {pos: [-2, -1.6, -1.5], rot: [0, -0, 0]}}
+  - {place: plate_2x8_holes_3, pose: {pos: [5, -1.6, -1.5], rot: [-0, 90, 0]}}
+  - {place: pin_friction_2_1, pose: {pos: [-2, -0.7, 2.5], rot: [-90, -90, 0]}}
+  - {place: pin_friction_2_2, pose: {pos: [-4, -0.7, 2.5], rot: [-90, -90, 0]}}
+  - {place: p68488_1, pose: {pos: [-3, -0.75, 4], rot: [-90, -0, 180]}}
+  - {place: axle_3_1, pose: {pos: [-3, -0.75, 7], rot: [-90, -90, 0]}}
+  - {place: pin_friction_2_3, pose: {pos: [-4, -0.75, 6.5], rot: [-90, -90, 0]}}
+  - {place: pin_friction_2_4, pose: {pos: [-2, -0.75, 6.5], rot: [-90, -90, 0]}}
+  - {place: p65834p01_1, pose: {pos: [-3, -0.75, 7], rot: [0, -0, 0]}}
+  - {place: bush_1, pose: {pos: [-3, -0.75, 8], rot: [0, -0, 0]}}
+  - {place: pin_friction_2_5, pose: {pos: [-4, -0.7, -5.5], rot: [-90, -90, 0]}}
+  - {place: pin_friction_2_6, pose: {pos: [-2, -0.7, -5.5], rot: [-90, -90, 0]}}
+  - {place: p68488_2, pose: {pos: [-3, -0.75, -7], rot: [90, -0, 0]}}
+  - {place: axle_3_2, pose: {pos: [-3, -0.75, -10], rot: [-90, -90, 0]}}
+  - {place: pin_friction_2_7, pose: {pos: [-2, -0.75, -9.5], rot: [-90, -90, 0]}}
+  - {place: pin_friction_2_8, pose: {pos: [-4, -0.75, -9.5], rot: [-90, -90, 0]}}
+  - {place: p65834p01_2, pose: {pos: [-3, -0.75, -10], rot: [0, -0, 0]}}
+  - {place: bush_2, pose: {pos: [-3, -0.75, -11], rot: [0, -0, 0]}}
+  - {place: p32001_1, pose: {pos: [5, 0.4, -1.5], rot: [-0, 90, 0]}}
+  - {place: p3709b_1, pose: {pos: [5, 0.8, -1.5], rot: [-0, 90, 0]}}
+  - {place: p2654a_1, pose: {pos: [5, 1.2, -1.5], rot: [0, -0, 0]}}
+  - {place: p67351c01_1, pose: {pos: [-3, -2, -1.5], rot: [-0, -90, 0]}}

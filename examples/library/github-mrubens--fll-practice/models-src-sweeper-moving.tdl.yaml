@@ -1,0 +1,19 @@
+tdl: 0.1
+name: sweeper-moving
+
+parts:
+  axle_5_1: {part: axle-5, color: red}
+  cross_block_1x3_pins_1: {part: cross-block-1x3-pins, color: dark-bluish-gray}
+  pin_friction_1: {part: pin-friction, color: black}
+  pin_friction_2: {part: pin-friction, color: black}
+  beam_15_1: {part: beam-15, color: black}
+
+anchor: cross_block_1x3_pins_1
+
+connect:
+  - {insert: axle_5_1.axle, into: cross_block_1x3_pins_1.hole[1], at: 1.5, flip: true, spin: 270}
+  - {insert: pin_friction_1.a, into: cross_block_1x3_pins_1.hole[2], at: 1, flip: false, angle: 180}
+  - {insert: pin_friction_2.a, into: cross_block_1x3_pins_1.hole[3], at: 1, flip: false, angle: 180}
+  - {insert: pin_friction_1.b, into: beam_15_1.hole[15], at: 0, flip: false}
+  - {insert: pin_friction_2.b, into: beam_15_1.hole[14], at: 0, flip: false}
+  - {place: cross_block_1x3_pins_1, pose: {pos: [0, 0, -1], rot: [-90, -0, 90]}}

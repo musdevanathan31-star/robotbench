@@ -1,0 +1,52 @@
+tdl: 0.1
+name: fll-field-cargo
+
+parts:
+  p3036_1: {part: ldraw:3036, color: dark-bluish-gray}
+  p3001_1: {part: ldraw:3001, color: red}
+  p3001_2: {part: ldraw:3001, color: red}
+  p3001_3: {part: ldraw:3001, color: red}
+  p3001_4: {part: ldraw:3001, color: red}
+  p3001_5: {part: ldraw:3001, color: red}
+  p3001_6: {part: ldraw:3001, color: red}
+  p3001_7: {part: ldraw:3001, color: white}
+  p3001_8: {part: ldraw:3001, color: white}
+  p3001_9: {part: ldraw:3001, color: white}
+  p3001_10: {part: ldraw:3001, color: white}
+  p3001_11: {part: ldraw:3001, color: white}
+  p3001_12: {part: ldraw:3001, color: white}
+  p3001_13: {part: ldraw:3001, color: red}
+  p3001_14: {part: ldraw:3001, color: red}
+  p3001_15: {part: ldraw:3001, color: red}
+  p3001_16: {part: ldraw:3001, color: red}
+  p3001_17: {part: ldraw:3001, color: red}
+  p3001_18: {part: ldraw:3001, color: red}
+  p3036_2: {part: ldraw:3036, color: white}
+  p3022_1: {part: ldraw:3022, color: blue}
+  p3068b_1: {part: ldraw:3068b, color: blue}
+
+anchor: p3036_1
+
+connect:
+  - {place: p3001_1, pose: {pos: [-2, -1.6, -2], rot: [0, -0, 0]}}
+  - {place: p3001_2, pose: {pos: [2, -1.6, -2], rot: [0, -0, 0]}}
+  - {place: p3001_3, pose: {pos: [-2, -1.6, 0], rot: [0, -0, 0]}}
+  - {place: p3001_4, pose: {pos: [2, -1.6, 0], rot: [0, -0, 0]}}
+  - {place: p3001_5, pose: {pos: [-2, -1.6, 2], rot: [0, -0, 0]}}
+  - {place: p3001_6, pose: {pos: [2, -1.6, 2], rot: [0, -0, 0]}}
+  - {place: p3001_7, pose: {pos: [-2, -2.8, -2], rot: [0, -0, 0]}}
+  - {place: p3001_8, pose: {pos: [2, -2.8, -2], rot: [0, -0, 0]}}
+  - {place: p3001_9, pose: {pos: [-2, -2.8, 0], rot: [0, -0, 0]}}
+  - {place: p3001_10, pose: {pos: [2, -2.8, 0], rot: [0, -0, 0]}}
+  - {place: p3001_11, pose: {pos: [-2, -2.8, 2], rot: [0, -0, 0]}}
+  - {place: p3001_12, pose: {pos: [2, -2.8, 2], rot: [0, -0, 0]}}
+  - {place: p3001_13, pose: {pos: [-2, -4, -2], rot: [0, -0, 0]}}
+  - {place: p3001_14, pose: {pos: [2, -4, -2], rot: [0, -0, 0]}}
+  - {place: p3001_15, pose: {pos: [-2, -4, 0], rot: [0, -0, 0]}}
+  - {place: p3001_16, pose: {pos: [2, -4, 0], rot: [0, -0, 0]}}
+  - {place: p3001_17, pose: {pos: [-2, -4, 2], rot: [0, -0, 0]}}
+  - {place: p3001_18, pose: {pos: [2, -4, 2], rot: [0, -0, 0]}}
+  - {place: p3036_2, pose: {pos: [0, -4.4, 0], rot: [0, -0, 0]}}
+  - {place: p3022_1, pose: {pos: [0, -4.8, 0], rot: [0, -0, 0]}}
+  - {place: p3068b_1, pose: {pos: [0, -5.2, 0], rot: [0, -0, 0]}}
+  - {place: p3036_1, pose: {pos: [0, -0.4, 0], rot: [0, -0, 0]}}

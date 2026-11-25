@@ -1,0 +1,25 @@
+tdl: 0.1
+name: db2-distance
+
+parts:
+  beam_7_1: {part: beam-7, color: medium-azure}
+  pin_friction_1: {part: pin-friction, color: black}
+  pin_friction_2: {part: pin-friction, color: black}
+  pin_friction_3: {part: pin-friction, color: black}
+  pin_friction_4: {part: pin-friction, color: black}
+  p37316_1: {part: ldraw:37316, color: white}
+  axle_pin_1: {part: axle-pin, color: tan}
+  cable_clip_1: {part: cable-clip, color: red}
+
+anchor: beam_7_1
+
+connect:
+  - {insert: pin_friction_1.a, into: beam_7_1.hole[7], at: 0.5, flip: true}
+  - {insert: pin_friction_2.a, into: beam_7_1.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_3.b, into: beam_7_1.hole[5], at: 0.5, flip: true}
+  - {insert: pin_friction_4.b, into: beam_7_1.hole[3], at: 0.5, flip: true}
+  - {insert: pin_friction_3.a, into: p37316_1.hole[1], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_friction_4.a, into: p37316_1.hole[3], at: 0.5, flip: false, angle: 270}
+  - {insert: axle_pin_1.pin, into: p37316_1.hole[2], at: 0.45, flip: false}
+  - {insert: axle_pin_1.axle, into: cable_clip_1.hole[1], at: 0.5, flip: false, spin: 180}
+  - {place: beam_7_1, pose: {pos: [0, -9.5, -5], rot: [-0, -90, 0]}}

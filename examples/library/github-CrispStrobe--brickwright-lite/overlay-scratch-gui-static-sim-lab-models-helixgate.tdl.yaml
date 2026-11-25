@@ -1,0 +1,52 @@
+tdl: 0.1
+name: helixgate
+
+parts:
+  beam_15_1: {part: beam-15, color: dark-bluish-gray}
+  pin_friction_1: {part: pin-friction, color: black}
+  pin_friction_2: {part: pin-friction, color: black}
+  pin_friction_3: {part: pin-friction, color: black}
+  pin_friction_4: {part: pin-friction, color: black}
+  p45601_1: {part: ldraw:45601, color: light-bluish-gray}
+  p54696p01_1: {part: ldraw:54696p01, color: light-bluish-gray}
+  pin_friction_5: {part: pin-friction, color: black}
+  pin_friction_6: {part: pin-friction, color: black}
+  axle_4_1: {part: axle-4, color: yellow}
+  beam_L_3x5_1: {part: beam-L-3x5, color: dark-bluish-gray}
+  beam_L_3x5_2: {part: beam-L-3x5, color: dark-bluish-gray}
+  worm_1: {part: worm, color: light-bluish-gray}
+  axle_10_1: {part: axle-10, color: red}
+  p4265c_1: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_2: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_3: {part: ldraw:4265c, color: light-bluish-gray}
+  beam_L_2x4_1: {part: beam-L-2x4, color: red}
+  p3648_1: {part: ldraw:3648, color: yellow}
+  pin_friction_7: {part: pin-friction, color: yellow}
+
+anchor: axle_10_1
+
+connect:
+  - {insert: axle_10_1.axle, into: beam_L_3x5_1.hole[6], at: 3, flip: true, angle: 180}
+  - {insert: axle_10_1.axle, into: beam_L_3x5_2.hole[6], at: 7, flip: true, angle: 180}
+  - {insert: axle_10_1.axle, into: p4265c_1.hole[1], at: 2, flip: true, spin: 270}
+  - {insert: axle_10_1.axle, into: p4265c_2.hole[1], at: 0.25, flip: true, spin: 270}
+  - {insert: axle_10_1.axle, into: p4265c_3.hole[1], at: 7.75, flip: true, spin: 270}
+  - {insert: axle_10_1.axle, into: beam_L_2x4_1.hole[1], at: 1, flip: true, spin: 270}
+  - {insert: axle_10_1.axle, into: p3648_1.hole[3], at: 5, flip: true, spin: 270}
+  - {insert: pin_friction_5.a, into: beam_L_3x5_1.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_6.b, into: beam_L_3x5_2.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_7.b, into: beam_L_2x4_1.hole[5], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_5.b, into: p54696p01_1.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_6.a, into: p54696p01_1.hole[2], at: 0.5, flip: false}
+  - {insert: pin_friction_3.a, into: p54696p01_1.hole[9], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_4.a, into: p54696p01_1.hole[11], at: 0.5, flip: false, angle: 180}
+  - {insert: axle_4_1.axle, into: p54696p01_1.hole[7], at: 4, flip: true, spin: 90}
+  - {insert: pin_friction_3.b, into: beam_15_1.hole[7], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_4.b, into: beam_15_1.hole[9], at: 0.5, flip: true, angle: 270}
+  - {insert: axle_4_1.axle, into: worm_1.hole[2], at: 0.5, flip: false, spin: 180}
+  - {insert: axle_4_1.axle, into: worm_1.hole[1], at: 1.5, flip: false, spin: 180}
+  - {insert: pin_friction_1.a, into: beam_15_1.hole[11], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_2.a, into: beam_15_1.hole[5], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_1.b, into: p45601_1.hole[11], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2.b, into: p45601_1.hole[1], at: 0.5, flip: true, angle: 180}
+  - {place: axle_10_1, pose: {pos: [0, -5, -2], rot: [0, -0, 0]}}

@@ -1,0 +1,37 @@
+tdl: 0.1
+name: drawing-robot
+
+parts:
+  p45601_1: {part: ldraw:45601, color: light-bluish-gray}
+  p54696p01_1: {part: ldraw:54696p01, color: light-bluish-gray}
+  pin_friction_1: {part: pin-friction, color: black}
+  axle_4_1: {part: axle-4, color: black}
+  wheel_56_1: {part: wheel-56, color: white}
+  p54696p01_2: {part: ldraw:54696p01, color: light-bluish-gray}
+  pin_friction_2: {part: pin-friction, color: black}
+  axle_4_2: {part: axle-4, color: black}
+  wheel_56_2: {part: wheel-56, color: white}
+  beam_7_1: {part: beam-7, color: light-bluish-gray}
+  pin_3_friction_1: {part: pin-3-friction, color: blue}
+  pin_3_friction_2: {part: pin-3-friction, color: blue}
+  beam_H_3x5_ball_socket_1: {part: beam-H-3x5-ball-socket, color: light-bluish-gray}
+  ball_19_1: {part: ball-19, color: white}
+
+anchor: p45601_1
+
+connect:
+  - {insert: pin_friction_1.a, into: p45601_1.hole[32], at: 0.5, flip: false}
+  - {insert: pin_friction_2.b, into: p45601_1.hole[29], at: 0.5, flip: true}
+  - {insert: pin_3_friction_1.c, into: p45601_1.hole[10], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_2.c, into: p45601_1.hole[5], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_1.b, into: p54696p01_1.hole[11], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2.a, into: p54696p01_2.hole[9], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_3_friction_1.a, into: beam_H_3x5_ball_socket_1.hole[1], at: 0.5, flip: true}
+  - {insert: pin_3_friction_1.b, into: beam_7_1.hole[6], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_2.a, into: beam_H_3x5_ball_socket_1.hole[5], at: 0.5, flip: true}
+  - {insert: pin_3_friction_2.b, into: beam_7_1.hole[2], at: 0.5, flip: true, angle: 180}
+  - {insert: axle_4_1.axle, into: p54696p01_1.hole[7], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_4_2.axle, into: p54696p01_2.hole[7], at: 3.5, flip: true, spin: 270}
+  - {insert: ball_19_1.ball, into: beam_H_3x5_ball_socket_1.socket, at: 1.2, flip: true, angle: 180}
+  - {insert: axle_4_1.axle, into: wheel_56_1.hole[5], at: 2, flip: true, spin: 90}
+  - {insert: axle_4_2.axle, into: wheel_56_2.hole[5], at: 2, flip: true, spin: 90}

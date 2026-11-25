@@ -1,0 +1,108 @@
+tdl: 0.1
+name: Pedestal
+
+parts:
+  p11213_1: {part: ldraw:11213, color: white}
+  brick_2x2_round_1: {part: brick-2x2-round, color: lavender}
+  p3700_1: {part: ldraw:3700, color: black}
+  p3700_2: {part: ldraw:3700, color: black}
+  p3700_3: {part: ldraw:3700, color: black}
+  p3700_4: {part: ldraw:3700, color: black}
+  p32002_1: {part: ldraw:32002, color: tan}
+  p32002_2: {part: ldraw:32002, color: tan}
+  p32002_3: {part: ldraw:32002, color: tan}
+  p32002_4: {part: ldraw:32002, color: tan}
+  p60474_1: {part: ldraw:60474, color: black}
+  axle_5_1: {part: axle-5, color: yellow}
+  plate_2x2_round_axle_1: {part: plate-2x2-round-axle, color: black}
+  brick_2x2_round_2: {part: brick-2x2-round, color: black}
+  plate_2x2_round_axle_2: {part: plate-2x2-round-axle, color: black}
+  p60474_2: {part: ldraw:60474, color: black}
+  brick_2x2_round_3: {part: brick-2x2-round, color: lavender}
+  p3700_5: {part: ldraw:3700, color: black}
+  p32002_5: {part: ldraw:32002, color: tan}
+  p3700_6: {part: ldraw:3700, color: black}
+  p32002_6: {part: ldraw:32002, color: tan}
+  p3700_7: {part: ldraw:3700, color: black}
+  p32002_7: {part: ldraw:32002, color: tan}
+  p3700_8: {part: ldraw:3700, color: black}
+  p32002_8: {part: ldraw:32002, color: tan}
+  p32017_1: {part: ldraw:32017, color: yellow}
+  p32017_2: {part: ldraw:32017, color: yellow}
+  p32017_3: {part: ldraw:32017, color: yellow}
+  p32017_4: {part: ldraw:32017, color: yellow}
+  p66789_1: {part: ldraw:66789, color: bright-green}
+  p3068b_1: {part: ldraw:3068b, color: orange}
+  p3068b_2: {part: ldraw:3068b, color: orange}
+  p3068b_3: {part: ldraw:3068b, color: orange}
+  p3068b_4: {part: ldraw:3068b, color: orange}
+  p48336_1: {part: ldraw:48336, color: pearl-gold}
+  p48336_2: {part: ldraw:48336, color: pearl-gold}
+  p48336_3: {part: ldraw:48336, color: pearl-gold}
+  p48336_4: {part: ldraw:48336, color: pearl-gold}
+  p68568_1: {part: ldraw:68568, color: white}
+  p68568_2: {part: ldraw:68568, color: white}
+  p68568_3: {part: ldraw:68568, color: white}
+  p68568_4: {part: ldraw:68568, color: white}
+  p27925_1: {part: ldraw:27925, color: white}
+  p27925_2: {part: ldraw:27925, color: white}
+  p27925_3: {part: ldraw:27925, color: white}
+  p27925_4: {part: ldraw:27925, color: white}
+  p3069b_1: {part: ldraw:3069b, color: white}
+  p3069b_2: {part: ldraw:3069b, color: white}
+  p3069b_3: {part: ldraw:3069b, color: white}
+  p3069b_4: {part: ldraw:3069b, color: white}
+
+anchor: axle_5_1
+
+connect:
+  - {insert: axle_5_1.axle, into: brick_2x2_round_1.hole[1], at: 0.4, flip: false, spin: 180}
+  - {insert: axle_5_1.axle, into: p60474_1.hole[1], at: 1.2, flip: false, angle: 180}
+  - {insert: axle_5_1.axle, into: brick_2x2_round_2.hole[1], at: 2.4, flip: false, spin: 180}
+  - {insert: axle_5_1.axle, into: plate_2x2_round_axle_2.hole[1], at: 3.2, flip: false, spin: 180}
+  - {insert: axle_5_1.axle, into: brick_2x2_round_3.hole[1], at: 4.4, flip: false, spin: 180}
+  - {place: p11213_1, pose: {pos: [0, -0.4, 0], rot: [0, -0, 0]}}
+  - {place: p3700_1, pose: {pos: [0, -1.6, -1.5], rot: [0, -0, 0]}}
+  - {place: p3700_2, pose: {pos: [0, -1.6, 1.5], rot: [0, -0, 0]}}
+  - {place: p3700_3, pose: {pos: [1.5, -1.6, 0], rot: [-0, -90, 0]}}
+  - {place: p3700_4, pose: {pos: [-1.5, -1.6, 0], rot: [-0, -90, 0]}}
+  - {place: p32002_1, pose: {pos: [2, -1.1, 0], rot: [0, -0, 0]}}
+  - {place: p32002_2, pose: {pos: [0, -1.1, 2], rot: [-0, -90, 0]}}
+  - {place: p32002_3, pose: {pos: [-2, -1.1, 0], rot: [180, -0, 180]}}
+  - {place: p32002_4, pose: {pos: [0, -1.1, -2], rot: [-0, 90, 0]}}
+  - {place: plate_2x2_round_axle_1, pose: {pos: [0, -2.4, 0], rot: [0, -0, 0]}}
+  - {place: p60474_2, pose: {pos: [0, -4.4, 0], rot: [0, -0, 0]}}
+  - {place: p3700_5, pose: {pos: [1.5, -5.6, 0], rot: [-0, -90, 0]}}
+  - {place: p32002_5, pose: {pos: [2, -5.1, -0], rot: [0, -0, 0]}}
+  - {place: p3700_6, pose: {pos: [0, -5.6, 1.5], rot: [180, -0, 180]}}
+  - {place: p32002_6, pose: {pos: [0, -5.1, 2], rot: [-0, -90, 0]}}
+  - {place: p3700_7, pose: {pos: [-1.5, -5.6, 0], rot: [-0, 90, 0]}}
+  - {place: p32002_7, pose: {pos: [-2, -5.1, -0], rot: [180, -0, 180]}}
+  - {place: p3700_8, pose: {pos: [0, -5.6, -1.5], rot: [0, -0, 0]}}
+  - {place: p32002_8, pose: {pos: [0, -5.1, -2], rot: [-0, 90, 0]}}
+  - {place: p32017_1, pose: {pos: [-2.25, -3.1, 0], rot: [-90, -90, 0]}}
+  - {place: p32017_2, pose: {pos: [0, -3.1, -2.25], rot: [90, -0, 180]}}
+  - {place: p32017_3, pose: {pos: [2.25, -3.1, -0], rot: [-90, -90, 0]}}
+  - {place: p32017_4, pose: {pos: [0, -3.1, 2.25], rot: [90, -0, 180]}}
+  - {place: p66789_1, pose: {pos: [-0, -6, 0], rot: [0, -0, 0]}}
+  - {place: p3068b_1, pose: {pos: [1, -6.4, -1], rot: [0, -0, 0]}}
+  - {place: p3068b_2, pose: {pos: [-1, -6.4, -1], rot: [0, -0, 0]}}
+  - {place: p3068b_3, pose: {pos: [-1, -6.4, 1], rot: [0, -0, 0]}}
+  - {place: p3068b_4, pose: {pos: [1, -6.4, 1], rot: [0, -0, 0]}}
+  - {place: p48336_1, pose: {pos: [-0, -6.4, -2.5], rot: [0, -0, 0]}}
+  - {place: p48336_2, pose: {pos: [2.5, -6.4, 0], rot: [-0, -90, 0]}}
+  - {place: p48336_3, pose: {pos: [-2.5, -6.4, 0], rot: [-0, 90, 0]}}
+  - {place: p48336_4, pose: {pos: [-0, -6.4, 2.5], rot: [180, -0, 180]}}
+  - {place: p68568_1, pose: {pos: [0.5, -6.8, 0.5], rot: [0, -0, 0]}}
+  - {place: p68568_2, pose: {pos: [-0.5, -6.8, 0.5], rot: [-0, -90, 0]}}
+  - {place: p68568_3, pose: {pos: [0.5, -6.8, -0.5], rot: [-0, 90, 0]}}
+  - {place: p68568_4, pose: {pos: [-0.5, -6.8, -0.5], rot: [180, -0, 180]}}
+  - {place: p27925_1, pose: {pos: [1.5, -7.2, -1.5], rot: [0, -0, 0]}}
+  - {place: p27925_2, pose: {pos: [1.5, -7.2, 1.5], rot: [-0, -90, 0]}}
+  - {place: p27925_3, pose: {pos: [-1.5, -7.2, -1.5], rot: [-0, 90, 0]}}
+  - {place: p27925_4, pose: {pos: [-1.5, -7.2, 1.5], rot: [180, -0, 180]}}
+  - {place: p3069b_1, pose: {pos: [0, -7.2, -2.5], rot: [0, -0, 0]}}
+  - {place: p3069b_2, pose: {pos: [-0, -7.2, 2.5], rot: [0, -0, 0]}}
+  - {place: p3069b_3, pose: {pos: [2.5, -7.2, 0], rot: [-0, -90, 0]}}
+  - {place: p3069b_4, pose: {pos: [-2.5, -7.2, 0], rot: [-0, -90, 0]}}
+  - {place: axle_5_1, pose: {pos: [-0, -3.1, 0], rot: [180, -0, -90]}}

@@ -1,0 +1,58 @@
+tdl: 0.1
+name: Forum2
+
+parts:
+  p2419_1: {part: ldraw:2419, color: light-bluish-gray}
+  p70681_1: {part: ldraw:70681, color: tan}
+  p3070b_1: {part: ldraw:3070b, color: lime}
+  p54384_1: {part: ldraw:54384, color: light-bluish-gray}
+  p54383_1: {part: ldraw:54383, color: light-bluish-gray}
+  p2420_1: {part: ldraw:2420, color: light-bluish-gray}
+  p3710_1: {part: ldraw:3710, color: light-bluish-gray}
+  p6141_1: {part: ldraw:6141, color: dark-bluish-gray}
+  p54200_1: {part: ldraw:54200, color: tan}
+  p3004_1: {part: ldraw:3004, color: light-bluish-gray}
+  p3040b_1: {part: ldraw:3040b, color: light-bluish-gray}
+  p6141_2: {part: ldraw:6141, color: dark-bluish-gray}
+  p70681_2: {part: ldraw:70681, color: tan}
+  p3004_2: {part: ldraw:3004, color: light-bluish-gray}
+  p11211_1: {part: ldraw:11211, color: tan}
+  p3023b_1: {part: ldraw:3023b, color: tan}
+  p54200_2: {part: ldraw:54200, color: dark-bluish-gray}
+  p3023b_2: {part: ldraw:3023b, color: tan}
+  p3020_1: {part: ldraw:3020, color: light-bluish-gray}
+  p3040b_2: {part: ldraw:3040b, color: light-bluish-gray}
+  p3040b_3: {part: ldraw:3040b, color: light-bluish-gray}
+  p3023b_3: {part: ldraw:3023b, color: green}
+  p78666_1: {part: ldraw:78666, color: green}
+  p92947_1: {part: ldraw:92947, color: dark-bluish-gray}
+  p92947_2: {part: ldraw:92947, color: dark-bluish-gray}
+
+anchor: p2419_1
+
+connect:
+  - {place: p70681_1, pose: {pos: [3.5, -1.2, 0.5], rot: [-0, -90, 0]}}
+  - {place: p3070b_1, pose: {pos: [1.5, -0.8, 0.5], rot: [0, -0, 0]}}
+  - {place: p54384_1, pose: {pos: [-3, 0, -0.5], rot: [-0, 90, 0]}}
+  - {place: p54383_1, pose: {pos: [3, 0, -0.5], rot: [-0, -90, 0]}}
+  - {place: p2420_1, pose: {pos: [-3.5, -0.4, 1.5], rot: [-0, 90, 0]}}
+  - {place: p3710_1, pose: {pos: [-2, 0, 1.5], rot: [0, -0, 0]}}
+  - {place: p6141_1, pose: {pos: [-0.5, -0.4, 1.5], rot: [0, -0, 0]}}
+  - {place: p54200_1, pose: {pos: [-4.5, 0, 0.5], rot: [-0, 90, 0]}}
+  - {place: p3004_1, pose: {pos: [1.5, -1.6, -1], rot: [-0, -90, 0]}}
+  - {place: p3040b_1, pose: {pos: [0.5, -1.6, -0.5], rot: [180, -0, 180]}}
+  - {place: p6141_2, pose: {pos: [-0.5, -0.8, -0.5], rot: [0, -0, 0]}}
+  - {place: p70681_2, pose: {pos: [-0.5, -1.6, 0.5], rot: [180, -0, 180]}}
+  - {place: p3004_2, pose: {pos: [-1.5, -1.6, -1], rot: [-0, -90, 0]}}
+  - {place: p11211_1, pose: {pos: [0, -1.6, -1.5], rot: [0, -0, 0]}}
+  - {place: p3023b_1, pose: {pos: [-1, -2, -0.5], rot: [0, -0, 0]}}
+  - {place: p54200_2, pose: {pos: [1.5, -1.6, -0.5], rot: [180, -0, 180]}}
+  - {place: p3023b_2, pose: {pos: [0, -1.1, -2.4], rot: [90, -0, 0]}}
+  - {place: p3020_1, pose: {pos: [-0, -2, -2], rot: [0, -0, 0]}}
+  - {place: p3040b_2, pose: {pos: [-0.5, -3.2, -2.5], rot: [-0, 90, 0]}}
+  - {place: p3040b_3, pose: {pos: [0.5, -3.2, -2.5], rot: [-0, -90, 0]}}
+  - {place: p3023b_3, pose: {pos: [-0, -3.6, -2.5], rot: [0, -0, 0]}}
+  - {place: p78666_1, pose: {pos: [-0.5, -3.2, -1.5], rot: [-0, -90, 0]}}
+  - {place: p92947_1, pose: {pos: [-3, -1.6, 1], rot: [0, -0, 0]}}
+  - {place: p92947_2, pose: {pos: [-3, -2.8, 1], rot: [0, -0, 0]}}
+  - {place: p2419_1, pose: {pos: [0, -0.4, -0.5], rot: [0, -0, 0]}}

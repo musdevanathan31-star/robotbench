@@ -1,0 +1,16 @@
+tdl: 0.1
+name: Coral1
+
+parts:
+  p2654_1: {part: ldraw:2654, color: trans-dark-blue}
+  p6233_1: {part: ldraw:6233, color: dark-bluish-gray}
+  plate_2x2_jumper_1: {part: plate-2x2-jumper, color: dark-tan}
+  p30093_1: {part: ldraw:30093, color: dark-green}
+
+anchor: p2654_1
+
+connect:
+  - {place: p6233_1, pose: {pos: [0, -2.8, 0], rot: [0, -0, -0.0001]}}
+  - {place: plate_2x2_jumper_1, pose: {pos: [-0, -3.2, 0], rot: [0, -0, -0.0001]}}
+  - {place: p30093_1, pose: {pos: [-0, -3.6, 0], rot: [0, -0, -0.0001]}}
+  - {place: p2654_1, pose: {pos: [0, -0.4, 0], rot: [0, -0, -0.0001]}}

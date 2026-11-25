@@ -1,0 +1,28 @@
+tdl: 0.1
+name: keystone-parrot
+
+parts:
+  p3022_1: {part: ldraw:3022, color: reddish-brown}
+  brick_2x2_1: {part: brick-2x2, color: blue}
+  p3021_1: {part: ldraw:3021, color: yellow}
+  brick_2x2_2: {part: brick-2x2, color: red}
+  brick_2x2_3: {part: brick-2x2, color: red}
+  p3040b_1: {part: ldraw:3040b, color: black}
+  p6141_1: {part: ldraw:6141, color: white}
+  p6141_2: {part: ldraw:6141, color: white}
+  p4073_1: {part: ldraw:4073, color: black}
+  p4073_2: {part: ldraw:4073, color: black}
+
+anchor: p3022_1
+
+connect:
+  - {place: brick_2x2_1, pose: {pos: [0, -1.6, 0], rot: [0, -0, 0]}}
+  - {place: p3021_1, pose: {pos: [0.5, -2, 0], rot: [0, -0, 0]}}
+  - {place: brick_2x2_2, pose: {pos: [0, -3.2, 0], rot: [0, -0, 0]}}
+  - {place: brick_2x2_3, pose: {pos: [0, -4.4, 0], rot: [0, -0, 0]}}
+  - {place: p3040b_1, pose: {pos: [-0.5, -5.6, 0], rot: [-0, 90, 0]}}
+  - {place: p6141_1, pose: {pos: [0.5, -4.8, -0.5], rot: [0, -0, 0]}}
+  - {place: p6141_2, pose: {pos: [0.5, -4.8, 0.5], rot: [0, -0, 0]}}
+  - {place: p4073_1, pose: {pos: [0.5, -5.2, -0.5], rot: [0, -0, 0]}}
+  - {place: p4073_2, pose: {pos: [0.5, -5.2, 0.5], rot: [0, -0, 0]}}
+  - {place: p3022_1, pose: {pos: [0, -0.4, 0], rot: [0, -0, 0]}}

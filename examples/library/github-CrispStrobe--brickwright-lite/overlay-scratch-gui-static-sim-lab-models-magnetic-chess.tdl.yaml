@@ -1,0 +1,2467 @@
+tdl: 0.1
+name: magnetic-chess
+
+parts:
+  p3703_1: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_2: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_3: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_4: {part: ldraw:3703, color: dark-bluish-gray}
+  p6112_1: {part: ldraw:6112, color: dark-bluish-gray}
+  p3703_5: {part: ldraw:3703, color: dark-bluish-gray}
+  p3004_1: {part: ldraw:3004, color: dark-bluish-gray}
+  p3005_1: {part: ldraw:3005, color: dark-bluish-gray}
+  p3623_1: {part: ldraw:3623, color: black}
+  p60479_1: {part: ldraw:60479, color: black}
+  p60479_2: {part: ldraw:60479, color: black}
+  p60479_3: {part: ldraw:60479, color: black}
+  p60479_4: {part: ldraw:60479, color: black}
+  p60479_5: {part: ldraw:60479, color: black}
+  p60479_6: {part: ldraw:60479, color: black}
+  p60479_7: {part: ldraw:60479, color: black}
+  p3623_2: {part: ldraw:3623, color: black}
+  p4477_1: {part: ldraw:4477, color: black}
+  p3794b_1: {part: ldraw:3794b, color: black}
+  p3703_6: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_7: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_8: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_9: {part: ldraw:3703, color: dark-bluish-gray}
+  p6112_2: {part: ldraw:6112, color: dark-bluish-gray}
+  p3703_10: {part: ldraw:3703, color: dark-bluish-gray}
+  p3004_2: {part: ldraw:3004, color: dark-bluish-gray}
+  p3005_2: {part: ldraw:3005, color: dark-bluish-gray}
+  p3623_3: {part: ldraw:3623, color: black}
+  p60479_8: {part: ldraw:60479, color: black}
+  p60479_9: {part: ldraw:60479, color: black}
+  p60479_10: {part: ldraw:60479, color: black}
+  p60479_11: {part: ldraw:60479, color: black}
+  p60479_12: {part: ldraw:60479, color: black}
+  p60479_13: {part: ldraw:60479, color: black}
+  p60479_14: {part: ldraw:60479, color: black}
+  p3623_4: {part: ldraw:3623, color: black}
+  p4477_2: {part: ldraw:4477, color: black}
+  p3794b_2: {part: ldraw:3794b, color: black}
+  p3703_11: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_12: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_13: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_14: {part: ldraw:3703, color: dark-bluish-gray}
+  p6112_3: {part: ldraw:6112, color: dark-bluish-gray}
+  p3703_15: {part: ldraw:3703, color: dark-bluish-gray}
+  p3004_3: {part: ldraw:3004, color: dark-bluish-gray}
+  p3005_3: {part: ldraw:3005, color: dark-bluish-gray}
+  p3623_5: {part: ldraw:3623, color: black}
+  p60479_15: {part: ldraw:60479, color: black}
+  p60479_16: {part: ldraw:60479, color: black}
+  p60479_17: {part: ldraw:60479, color: black}
+  p60479_18: {part: ldraw:60479, color: black}
+  p60479_19: {part: ldraw:60479, color: black}
+  p60479_20: {part: ldraw:60479, color: black}
+  p60479_21: {part: ldraw:60479, color: black}
+  p3623_6: {part: ldraw:3623, color: black}
+  p4477_3: {part: ldraw:4477, color: black}
+  p3794b_3: {part: ldraw:3794b, color: black}
+  p3703_16: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_17: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_18: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_19: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_20: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_21: {part: ldraw:3703, color: dark-bluish-gray}
+  p3710_1: {part: ldraw:3710, color: black}
+  p60479_22: {part: ldraw:60479, color: black}
+  p60479_23: {part: ldraw:60479, color: black}
+  p60479_24: {part: ldraw:60479, color: black}
+  p60479_25: {part: ldraw:60479, color: black}
+  p60479_26: {part: ldraw:60479, color: black}
+  p60479_27: {part: ldraw:60479, color: black}
+  p60479_28: {part: ldraw:60479, color: black}
+  p3460_1: {part: ldraw:3460, color: black}
+  p3702_1: {part: ldraw:3702, color: dark-bluish-gray}
+  p3703_22: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_23: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_24: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_25: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_26: {part: ldraw:3703, color: dark-bluish-gray}
+  p3702_2: {part: ldraw:3702, color: dark-bluish-gray}
+  p60479_29: {part: ldraw:60479, color: black}
+  p60479_30: {part: ldraw:60479, color: black}
+  p60479_31: {part: ldraw:60479, color: black}
+  p60479_32: {part: ldraw:60479, color: black}
+  p60479_33: {part: ldraw:60479, color: black}
+  p60479_34: {part: ldraw:60479, color: black}
+  p60479_35: {part: ldraw:60479, color: black}
+  p60479_36: {part: ldraw:60479, color: black}
+  p3703_27: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_28: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_29: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_30: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_31: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_32: {part: ldraw:3703, color: dark-bluish-gray}
+  p3710_2: {part: ldraw:3710, color: black}
+  p60479_37: {part: ldraw:60479, color: black}
+  p60479_38: {part: ldraw:60479, color: black}
+  p60479_39: {part: ldraw:60479, color: black}
+  p60479_40: {part: ldraw:60479, color: black}
+  p60479_41: {part: ldraw:60479, color: black}
+  p60479_42: {part: ldraw:60479, color: black}
+  p60479_43: {part: ldraw:60479, color: black}
+  p3460_2: {part: ldraw:3460, color: black}
+  p3702_3: {part: ldraw:3702, color: dark-bluish-gray}
+  p3703_33: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_34: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_35: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_36: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_37: {part: ldraw:3703, color: dark-bluish-gray}
+  p3702_4: {part: ldraw:3702, color: dark-bluish-gray}
+  p60479_44: {part: ldraw:60479, color: black}
+  p60479_45: {part: ldraw:60479, color: black}
+  p60479_46: {part: ldraw:60479, color: black}
+  p60479_47: {part: ldraw:60479, color: black}
+  p60479_48: {part: ldraw:60479, color: black}
+  p60479_49: {part: ldraw:60479, color: black}
+  p60479_50: {part: ldraw:60479, color: black}
+  p60479_51: {part: ldraw:60479, color: black}
+  p3703_38: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_39: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_40: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_41: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_42: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_43: {part: ldraw:3703, color: dark-bluish-gray}
+  p3710_3: {part: ldraw:3710, color: black}
+  p60479_52: {part: ldraw:60479, color: black}
+  p60479_53: {part: ldraw:60479, color: black}
+  p60479_54: {part: ldraw:60479, color: black}
+  p60479_55: {part: ldraw:60479, color: black}
+  p60479_56: {part: ldraw:60479, color: black}
+  p60479_57: {part: ldraw:60479, color: black}
+  p60479_58: {part: ldraw:60479, color: black}
+  p3460_3: {part: ldraw:3460, color: black}
+  p3702_5: {part: ldraw:3702, color: dark-bluish-gray}
+  p3703_44: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_45: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_46: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_47: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_48: {part: ldraw:3703, color: dark-bluish-gray}
+  p3702_6: {part: ldraw:3702, color: dark-bluish-gray}
+  p4510_1: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_2: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_3: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_4: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_5: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_6: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_7: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_8: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_9: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_10: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_11: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_12: {part: ldraw:4510, color: light-bluish-gray}
+  p3703_49: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_50: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_51: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_52: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_53: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_54: {part: ldraw:3703, color: dark-bluish-gray}
+  p3710_4: {part: ldraw:3710, color: black}
+  p60479_59: {part: ldraw:60479, color: black}
+  p60479_60: {part: ldraw:60479, color: black}
+  p60479_61: {part: ldraw:60479, color: black}
+  p60479_62: {part: ldraw:60479, color: black}
+  p60479_63: {part: ldraw:60479, color: black}
+  p60479_64: {part: ldraw:60479, color: black}
+  p60479_65: {part: ldraw:60479, color: black}
+  p3460_4: {part: ldraw:3460, color: black}
+  p3702_7: {part: ldraw:3702, color: dark-bluish-gray}
+  p3703_55: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_56: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_57: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_58: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_59: {part: ldraw:3703, color: dark-bluish-gray}
+  p3702_8: {part: ldraw:3702, color: dark-bluish-gray}
+  p60479_66: {part: ldraw:60479, color: black}
+  p60479_67: {part: ldraw:60479, color: black}
+  p60479_68: {part: ldraw:60479, color: black}
+  p60479_69: {part: ldraw:60479, color: black}
+  p60479_70: {part: ldraw:60479, color: black}
+  p60479_71: {part: ldraw:60479, color: black}
+  p60479_72: {part: ldraw:60479, color: black}
+  p60479_73: {part: ldraw:60479, color: black}
+  p3703_60: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_61: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_62: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_63: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_64: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_65: {part: ldraw:3703, color: dark-bluish-gray}
+  p3710_5: {part: ldraw:3710, color: black}
+  p60479_74: {part: ldraw:60479, color: black}
+  p60479_75: {part: ldraw:60479, color: black}
+  p60479_76: {part: ldraw:60479, color: black}
+  p60479_77: {part: ldraw:60479, color: black}
+  p60479_78: {part: ldraw:60479, color: black}
+  p60479_79: {part: ldraw:60479, color: black}
+  p60479_80: {part: ldraw:60479, color: black}
+  p3460_5: {part: ldraw:3460, color: black}
+  p3702_9: {part: ldraw:3702, color: dark-bluish-gray}
+  p3703_66: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_67: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_68: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_69: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_70: {part: ldraw:3703, color: dark-bluish-gray}
+  p3702_10: {part: ldraw:3702, color: dark-bluish-gray}
+  p60479_81: {part: ldraw:60479, color: black}
+  p60479_82: {part: ldraw:60479, color: black}
+  p60479_83: {part: ldraw:60479, color: black}
+  p60479_84: {part: ldraw:60479, color: black}
+  p60479_85: {part: ldraw:60479, color: black}
+  p60479_86: {part: ldraw:60479, color: black}
+  p60479_87: {part: ldraw:60479, color: black}
+  p60479_88: {part: ldraw:60479, color: black}
+  p3703_71: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_72: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_73: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_74: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_75: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_76: {part: ldraw:3703, color: dark-bluish-gray}
+  p3710_6: {part: ldraw:3710, color: black}
+  p60479_89: {part: ldraw:60479, color: black}
+  p60479_90: {part: ldraw:60479, color: black}
+  p60479_91: {part: ldraw:60479, color: black}
+  p60479_92: {part: ldraw:60479, color: black}
+  p60479_93: {part: ldraw:60479, color: black}
+  p60479_94: {part: ldraw:60479, color: black}
+  p60479_95: {part: ldraw:60479, color: black}
+  p3460_6: {part: ldraw:3460, color: black}
+  p3702_11: {part: ldraw:3702, color: dark-bluish-gray}
+  p3703_77: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_78: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_79: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_80: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_81: {part: ldraw:3703, color: dark-bluish-gray}
+  p3702_12: {part: ldraw:3702, color: dark-bluish-gray}
+  p4510_13: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_14: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_15: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_16: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_17: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_18: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_19: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_20: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_21: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_22: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_23: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_24: {part: ldraw:4510, color: light-bluish-gray}
+  p3703_82: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_83: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_84: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_85: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_86: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_87: {part: ldraw:3703, color: dark-bluish-gray}
+  p3710_7: {part: ldraw:3710, color: black}
+  p60479_96: {part: ldraw:60479, color: black}
+  p60479_97: {part: ldraw:60479, color: black}
+  p60479_98: {part: ldraw:60479, color: black}
+  p60479_99: {part: ldraw:60479, color: black}
+  p60479_100: {part: ldraw:60479, color: black}
+  p60479_101: {part: ldraw:60479, color: black}
+  p60479_102: {part: ldraw:60479, color: black}
+  p3460_7: {part: ldraw:3460, color: black}
+  p3702_13: {part: ldraw:3702, color: dark-bluish-gray}
+  p3703_88: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_89: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_90: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_91: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_92: {part: ldraw:3703, color: dark-bluish-gray}
+  p3702_14: {part: ldraw:3702, color: dark-bluish-gray}
+  p60479_103: {part: ldraw:60479, color: black}
+  p60479_104: {part: ldraw:60479, color: black}
+  p60479_105: {part: ldraw:60479, color: black}
+  p60479_106: {part: ldraw:60479, color: black}
+  p60479_107: {part: ldraw:60479, color: black}
+  p60479_108: {part: ldraw:60479, color: black}
+  p60479_109: {part: ldraw:60479, color: black}
+  p60479_110: {part: ldraw:60479, color: black}
+  p3703_93: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_94: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_95: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_96: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_97: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_98: {part: ldraw:3703, color: dark-bluish-gray}
+  p3702_15: {part: ldraw:3702, color: dark-bluish-gray}
+  p3703_99: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_100: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_101: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_102: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_103: {part: ldraw:3703, color: dark-bluish-gray}
+  p3702_16: {part: ldraw:3702, color: dark-bluish-gray}
+  p3743_1: {part: ldraw:3743, color: black}
+  p3743_2: {part: ldraw:3743, color: black}
+  p3743_3: {part: ldraw:3743, color: black}
+  p3743_4: {part: ldraw:3743, color: black}
+  p3743_5: {part: ldraw:3743, color: black}
+  p3743_6: {part: ldraw:3743, color: black}
+  p3743_7: {part: ldraw:3743, color: black}
+  p3743_8: {part: ldraw:3743, color: black}
+  p3743_9: {part: ldraw:3743, color: black}
+  p3743_10: {part: ldraw:3743, color: black}
+  p3743_11: {part: ldraw:3743, color: black}
+  p3743_12: {part: ldraw:3743, color: black}
+  p3743_13: {part: ldraw:3743, color: black}
+  p3743_14: {part: ldraw:3743, color: black}
+  p3743_15: {part: ldraw:3743, color: black}
+  p3743_16: {part: ldraw:3743, color: black}
+  p3743_17: {part: ldraw:3743, color: black}
+  p3743_18: {part: ldraw:3743, color: black}
+  p3743_19: {part: ldraw:3743, color: black}
+  p3743_20: {part: ldraw:3743, color: black}
+  p3743_21: {part: ldraw:3743, color: black}
+  p3743_22: {part: ldraw:3743, color: black}
+  p3743_23: {part: ldraw:3743, color: black}
+  p3743_24: {part: ldraw:3743, color: black}
+  p3004_4: {part: ldraw:3004, color: red}
+  p3004_5: {part: ldraw:3004, color: red}
+  p3004_6: {part: ldraw:3004, color: red}
+  p3004_7: {part: ldraw:3004, color: red}
+  p3703_104: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_105: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_106: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_107: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_108: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_109: {part: ldraw:3703, color: dark-bluish-gray}
+  p3710_8: {part: ldraw:3710, color: black}
+  p60479_111: {part: ldraw:60479, color: black}
+  p60479_112: {part: ldraw:60479, color: black}
+  p60479_113: {part: ldraw:60479, color: black}
+  p60479_114: {part: ldraw:60479, color: black}
+  p60479_115: {part: ldraw:60479, color: black}
+  p60479_116: {part: ldraw:60479, color: black}
+  p60479_117: {part: ldraw:60479, color: black}
+  p3460_8: {part: ldraw:3460, color: black}
+  p3703_110: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_111: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_112: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_113: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_114: {part: ldraw:3703, color: dark-bluish-gray}
+  p3701_1: {part: ldraw:3701, color: dark-bluish-gray}
+  p3623_7: {part: ldraw:3623, color: black}
+  p60479_118: {part: ldraw:60479, color: black}
+  p60479_119: {part: ldraw:60479, color: black}
+  p60479_120: {part: ldraw:60479, color: black}
+  p60479_121: {part: ldraw:60479, color: black}
+  p60479_122: {part: ldraw:60479, color: black}
+  p60479_123: {part: ldraw:60479, color: black}
+  p3460_9: {part: ldraw:3460, color: black}
+  p3024_1: {part: ldraw:3024, color: black}
+  p3703_115: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_116: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_117: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_118: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_119: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_120: {part: ldraw:3703, color: dark-bluish-gray}
+  p3710_9: {part: ldraw:3710, color: black}
+  p60479_124: {part: ldraw:60479, color: black}
+  p60479_125: {part: ldraw:60479, color: black}
+  p60479_126: {part: ldraw:60479, color: black}
+  p60479_127: {part: ldraw:60479, color: black}
+  p60479_128: {part: ldraw:60479, color: black}
+  p60479_129: {part: ldraw:60479, color: black}
+  p60479_130: {part: ldraw:60479, color: black}
+  p3460_10: {part: ldraw:3460, color: black}
+  p3703_121: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_122: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_123: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_124: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_125: {part: ldraw:3703, color: dark-bluish-gray}
+  p3701_2: {part: ldraw:3701, color: dark-bluish-gray}
+  p3623_8: {part: ldraw:3623, color: black}
+  p60479_131: {part: ldraw:60479, color: black}
+  p60479_132: {part: ldraw:60479, color: black}
+  p60479_133: {part: ldraw:60479, color: black}
+  p60479_134: {part: ldraw:60479, color: black}
+  p60479_135: {part: ldraw:60479, color: black}
+  p60479_136: {part: ldraw:60479, color: black}
+  p3460_11: {part: ldraw:3460, color: black}
+  p3024_2: {part: ldraw:3024, color: black}
+  p3001_1: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_2: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_3: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_4: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_5: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_6: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_7: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_8: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_9: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_10: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_11: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_12: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_13: {part: ldraw:3001, color: dark-bluish-gray}
+  p3020_1: {part: ldraw:3020, color: black}
+  p3020_2: {part: ldraw:3020, color: black}
+  p3703_126: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_127: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_128: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_129: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_130: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_131: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_132: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_133: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_134: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_135: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_136: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_137: {part: ldraw:3703, color: dark-bluish-gray}
+  plate_2x16_1: {part: plate-2x16, color: black}
+  plate_2x16_2: {part: plate-2x16, color: black}
+  p3069b_1: {part: ldraw:3069b, color: black}
+  p3004_8: {part: ldraw:3004, color: red}
+  p3005_4: {part: ldraw:3005, color: red}
+  p3031_1: {part: ldraw:3031, color: black}
+  p3710_10: {part: ldraw:3710, color: black}
+  p3024_3: {part: ldraw:3024, color: black}
+  p3666_1: {part: ldraw:3666, color: black}
+  p3024_4: {part: ldraw:3024, color: black}
+  p3710_11: {part: ldraw:3710, color: black}
+  p3024_5: {part: ldraw:3024, color: black}
+  p3666_2: {part: ldraw:3666, color: black}
+  p3024_6: {part: ldraw:3024, color: black}
+  p3710_12: {part: ldraw:3710, color: black}
+  p3024_7: {part: ldraw:3024, color: black}
+  p3666_3: {part: ldraw:3666, color: black}
+  p3024_8: {part: ldraw:3024, color: black}
+  p3710_13: {part: ldraw:3710, color: black}
+  p3024_9: {part: ldraw:3024, color: black}
+  p3666_4: {part: ldraw:3666, color: black}
+  p3024_10: {part: ldraw:3024, color: black}
+  p3031_2: {part: ldraw:3031, color: black}
+  p3710_14: {part: ldraw:3710, color: black}
+  p3024_11: {part: ldraw:3024, color: black}
+  p3666_5: {part: ldraw:3666, color: black}
+  p3024_12: {part: ldraw:3024, color: black}
+  p3710_15: {part: ldraw:3710, color: black}
+  p3024_13: {part: ldraw:3024, color: black}
+  p3666_6: {part: ldraw:3666, color: black}
+  p3024_14: {part: ldraw:3024, color: black}
+  p3710_16: {part: ldraw:3710, color: black}
+  p3024_15: {part: ldraw:3024, color: black}
+  p3666_7: {part: ldraw:3666, color: black}
+  p3024_16: {part: ldraw:3024, color: black}
+  p3710_17: {part: ldraw:3710, color: black}
+  p3024_17: {part: ldraw:3024, color: black}
+  p3666_8: {part: ldraw:3666, color: black}
+  p3024_18: {part: ldraw:3024, color: black}
+  p3001_14: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_15: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_16: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_17: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_18: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_19: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_20: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_21: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_22: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_23: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_24: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_25: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_26: {part: ldraw:3001, color: dark-bluish-gray}
+  p3020_3: {part: ldraw:3020, color: black}
+  p3020_4: {part: ldraw:3020, color: black}
+  p3703_138: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_139: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_140: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_141: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_142: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_143: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_144: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_145: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_146: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_147: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_148: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_149: {part: ldraw:3703, color: dark-bluish-gray}
+  plate_2x16_3: {part: plate-2x16, color: black}
+  plate_2x16_4: {part: plate-2x16, color: black}
+  p3069b_2: {part: ldraw:3069b, color: black}
+  p3004_9: {part: ldraw:3004, color: red}
+  p3005_5: {part: ldraw:3005, color: red}
+  p3031_3: {part: ldraw:3031, color: black}
+  p3710_18: {part: ldraw:3710, color: black}
+  p3024_19: {part: ldraw:3024, color: black}
+  p3666_9: {part: ldraw:3666, color: black}
+  p3024_20: {part: ldraw:3024, color: black}
+  p3710_19: {part: ldraw:3710, color: black}
+  p3024_21: {part: ldraw:3024, color: black}
+  p3666_10: {part: ldraw:3666, color: black}
+  p3024_22: {part: ldraw:3024, color: black}
+  p3710_20: {part: ldraw:3710, color: black}
+  p3024_23: {part: ldraw:3024, color: black}
+  p3666_11: {part: ldraw:3666, color: black}
+  p3024_24: {part: ldraw:3024, color: black}
+  p3710_21: {part: ldraw:3710, color: black}
+  p3024_25: {part: ldraw:3024, color: black}
+  p3666_12: {part: ldraw:3666, color: black}
+  p3024_26: {part: ldraw:3024, color: black}
+  p3031_4: {part: ldraw:3031, color: black}
+  p3710_22: {part: ldraw:3710, color: black}
+  p3024_27: {part: ldraw:3024, color: black}
+  p3666_13: {part: ldraw:3666, color: black}
+  p3024_28: {part: ldraw:3024, color: black}
+  p3710_23: {part: ldraw:3710, color: black}
+  p3024_29: {part: ldraw:3024, color: black}
+  p3666_14: {part: ldraw:3666, color: black}
+  p3024_30: {part: ldraw:3024, color: black}
+  p3710_24: {part: ldraw:3710, color: black}
+  p3024_31: {part: ldraw:3024, color: black}
+  p3666_15: {part: ldraw:3666, color: black}
+  p3024_32: {part: ldraw:3024, color: black}
+  p3710_25: {part: ldraw:3710, color: black}
+  p3024_33: {part: ldraw:3024, color: black}
+  p3666_16: {part: ldraw:3666, color: black}
+  p3024_34: {part: ldraw:3024, color: black}
+  p3703_150: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_151: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_152: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_153: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_154: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_155: {part: ldraw:3703, color: dark-bluish-gray}
+  p3710_26: {part: ldraw:3710, color: black}
+  p60479_137: {part: ldraw:60479, color: black}
+  p60479_138: {part: ldraw:60479, color: black}
+  p60479_139: {part: ldraw:60479, color: black}
+  p60479_140: {part: ldraw:60479, color: black}
+  p60479_141: {part: ldraw:60479, color: black}
+  p60479_142: {part: ldraw:60479, color: black}
+  p60479_143: {part: ldraw:60479, color: black}
+  p3460_12: {part: ldraw:3460, color: black}
+  p3703_156: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_157: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_158: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_159: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_160: {part: ldraw:3703, color: dark-bluish-gray}
+  p3701_3: {part: ldraw:3701, color: dark-bluish-gray}
+  p3623_9: {part: ldraw:3623, color: black}
+  p60479_144: {part: ldraw:60479, color: black}
+  p60479_145: {part: ldraw:60479, color: black}
+  p60479_146: {part: ldraw:60479, color: black}
+  p60479_147: {part: ldraw:60479, color: black}
+  p60479_148: {part: ldraw:60479, color: black}
+  p60479_149: {part: ldraw:60479, color: black}
+  p3460_13: {part: ldraw:3460, color: black}
+  p3024_35: {part: ldraw:3024, color: black}
+  p3703_161: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_162: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_163: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_164: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_165: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_166: {part: ldraw:3703, color: dark-bluish-gray}
+  p3710_27: {part: ldraw:3710, color: black}
+  p60479_150: {part: ldraw:60479, color: black}
+  p60479_151: {part: ldraw:60479, color: black}
+  p60479_152: {part: ldraw:60479, color: black}
+  p60479_153: {part: ldraw:60479, color: black}
+  p60479_154: {part: ldraw:60479, color: black}
+  p60479_155: {part: ldraw:60479, color: black}
+  p60479_156: {part: ldraw:60479, color: black}
+  p3460_14: {part: ldraw:3460, color: black}
+  p3703_167: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_168: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_169: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_170: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_171: {part: ldraw:3703, color: dark-bluish-gray}
+  p3701_4: {part: ldraw:3701, color: dark-bluish-gray}
+  p3623_10: {part: ldraw:3623, color: black}
+  p60479_157: {part: ldraw:60479, color: black}
+  p60479_158: {part: ldraw:60479, color: black}
+  p60479_159: {part: ldraw:60479, color: black}
+  p60479_160: {part: ldraw:60479, color: black}
+  p60479_161: {part: ldraw:60479, color: black}
+  p60479_162: {part: ldraw:60479, color: black}
+  p3460_15: {part: ldraw:3460, color: black}
+  p3024_36: {part: ldraw:3024, color: black}
+  p3001_27: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_28: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_29: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_30: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_31: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_32: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_33: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_34: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_35: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_36: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_37: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_38: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_39: {part: ldraw:3001, color: dark-bluish-gray}
+  p3020_5: {part: ldraw:3020, color: black}
+  p3020_6: {part: ldraw:3020, color: black}
+  p3703_172: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_173: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_174: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_175: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_176: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_177: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_178: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_179: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_180: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_181: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_182: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_183: {part: ldraw:3703, color: dark-bluish-gray}
+  plate_2x16_5: {part: plate-2x16, color: black}
+  plate_2x16_6: {part: plate-2x16, color: black}
+  p3069b_3: {part: ldraw:3069b, color: black}
+  p3004_10: {part: ldraw:3004, color: red}
+  p3005_6: {part: ldraw:3005, color: red}
+  p3031_5: {part: ldraw:3031, color: black}
+  p3666_17: {part: ldraw:3666, color: black}
+  p3024_37: {part: ldraw:3024, color: black}
+  p3710_28: {part: ldraw:3710, color: black}
+  p3024_38: {part: ldraw:3024, color: black}
+  p3666_18: {part: ldraw:3666, color: black}
+  p3024_39: {part: ldraw:3024, color: black}
+  p3710_29: {part: ldraw:3710, color: black}
+  p3024_40: {part: ldraw:3024, color: black}
+  p3666_19: {part: ldraw:3666, color: black}
+  p3024_41: {part: ldraw:3024, color: black}
+  p3710_30: {part: ldraw:3710, color: black}
+  p3024_42: {part: ldraw:3024, color: black}
+  p3666_20: {part: ldraw:3666, color: black}
+  p3024_43: {part: ldraw:3024, color: black}
+  p3710_31: {part: ldraw:3710, color: black}
+  p3024_44: {part: ldraw:3024, color: black}
+  p3031_6: {part: ldraw:3031, color: black}
+  p3666_21: {part: ldraw:3666, color: black}
+  p3024_45: {part: ldraw:3024, color: black}
+  p3710_32: {part: ldraw:3710, color: black}
+  p3024_46: {part: ldraw:3024, color: black}
+  p3666_22: {part: ldraw:3666, color: black}
+  p3024_47: {part: ldraw:3024, color: black}
+  p3710_33: {part: ldraw:3710, color: black}
+  p3024_48: {part: ldraw:3024, color: black}
+  p3666_23: {part: ldraw:3666, color: black}
+  p3024_49: {part: ldraw:3024, color: black}
+  p3710_34: {part: ldraw:3710, color: black}
+  p3024_50: {part: ldraw:3024, color: black}
+  p3666_24: {part: ldraw:3666, color: black}
+  p3024_51: {part: ldraw:3024, color: black}
+  p3710_35: {part: ldraw:3710, color: black}
+  p3024_52: {part: ldraw:3024, color: black}
+  p3001_40: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_41: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_42: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_43: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_44: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_45: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_46: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_47: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_48: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_49: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_50: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_51: {part: ldraw:3001, color: dark-bluish-gray}
+  p3001_52: {part: ldraw:3001, color: dark-bluish-gray}
+  p3020_7: {part: ldraw:3020, color: black}
+  p3020_8: {part: ldraw:3020, color: black}
+  p3703_184: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_185: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_186: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_187: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_188: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_189: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_190: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_191: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_192: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_193: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_194: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_195: {part: ldraw:3703, color: dark-bluish-gray}
+  plate_2x16_7: {part: plate-2x16, color: black}
+  plate_2x16_8: {part: plate-2x16, color: black}
+  p3069b_4: {part: ldraw:3069b, color: black}
+  p3004_11: {part: ldraw:3004, color: red}
+  p3005_7: {part: ldraw:3005, color: red}
+  p3031_7: {part: ldraw:3031, color: black}
+  p3666_25: {part: ldraw:3666, color: black}
+  p3024_53: {part: ldraw:3024, color: black}
+  p3710_36: {part: ldraw:3710, color: black}
+  p3024_54: {part: ldraw:3024, color: black}
+  p3666_26: {part: ldraw:3666, color: black}
+  p3024_55: {part: ldraw:3024, color: black}
+  p3710_37: {part: ldraw:3710, color: black}
+  p3024_56: {part: ldraw:3024, color: black}
+  p3666_27: {part: ldraw:3666, color: black}
+  p3024_57: {part: ldraw:3024, color: black}
+  p3710_38: {part: ldraw:3710, color: black}
+  p3024_58: {part: ldraw:3024, color: black}
+  p3666_28: {part: ldraw:3666, color: black}
+  p3024_59: {part: ldraw:3024, color: black}
+  p3710_39: {part: ldraw:3710, color: black}
+  p3024_60: {part: ldraw:3024, color: black}
+  p3031_8: {part: ldraw:3031, color: black}
+  p3666_29: {part: ldraw:3666, color: black}
+  p3024_61: {part: ldraw:3024, color: black}
+  p3710_40: {part: ldraw:3710, color: black}
+  p3024_62: {part: ldraw:3024, color: black}
+  p3666_30: {part: ldraw:3666, color: black}
+  p3024_63: {part: ldraw:3024, color: black}
+  p3710_41: {part: ldraw:3710, color: black}
+  p3024_64: {part: ldraw:3024, color: black}
+  p3666_31: {part: ldraw:3666, color: black}
+  p3024_65: {part: ldraw:3024, color: black}
+  p3710_42: {part: ldraw:3710, color: black}
+  p3024_66: {part: ldraw:3024, color: black}
+  p3666_32: {part: ldraw:3666, color: black}
+  p3024_67: {part: ldraw:3024, color: black}
+  p3710_43: {part: ldraw:3710, color: black}
+  p3024_68: {part: ldraw:3024, color: black}
+  p2653_1: {part: ldraw:2653, color: red}
+  p2653_2: {part: ldraw:2653, color: red}
+  plate_2x16_9: {part: plate-2x16, color: black}
+  p2653_3: {part: ldraw:2653, color: red}
+  p2653_4: {part: ldraw:2653, color: red}
+  plate_2x16_10: {part: plate-2x16, color: black}
+  p3703_196: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_197: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_198: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_199: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_200: {part: ldraw:3703, color: dark-bluish-gray}
+  p3710_44: {part: ldraw:3710, color: black}
+  p60479_163: {part: ldraw:60479, color: black}
+  p60479_164: {part: ldraw:60479, color: black}
+  p60479_165: {part: ldraw:60479, color: black}
+  p60479_166: {part: ldraw:60479, color: black}
+  p60479_167: {part: ldraw:60479, color: black}
+  p60479_168: {part: ldraw:60479, color: black}
+  p3710_45: {part: ldraw:3710, color: black}
+  p3702_17: {part: ldraw:3702, color: dark-bluish-gray}
+  p3703_201: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_202: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_203: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_204: {part: ldraw:3703, color: dark-bluish-gray}
+  p3702_18: {part: ldraw:3702, color: dark-bluish-gray}
+  p60479_169: {part: ldraw:60479, color: black}
+  p60479_170: {part: ldraw:60479, color: black}
+  p60479_171: {part: ldraw:60479, color: black}
+  p60479_172: {part: ldraw:60479, color: black}
+  p60479_173: {part: ldraw:60479, color: black}
+  p60479_174: {part: ldraw:60479, color: black}
+  p3460_16: {part: ldraw:3460, color: black}
+  p3703_205: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_206: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_207: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_208: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_209: {part: ldraw:3703, color: dark-bluish-gray}
+  p3702_19: {part: ldraw:3702, color: dark-bluish-gray}
+  p3703_210: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_211: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_212: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_213: {part: ldraw:3703, color: dark-bluish-gray}
+  p3702_20: {part: ldraw:3702, color: dark-bluish-gray}
+  p3703_214: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_215: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_216: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_217: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_218: {part: ldraw:3703, color: dark-bluish-gray}
+  p3710_46: {part: ldraw:3710, color: black}
+  p60479_175: {part: ldraw:60479, color: black}
+  p60479_176: {part: ldraw:60479, color: black}
+  p60479_177: {part: ldraw:60479, color: black}
+  p60479_178: {part: ldraw:60479, color: black}
+  p60479_179: {part: ldraw:60479, color: black}
+  p60479_180: {part: ldraw:60479, color: black}
+  p3710_47: {part: ldraw:3710, color: black}
+  p3702_21: {part: ldraw:3702, color: dark-bluish-gray}
+  p3703_219: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_220: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_221: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_222: {part: ldraw:3703, color: dark-bluish-gray}
+  p3702_22: {part: ldraw:3702, color: dark-bluish-gray}
+  p60479_181: {part: ldraw:60479, color: black}
+  p60479_182: {part: ldraw:60479, color: black}
+  p60479_183: {part: ldraw:60479, color: black}
+  p60479_184: {part: ldraw:60479, color: black}
+  p60479_185: {part: ldraw:60479, color: black}
+  p60479_186: {part: ldraw:60479, color: black}
+  p3460_17: {part: ldraw:3460, color: black}
+  p3703_223: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_224: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_225: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_226: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_227: {part: ldraw:3703, color: dark-bluish-gray}
+  p3702_23: {part: ldraw:3702, color: dark-bluish-gray}
+  p3703_228: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_229: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_230: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_231: {part: ldraw:3703, color: dark-bluish-gray}
+  p3702_24: {part: ldraw:3702, color: dark-bluish-gray}
+  p3703_232: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_233: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_234: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_235: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_236: {part: ldraw:3703, color: dark-bluish-gray}
+  p3710_48: {part: ldraw:3710, color: black}
+  p60479_187: {part: ldraw:60479, color: black}
+  p60479_188: {part: ldraw:60479, color: black}
+  p60479_189: {part: ldraw:60479, color: black}
+  p60479_190: {part: ldraw:60479, color: black}
+  p60479_191: {part: ldraw:60479, color: black}
+  p60479_192: {part: ldraw:60479, color: black}
+  p3710_49: {part: ldraw:3710, color: black}
+  p3702_25: {part: ldraw:3702, color: dark-bluish-gray}
+  p3703_237: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_238: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_239: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_240: {part: ldraw:3703, color: dark-bluish-gray}
+  p3702_26: {part: ldraw:3702, color: dark-bluish-gray}
+  p60479_193: {part: ldraw:60479, color: black}
+  p60479_194: {part: ldraw:60479, color: black}
+  p60479_195: {part: ldraw:60479, color: black}
+  p60479_196: {part: ldraw:60479, color: black}
+  p60479_197: {part: ldraw:60479, color: black}
+  p60479_198: {part: ldraw:60479, color: black}
+  p3460_18: {part: ldraw:3460, color: black}
+  p3703_241: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_242: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_243: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_244: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_245: {part: ldraw:3703, color: dark-bluish-gray}
+  p3702_27: {part: ldraw:3702, color: dark-bluish-gray}
+  p3703_246: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_247: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_248: {part: ldraw:3703, color: dark-bluish-gray}
+  p3703_249: {part: ldraw:3703, color: dark-bluish-gray}
+  p3702_28: {part: ldraw:3702, color: dark-bluish-gray}
+  p4510_25: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_26: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_27: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_28: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_29: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_30: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_31: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_32: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_33: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_34: {part: ldraw:4510, color: light-bluish-gray}
+  p3004_12: {part: ldraw:3004, color: red}
+  p3004_13: {part: ldraw:3004, color: red}
+  p4510_35: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_36: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_37: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_38: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_39: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_40: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_41: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_42: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_43: {part: ldraw:4510, color: light-bluish-gray}
+  p4510_44: {part: ldraw:4510, color: light-bluish-gray}
+  p3004_14: {part: ldraw:3004, color: red}
+  p3004_15: {part: ldraw:3004, color: red}
+  p3743_25: {part: ldraw:3743, color: black}
+  p3743_26: {part: ldraw:3743, color: black}
+  p3743_27: {part: ldraw:3743, color: black}
+  p3743_28: {part: ldraw:3743, color: black}
+  p3743_29: {part: ldraw:3743, color: black}
+  p3743_30: {part: ldraw:3743, color: black}
+  p3743_31: {part: ldraw:3743, color: black}
+  p3743_32: {part: ldraw:3743, color: black}
+  p3743_33: {part: ldraw:3743, color: black}
+  p3743_34: {part: ldraw:3743, color: black}
+  p3743_35: {part: ldraw:3743, color: black}
+  p3743_36: {part: ldraw:3743, color: black}
+  p3743_37: {part: ldraw:3743, color: black}
+  p3743_38: {part: ldraw:3743, color: black}
+  p3743_39: {part: ldraw:3743, color: black}
+  p3743_40: {part: ldraw:3743, color: black}
+  p3743_41: {part: ldraw:3743, color: black}
+  p3743_42: {part: ldraw:3743, color: black}
+  p3743_43: {part: ldraw:3743, color: black}
+  p3743_44: {part: ldraw:3743, color: black}
+  plate_2x16_11: {part: plate-2x16, color: black}
+  plate_2x16_12: {part: plate-2x16, color: black}
+  p3710_50: {part: ldraw:3710, color: black}
+  p60479_199: {part: ldraw:60479, color: black}
+  p60479_200: {part: ldraw:60479, color: black}
+  p60479_201: {part: ldraw:60479, color: black}
+  p60479_202: {part: ldraw:60479, color: black}
+  p60479_203: {part: ldraw:60479, color: black}
+  p3460_19: {part: ldraw:3460, color: black}
+  p3710_51: {part: ldraw:3710, color: black}
+  p3710_52: {part: ldraw:3710, color: black}
+  p60479_204: {part: ldraw:60479, color: black}
+  p60479_205: {part: ldraw:60479, color: black}
+  p60479_206: {part: ldraw:60479, color: black}
+  p60479_207: {part: ldraw:60479, color: black}
+  p60479_208: {part: ldraw:60479, color: black}
+  p3460_20: {part: ldraw:3460, color: black}
+  p3710_53: {part: ldraw:3710, color: black}
+  p3710_54: {part: ldraw:3710, color: black}
+  p60479_209: {part: ldraw:60479, color: black}
+  p60479_210: {part: ldraw:60479, color: black}
+  p60479_211: {part: ldraw:60479, color: black}
+  p60479_212: {part: ldraw:60479, color: black}
+  p60479_213: {part: ldraw:60479, color: black}
+  p3460_21: {part: ldraw:3460, color: black}
+  p3710_55: {part: ldraw:3710, color: black}
+  p54696p01_1: {part: ldraw:54696p01, color: white}
+  beam_5_1: {part: beam-5, color: black}
+  pin_friction_1: {part: pin-friction, color: black}
+  pin_3_friction_1: {part: pin-3-friction, color: blue}
+  beam_5_2: {part: beam-5, color: black}
+  pin_friction_2: {part: pin-friction, color: black}
+  pin_3_friction_2: {part: pin-3-friction, color: blue}
+  beam_7_1: {part: beam-7, color: black}
+  beam_L_3x5_1: {part: beam-L-3x5, color: dark-bluish-gray}
+  beam_1_1: {part: beam-1, color: dark-bluish-gray}
+  pin_3_friction_3: {part: pin-3-friction, color: blue}
+  axle_6_1: {part: axle-6, color: black}
+  beam_1_2: {part: beam-1, color: dark-bluish-gray}
+  bush_half_toothed_1: {part: bush-half-toothed, color: light-bluish-gray}
+  axle_6_2: {part: axle-6, color: black}
+  beam_1_3: {part: beam-1, color: dark-bluish-gray}
+  bush_half_toothed_2: {part: bush-half-toothed, color: light-bluish-gray}
+  beam_L_3x5_2: {part: beam-L-3x5, color: dark-bluish-gray}
+  beam_1_4: {part: beam-1, color: dark-bluish-gray}
+  pin_3_friction_4: {part: pin-3-friction, color: blue}
+  axle_6_3: {part: axle-6, color: black}
+  beam_1_5: {part: beam-1, color: dark-bluish-gray}
+  bush_half_toothed_3: {part: bush-half-toothed, color: light-bluish-gray}
+  axle_6_4: {part: axle-6, color: black}
+  beam_1_6: {part: beam-1, color: dark-bluish-gray}
+  bush_half_toothed_4: {part: bush-half-toothed, color: light-bluish-gray}
+  gear_8_1: {part: gear-8, color: light-bluish-gray}
+  axle_4_1: {part: axle-4, color: black}
+  bush_half_toothed_5: {part: bush-half-toothed, color: light-bluish-gray}
+  bush_half_toothed_6: {part: bush-half-toothed, color: light-bluish-gray}
+  p45601_1: {part: ldraw:45601, color: white}
+  beam_7_2: {part: beam-7, color: black}
+  pin_friction_3: {part: pin-friction, color: black}
+  pin_friction_4: {part: pin-friction, color: black}
+  pin_friction_5: {part: pin-friction, color: black}
+  p71708_1: {part: ldraw:71708, color: dark-bluish-gray}
+  axle_4_2: {part: axle-4, color: black}
+  bush_half_toothed_7: {part: bush-half-toothed, color: light-bluish-gray}
+  bush_half_toothed_8: {part: bush-half-toothed, color: light-bluish-gray}
+  pin_friction_6: {part: pin-friction, color: black}
+  beam_1_7: {part: beam-1, color: dark-bluish-gray}
+  pin_3_friction_5: {part: pin-3-friction, color: blue}
+  beam_7_3: {part: beam-7, color: black}
+  pin_friction_7: {part: pin-friction, color: black}
+  pin_friction_8: {part: pin-friction, color: black}
+  pin_friction_9: {part: pin-friction, color: black}
+  p71708_2: {part: ldraw:71708, color: dark-bluish-gray}
+  axle_4_3: {part: axle-4, color: black}
+  bush_half_toothed_9: {part: bush-half-toothed, color: light-bluish-gray}
+  bush_half_toothed_10: {part: bush-half-toothed, color: light-bluish-gray}
+  pin_friction_10: {part: pin-friction, color: black}
+  beam_1_8: {part: beam-1, color: dark-bluish-gray}
+  pin_3_friction_6: {part: pin-3-friction, color: blue}
+  p2653_5: {part: ldraw:2653, color: red}
+  p2653_6: {part: ldraw:2653, color: red}
+  plate_2x16_13: {part: plate-2x16, color: black}
+  p2653_7: {part: ldraw:2653, color: red}
+  p2653_8: {part: ldraw:2653, color: red}
+  plate_2x16_14: {part: plate-2x16, color: black}
+  p60479_214: {part: ldraw:60479, color: black}
+  p4477_4: {part: ldraw:4477, color: black}
+  p3009_1: {part: ldraw:3009, color: dark-bluish-gray}
+  p3703_250: {part: ldraw:3703, color: dark-bluish-gray}
+  p60479_215: {part: ldraw:60479, color: black}
+  p4477_5: {part: ldraw:4477, color: black}
+  p3009_2: {part: ldraw:3009, color: dark-bluish-gray}
+  p3703_251: {part: ldraw:3703, color: dark-bluish-gray}
+  p3666_33: {part: ldraw:3666, color: black}
+  p3020_9: {part: ldraw:3020, color: black}
+  p3666_34: {part: ldraw:3666, color: black}
+  p6112_4: {part: ldraw:6112, color: dark-bluish-gray}
+  beam_7_4: {part: beam-7, color: black}
+  pin_half_1: {part: pin-half, color: blue}
+  pin_half_2: {part: pin-half, color: blue}
+  axle_4_4: {part: axle-4, color: black}
+  bush_half_toothed_11: {part: bush-half-toothed, color: light-bluish-gray}
+  p15100_1: {part: ldraw:15100, color: dark-bluish-gray}
+  axle_4_5: {part: axle-4, color: black}
+  bush_half_toothed_12: {part: bush-half-toothed, color: light-bluish-gray}
+  p15100_2: {part: ldraw:15100, color: dark-bluish-gray}
+  p54696p01_2: {part: ldraw:54696p01, color: white}
+  beam_7_5: {part: beam-7, color: black}
+  pin_friction_11: {part: pin-friction, color: black}
+  pin_friction_12: {part: pin-friction, color: black}
+  beam_7_6: {part: beam-7, color: black}
+  pin_friction_13: {part: pin-friction, color: black}
+  pin_friction_14: {part: pin-friction, color: black}
+  gear_8_2: {part: gear-8, color: light-bluish-gray}
+  axle_4_6: {part: axle-4, color: black}
+  bush_half_toothed_13: {part: bush-half-toothed, color: light-bluish-gray}
+  bush_half_toothed_14: {part: bush-half-toothed, color: light-bluish-gray}
+  p3701_5: {part: ldraw:3701, color: dark-bluish-gray}
+  beam_13_1: {part: beam-13, color: black}
+  beam_L_3x5_3: {part: beam-L-3x5, color: dark-bluish-gray}
+  pin_friction_15: {part: pin-friction, color: black}
+  pin_friction_16: {part: pin-friction, color: black}
+  pin_3_friction_7: {part: pin-3-friction, color: blue}
+  pin_friction_17: {part: pin-friction, color: black}
+  p3701_6: {part: ldraw:3701, color: dark-bluish-gray}
+  beam_13_2: {part: beam-13, color: black}
+  beam_L_3x5_4: {part: beam-L-3x5, color: dark-bluish-gray}
+  pin_friction_18: {part: pin-friction, color: black}
+  pin_friction_19: {part: pin-friction, color: black}
+  pin_3_friction_8: {part: pin-3-friction, color: blue}
+  pin_friction_20: {part: pin-friction, color: black}
+  p3701_7: {part: ldraw:3701, color: dark-bluish-gray}
+  beam_13_3: {part: beam-13, color: black}
+  beam_L_3x5_5: {part: beam-L-3x5, color: dark-bluish-gray}
+  pin_friction_21: {part: pin-friction, color: black}
+  pin_friction_22: {part: pin-friction, color: black}
+  pin_3_friction_9: {part: pin-3-friction, color: blue}
+  pin_friction_23: {part: pin-friction, color: black}
+  p3701_8: {part: ldraw:3701, color: dark-bluish-gray}
+  beam_13_4: {part: beam-13, color: black}
+  beam_L_3x5_6: {part: beam-L-3x5, color: dark-bluish-gray}
+  pin_friction_24: {part: pin-friction, color: black}
+  pin_friction_25: {part: pin-friction, color: black}
+  pin_3_friction_10: {part: pin-3-friction, color: blue}
+  pin_friction_26: {part: pin-friction, color: black}
+  beam_thin_6_1: {part: beam-thin-6, color: dark-bluish-gray}
+  beam_thin_6_2: {part: beam-thin-6, color: dark-bluish-gray}
+  p15100_3: {part: ldraw:15100, color: dark-bluish-gray}
+  p15100_4: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_3_friction_11: {part: pin-3-friction, color: blue}
+  p15100_5: {part: ldraw:15100, color: dark-bluish-gray}
+  p15100_6: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_3_friction_12: {part: pin-3-friction, color: blue}
+  beam_thin_6_3: {part: beam-thin-6, color: dark-bluish-gray}
+  beam_thin_6_4: {part: beam-thin-6, color: dark-bluish-gray}
+  p15100_7: {part: ldraw:15100, color: dark-bluish-gray}
+  p15100_8: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_3_friction_13: {part: pin-3-friction, color: blue}
+  p15100_9: {part: ldraw:15100, color: dark-bluish-gray}
+  p15100_10: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_3_friction_14: {part: pin-3-friction, color: blue}
+  beam_thin_6_5: {part: beam-thin-6, color: dark-bluish-gray}
+  beam_thin_6_6: {part: beam-thin-6, color: dark-bluish-gray}
+  p15100_11: {part: ldraw:15100, color: dark-bluish-gray}
+  p15100_12: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_3_friction_15: {part: pin-3-friction, color: blue}
+  p15100_13: {part: ldraw:15100, color: dark-bluish-gray}
+  p15100_14: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_3_friction_16: {part: pin-3-friction, color: blue}
+  beam_thin_6_7: {part: beam-thin-6, color: dark-bluish-gray}
+  beam_thin_6_8: {part: beam-thin-6, color: dark-bluish-gray}
+  p15100_15: {part: ldraw:15100, color: dark-bluish-gray}
+  p15100_16: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_3_friction_17: {part: pin-3-friction, color: blue}
+  p15100_17: {part: ldraw:15100, color: dark-bluish-gray}
+  p15100_18: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_3_friction_18: {part: pin-3-friction, color: blue}
+  axle_8_stop_1: {part: axle-8-stop, color: black}
+  bush_half_toothed_15: {part: bush-half-toothed, color: light-bluish-gray}
+  axle_8_stop_2: {part: axle-8-stop, color: black}
+  bush_half_toothed_16: {part: bush-half-toothed, color: light-bluish-gray}
+  p54696p01_3: {part: ldraw:54696p01, color: white}
+  beam_7_7: {part: beam-7, color: black}
+  pin_friction_27: {part: pin-friction, color: black}
+  pin_friction_28: {part: pin-friction, color: black}
+  pin_friction_29: {part: pin-friction, color: black}
+  pin_friction_30: {part: pin-friction, color: black}
+  beam_7_8: {part: beam-7, color: black}
+  pin_friction_31: {part: pin-friction, color: black}
+  pin_friction_32: {part: pin-friction, color: black}
+  pin_friction_33: {part: pin-friction, color: black}
+  pin_friction_34: {part: pin-friction, color: black}
+  beam_7_9: {part: beam-7, color: black}
+  pin_friction_35: {part: pin-friction, color: black}
+  pin_friction_36: {part: pin-friction, color: black}
+  beam_1_9: {part: beam-1, color: dark-bluish-gray}
+  pin_3_friction_19: {part: pin-3-friction, color: blue}
+  beam_1_10: {part: beam-1, color: dark-bluish-gray}
+  pin_3_friction_20: {part: pin-3-friction, color: blue}
+  beam_7_10: {part: beam-7, color: black}
+  pin_friction_37: {part: pin-friction, color: black}
+  pin_friction_38: {part: pin-friction, color: black}
+  beam_1_11: {part: beam-1, color: dark-bluish-gray}
+  pin_3_friction_21: {part: pin-3-friction, color: blue}
+  beam_1_12: {part: beam-1, color: dark-bluish-gray}
+  pin_3_friction_22: {part: pin-3-friction, color: blue}
+  axle_3_stop_1: {part: axle-3-stop, color: dark-turquoise}
+  bush_half_toothed_17: {part: bush-half-toothed, color: light-bluish-gray}
+  beam_thin_3_1: {part: beam-thin-3, color: yellow}
+  axle_3_stop_2: {part: axle-3-stop, color: dark-turquoise}
+  bush_half_toothed_18: {part: bush-half-toothed, color: light-bluish-gray}
+  beam_9_1: {part: beam-9, color: yellow}
+  pin_1: {part: pin, color: light-bluish-gray}
+  beam_9_2: {part: beam-9, color: yellow}
+  beam_9_3: {part: beam-9, color: yellow}
+  p15100_19: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_half_3: {part: pin-half, color: blue}
+  pin_half_4: {part: pin-half, color: blue}
+  pin_half_5: {part: pin-half, color: blue}
+  pin_half_6: {part: pin-half, color: blue}
+  p2609dc01_1: {part: ldraw:2609dc01, color: black}
+  pchess_custom_board_gasket_00_1: {part: ldraw:chess_custom_board_gasket_00, color: black}
+  pchess_custom_board_gasket_01_1: {part: ldraw:chess_custom_board_gasket_01, color: black}
+  pchess_custom_board_gasket_02_1: {part: ldraw:chess_custom_board_gasket_02, color: black}
+  pchess_custom_board_gasket_03_1: {part: ldraw:chess_custom_board_gasket_03, color: black}
+  pchess_custom_glass_632x552x2mm_1: {part: ldraw:chess_custom_glass_632x552x2mm, color: trans-clear}
+  p30159bc01_1: {part: ldraw:30159bc01, color: black}
+  p3942c_1: {part: ldraw:3942c, color: black}
+  tile_1x1_round_1: {part: tile-1x1-round, color: black}
+  p30159bc01_2: {part: ldraw:30159bc01, color: black}
+  p3942c_2: {part: ldraw:3942c, color: black}
+  tile_1x1_round_2: {part: tile-1x1-round, color: black}
+  p30159bc01_3: {part: ldraw:30159bc01, color: black}
+  brick_2x2_round_1: {part: brick-2x2-round, color: black}
+  brick_2x2_round_2: {part: brick-2x2-round, color: black}
+  brick_2x2_round_3: {part: brick-2x2-round, color: black}
+  plate_2x2_jumper_1: {part: plate-2x2-jumper, color: black}
+  p3062b_1: {part: ldraw:3062b, color: black}
+  tile_1x1_round_3: {part: tile-1x1-round, color: black}
+  p30159bc01_4: {part: ldraw:30159bc01, color: black}
+  p3039_1: {part: ldraw:3039, color: black}
+  p3004_16: {part: ldraw:3004, color: black}
+  p3069b_5: {part: ldraw:3069b, color: black}
+  p30159bc01_5: {part: ldraw:30159bc01, color: black}
+  p3039_2: {part: ldraw:3039, color: black}
+  p3004_17: {part: ldraw:3004, color: black}
+  p3069b_6: {part: ldraw:3069b, color: black}
+  p30159bc01_6: {part: ldraw:30159bc01, color: black}
+  p30367c_1: {part: ldraw:30367c, color: black}
+  p30159bc01_7: {part: ldraw:30159bc01, color: black}
+  p30367c_2: {part: ldraw:30367c, color: black}
+  p30159bc01_8: {part: ldraw:30159bc01, color: black}
+  p30367c_3: {part: ldraw:30367c, color: black}
+  p30159bc01_9: {part: ldraw:30159bc01, color: black}
+  p30367c_4: {part: ldraw:30367c, color: black}
+  p30159bc01_10: {part: ldraw:30159bc01, color: black}
+  p30367c_5: {part: ldraw:30367c, color: black}
+  p30159bc01_11: {part: ldraw:30159bc01, color: black}
+  p30367c_6: {part: ldraw:30367c, color: black}
+  p30159bc01_12: {part: ldraw:30159bc01, color: black}
+  p30367c_7: {part: ldraw:30367c, color: black}
+  p30159bc01_13: {part: ldraw:30159bc01, color: black}
+  p30367c_8: {part: ldraw:30367c, color: black}
+  p30159bc01_14: {part: ldraw:30159bc01, color: black}
+  brick_2x2_round_4: {part: brick-2x2-round, color: black}
+  brick_2x2_round_5: {part: brick-2x2-round, color: black}
+  plate_2x2_round_axle_1: {part: plate-2x2-round-axle, color: black}
+  p6141_1: {part: ldraw:6141, color: black}
+  p6141_2: {part: ldraw:6141, color: black}
+  p6141_3: {part: ldraw:6141, color: black}
+  p6141_4: {part: ldraw:6141, color: black}
+  p30159bc01_15: {part: ldraw:30159bc01, color: black}
+  brick_2x2_round_6: {part: brick-2x2-round, color: black}
+  plate_2x2_round_axle_2: {part: plate-2x2-round-axle, color: black}
+  p6141_5: {part: ldraw:6141, color: black}
+  p6141_6: {part: ldraw:6141, color: black}
+  p6141_7: {part: ldraw:6141, color: black}
+  p6141_8: {part: ldraw:6141, color: black}
+  p30159bc01_16: {part: ldraw:30159bc01, color: black}
+  brick_2x2_round_7: {part: brick-2x2-round, color: black}
+  plate_2x2_round_axle_3: {part: plate-2x2-round-axle, color: black}
+  p6141_9: {part: ldraw:6141, color: black}
+  p6141_10: {part: ldraw:6141, color: black}
+  p6141_11: {part: ldraw:6141, color: black}
+  p6141_12: {part: ldraw:6141, color: black}
+  p30159bc01_17: {part: ldraw:30159bc01, color: black}
+  p3942c_3: {part: ldraw:3942c, color: white}
+  tile_1x1_round_4: {part: tile-1x1-round, color: white}
+  p30159bc01_18: {part: ldraw:30159bc01, color: black}
+  p3942c_4: {part: ldraw:3942c, color: white}
+  tile_1x1_round_5: {part: tile-1x1-round, color: white}
+  p30159bc01_19: {part: ldraw:30159bc01, color: black}
+  brick_2x2_round_8: {part: brick-2x2-round, color: white}
+  brick_2x2_round_9: {part: brick-2x2-round, color: white}
+  brick_2x2_round_10: {part: brick-2x2-round, color: white}
+  plate_2x2_jumper_2: {part: plate-2x2-jumper, color: white}
+  p3062b_2: {part: ldraw:3062b, color: white}
+  tile_1x1_round_6: {part: tile-1x1-round, color: white}
+  p30159bc01_20: {part: ldraw:30159bc01, color: black}
+  p3039_3: {part: ldraw:3039, color: white}
+  p3004_18: {part: ldraw:3004, color: white}
+  p3069b_7: {part: ldraw:3069b, color: white}
+  p30159bc01_21: {part: ldraw:30159bc01, color: black}
+  p3039_4: {part: ldraw:3039, color: white}
+  p3004_19: {part: ldraw:3004, color: white}
+  p3069b_8: {part: ldraw:3069b, color: white}
+  p30159bc01_22: {part: ldraw:30159bc01, color: black}
+  p30367c_9: {part: ldraw:30367c, color: white}
+  p30159bc01_23: {part: ldraw:30159bc01, color: black}
+  p30367c_10: {part: ldraw:30367c, color: white}
+  p30159bc01_24: {part: ldraw:30159bc01, color: black}
+  p30367c_11: {part: ldraw:30367c, color: white}
+  p30159bc01_25: {part: ldraw:30159bc01, color: black}
+  p30367c_12: {part: ldraw:30367c, color: white}
+  p30159bc01_26: {part: ldraw:30159bc01, color: black}
+  p30367c_13: {part: ldraw:30367c, color: white}
+  p30159bc01_27: {part: ldraw:30159bc01, color: black}
+  p30367c_14: {part: ldraw:30367c, color: white}
+  p30159bc01_28: {part: ldraw:30159bc01, color: black}
+  p30367c_15: {part: ldraw:30367c, color: white}
+  p30159bc01_29: {part: ldraw:30159bc01, color: black}
+  p30367c_16: {part: ldraw:30367c, color: white}
+  p30159bc01_30: {part: ldraw:30159bc01, color: black}
+  brick_2x2_round_11: {part: brick-2x2-round, color: white}
+  brick_2x2_round_12: {part: brick-2x2-round, color: white}
+  plate_2x2_round_axle_4: {part: plate-2x2-round-axle, color: white}
+  p6141_13: {part: ldraw:6141, color: white}
+  p6141_14: {part: ldraw:6141, color: white}
+  p6141_15: {part: ldraw:6141, color: white}
+  p6141_16: {part: ldraw:6141, color: white}
+  p30159bc01_31: {part: ldraw:30159bc01, color: black}
+  brick_2x2_round_13: {part: brick-2x2-round, color: white}
+  plate_2x2_round_axle_5: {part: plate-2x2-round-axle, color: white}
+  p6141_17: {part: ldraw:6141, color: white}
+  p6141_18: {part: ldraw:6141, color: white}
+  p6141_19: {part: ldraw:6141, color: white}
+  p6141_20: {part: ldraw:6141, color: white}
+  p30159bc01_32: {part: ldraw:30159bc01, color: black}
+  brick_2x2_round_14: {part: brick-2x2-round, color: white}
+  plate_2x2_round_axle_6: {part: plate-2x2-round-axle, color: white}
+  p6141_21: {part: ldraw:6141, color: white}
+  p6141_22: {part: ldraw:6141, color: white}
+  p6141_23: {part: ldraw:6141, color: white}
+  p6141_24: {part: ldraw:6141, color: white}
+  beam_thin_2_1: {part: beam-thin-2, color: red}
+  beam_thin_2_2: {part: beam-thin-2, color: red}
+  p32251_1: {part: ldraw:32251, color: red}
+
+anchor: beam_13_1
+
+connect:
+  - {insert: pin_friction_15.b, into: beam_13_1.hole[5], at: 0.5, flip: true}
+  - {insert: pin_friction_16.b, into: beam_13_1.hole[6], at: 0.5, flip: true}
+  - {insert: pin_3_friction_7.c, into: beam_13_1.hole[7], at: 0.5, flip: true}
+  - {insert: p15100_3.pin, into: beam_13_1.hole[2], at: 0.5, flip: false}
+  - {insert: p15100_4.pin, into: beam_13_1.hole[3], at: 0.5, flip: false}
+  - {insert: p15100_7.pin, into: beam_13_1.hole[8], at: 0.5, flip: false}
+  - {insert: p15100_8.pin, into: beam_13_1.hole[9], at: 0.5, flip: false}
+  - {insert: pin_friction_29.a, into: beam_13_1.hole[10], at: 0.5, flip: true}
+  - {insert: pin_friction_33.a, into: beam_13_1.hole[12], at: 0.5, flip: true}
+  - {insert: pin_friction_15.a, into: beam_L_3x5_3.hole[3], at: 0.5, flip: true}
+  - {insert: pin_friction_16.a, into: beam_L_3x5_3.hole[4], at: 0.5, flip: true}
+  - {insert: pin_3_friction_7.a, into: p3701_5.hole[2], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_7.b, into: beam_L_3x5_3.hole[5], at: 0.5, flip: true}
+  - {insert: pin_3_friction_11.b, into: p15100_3.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_11.c, into: p15100_4.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_13.b, into: p15100_7.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_13.c, into: p15100_8.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_29.b, into: beam_7_7.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_33.b, into: beam_7_8.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_17.b, into: beam_L_3x5_3.hole[6], at: 0.5, flip: true}
+  - {insert: pin_friction_17.a, into: p3701_5.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_11.a, into: beam_thin_6_1.hole[1], at: 0.25, flip: true, angle: 90}
+  - {insert: pin_3_friction_11.a, into: beam_thin_6_2.hole[1], at: 0.75, flip: true, angle: 90}
+  - {insert: pin_3_friction_13.a, into: beam_thin_6_3.hole[1], at: 0.25, flip: true, angle: 90}
+  - {insert: pin_3_friction_13.a, into: beam_thin_6_4.hole[1], at: 0.75, flip: true, angle: 90}
+  - {insert: pin_friction_27.a, into: beam_7_7.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_28.a, into: beam_7_7.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_30.b, into: beam_7_7.hole[7], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_31.a, into: beam_7_8.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_32.a, into: beam_7_8.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_34.b, into: beam_7_8.hole[7], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_12.a, into: beam_thin_6_1.hole[6], at: 0.25, flip: true, angle: 90}
+  - {insert: axle_8_stop_1.axle, into: beam_thin_6_1.hole[4], at: 7.65, flip: false}
+  - {insert: pin_3_friction_12.a, into: beam_thin_6_2.hole[6], at: 0.75, flip: true, angle: 90}
+  - {insert: axle_8_stop_1.axle, into: beam_thin_6_2.hole[4], at: 7.15, flip: false}
+  - {insert: pin_3_friction_14.a, into: beam_thin_6_3.hole[6], at: 0.25, flip: true, angle: 90}
+  - {insert: axle_8_stop_1.axle, into: beam_thin_6_3.hole[4], at: 1.65, flip: false}
+  - {insert: pin_3_friction_14.a, into: beam_thin_6_4.hole[6], at: 0.75, flip: true, angle: 90}
+  - {insert: axle_8_stop_1.axle, into: beam_thin_6_4.hole[4], at: 1.15, flip: false}
+  - {insert: pin_friction_27.b, into: p54696p01_3.hole[2], at: 0.5, flip: true}
+  - {insert: pin_friction_28.b, into: p54696p01_3.hole[5], at: 0.5, flip: true}
+  - {insert: pin_friction_30.a, into: beam_13_2.hole[10], at: 0.5, flip: true}
+  - {insert: pin_friction_31.b, into: p54696p01_3.hole[14], at: 0.5, flip: true}
+  - {insert: pin_friction_32.b, into: p54696p01_3.hole[16], at: 0.5, flip: true}
+  - {insert: pin_friction_34.a, into: beam_13_2.hole[12], at: 0.5, flip: true}
+  - {insert: pin_3_friction_12.b, into: p15100_5.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_12.c, into: p15100_6.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_8_stop_1.axle, into: bush_half_toothed_15.hole[1], at: 0.625, flip: true}
+  - {insert: axle_8_stop_1.axle, into: beam_9_3.hole[2], at: 2.4, flip: false, angle: 270}
+  - {insert: pin_3_friction_14.b, into: p15100_9.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_14.c, into: p15100_10.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_35.a, into: p54696p01_3.hole[1], at: 0.5, flip: false}
+  - {insert: pin_friction_36.a, into: p54696p01_3.hole[3], at: 0.5, flip: false}
+  - {insert: pin_friction_37.a, into: p54696p01_3.hole[13], at: 0.5, flip: false}
+  - {insert: pin_friction_38.a, into: p54696p01_3.hole[15], at: 0.5, flip: false}
+  - {insert: axle_3_stop_1.axle, into: p54696p01_3.hole[7], at: 2.5, flip: true, spin: 90}
+  - {insert: pin_friction_18.b, into: beam_13_2.hole[5], at: 0.5, flip: true}
+  - {insert: pin_friction_19.b, into: beam_13_2.hole[6], at: 0.5, flip: true}
+  - {insert: pin_3_friction_8.c, into: beam_13_2.hole[7], at: 0.5, flip: true}
+  - {insert: p15100_11.pin, into: beam_13_2.hole[2], at: 0.5, flip: false}
+  - {insert: p15100_12.pin, into: beam_13_2.hole[3], at: 0.5, flip: false}
+  - {insert: p15100_15.pin, into: beam_13_2.hole[8], at: 0.5, flip: false}
+  - {insert: p15100_16.pin, into: beam_13_2.hole[9], at: 0.5, flip: false}
+  - {insert: p15100_5.pin, into: beam_13_3.hole[2], at: 0.5, flip: true}
+  - {insert: p15100_6.pin, into: beam_13_3.hole[3], at: 0.5, flip: true}
+  - {insert: pin_half_5.a, into: beam_9_3.hole[4], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_half_6.a, into: beam_9_3.hole[5], at: 0.5, flip: false, angle: 270}
+  - {insert: p15100_9.pin, into: beam_13_3.hole[8], at: 0.5, flip: true}
+  - {insert: p15100_10.pin, into: beam_13_3.hole[9], at: 0.5, flip: true}
+  - {insert: pin_friction_35.b, into: beam_7_9.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_36.b, into: beam_7_9.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_37.b, into: beam_7_10.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_38.b, into: beam_7_10.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_3_stop_1.axle, into: bush_half_toothed_17.hole[1], at: 0.9, flip: false}
+  - {insert: axle_3_stop_1.axle, into: beam_thin_3_1.hole[1], at: 0.375, flip: true, spin: 90}
+  - {insert: pin_friction_18.a, into: beam_L_3x5_4.hole[3], at: 0.5, flip: false}
+  - {insert: pin_friction_19.a, into: beam_L_3x5_4.hole[4], at: 0.5, flip: false}
+  - {insert: pin_3_friction_8.a, into: p3701_6.hole[2], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_8.b, into: beam_L_3x5_4.hole[5], at: 0.5, flip: false}
+  - {insert: pin_3_friction_15.b, into: p15100_11.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_15.c, into: p15100_12.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_17.b, into: p15100_15.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_17.c, into: p15100_16.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_21.a, into: beam_13_3.hole[5], at: 0.5, flip: true}
+  - {insert: pin_friction_22.a, into: beam_13_3.hole[6], at: 0.5, flip: true}
+  - {insert: pin_3_friction_9.a, into: beam_13_3.hole[7], at: 0.5, flip: true}
+  - {insert: pin_3_friction_19.c, into: beam_13_3.hole[10], at: 0.5, flip: true}
+  - {insert: pin_3_friction_21.c, into: beam_13_3.hole[12], at: 0.5, flip: true}
+  - {insert: pin_3_friction_19.a, into: beam_7_9.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_20.a, into: beam_7_9.hole[7], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_21.a, into: beam_7_10.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_22.a, into: beam_7_10.hole[7], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_3_stop_2.axle, into: beam_thin_3_1.hole[3], at: 0.375, flip: false, spin: 270}
+  - {insert: pin_friction_20.b, into: beam_L_3x5_4.hole[6], at: 0.5, flip: false}
+  - {insert: pin_friction_20.a, into: p3701_6.hole[3], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_15.a, into: beam_thin_6_5.hole[1], at: 0.25, flip: true, angle: 90}
+  - {insert: pin_3_friction_15.a, into: beam_thin_6_6.hole[1], at: 0.75, flip: true, angle: 90}
+  - {insert: pin_3_friction_17.a, into: beam_thin_6_7.hole[1], at: 0.25, flip: true, angle: 90}
+  - {insert: pin_3_friction_17.a, into: beam_thin_6_8.hole[1], at: 0.75, flip: true, angle: 90}
+  - {insert: pin_friction_21.b, into: beam_L_3x5_5.hole[3], at: 0.5, flip: true}
+  - {insert: pin_friction_22.b, into: beam_L_3x5_5.hole[4], at: 0.5, flip: true}
+  - {insert: pin_3_friction_9.b, into: beam_L_3x5_5.hole[5], at: 0.5, flip: true}
+  - {insert: pin_3_friction_9.c, into: p3701_7.hole[2], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_19.b, into: beam_1_9.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_21.b, into: beam_1_11.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_20.b, into: beam_1_10.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_20.c, into: beam_13_4.hole[10], at: 0.5, flip: true}
+  - {insert: pin_3_friction_22.b, into: beam_1_12.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_22.c, into: beam_13_4.hole[12], at: 0.5, flip: true}
+  - {insert: axle_3_stop_2.axle, into: bush_half_toothed_18.hole[1], at: 2.05, flip: false}
+  - {insert: axle_3_stop_2.axle, into: beam_9_1.hole[9], at: 1.275, flip: false, angle: 270}
+  - {insert: pin_3_friction_16.a, into: beam_thin_6_5.hole[6], at: 0.25, flip: true, angle: 90}
+  - {insert: axle_8_stop_2.axle, into: beam_thin_6_5.hole[3], at: 7.65, flip: false}
+  - {insert: pin_3_friction_16.a, into: beam_thin_6_6.hole[6], at: 0.75, flip: true, angle: 90}
+  - {insert: axle_8_stop_2.axle, into: beam_thin_6_6.hole[3], at: 7.15, flip: false}
+  - {insert: pin_3_friction_18.a, into: beam_thin_6_7.hole[6], at: 0.25, flip: true, angle: 90}
+  - {insert: axle_8_stop_2.axle, into: beam_thin_6_7.hole[3], at: 1.65, flip: false}
+  - {insert: pin_3_friction_18.a, into: beam_thin_6_8.hole[6], at: 0.75, flip: true, angle: 90}
+  - {insert: axle_8_stop_2.axle, into: beam_thin_6_8.hole[3], at: 1.15, flip: false}
+  - {insert: pin_friction_23.a, into: beam_L_3x5_5.hole[6], at: 0.5, flip: true}
+  - {insert: pin_friction_23.b, into: p3701_7.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_24.a, into: beam_13_4.hole[5], at: 0.5, flip: true}
+  - {insert: pin_friction_25.a, into: beam_13_4.hole[6], at: 0.5, flip: true}
+  - {insert: pin_3_friction_10.a, into: beam_13_4.hole[7], at: 0.5, flip: true}
+  - {insert: p15100_13.pin, into: beam_13_4.hole[2], at: 0.5, flip: true}
+  - {insert: p15100_14.pin, into: beam_13_4.hole[3], at: 0.5, flip: true}
+  - {insert: p15100_17.pin, into: beam_13_4.hole[8], at: 0.5, flip: true}
+  - {insert: p15100_18.pin, into: beam_13_4.hole[9], at: 0.5, flip: true}
+  - {insert: pin_1.a, into: beam_9_1.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_16.b, into: p15100_13.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_16.c, into: p15100_14.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_8_stop_2.axle, into: bush_half_toothed_16.hole[1], at: 0.625, flip: true}
+  - {insert: axle_8_stop_2.axle, into: beam_9_2.hole[8], at: 2.4, flip: false, angle: 270}
+  - {insert: pin_3_friction_18.b, into: p15100_17.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_18.c, into: p15100_18.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_24.b, into: beam_L_3x5_6.hole[3], at: 0.5, flip: false}
+  - {insert: pin_friction_25.b, into: beam_L_3x5_6.hole[4], at: 0.5, flip: false}
+  - {insert: pin_3_friction_10.b, into: beam_L_3x5_6.hole[5], at: 0.5, flip: false}
+  - {insert: pin_3_friction_10.c, into: p3701_8.hole[2], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_1.b, into: p15100_19.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: p15100_19.pin, into: beam_9_2.hole[1], at: 0.5, flip: true}
+  - {insert: pin_half_3.a, into: beam_9_2.hole[4], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_half_4.a, into: beam_9_2.hole[5], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_friction_26.a, into: beam_L_3x5_6.hole[6], at: 0.5, flip: false}
+  - {insert: pin_friction_26.b, into: p3701_8.hole[3], at: 0.5, flip: true, angle: 270}
+  - {place: p3703_1, pose: {pos: [-46.5, 25.3, -42], rot: [-0, 90, 0]}}
+  - {place: p3703_2, pose: {pos: [-46.5, 25.3, -26], rot: [-0, 90, 0]}}
+  - {place: p3703_3, pose: {pos: [-46.5, 25.3, -10], rot: [-0, 90, 0]}}
+  - {place: p3703_4, pose: {pos: [-46.5, 25.3, 6], rot: [-0, 90, 0]}}
+  - {place: p6112_1, pose: {pos: [-46.5, 25.3, 20], rot: [-0, 90, 0]}}
+  - {place: p3703_5, pose: {pos: [-46.5, 25.3, 39], rot: [-0, 90, 0]}}
+  - {place: p3004_1, pose: {pos: [-46.5, 25.3, 48], rot: [-0, 90, 0]}}
+  - {place: p3005_1, pose: {pos: [-46.5, 25.3, 49.5], rot: [-0, 90, 0]}}
+  - {place: p3623_1, pose: {pos: [-46.5, 26.5, -48.5], rot: [-0, 90, 0]}}
+  - {place: p60479_1, pose: {pos: [-46.5, 26.5, -41], rot: [-0, 90, 0]}}
+  - {place: p60479_2, pose: {pos: [-46.5, 26.5, -29], rot: [-0, 90, 0]}}
+  - {place: p60479_3, pose: {pos: [-46.5, 26.5, -17], rot: [-0, 90, 0]}}
+  - {place: p60479_4, pose: {pos: [-46.5, 26.5, -5], rot: [-0, 90, 0]}}
+  - {place: p60479_5, pose: {pos: [-46.5, 26.5, 7], rot: [-0, 90, 0]}}
+  - {place: p60479_6, pose: {pos: [-46.5, 26.5, 19], rot: [-0, 90, 0]}}
+  - {place: p60479_7, pose: {pos: [-46.5, 26.5, 31], rot: [-0, 90, 0]}}
+  - {place: p3623_2, pose: {pos: [-46.5, 26.5, 38.5], rot: [-0, 90, 0]}}
+  - {place: p4477_1, pose: {pos: [-46.5, 26.5, 45], rot: [-0, 90, 0]}}
+  - {place: p3794b_1, pose: {pos: [-46.5, 24.9, 32], rot: [-0, 90, 0]}}
+  - {place: p3703_6, pose: {pos: [0.5, 25.3, -42], rot: [-0, 90, 0]}}
+  - {place: p3703_7, pose: {pos: [0.5, 25.3, -26], rot: [-0, 90, 0]}}
+  - {place: p3703_8, pose: {pos: [0.5, 25.3, -10], rot: [-0, 90, 0]}}
+  - {place: p3703_9, pose: {pos: [0.5, 25.3, 6], rot: [-0, 90, 0]}}
+  - {place: p6112_2, pose: {pos: [0.5, 25.3, 20], rot: [-0, 90, 0]}}
+  - {place: p3703_10, pose: {pos: [0.5, 25.3, 39], rot: [-0, 90, 0]}}
+  - {place: p3004_2, pose: {pos: [0.5, 25.3, 48], rot: [-0, 90, 0]}}
+  - {place: p3005_2, pose: {pos: [0.5, 25.3, 49.5], rot: [-0, 90, 0]}}
+  - {place: p3623_3, pose: {pos: [0.5, 26.5, -48.5], rot: [-0, 90, 0]}}
+  - {place: p60479_8, pose: {pos: [0.5, 26.5, -41], rot: [-0, 90, 0]}}
+  - {place: p60479_9, pose: {pos: [0.5, 26.5, -29], rot: [-0, 90, 0]}}
+  - {place: p60479_10, pose: {pos: [0.5, 26.5, -17], rot: [-0, 90, 0]}}
+  - {place: p60479_11, pose: {pos: [0.5, 26.5, -5], rot: [-0, 90, 0]}}
+  - {place: p60479_12, pose: {pos: [0.5, 26.5, 7], rot: [-0, 90, 0]}}
+  - {place: p60479_13, pose: {pos: [0.5, 26.5, 19], rot: [-0, 90, 0]}}
+  - {place: p60479_14, pose: {pos: [0.5, 26.5, 31], rot: [-0, 90, 0]}}
+  - {place: p3623_4, pose: {pos: [0.5, 26.5, 38.5], rot: [-0, 90, 0]}}
+  - {place: p4477_2, pose: {pos: [0.5, 26.5, 45], rot: [-0, 90, 0]}}
+  - {place: p3794b_2, pose: {pos: [0.5, 24.9, 32], rot: [-0, 90, 0]}}
+  - {place: p3703_11, pose: {pos: [46.5, 25.3, -42], rot: [-0, 90, 0]}}
+  - {place: p3703_12, pose: {pos: [46.5, 25.3, -26], rot: [-0, 90, 0]}}
+  - {place: p3703_13, pose: {pos: [46.5, 25.3, -10], rot: [-0, 90, 0]}}
+  - {place: p3703_14, pose: {pos: [46.5, 25.3, 6], rot: [-0, 90, 0]}}
+  - {place: p6112_3, pose: {pos: [46.5, 25.3, 20], rot: [-0, 90, 0]}}
+  - {place: p3703_15, pose: {pos: [46.5, 25.3, 39], rot: [-0, 90, 0]}}
+  - {place: p3004_3, pose: {pos: [46.5, 25.3, 48], rot: [-0, 90, 0]}}
+  - {place: p3005_3, pose: {pos: [46.5, 25.3, 49.5], rot: [-0, 90, 0]}}
+  - {place: p3623_5, pose: {pos: [46.5, 26.5, -48.5], rot: [-0, 90, 0]}}
+  - {place: p60479_15, pose: {pos: [46.5, 26.5, -41], rot: [-0, 90, 0]}}
+  - {place: p60479_16, pose: {pos: [46.5, 26.5, -29], rot: [-0, 90, 0]}}
+  - {place: p60479_17, pose: {pos: [46.5, 26.5, -17], rot: [-0, 90, 0]}}
+  - {place: p60479_18, pose: {pos: [46.5, 26.5, -5], rot: [-0, 90, 0]}}
+  - {place: p60479_19, pose: {pos: [46.5, 26.5, 7], rot: [-0, 90, 0]}}
+  - {place: p60479_20, pose: {pos: [46.5, 26.5, 19], rot: [-0, 90, 0]}}
+  - {place: p60479_21, pose: {pos: [46.5, 26.5, 31], rot: [-0, 90, 0]}}
+  - {place: p3623_6, pose: {pos: [46.5, 26.5, 38.5], rot: [-0, 90, 0]}}
+  - {place: p4477_3, pose: {pos: [46.5, 26.5, 45], rot: [-0, 90, 0]}}
+  - {place: p3794b_3, pose: {pos: [46.5, 24.9, 32], rot: [-0, 90, 0]}}
+  - {place: p3703_16, pose: {pos: [-40, 16.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_17, pose: {pos: [-24, 16.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_18, pose: {pos: [-8, 16.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_19, pose: {pos: [8, 16.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_20, pose: {pos: [24, 16.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_21, pose: {pos: [40, 16.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p3710_1, pose: {pos: [-46, 17.3, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_22, pose: {pos: [-38, 17.3, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_23, pose: {pos: [-26, 17.3, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_24, pose: {pos: [-14, 17.3, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_25, pose: {pos: [-2, 17.3, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_26, pose: {pos: [10, 17.3, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_27, pose: {pos: [22, 17.3, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_28, pose: {pos: [34, 17.3, -36.5], rot: [0, -0, 0]}}
+  - {place: p3460_1, pose: {pos: [44, 17.3, -36.5], rot: [0, -0, 0]}}
+  - {place: p3702_1, pose: {pos: [-44, 17.7, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_22, pose: {pos: [-32, 17.7, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_23, pose: {pos: [-16, 17.7, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_24, pose: {pos: [0, 17.7, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_25, pose: {pos: [16, 17.7, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_26, pose: {pos: [32, 17.7, -36.5], rot: [0, -0, 0]}}
+  - {place: p3702_2, pose: {pos: [44, 17.7, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_29, pose: {pos: [-42, 18.9, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_30, pose: {pos: [-30, 18.9, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_31, pose: {pos: [-18, 18.9, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_32, pose: {pos: [-6, 18.9, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_33, pose: {pos: [6, 18.9, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_34, pose: {pos: [18, 18.9, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_35, pose: {pos: [30, 18.9, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_36, pose: {pos: [42, 18.9, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_27, pose: {pos: [-40, 19.3, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_28, pose: {pos: [-24, 19.3, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_29, pose: {pos: [-8, 19.3, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_30, pose: {pos: [8, 19.3, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_31, pose: {pos: [24, 19.3, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_32, pose: {pos: [40, 19.3, -36.5], rot: [0, -0, 0]}}
+  - {place: p3710_2, pose: {pos: [-46, 20.5, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_37, pose: {pos: [-38, 20.5, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_38, pose: {pos: [-26, 20.5, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_39, pose: {pos: [-14, 20.5, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_40, pose: {pos: [-2, 20.5, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_41, pose: {pos: [10, 20.5, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_42, pose: {pos: [22, 20.5, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_43, pose: {pos: [34, 20.5, -36.5], rot: [0, -0, 0]}}
+  - {place: p3460_2, pose: {pos: [44, 20.5, -36.5], rot: [0, -0, 0]}}
+  - {place: p3702_3, pose: {pos: [-44, 20.9, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_33, pose: {pos: [-32, 20.9, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_34, pose: {pos: [-16, 20.9, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_35, pose: {pos: [0, 20.9, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_36, pose: {pos: [16, 20.9, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_37, pose: {pos: [32, 20.9, -36.5], rot: [0, -0, 0]}}
+  - {place: p3702_4, pose: {pos: [44, 20.9, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_44, pose: {pos: [-42, 22.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_45, pose: {pos: [-30, 22.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_46, pose: {pos: [-18, 22.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_47, pose: {pos: [-6, 22.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_48, pose: {pos: [6, 22.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_49, pose: {pos: [18, 22.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_50, pose: {pos: [30, 22.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_51, pose: {pos: [42, 22.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_38, pose: {pos: [-40, 22.5, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_39, pose: {pos: [-24, 22.5, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_40, pose: {pos: [-8, 22.5, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_41, pose: {pos: [8, 22.5, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_42, pose: {pos: [24, 22.5, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_43, pose: {pos: [40, 22.5, -36.5], rot: [0, -0, 0]}}
+  - {place: p3710_3, pose: {pos: [-46, 23.7, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_52, pose: {pos: [-38, 23.7, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_53, pose: {pos: [-26, 23.7, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_54, pose: {pos: [-14, 23.7, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_55, pose: {pos: [-2, 23.7, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_56, pose: {pos: [10, 23.7, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_57, pose: {pos: [22, 23.7, -36.5], rot: [0, -0, 0]}}
+  - {place: p60479_58, pose: {pos: [34, 23.7, -36.5], rot: [0, -0, 0]}}
+  - {place: p3460_3, pose: {pos: [44, 23.7, -36.5], rot: [0, -0, 0]}}
+  - {place: p3702_5, pose: {pos: [-44, 24.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_44, pose: {pos: [-32, 24.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_45, pose: {pos: [-16, 24.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_46, pose: {pos: [0, 24.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_47, pose: {pos: [16, 24.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p3703_48, pose: {pos: [32, 24.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p3702_6, pose: {pos: [44, 24.1, -36.5], rot: [0, -0, 0]}}
+  - {place: p4510_1, pose: {pos: [-44, 15.7, -36.5], rot: [180, -0, 180]}}
+  - {place: p4510_2, pose: {pos: [-36, 15.7, -36.5], rot: [180, -0, 180]}}
+  - {place: p4510_3, pose: {pos: [-28, 15.7, -36.5], rot: [180, -0, 180]}}
+  - {place: p4510_4, pose: {pos: [-20, 15.7, -36.5], rot: [180, -0, 180]}}
+  - {place: p4510_5, pose: {pos: [-12, 15.7, -36.5], rot: [180, -0, 180]}}
+  - {place: p4510_6, pose: {pos: [-4, 15.7, -36.5], rot: [180, -0, 180]}}
+  - {place: p4510_7, pose: {pos: [4, 15.7, -36.5], rot: [180, -0, 180]}}
+  - {place: p4510_8, pose: {pos: [12, 15.7, -36.5], rot: [180, -0, 180]}}
+  - {place: p4510_9, pose: {pos: [20, 15.7, -36.5], rot: [180, -0, 180]}}
+  - {place: p4510_10, pose: {pos: [28, 15.7, -36.5], rot: [180, -0, 180]}}
+  - {place: p4510_11, pose: {pos: [36, 15.7, -36.5], rot: [180, -0, 180]}}
+  - {place: p4510_12, pose: {pos: [44, 15.7, -36.5], rot: [180, -0, 180]}}
+  - {place: p3703_49, pose: {pos: [-40, 16.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_50, pose: {pos: [-24, 16.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_51, pose: {pos: [-8, 16.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_52, pose: {pos: [8, 16.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_53, pose: {pos: [24, 16.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_54, pose: {pos: [40, 16.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p3710_4, pose: {pos: [-46, 17.3, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_59, pose: {pos: [-38, 17.3, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_60, pose: {pos: [-26, 17.3, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_61, pose: {pos: [-14, 17.3, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_62, pose: {pos: [-2, 17.3, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_63, pose: {pos: [10, 17.3, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_64, pose: {pos: [22, 17.3, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_65, pose: {pos: [34, 17.3, 36.5], rot: [0, -0, 0]}}
+  - {place: p3460_4, pose: {pos: [44, 17.3, 36.5], rot: [0, -0, 0]}}
+  - {place: p3702_7, pose: {pos: [-44, 17.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_55, pose: {pos: [-32, 17.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_56, pose: {pos: [-16, 17.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_57, pose: {pos: [0, 17.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_58, pose: {pos: [16, 17.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_59, pose: {pos: [32, 17.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p3702_8, pose: {pos: [44, 17.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_66, pose: {pos: [-42, 18.9, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_67, pose: {pos: [-30, 18.9, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_68, pose: {pos: [-18, 18.9, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_69, pose: {pos: [-6, 18.9, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_70, pose: {pos: [6, 18.9, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_71, pose: {pos: [18, 18.9, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_72, pose: {pos: [30, 18.9, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_73, pose: {pos: [42, 18.9, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_60, pose: {pos: [-40, 19.3, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_61, pose: {pos: [-24, 19.3, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_62, pose: {pos: [-8, 19.3, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_63, pose: {pos: [8, 19.3, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_64, pose: {pos: [24, 19.3, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_65, pose: {pos: [40, 19.3, 36.5], rot: [0, -0, 0]}}
+  - {place: p3710_5, pose: {pos: [-46, 20.5, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_74, pose: {pos: [-38, 20.5, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_75, pose: {pos: [-26, 20.5, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_76, pose: {pos: [-14, 20.5, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_77, pose: {pos: [-2, 20.5, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_78, pose: {pos: [10, 20.5, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_79, pose: {pos: [22, 20.5, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_80, pose: {pos: [34, 20.5, 36.5], rot: [0, -0, 0]}}
+  - {place: p3460_5, pose: {pos: [44, 20.5, 36.5], rot: [0, -0, 0]}}
+  - {place: p3702_9, pose: {pos: [-44, 20.9, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_66, pose: {pos: [-32, 20.9, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_67, pose: {pos: [-16, 20.9, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_68, pose: {pos: [0, 20.9, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_69, pose: {pos: [16, 20.9, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_70, pose: {pos: [32, 20.9, 36.5], rot: [0, -0, 0]}}
+  - {place: p3702_10, pose: {pos: [44, 20.9, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_81, pose: {pos: [-42, 22.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_82, pose: {pos: [-30, 22.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_83, pose: {pos: [-18, 22.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_84, pose: {pos: [-6, 22.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_85, pose: {pos: [6, 22.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_86, pose: {pos: [18, 22.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_87, pose: {pos: [30, 22.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_88, pose: {pos: [42, 22.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_71, pose: {pos: [-40, 22.5, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_72, pose: {pos: [-24, 22.5, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_73, pose: {pos: [-8, 22.5, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_74, pose: {pos: [8, 22.5, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_75, pose: {pos: [24, 22.5, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_76, pose: {pos: [40, 22.5, 36.5], rot: [0, -0, 0]}}
+  - {place: p3710_6, pose: {pos: [-46, 23.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_89, pose: {pos: [-38, 23.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_90, pose: {pos: [-26, 23.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_91, pose: {pos: [-14, 23.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_92, pose: {pos: [-2, 23.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_93, pose: {pos: [10, 23.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_94, pose: {pos: [22, 23.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p60479_95, pose: {pos: [34, 23.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p3460_6, pose: {pos: [44, 23.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p3702_11, pose: {pos: [-44, 24.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_77, pose: {pos: [-32, 24.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_78, pose: {pos: [-16, 24.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_79, pose: {pos: [0, 24.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_80, pose: {pos: [16, 24.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_81, pose: {pos: [32, 24.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p3702_12, pose: {pos: [44, 24.1, 36.5], rot: [0, -0, 0]}}
+  - {place: p4510_13, pose: {pos: [-44, 15.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p4510_14, pose: {pos: [-36, 15.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p4510_15, pose: {pos: [-28, 15.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p4510_16, pose: {pos: [-20, 15.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p4510_17, pose: {pos: [-12, 15.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p4510_18, pose: {pos: [-4, 15.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p4510_19, pose: {pos: [4, 15.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p4510_20, pose: {pos: [12, 15.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p4510_21, pose: {pos: [20, 15.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p4510_22, pose: {pos: [28, 15.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p4510_23, pose: {pos: [36, 15.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p4510_24, pose: {pos: [44, 15.7, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_82, pose: {pos: [-40, 19.3, 32], rot: [0, -0, 0]}}
+  - {place: p3703_83, pose: {pos: [-24, 19.3, 32], rot: [0, -0, 0]}}
+  - {place: p3703_84, pose: {pos: [-8, 19.3, 32], rot: [0, -0, 0]}}
+  - {place: p3703_85, pose: {pos: [8, 19.3, 32], rot: [0, -0, 0]}}
+  - {place: p3703_86, pose: {pos: [24, 19.3, 32], rot: [0, -0, 0]}}
+  - {place: p3703_87, pose: {pos: [40, 19.3, 32], rot: [0, -0, 0]}}
+  - {place: p3710_7, pose: {pos: [-46, 20.5, 32], rot: [0, -0, 0]}}
+  - {place: p60479_96, pose: {pos: [-38, 20.5, 32], rot: [0, -0, 0]}}
+  - {place: p60479_97, pose: {pos: [-26, 20.5, 32], rot: [0, -0, 0]}}
+  - {place: p60479_98, pose: {pos: [-14, 20.5, 32], rot: [0, -0, 0]}}
+  - {place: p60479_99, pose: {pos: [-2, 20.5, 32], rot: [0, -0, 0]}}
+  - {place: p60479_100, pose: {pos: [10, 20.5, 32], rot: [0, -0, 0]}}
+  - {place: p60479_101, pose: {pos: [22, 20.5, 32], rot: [0, -0, 0]}}
+  - {place: p60479_102, pose: {pos: [34, 20.5, 32], rot: [0, -0, 0]}}
+  - {place: p3460_7, pose: {pos: [44, 20.5, 32], rot: [0, -0, 0]}}
+  - {place: p3702_13, pose: {pos: [-44, 20.9, 32], rot: [0, -0, 0]}}
+  - {place: p3703_88, pose: {pos: [-32, 20.9, 32], rot: [0, -0, 0]}}
+  - {place: p3703_89, pose: {pos: [-16, 20.9, 32], rot: [0, -0, 0]}}
+  - {place: p3703_90, pose: {pos: [0, 20.9, 32], rot: [0, -0, 0]}}
+  - {place: p3703_91, pose: {pos: [16, 20.9, 32], rot: [0, -0, 0]}}
+  - {place: p3703_92, pose: {pos: [32, 20.9, 32], rot: [0, -0, 0]}}
+  - {place: p3702_14, pose: {pos: [44, 20.9, 32], rot: [0, -0, 0]}}
+  - {place: p60479_103, pose: {pos: [-42, 22.1, 32], rot: [0, -0, 0]}}
+  - {place: p60479_104, pose: {pos: [-30, 22.1, 32], rot: [0, -0, 0]}}
+  - {place: p60479_105, pose: {pos: [-18, 22.1, 32], rot: [0, -0, 0]}}
+  - {place: p60479_106, pose: {pos: [-6, 22.1, 32], rot: [0, -0, 0]}}
+  - {place: p60479_107, pose: {pos: [6, 22.1, 32], rot: [0, -0, 0]}}
+  - {place: p60479_108, pose: {pos: [18, 22.1, 32], rot: [0, -0, 0]}}
+  - {place: p60479_109, pose: {pos: [30, 22.1, 32], rot: [0, -0, 0]}}
+  - {place: p60479_110, pose: {pos: [42, 22.1, 32], rot: [0, -0, 0]}}
+  - {place: p3703_93, pose: {pos: [-40, 22.5, 32], rot: [0, -0, 0]}}
+  - {place: p3703_94, pose: {pos: [-24, 22.5, 32], rot: [0, -0, 0]}}
+  - {place: p3703_95, pose: {pos: [-8, 22.5, 32], rot: [0, -0, 0]}}
+  - {place: p3703_96, pose: {pos: [8, 22.5, 32], rot: [0, -0, 0]}}
+  - {place: p3703_97, pose: {pos: [24, 22.5, 32], rot: [0, -0, 0]}}
+  - {place: p3703_98, pose: {pos: [40, 22.5, 32], rot: [0, -0, 0]}}
+  - {place: p3702_15, pose: {pos: [-44, 23.7, 32], rot: [0, -0, 0]}}
+  - {place: p3703_99, pose: {pos: [-32, 23.7, 32], rot: [0, -0, 0]}}
+  - {place: p3703_100, pose: {pos: [-16, 23.7, 32], rot: [0, -0, 0]}}
+  - {place: p3703_101, pose: {pos: [0, 23.7, 32], rot: [0, -0, 0]}}
+  - {place: p3703_102, pose: {pos: [16, 23.7, 32], rot: [0, -0, 0]}}
+  - {place: p3703_103, pose: {pos: [32, 23.7, 32], rot: [0, -0, 0]}}
+  - {place: p3702_16, pose: {pos: [44, 23.7, 32], rot: [0, -0, 0]}}
+  - {place: p3743_1, pose: {pos: [-46, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_2, pose: {pos: [-42, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_3, pose: {pos: [-38, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_4, pose: {pos: [-34, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_5, pose: {pos: [-30, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_6, pose: {pos: [-26, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_7, pose: {pos: [-22, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_8, pose: {pos: [-18, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_9, pose: {pos: [-14, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_10, pose: {pos: [-10, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_11, pose: {pos: [-6, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_12, pose: {pos: [-2, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_13, pose: {pos: [2, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_14, pose: {pos: [6, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_15, pose: {pos: [10, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_16, pose: {pos: [14, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_17, pose: {pos: [18, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_18, pose: {pos: [22, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_19, pose: {pos: [26, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_20, pose: {pos: [30, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_21, pose: {pos: [34, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_22, pose: {pos: [38, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_23, pose: {pos: [42, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3743_24, pose: {pos: [46, 18.9, 32], rot: [0, -0, 0]}}
+  - {place: p3004_4, pose: {pos: [-46, 14.5, -36.5], rot: [0, -0, 0]}}
+  - {place: p3004_5, pose: {pos: [-46, 14.5, 36.5], rot: [0, -0, 0]}}
+  - {place: p3004_6, pose: {pos: [46, 14.5, -36.5], rot: [0, -0, 0]}}
+  - {place: p3004_7, pose: {pos: [46, 14.5, 36.5], rot: [0, -0, 0]}}
+  - {place: p3703_104, pose: {pos: [-40, 24.1, -41.5], rot: [0, -0, 0]}}
+  - {place: p3703_105, pose: {pos: [-24, 24.1, -41.5], rot: [0, -0, 0]}}
+  - {place: p3703_106, pose: {pos: [-8, 24.1, -41.5], rot: [0, -0, 0]}}
+  - {place: p3703_107, pose: {pos: [8, 24.1, -41.5], rot: [0, -0, 0]}}
+  - {place: p3703_108, pose: {pos: [24, 24.1, -41.5], rot: [0, -0, 0]}}
+  - {place: p3703_109, pose: {pos: [40, 24.1, -41.5], rot: [0, -0, 0]}}
+  - {place: p3710_8, pose: {pos: [-46, 23.7, -41.5], rot: [0, -0, 0]}}
+  - {place: p60479_111, pose: {pos: [-38, 23.7, -41.5], rot: [0, -0, 0]}}
+  - {place: p60479_112, pose: {pos: [-26, 23.7, -41.5], rot: [0, -0, 0]}}
+  - {place: p60479_113, pose: {pos: [-14, 23.7, -41.5], rot: [0, -0, 0]}}
+  - {place: p60479_114, pose: {pos: [-2, 23.7, -41.5], rot: [0, -0, 0]}}
+  - {place: p60479_115, pose: {pos: [10, 23.7, -41.5], rot: [0, -0, 0]}}
+  - {place: p60479_116, pose: {pos: [22, 23.7, -41.5], rot: [0, -0, 0]}}
+  - {place: p60479_117, pose: {pos: [34, 23.7, -41.5], rot: [0, -0, 0]}}
+  - {place: p3460_8, pose: {pos: [44, 23.7, -41.5], rot: [0, -0, 0]}}
+  - {place: p3703_110, pose: {pos: [-34, 5.7, -41.5], rot: [0, -0, 0]}}
+  - {place: p3703_111, pose: {pos: [-18, 5.7, -41.5], rot: [0, -0, 0]}}
+  - {place: p3703_112, pose: {pos: [-2, 5.7, -41.5], rot: [0, -0, 0]}}
+  - {place: p3703_113, pose: {pos: [14, 5.7, -41.5], rot: [0, -0, 0]}}
+  - {place: p3703_114, pose: {pos: [30, 5.7, -41.5], rot: [0, -0, 0]}}
+  - {place: p3701_1, pose: {pos: [40, 5.7, -41.5], rot: [0, -0, 0]}}
+  - {place: p3623_7, pose: {pos: [-40.5, 6.9, -41.5], rot: [0, -0, 0]}}
+  - {place: p60479_118, pose: {pos: [-33, 6.9, -41.5], rot: [0, -0, 0]}}
+  - {place: p60479_119, pose: {pos: [-21, 6.9, -41.5], rot: [0, -0, 0]}}
+  - {place: p60479_120, pose: {pos: [-9, 6.9, -41.5], rot: [0, -0, 0]}}
+  - {place: p60479_121, pose: {pos: [3, 6.9, -41.5], rot: [0, -0, 0]}}
+  - {place: p60479_122, pose: {pos: [15, 6.9, -41.5], rot: [0, -0, 0]}}
+  - {place: p60479_123, pose: {pos: [27, 6.9, -41.5], rot: [0, -0, 0]}}
+  - {place: p3460_9, pose: {pos: [37, 6.9, -41.5], rot: [0, -0, 0]}}
+  - {place: p3024_1, pose: {pos: [41.5, 6.9, -41.5], rot: [0, -0, 0]}}
+  - {place: p3703_115, pose: {pos: [-40, 24.1, -42.5], rot: [0, -0, 0]}}
+  - {place: p3703_116, pose: {pos: [-24, 24.1, -42.5], rot: [0, -0, 0]}}
+  - {place: p3703_117, pose: {pos: [-8, 24.1, -42.5], rot: [0, -0, 0]}}
+  - {place: p3703_118, pose: {pos: [8, 24.1, -42.5], rot: [0, -0, 0]}}
+  - {place: p3703_119, pose: {pos: [24, 24.1, -42.5], rot: [0, -0, 0]}}
+  - {place: p3703_120, pose: {pos: [40, 24.1, -42.5], rot: [0, -0, 0]}}
+  - {place: p3710_9, pose: {pos: [-46, 23.7, -42.5], rot: [0, -0, 0]}}
+  - {place: p60479_124, pose: {pos: [-38, 23.7, -42.5], rot: [0, -0, 0]}}
+  - {place: p60479_125, pose: {pos: [-26, 23.7, -42.5], rot: [0, -0, 0]}}
+  - {place: p60479_126, pose: {pos: [-14, 23.7, -42.5], rot: [0, -0, 0]}}
+  - {place: p60479_127, pose: {pos: [-2, 23.7, -42.5], rot: [0, -0, 0]}}
+  - {place: p60479_128, pose: {pos: [10, 23.7, -42.5], rot: [0, -0, 0]}}
+  - {place: p60479_129, pose: {pos: [22, 23.7, -42.5], rot: [0, -0, 0]}}
+  - {place: p60479_130, pose: {pos: [34, 23.7, -42.5], rot: [0, -0, 0]}}
+  - {place: p3460_10, pose: {pos: [44, 23.7, -42.5], rot: [0, -0, 0]}}
+  - {place: p3703_121, pose: {pos: [-34, 5.7, -42.5], rot: [0, -0, 0]}}
+  - {place: p3703_122, pose: {pos: [-18, 5.7, -42.5], rot: [0, -0, 0]}}
+  - {place: p3703_123, pose: {pos: [-2, 5.7, -42.5], rot: [0, -0, 0]}}
+  - {place: p3703_124, pose: {pos: [14, 5.7, -42.5], rot: [0, -0, 0]}}
+  - {place: p3703_125, pose: {pos: [30, 5.7, -42.5], rot: [0, -0, 0]}}
+  - {place: p3701_2, pose: {pos: [40, 5.7, -42.5], rot: [0, -0, 0]}}
+  - {place: p3623_8, pose: {pos: [-40.5, 6.9, -42.5], rot: [0, -0, 0]}}
+  - {place: p60479_131, pose: {pos: [-33, 6.9, -42.5], rot: [0, -0, 0]}}
+  - {place: p60479_132, pose: {pos: [-21, 6.9, -42.5], rot: [0, -0, 0]}}
+  - {place: p60479_133, pose: {pos: [-9, 6.9, -42.5], rot: [0, -0, 0]}}
+  - {place: p60479_134, pose: {pos: [3, 6.9, -42.5], rot: [0, -0, 0]}}
+  - {place: p60479_135, pose: {pos: [15, 6.9, -42.5], rot: [0, -0, 0]}}
+  - {place: p60479_136, pose: {pos: [27, 6.9, -42.5], rot: [0, -0, 0]}}
+  - {place: p3460_11, pose: {pos: [37, 6.9, -42.5], rot: [0, -0, 0]}}
+  - {place: p3024_2, pose: {pos: [41.5, 6.9, -42.5], rot: [0, -0, 0]}}
+  - {place: p3001_1, pose: {pos: [-38, 7.3, -42], rot: [0, -0, 0]}}
+  - {place: p3001_2, pose: {pos: [-38, 8.5, -42], rot: [0, -0, 0]}}
+  - {place: p3001_3, pose: {pos: [-38, 9.7, -42], rot: [0, -0, 0]}}
+  - {place: p3001_4, pose: {pos: [-38, 10.9, -42], rot: [0, -0, 0]}}
+  - {place: p3001_5, pose: {pos: [-38, 12.1, -42], rot: [0, -0, 0]}}
+  - {place: p3001_6, pose: {pos: [-38, 13.3, -42], rot: [0, -0, 0]}}
+  - {place: p3001_7, pose: {pos: [-38, 14.5, -42], rot: [0, -0, 0]}}
+  - {place: p3001_8, pose: {pos: [-38, 15.7, -42], rot: [0, -0, 0]}}
+  - {place: p3001_9, pose: {pos: [-38, 16.9, -42], rot: [0, -0, 0]}}
+  - {place: p3001_10, pose: {pos: [-38, 18.1, -42], rot: [0, -0, 0]}}
+  - {place: p3001_11, pose: {pos: [-38, 19.3, -42], rot: [0, -0, 0]}}
+  - {place: p3001_12, pose: {pos: [-38, 20.5, -42], rot: [0, -0, 0]}}
+  - {place: p3001_13, pose: {pos: [-38, 21.7, -42], rot: [0, -0, 0]}}
+  - {place: p3020_1, pose: {pos: [-38, 22.9, -42], rot: [0, -0, 0]}}
+  - {place: p3020_2, pose: {pos: [-38, 23.3, -42], rot: [0, -0, 0]}}
+  - {place: p3703_126, pose: {pos: [-37.5, 1.3, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_127, pose: {pos: [-37.5, 2.9, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_128, pose: {pos: [-37.5, 4.5, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_129, pose: {pos: [-38.5, 1.3, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_130, pose: {pos: [-38.5, 2.9, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_131, pose: {pos: [-38.5, 4.5, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_132, pose: {pos: [-39.5, 1.3, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_133, pose: {pos: [-39.5, 2.9, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_134, pose: {pos: [-39.5, 4.5, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_135, pose: {pos: [-40.5, 1.3, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_136, pose: {pos: [-40.5, 2.9, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_137, pose: {pos: [-40.5, 4.5, -41], rot: [-0, 90, 0]}}
+  - {place: plate_2x16_1, pose: {pos: [-38, 0.9, -41], rot: [-0, 90, 0]}}
+  - {place: plate_2x16_2, pose: {pos: [-40, 0.9, -41], rot: [-0, 90, 0]}}
+  - {place: p3069b_1, pose: {pos: [-38, 0.5, -33.5], rot: [0, -0, 0]}}
+  - {place: p3004_8, pose: {pos: [-38, -0.3, -35.5], rot: [0, -0, 0]}}
+  - {place: p3005_4, pose: {pos: [-40.5, -0.3, -33.5], rot: [0, -0, 0]}}
+  - {place: p3031_1, pose: {pos: [-39, 2.5, -42], rot: [0, -0, 0]}}
+  - {place: p3710_10, pose: {pos: [-37.5, 2.5, -47], rot: [-0, 90, 0]}}
+  - {place: p3024_3, pose: {pos: [-37.5, 2.5, -44.5], rot: [-0, 90, 0]}}
+  - {place: p3666_1, pose: {pos: [-37.5, 2.5, -37], rot: [-0, 90, 0]}}
+  - {place: p3024_4, pose: {pos: [-37.5, 2.5, -33.5], rot: [-0, 90, 0]}}
+  - {place: p3710_11, pose: {pos: [-38.5, 2.5, -47], rot: [-0, 90, 0]}}
+  - {place: p3024_5, pose: {pos: [-38.5, 2.5, -44.5], rot: [-0, 90, 0]}}
+  - {place: p3666_2, pose: {pos: [-38.5, 2.5, -37], rot: [-0, 90, 0]}}
+  - {place: p3024_6, pose: {pos: [-38.5, 2.5, -33.5], rot: [-0, 90, 0]}}
+  - {place: p3710_12, pose: {pos: [-39.5, 2.5, -47], rot: [-0, 90, 0]}}
+  - {place: p3024_7, pose: {pos: [-39.5, 2.5, -44.5], rot: [-0, 90, 0]}}
+  - {place: p3666_3, pose: {pos: [-39.5, 2.5, -37], rot: [-0, 90, 0]}}
+  - {place: p3024_8, pose: {pos: [-39.5, 2.5, -33.5], rot: [-0, 90, 0]}}
+  - {place: p3710_13, pose: {pos: [-40.5, 2.5, -47], rot: [-0, 90, 0]}}
+  - {place: p3024_9, pose: {pos: [-40.5, 2.5, -44.5], rot: [-0, 90, 0]}}
+  - {place: p3666_4, pose: {pos: [-40.5, 2.5, -37], rot: [-0, 90, 0]}}
+  - {place: p3024_10, pose: {pos: [-40.5, 2.5, -33.5], rot: [-0, 90, 0]}}
+  - {place: p3031_2, pose: {pos: [-39, 4.1, -42], rot: [0, -0, 0]}}
+  - {place: p3710_14, pose: {pos: [-37.5, 4.1, -47], rot: [-0, 90, 0]}}
+  - {place: p3024_11, pose: {pos: [-37.5, 4.1, -44.5], rot: [-0, 90, 0]}}
+  - {place: p3666_5, pose: {pos: [-37.5, 4.1, -37], rot: [-0, 90, 0]}}
+  - {place: p3024_12, pose: {pos: [-37.5, 4.1, -33.5], rot: [-0, 90, 0]}}
+  - {place: p3710_15, pose: {pos: [-38.5, 4.1, -47], rot: [-0, 90, 0]}}
+  - {place: p3024_13, pose: {pos: [-38.5, 4.1, -44.5], rot: [-0, 90, 0]}}
+  - {place: p3666_6, pose: {pos: [-38.5, 4.1, -37], rot: [-0, 90, 0]}}
+  - {place: p3024_14, pose: {pos: [-38.5, 4.1, -33.5], rot: [-0, 90, 0]}}
+  - {place: p3710_16, pose: {pos: [-39.5, 4.1, -47], rot: [-0, 90, 0]}}
+  - {place: p3024_15, pose: {pos: [-39.5, 4.1, -44.5], rot: [-0, 90, 0]}}
+  - {place: p3666_7, pose: {pos: [-39.5, 4.1, -37], rot: [-0, 90, 0]}}
+  - {place: p3024_16, pose: {pos: [-39.5, 4.1, -33.5], rot: [-0, 90, 0]}}
+  - {place: p3710_17, pose: {pos: [-40.5, 4.1, -47], rot: [-0, 90, 0]}}
+  - {place: p3024_17, pose: {pos: [-40.5, 4.1, -44.5], rot: [-0, 90, 0]}}
+  - {place: p3666_8, pose: {pos: [-40.5, 4.1, -37], rot: [-0, 90, 0]}}
+  - {place: p3024_18, pose: {pos: [-40.5, 4.1, -33.5], rot: [-0, 90, 0]}}
+  - {place: p3001_14, pose: {pos: [38, 7.3, -42], rot: [0, -0, 0]}}
+  - {place: p3001_15, pose: {pos: [38, 8.5, -42], rot: [0, -0, 0]}}
+  - {place: p3001_16, pose: {pos: [38, 9.7, -42], rot: [0, -0, 0]}}
+  - {place: p3001_17, pose: {pos: [38, 10.9, -42], rot: [0, -0, 0]}}
+  - {place: p3001_18, pose: {pos: [38, 12.1, -42], rot: [0, -0, 0]}}
+  - {place: p3001_19, pose: {pos: [38, 13.3, -42], rot: [0, -0, 0]}}
+  - {place: p3001_20, pose: {pos: [38, 14.5, -42], rot: [0, -0, 0]}}
+  - {place: p3001_21, pose: {pos: [38, 15.7, -42], rot: [0, -0, 0]}}
+  - {place: p3001_22, pose: {pos: [38, 16.9, -42], rot: [0, -0, 0]}}
+  - {place: p3001_23, pose: {pos: [38, 18.1, -42], rot: [0, -0, 0]}}
+  - {place: p3001_24, pose: {pos: [38, 19.3, -42], rot: [0, -0, 0]}}
+  - {place: p3001_25, pose: {pos: [38, 20.5, -42], rot: [0, -0, 0]}}
+  - {place: p3001_26, pose: {pos: [38, 21.7, -42], rot: [0, -0, 0]}}
+  - {place: p3020_3, pose: {pos: [38, 22.9, -42], rot: [0, -0, 0]}}
+  - {place: p3020_4, pose: {pos: [38, 23.3, -42], rot: [0, -0, 0]}}
+  - {place: p3703_138, pose: {pos: [37.5, 1.3, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_139, pose: {pos: [37.5, 2.9, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_140, pose: {pos: [37.5, 4.5, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_141, pose: {pos: [38.5, 1.3, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_142, pose: {pos: [38.5, 2.9, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_143, pose: {pos: [38.5, 4.5, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_144, pose: {pos: [39.5, 1.3, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_145, pose: {pos: [39.5, 2.9, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_146, pose: {pos: [39.5, 4.5, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_147, pose: {pos: [40.5, 1.3, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_148, pose: {pos: [40.5, 2.9, -41], rot: [-0, 90, 0]}}
+  - {place: p3703_149, pose: {pos: [40.5, 4.5, -41], rot: [-0, 90, 0]}}
+  - {place: plate_2x16_3, pose: {pos: [38, 0.9, -41], rot: [-0, 90, 0]}}
+  - {place: plate_2x16_4, pose: {pos: [40, 0.9, -41], rot: [-0, 90, 0]}}
+  - {place: p3069b_2, pose: {pos: [38, 0.5, -33.5], rot: [0, -0, 0]}}
+  - {place: p3004_9, pose: {pos: [38, -0.3, -35.5], rot: [0, -0, 0]}}
+  - {place: p3005_5, pose: {pos: [40.5, -0.3, -33.5], rot: [0, -0, 0]}}
+  - {place: p3031_3, pose: {pos: [39, 2.5, -42], rot: [0, -0, 0]}}
+  - {place: p3710_18, pose: {pos: [37.5, 2.5, -47], rot: [-0, 90, 0]}}
+  - {place: p3024_19, pose: {pos: [37.5, 2.5, -44.5], rot: [-0, 90, 0]}}
+  - {place: p3666_9, pose: {pos: [37.5, 2.5, -37], rot: [-0, 90, 0]}}
+  - {place: p3024_20, pose: {pos: [37.5, 2.5, -33.5], rot: [-0, 90, 0]}}
+  - {place: p3710_19, pose: {pos: [38.5, 2.5, -47], rot: [-0, 90, 0]}}
+  - {place: p3024_21, pose: {pos: [38.5, 2.5, -44.5], rot: [-0, 90, 0]}}
+  - {place: p3666_10, pose: {pos: [38.5, 2.5, -37], rot: [-0, 90, 0]}}
+  - {place: p3024_22, pose: {pos: [38.5, 2.5, -33.5], rot: [-0, 90, 0]}}
+  - {place: p3710_20, pose: {pos: [39.5, 2.5, -47], rot: [-0, 90, 0]}}
+  - {place: p3024_23, pose: {pos: [39.5, 2.5, -44.5], rot: [-0, 90, 0]}}
+  - {place: p3666_11, pose: {pos: [39.5, 2.5, -37], rot: [-0, 90, 0]}}
+  - {place: p3024_24, pose: {pos: [39.5, 2.5, -33.5], rot: [-0, 90, 0]}}
+  - {place: p3710_21, pose: {pos: [40.5, 2.5, -47], rot: [-0, 90, 0]}}
+  - {place: p3024_25, pose: {pos: [40.5, 2.5, -44.5], rot: [-0, 90, 0]}}
+  - {place: p3666_12, pose: {pos: [40.5, 2.5, -37], rot: [-0, 90, 0]}}
+  - {place: p3024_26, pose: {pos: [40.5, 2.5, -33.5], rot: [-0, 90, 0]}}
+  - {place: p3031_4, pose: {pos: [39, 4.1, -42], rot: [0, -0, 0]}}
+  - {place: p3710_22, pose: {pos: [37.5, 4.1, -47], rot: [-0, 90, 0]}}
+  - {place: p3024_27, pose: {pos: [37.5, 4.1, -44.5], rot: [-0, 90, 0]}}
+  - {place: p3666_13, pose: {pos: [37.5, 4.1, -37], rot: [-0, 90, 0]}}
+  - {place: p3024_28, pose: {pos: [37.5, 4.1, -33.5], rot: [-0, 90, 0]}}
+  - {place: p3710_23, pose: {pos: [38.5, 4.1, -47], rot: [-0, 90, 0]}}
+  - {place: p3024_29, pose: {pos: [38.5, 4.1, -44.5], rot: [-0, 90, 0]}}
+  - {place: p3666_14, pose: {pos: [38.5, 4.1, -37], rot: [-0, 90, 0]}}
+  - {place: p3024_30, pose: {pos: [38.5, 4.1, -33.5], rot: [-0, 90, 0]}}
+  - {place: p3710_24, pose: {pos: [39.5, 4.1, -47], rot: [-0, 90, 0]}}
+  - {place: p3024_31, pose: {pos: [39.5, 4.1, -44.5], rot: [-0, 90, 0]}}
+  - {place: p3666_15, pose: {pos: [39.5, 4.1, -37], rot: [-0, 90, 0]}}
+  - {place: p3024_32, pose: {pos: [39.5, 4.1, -33.5], rot: [-0, 90, 0]}}
+  - {place: p3710_25, pose: {pos: [40.5, 4.1, -47], rot: [-0, 90, 0]}}
+  - {place: p3024_33, pose: {pos: [40.5, 4.1, -44.5], rot: [-0, 90, 0]}}
+  - {place: p3666_16, pose: {pos: [40.5, 4.1, -37], rot: [-0, 90, 0]}}
+  - {place: p3024_34, pose: {pos: [40.5, 4.1, -33.5], rot: [-0, 90, 0]}}
+  - {place: p3703_150, pose: {pos: [-40, 24.1, 41.5], rot: [0, -0, 0]}}
+  - {place: p3703_151, pose: {pos: [-24, 24.1, 41.5], rot: [0, -0, 0]}}
+  - {place: p3703_152, pose: {pos: [-8, 24.1, 41.5], rot: [0, -0, 0]}}
+  - {place: p3703_153, pose: {pos: [8, 24.1, 41.5], rot: [0, -0, 0]}}
+  - {place: p3703_154, pose: {pos: [24, 24.1, 41.5], rot: [0, -0, 0]}}
+  - {place: p3703_155, pose: {pos: [40, 24.1, 41.5], rot: [0, -0, 0]}}
+  - {place: p3710_26, pose: {pos: [-46, 23.7, 41.5], rot: [0, -0, 0]}}
+  - {place: p60479_137, pose: {pos: [-38, 23.7, 41.5], rot: [0, -0, 0]}}
+  - {place: p60479_138, pose: {pos: [-26, 23.7, 41.5], rot: [0, -0, 0]}}
+  - {place: p60479_139, pose: {pos: [-14, 23.7, 41.5], rot: [0, -0, 0]}}
+  - {place: p60479_140, pose: {pos: [-2, 23.7, 41.5], rot: [0, -0, 0]}}
+  - {place: p60479_141, pose: {pos: [10, 23.7, 41.5], rot: [0, -0, 0]}}
+  - {place: p60479_142, pose: {pos: [22, 23.7, 41.5], rot: [0, -0, 0]}}
+  - {place: p60479_143, pose: {pos: [34, 23.7, 41.5], rot: [0, -0, 0]}}
+  - {place: p3460_12, pose: {pos: [44, 23.7, 41.5], rot: [0, -0, 0]}}
+  - {place: p3703_156, pose: {pos: [-34, 5.7, 41.5], rot: [0, -0, 0]}}
+  - {place: p3703_157, pose: {pos: [-18, 5.7, 41.5], rot: [0, -0, 0]}}
+  - {place: p3703_158, pose: {pos: [-2, 5.7, 41.5], rot: [0, -0, 0]}}
+  - {place: p3703_159, pose: {pos: [14, 5.7, 41.5], rot: [0, -0, 0]}}
+  - {place: p3703_160, pose: {pos: [30, 5.7, 41.5], rot: [0, -0, 0]}}
+  - {place: p3701_3, pose: {pos: [40, 5.7, 41.5], rot: [0, -0, 0]}}
+  - {place: p3623_9, pose: {pos: [-40.5, 6.9, 41.5], rot: [0, -0, 0]}}
+  - {place: p60479_144, pose: {pos: [-33, 6.9, 41.5], rot: [0, -0, 0]}}
+  - {place: p60479_145, pose: {pos: [-21, 6.9, 41.5], rot: [0, -0, 0]}}
+  - {place: p60479_146, pose: {pos: [-9, 6.9, 41.5], rot: [0, -0, 0]}}
+  - {place: p60479_147, pose: {pos: [3, 6.9, 41.5], rot: [0, -0, 0]}}
+  - {place: p60479_148, pose: {pos: [15, 6.9, 41.5], rot: [0, -0, 0]}}
+  - {place: p60479_149, pose: {pos: [27, 6.9, 41.5], rot: [0, -0, 0]}}
+  - {place: p3460_13, pose: {pos: [37, 6.9, 41.5], rot: [0, -0, 0]}}
+  - {place: p3024_35, pose: {pos: [41.5, 6.9, 41.5], rot: [0, -0, 0]}}
+  - {place: p3703_161, pose: {pos: [-40, 24.1, 42.5], rot: [0, -0, 0]}}
+  - {place: p3703_162, pose: {pos: [-24, 24.1, 42.5], rot: [0, -0, 0]}}
+  - {place: p3703_163, pose: {pos: [-8, 24.1, 42.5], rot: [0, -0, 0]}}
+  - {place: p3703_164, pose: {pos: [8, 24.1, 42.5], rot: [0, -0, 0]}}
+  - {place: p3703_165, pose: {pos: [24, 24.1, 42.5], rot: [0, -0, 0]}}
+  - {place: p3703_166, pose: {pos: [40, 24.1, 42.5], rot: [0, -0, 0]}}
+  - {place: p3710_27, pose: {pos: [-46, 23.7, 42.5], rot: [0, -0, 0]}}
+  - {place: p60479_150, pose: {pos: [-38, 23.7, 42.5], rot: [0, -0, 0]}}
+  - {place: p60479_151, pose: {pos: [-26, 23.7, 42.5], rot: [0, -0, 0]}}
+  - {place: p60479_152, pose: {pos: [-14, 23.7, 42.5], rot: [0, -0, 0]}}
+  - {place: p60479_153, pose: {pos: [-2, 23.7, 42.5], rot: [0, -0, 0]}}
+  - {place: p60479_154, pose: {pos: [10, 23.7, 42.5], rot: [0, -0, 0]}}
+  - {place: p60479_155, pose: {pos: [22, 23.7, 42.5], rot: [0, -0, 0]}}
+  - {place: p60479_156, pose: {pos: [34, 23.7, 42.5], rot: [0, -0, 0]}}
+  - {place: p3460_14, pose: {pos: [44, 23.7, 42.5], rot: [0, -0, 0]}}
+  - {place: p3703_167, pose: {pos: [-34, 5.7, 42.5], rot: [0, -0, 0]}}
+  - {place: p3703_168, pose: {pos: [-18, 5.7, 42.5], rot: [0, -0, 0]}}
+  - {place: p3703_169, pose: {pos: [-2, 5.7, 42.5], rot: [0, -0, 0]}}
+  - {place: p3703_170, pose: {pos: [14, 5.7, 42.5], rot: [0, -0, 0]}}
+  - {place: p3703_171, pose: {pos: [30, 5.7, 42.5], rot: [0, -0, 0]}}
+  - {place: p3701_4, pose: {pos: [40, 5.7, 42.5], rot: [0, -0, 0]}}
+  - {place: p3623_10, pose: {pos: [-40.5, 6.9, 42.5], rot: [0, -0, 0]}}
+  - {place: p60479_157, pose: {pos: [-33, 6.9, 42.5], rot: [0, -0, 0]}}
+  - {place: p60479_158, pose: {pos: [-21, 6.9, 42.5], rot: [0, -0, 0]}}
+  - {place: p60479_159, pose: {pos: [-9, 6.9, 42.5], rot: [0, -0, 0]}}
+  - {place: p60479_160, pose: {pos: [3, 6.9, 42.5], rot: [0, -0, 0]}}
+  - {place: p60479_161, pose: {pos: [15, 6.9, 42.5], rot: [0, -0, 0]}}
+  - {place: p60479_162, pose: {pos: [27, 6.9, 42.5], rot: [0, -0, 0]}}
+  - {place: p3460_15, pose: {pos: [37, 6.9, 42.5], rot: [0, -0, 0]}}
+  - {place: p3024_36, pose: {pos: [41.5, 6.9, 42.5], rot: [0, -0, 0]}}
+  - {place: p3001_27, pose: {pos: [-38, 7.3, 42], rot: [0, -0, 0]}}
+  - {place: p3001_28, pose: {pos: [-38, 8.5, 42], rot: [0, -0, 0]}}
+  - {place: p3001_29, pose: {pos: [-38, 9.7, 42], rot: [0, -0, 0]}}
+  - {place: p3001_30, pose: {pos: [-38, 10.9, 42], rot: [0, -0, 0]}}
+  - {place: p3001_31, pose: {pos: [-38, 12.1, 42], rot: [0, -0, 0]}}
+  - {place: p3001_32, pose: {pos: [-38, 13.3, 42], rot: [0, -0, 0]}}
+  - {place: p3001_33, pose: {pos: [-38, 14.5, 42], rot: [0, -0, 0]}}
+  - {place: p3001_34, pose: {pos: [-38, 15.7, 42], rot: [0, -0, 0]}}
+  - {place: p3001_35, pose: {pos: [-38, 16.9, 42], rot: [0, -0, 0]}}
+  - {place: p3001_36, pose: {pos: [-38, 18.1, 42], rot: [0, -0, 0]}}
+  - {place: p3001_37, pose: {pos: [-38, 19.3, 42], rot: [0, -0, 0]}}
+  - {place: p3001_38, pose: {pos: [-38, 20.5, 42], rot: [0, -0, 0]}}
+  - {place: p3001_39, pose: {pos: [-38, 21.7, 42], rot: [0, -0, 0]}}
+  - {place: p3020_5, pose: {pos: [-38, 22.9, 42], rot: [0, -0, 0]}}
+  - {place: p3020_6, pose: {pos: [-38, 23.3, 42], rot: [0, -0, 0]}}
+  - {place: p3703_172, pose: {pos: [-37.5, 1.3, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_173, pose: {pos: [-37.5, 2.9, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_174, pose: {pos: [-37.5, 4.5, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_175, pose: {pos: [-38.5, 1.3, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_176, pose: {pos: [-38.5, 2.9, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_177, pose: {pos: [-38.5, 4.5, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_178, pose: {pos: [-39.5, 1.3, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_179, pose: {pos: [-39.5, 2.9, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_180, pose: {pos: [-39.5, 4.5, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_181, pose: {pos: [-40.5, 1.3, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_182, pose: {pos: [-40.5, 2.9, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_183, pose: {pos: [-40.5, 4.5, 41], rot: [-0, 90, 0]}}
+  - {place: plate_2x16_5, pose: {pos: [-38, 0.9, 41], rot: [-0, 90, 0]}}
+  - {place: plate_2x16_6, pose: {pos: [-40, 0.9, 41], rot: [-0, 90, 0]}}
+  - {place: p3069b_3, pose: {pos: [-38, 0.5, 33.5], rot: [0, -0, 0]}}
+  - {place: p3004_10, pose: {pos: [-38, -0.3, 35.5], rot: [0, -0, 0]}}
+  - {place: p3005_6, pose: {pos: [-40.5, -0.3, 33.5], rot: [0, -0, 0]}}
+  - {place: p3031_5, pose: {pos: [-39, 2.5, 42], rot: [0, -0, 0]}}
+  - {place: p3666_17, pose: {pos: [-37.5, 2.5, 36], rot: [-0, 90, 0]}}
+  - {place: p3024_37, pose: {pos: [-37.5, 2.5, 39.5], rot: [-0, 90, 0]}}
+  - {place: p3710_28, pose: {pos: [-37.5, 2.5, 46], rot: [-0, 90, 0]}}
+  - {place: p3024_38, pose: {pos: [-37.5, 2.5, 48.5], rot: [-0, 90, 0]}}
+  - {place: p3666_18, pose: {pos: [-38.5, 2.5, 36], rot: [-0, 90, 0]}}
+  - {place: p3024_39, pose: {pos: [-38.5, 2.5, 39.5], rot: [-0, 90, 0]}}
+  - {place: p3710_29, pose: {pos: [-38.5, 2.5, 46], rot: [-0, 90, 0]}}
+  - {place: p3024_40, pose: {pos: [-38.5, 2.5, 48.5], rot: [-0, 90, 0]}}
+  - {place: p3666_19, pose: {pos: [-39.5, 2.5, 36], rot: [-0, 90, 0]}}
+  - {place: p3024_41, pose: {pos: [-39.5, 2.5, 39.5], rot: [-0, 90, 0]}}
+  - {place: p3710_30, pose: {pos: [-39.5, 2.5, 46], rot: [-0, 90, 0]}}
+  - {place: p3024_42, pose: {pos: [-39.5, 2.5, 48.5], rot: [-0, 90, 0]}}
+  - {place: p3666_20, pose: {pos: [-40.5, 2.5, 36], rot: [-0, 90, 0]}}
+  - {place: p3024_43, pose: {pos: [-40.5, 2.5, 39.5], rot: [-0, 90, 0]}}
+  - {place: p3710_31, pose: {pos: [-40.5, 2.5, 46], rot: [-0, 90, 0]}}
+  - {place: p3024_44, pose: {pos: [-40.5, 2.5, 48.5], rot: [-0, 90, 0]}}
+  - {place: p3031_6, pose: {pos: [-39, 4.1, 42], rot: [0, -0, 0]}}
+  - {place: p3666_21, pose: {pos: [-37.5, 4.1, 36], rot: [-0, 90, 0]}}
+  - {place: p3024_45, pose: {pos: [-37.5, 4.1, 39.5], rot: [-0, 90, 0]}}
+  - {place: p3710_32, pose: {pos: [-37.5, 4.1, 46], rot: [-0, 90, 0]}}
+  - {place: p3024_46, pose: {pos: [-37.5, 4.1, 48.5], rot: [-0, 90, 0]}}
+  - {place: p3666_22, pose: {pos: [-38.5, 4.1, 36], rot: [-0, 90, 0]}}
+  - {place: p3024_47, pose: {pos: [-38.5, 4.1, 39.5], rot: [-0, 90, 0]}}
+  - {place: p3710_33, pose: {pos: [-38.5, 4.1, 46], rot: [-0, 90, 0]}}
+  - {place: p3024_48, pose: {pos: [-38.5, 4.1, 48.5], rot: [-0, 90, 0]}}
+  - {place: p3666_23, pose: {pos: [-39.5, 4.1, 36], rot: [-0, 90, 0]}}
+  - {place: p3024_49, pose: {pos: [-39.5, 4.1, 39.5], rot: [-0, 90, 0]}}
+  - {place: p3710_34, pose: {pos: [-39.5, 4.1, 46], rot: [-0, 90, 0]}}
+  - {place: p3024_50, pose: {pos: [-39.5, 4.1, 48.5], rot: [-0, 90, 0]}}
+  - {place: p3666_24, pose: {pos: [-40.5, 4.1, 36], rot: [-0, 90, 0]}}
+  - {place: p3024_51, pose: {pos: [-40.5, 4.1, 39.5], rot: [-0, 90, 0]}}
+  - {place: p3710_35, pose: {pos: [-40.5, 4.1, 46], rot: [-0, 90, 0]}}
+  - {place: p3024_52, pose: {pos: [-40.5, 4.1, 48.5], rot: [-0, 90, 0]}}
+  - {place: p3001_40, pose: {pos: [38, 7.3, 42], rot: [0, -0, 0]}}
+  - {place: p3001_41, pose: {pos: [38, 8.5, 42], rot: [0, -0, 0]}}
+  - {place: p3001_42, pose: {pos: [38, 9.7, 42], rot: [0, -0, 0]}}
+  - {place: p3001_43, pose: {pos: [38, 10.9, 42], rot: [0, -0, 0]}}
+  - {place: p3001_44, pose: {pos: [38, 12.1, 42], rot: [0, -0, 0]}}
+  - {place: p3001_45, pose: {pos: [38, 13.3, 42], rot: [0, -0, 0]}}
+  - {place: p3001_46, pose: {pos: [38, 14.5, 42], rot: [0, -0, 0]}}
+  - {place: p3001_47, pose: {pos: [38, 15.7, 42], rot: [0, -0, 0]}}
+  - {place: p3001_48, pose: {pos: [38, 16.9, 42], rot: [0, -0, 0]}}
+  - {place: p3001_49, pose: {pos: [38, 18.1, 42], rot: [0, -0, 0]}}
+  - {place: p3001_50, pose: {pos: [38, 19.3, 42], rot: [0, -0, 0]}}
+  - {place: p3001_51, pose: {pos: [38, 20.5, 42], rot: [0, -0, 0]}}
+  - {place: p3001_52, pose: {pos: [38, 21.7, 42], rot: [0, -0, 0]}}
+  - {place: p3020_7, pose: {pos: [38, 22.9, 42], rot: [0, -0, 0]}}
+  - {place: p3020_8, pose: {pos: [38, 23.3, 42], rot: [0, -0, 0]}}
+  - {place: p3703_184, pose: {pos: [37.5, 1.3, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_185, pose: {pos: [37.5, 2.9, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_186, pose: {pos: [37.5, 4.5, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_187, pose: {pos: [38.5, 1.3, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_188, pose: {pos: [38.5, 2.9, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_189, pose: {pos: [38.5, 4.5, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_190, pose: {pos: [39.5, 1.3, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_191, pose: {pos: [39.5, 2.9, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_192, pose: {pos: [39.5, 4.5, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_193, pose: {pos: [40.5, 1.3, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_194, pose: {pos: [40.5, 2.9, 41], rot: [-0, 90, 0]}}
+  - {place: p3703_195, pose: {pos: [40.5, 4.5, 41], rot: [-0, 90, 0]}}
+  - {place: plate_2x16_7, pose: {pos: [38, 0.9, 41], rot: [-0, 90, 0]}}
+  - {place: plate_2x16_8, pose: {pos: [40, 0.9, 41], rot: [-0, 90, 0]}}
+  - {place: p3069b_4, pose: {pos: [38, 0.5, 33.5], rot: [0, -0, 0]}}
+  - {place: p3004_11, pose: {pos: [38, -0.3, 35.5], rot: [0, -0, 0]}}
+  - {place: p3005_7, pose: {pos: [40.5, -0.3, 33.5], rot: [0, -0, 0]}}
+  - {place: p3031_7, pose: {pos: [39, 2.5, 42], rot: [0, -0, 0]}}
+  - {place: p3666_25, pose: {pos: [37.5, 2.5, 36], rot: [-0, 90, 0]}}
+  - {place: p3024_53, pose: {pos: [37.5, 2.5, 39.5], rot: [-0, 90, 0]}}
+  - {place: p3710_36, pose: {pos: [37.5, 2.5, 46], rot: [-0, 90, 0]}}
+  - {place: p3024_54, pose: {pos: [37.5, 2.5, 48.5], rot: [-0, 90, 0]}}
+  - {place: p3666_26, pose: {pos: [38.5, 2.5, 36], rot: [-0, 90, 0]}}
+  - {place: p3024_55, pose: {pos: [38.5, 2.5, 39.5], rot: [-0, 90, 0]}}
+  - {place: p3710_37, pose: {pos: [38.5, 2.5, 46], rot: [-0, 90, 0]}}
+  - {place: p3024_56, pose: {pos: [38.5, 2.5, 48.5], rot: [-0, 90, 0]}}
+  - {place: p3666_27, pose: {pos: [39.5, 2.5, 36], rot: [-0, 90, 0]}}
+  - {place: p3024_57, pose: {pos: [39.5, 2.5, 39.5], rot: [-0, 90, 0]}}
+  - {place: p3710_38, pose: {pos: [39.5, 2.5, 46], rot: [-0, 90, 0]}}
+  - {place: p3024_58, pose: {pos: [39.5, 2.5, 48.5], rot: [-0, 90, 0]}}
+  - {place: p3666_28, pose: {pos: [40.5, 2.5, 36], rot: [-0, 90, 0]}}
+  - {place: p3024_59, pose: {pos: [40.5, 2.5, 39.5], rot: [-0, 90, 0]}}
+  - {place: p3710_39, pose: {pos: [40.5, 2.5, 46], rot: [-0, 90, 0]}}
+  - {place: p3024_60, pose: {pos: [40.5, 2.5, 48.5], rot: [-0, 90, 0]}}
+  - {place: p3031_8, pose: {pos: [39, 4.1, 42], rot: [0, -0, 0]}}
+  - {place: p3666_29, pose: {pos: [37.5, 4.1, 36], rot: [-0, 90, 0]}}
+  - {place: p3024_61, pose: {pos: [37.5, 4.1, 39.5], rot: [-0, 90, 0]}}
+  - {place: p3710_40, pose: {pos: [37.5, 4.1, 46], rot: [-0, 90, 0]}}
+  - {place: p3024_62, pose: {pos: [37.5, 4.1, 48.5], rot: [-0, 90, 0]}}
+  - {place: p3666_30, pose: {pos: [38.5, 4.1, 36], rot: [-0, 90, 0]}}
+  - {place: p3024_63, pose: {pos: [38.5, 4.1, 39.5], rot: [-0, 90, 0]}}
+  - {place: p3710_41, pose: {pos: [38.5, 4.1, 46], rot: [-0, 90, 0]}}
+  - {place: p3024_64, pose: {pos: [38.5, 4.1, 48.5], rot: [-0, 90, 0]}}
+  - {place: p3666_31, pose: {pos: [39.5, 4.1, 36], rot: [-0, 90, 0]}}
+  - {place: p3024_65, pose: {pos: [39.5, 4.1, 39.5], rot: [-0, 90, 0]}}
+  - {place: p3710_42, pose: {pos: [39.5, 4.1, 46], rot: [-0, 90, 0]}}
+  - {place: p3024_66, pose: {pos: [39.5, 4.1, 48.5], rot: [-0, 90, 0]}}
+  - {place: p3666_32, pose: {pos: [40.5, 4.1, 36], rot: [-0, 90, 0]}}
+  - {place: p3024_67, pose: {pos: [40.5, 4.1, 39.5], rot: [-0, 90, 0]}}
+  - {place: p3710_43, pose: {pos: [40.5, 4.1, 46], rot: [-0, 90, 0]}}
+  - {place: p3024_68, pose: {pos: [40.5, 4.1, 48.5], rot: [-0, 90, 0]}}
+  - {place: p2653_1, pose: {pos: [-6, 15.3, -35.5], rot: [0, -0, 0]}}
+  - {place: p2653_2, pose: {pos: [6, 15.3, -35.5], rot: [0, -0, 0]}}
+  - {place: plate_2x16_9, pose: {pos: [0, 14.9, -35], rot: [0, -0, 0]}}
+  - {place: p2653_3, pose: {pos: [-6, 15.3, 35.5], rot: [180, -0, 180]}}
+  - {place: p2653_4, pose: {pos: [6, 15.3, 35.5], rot: [180, -0, 180]}}
+  - {place: plate_2x16_10, pose: {pos: [0, 14.9, 35], rot: [0, -0, 0]}}
+  - {place: p3703_196, pose: {pos: [-5.5, 8.9, -32], rot: [-0, 90, 0]}}
+  - {place: p3703_197, pose: {pos: [-5.5, 8.9, -16], rot: [-0, 90, 0]}}
+  - {place: p3703_198, pose: {pos: [-5.5, 8.9, 0], rot: [-0, 90, 0]}}
+  - {place: p3703_199, pose: {pos: [-5.5, 8.9, 16], rot: [-0, 90, 0]}}
+  - {place: p3703_200, pose: {pos: [-5.5, 8.9, 32], rot: [-0, 90, 0]}}
+  - {place: p3710_44, pose: {pos: [-5.5, 10.1, -38], rot: [-0, 90, 0]}}
+  - {place: p60479_163, pose: {pos: [-5.5, 10.1, -30], rot: [-0, 90, 0]}}
+  - {place: p60479_164, pose: {pos: [-5.5, 10.1, -18], rot: [-0, 90, 0]}}
+  - {place: p60479_165, pose: {pos: [-5.5, 10.1, -6], rot: [-0, 90, 0]}}
+  - {place: p60479_166, pose: {pos: [-5.5, 10.1, 6], rot: [-0, 90, 0]}}
+  - {place: p60479_167, pose: {pos: [-5.5, 10.1, 18], rot: [-0, 90, 0]}}
+  - {place: p60479_168, pose: {pos: [-5.5, 10.1, 30], rot: [-0, 90, 0]}}
+  - {place: p3710_45, pose: {pos: [-5.5, 10.1, 38], rot: [-0, 90, 0]}}
+  - {place: p3702_17, pose: {pos: [-5.5, 10.5, -36], rot: [-0, 90, 0]}}
+  - {place: p3703_201, pose: {pos: [-5.5, 10.5, -24], rot: [-0, 90, 0]}}
+  - {place: p3703_202, pose: {pos: [-5.5, 10.5, -8], rot: [-0, 90, 0]}}
+  - {place: p3703_203, pose: {pos: [-5.5, 10.5, 8], rot: [-0, 90, 0]}}
+  - {place: p3703_204, pose: {pos: [-5.5, 10.5, 24], rot: [-0, 90, 0]}}
+  - {place: p3702_18, pose: {pos: [-5.5, 10.5, 36], rot: [-0, 90, 0]}}
+  - {place: p60479_169, pose: {pos: [-5.5, 11.7, -34], rot: [-0, 90, 0]}}
+  - {place: p60479_170, pose: {pos: [-5.5, 11.7, -22], rot: [-0, 90, 0]}}
+  - {place: p60479_171, pose: {pos: [-5.5, 11.7, -10], rot: [-0, 90, 0]}}
+  - {place: p60479_172, pose: {pos: [-5.5, 11.7, 2], rot: [-0, 90, 0]}}
+  - {place: p60479_173, pose: {pos: [-5.5, 11.7, 14], rot: [-0, 90, 0]}}
+  - {place: p60479_174, pose: {pos: [-5.5, 11.7, 26], rot: [-0, 90, 0]}}
+  - {place: p3460_16, pose: {pos: [-5.5, 11.7, 36], rot: [-0, 90, 0]}}
+  - {place: p3703_205, pose: {pos: [-5.5, 12.1, -32], rot: [-0, 90, 0]}}
+  - {place: p3703_206, pose: {pos: [-5.5, 12.1, -16], rot: [-0, 90, 0]}}
+  - {place: p3703_207, pose: {pos: [-5.5, 12.1, 0], rot: [-0, 90, 0]}}
+  - {place: p3703_208, pose: {pos: [-5.5, 12.1, 16], rot: [-0, 90, 0]}}
+  - {place: p3703_209, pose: {pos: [-5.5, 12.1, 32], rot: [-0, 90, 0]}}
+  - {place: p3702_19, pose: {pos: [-5.5, 13.7, -36], rot: [-0, 90, 0]}}
+  - {place: p3703_210, pose: {pos: [-5.5, 13.7, -24], rot: [-0, 90, 0]}}
+  - {place: p3703_211, pose: {pos: [-5.5, 13.7, -8], rot: [-0, 90, 0]}}
+  - {place: p3703_212, pose: {pos: [-5.5, 13.7, 8], rot: [-0, 90, 0]}}
+  - {place: p3703_213, pose: {pos: [-5.5, 13.7, 24], rot: [-0, 90, 0]}}
+  - {place: p3702_20, pose: {pos: [-5.5, 13.7, 36], rot: [-0, 90, 0]}}
+  - {place: p3703_214, pose: {pos: [5.5, 8.9, -32], rot: [-0, 90, 0]}}
+  - {place: p3703_215, pose: {pos: [5.5, 8.9, -16], rot: [-0, 90, 0]}}
+  - {place: p3703_216, pose: {pos: [5.5, 8.9, 0], rot: [-0, 90, 0]}}
+  - {place: p3703_217, pose: {pos: [5.5, 8.9, 16], rot: [-0, 90, 0]}}
+  - {place: p3703_218, pose: {pos: [5.5, 8.9, 32], rot: [-0, 90, 0]}}
+  - {place: p3710_46, pose: {pos: [5.5, 10.1, -38], rot: [-0, 90, 0]}}
+  - {place: p60479_175, pose: {pos: [5.5, 10.1, -30], rot: [-0, 90, 0]}}
+  - {place: p60479_176, pose: {pos: [5.5, 10.1, -18], rot: [-0, 90, 0]}}
+  - {place: p60479_177, pose: {pos: [5.5, 10.1, -6], rot: [-0, 90, 0]}}
+  - {place: p60479_178, pose: {pos: [5.5, 10.1, 6], rot: [-0, 90, 0]}}
+  - {place: p60479_179, pose: {pos: [5.5, 10.1, 18], rot: [-0, 90, 0]}}
+  - {place: p60479_180, pose: {pos: [5.5, 10.1, 30], rot: [-0, 90, 0]}}
+  - {place: p3710_47, pose: {pos: [5.5, 10.1, 38], rot: [-0, 90, 0]}}
+  - {place: p3702_21, pose: {pos: [5.5, 10.5, -36], rot: [-0, 90, 0]}}
+  - {place: p3703_219, pose: {pos: [5.5, 10.5, -24], rot: [-0, 90, 0]}}
+  - {place: p3703_220, pose: {pos: [5.5, 10.5, -8], rot: [-0, 90, 0]}}
+  - {place: p3703_221, pose: {pos: [5.5, 10.5, 8], rot: [-0, 90, 0]}}
+  - {place: p3703_222, pose: {pos: [5.5, 10.5, 24], rot: [-0, 90, 0]}}
+  - {place: p3702_22, pose: {pos: [5.5, 10.5, 36], rot: [-0, 90, 0]}}
+  - {place: p60479_181, pose: {pos: [5.5, 11.7, -34], rot: [-0, 90, 0]}}
+  - {place: p60479_182, pose: {pos: [5.5, 11.7, -22], rot: [-0, 90, 0]}}
+  - {place: p60479_183, pose: {pos: [5.5, 11.7, -10], rot: [-0, 90, 0]}}
+  - {place: p60479_184, pose: {pos: [5.5, 11.7, 2], rot: [-0, 90, 0]}}
+  - {place: p60479_185, pose: {pos: [5.5, 11.7, 14], rot: [-0, 90, 0]}}
+  - {place: p60479_186, pose: {pos: [5.5, 11.7, 26], rot: [-0, 90, 0]}}
+  - {place: p3460_17, pose: {pos: [5.5, 11.7, 36], rot: [-0, 90, 0]}}
+  - {place: p3703_223, pose: {pos: [5.5, 12.1, -32], rot: [-0, 90, 0]}}
+  - {place: p3703_224, pose: {pos: [5.5, 12.1, -16], rot: [-0, 90, 0]}}
+  - {place: p3703_225, pose: {pos: [5.5, 12.1, 0], rot: [-0, 90, 0]}}
+  - {place: p3703_226, pose: {pos: [5.5, 12.1, 16], rot: [-0, 90, 0]}}
+  - {place: p3703_227, pose: {pos: [5.5, 12.1, 32], rot: [-0, 90, 0]}}
+  - {place: p3702_23, pose: {pos: [5.5, 13.7, -36], rot: [-0, 90, 0]}}
+  - {place: p3703_228, pose: {pos: [5.5, 13.7, -24], rot: [-0, 90, 0]}}
+  - {place: p3703_229, pose: {pos: [5.5, 13.7, -8], rot: [-0, 90, 0]}}
+  - {place: p3703_230, pose: {pos: [5.5, 13.7, 8], rot: [-0, 90, 0]}}
+  - {place: p3703_231, pose: {pos: [5.5, 13.7, 24], rot: [-0, 90, 0]}}
+  - {place: p3702_24, pose: {pos: [5.5, 13.7, 36], rot: [-0, 90, 0]}}
+  - {place: p3703_232, pose: {pos: [7.5, 8.9, -32], rot: [-0, 90, 0]}}
+  - {place: p3703_233, pose: {pos: [7.5, 8.9, -16], rot: [-0, 90, 0]}}
+  - {place: p3703_234, pose: {pos: [7.5, 8.9, 0], rot: [-0, 90, 0]}}
+  - {place: p3703_235, pose: {pos: [7.5, 8.9, 16], rot: [-0, 90, 0]}}
+  - {place: p3703_236, pose: {pos: [7.5, 8.9, 32], rot: [-0, 90, 0]}}
+  - {place: p3710_48, pose: {pos: [7.5, 10.1, -38], rot: [-0, 90, 0]}}
+  - {place: p60479_187, pose: {pos: [7.5, 10.1, -30], rot: [-0, 90, 0]}}
+  - {place: p60479_188, pose: {pos: [7.5, 10.1, -18], rot: [-0, 90, 0]}}
+  - {place: p60479_189, pose: {pos: [7.5, 10.1, -6], rot: [-0, 90, 0]}}
+  - {place: p60479_190, pose: {pos: [7.5, 10.1, 6], rot: [-0, 90, 0]}}
+  - {place: p60479_191, pose: {pos: [7.5, 10.1, 18], rot: [-0, 90, 0]}}
+  - {place: p60479_192, pose: {pos: [7.5, 10.1, 30], rot: [-0, 90, 0]}}
+  - {place: p3710_49, pose: {pos: [7.5, 10.1, 38], rot: [-0, 90, 0]}}
+  - {place: p3702_25, pose: {pos: [7.5, 10.5, -36], rot: [-0, 90, 0]}}
+  - {place: p3703_237, pose: {pos: [7.5, 10.5, -24], rot: [-0, 90, 0]}}
+  - {place: p3703_238, pose: {pos: [7.5, 10.5, -8], rot: [-0, 90, 0]}}
+  - {place: p3703_239, pose: {pos: [7.5, 10.5, 8], rot: [-0, 90, 0]}}
+  - {place: p3703_240, pose: {pos: [7.5, 10.5, 24], rot: [-0, 90, 0]}}
+  - {place: p3702_26, pose: {pos: [7.5, 10.5, 36], rot: [-0, 90, 0]}}
+  - {place: p60479_193, pose: {pos: [7.5, 11.7, -34], rot: [-0, 90, 0]}}
+  - {place: p60479_194, pose: {pos: [7.5, 11.7, -22], rot: [-0, 90, 0]}}
+  - {place: p60479_195, pose: {pos: [7.5, 11.7, -10], rot: [-0, 90, 0]}}
+  - {place: p60479_196, pose: {pos: [7.5, 11.7, 2], rot: [-0, 90, 0]}}
+  - {place: p60479_197, pose: {pos: [7.5, 11.7, 14], rot: [-0, 90, 0]}}
+  - {place: p60479_198, pose: {pos: [7.5, 11.7, 26], rot: [-0, 90, 0]}}
+  - {place: p3460_18, pose: {pos: [7.5, 11.7, 36], rot: [-0, 90, 0]}}
+  - {place: p3703_241, pose: {pos: [7.5, 12.1, -32], rot: [-0, 90, 0]}}
+  - {place: p3703_242, pose: {pos: [7.5, 12.1, -16], rot: [-0, 90, 0]}}
+  - {place: p3703_243, pose: {pos: [7.5, 12.1, 0], rot: [-0, 90, 0]}}
+  - {place: p3703_244, pose: {pos: [7.5, 12.1, 16], rot: [-0, 90, 0]}}
+  - {place: p3703_245, pose: {pos: [7.5, 12.1, 32], rot: [-0, 90, 0]}}
+  - {place: p3702_27, pose: {pos: [7.5, 13.7, -36], rot: [-0, 90, 0]}}
+  - {place: p3703_246, pose: {pos: [7.5, 13.7, -24], rot: [-0, 90, 0]}}
+  - {place: p3703_247, pose: {pos: [7.5, 13.7, -8], rot: [-0, 90, 0]}}
+  - {place: p3703_248, pose: {pos: [7.5, 13.7, 8], rot: [-0, 90, 0]}}
+  - {place: p3703_249, pose: {pos: [7.5, 13.7, 24], rot: [-0, 90, 0]}}
+  - {place: p3702_28, pose: {pos: [7.5, 13.7, 36], rot: [-0, 90, 0]}}
+  - {place: p4510_25, pose: {pos: [-5.5, 8.5, -36], rot: [-0, -90, 0]}}
+  - {place: p4510_26, pose: {pos: [-5.5, 8.5, -28], rot: [-0, -90, 0]}}
+  - {place: p4510_27, pose: {pos: [-5.5, 8.5, -20], rot: [-0, -90, 0]}}
+  - {place: p4510_28, pose: {pos: [-5.5, 8.5, -12], rot: [-0, -90, 0]}}
+  - {place: p4510_29, pose: {pos: [-5.5, 8.5, -4], rot: [-0, -90, 0]}}
+  - {place: p4510_30, pose: {pos: [-5.5, 8.5, 4], rot: [-0, -90, 0]}}
+  - {place: p4510_31, pose: {pos: [-5.5, 8.5, 12], rot: [-0, -90, 0]}}
+  - {place: p4510_32, pose: {pos: [-5.5, 8.5, 20], rot: [-0, -90, 0]}}
+  - {place: p4510_33, pose: {pos: [-5.5, 8.5, 28], rot: [-0, -90, 0]}}
+  - {place: p4510_34, pose: {pos: [-5.5, 8.5, 36], rot: [-0, -90, 0]}}
+  - {place: p3004_12, pose: {pos: [-5.5, 7.3, -38], rot: [-0, 90, 0]}}
+  - {place: p3004_13, pose: {pos: [-5.5, 7.3, 38], rot: [-0, 90, 0]}}
+  - {place: p4510_35, pose: {pos: [5.5, 8.5, -36], rot: [-0, 90, 0]}}
+  - {place: p4510_36, pose: {pos: [5.5, 8.5, -28], rot: [-0, 90, 0]}}
+  - {place: p4510_37, pose: {pos: [5.5, 8.5, -20], rot: [-0, 90, 0]}}
+  - {place: p4510_38, pose: {pos: [5.5, 8.5, -12], rot: [-0, 90, 0]}}
+  - {place: p4510_39, pose: {pos: [5.5, 8.5, -4], rot: [-0, 90, 0]}}
+  - {place: p4510_40, pose: {pos: [5.5, 8.5, 4], rot: [-0, 90, 0]}}
+  - {place: p4510_41, pose: {pos: [5.5, 8.5, 12], rot: [-0, 90, 0]}}
+  - {place: p4510_42, pose: {pos: [5.5, 8.5, 20], rot: [-0, 90, 0]}}
+  - {place: p4510_43, pose: {pos: [5.5, 8.5, 28], rot: [-0, 90, 0]}}
+  - {place: p4510_44, pose: {pos: [5.5, 8.5, 36], rot: [-0, 90, 0]}}
+  - {place: p3004_14, pose: {pos: [5.5, 7.3, -38], rot: [-0, 90, 0]}}
+  - {place: p3004_15, pose: {pos: [5.5, 7.3, 38], rot: [-0, 90, 0]}}
+  - {place: p3743_25, pose: {pos: [7.5, 8.5, -38], rot: [-0, 90, 0]}}
+  - {place: p3743_26, pose: {pos: [7.5, 8.5, -34], rot: [-0, 90, 0]}}
+  - {place: p3743_27, pose: {pos: [7.5, 8.5, -30], rot: [-0, 90, 0]}}
+  - {place: p3743_28, pose: {pos: [7.5, 8.5, -26], rot: [-0, 90, 0]}}
+  - {place: p3743_29, pose: {pos: [7.5, 8.5, -22], rot: [-0, 90, 0]}}
+  - {place: p3743_30, pose: {pos: [7.5, 8.5, -18], rot: [-0, 90, 0]}}
+  - {place: p3743_31, pose: {pos: [7.5, 8.5, -14], rot: [-0, 90, 0]}}
+  - {place: p3743_32, pose: {pos: [7.5, 8.5, -10], rot: [-0, 90, 0]}}
+  - {place: p3743_33, pose: {pos: [7.5, 8.5, -6], rot: [-0, 90, 0]}}
+  - {place: p3743_34, pose: {pos: [7.5, 8.5, -2], rot: [-0, 90, 0]}}
+  - {place: p3743_35, pose: {pos: [7.5, 8.5, 2], rot: [-0, 90, 0]}}
+  - {place: p3743_36, pose: {pos: [7.5, 8.5, 6], rot: [-0, 90, 0]}}
+  - {place: p3743_37, pose: {pos: [7.5, 8.5, 10], rot: [-0, 90, 0]}}
+  - {place: p3743_38, pose: {pos: [7.5, 8.5, 14], rot: [-0, 90, 0]}}
+  - {place: p3743_39, pose: {pos: [7.5, 8.5, 18], rot: [-0, 90, 0]}}
+  - {place: p3743_40, pose: {pos: [7.5, 8.5, 22], rot: [-0, 90, 0]}}
+  - {place: p3743_41, pose: {pos: [7.5, 8.5, 26], rot: [-0, 90, 0]}}
+  - {place: p3743_42, pose: {pos: [7.5, 8.5, 30], rot: [-0, 90, 0]}}
+  - {place: p3743_43, pose: {pos: [7.5, 8.5, 34], rot: [-0, 90, 0]}}
+  - {place: p3743_44, pose: {pos: [7.5, 8.5, 38], rot: [-0, 90, 0]}}
+  - {place: plate_2x16_11, pose: {pos: [1, 13.3, -35], rot: [0, -0, 0]}}
+  - {place: plate_2x16_12, pose: {pos: [1, 13.3, 35], rot: [0, -0, 0]}}
+  - {place: p3710_50, pose: {pos: [-5.5, 13.3, -38], rot: [-0, 90, 0]}}
+  - {place: p60479_199, pose: {pos: [-5.5, 13.3, -28], rot: [-0, 90, 0]}}
+  - {place: p60479_200, pose: {pos: [-5.5, 13.3, -16], rot: [-0, 90, 0]}}
+  - {place: p60479_201, pose: {pos: [-5.5, 13.3, -4], rot: [-0, 90, 0]}}
+  - {place: p60479_202, pose: {pos: [-5.5, 13.3, 8], rot: [-0, 90, 0]}}
+  - {place: p60479_203, pose: {pos: [-5.5, 13.3, 20], rot: [-0, 90, 0]}}
+  - {place: p3460_19, pose: {pos: [-5.5, 13.3, 30], rot: [-0, 90, 0]}}
+  - {place: p3710_51, pose: {pos: [-5.5, 13.3, 38], rot: [-0, 90, 0]}}
+  - {place: p3710_52, pose: {pos: [5.5, 13.3, -38], rot: [-0, 90, 0]}}
+  - {place: p60479_204, pose: {pos: [5.5, 13.3, -28], rot: [-0, 90, 0]}}
+  - {place: p60479_205, pose: {pos: [5.5, 13.3, -16], rot: [-0, 90, 0]}}
+  - {place: p60479_206, pose: {pos: [5.5, 13.3, -4], rot: [-0, 90, 0]}}
+  - {place: p60479_207, pose: {pos: [5.5, 13.3, 8], rot: [-0, 90, 0]}}
+  - {place: p60479_208, pose: {pos: [5.5, 13.3, 20], rot: [-0, 90, 0]}}
+  - {place: p3460_20, pose: {pos: [5.5, 13.3, 30], rot: [-0, 90, 0]}}
+  - {place: p3710_53, pose: {pos: [5.5, 13.3, 38], rot: [-0, 90, 0]}}
+  - {place: p3710_54, pose: {pos: [7.5, 13.3, -38], rot: [-0, 90, 0]}}
+  - {place: p60479_209, pose: {pos: [7.5, 13.3, -28], rot: [-0, 90, 0]}}
+  - {place: p60479_210, pose: {pos: [7.5, 13.3, -16], rot: [-0, 90, 0]}}
+  - {place: p60479_211, pose: {pos: [7.5, 13.3, -4], rot: [-0, 90, 0]}}
+  - {place: p60479_212, pose: {pos: [7.5, 13.3, 8], rot: [-0, 90, 0]}}
+  - {place: p60479_213, pose: {pos: [7.5, 13.3, 20], rot: [-0, 90, 0]}}
+  - {place: p3460_21, pose: {pos: [7.5, 13.3, 30], rot: [-0, 90, 0]}}
+  - {place: p3710_55, pose: {pos: [7.5, 13.3, 38], rot: [-0, 90, 0]}}
+  - {place: p54696p01_1, pose: {pos: [3.5, 18.2, 28], rot: [-90, -0, 0]}}
+  - {place: beam_5_1, pose: {pos: [5.5, 18.2, 27], rot: [-90, -90, 0]}}
+  - {place: pin_friction_1, pose: {pos: [5, 19.2, 27], rot: [-90, -0, 0]}}
+  - {place: pin_3_friction_1, pose: {pos: [5.5, 17.2, 27], rot: [-90, -0, 0]}}
+  - {place: beam_5_2, pose: {pos: [5.5, 18.2, 29], rot: [-90, -90, 0]}}
+  - {place: pin_friction_2, pose: {pos: [5, 19.2, 29], rot: [-90, -0, 0]}}
+  - {place: pin_3_friction_2, pose: {pos: [5.5, 17.2, 29], rot: [-90, -0, 0]}}
+  - {place: beam_7_1, pose: {pos: [6.5, 17.2, 28], rot: [0, -0, -90]}}
+  - {place: beam_L_3x5_1, pose: {pos: [8.5, 18.2, 25], rot: [90, -90, 0]}}
+  - {place: beam_1_1, pose: {pos: [7.5, 17.2, 25], rot: [0, -0, -90]}}
+  - {place: pin_3_friction_3, pose: {pos: [7.5, 17.2, 25], rot: [-90, -0, 0]}}
+  - {place: axle_6_1, pose: {pos: [6.75, 14.2, 25], rot: [-90, -0, 0]}}
+  - {place: beam_1_2, pose: {pos: [6.5, 14.2, 25], rot: [0, -0, -90]}}
+  - {place: bush_half_toothed_1, pose: {pos: [9.275, 14.2, 25], rot: [-0, 90, 0]}}
+  - {place: axle_6_2, pose: {pos: [6.75, 14.2, 26], rot: [-90, -0, 0]}}
+  - {place: beam_1_3, pose: {pos: [6.5, 14.2, 26], rot: [0, -0, -90]}}
+  - {place: bush_half_toothed_2, pose: {pos: [9.275, 14.2, 26], rot: [-0, 90, 0]}}
+  - {place: beam_L_3x5_2, pose: {pos: [8.5, 18.2, 31], rot: [90, 90, 0]}}
+  - {place: beam_1_4, pose: {pos: [7.5, 17.2, 31], rot: [0, -0, -90]}}
+  - {place: pin_3_friction_4, pose: {pos: [7.5, 17.2, 31], rot: [-90, -0, 0]}}
+  - {place: axle_6_3, pose: {pos: [6.75, 14.2, 31], rot: [-90, -0, 0]}}
+  - {place: beam_1_5, pose: {pos: [6.5, 14.2, 31], rot: [0, -0, -90]}}
+  - {place: bush_half_toothed_3, pose: {pos: [9.275, 14.2, 31], rot: [-0, 90, 0]}}
+  - {place: axle_6_4, pose: {pos: [6.75, 14.2, 30], rot: [-90, -0, 0]}}
+  - {place: beam_1_6, pose: {pos: [6.5, 14.2, 30], rot: [0, -0, -90]}}
+  - {place: bush_half_toothed_4, pose: {pos: [9.275, 14.2, 30], rot: [-0, 90, 0]}}
+  - {place: gear_8_1, pose: {pos: [3.5, 18.2, 32], rot: [0, -0, -11.25]}}
+  - {place: axle_4_1, pose: {pos: [3.5, 18.2, 31.5], rot: [-78.75, 90, 0]}}
+  - {place: bush_half_toothed_5, pose: {pos: [3.5, 18.2, 31], rot: [180, -0, 168.75]}}
+  - {place: bush_half_toothed_6, pose: {pos: [3.5, 18.2, 32.775], rot: [180, -0, 168.75]}}
+  - {place: p45601_1, pose: {pos: [6.5, 20.7, 0], rot: [0, -0, 0]}}
+  - {place: beam_7_2, pose: {pos: [2.5, 19.2, -4], rot: [-90, -90, 0]}}
+  - {place: pin_friction_3, pose: {pos: [3, 18.2, -4], rot: [-90, -0, 0]}}
+  - {place: pin_friction_4, pose: {pos: [3, 19.2, -4], rot: [-90, -0, 0]}}
+  - {place: pin_friction_5, pose: {pos: [3, 20.2, -4], rot: [-90, -0, 0]}}
+  - {place: p71708_1, pose: {pos: [4.5, 14.2, -4], rot: [-90, -90, 0]}}
+  - {place: axle_4_2, pose: {pos: [5, 14.2, -4], rot: [-90, -0, 0]}}
+  - {place: bush_half_toothed_7, pose: {pos: [3.725, 14.2, -4], rot: [-0, 90, 0]}}
+  - {place: bush_half_toothed_8, pose: {pos: [6.275, 14.2, -4], rot: [-0, 90, 0]}}
+  - {place: pin_friction_6, pose: {pos: [5, 14.2, -3], rot: [-90, -0, 0]}}
+  - {place: beam_1_7, pose: {pos: [3.5, 16.2, -4], rot: [0, -0, -90]}}
+  - {place: pin_3_friction_5, pose: {pos: [3.5, 16.2, -4], rot: [-90, -0, 0]}}
+  - {place: beam_7_3, pose: {pos: [2.5, 19.2, 4], rot: [-90, -90, 0]}}
+  - {place: pin_friction_7, pose: {pos: [3, 18.2, 4], rot: [-90, -0, 0]}}
+  - {place: pin_friction_8, pose: {pos: [3, 19.2, 4], rot: [-90, -0, 0]}}
+  - {place: pin_friction_9, pose: {pos: [3, 20.2, 4], rot: [-90, -0, 0]}}
+  - {place: p71708_2, pose: {pos: [4.5, 14.2, 4], rot: [-90, 90, 0]}}
+  - {place: axle_4_3, pose: {pos: [5, 14.2, 4], rot: [-90, -0, 0]}}
+  - {place: bush_half_toothed_9, pose: {pos: [3.725, 14.2, 4], rot: [-0, 90, 0]}}
+  - {place: bush_half_toothed_10, pose: {pos: [6.275, 14.2, 4], rot: [-0, 90, 0]}}
+  - {place: pin_friction_10, pose: {pos: [5, 14.2, 3], rot: [-90, -0, 0]}}
+  - {place: beam_1_8, pose: {pos: [3.5, 16.2, 4], rot: [0, -0, -90]}}
+  - {place: pin_3_friction_6, pose: {pos: [3.5, 16.2, 4], rot: [-90, -0, 0]}}
+  - {place: p2653_5, pose: {pos: [-4.5, 8.1, -1.5], rot: [-0, 90, 0]}}
+  - {place: p2653_6, pose: {pos: [-4.5, 8.1, 2.5], rot: [-0, 90, 0]}}
+  - {place: plate_2x16_13, pose: {pos: [-5, 7.7, 0.5], rot: [-0, 90, 0]}}
+  - {place: p2653_7, pose: {pos: [4.5, 8.1, -1.5], rot: [-0, -90, 0]}}
+  - {place: p2653_8, pose: {pos: [4.5, 8.1, 2.5], rot: [-0, -90, 0]}}
+  - {place: plate_2x16_14, pose: {pos: [5, 7.7, 0.5], rot: [-0, 90, 0]}}
+  - {place: p60479_214, pose: {pos: [0, 7.3, -6], rot: [0, -0, 0]}}
+  - {place: p4477_4, pose: {pos: [11, 7.3, -6], rot: [0, -0, 0]}}
+  - {place: p3009_1, pose: {pos: [-3, 6.1, -6], rot: [0, -0, 0]}}
+  - {place: p3703_250, pose: {pos: [8, 6.1, -6], rot: [0, -0, 0]}}
+  - {place: p60479_215, pose: {pos: [0, 7.3, 7], rot: [0, -0, 0]}}
+  - {place: p4477_5, pose: {pos: [11, 7.3, 7], rot: [0, -0, 0]}}
+  - {place: p3009_2, pose: {pos: [-3, 6.1, 7], rot: [0, -0, 0]}}
+  - {place: p3703_251, pose: {pos: [8, 6.1, 7], rot: [0, -0, 0]}}
+  - {place: p3666_33, pose: {pos: [15.5, 7.7, -4.5], rot: [-0, 90, 0]}}
+  - {place: p3020_9, pose: {pos: [15, 7.7, 0.5], rot: [-0, 90, 0]}}
+  - {place: p3666_34, pose: {pos: [15.5, 7.7, 5.5], rot: [-0, 90, 0]}}
+  - {place: p6112_4, pose: {pos: [15.5, 6.5, 0.5], rot: [-0, 90, 0]}}
+  - {place: beam_7_4, pose: {pos: [14.5, 8.6, 0], rot: [0, -0, 0]}}
+  - {place: pin_half_1, pose: {pos: [14.5, 8.1, 0], rot: [0, -0, -90]}}
+  - {place: pin_half_2, pose: {pos: [14.5, 8.1, 1], rot: [0, -0, -90]}}
+  - {place: axle_4_4, pose: {pos: [14.5, 7.7, -3], rot: [0, -0, 90]}}
+  - {place: bush_half_toothed_11, pose: {pos: [14.5, 9.375, -3], rot: [90, -0, 180]}}
+  - {place: p15100_1, pose: {pos: [14.5, 6.8, -3], rot: [-0, -90, 0]}}
+  - {place: axle_4_5, pose: {pos: [14.5, 7.7, 3], rot: [0, -0, 90]}}
+  - {place: bush_half_toothed_12, pose: {pos: [14.5, 9.375, 3], rot: [90, -0, 180]}}
+  - {place: p15100_2, pose: {pos: [14.5, 6.8, 3], rot: [-0, 90, 0]}}
+  - {place: p54696p01_2, pose: {pos: [11.5, 7.8, 0], rot: [-90, -90, 0]}}
+  - {place: beam_7_5, pose: {pos: [11.5, 6.8, -2], rot: [90, -0, 90]}}
+  - {place: pin_friction_11, pose: {pos: [10.5, 6.8, -1.5], rot: [-90, -90, 0]}}
+  - {place: pin_friction_12, pose: {pos: [12.5, 6.8, -1.5], rot: [-90, -90, 0]}}
+  - {place: beam_7_6, pose: {pos: [11.5, 6.8, 2], rot: [90, -0, 90]}}
+  - {place: pin_friction_13, pose: {pos: [10.5, 6.8, 1.5], rot: [-90, -90, 0]}}
+  - {place: pin_friction_14, pose: {pos: [12.5, 6.8, 1.5], rot: [-90, -90, 0]}}
+  - {place: gear_8_2, pose: {pos: [7.5, 7.8, 0], rot: [90, -0, 90]}}
+  - {place: axle_4_6, pose: {pos: [8, 7.8, 0], rot: [-90, -0, 0]}}
+  - {place: bush_half_toothed_13, pose: {pos: [6.725, 7.8, 0], rot: [-0, 90, 0]}}
+  - {place: bush_half_toothed_14, pose: {pos: [8.5, 7.8, 0], rot: [-0, 90, 0]}}
+  - {place: p2609dc01_1, pose: {pos: [0, 5.1, 0], rot: [0, -0, 0]}}
+  - {place: pchess_custom_board_gasket_00_1, pose: {pos: [-38, 0.25, -33.5], rot: [0, -0, 0]}}
+  - {place: pchess_custom_board_gasket_01_1, pose: {pos: [-38, 0.25, 33.5], rot: [0, -0, 0]}}
+  - {place: pchess_custom_board_gasket_02_1, pose: {pos: [38, 0.25, -33.5], rot: [0, -0, 0]}}
+  - {place: pchess_custom_board_gasket_03_1, pose: {pos: [38, 0.25, 33.5], rot: [0, -0, 0]}}
+  - {place: pchess_custom_glass_632x552x2mm_1, pose: {pos: [0, 0, 0], rot: [0, -0, 0]}}
+  - {place: p30159bc01_1, pose: {pos: [-10.5, -1.075, -24.5], rot: [180, -0, 180]}}
+  - {place: p3942c_1, pose: {pos: [-10.5, -3.475, -24.5], rot: [180, -0, 180]}}
+  - {place: tile_1x1_round_1, pose: {pos: [-10.5, -3.875, -24.5], rot: [180, -0, 180]}}
+  - {place: p30159bc01_2, pose: {pos: [10.5, -1.075, -24.5], rot: [180, -0, 180]}}
+  - {place: p3942c_2, pose: {pos: [10.5, -3.475, -24.5], rot: [180, -0, 180]}}
+  - {place: tile_1x1_round_2, pose: {pos: [10.5, -3.875, -24.5], rot: [180, -0, 180]}}
+  - {place: p30159bc01_3, pose: {pos: [3.5, -1.075, -24.5], rot: [180, -0, 180]}}
+  - {place: brick_2x2_round_1, pose: {pos: [3.5, -2.275, -24.5], rot: [180, -0, 180]}}
+  - {place: brick_2x2_round_2, pose: {pos: [3.5, -3.475, -24.5], rot: [180, -0, 180]}}
+  - {place: brick_2x2_round_3, pose: {pos: [3.5, -4.675, -24.5], rot: [180, -0, 180]}}
+  - {place: plate_2x2_jumper_1, pose: {pos: [3.5, -5.075, -24.5], rot: [180, -0, 180]}}
+  - {place: p3062b_1, pose: {pos: [3.5, -6.275, -24.5], rot: [180, -0, 180]}}
+  - {place: tile_1x1_round_3, pose: {pos: [3.5, -6.675, -24.5], rot: [180, -0, 180]}}
+  - {place: p30159bc01_4, pose: {pos: [-17.5, -1.075, -24.5], rot: [180, -0, 180]}}
+  - {place: p3039_1, pose: {pos: [-17.5, -2.275, -25], rot: [180, -0, 180]}}
+  - {place: p3004_16, pose: {pos: [-17.5, -3.475, -25], rot: [180, -0, 180]}}
+  - {place: p3069b_5, pose: {pos: [-17.5, -3.875, -25], rot: [180, -0, 180]}}
+  - {place: p30159bc01_5, pose: {pos: [17.5, -1.075, -24.5], rot: [180, -0, 180]}}
+  - {place: p3039_2, pose: {pos: [17.5, -2.275, -25], rot: [180, -0, 180]}}
+  - {place: p3004_17, pose: {pos: [17.5, -3.475, -25], rot: [180, -0, 180]}}
+  - {place: p3069b_6, pose: {pos: [17.5, -3.875, -25], rot: [180, -0, 180]}}
+  - {place: p30159bc01_6, pose: {pos: [-24.5, -1.075, -17.5], rot: [180, -0, 180]}}
+  - {place: p30367c_1, pose: {pos: [-24.5, -2.275, -17.5], rot: [180, -0, 180]}}
+  - {place: p30159bc01_7, pose: {pos: [-17.5, -1.075, -17.5], rot: [180, -0, 180]}}
+  - {place: p30367c_2, pose: {pos: [-17.5, -2.275, -17.5], rot: [180, -0, 180]}}
+  - {place: p30159bc01_8, pose: {pos: [-10.5, -1.075, -17.5], rot: [180, -0, 180]}}
+  - {place: p30367c_3, pose: {pos: [-10.5, -2.275, -17.5], rot: [180, -0, 180]}}
+  - {place: p30159bc01_9, pose: {pos: [-3.5, -1.075, -17.5], rot: [180, -0, 180]}}
+  - {place: p30367c_4, pose: {pos: [-3.5, -2.275, -17.5], rot: [180, -0, 180]}}
+  - {place: p30159bc01_10, pose: {pos: [3.5, -1.075, -17.5], rot: [180, -0, 180]}}
+  - {place: p30367c_5, pose: {pos: [3.5, -2.275, -17.5], rot: [180, -0, 180]}}
+  - {place: p30159bc01_11, pose: {pos: [10.5, -1.075, -17.5], rot: [180, -0, 180]}}
+  - {place: p30367c_6, pose: {pos: [10.5, -2.275, -17.5], rot: [180, -0, 180]}}
+  - {place: p30159bc01_12, pose: {pos: [17.5, -1.075, -17.5], rot: [180, -0, 180]}}
+  - {place: p30367c_7, pose: {pos: [17.5, -2.275, -17.5], rot: [180, -0, 180]}}
+  - {place: p30159bc01_13, pose: {pos: [24.5, -1.075, -17.5], rot: [180, -0, 180]}}
+  - {place: p30367c_8, pose: {pos: [24.5, -2.275, -17.5], rot: [180, -0, 180]}}
+  - {place: p30159bc01_14, pose: {pos: [-3.5, -1.075, -24.5], rot: [180, -0, 180]}}
+  - {place: brick_2x2_round_4, pose: {pos: [-3.5, -2.275, -24.5], rot: [180, -0, 180]}}
+  - {place: brick_2x2_round_5, pose: {pos: [-3.5, -3.475, -24.5], rot: [180, -0, 180]}}
+  - {place: plate_2x2_round_axle_1, pose: {pos: [-3.5, -3.875, -24.5], rot: [180, -0, 180]}}
+  - {place: p6141_1, pose: {pos: [-3, -4.275, -24], rot: [180, -0, 180]}}
+  - {place: p6141_2, pose: {pos: [-3, -4.275, -25], rot: [180, -0, 180]}}
+  - {place: p6141_3, pose: {pos: [-4, -4.275, -24], rot: [180, -0, 180]}}
+  - {place: p6141_4, pose: {pos: [-4, -4.275, -25], rot: [180, -0, 180]}}
+  - {place: p30159bc01_15, pose: {pos: [-24.5, -1.075, -24.5], rot: [180, -0, 180]}}
+  - {place: brick_2x2_round_6, pose: {pos: [-24.5, -2.275, -24.5], rot: [180, -0, 180]}}
+  - {place: plate_2x2_round_axle_2, pose: {pos: [-24.5, -2.675, -24.5], rot: [180, -0, 180]}}
+  - {place: p6141_5, pose: {pos: [-24, -3.075, -24], rot: [180, -0, 180]}}
+  - {place: p6141_6, pose: {pos: [-24, -3.075, -25], rot: [180, -0, 180]}}
+  - {place: p6141_7, pose: {pos: [-25, -3.075, -24], rot: [180, -0, 180]}}
+  - {place: p6141_8, pose: {pos: [-25, -3.075, -25], rot: [180, -0, 180]}}
+  - {place: p30159bc01_16, pose: {pos: [24.5, -1.075, -24.5], rot: [180, -0, 180]}}
+  - {place: brick_2x2_round_7, pose: {pos: [24.5, -2.275, -24.5], rot: [180, -0, 180]}}
+  - {place: plate_2x2_round_axle_3, pose: {pos: [24.5, -2.675, -24.5], rot: [180, -0, 180]}}
+  - {place: p6141_9, pose: {pos: [25, -3.075, -24], rot: [180, -0, 180]}}
+  - {place: p6141_10, pose: {pos: [25, -3.075, -25], rot: [180, -0, 180]}}
+  - {place: p6141_11, pose: {pos: [24, -3.075, -24], rot: [180, -0, 180]}}
+  - {place: p6141_12, pose: {pos: [24, -3.075, -25], rot: [180, -0, 180]}}
+  - {place: p30159bc01_17, pose: {pos: [-10.5, -1.075, 24.5], rot: [0, -0, 0]}}
+  - {place: p3942c_3, pose: {pos: [-10.5, -3.475, 24.5], rot: [0, -0, 0]}}
+  - {place: tile_1x1_round_4, pose: {pos: [-10.5, -3.875, 24.5], rot: [0, -0, 0]}}
+  - {place: p30159bc01_18, pose: {pos: [10.5, -1.075, 24.5], rot: [0, -0, 0]}}
+  - {place: p3942c_4, pose: {pos: [10.5, -3.475, 24.5], rot: [0, -0, 0]}}
+  - {place: tile_1x1_round_5, pose: {pos: [10.5, -3.875, 24.5], rot: [0, -0, 0]}}
+  - {place: p30159bc01_19, pose: {pos: [3.5, -1.075, 24.5], rot: [0, -0, 0]}}
+  - {place: brick_2x2_round_8, pose: {pos: [3.5, -2.275, 24.5], rot: [0, -0, 0]}}
+  - {place: brick_2x2_round_9, pose: {pos: [3.5, -3.475, 24.5], rot: [0, -0, 0]}}
+  - {place: brick_2x2_round_10, pose: {pos: [3.5, -4.675, 24.5], rot: [0, -0, 0]}}
+  - {place: plate_2x2_jumper_2, pose: {pos: [3.5, -5.075, 24.5], rot: [0, -0, 0]}}
+  - {place: p3062b_2, pose: {pos: [3.5, -6.275, 24.5], rot: [0, -0, 0]}}
+  - {place: tile_1x1_round_6, pose: {pos: [3.5, -6.675, 24.5], rot: [0, -0, 0]}}
+  - {place: p30159bc01_20, pose: {pos: [-17.5, -1.075, 24.5], rot: [0, -0, 0]}}
+  - {place: p3039_3, pose: {pos: [-17.5, -2.275, 25], rot: [0, -0, 0]}}
+  - {place: p3004_18, pose: {pos: [-17.5, -3.475, 25], rot: [0, -0, 0]}}
+  - {place: p3069b_7, pose: {pos: [-17.5, -3.875, 25], rot: [0, -0, 0]}}
+  - {place: p30159bc01_21, pose: {pos: [17.5, -1.075, 24.5], rot: [0, -0, 0]}}
+  - {place: p3039_4, pose: {pos: [17.5, -2.275, 25], rot: [0, -0, 0]}}
+  - {place: p3004_19, pose: {pos: [17.5, -3.475, 25], rot: [0, -0, 0]}}
+  - {place: p3069b_8, pose: {pos: [17.5, -3.875, 25], rot: [0, -0, 0]}}
+  - {place: p30159bc01_22, pose: {pos: [-24.5, -1.075, 17.5], rot: [0, -0, 0]}}
+  - {place: p30367c_9, pose: {pos: [-24.5, -2.275, 17.5], rot: [0, -0, 0]}}
+  - {place: p30159bc01_23, pose: {pos: [-17.5, -1.075, 17.5], rot: [0, -0, 0]}}
+  - {place: p30367c_10, pose: {pos: [-17.5, -2.275, 17.5], rot: [0, -0, 0]}}
+  - {place: p30159bc01_24, pose: {pos: [-10.5, -1.075, 17.5], rot: [0, -0, 0]}}
+  - {place: p30367c_11, pose: {pos: [-10.5, -2.275, 17.5], rot: [0, -0, 0]}}
+  - {place: p30159bc01_25, pose: {pos: [-3.5, -1.075, 17.5], rot: [0, -0, 0]}}
+  - {place: p30367c_12, pose: {pos: [-3.5, -2.275, 17.5], rot: [0, -0, 0]}}
+  - {place: p30159bc01_26, pose: {pos: [3.5, -1.075, 17.5], rot: [0, -0, 0]}}
+  - {place: p30367c_13, pose: {pos: [3.5, -2.275, 17.5], rot: [0, -0, 0]}}
+  - {place: p30159bc01_27, pose: {pos: [10.5, -1.075, 17.5], rot: [0, -0, 0]}}
+  - {place: p30367c_14, pose: {pos: [10.5, -2.275, 17.5], rot: [0, -0, 0]}}
+  - {place: p30159bc01_28, pose: {pos: [17.5, -1.075, 17.5], rot: [0, -0, 0]}}
+  - {place: p30367c_15, pose: {pos: [17.5, -2.275, 17.5], rot: [0, -0, 0]}}
+  - {place: p30159bc01_29, pose: {pos: [24.5, -1.075, 17.5], rot: [0, -0, 0]}}
+  - {place: p30367c_16, pose: {pos: [24.5, -2.275, 17.5], rot: [0, -0, 0]}}
+  - {place: p30159bc01_30, pose: {pos: [-3.5, -1.075, 24.5], rot: [0, -0, 0]}}
+  - {place: brick_2x2_round_11, pose: {pos: [-3.5, -2.275, 24.5], rot: [0, -0, 0]}}
+  - {place: brick_2x2_round_12, pose: {pos: [-3.5, -3.475, 24.5], rot: [0, -0, 0]}}
+  - {place: plate_2x2_round_axle_4, pose: {pos: [-3.5, -3.875, 24.5], rot: [0, -0, 0]}}
+  - {place: p6141_13, pose: {pos: [-4, -4.275, 24], rot: [0, -0, 0]}}
+  - {place: p6141_14, pose: {pos: [-4, -4.275, 25], rot: [0, -0, 0]}}
+  - {place: p6141_15, pose: {pos: [-3, -4.275, 24], rot: [0, -0, 0]}}
+  - {place: p6141_16, pose: {pos: [-3, -4.275, 25], rot: [0, -0, 0]}}
+  - {place: p30159bc01_31, pose: {pos: [-24.5, -1.075, 24.5], rot: [0, -0, 0]}}
+  - {place: brick_2x2_round_13, pose: {pos: [-24.5, -2.275, 24.5], rot: [0, -0, 0]}}
+  - {place: plate_2x2_round_axle_5, pose: {pos: [-24.5, -2.675, 24.5], rot: [0, -0, 0]}}
+  - {place: p6141_17, pose: {pos: [-25, -3.075, 24], rot: [0, -0, 0]}}
+  - {place: p6141_18, pose: {pos: [-25, -3.075, 25], rot: [0, -0, 0]}}
+  - {place: p6141_19, pose: {pos: [-24, -3.075, 24], rot: [0, -0, 0]}}
+  - {place: p6141_20, pose: {pos: [-24, -3.075, 25], rot: [0, -0, 0]}}
+  - {place: p30159bc01_32, pose: {pos: [24.5, -1.075, 24.5], rot: [0, -0, 0]}}
+  - {place: brick_2x2_round_14, pose: {pos: [24.5, -2.275, 24.5], rot: [0, -0, 0]}}
+  - {place: plate_2x2_round_axle_6, pose: {pos: [24.5, -2.675, 24.5], rot: [0, -0, 0]}}
+  - {place: p6141_21, pose: {pos: [24, -3.075, 24], rot: [0, -0, 0]}}
+  - {place: p6141_22, pose: {pos: [24, -3.075, 25], rot: [0, -0, 0]}}
+  - {place: p6141_23, pose: {pos: [25, -3.075, 24], rot: [0, -0, 0]}}
+  - {place: p6141_24, pose: {pos: [25, -3.075, 25], rot: [0, -0, 0]}}
+  - {place: beam_thin_2_1, pose: {pos: [4.725, 14.2, 25], rot: [0, -0, -90]}}
+  - {place: beam_thin_2_2, pose: {pos: [4.725, 14.2, 30], rot: [0, -0, -90]}}
+  - {place: p32251_1, pose: {pos: [14.5, 6.025, -3], rot: [0, -0, 0]}}
+  - {place: beam_13_1, pose: {pos: [-3.5, 7, -2.5], rot: [-90, -90, 0]}}

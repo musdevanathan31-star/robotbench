@@ -1,0 +1,10 @@
+tdl: 0.1
+name: Precision
+
+parts:
+  p87081_1: {part: ldraw:87081, color: red}
+
+anchor: p87081_1
+
+connect:
+  - {place: p87081_1, pose: {pos: [0, -1.2, 0], rot: [0, -0, 0]}}

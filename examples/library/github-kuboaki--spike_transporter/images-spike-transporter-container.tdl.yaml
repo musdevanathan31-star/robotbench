@@ -1,0 +1,24 @@
+tdl: 0.1
+name: spike_transporter_container
+
+parts:
+  brick_2x4_axle_holes_1: {part: brick-2x4-axle-holes, color: blue}
+  brick_2x4_axle_holes_2: {part: brick-2x4-axle-holes, color: yellow}
+  brick_2x4_axle_holes_3: {part: brick-2x4-axle-holes, color: green}
+  brick_2x4_axle_holes_4: {part: brick-2x4-axle-holes, color: red}
+  brick_2x4_axle_holes_5: {part: brick-2x4-axle-holes, color: magenta}
+  brick_2x4_axle_holes_6: {part: brick-2x4-axle-holes, color: blue}
+  brick_2x4_axle_holes_7: {part: brick-2x4-axle-holes, color: blue}
+  brick_2x4_axle_holes_8: {part: brick-2x4-axle-holes, color: magenta}
+
+anchor: brick_2x4_axle_holes_1
+
+connect:
+  - {place: brick_2x4_axle_holes_2, pose: {pos: [-2, -1.2, -1], rot: [0, -0, 0]}}
+  - {place: brick_2x4_axle_holes_3, pose: {pos: [-1, -2.4, -2], rot: [-0, 90, 0]}}
+  - {place: brick_2x4_axle_holes_4, pose: {pos: [-3, -2.4, -2], rot: [-0, 90, 0]}}
+  - {place: brick_2x4_axle_holes_5, pose: {pos: [-2, -3.6, -1], rot: [0, -0, 0]}}
+  - {place: brick_2x4_axle_holes_6, pose: {pos: [-2, -3.6, -3], rot: [0, -0, 0]}}
+  - {place: brick_2x4_axle_holes_7, pose: {pos: [-3, -4.8, -2], rot: [-0, 90, 0]}}
+  - {place: brick_2x4_axle_holes_8, pose: {pos: [-1, -4.8, -2], rot: [-0, 90, 0]}}
+  - {place: brick_2x4_axle_holes_1, pose: {pos: [-2, -1.2, -3], rot: [0, -0, 0]}}

@@ -1,0 +1,43 @@
+tdl: 0.1
+name: dozer-moving
+
+parts:
+  axle_7_1: {part: axle-7, color: yellow}
+  gear_12_double_bevel_1: {part: gear-12-double-bevel, color: black}
+  bush_1: {part: bush, color: light-bluish-gray}
+  cross_block_1x3_1: {part: cross-block-1x3, color: dark-bluish-gray}
+  cross_block_1x3_2: {part: cross-block-1x3, color: dark-bluish-gray}
+  axle_7_2: {part: axle-7, color: yellow}
+  cross_block_1x3_3: {part: cross-block-1x3, color: dark-bluish-gray}
+  cross_block_1x3_4: {part: cross-block-1x3, color: dark-bluish-gray}
+  beam_15_1: {part: beam-15, color: black}
+  pin_friction_1: {part: pin-friction, color: black}
+  pin_friction_2: {part: pin-friction, color: black}
+  beam_11_1: {part: beam-11, color: magenta}
+  axle_pin_friction_1: {part: axle-pin-friction, color: blue}
+  axle_pin_friction_2: {part: axle-pin-friction, color: blue}
+  panel_curved_3x11_1: {part: panel-curved-3x11, color: medium-azure}
+  pin_friction_3: {part: pin-friction, color: black}
+  pin_friction_4: {part: pin-friction, color: black}
+
+anchor: axle_7_1
+
+connect:
+  - {insert: axle_7_1.axle, into: gear_12_double_bevel_1.hole[1], at: 6.5, flip: true}
+  - {insert: axle_7_1.axle, into: bush_1.hole[1], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_7_1.axle, into: cross_block_1x3_1.hole[1], at: 1.5, flip: true, spin: 270}
+  - {insert: axle_7_1.axle, into: cross_block_1x3_2.hole[1], at: 5.5, flip: true, spin: 270}
+  - {insert: axle_7_2.axle, into: cross_block_1x3_1.hole[3], at: 1.5, flip: true, spin: 270}
+  - {insert: axle_7_2.axle, into: cross_block_1x3_2.hole[3], at: 5.5, flip: true, spin: 270}
+  - {insert: axle_7_2.axle, into: cross_block_1x3_3.hole[1], at: 0.5, flip: true}
+  - {insert: axle_7_2.axle, into: cross_block_1x3_4.hole[1], at: 6.5, flip: true}
+  - {insert: pin_friction_1.b, into: cross_block_1x3_3.hole[2], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_2.b, into: cross_block_1x3_4.hole[2], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_1.a, into: beam_15_1.hole[5], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2.a, into: beam_15_1.hole[11], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_3.b, into: beam_15_1.hole[4], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_4.b, into: beam_15_1.hole[12], at: 0.5, flip: true, angle: 180}
+  - {place: beam_11_1, pose: {pos: [0, 2, -3], rot: [90, -0, 90]}}
+  - {place: axle_pin_friction_1, pose: {pos: [-3, 2, -2.5], rot: [-0, -90, 0]}}
+  - {place: axle_pin_friction_2, pose: {pos: [3, 2, -2.5], rot: [-0, -90, 0]}}
+  - {place: panel_curved_3x11_1, pose: {pos: [0, 3, -4], rot: [-0, -90, 0]}}

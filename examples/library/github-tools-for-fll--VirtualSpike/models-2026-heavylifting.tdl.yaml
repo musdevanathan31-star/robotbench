@@ -1,0 +1,90 @@
+tdl: 0.1
+name: HeavyLifting
+
+parts:
+  p22888_1: {part: ldraw:22888, color: dark-bluish-gray}
+  p22888_2: {part: ldraw:22888, color: dark-bluish-gray}
+  p22888_3: {part: ldraw:22888, color: dark-bluish-gray}
+  p22888_4: {part: ldraw:22888, color: dark-bluish-gray}
+  p35480_1: {part: ldraw:35480, color: dark-bluish-gray}
+  p35480_2: {part: ldraw:35480, color: dark-bluish-gray}
+  p35480_3: {part: ldraw:35480, color: dark-bluish-gray}
+  p35480_4: {part: ldraw:35480, color: dark-bluish-gray}
+  p6141_1: {part: ldraw:6141, color: dark-bluish-gray}
+  p6141_2: {part: ldraw:6141, color: dark-bluish-gray}
+  p6141_3: {part: ldraw:6141, color: dark-bluish-gray}
+  p6141_4: {part: ldraw:6141, color: dark-bluish-gray}
+  p79393_1: {part: ldraw:79393, color: light-bluish-gray}
+  p79393_2: {part: ldraw:79393, color: light-bluish-gray}
+  p79393_3: {part: ldraw:79393, color: light-bluish-gray}
+  p79393_4: {part: ldraw:79393, color: light-bluish-gray}
+  p27507_1: {part: ldraw:27507, color: reddish-brown}
+  p27507_2: {part: ldraw:27507, color: reddish-brown}
+  p27507_3: {part: ldraw:27507, color: reddish-brown}
+  p27507_4: {part: ldraw:27507, color: reddish-brown}
+  p11213_1: {part: ldraw:11213, color: light-bluish-gray}
+  tile_1x1_round_1: {part: tile-1x1-round, color: yellow}
+  tile_1x1_round_2: {part: tile-1x1-round, color: yellow}
+  tile_1x1_round_3: {part: tile-1x1-round, color: yellow}
+  tile_1x1_round_4: {part: tile-1x1-round, color: yellow}
+  tile_1x1_round_5: {part: tile-1x1-round, color: tan}
+  tile_1x1_round_6: {part: tile-1x1-round, color: tan}
+  tile_1x1_round_7: {part: tile-1x1-round, color: tan}
+  tile_1x1_round_8: {part: tile-1x1-round, color: tan}
+  p61485_1: {part: ldraw:61485, color: black}
+  p11213_2: {part: ldraw:11213, color: light-bluish-gray}
+  p60474_1: {part: ldraw:60474, color: light-bluish-gray}
+  p27925_1: {part: ldraw:27925, color: light-bluish-gray}
+  p27925_2: {part: ldraw:27925, color: light-bluish-gray}
+  p27925_3: {part: ldraw:27925, color: light-bluish-gray}
+  p27925_4: {part: ldraw:27925, color: light-bluish-gray}
+  p92947_1: {part: ldraw:92947, color: reddish-brown}
+  p79851_1: {part: ldraw:79851, color: black}
+  axle_3_stop_1: {part: axle-3-stop, color: reddish-brown}
+  axle_2_1: {part: axle-2, color: red}
+  p32474_1: {part: ldraw:32474, color: red}
+
+anchor: axle_3_stop_1
+
+connect:
+  - {insert: axle_3_stop_1.axle, into: p79851_1.hole[1], at: 0.6, flip: false, spin: 90}
+  - {insert: axle_3_stop_1.axle, into: p11213_2.hole[1], at: 2.7, flip: true}
+  - {insert: axle_3_stop_1.axle, into: p60474_1.hole[1], at: 2.2, flip: true}
+  - {insert: axle_3_stop_1.axle, into: p92947_1.hole[1], at: 1.4, flip: true}
+  - {insert: axle_2_1.axle, into: p79851_1.hole[2], at: 0.5, flip: false, spin: 270}
+  - {insert: p11213_2.stud[1], into: p61485_1.hole[1], at: 0.2, flip: true}
+  - {insert: axle_2_1.axle, into: p32474_1.hole[1], at: 1.544, flip: false}
+  - {place: p22888_1, pose: {pos: [0, -0.4, -2], rot: [0, -0, 0]}}
+  - {place: p22888_2, pose: {pos: [0, -0.4, 2], rot: [180, -0, 180]}}
+  - {place: p22888_3, pose: {pos: [-2, -0.8, 0], rot: [-0, 90, 0]}}
+  - {place: p22888_4, pose: {pos: [2, -0.8, 0], rot: [-0, -90, 0]}}
+  - {place: p35480_1, pose: {pos: [0, -1.2, 3.5], rot: [0, -0, 0]}}
+  - {place: p35480_2, pose: {pos: [0, -1.2, -3.5], rot: [0, -0, 0]}}
+  - {place: p35480_3, pose: {pos: [-3.5, -1.2, 0], rot: [-0, -90, 0]}}
+  - {place: p35480_4, pose: {pos: [3.5, -1.2, 0], rot: [-0, -90, 0]}}
+  - {place: p6141_1, pose: {pos: [-2.5, -1.2, -2.5], rot: [0, -0, 0]}}
+  - {place: p6141_2, pose: {pos: [-2.5, -1.2, 2.5], rot: [0, -0, 0]}}
+  - {place: p6141_3, pose: {pos: [2.5, -1.2, 2.5], rot: [0, -0, 0]}}
+  - {place: p6141_4, pose: {pos: [2.5, -1.2, -2.5], rot: [0, -0, 0]}}
+  - {place: p79393_1, pose: {pos: [0, -1.2, 0], rot: [0, -0, 0]}}
+  - {place: p79393_2, pose: {pos: [0, -1.2, 0], rot: [-0, -90, 0]}}
+  - {place: p79393_3, pose: {pos: [-0, -1.2, -0], rot: [-0, 90, 0]}}
+  - {place: p79393_4, pose: {pos: [0, -1.2, 0], rot: [180, -0, 180]}}
+  - {place: p27507_1, pose: {pos: [0, -1.6, 0], rot: [0, -0, 0]}}
+  - {place: p27507_2, pose: {pos: [0, -1.6, 0], rot: [-0, -90, 0]}}
+  - {place: p27507_3, pose: {pos: [-0, -1.6, 0], rot: [-0, 90, 0]}}
+  - {place: p27507_4, pose: {pos: [0, -1.6, 0], rot: [180, -0, 180]}}
+  - {place: p11213_1, pose: {pos: [0, -1.6, 0], rot: [0, -0, 0]}}
+  - {place: tile_1x1_round_1, pose: {pos: [-2.5, -2, -0.5], rot: [0, -0, 0]}}
+  - {place: tile_1x1_round_2, pose: {pos: [0.5, -2, 2.5], rot: [0, -0, 0]}}
+  - {place: tile_1x1_round_3, pose: {pos: [-0.5, -2, -2.5], rot: [0, -0, 0]}}
+  - {place: tile_1x1_round_4, pose: {pos: [2.5, -2, 0.5], rot: [0, -0, 0]}}
+  - {place: tile_1x1_round_5, pose: {pos: [-2.5, -2, 0.5], rot: [0, -0, 0]}}
+  - {place: tile_1x1_round_6, pose: {pos: [-0.5, -2, 2.5], rot: [0, -0, 0]}}
+  - {place: tile_1x1_round_7, pose: {pos: [2.5, -2, -0.5], rot: [0, -0, 0]}}
+  - {place: tile_1x1_round_8, pose: {pos: [0.5, -2, -2.5], rot: [0, -0, 0]}}
+  - {place: p27925_1, pose: {pos: [0.5, -3.2, -0.5], rot: [0, -0, 0]}}
+  - {place: p27925_2, pose: {pos: [0.5, -3.2, 0.5], rot: [-0, -90, 0]}}
+  - {place: p27925_3, pose: {pos: [-0.5, -3.2, -0.5], rot: [-0, 90, 0]}}
+  - {place: p27925_4, pose: {pos: [-0.5, -3.2, 0.5], rot: [180, -0, 180]}}
+  - {place: axle_3_stop_1, pose: {pos: [-0, -3.3, 0], rot: [0, -0, -90]}}

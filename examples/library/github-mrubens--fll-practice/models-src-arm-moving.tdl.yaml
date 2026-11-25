@@ -1,0 +1,29 @@
+tdl: 0.1
+name: arm-moving
+
+parts:
+  axle_7_1: {part: axle-7, color: yellow}
+  gear_12_double_bevel_1: {part: gear-12-double-bevel, color: black}
+  beam_bent_double_1: {part: beam-bent-double, color: black}
+  beam_2_axle_1: {part: beam-2-axle, color: medium-azure}
+  beam_2_axle_2: {part: beam-2-axle, color: medium-azure}
+  beam_bent_double_2: {part: beam-bent-double, color: black}
+  bush_1: {part: bush, color: light-bluish-gray}
+  axle_9_1: {part: axle-9, color: light-bluish-gray}
+  angle_connector_4_1: {part: angle-connector-4, color: white}
+  angle_connector_4_2: {part: angle-connector-4, color: white}
+
+anchor: axle_7_1
+
+connect:
+  - {insert: axle_7_1.axle, into: gear_12_double_bevel_1.hole[1], at: 0.5, flip: false, spin: 180}
+  - {insert: axle_7_1.axle, into: beam_2_axle_1.hole[1], at: 4.5, flip: false, spin: 310.002}
+  - {insert: axle_7_1.axle, into: beam_2_axle_2.hole[1], at: 2.5, flip: false, spin: 310.002}
+  - {insert: axle_7_1.axle, into: bush_1.hole[1], at: 6.5, flip: true, spin: 90}
+  - {insert: axle_7_1.axle, into: beam_bent_double_1.hole[10], at: 5.5, flip: true, spin: 40.002}
+  - {insert: axle_7_1.axle, into: beam_bent_double_2.hole[10], at: 1.5, flip: true, spin: 40.002}
+  - {insert: axle_9_1.axle, into: beam_bent_double_1.hole[1], at: 2.5, flip: false, spin: 270}
+  - {insert: axle_9_1.axle, into: beam_bent_double_2.hole[1], at: 6.5, flip: false, spin: 270}
+  - {insert: axle_9_1.axle, into: angle_connector_4_1.hole[1], at: 1.5, flip: false, spin: 90}
+  - {insert: axle_9_1.axle, into: angle_connector_4_2.hole[1], at: 7.5, flip: true, spin: 90}
+  - {place: axle_7_1, pose: {pos: [0, 0, 0], rot: [0, -0, 180]}}

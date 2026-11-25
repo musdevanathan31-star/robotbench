@@ -1,0 +1,43 @@
+tdl: 0.1
+name: scoop-moving
+
+parts:
+  axle_7_1: {part: axle-7, color: yellow}
+  gear_12_double_bevel_1: {part: gear-12-double-bevel, color: black}
+  bush_1: {part: bush, color: light-bluish-gray}
+  beam_bent_4x6_1: {part: beam-bent-4x6, color: black}
+  beam_bent_4x6_2: {part: beam-bent-4x6, color: black}
+  axle_5_1: {part: axle-5, color: dark-bluish-gray}
+  cross_block_1x2_1: {part: cross-block-1x2, color: light-bluish-gray}
+  cross_block_1x2_2: {part: cross-block-1x2, color: light-bluish-gray}
+  pin_friction_1: {part: pin-friction, color: black}
+  pin_friction_2: {part: pin-friction, color: black}
+  beam_15_1: {part: beam-15, color: light-bluish-gray}
+  pin_friction_3: {part: pin-friction, color: black}
+  pin_friction_4: {part: pin-friction, color: black}
+  p32000_1: {part: ldraw:32000, color: black}
+  p3022_1: {part: ldraw:3022, color: black}
+  p91988_1: {part: ldraw:91988, color: dark-bluish-gray}
+
+anchor: axle_7_1
+
+connect:
+  - {insert: axle_7_1.axle, into: gear_12_double_bevel_1.hole[1], at: 0.5, flip: false, spin: 180}
+  - {insert: axle_7_1.axle, into: bush_1.hole[1], at: 6.5, flip: true, spin: 90}
+  - {insert: axle_7_1.axle, into: beam_bent_4x6_1.hole[1], at: 5.5, flip: true, spin: 216.87}
+  - {insert: axle_7_1.axle, into: beam_bent_4x6_2.hole[1], at: 1.5, flip: true, spin: 216.87}
+  - {insert: axle_5_1.axle, into: beam_bent_4x6_1.hole[9], at: 0.5, flip: false, spin: 36.87}
+  - {insert: axle_5_1.axle, into: beam_bent_4x6_2.hole[9], at: 4.5, flip: false, spin: 36.87}
+  - {insert: axle_5_1.axle, into: cross_block_1x2_1.hole[1], at: 1.5, flip: true}
+  - {insert: axle_5_1.axle, into: cross_block_1x2_2.hole[1], at: 3.5, flip: true}
+  - {insert: pin_friction_1.a, into: cross_block_1x2_1.hole[2], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_friction_2.a, into: cross_block_1x2_2.hole[2], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_friction_1.b, into: beam_15_1.hole[1], at: 0.5, flip: false}
+  - {insert: pin_friction_2.b, into: beam_15_1.hole[3], at: 0.5, flip: false}
+  - {insert: pin_friction_3.a, into: beam_15_1.hole[14], at: 0.5, flip: false}
+  - {insert: pin_friction_4.a, into: beam_15_1.hole[15], at: 0.5, flip: false}
+  - {insert: pin_friction_3.b, into: p32000_1.hole[1], at: 0.5, flip: false}
+  - {insert: pin_friction_4.b, into: p32000_1.hole[2], at: 0.5, flip: false}
+  - {place: p3022_1, pose: {pos: [12.5, 5.7, -8.5], rot: [0, -0, 0]}}
+  - {place: p91988_1, pose: {pos: [12.5, 6.1, -14.5], rot: [-0, 90, 0]}}
+  - {place: axle_7_1, pose: {pos: [0, 0, 0], rot: [0, -0, 180]}}

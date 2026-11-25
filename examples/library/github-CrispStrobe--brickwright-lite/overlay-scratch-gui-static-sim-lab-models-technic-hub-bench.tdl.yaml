@@ -1,0 +1,28 @@
+tdl: 0.1
+name: technic-hub-bench
+
+parts:
+  p22127_1: {part: ldraw:22127, color: light-bluish-gray}
+  beam_11_1: {part: beam-11, color: dark-bluish-gray}
+  pin_friction_1: {part: pin-friction, color: black}
+  pin_friction_2: {part: pin-friction, color: black}
+  p22169_1: {part: ldraw:22169, color: dark-bluish-gray}
+  pin_friction_3: {part: pin-friction, color: black}
+  pin_friction_4: {part: pin-friction, color: black}
+  axle_6_1: {part: axle-6, color: black}
+  p3648_1: {part: ldraw:3648, color: red}
+
+anchor: beam_11_1
+
+connect:
+  - {insert: pin_friction_1.b, into: beam_11_1.hole[9], at: 0.5, flip: true}
+  - {insert: pin_friction_2.b, into: beam_11_1.hole[3], at: 0.5, flip: true}
+  - {insert: pin_friction_3.a, into: beam_11_1.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_4.a, into: beam_11_1.hole[8], at: 0.5, flip: true}
+  - {insert: pin_friction_1.a, into: p22127_1.hole[11], at: 0.5, flip: false}
+  - {insert: pin_friction_2.a, into: p22127_1.hole[8], at: 0.5, flip: false}
+  - {insert: pin_friction_3.b, into: p22169_1.hole[3], at: 0.5, flip: true}
+  - {insert: pin_friction_4.b, into: p22169_1.hole[12], at: 0.5, flip: true}
+  - {insert: axle_6_1.axle, into: p22169_1.hole[5], at: 0.5, flip: false}
+  - {insert: axle_6_1.axle, into: p3648_1.hole[3], at: 5, flip: false, spin: 270}
+  - {place: beam_11_1, pose: {pos: [5, 0, 0], rot: [0, -0, -90]}}

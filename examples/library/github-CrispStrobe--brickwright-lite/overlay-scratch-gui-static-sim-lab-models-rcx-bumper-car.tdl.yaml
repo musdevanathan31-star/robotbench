@@ -1,0 +1,46 @@
+tdl: 0.1
+name: rcx-bumper-car
+
+parts:
+  p76454c02_1: {part: ldraw:76454c02, color: light-gray}
+  p71427_1: {part: ldraw:71427, color: black}
+  p71427_2: {part: ldraw:71427, color: black}
+  wheel_56_1: {part: wheel-56, color: white}
+  wheel_56_2: {part: wheel-56, color: white}
+  p3035_1: {part: ldraw:3035, color: dark-bluish-gray}
+  p3009_1: {part: ldraw:3009, color: dark-bluish-gray}
+  p3009_2: {part: ldraw:3009, color: dark-bluish-gray}
+  p3894_1: {part: ldraw:3894, color: dark-bluish-gray}
+  p3894_2: {part: ldraw:3894, color: dark-bluish-gray}
+  beam_H_3x5_ball_socket_1: {part: beam-H-3x5-ball-socket, color: light-bluish-gray}
+  pin_3_friction_1: {part: pin-3-friction, color: blue}
+  pin_3_friction_2: {part: pin-3-friction, color: blue}
+  ball_19_1: {part: ball-19, color: white}
+  p75973_1: {part: ldraw:75973, color: light-gray}
+  pin_friction_1: {part: pin-friction, color: black}
+  p3651_1: {part: ldraw:3651, color: light-gray}
+  p72634_1: {part: ldraw:72634, color: light-gray}
+
+anchor: p3894_2
+
+connect:
+  - {insert: pin_3_friction_1.c, into: p3894_2.hole[5], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_2.c, into: p3894_2.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_1.a, into: p3894_2.hole[4], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_1.a, into: p3894_1.hole[5], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_1.b, into: beam_H_3x5_ball_socket_1.hole[2], at: 0.5, flip: true}
+  - {insert: pin_3_friction_2.a, into: p3894_1.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_2.b, into: beam_H_3x5_ball_socket_1.hole[6], at: 0.5, flip: true}
+  - {insert: pin_friction_1.b, into: p3651_1.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: ball_19_1.ball, into: beam_H_3x5_ball_socket_1.socket, at: 1.2, flip: true, angle: 90}
+  - {place: p76454c02_1, pose: {pos: [0, 0, 0], rot: [0, -0, 0]}}
+  - {place: p71427_1, pose: {pos: [-2, 4.8, -4], rot: [-0, 90, 0]}}
+  - {place: p71427_2, pose: {pos: [2, 4.8, -4], rot: [-0, -90, 0]}}
+  - {place: wheel_56_1, pose: {pos: [-4.95, 6.9, -4], rot: [-180, -90, 0]}}
+  - {place: wheel_56_2, pose: {pos: [4.95, 6.9, -4], rot: [-180, -90, 0]}}
+  - {place: p3035_1, pose: {pos: [0, 4.8, 2], rot: [-0, 90, 0]}}
+  - {place: p3009_1, pose: {pos: [-1, 5.2, 2.5], rot: [-0, 90, 0]}}
+  - {place: p3009_2, pose: {pos: [1, 5.2, 2.5], rot: [-0, 90, 0]}}
+  - {place: p75973_1, pose: {pos: [0, -1.2, 4.5], rot: [-0, -90, 0]}}
+  - {place: p72634_1, pose: {pos: [2.5, 7.4, 3.6], rot: [-90, -0, 90]}}
+  - {place: p3894_2, pose: {pos: [1, 6.4, 2.5], rot: [-0, 90, 0]}}

@@ -1,0 +1,12 @@
+tdl: 0.1
+name: wheels
+
+parts:
+  wheel_56_1: {part: wheel-56, color: black}
+  wheel_56_2: {part: wheel-56, color: black}
+
+anchor: wheel_56_1
+
+connect:
+  - {place: wheel_56_2, pose: {pos: [-7.4, -3.5, -2], rot: [90, -0, 90]}}
+  - {place: wheel_56_1, pose: {pos: [7.4, -3.5, -2], rot: [90, -0, -90]}}

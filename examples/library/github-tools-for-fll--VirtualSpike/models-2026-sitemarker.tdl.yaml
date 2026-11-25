@@ -1,0 +1,16 @@
+tdl: 0.1
+name: SiteMarker
+
+parts:
+  p87081_1: {part: ldraw:87081, color: tan}
+  p2654_1: {part: ldraw:2654, color: tan}
+  p3957b_1: {part: ldraw:3957b, color: light-bluish-gray}
+  p80326_1: {part: ldraw:80326, color: red}
+
+anchor: p87081_1
+
+connect:
+  - {place: p2654_1, pose: {pos: [0, -0.4, 0], rot: [0, -0, 0]}}
+  - {place: p3957b_1, pose: {pos: [0, -2, 0], rot: [0, -0, 0]}}
+  - {place: p80326_1, pose: {pos: [0, -6.2, 0], rot: [0, -0, 0]}}
+  - {place: p87081_1, pose: {pos: [0, -1.6, 0], rot: [0, -0, 0]}}

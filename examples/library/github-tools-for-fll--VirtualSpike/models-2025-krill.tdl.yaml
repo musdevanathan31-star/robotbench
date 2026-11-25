@@ -1,0 +1,26 @@
+tdl: 0.1
+name: Krill
+
+parts:
+  p52107_1: {part: ldraw:52107, color: red}
+  p6091_1: {part: ldraw:6091, color: red}
+  p4081b_1: {part: ldraw:4081b, color: red}
+  p24201_1: {part: ldraw:24201, color: red}
+  p3069b_1: {part: ldraw:3069b, color: red}
+  p15208_1: {part: ldraw:15208, color: white}
+  p15208_2: {part: ldraw:15208, color: white}
+  tile_1x1_round_1: {part: tile-1x1-round, color: black}
+  tile_1x1_round_2: {part: tile-1x1-round, color: black}
+
+anchor: p52107_1
+
+connect:
+  - {place: p6091_1, pose: {pos: [-0.5, -2.397, 0], rot: [-0, 90, 0]}}
+  - {place: p4081b_1, pose: {pos: [0.5, -1.997, 0], rot: [-0, -90, 0]}}
+  - {place: p24201_1, pose: {pos: [-1.5, -0.797, 0], rot: [-0, 90, 0]}}
+  - {place: p3069b_1, pose: {pos: [0, -2.397, 0], rot: [0, -0, 0]}}
+  - {place: p15208_1, pose: {pos: [0, -1.097, -0.9], rot: [90, -0, 0]}}
+  - {place: p15208_2, pose: {pos: [0, -1.097, 0.9], rot: [-90, -0, 180]}}
+  - {place: tile_1x1_round_1, pose: {pos: [1.5, -1.897, -0.6], rot: [90, -0, 0]}}
+  - {place: tile_1x1_round_2, pose: {pos: [1.5, -1.897, 0.6], rot: [-90, -0, 180]}}
+  - {place: p52107_1, pose: {pos: [0, -1.597, 0], rot: [0, -0, 0]}}

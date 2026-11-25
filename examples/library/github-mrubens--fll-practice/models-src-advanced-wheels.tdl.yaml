@@ -1,0 +1,12 @@
+tdl: 0.1
+name: advanced-wheels
+
+parts:
+  wheel_88_1: {part: wheel-88, color: medium-azure}
+  wheel_88_2: {part: wheel-88, color: medium-azure}
+
+anchor: wheel_88_1
+
+connect:
+  - {place: wheel_88_2, pose: {pos: [-9.05, -5.488, 4], rot: [-180, -90, 0]}}
+  - {place: wheel_88_1, pose: {pos: [9.05, -5.488, 4], rot: [-180, 90, 0]}}

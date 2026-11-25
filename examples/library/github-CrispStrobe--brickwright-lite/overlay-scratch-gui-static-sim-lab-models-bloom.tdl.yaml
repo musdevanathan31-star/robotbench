@@ -1,0 +1,1677 @@
+tdl: 0.1
+name: bloom
+
+parts:
+  angle_connector_4_1: {part: angle-connector-4, color: red}
+  axle_5_1: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_1: {part: angle-connector-1, color: red}
+  axle_5_2: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_2: {part: angle-connector-1, color: red}
+  angle_connector_4_2: {part: angle-connector-4, color: red}
+  axle_5_3: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_3: {part: angle-connector-1, color: red}
+  axle_5_4: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_4: {part: angle-connector-1, color: red}
+  axle_pin_friction_1: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_1: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_1: {part: axle-3, color: dark-bluish-gray}
+  p4265c_1: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_3: {part: angle-connector-4, color: red}
+  axle_5_5: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_5: {part: angle-connector-1, color: red}
+  axle_5_6: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_6: {part: angle-connector-1, color: red}
+  angle_connector_4_4: {part: angle-connector-4, color: red}
+  axle_5_7: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_7: {part: angle-connector-1, color: red}
+  axle_5_8: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_8: {part: angle-connector-1, color: red}
+  axle_pin_friction_2: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_2: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_2: {part: axle-3, color: dark-bluish-gray}
+  p4265c_2: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_5: {part: angle-connector-4, color: red}
+  axle_5_9: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_9: {part: angle-connector-1, color: red}
+  axle_5_10: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_10: {part: angle-connector-1, color: red}
+  angle_connector_4_6: {part: angle-connector-4, color: red}
+  axle_5_11: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_11: {part: angle-connector-1, color: red}
+  axle_5_12: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_12: {part: angle-connector-1, color: red}
+  angle_connector_4_7: {part: angle-connector-4, color: red}
+  axle_5_13: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_13: {part: angle-connector-1, color: red}
+  axle_5_14: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_14: {part: angle-connector-1, color: red}
+  angle_connector_4_8: {part: angle-connector-4, color: red}
+  axle_5_15: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_15: {part: angle-connector-1, color: red}
+  axle_5_16: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_16: {part: angle-connector-1, color: red}
+  axle_pin_friction_3: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_3: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_3: {part: axle-3, color: dark-bluish-gray}
+  p4265c_3: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_9: {part: angle-connector-4, color: red}
+  axle_5_17: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_17: {part: angle-connector-1, color: red}
+  axle_5_18: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_18: {part: angle-connector-1, color: red}
+  angle_connector_4_10: {part: angle-connector-4, color: red}
+  axle_5_19: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_19: {part: angle-connector-1, color: red}
+  axle_5_20: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_20: {part: angle-connector-1, color: red}
+  axle_pin_friction_4: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_4: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_4: {part: axle-3, color: dark-bluish-gray}
+  p4265c_4: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_11: {part: angle-connector-4, color: red}
+  axle_5_21: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_21: {part: angle-connector-1, color: red}
+  axle_5_22: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_22: {part: angle-connector-1, color: red}
+  angle_connector_4_12: {part: angle-connector-4, color: red}
+  axle_5_23: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_23: {part: angle-connector-1, color: red}
+  axle_5_24: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_24: {part: angle-connector-1, color: red}
+  axle_pin_friction_5: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_5: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_5: {part: axle-3, color: dark-bluish-gray}
+  p4265c_5: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_13: {part: angle-connector-4, color: red}
+  axle_5_25: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_25: {part: angle-connector-1, color: red}
+  axle_5_26: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_26: {part: angle-connector-1, color: red}
+  angle_connector_4_14: {part: angle-connector-4, color: red}
+  axle_5_27: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_27: {part: angle-connector-1, color: red}
+  axle_5_28: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_28: {part: angle-connector-1, color: red}
+  axle_pin_friction_6: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_6: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_6: {part: axle-3, color: dark-bluish-gray}
+  p4265c_6: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_15: {part: angle-connector-4, color: red}
+  axle_5_29: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_29: {part: angle-connector-1, color: red}
+  axle_5_30: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_30: {part: angle-connector-1, color: red}
+  angle_connector_4_16: {part: angle-connector-4, color: red}
+  axle_5_31: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_31: {part: angle-connector-1, color: red}
+  axle_5_32: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_32: {part: angle-connector-1, color: red}
+  axle_pin_friction_7: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_7: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_7: {part: axle-3, color: dark-bluish-gray}
+  p4265c_7: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_5_33: {part: axle-5, color: dark-bluish-gray}
+  p4265c_8: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_9: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_1: {part: bush, color: light-bluish-gray}
+  axle_5_34: {part: axle-5, color: dark-bluish-gray}
+  p4265c_10: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_11: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_2: {part: bush, color: light-bluish-gray}
+  axle_pin_friction_8: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_8: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_8: {part: axle-3, color: dark-bluish-gray}
+  p4265c_12: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_pin_friction_9: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_9: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_9: {part: axle-3, color: dark-bluish-gray}
+  p4265c_13: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_5_35: {part: axle-5, color: dark-bluish-gray}
+  p4265c_14: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_15: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_3: {part: bush, color: light-bluish-gray}
+  axle_pin_friction_10: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_10: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_10: {part: axle-3, color: dark-bluish-gray}
+  p4265c_16: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_pin_friction_11: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_11: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_11: {part: axle-3, color: dark-bluish-gray}
+  p4265c_17: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_5_36: {part: axle-5, color: dark-bluish-gray}
+  p4265c_18: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_19: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_4: {part: bush, color: light-bluish-gray}
+  axle_5_37: {part: axle-5, color: dark-bluish-gray}
+  p4265c_20: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_21: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_5: {part: bush, color: light-bluish-gray}
+  axle_pin_friction_12: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_12: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_12: {part: axle-3, color: dark-bluish-gray}
+  p4265c_22: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_pin_friction_13: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_13: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_13: {part: axle-3, color: dark-bluish-gray}
+  p4265c_23: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_5_38: {part: axle-5, color: dark-bluish-gray}
+  p4265c_24: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_25: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_6: {part: bush, color: light-bluish-gray}
+  axle_5_39: {part: axle-5, color: dark-bluish-gray}
+  p4265c_26: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_27: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_7: {part: bush, color: light-bluish-gray}
+  axle_pin_friction_14: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_14: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_14: {part: axle-3, color: dark-bluish-gray}
+  p4265c_28: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_pin_friction_15: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_15: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_15: {part: axle-3, color: dark-bluish-gray}
+  p4265c_29: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_17: {part: angle-connector-4, color: yellow}
+  axle_5_40: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_33: {part: angle-connector-1, color: yellow}
+  axle_5_41: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_34: {part: angle-connector-1, color: yellow}
+  angle_connector_4_18: {part: angle-connector-4, color: yellow}
+  axle_5_42: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_35: {part: angle-connector-1, color: yellow}
+  axle_5_43: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_36: {part: angle-connector-1, color: yellow}
+  axle_pin_friction_16: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_16: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_16: {part: axle-3, color: dark-bluish-gray}
+  p4265c_30: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_19: {part: angle-connector-4, color: yellow}
+  axle_5_44: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_37: {part: angle-connector-1, color: yellow}
+  axle_5_45: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_38: {part: angle-connector-1, color: yellow}
+  angle_connector_4_20: {part: angle-connector-4, color: yellow}
+  axle_5_46: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_39: {part: angle-connector-1, color: yellow}
+  axle_5_47: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_40: {part: angle-connector-1, color: yellow}
+  axle_pin_friction_17: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_17: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_17: {part: axle-3, color: dark-bluish-gray}
+  p4265c_31: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_21: {part: angle-connector-4, color: yellow}
+  axle_5_48: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_41: {part: angle-connector-1, color: yellow}
+  axle_5_49: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_42: {part: angle-connector-1, color: yellow}
+  angle_connector_4_22: {part: angle-connector-4, color: yellow}
+  axle_5_50: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_43: {part: angle-connector-1, color: yellow}
+  axle_5_51: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_44: {part: angle-connector-1, color: yellow}
+  axle_pin_friction_18: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_18: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_18: {part: axle-3, color: dark-bluish-gray}
+  p4265c_32: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_23: {part: angle-connector-4, color: yellow}
+  axle_5_52: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_45: {part: angle-connector-1, color: yellow}
+  axle_5_53: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_46: {part: angle-connector-1, color: yellow}
+  angle_connector_4_24: {part: angle-connector-4, color: yellow}
+  axle_5_54: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_47: {part: angle-connector-1, color: yellow}
+  axle_5_55: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_48: {part: angle-connector-1, color: yellow}
+  axle_pin_friction_19: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_19: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_19: {part: axle-3, color: dark-bluish-gray}
+  p4265c_33: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_25: {part: angle-connector-4, color: yellow}
+  axle_5_56: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_49: {part: angle-connector-1, color: yellow}
+  axle_5_57: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_50: {part: angle-connector-1, color: yellow}
+  angle_connector_4_26: {part: angle-connector-4, color: yellow}
+  axle_5_58: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_51: {part: angle-connector-1, color: yellow}
+  axle_5_59: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_52: {part: angle-connector-1, color: yellow}
+  axle_pin_friction_20: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_20: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_20: {part: axle-3, color: dark-bluish-gray}
+  p4265c_34: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_27: {part: angle-connector-4, color: yellow}
+  axle_5_60: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_53: {part: angle-connector-1, color: yellow}
+  axle_5_61: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_54: {part: angle-connector-1, color: yellow}
+  angle_connector_4_28: {part: angle-connector-4, color: yellow}
+  axle_5_62: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_55: {part: angle-connector-1, color: yellow}
+  axle_5_63: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_56: {part: angle-connector-1, color: yellow}
+  axle_pin_friction_21: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_21: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_21: {part: axle-3, color: dark-bluish-gray}
+  p4265c_35: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_29: {part: angle-connector-4, color: yellow}
+  axle_5_64: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_57: {part: angle-connector-1, color: yellow}
+  axle_5_65: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_58: {part: angle-connector-1, color: yellow}
+  angle_connector_4_30: {part: angle-connector-4, color: yellow}
+  axle_5_66: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_59: {part: angle-connector-1, color: yellow}
+  axle_5_67: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_60: {part: angle-connector-1, color: yellow}
+  axle_pin_friction_22: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_22: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_22: {part: axle-3, color: dark-bluish-gray}
+  p4265c_36: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_31: {part: angle-connector-4, color: yellow}
+  axle_5_68: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_61: {part: angle-connector-1, color: yellow}
+  axle_5_69: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_62: {part: angle-connector-1, color: yellow}
+  angle_connector_4_32: {part: angle-connector-4, color: yellow}
+  axle_5_70: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_63: {part: angle-connector-1, color: yellow}
+  axle_5_71: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_64: {part: angle-connector-1, color: yellow}
+  axle_pin_friction_23: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_23: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_23: {part: axle-3, color: dark-bluish-gray}
+  p4265c_37: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_5_72: {part: axle-5, color: dark-bluish-gray}
+  p4265c_38: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_39: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_8: {part: bush, color: light-bluish-gray}
+  axle_5_73: {part: axle-5, color: dark-bluish-gray}
+  p4265c_40: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_41: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_9: {part: bush, color: light-bluish-gray}
+  axle_pin_friction_24: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_24: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_24: {part: axle-3, color: dark-bluish-gray}
+  p4265c_42: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_pin_friction_25: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_25: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_25: {part: axle-3, color: dark-bluish-gray}
+  p4265c_43: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_5_74: {part: axle-5, color: dark-bluish-gray}
+  p4265c_44: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_45: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_10: {part: bush, color: light-bluish-gray}
+  axle_5_75: {part: axle-5, color: dark-bluish-gray}
+  p4265c_46: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_47: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_11: {part: bush, color: light-bluish-gray}
+  axle_pin_friction_26: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_26: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_26: {part: axle-3, color: dark-bluish-gray}
+  p4265c_48: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_pin_friction_27: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_27: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_27: {part: axle-3, color: dark-bluish-gray}
+  p4265c_49: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_5_76: {part: axle-5, color: dark-bluish-gray}
+  p4265c_50: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_51: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_12: {part: bush, color: light-bluish-gray}
+  axle_5_77: {part: axle-5, color: dark-bluish-gray}
+  p4265c_52: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_53: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_13: {part: bush, color: light-bluish-gray}
+  axle_pin_friction_28: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_28: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_28: {part: axle-3, color: dark-bluish-gray}
+  p4265c_54: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_pin_friction_29: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_29: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_29: {part: axle-3, color: dark-bluish-gray}
+  p4265c_55: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_5_78: {part: axle-5, color: dark-bluish-gray}
+  p4265c_56: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_57: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_14: {part: bush, color: light-bluish-gray}
+  axle_5_79: {part: axle-5, color: dark-bluish-gray}
+  p4265c_58: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_59: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_15: {part: bush, color: light-bluish-gray}
+  axle_pin_friction_30: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_30: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_30: {part: axle-3, color: dark-bluish-gray}
+  p4265c_60: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_pin_friction_31: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_31: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_31: {part: axle-3, color: dark-bluish-gray}
+  p4265c_61: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_33: {part: angle-connector-4, color: blue}
+  axle_5_80: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_65: {part: angle-connector-1, color: blue}
+  axle_5_81: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_66: {part: angle-connector-1, color: blue}
+  angle_connector_4_34: {part: angle-connector-4, color: blue}
+  axle_5_82: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_67: {part: angle-connector-1, color: blue}
+  axle_5_83: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_68: {part: angle-connector-1, color: blue}
+  axle_pin_friction_32: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_32: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_32: {part: axle-3, color: dark-bluish-gray}
+  p4265c_62: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_35: {part: angle-connector-4, color: blue}
+  axle_5_84: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_69: {part: angle-connector-1, color: blue}
+  axle_5_85: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_70: {part: angle-connector-1, color: blue}
+  angle_connector_4_36: {part: angle-connector-4, color: blue}
+  axle_5_86: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_71: {part: angle-connector-1, color: blue}
+  axle_5_87: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_72: {part: angle-connector-1, color: blue}
+  axle_pin_friction_33: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_33: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_33: {part: axle-3, color: dark-bluish-gray}
+  p4265c_63: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_37: {part: angle-connector-4, color: blue}
+  axle_5_88: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_73: {part: angle-connector-1, color: blue}
+  axle_5_89: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_74: {part: angle-connector-1, color: blue}
+  angle_connector_4_38: {part: angle-connector-4, color: blue}
+  axle_5_90: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_75: {part: angle-connector-1, color: blue}
+  axle_5_91: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_76: {part: angle-connector-1, color: blue}
+  axle_pin_friction_34: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_34: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_34: {part: axle-3, color: dark-bluish-gray}
+  p4265c_64: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_39: {part: angle-connector-4, color: blue}
+  axle_5_92: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_77: {part: angle-connector-1, color: blue}
+  axle_5_93: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_78: {part: angle-connector-1, color: blue}
+  angle_connector_4_40: {part: angle-connector-4, color: blue}
+  axle_5_94: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_79: {part: angle-connector-1, color: blue}
+  axle_5_95: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_80: {part: angle-connector-1, color: blue}
+  axle_pin_friction_35: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_35: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_35: {part: axle-3, color: dark-bluish-gray}
+  p4265c_65: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_41: {part: angle-connector-4, color: blue}
+  axle_5_96: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_81: {part: angle-connector-1, color: blue}
+  axle_5_97: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_82: {part: angle-connector-1, color: blue}
+  angle_connector_4_42: {part: angle-connector-4, color: blue}
+  axle_5_98: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_83: {part: angle-connector-1, color: blue}
+  axle_5_99: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_84: {part: angle-connector-1, color: blue}
+  axle_pin_friction_36: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_36: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_36: {part: axle-3, color: dark-bluish-gray}
+  p4265c_66: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_43: {part: angle-connector-4, color: blue}
+  axle_5_100: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_85: {part: angle-connector-1, color: blue}
+  axle_5_101: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_86: {part: angle-connector-1, color: blue}
+  angle_connector_4_44: {part: angle-connector-4, color: blue}
+  axle_5_102: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_87: {part: angle-connector-1, color: blue}
+  axle_5_103: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_88: {part: angle-connector-1, color: blue}
+  axle_pin_friction_37: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_37: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_37: {part: axle-3, color: dark-bluish-gray}
+  p4265c_67: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_45: {part: angle-connector-4, color: blue}
+  axle_5_104: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_89: {part: angle-connector-1, color: blue}
+  axle_5_105: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_90: {part: angle-connector-1, color: blue}
+  angle_connector_4_46: {part: angle-connector-4, color: blue}
+  axle_5_106: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_91: {part: angle-connector-1, color: blue}
+  axle_5_107: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_92: {part: angle-connector-1, color: blue}
+  axle_pin_friction_38: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_38: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_38: {part: axle-3, color: dark-bluish-gray}
+  p4265c_68: {part: ldraw:4265c, color: light-bluish-gray}
+  angle_connector_4_47: {part: angle-connector-4, color: blue}
+  axle_5_108: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_93: {part: angle-connector-1, color: blue}
+  axle_5_109: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_94: {part: angle-connector-1, color: blue}
+  angle_connector_4_48: {part: angle-connector-4, color: blue}
+  axle_5_110: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_95: {part: angle-connector-1, color: blue}
+  axle_5_111: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_96: {part: angle-connector-1, color: blue}
+  axle_pin_friction_39: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_39: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_39: {part: axle-3, color: dark-bluish-gray}
+  p4265c_69: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_5_112: {part: axle-5, color: dark-bluish-gray}
+  p4265c_70: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_71: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_16: {part: bush, color: light-bluish-gray}
+  axle_5_113: {part: axle-5, color: dark-bluish-gray}
+  p4265c_72: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_73: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_17: {part: bush, color: light-bluish-gray}
+  axle_pin_friction_40: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_40: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_40: {part: axle-3, color: dark-bluish-gray}
+  p4265c_74: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_pin_friction_41: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_41: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_41: {part: axle-3, color: dark-bluish-gray}
+  p4265c_75: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_5_114: {part: axle-5, color: dark-bluish-gray}
+  p4265c_76: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_77: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_18: {part: bush, color: light-bluish-gray}
+  axle_5_115: {part: axle-5, color: dark-bluish-gray}
+  p4265c_78: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_79: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_19: {part: bush, color: light-bluish-gray}
+  axle_pin_friction_42: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_42: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_42: {part: axle-3, color: dark-bluish-gray}
+  p4265c_80: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_pin_friction_43: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_43: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_43: {part: axle-3, color: dark-bluish-gray}
+  p4265c_81: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_5_116: {part: axle-5, color: dark-bluish-gray}
+  p4265c_82: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_83: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_20: {part: bush, color: light-bluish-gray}
+  axle_5_117: {part: axle-5, color: dark-bluish-gray}
+  p4265c_84: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_85: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_21: {part: bush, color: light-bluish-gray}
+  axle_pin_friction_44: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_44: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_44: {part: axle-3, color: dark-bluish-gray}
+  p4265c_86: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_pin_friction_45: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_45: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_45: {part: axle-3, color: dark-bluish-gray}
+  p4265c_87: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_5_118: {part: axle-5, color: dark-bluish-gray}
+  p4265c_88: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_89: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_22: {part: bush, color: light-bluish-gray}
+  axle_5_119: {part: axle-5, color: dark-bluish-gray}
+  p4265c_90: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_91: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_23: {part: bush, color: light-bluish-gray}
+  axle_pin_friction_46: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_46: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_46: {part: axle-3, color: dark-bluish-gray}
+  p4265c_92: {part: ldraw:4265c, color: light-bluish-gray}
+  axle_pin_friction_47: {part: axle-pin-friction, color: blue}
+  axle_joiner_ridged_47: {part: axle-joiner-ridged, color: dark-bluish-gray}
+  axle_3_47: {part: axle-3, color: dark-bluish-gray}
+  p4265c_93: {part: ldraw:4265c, color: light-bluish-gray}
+  p44809_1: {part: ldraw:44809, color: dark-bluish-gray}
+  p44809_2: {part: ldraw:44809, color: dark-bluish-gray}
+  p44809_3: {part: ldraw:44809, color: dark-bluish-gray}
+  p44809_4: {part: ldraw:44809, color: dark-bluish-gray}
+  p44809_5: {part: ldraw:44809, color: dark-bluish-gray}
+  p44809_6: {part: ldraw:44809, color: dark-bluish-gray}
+  p44809_7: {part: ldraw:44809, color: dark-bluish-gray}
+  p44809_8: {part: ldraw:44809, color: dark-bluish-gray}
+  p44809_9: {part: ldraw:44809, color: dark-bluish-gray}
+  p44809_10: {part: ldraw:44809, color: dark-bluish-gray}
+  p44809_11: {part: ldraw:44809, color: dark-bluish-gray}
+  p44809_12: {part: ldraw:44809, color: dark-bluish-gray}
+  p32251_1: {part: ldraw:32251, color: yellow}
+  axle_12_1: {part: axle-12, color: red}
+  axle_7_1: {part: axle-7, color: red}
+  bush_24: {part: bush, color: light-bluish-gray}
+  p4265c_94: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_25: {part: bush, color: light-bluish-gray}
+  bush_26: {part: bush, color: light-bluish-gray}
+  bush_27: {part: bush, color: light-bluish-gray}
+  bush_28: {part: bush, color: light-bluish-gray}
+  p4265c_95: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_96: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_97: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_29: {part: bush, color: light-bluish-gray}
+  bush_30: {part: bush, color: light-bluish-gray}
+  bush_31: {part: bush, color: light-bluish-gray}
+  p10928_1: {part: ldraw:10928, color: red}
+  worm_1: {part: worm, color: light-bluish-gray}
+  axle_12_2: {part: axle-12, color: dark-bluish-gray}
+  bush_32: {part: bush, color: light-bluish-gray}
+  bush_33: {part: bush, color: light-bluish-gray}
+  bush_34: {part: bush, color: light-bluish-gray}
+  p4265c_98: {part: ldraw:4265c, color: light-bluish-gray}
+  p4265c_99: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_35: {part: bush, color: light-bluish-gray}
+  bush_36: {part: bush, color: light-bluish-gray}
+  p3648_1: {part: ldraw:3648, color: red}
+  p10928_2: {part: ldraw:10928, color: yellow}
+  p3648_2: {part: ldraw:3648, color: red}
+  axle_7_2: {part: axle-7, color: dark-bluish-gray}
+  p4265c_100: {part: ldraw:4265c, color: light-bluish-gray}
+  bush_37: {part: bush, color: light-bluish-gray}
+  bush_38: {part: bush, color: light-bluish-gray}
+  p4265c_101: {part: ldraw:4265c, color: light-bluish-gray}
+  p10928_3: {part: ldraw:10928, color: yellow}
+  axle_7_3: {part: axle-7, color: dark-bluish-gray}
+  bush_39: {part: bush, color: light-bluish-gray}
+  bush_40: {part: bush, color: light-bluish-gray}
+  bush_41: {part: bush, color: light-bluish-gray}
+  bush_42: {part: bush, color: light-bluish-gray}
+  p54696p01_1: {part: ldraw:54696p01, color: white}
+  beam_11_1: {part: beam-11, color: dark-bluish-gray}
+  pin_friction_1: {part: pin-friction, color: black}
+  pin_friction_2: {part: pin-friction, color: black}
+  p15100_1: {part: ldraw:15100, color: dark-bluish-gray}
+  p15100_2: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_3_friction_1: {part: pin-3-friction, color: black}
+  beam_11_2: {part: beam-11, color: dark-bluish-gray}
+  pin_friction_3: {part: pin-friction, color: black}
+  pin_friction_4: {part: pin-friction, color: black}
+  p15100_3: {part: ldraw:15100, color: dark-bluish-gray}
+  p15100_4: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_3_friction_2: {part: pin-3-friction, color: black}
+  beam_11_3: {part: beam-11, color: dark-bluish-gray}
+  pin_friction_5: {part: pin-friction, color: black}
+  pin_friction_6: {part: pin-friction, color: black}
+  p15100_5: {part: ldraw:15100, color: dark-bluish-gray}
+  p15100_6: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_3_friction_3: {part: pin-3-friction, color: black}
+  beam_11_4: {part: beam-11, color: dark-bluish-gray}
+  pin_friction_7: {part: pin-friction, color: black}
+  pin_friction_8: {part: pin-friction, color: black}
+  p15100_7: {part: ldraw:15100, color: dark-bluish-gray}
+  p15100_8: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_3_friction_4: {part: pin-3-friction, color: black}
+  beam_11_5: {part: beam-11, color: dark-bluish-gray}
+  p15100_9: {part: ldraw:15100, color: dark-bluish-gray}
+  p15100_10: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_3_friction_5: {part: pin-3-friction, color: black}
+  beam_11_6: {part: beam-11, color: dark-bluish-gray}
+  p15100_11: {part: ldraw:15100, color: dark-bluish-gray}
+  p15100_12: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_3_friction_6: {part: pin-3-friction, color: black}
+  beam_11_7: {part: beam-11, color: dark-bluish-gray}
+  p15100_13: {part: ldraw:15100, color: dark-bluish-gray}
+  p15100_14: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_3_friction_7: {part: pin-3-friction, color: black}
+  beam_11_8: {part: beam-11, color: dark-bluish-gray}
+  p15100_15: {part: ldraw:15100, color: dark-bluish-gray}
+  p15100_16: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_3_friction_8: {part: pin-3-friction, color: black}
+  beam_13_1: {part: beam-13, color: dark-bluish-gray}
+  p15100_17: {part: ldraw:15100, color: dark-bluish-gray}
+  p15100_18: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_3_friction_9: {part: pin-3-friction, color: black}
+  p15100_19: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_friction_9: {part: pin-friction, color: black}
+  beam_11_9: {part: beam-11, color: dark-bluish-gray}
+  p15100_20: {part: ldraw:15100, color: dark-bluish-gray}
+  p15100_21: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_3_friction_10: {part: pin-3-friction, color: black}
+  angle_connector_1_97: {part: angle-connector-1, color: yellow}
+  angle_connector_1_98: {part: angle-connector-1, color: yellow}
+  pin_3_friction_11: {part: pin-3-friction, color: black}
+  axle_4_1: {part: axle-4, color: dark-bluish-gray}
+  angle_connector_1_99: {part: angle-connector-1, color: yellow}
+  pin_friction_10: {part: pin-friction, color: black}
+  angle_connector_1_100: {part: angle-connector-1, color: yellow}
+  axle_5_120: {part: axle-5, color: dark-bluish-gray}
+  angle_connector_1_101: {part: angle-connector-1, color: yellow}
+  pin_friction_11: {part: pin-friction, color: black}
+  beam_7_1: {part: beam-7, color: yellow}
+  axle_12_3: {part: axle-12, color: dark-bluish-gray}
+  cross_block_1x2_1: {part: cross-block-1x2, color: dark-bluish-gray}
+  bush_43: {part: bush, color: light-bluish-gray}
+  bush_44: {part: bush, color: light-bluish-gray}
+  beam_11_10: {part: beam-11, color: dark-bluish-gray}
+  pin_friction_12: {part: pin-friction, color: black}
+  p15100_22: {part: ldraw:15100, color: dark-bluish-gray}
+  p15100_23: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_3_friction_12: {part: pin-3-friction, color: black}
+  axle_12_4: {part: axle-12, color: dark-bluish-gray}
+  cross_block_1x2_2: {part: cross-block-1x2, color: dark-bluish-gray}
+  bush_45: {part: bush, color: light-bluish-gray}
+  bush_46: {part: bush, color: light-bluish-gray}
+  beam_11_11: {part: beam-11, color: dark-bluish-gray}
+  pin_friction_13: {part: pin-friction, color: black}
+  p15100_24: {part: ldraw:15100, color: dark-bluish-gray}
+  p15100_25: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_3_friction_13: {part: pin-3-friction, color: black}
+  beam_15_1: {part: beam-15, color: black}
+  beam_15_2: {part: beam-15, color: black}
+  beam_7_2: {part: beam-7, color: dark-bluish-gray}
+  pin_friction_14: {part: pin-friction, color: black}
+  pin_friction_15: {part: pin-friction, color: black}
+  pin_friction_16: {part: pin-friction, color: black}
+  pin_friction_17: {part: pin-friction, color: black}
+  beam_15_3: {part: beam-15, color: black}
+  beam_15_4: {part: beam-15, color: black}
+  beam_7_3: {part: beam-7, color: dark-bluish-gray}
+  pin_friction_18: {part: pin-friction, color: black}
+  pin_friction_19: {part: pin-friction, color: black}
+  pin_friction_20: {part: pin-friction, color: black}
+  pin_friction_21: {part: pin-friction, color: black}
+  beam_15_5: {part: beam-15, color: black}
+  beam_15_6: {part: beam-15, color: black}
+  beam_7_4: {part: beam-7, color: dark-bluish-gray}
+  pin_friction_22: {part: pin-friction, color: black}
+  pin_friction_23: {part: pin-friction, color: black}
+  pin_friction_24: {part: pin-friction, color: black}
+  pin_friction_25: {part: pin-friction, color: black}
+  beam_15_7: {part: beam-15, color: black}
+  beam_15_8: {part: beam-15, color: black}
+  beam_7_5: {part: beam-7, color: dark-bluish-gray}
+  pin_friction_26: {part: pin-friction, color: black}
+  pin_friction_27: {part: pin-friction, color: black}
+  pin_friction_28: {part: pin-friction, color: black}
+  pin_friction_29: {part: pin-friction, color: black}
+  beam_15_9: {part: beam-15, color: black}
+  beam_15_10: {part: beam-15, color: black}
+  beam_7_6: {part: beam-7, color: dark-bluish-gray}
+  pin_friction_30: {part: pin-friction, color: black}
+  pin_friction_31: {part: pin-friction, color: black}
+  pin_friction_32: {part: pin-friction, color: black}
+  pin_friction_33: {part: pin-friction, color: black}
+  beam_15_11: {part: beam-15, color: black}
+  beam_15_12: {part: beam-15, color: black}
+  beam_7_7: {part: beam-7, color: dark-bluish-gray}
+  pin_friction_34: {part: pin-friction, color: black}
+  pin_friction_35: {part: pin-friction, color: black}
+  pin_friction_36: {part: pin-friction, color: black}
+  pin_friction_37: {part: pin-friction, color: black}
+  beam_15_13: {part: beam-15, color: black}
+  beam_15_14: {part: beam-15, color: black}
+  beam_7_8: {part: beam-7, color: dark-bluish-gray}
+  pin_friction_38: {part: pin-friction, color: black}
+  pin_friction_39: {part: pin-friction, color: black}
+  pin_friction_40: {part: pin-friction, color: black}
+  pin_friction_41: {part: pin-friction, color: black}
+  beam_15_15: {part: beam-15, color: black}
+  beam_15_16: {part: beam-15, color: black}
+  beam_7_9: {part: beam-7, color: dark-bluish-gray}
+  pin_friction_42: {part: pin-friction, color: black}
+  pin_friction_43: {part: pin-friction, color: black}
+  pin_friction_44: {part: pin-friction, color: black}
+  pin_friction_45: {part: pin-friction, color: black}
+  beam_15_17: {part: beam-15, color: black}
+  beam_15_18: {part: beam-15, color: black}
+  beam_7_10: {part: beam-7, color: dark-bluish-gray}
+  pin_friction_46: {part: pin-friction, color: black}
+  pin_friction_47: {part: pin-friction, color: black}
+  pin_friction_48: {part: pin-friction, color: black}
+  pin_friction_49: {part: pin-friction, color: black}
+  beam_15_19: {part: beam-15, color: black}
+  beam_15_20: {part: beam-15, color: black}
+  beam_7_11: {part: beam-7, color: dark-bluish-gray}
+  pin_friction_50: {part: pin-friction, color: black}
+  pin_friction_51: {part: pin-friction, color: black}
+  pin_friction_52: {part: pin-friction, color: black}
+  pin_friction_53: {part: pin-friction, color: black}
+  beam_15_21: {part: beam-15, color: black}
+  beam_15_22: {part: beam-15, color: black}
+  beam_7_12: {part: beam-7, color: dark-bluish-gray}
+  pin_friction_54: {part: pin-friction, color: black}
+  pin_friction_55: {part: pin-friction, color: black}
+  pin_friction_56: {part: pin-friction, color: black}
+  pin_friction_57: {part: pin-friction, color: black}
+  beam_15_23: {part: beam-15, color: black}
+  beam_15_24: {part: beam-15, color: black}
+  beam_7_13: {part: beam-7, color: dark-bluish-gray}
+  pin_friction_58: {part: pin-friction, color: black}
+  pin_friction_59: {part: pin-friction, color: black}
+  pin_friction_60: {part: pin-friction, color: black}
+  pin_friction_61: {part: pin-friction, color: black}
+  beam_15_25: {part: beam-15, color: black}
+  beam_7_14: {part: beam-7, color: black}
+  beam_7_15: {part: beam-7, color: dark-bluish-gray}
+  pin_friction_62: {part: pin-friction, color: black}
+  pin_friction_63: {part: pin-friction, color: black}
+  beam_3_1: {part: beam-3, color: dark-bluish-gray}
+  pin_3_friction_14: {part: pin-3-friction, color: black}
+  pin_friction_64: {part: pin-friction, color: black}
+  pin_friction_65: {part: pin-friction, color: black}
+  pin_friction_66: {part: pin-friction, color: black}
+  pin_friction_67: {part: pin-friction, color: black}
+  pin_friction_68: {part: pin-friction, color: black}
+  pin_friction_69: {part: pin-friction, color: black}
+  pin_3_friction_15: {part: pin-3-friction, color: black}
+  pin_3_friction_16: {part: pin-3-friction, color: black}
+  pin_friction_70: {part: pin-friction, color: black}
+  beam_3_2: {part: beam-3, color: dark-bluish-gray}
+  pin_3_friction_17: {part: pin-3-friction, color: black}
+  beam_15_26: {part: beam-15, color: black}
+  beam_7_16: {part: beam-7, color: black}
+  beam_7_17: {part: beam-7, color: dark-bluish-gray}
+  pin_friction_71: {part: pin-friction, color: black}
+  pin_friction_72: {part: pin-friction, color: black}
+  beam_3_3: {part: beam-3, color: dark-bluish-gray}
+  pin_3_friction_18: {part: pin-3-friction, color: black}
+  pin_friction_73: {part: pin-friction, color: black}
+  pin_friction_74: {part: pin-friction, color: black}
+  pin_friction_75: {part: pin-friction, color: black}
+  pin_friction_76: {part: pin-friction, color: black}
+  pin_friction_77: {part: pin-friction, color: black}
+  pin_friction_78: {part: pin-friction, color: black}
+  pin_3_friction_19: {part: pin-3-friction, color: black}
+  pin_3_friction_20: {part: pin-3-friction, color: black}
+  pin_3_friction_21: {part: pin-3-friction, color: black}
+  pin_friction_79: {part: pin-friction, color: black}
+  beam_3_4: {part: beam-3, color: dark-bluish-gray}
+  pin_3_friction_22: {part: pin-3-friction, color: black}
+  beam_11_12: {part: beam-11, color: yellow}
+  pin_friction_80: {part: pin-friction, color: black}
+  beam_3_5: {part: beam-3, color: dark-bluish-gray}
+  pin_3_friction_23: {part: pin-3-friction, color: black}
+  p45601_1: {part: ldraw:45601, color: light-bluish-gray}
+  pin_friction_81: {part: pin-friction, color: black}
+  pin_friction_82: {part: pin-friction, color: black}
+  pin_friction_83: {part: pin-friction, color: black}
+  pin_friction_84: {part: pin-friction, color: black}
+
+anchor: axle_12_1
+
+connect:
+  - {insert: axle_12_1.axle, into: angle_connector_1_8.hole[2], at: 6, flip: false, angle: 264}
+  - {insert: axle_12_1.axle, into: angle_connector_1_9.hole[2], at: 9, flip: false, angle: 180}
+  - {insert: axle_12_1.axle, into: p44809_10.hole[1], at: 8, flip: false, angle: 222}
+  - {insert: axle_12_1.axle, into: p32251_1.hole[5], at: 10.25, flip: true}
+  - {insert: axle_12_1.axle, into: bush_24.hole[1], at: 11, flip: true, spin: 90}
+  - {insert: axle_12_1.axle, into: p4265c_94.hole[1], at: 9.75, flip: true, spin: 90}
+  - {insert: axle_12_1.axle, into: bush_25.hole[1], at: 7, flip: true, spin: 90}
+  - {insert: axle_12_1.axle, into: bush_26.hole[1], at: 5, flip: true, spin: 90}
+  - {insert: axle_12_1.axle, into: bush_27.hole[1], at: 4, flip: true, spin: 90}
+  - {insert: axle_12_1.axle, into: bush_28.hole[1], at: 2, flip: true, spin: 90}
+  - {insert: axle_12_1.axle, into: p4265c_95.hole[1], at: 0.25, flip: true, spin: 90}
+  - {insert: axle_12_1.axle, into: p10928_1.hole[1], at: 3, flip: true, spin: 90}
+  - {insert: axle_12_1.axle, into: beam_13_1.hole[12], at: 1, flip: false, angle: 42}
+  - {insert: axle_5_8.axle, into: angle_connector_1_8.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_9.axle, into: angle_connector_1_9.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_72.axle, into: p44809_10.hole[2], at: 2, flip: true, angle: 90}
+  - {insert: pin_friction_9.a, into: p44809_10.hole[3], at: 0.5, flip: true}
+  - {insert: axle_7_1.axle, into: p32251_1.hole[11], at: 5.75, flip: true}
+  - {insert: p15100_17.pin, into: beam_13_1.hole[2], at: 0.5, flip: false, angle: 180}
+  - {insert: p15100_18.pin, into: beam_13_1.hole[1], at: 0.5, flip: false, angle: 180}
+  - {insert: axle_5_8.axle, into: angle_connector_4_4.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_9.axle, into: angle_connector_4_5.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_72.axle, into: angle_connector_1_33.hole[2], at: 1, flip: true, angle: 318}
+  - {insert: axle_5_72.axle, into: angle_connector_1_64.hole[2], at: 4, flip: true, angle: 42}
+  - {insert: axle_5_72.axle, into: p4265c_38.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_72.axle, into: p4265c_39.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_72.axle, into: bush_8.hole[1], at: 3, flip: true}
+  - {insert: pin_friction_9.b, into: p15100_19.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_7_1.axle, into: angle_connector_4_5.hole[2], at: 4.5, flip: false}
+  - {insert: axle_7_1.axle, into: angle_connector_4_6.hole[2], at: 1.5, flip: false, angle: 264}
+  - {insert: axle_7_1.axle, into: p4265c_96.hole[1], at: 6.25, flip: true, spin: 90}
+  - {insert: axle_7_1.axle, into: p4265c_97.hole[1], at: 5.25, flip: true, spin: 90}
+  - {insert: axle_7_1.axle, into: bush_29.hole[1], at: 3.5, flip: true, spin: 90}
+  - {insert: axle_7_1.axle, into: bush_30.hole[1], at: 2.5, flip: true, spin: 90}
+  - {insert: axle_7_1.axle, into: bush_31.hole[1], at: 0.5, flip: true, spin: 90}
+  - {insert: pin_3_friction_9.a, into: p15100_17.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_9.b, into: p15100_18.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: axle_3_2.axle, into: angle_connector_4_4.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_5_7.axle, into: angle_connector_4_4.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_10.axle, into: angle_connector_4_5.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_40.axle, into: angle_connector_1_33.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_71.axle, into: angle_connector_1_64.hole[1], at: 4.5, flip: true}
+  - {insert: p15100_19.pin, into: beam_11_9.hole[2], at: 0.5, flip: true}
+  - {insert: axle_5_12.axle, into: angle_connector_4_6.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_11.axle, into: angle_connector_4_6.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: pin_3_friction_9.c, into: beam_15_19.hole[15], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_3_2.axle, into: axle_joiner_ridged_2.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_2.axle, into: p4265c_2.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_7.axle, into: angle_connector_1_7.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_10.axle, into: angle_connector_1_10.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_40.axle, into: angle_connector_4_17.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_71.axle, into: angle_connector_4_32.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: p15100_20.pin, into: beam_11_9.hole[10], at: 0.5, flip: true}
+  - {insert: p15100_21.pin, into: beam_11_9.hole[11], at: 0.5, flip: true}
+  - {insert: axle_5_12.axle, into: angle_connector_1_12.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_11.axle, into: angle_connector_1_11.hole[1], at: 4.5, flip: true}
+  - {insert: pin_friction_50.a, into: beam_15_19.hole[13], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_51.a, into: beam_15_19.hole[14], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_16.a, into: beam_15_19.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_pin_friction_2.axle, into: axle_joiner_ridged_2.hole[1], at: 0.5, flip: true}
+  - {insert: axle_3_9.axle, into: angle_connector_1_7.hole[2], at: 1.5, flip: true, angle: 229}
+  - {insert: axle_pin_friction_11.pin, into: angle_connector_1_10.hole[2], at: 0.5, flip: true, angle: 145}
+  - {insert: axle_pin_friction_16.pin, into: angle_connector_4_17.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_5_41.axle, into: angle_connector_4_17.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_3_23.axle, into: angle_connector_4_32.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_5_70.axle, into: angle_connector_4_32.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: pin_3_friction_10.a, into: p15100_20.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_10.b, into: p15100_21.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_3_10.axle, into: angle_connector_1_12.hole[2], at: 1.5, flip: true, angle: 49}
+  - {insert: axle_5_35.axle, into: angle_connector_1_11.hole[2], at: 4, flip: true, angle: 222}
+  - {insert: pin_friction_50.b, into: beam_7_11.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_51.b, into: beam_7_11.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_16.b, into: beam_15_25.hole[15], at: 0.5, flip: true}
+  - {insert: pin_3_friction_16.c, into: beam_7_15.hole[4], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_2.pin, into: angle_connector_4_3.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_3_9.axle, into: axle_joiner_ridged_9.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_9.axle, into: p4265c_13.hole[1], at: 2.25, flip: true}
+  - {insert: axle_pin_friction_11.axle, into: axle_joiner_ridged_11.hole[1], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_16.axle, into: axle_joiner_ridged_16.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_41.axle, into: angle_connector_1_34.hole[1], at: 4.5, flip: true}
+  - {insert: axle_3_23.axle, into: axle_joiner_ridged_23.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_23.axle, into: p4265c_37.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_70.axle, into: angle_connector_1_63.hole[1], at: 4.5, flip: true}
+  - {insert: pin_3_friction_10.c, into: beam_15_5.hole[15], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_3_10.axle, into: axle_joiner_ridged_10.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_10.axle, into: p4265c_16.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_35.axle, into: angle_connector_1_6.hole[2], at: 1, flip: true, angle: 138}
+  - {insert: axle_5_35.axle, into: p4265c_14.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_35.axle, into: p4265c_15.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_35.axle, into: bush_3.hole[1], at: 3, flip: true}
+  - {insert: axle_5_35.axle, into: p44809_4.hole[1], at: 2, flip: true}
+  - {insert: pin_friction_52.b, into: beam_7_11.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_53.b, into: beam_7_11.hole[6], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_14.b, into: beam_15_25.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_64.b, into: beam_15_25.hole[8], at: 0.5, flip: true}
+  - {insert: pin_friction_65.b, into: beam_15_25.hole[9], at: 0.5, flip: true}
+  - {insert: pin_friction_66.b, into: beam_15_25.hole[10], at: 0.5, flip: true}
+  - {insert: pin_friction_67.b, into: beam_15_25.hole[11], at: 0.5, flip: true}
+  - {insert: pin_friction_68.b, into: beam_15_25.hole[12], at: 0.5, flip: true}
+  - {insert: pin_friction_69.a, into: beam_15_25.hole[13], at: 0.5, flip: true}
+  - {insert: pin_3_friction_15.b, into: beam_15_25.hole[14], at: 0.5, flip: true}
+  - {insert: pin_friction_80.a, into: beam_15_25.hole[6], at: 0.5, flip: true}
+  - {insert: pin_friction_62.b, into: beam_7_15.hole[5], at: 0.5, flip: true}
+  - {insert: pin_friction_63.b, into: beam_7_15.hole[6], at: 0.5, flip: true}
+  - {insert: pin_friction_69.b, into: beam_7_15.hole[2], at: 0.5, flip: true}
+  - {insert: pin_3_friction_15.c, into: beam_7_15.hole[3], at: 0.5, flip: true}
+  - {insert: axle_5_5.axle, into: angle_connector_4_3.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_6.axle, into: angle_connector_4_3.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_pin_friction_9.axle, into: axle_joiner_ridged_9.hole[1], at: 0.5, flip: true}
+  - {insert: axle_3_11.axle, into: axle_joiner_ridged_11.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_16.axle, into: axle_joiner_ridged_16.hole[2], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_25.pin, into: angle_connector_1_34.hole[2], at: 0.5, flip: true, angle: 145}
+  - {insert: axle_pin_friction_23.axle, into: axle_joiner_ridged_23.hole[1], at: 0.5, flip: true}
+  - {insert: axle_3_31.axle, into: angle_connector_1_63.hole[2], at: 1.5, flip: true, angle: 229}
+  - {insert: pin_friction_22.a, into: beam_15_5.hole[13], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_23.a, into: beam_15_5.hole[14], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_64.a, into: beam_15_5.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_pin_friction_10.axle, into: axle_joiner_ridged_10.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_6.axle, into: angle_connector_1_6.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_73.axle, into: p44809_4.hole[2], at: 2, flip: true, angle: 90}
+  - {insert: pin_3_friction_11.a, into: p44809_4.hole[3], at: 0.5, flip: true}
+  - {insert: pin_friction_52.a, into: beam_15_20.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_53.a, into: beam_15_20.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_14.a, into: beam_15_1.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_14.c, into: beam_3_1.hole[2], at: 0.5, flip: true}
+  - {insert: pin_friction_65.a, into: beam_15_7.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_66.a, into: beam_15_9.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_67.a, into: beam_15_11.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_68.a, into: beam_15_13.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_15.a, into: beam_15_17.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_80.b, into: beam_11_12.hole[1], at: 0.5, flip: true, angle: 36.87}
+  - {insert: pin_friction_62.a, into: beam_7_14.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_63.a, into: beam_7_14.hole[2], at: 0.5, flip: true}
+  - {insert: axle_5_5.axle, into: angle_connector_1_5.hole[1], at: 4.5, flip: true}
+  - {insert: axle_pin_friction_9.pin, into: angle_connector_1_2.hole[2], at: 0.5, flip: true, angle: 145}
+  - {insert: axle_3_11.axle, into: angle_connector_1_15.hole[2], at: 1.5, flip: true, angle: 229}
+  - {insert: axle_3_11.axle, into: p4265c_17.hole[1], at: 2.25, flip: true}
+  - {insert: axle_3_16.axle, into: angle_connector_4_18.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_3_16.axle, into: p4265c_30.hole[1], at: 2.25, flip: true}
+  - {insert: axle_pin_friction_25.axle, into: axle_joiner_ridged_25.hole[1], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_23.pin, into: angle_connector_4_31.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_3_31.axle, into: axle_joiner_ridged_31.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_31.axle, into: p4265c_61.hole[1], at: 2.25, flip: true}
+  - {insert: pin_friction_22.b, into: beam_7_4.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_23.b, into: beam_7_4.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_pin_friction_10.pin, into: angle_connector_1_13.hole[2], at: 0.5, flip: true, angle: 325}
+  - {insert: axle_5_73.axle, into: angle_connector_1_35.hole[2], at: 4, flip: true, angle: 222}
+  - {insert: axle_5_73.axle, into: angle_connector_1_62.hole[2], at: 1, flip: true, angle: 138}
+  - {insert: axle_5_73.axle, into: p4265c_40.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_73.axle, into: p4265c_41.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_73.axle, into: bush_9.hole[1], at: 3, flip: true}
+  - {insert: pin_3_friction_11.b, into: angle_connector_1_97.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_11.c, into: angle_connector_1_98.hole[2], at: 0.5, flip: true, angle: 143.13}
+  - {insert: pin_3_friction_21.a, into: beam_15_20.hole[12], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_14.a, into: beam_15_1.hole[13], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_15.a, into: beam_15_1.hole[14], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_26.a, into: beam_15_7.hole[13], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_27.a, into: beam_15_7.hole[14], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_8.c, into: beam_15_9.hole[10], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_30.a, into: beam_15_9.hole[13], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_31.a, into: beam_15_9.hole[14], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_34.a, into: beam_15_11.hole[13], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_35.a, into: beam_15_11.hole[14], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_5.c, into: beam_15_13.hole[11], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_7.c, into: beam_15_13.hole[8], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_38.a, into: beam_15_13.hole[13], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_39.a, into: beam_15_13.hole[14], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_46.a, into: beam_15_17.hole[13], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_47.a, into: beam_15_17.hole[14], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_23.a, into: beam_15_17.hole[9], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_23.c, into: beam_11_12.hole[11], at: 0.5, flip: true, angle: 36.87}
+  - {insert: pin_friction_70.b, into: beam_7_14.hole[5], at: 0.5, flip: true}
+  - {insert: pin_3_friction_17.b, into: beam_7_14.hole[7], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_8.pin, into: angle_connector_1_5.hole[2], at: 0.5, flip: true, angle: 325}
+  - {insert: axle_5_2.axle, into: angle_connector_1_2.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_15.axle, into: angle_connector_1_15.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_43.axle, into: angle_connector_4_18.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_42.axle, into: angle_connector_4_18.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_3_25.axle, into: axle_joiner_ridged_25.hole[2], at: 0.5, flip: true}
+  - {insert: axle_5_68.axle, into: angle_connector_4_31.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_69.axle, into: angle_connector_4_31.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_pin_friction_31.axle, into: axle_joiner_ridged_31.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_24.b, into: beam_7_4.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_25.b, into: beam_7_4.hole[6], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_5_13.axle, into: angle_connector_1_13.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_42.axle, into: angle_connector_1_35.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_69.axle, into: angle_connector_1_62.hole[1], at: 4.5, flip: true}
+  - {insert: axle_4_1.axle, into: angle_connector_1_98.hole[1], at: 0.5, flip: false}
+  - {insert: pin_3_friction_21.b, into: beam_15_26.hole[15], at: 0.5, flip: true}
+  - {insert: pin_3_friction_21.c, into: beam_7_17.hole[4], at: 0.5, flip: true}
+  - {insert: pin_friction_14.b, into: beam_7_2.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_15.b, into: beam_7_2.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_26.b, into: beam_7_5.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_27.b, into: beam_7_5.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_8.a, into: p15100_15.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_8.b, into: p15100_16.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_30.b, into: beam_7_6.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_31.b, into: beam_7_6.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_34.b, into: beam_7_7.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_35.b, into: beam_7_7.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_5.a, into: p15100_9.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_5.b, into: p15100_10.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_7.a, into: p15100_13.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_7.b, into: p15100_14.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_38.b, into: beam_7_8.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_39.b, into: beam_7_8.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_46.b, into: beam_7_10.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_47.b, into: beam_7_10.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_23.b, into: beam_3_5.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_70.a, into: beam_15_21.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_17.a, into: beam_15_23.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_17.c, into: beam_3_2.hole[2], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_8.axle, into: axle_joiner_ridged_8.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_2.axle, into: angle_connector_4_1.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_15.axle, into: angle_connector_4_8.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_43.axle, into: angle_connector_1_36.hole[1], at: 4.5, flip: true}
+  - {insert: axle_3_25.axle, into: angle_connector_1_39.hole[2], at: 1.5, flip: true, angle: 229}
+  - {insert: axle_3_25.axle, into: p4265c_43.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_68.axle, into: angle_connector_1_61.hole[1], at: 4.5, flip: true}
+  - {insert: axle_pin_friction_31.pin, into: angle_connector_1_58.hole[2], at: 0.5, flip: true, angle: 145}
+  - {insert: pin_friction_24.a, into: beam_15_6.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_25.a, into: beam_15_6.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_5_13.axle, into: angle_connector_4_7.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_4_1.axle, into: angle_connector_1_99.hole[1], at: 3.5, flip: true}
+  - {insert: pin_3_friction_18.b, into: beam_15_26.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_73.b, into: beam_15_26.hole[7], at: 0.5, flip: true}
+  - {insert: pin_friction_74.b, into: beam_15_26.hole[8], at: 0.5, flip: true}
+  - {insert: pin_friction_75.b, into: beam_15_26.hole[9], at: 0.5, flip: true}
+  - {insert: pin_friction_76.b, into: beam_15_26.hole[10], at: 0.5, flip: true}
+  - {insert: pin_friction_77.b, into: beam_15_26.hole[11], at: 0.5, flip: true}
+  - {insert: pin_friction_78.b, into: beam_15_26.hole[12], at: 0.5, flip: true}
+  - {insert: pin_3_friction_19.b, into: beam_15_26.hole[13], at: 0.5, flip: true}
+  - {insert: pin_3_friction_20.b, into: beam_15_26.hole[14], at: 0.5, flip: true}
+  - {insert: pin_friction_71.b, into: beam_7_17.hole[5], at: 0.5, flip: true}
+  - {insert: pin_friction_72.b, into: beam_7_17.hole[6], at: 0.5, flip: true}
+  - {insert: pin_3_friction_19.c, into: beam_7_17.hole[2], at: 0.5, flip: true}
+  - {insert: pin_3_friction_20.c, into: beam_7_17.hole[3], at: 0.5, flip: true}
+  - {insert: pin_friction_16.b, into: beam_7_2.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_17.b, into: beam_7_2.hole[6], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_28.b, into: beam_7_5.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_29.b, into: beam_7_5.hole[6], at: 0.5, flip: true, angle: 90}
+  - {insert: p15100_15.pin, into: beam_11_8.hole[10], at: 0.5, flip: true}
+  - {insert: p15100_16.pin, into: beam_11_8.hole[11], at: 0.5, flip: true}
+  - {insert: pin_friction_32.b, into: beam_7_6.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_33.b, into: beam_7_6.hole[6], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_36.b, into: beam_7_7.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_37.b, into: beam_7_7.hole[6], at: 0.5, flip: true, angle: 90}
+  - {insert: p15100_9.pin, into: beam_11_5.hole[10], at: 0.5, flip: true}
+  - {insert: p15100_10.pin, into: beam_11_5.hole[11], at: 0.5, flip: true}
+  - {insert: p15100_13.pin, into: beam_11_7.hole[10], at: 0.5, flip: false}
+  - {insert: p15100_14.pin, into: beam_11_7.hole[11], at: 0.5, flip: false}
+  - {insert: pin_friction_40.b, into: beam_7_8.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_41.b, into: beam_7_8.hole[6], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_48.b, into: beam_7_10.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_49.b, into: beam_7_10.hole[6], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_12.c, into: beam_15_21.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_13.c, into: beam_15_21.hole[12], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_54.a, into: beam_15_21.hole[13], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_55.a, into: beam_15_21.hole[14], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_58.a, into: beam_15_23.hole[13], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_59.a, into: beam_15_23.hole[14], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_3_8.axle, into: axle_joiner_ridged_8.hole[2], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_1.pin, into: angle_connector_4_1.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_5_1.axle, into: angle_connector_4_1.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_3_3.axle, into: angle_connector_4_8.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_5_16.axle, into: angle_connector_4_8.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_3_24.axle, into: angle_connector_1_36.hole[2], at: 1.5, flip: true, angle: 49}
+  - {insert: axle_5_46.axle, into: angle_connector_1_39.hole[1], at: 4.5, flip: true}
+  - {insert: axle_pin_friction_30.pin, into: angle_connector_1_61.hole[2], at: 0.5, flip: true, angle: 325}
+  - {insert: axle_5_65.axle, into: angle_connector_1_58.hole[1], at: 4.5, flip: true}
+  - {insert: pin_friction_74.a, into: beam_15_6.hole[12], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_pin_friction_3.pin, into: angle_connector_4_7.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_5_14.axle, into: angle_connector_4_7.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: pin_friction_10.a, into: angle_connector_1_99.hole[2], at: 0.5, flip: true, angle: 323.13}
+  - {insert: pin_3_friction_18.a, into: beam_15_2.hole[12], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_18.c, into: beam_3_3.hole[2], at: 0.5, flip: true}
+  - {insert: pin_friction_73.a, into: beam_15_4.hole[12], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_75.a, into: beam_15_8.hole[12], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_76.a, into: beam_15_10.hole[12], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_77.a, into: beam_15_12.hole[12], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_78.a, into: beam_15_14.hole[12], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_19.a, into: beam_15_16.hole[12], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_20.a, into: beam_15_18.hole[12], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_71.a, into: beam_7_16.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_72.a, into: beam_7_16.hole[2], at: 0.5, flip: true}
+  - {insert: pin_friction_16.a, into: beam_15_2.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_17.a, into: beam_15_2.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_28.a, into: beam_15_8.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_29.a, into: beam_15_8.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_7_3.axle, into: beam_11_8.hole[3], at: 5.5, flip: true, angle: 144}
+  - {insert: pin_friction_32.a, into: beam_15_10.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_33.a, into: beam_15_10.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_36.a, into: beam_15_12.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_37.a, into: beam_15_12.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_12_2.axle, into: beam_11_5.hole[1], at: 4, flip: true, angle: 106}
+  - {insert: axle_7_2.axle, into: beam_11_5.hole[3], at: 6, flip: true, angle: 154.5}
+  - {insert: axle_7_2.axle, into: beam_11_7.hole[3], at: 1, flip: true, angle: 154.5}
+  - {insert: pin_friction_40.a, into: beam_15_14.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_41.a, into: beam_15_14.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_48.a, into: beam_15_18.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_49.a, into: beam_15_18.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_12.a, into: p15100_22.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_12.b, into: p15100_23.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_13.a, into: p15100_24.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_13.b, into: p15100_25.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_54.b, into: beam_7_12.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_55.b, into: beam_7_12.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_58.b, into: beam_7_13.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_59.b, into: beam_7_13.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_3_8.axle, into: angle_connector_1_4.hole[2], at: 1.5, flip: true, angle: 49}
+  - {insert: axle_3_8.axle, into: p4265c_12.hole[1], at: 2.25, flip: true}
+  - {insert: axle_pin_friction_1.axle, into: axle_joiner_ridged_1.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_1.axle, into: angle_connector_1_1.hole[1], at: 4.5, flip: true}
+  - {insert: axle_3_3.axle, into: axle_joiner_ridged_3.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_3.axle, into: p4265c_3.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_16.axle, into: angle_connector_1_16.hole[1], at: 4.5, flip: true}
+  - {insert: axle_3_24.axle, into: axle_joiner_ridged_24.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_24.axle, into: p4265c_42.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_46.axle, into: angle_connector_4_20.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_pin_friction_30.axle, into: axle_joiner_ridged_30.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_65.axle, into: angle_connector_4_29.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_pin_friction_3.axle, into: axle_joiner_ridged_3.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_14.axle, into: angle_connector_1_14.hole[1], at: 4.5, flip: true}
+  - {insert: pin_friction_10.b, into: angle_connector_1_100.hole[2], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_81.b, into: beam_15_2.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_83.b, into: beam_15_2.hole[11], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_20.a, into: beam_15_4.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_21.a, into: beam_15_4.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_82.b, into: beam_15_12.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_84.b, into: beam_15_12.hole[11], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_6.c, into: beam_15_14.hole[4], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_44.a, into: beam_15_16.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_45.a, into: beam_15_16.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_79.b, into: beam_7_16.hole[5], at: 0.5, flip: true}
+  - {insert: pin_3_friction_22.b, into: beam_7_16.hole[7], at: 0.5, flip: true}
+  - {insert: axle_7_3.axle, into: p10928_3.hole[1], at: 2.5, flip: true}
+  - {insert: axle_7_3.axle, into: bush_39.hole[1], at: 1.5, flip: true}
+  - {insert: axle_7_3.axle, into: bush_40.hole[1], at: 3.5, flip: true}
+  - {insert: axle_7_3.axle, into: bush_41.hole[1], at: 4.5, flip: true}
+  - {insert: axle_7_3.axle, into: bush_42.hole[1], at: 6.5, flip: true}
+  - {insert: axle_7_3.axle, into: p54696p01_1.hole[7], at: 0.5, flip: false, spin: 216}
+  - {insert: axle_12_2.axle, into: worm_1.hole[2], at: 7.5, flip: true}
+  - {insert: axle_12_2.axle, into: worm_1.hole[1], at: 6.5, flip: true}
+  - {insert: axle_12_2.axle, into: bush_32.hole[1], at: 1, flip: true}
+  - {insert: axle_12_2.axle, into: bush_33.hole[1], at: 3, flip: true}
+  - {insert: axle_12_2.axle, into: bush_34.hole[1], at: 5, flip: true}
+  - {insert: axle_12_2.axle, into: p4265c_98.hole[1], at: 5.75, flip: true}
+  - {insert: axle_12_2.axle, into: p4265c_99.hole[1], at: 8.25, flip: true}
+  - {insert: axle_12_2.axle, into: bush_35.hole[1], at: 9, flip: true}
+  - {insert: axle_12_2.axle, into: bush_36.hole[1], at: 11, flip: true}
+  - {insert: axle_12_2.axle, into: p3648_1.hole[3], at: 2, flip: true}
+  - {insert: axle_12_2.axle, into: beam_11_6.hole[1], at: 10, flip: true, angle: 106}
+  - {insert: axle_7_2.axle, into: p10928_2.hole[1], at: 4, flip: true}
+  - {insert: axle_7_2.axle, into: p3648_2.hole[3], at: 2, flip: true}
+  - {insert: axle_7_2.axle, into: p4265c_100.hole[1], at: 0.25, flip: true}
+  - {insert: axle_7_2.axle, into: bush_37.hole[1], at: 3, flip: true}
+  - {insert: axle_7_2.axle, into: bush_38.hole[1], at: 5, flip: true}
+  - {insert: axle_7_2.axle, into: p4265c_101.hole[1], at: 6.75, flip: true}
+  - {insert: p15100_22.pin, into: beam_11_10.hole[2], at: 0.5, flip: false, angle: 180}
+  - {insert: p15100_23.pin, into: beam_11_10.hole[1], at: 0.5, flip: false, angle: 180}
+  - {insert: p15100_24.pin, into: beam_11_11.hole[2], at: 0.5, flip: false, angle: 180}
+  - {insert: p15100_25.pin, into: beam_11_11.hole[1], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_56.b, into: beam_7_12.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_57.b, into: beam_7_12.hole[6], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_60.b, into: beam_7_13.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_61.b, into: beam_7_13.hole[6], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_5_4.axle, into: angle_connector_1_4.hole[1], at: 4.5, flip: true}
+  - {insert: axle_3_1.axle, into: axle_joiner_ridged_1.hole[2], at: 0.5, flip: true}
+  - {insert: axle_5_33.axle, into: angle_connector_1_1.hole[2], at: 1, flip: true, angle: 318}
+  - {insert: axle_5_36.axle, into: angle_connector_1_16.hole[2], at: 4, flip: true, angle: 42}
+  - {insert: axle_pin_friction_24.axle, into: axle_joiner_ridged_24.hole[1], at: 0.5, flip: true}
+  - {insert: axle_3_17.axle, into: angle_connector_4_20.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_5_47.axle, into: angle_connector_4_20.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_3_30.axle, into: axle_joiner_ridged_30.hole[2], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_22.pin, into: angle_connector_4_29.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_5_64.axle, into: angle_connector_4_29.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_37.axle, into: angle_connector_1_14.hole[2], at: 1, flip: true, angle: 138}
+  - {insert: axle_5_120.axle, into: angle_connector_1_100.hole[1], at: 0.5, flip: false}
+  - {insert: pin_friction_81.a, into: p45601_1.hole[2], at: 0.5, flip: false}
+  - {insert: pin_friction_83.a, into: p45601_1.hole[12], at: 0.5, flip: false}
+  - {insert: pin_friction_20.b, into: beam_7_3.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_21.b, into: beam_7_3.hole[6], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_82.a, into: p45601_1.hole[34], at: 0.5, flip: false}
+  - {insert: pin_friction_84.a, into: p45601_1.hole[44], at: 0.5, flip: false}
+  - {insert: pin_3_friction_6.a, into: p15100_11.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_6.b, into: p15100_12.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_44.b, into: beam_7_9.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_45.b, into: beam_7_9.hole[6], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_79.a, into: beam_15_22.hole[12], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_22.a, into: beam_15_24.hole[12], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_22.c, into: beam_3_4.hole[2], at: 0.5, flip: true}
+  - {insert: pin_friction_1.b, into: p54696p01_1.hole[5], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_2.b, into: p54696p01_1.hole[16], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_3.a, into: p54696p01_1.hole[3], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_friction_4.a, into: p54696p01_1.hole[15], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_friction_5.b, into: p54696p01_1.hole[2], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_6.b, into: p54696p01_1.hole[14], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_7.a, into: p54696p01_1.hole[1], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_friction_8.a, into: p54696p01_1.hole[13], at: 0.5, flip: false, angle: 90}
+  - {insert: p15100_11.pin, into: beam_11_6.hole[10], at: 0.5, flip: false}
+  - {insert: p15100_12.pin, into: beam_11_6.hole[11], at: 0.5, flip: false}
+  - {insert: pin_friction_12.b, into: beam_11_10.hole[8], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_13.b, into: beam_11_11.hole[8], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_56.a, into: beam_15_22.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_57.a, into: beam_15_22.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_60.a, into: beam_15_24.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_61.a, into: beam_15_24.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_5_4.axle, into: angle_connector_4_2.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_3_1.axle, into: angle_connector_4_2.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_3_1.axle, into: p4265c_1.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_33.axle, into: angle_connector_1_32.hole[2], at: 4, flip: true, angle: 42}
+  - {insert: axle_5_33.axle, into: p4265c_8.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_33.axle, into: p4265c_9.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_33.axle, into: bush_1.hole[1], at: 2, flip: true}
+  - {insert: axle_5_33.axle, into: p44809_8.hole[1], at: 3, flip: true}
+  - {insert: axle_5_36.axle, into: angle_connector_1_17.hole[2], at: 1, flip: true, angle: 318}
+  - {insert: axle_5_36.axle, into: p4265c_18.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_36.axle, into: p4265c_19.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_36.axle, into: bush_4.hole[1], at: 2, flip: true}
+  - {insert: axle_5_36.axle, into: p44809_7.hole[1], at: 3, flip: false, angle: 180}
+  - {insert: axle_pin_friction_24.pin, into: angle_connector_1_37.hole[2], at: 0.5, flip: true, angle: 325}
+  - {insert: axle_3_17.axle, into: axle_joiner_ridged_17.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_17.axle, into: p4265c_31.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_47.axle, into: angle_connector_1_40.hole[1], at: 4.5, flip: true}
+  - {insert: axle_3_30.axle, into: angle_connector_1_60.hole[2], at: 1.5, flip: true, angle: 49}
+  - {insert: axle_3_30.axle, into: p4265c_60.hole[1], at: 2.25, flip: true}
+  - {insert: axle_pin_friction_22.axle, into: axle_joiner_ridged_22.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_64.axle, into: angle_connector_1_57.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_37.axle, into: angle_connector_1_19.hole[2], at: 4, flip: true, angle: 222}
+  - {insert: axle_5_37.axle, into: p4265c_20.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_37.axle, into: p4265c_21.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_37.axle, into: bush_5.hole[1], at: 2, flip: true}
+  - {insert: axle_5_37.axle, into: p44809_1.hole[1], at: 3, flip: true, angle: 180}
+  - {insert: axle_5_120.axle, into: angle_connector_1_101.hole[1], at: 4.5, flip: true}
+  - {insert: pin_friction_18.b, into: beam_7_3.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_19.b, into: beam_7_3.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_42.b, into: beam_7_9.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_43.b, into: beam_7_9.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_1.a, into: beam_11_1.hole[10], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_2.a, into: beam_11_1.hole[8], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_3.b, into: beam_11_2.hole[10], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_4.b, into: beam_11_2.hole[8], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_5.a, into: beam_11_3.hole[10], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_6.a, into: beam_11_3.hole[8], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_7.b, into: beam_11_4.hole[10], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_8.b, into: beam_11_4.hole[8], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_12.a, into: cross_block_1x2_1.hole[2], at: 0.5, flip: true}
+  - {insert: pin_friction_13.a, into: cross_block_1x2_2.hole[2], at: 0.5, flip: false, angle: 180}
+  - {insert: axle_5_3.axle, into: angle_connector_4_2.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_32.axle, into: angle_connector_1_32.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_114.axle, into: p44809_8.hole[2], at: 2, flip: false, angle: 90}
+  - {insert: axle_5_17.axle, into: angle_connector_1_17.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_118.axle, into: p44809_7.hole[2], at: 2, flip: true, angle: 270}
+  - {insert: axle_5_44.axle, into: angle_connector_1_37.hole[1], at: 4.5, flip: true}
+  - {insert: axle_pin_friction_17.axle, into: axle_joiner_ridged_17.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_74.axle, into: angle_connector_1_40.hole[2], at: 4, flip: true, angle: 42}
+  - {insert: axle_5_67.axle, into: angle_connector_1_60.hole[1], at: 4.5, flip: true}
+  - {insert: axle_3_22.axle, into: axle_joiner_ridged_22.hole[2], at: 0.5, flip: true}
+  - {insert: axle_5_78.axle, into: angle_connector_1_57.hole[2], at: 1, flip: true, angle: 318}
+  - {insert: axle_5_19.axle, into: angle_connector_1_19.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_119.axle, into: p44809_1.hole[2], at: 2, flip: false, angle: 270}
+  - {insert: pin_friction_11.a, into: angle_connector_1_101.hole[2], at: 0.5, flip: true}
+  - {insert: pin_friction_18.a, into: beam_15_3.hole[13], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_19.a, into: beam_15_3.hole[14], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_42.a, into: beam_15_15.hole[13], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_43.a, into: beam_15_15.hole[14], at: 0.5, flip: true, angle: 90}
+  - {insert: p15100_1.pin, into: beam_11_1.hole[2], at: 0.5, flip: true, angle: 180}
+  - {insert: p15100_2.pin, into: beam_11_1.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: p15100_3.pin, into: beam_11_2.hole[2], at: 0.5, flip: false, angle: 180}
+  - {insert: p15100_4.pin, into: beam_11_2.hole[1], at: 0.5, flip: false, angle: 180}
+  - {insert: p15100_5.pin, into: beam_11_3.hole[2], at: 0.5, flip: true, angle: 180}
+  - {insert: p15100_6.pin, into: beam_11_3.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: p15100_7.pin, into: beam_11_4.hole[2], at: 0.5, flip: false, angle: 180}
+  - {insert: p15100_8.pin, into: beam_11_4.hole[1], at: 0.5, flip: false, angle: 180}
+  - {insert: axle_12_3.axle, into: cross_block_1x2_1.hole[1], at: 10.5, flip: true}
+  - {insert: axle_12_4.axle, into: cross_block_1x2_2.hole[1], at: 10.5, flip: true}
+  - {insert: axle_5_3.axle, into: angle_connector_1_3.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_32.axle, into: angle_connector_4_16.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_114.axle, into: angle_connector_1_72.hole[2], at: 4, flip: true, angle: 42}
+  - {insert: axle_5_114.axle, into: angle_connector_1_73.hole[2], at: 1, flip: true, angle: 318}
+  - {insert: axle_5_114.axle, into: p4265c_76.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_114.axle, into: p4265c_77.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_114.axle, into: bush_18.hole[1], at: 3, flip: true}
+  - {insert: axle_5_17.axle, into: angle_connector_4_9.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_118.axle, into: angle_connector_1_88.hole[2], at: 4, flip: true, angle: 42}
+  - {insert: axle_5_118.axle, into: angle_connector_1_89.hole[2], at: 1, flip: true, angle: 318}
+  - {insert: axle_5_118.axle, into: p4265c_88.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_118.axle, into: p4265c_89.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_118.axle, into: bush_22.hole[1], at: 3, flip: true}
+  - {insert: axle_5_44.axle, into: angle_connector_4_19.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_pin_friction_17.pin, into: angle_connector_4_19.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_5_74.axle, into: angle_connector_1_41.hole[2], at: 1, flip: true, angle: 318}
+  - {insert: axle_5_74.axle, into: p4265c_44.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_74.axle, into: p4265c_45.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_74.axle, into: bush_10.hole[1], at: 2, flip: true}
+  - {insert: axle_5_74.axle, into: p44809_12.hole[1], at: 3, flip: true}
+  - {insert: axle_5_67.axle, into: angle_connector_4_30.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_3_22.axle, into: angle_connector_4_30.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_3_22.axle, into: p4265c_36.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_78.axle, into: angle_connector_1_56.hole[2], at: 4, flip: true, angle: 42}
+  - {insert: axle_5_78.axle, into: p4265c_56.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_78.axle, into: p4265c_57.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_78.axle, into: bush_14.hole[1], at: 2, flip: true}
+  - {insert: axle_5_78.axle, into: p44809_11.hole[1], at: 3, flip: false, angle: 180}
+  - {insert: axle_5_19.axle, into: angle_connector_4_10.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_119.axle, into: angle_connector_1_86.hole[2], at: 1, flip: true, angle: 138}
+  - {insert: axle_5_119.axle, into: angle_connector_1_91.hole[2], at: 4, flip: true, angle: 222}
+  - {insert: axle_5_119.axle, into: p4265c_90.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_119.axle, into: p4265c_91.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_119.axle, into: bush_23.hole[1], at: 3, flip: true}
+  - {insert: pin_friction_11.b, into: beam_7_1.hole[7], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_1.c, into: beam_15_3.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_3.c, into: beam_15_3.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_2.c, into: beam_15_15.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_4.c, into: beam_15_15.hole[5], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_3_friction_1.a, into: p15100_1.hole[1], at: 0.5, flip: true}
+  - {insert: pin_3_friction_1.b, into: p15100_2.hole[1], at: 0.5, flip: true}
+  - {insert: pin_3_friction_2.a, into: p15100_3.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_2.b, into: p15100_4.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_3.a, into: p15100_5.hole[1], at: 0.5, flip: true}
+  - {insert: pin_3_friction_3.b, into: p15100_6.hole[1], at: 0.5, flip: true}
+  - {insert: pin_3_friction_4.a, into: p15100_7.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_4.b, into: p15100_8.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: axle_12_3.axle, into: beam_7_1.hole[1], at: 2.582, flip: true, angle: 180}
+  - {insert: axle_12_3.axle, into: bush_43.hole[1], at: 9.5, flip: true}
+  - {insert: axle_12_3.axle, into: bush_44.hole[1], at: 11.5, flip: true}
+  - {insert: axle_12_4.axle, into: beam_7_1.hole[6], at: 2.582, flip: true}
+  - {insert: axle_12_4.axle, into: bush_45.hole[1], at: 9.5, flip: true}
+  - {insert: axle_12_4.axle, into: bush_46.hole[1], at: 11.5, flip: true}
+  - {insert: axle_5_34.axle, into: angle_connector_1_3.hole[2], at: 4, flip: true, angle: 222}
+  - {insert: axle_3_7.axle, into: angle_connector_4_16.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_5_31.axle, into: angle_connector_4_16.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_87.axle, into: angle_connector_1_72.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_88.axle, into: angle_connector_1_73.hole[1], at: 4.5, flip: true}
+  - {insert: axle_pin_friction_4.pin, into: angle_connector_4_9.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_5_18.axle, into: angle_connector_4_9.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_103.axle, into: angle_connector_1_88.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_104.axle, into: angle_connector_1_89.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_45.axle, into: angle_connector_4_19.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_48.axle, into: angle_connector_1_41.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_112.axle, into: p44809_12.hole[2], at: 3, flip: true, angle: 90}
+  - {insert: axle_5_66.axle, into: angle_connector_4_30.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_63.axle, into: angle_connector_1_56.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_116.axle, into: p44809_11.hole[2], at: 3, flip: false, angle: 270}
+  - {insert: axle_3_4.axle, into: angle_connector_4_10.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_5_20.axle, into: angle_connector_4_10.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_101.axle, into: angle_connector_1_86.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_106.axle, into: angle_connector_1_91.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_34.axle, into: angle_connector_1_30.hole[2], at: 1, flip: true, angle: 138}
+  - {insert: axle_5_34.axle, into: p4265c_10.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_34.axle, into: p4265c_11.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_34.axle, into: bush_2.hole[1], at: 2, flip: true}
+  - {insert: axle_5_34.axle, into: p44809_2.hole[1], at: 3, flip: false}
+  - {insert: axle_3_7.axle, into: axle_joiner_ridged_7.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_7.axle, into: p4265c_7.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_31.axle, into: angle_connector_1_31.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_87.axle, into: angle_connector_4_36.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_88.axle, into: angle_connector_4_37.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_pin_friction_4.axle, into: axle_joiner_ridged_4.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_18.axle, into: angle_connector_1_18.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_103.axle, into: angle_connector_4_44.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_104.axle, into: angle_connector_4_45.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_45.axle, into: angle_connector_1_38.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_48.axle, into: angle_connector_4_21.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_112.axle, into: angle_connector_1_65.hole[2], at: 1, flip: true, angle: 318}
+  - {insert: axle_5_112.axle, into: angle_connector_1_96.hole[2], at: 4, flip: true, angle: 42}
+  - {insert: axle_5_112.axle, into: p4265c_70.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_112.axle, into: p4265c_71.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_112.axle, into: bush_16.hole[1], at: 2, flip: true}
+  - {insert: axle_5_66.axle, into: angle_connector_1_59.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_63.axle, into: angle_connector_4_28.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_116.axle, into: angle_connector_1_80.hole[2], at: 4, flip: true, angle: 42}
+  - {insert: axle_5_116.axle, into: angle_connector_1_81.hole[2], at: 1, flip: true, angle: 318}
+  - {insert: axle_5_116.axle, into: p4265c_82.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_116.axle, into: p4265c_83.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_116.axle, into: bush_20.hole[1], at: 2, flip: true}
+  - {insert: axle_3_4.axle, into: axle_joiner_ridged_4.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_4.axle, into: p4265c_4.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_20.axle, into: angle_connector_1_20.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_101.axle, into: angle_connector_4_43.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_106.axle, into: angle_connector_4_46.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_30.axle, into: angle_connector_1_30.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_115.axle, into: p44809_2.hole[2], at: 2, flip: true, angle: 90}
+  - {insert: axle_pin_friction_7.axle, into: axle_joiner_ridged_7.hole[1], at: 0.5, flip: true}
+  - {insert: axle_3_15.axle, into: angle_connector_1_31.hole[2], at: 1.5, flip: true, angle: 229}
+  - {insert: axle_3_33.axle, into: angle_connector_4_36.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_5_86.axle, into: angle_connector_4_36.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_pin_friction_34.pin, into: angle_connector_4_37.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_5_89.axle, into: angle_connector_4_37.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_pin_friction_13.pin, into: angle_connector_1_18.hole[2], at: 0.5, flip: true, angle: 145}
+  - {insert: axle_3_37.axle, into: angle_connector_4_44.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_5_102.axle, into: angle_connector_4_44.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_pin_friction_38.pin, into: angle_connector_4_45.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_5_105.axle, into: angle_connector_4_45.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_75.axle, into: angle_connector_1_38.hole[2], at: 1, flip: true, angle: 138}
+  - {insert: axle_pin_friction_18.pin, into: angle_connector_4_21.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_5_49.axle, into: angle_connector_4_21.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_80.axle, into: angle_connector_1_65.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_111.axle, into: angle_connector_1_96.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_79.axle, into: angle_connector_1_59.hole[2], at: 4, flip: true, angle: 222}
+  - {insert: axle_3_21.axle, into: angle_connector_4_28.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_5_62.axle, into: angle_connector_4_28.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_95.axle, into: angle_connector_1_80.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_96.axle, into: angle_connector_1_81.hole[1], at: 4.5, flip: true}
+  - {insert: axle_3_12.axle, into: angle_connector_1_20.hole[2], at: 1.5, flip: true, angle: 49}
+  - {insert: axle_pin_friction_37.pin, into: angle_connector_4_43.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_5_100.axle, into: angle_connector_4_43.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_3_38.axle, into: angle_connector_4_46.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_5_107.axle, into: angle_connector_4_46.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_30.axle, into: angle_connector_4_15.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_115.axle, into: angle_connector_1_70.hole[2], at: 1, flip: true, angle: 138}
+  - {insert: axle_5_115.axle, into: angle_connector_1_75.hole[2], at: 4, flip: true, angle: 222}
+  - {insert: axle_5_115.axle, into: p4265c_78.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_115.axle, into: p4265c_79.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_115.axle, into: bush_19.hole[1], at: 3, flip: true}
+  - {insert: axle_pin_friction_7.pin, into: angle_connector_4_15.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_3_15.axle, into: axle_joiner_ridged_15.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_15.axle, into: p4265c_29.hole[1], at: 2.25, flip: true}
+  - {insert: axle_3_33.axle, into: axle_joiner_ridged_33.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_33.axle, into: p4265c_63.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_86.axle, into: angle_connector_1_71.hole[1], at: 4.5, flip: true}
+  - {insert: axle_pin_friction_34.axle, into: axle_joiner_ridged_34.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_89.axle, into: angle_connector_1_74.hole[1], at: 4.5, flip: true}
+  - {insert: axle_pin_friction_13.axle, into: axle_joiner_ridged_13.hole[1], at: 0.5, flip: true}
+  - {insert: axle_3_37.axle, into: axle_joiner_ridged_37.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_37.axle, into: p4265c_67.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_102.axle, into: angle_connector_1_87.hole[1], at: 4.5, flip: true}
+  - {insert: axle_pin_friction_38.axle, into: axle_joiner_ridged_38.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_105.axle, into: angle_connector_1_90.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_75.axle, into: angle_connector_1_43.hole[2], at: 4, flip: true, angle: 222}
+  - {insert: axle_5_75.axle, into: p4265c_46.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_75.axle, into: p4265c_47.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_75.axle, into: bush_11.hole[1], at: 2, flip: true}
+  - {insert: axle_5_75.axle, into: p44809_6.hole[1], at: 3, flip: false}
+  - {insert: axle_pin_friction_18.axle, into: axle_joiner_ridged_18.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_49.axle, into: angle_connector_1_42.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_80.axle, into: angle_connector_4_33.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_111.axle, into: angle_connector_4_48.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_79.axle, into: angle_connector_1_54.hole[2], at: 1, flip: true, angle: 138}
+  - {insert: axle_5_79.axle, into: p4265c_58.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_79.axle, into: p4265c_59.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_79.axle, into: bush_15.hole[1], at: 2, flip: true}
+  - {insert: axle_5_79.axle, into: p44809_5.hole[1], at: 3, flip: true, angle: 180}
+  - {insert: axle_3_21.axle, into: axle_joiner_ridged_21.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_21.axle, into: p4265c_35.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_62.axle, into: angle_connector_1_55.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_95.axle, into: angle_connector_4_40.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_96.axle, into: angle_connector_4_41.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_3_12.axle, into: axle_joiner_ridged_12.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_12.axle, into: p4265c_22.hole[1], at: 2.25, flip: true}
+  - {insert: axle_pin_friction_37.axle, into: axle_joiner_ridged_37.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_100.axle, into: angle_connector_1_85.hole[1], at: 4.5, flip: true}
+  - {insert: axle_3_38.axle, into: axle_joiner_ridged_38.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_38.axle, into: p4265c_68.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_107.axle, into: angle_connector_1_92.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_29.axle, into: angle_connector_4_15.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_85.axle, into: angle_connector_1_70.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_90.axle, into: angle_connector_1_75.hole[1], at: 4.5, flip: true}
+  - {insert: axle_pin_friction_15.axle, into: axle_joiner_ridged_15.hole[1], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_33.axle, into: axle_joiner_ridged_33.hole[1], at: 0.5, flip: true}
+  - {insert: axle_3_41.axle, into: angle_connector_1_71.hole[2], at: 1.5, flip: true, angle: 229}
+  - {insert: axle_3_34.axle, into: axle_joiner_ridged_34.hole[2], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_43.pin, into: angle_connector_1_74.hole[2], at: 0.5, flip: true, angle: 145}
+  - {insert: axle_3_13.axle, into: axle_joiner_ridged_13.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_45.axle, into: angle_connector_1_87.hole[2], at: 1.5, flip: true, angle: 229}
+  - {insert: axle_pin_friction_47.pin, into: angle_connector_1_90.hole[2], at: 0.5, flip: true, angle: 145}
+  - {insert: axle_5_50.axle, into: angle_connector_1_43.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_113.axle, into: p44809_6.hole[2], at: 3, flip: false, angle: 90}
+  - {insert: axle_3_18.axle, into: axle_joiner_ridged_18.hole[2], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_27.pin, into: angle_connector_1_42.hole[2], at: 0.5, flip: true, angle: 145}
+  - {insert: axle_pin_friction_32.pin, into: angle_connector_4_33.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_5_81.axle, into: angle_connector_4_33.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_3_39.axle, into: angle_connector_4_48.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_5_110.axle, into: angle_connector_4_48.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_61.axle, into: angle_connector_1_54.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_117.axle, into: p44809_5.hole[2], at: 3, flip: true, angle: 270}
+  - {insert: axle_pin_friction_21.axle, into: axle_joiner_ridged_21.hole[1], at: 0.5, flip: true}
+  - {insert: axle_3_29.axle, into: angle_connector_1_55.hole[2], at: 1.5, flip: true, angle: 229}
+  - {insert: axle_3_35.axle, into: angle_connector_4_40.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_5_94.axle, into: angle_connector_4_40.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_pin_friction_36.pin, into: angle_connector_4_41.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_5_97.axle, into: angle_connector_4_41.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_pin_friction_12.axle, into: axle_joiner_ridged_12.hole[1], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_44.pin, into: angle_connector_1_85.hole[2], at: 0.5, flip: true, angle: 325}
+  - {insert: axle_3_46.axle, into: angle_connector_1_92.hole[2], at: 1.5, flip: true, angle: 49}
+  - {insert: axle_5_29.axle, into: angle_connector_1_29.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_85.axle, into: angle_connector_4_35.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_90.axle, into: angle_connector_4_38.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_pin_friction_15.pin, into: angle_connector_1_26.hole[2], at: 0.5, flip: true, angle: 145}
+  - {insert: axle_pin_friction_33.pin, into: angle_connector_4_35.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_3_41.axle, into: axle_joiner_ridged_41.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_41.axle, into: p4265c_75.hole[1], at: 2.25, flip: true}
+  - {insert: axle_3_34.axle, into: angle_connector_4_38.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_3_34.axle, into: p4265c_64.hole[1], at: 2.25, flip: true}
+  - {insert: axle_pin_friction_43.axle, into: axle_joiner_ridged_43.hole[1], at: 0.5, flip: true}
+  - {insert: axle_3_13.axle, into: angle_connector_1_23.hole[2], at: 1.5, flip: true, angle: 229}
+  - {insert: axle_3_13.axle, into: p4265c_23.hole[1], at: 2.25, flip: true}
+  - {insert: axle_3_45.axle, into: axle_joiner_ridged_45.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_45.axle, into: p4265c_87.hole[1], at: 2.25, flip: true}
+  - {insert: axle_pin_friction_47.axle, into: axle_joiner_ridged_47.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_50.axle, into: angle_connector_4_22.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_113.axle, into: angle_connector_1_67.hole[2], at: 4, flip: true, angle: 222}
+  - {insert: axle_5_113.axle, into: angle_connector_1_94.hole[2], at: 1, flip: true, angle: 138}
+  - {insert: axle_5_113.axle, into: p4265c_72.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_113.axle, into: p4265c_73.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_113.axle, into: bush_17.hole[1], at: 2, flip: true}
+  - {insert: axle_3_18.axle, into: angle_connector_4_22.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_3_18.axle, into: p4265c_32.hole[1], at: 2.25, flip: true}
+  - {insert: axle_pin_friction_27.axle, into: axle_joiner_ridged_27.hole[1], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_32.axle, into: axle_joiner_ridged_32.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_81.axle, into: angle_connector_1_66.hole[1], at: 4.5, flip: true}
+  - {insert: axle_3_39.axle, into: axle_joiner_ridged_39.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_39.axle, into: p4265c_69.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_110.axle, into: angle_connector_1_95.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_61.axle, into: angle_connector_4_27.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_117.axle, into: angle_connector_1_78.hole[2], at: 1, flip: true, angle: 138}
+  - {insert: axle_5_117.axle, into: angle_connector_1_83.hole[2], at: 4, flip: true, angle: 222}
+  - {insert: axle_5_117.axle, into: p4265c_84.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_117.axle, into: p4265c_85.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_117.axle, into: bush_21.hole[1], at: 2, flip: true}
+  - {insert: axle_pin_friction_21.pin, into: angle_connector_4_27.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_3_29.axle, into: axle_joiner_ridged_29.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_29.axle, into: p4265c_55.hole[1], at: 2.25, flip: true}
+  - {insert: axle_3_35.axle, into: axle_joiner_ridged_35.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_35.axle, into: p4265c_65.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_94.axle, into: angle_connector_1_79.hole[1], at: 4.5, flip: true}
+  - {insert: axle_pin_friction_36.axle, into: axle_joiner_ridged_36.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_97.axle, into: angle_connector_1_82.hole[1], at: 4.5, flip: true}
+  - {insert: axle_pin_friction_12.pin, into: angle_connector_1_21.hole[2], at: 0.5, flip: true, angle: 325}
+  - {insert: axle_pin_friction_44.axle, into: axle_joiner_ridged_44.hole[1], at: 0.5, flip: true}
+  - {insert: axle_3_46.axle, into: axle_joiner_ridged_46.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_46.axle, into: p4265c_92.hole[1], at: 2.25, flip: true}
+  - {insert: axle_pin_friction_14.pin, into: angle_connector_1_29.hole[2], at: 0.5, flip: true, angle: 325}
+  - {insert: axle_5_84.axle, into: angle_connector_4_35.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_91.axle, into: angle_connector_4_38.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_26.axle, into: angle_connector_1_26.hole[1], at: 4.5, flip: true}
+  - {insert: axle_pin_friction_41.axle, into: axle_joiner_ridged_41.hole[1], at: 0.5, flip: true}
+  - {insert: axle_3_43.axle, into: axle_joiner_ridged_43.hole[2], at: 0.5, flip: true}
+  - {insert: axle_5_23.axle, into: angle_connector_1_23.hole[1], at: 4.5, flip: true}
+  - {insert: axle_pin_friction_45.axle, into: axle_joiner_ridged_45.hole[1], at: 0.5, flip: true}
+  - {insert: axle_3_47.axle, into: axle_joiner_ridged_47.hole[2], at: 0.5, flip: true}
+  - {insert: axle_5_51.axle, into: angle_connector_4_22.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_82.axle, into: angle_connector_1_67.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_109.axle, into: angle_connector_1_94.hole[1], at: 4.5, flip: true}
+  - {insert: axle_3_27.axle, into: axle_joiner_ridged_27.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_32.axle, into: axle_joiner_ridged_32.hole[2], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_41.pin, into: angle_connector_1_66.hole[2], at: 0.5, flip: true, angle: 145}
+  - {insert: axle_pin_friction_39.axle, into: axle_joiner_ridged_39.hole[1], at: 0.5, flip: true}
+  - {insert: axle_3_47.axle, into: angle_connector_1_95.hole[2], at: 1.5, flip: true, angle: 229}
+  - {insert: axle_5_60.axle, into: angle_connector_4_27.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_93.axle, into: angle_connector_1_78.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_98.axle, into: angle_connector_1_83.hole[1], at: 4.5, flip: true}
+  - {insert: axle_pin_friction_29.axle, into: axle_joiner_ridged_29.hole[1], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_35.axle, into: axle_joiner_ridged_35.hole[1], at: 0.5, flip: true}
+  - {insert: axle_3_43.axle, into: angle_connector_1_79.hole[2], at: 1.5, flip: true, angle: 229}
+  - {insert: axle_3_36.axle, into: axle_joiner_ridged_36.hole[2], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_45.pin, into: angle_connector_1_82.hole[2], at: 0.5, flip: true, angle: 145}
+  - {insert: axle_5_21.axle, into: angle_connector_1_21.hole[1], at: 4.5, flip: true}
+  - {insert: axle_3_44.axle, into: axle_joiner_ridged_44.hole[2], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_46.axle, into: axle_joiner_ridged_46.hole[1], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_14.axle, into: axle_joiner_ridged_14.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_84.axle, into: angle_connector_1_69.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_91.axle, into: angle_connector_1_76.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_26.axle, into: angle_connector_4_13.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_3_43.axle, into: p4265c_81.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_23.axle, into: angle_connector_4_12.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_3_47.axle, into: p4265c_93.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_51.axle, into: angle_connector_1_44.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_82.axle, into: angle_connector_4_34.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_109.axle, into: angle_connector_4_47.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_3_27.axle, into: angle_connector_1_47.hole[2], at: 1.5, flip: true, angle: 229}
+  - {insert: axle_3_27.axle, into: p4265c_49.hole[1], at: 2.25, flip: true}
+  - {insert: axle_3_32.axle, into: angle_connector_4_34.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_3_32.axle, into: p4265c_62.hole[1], at: 2.25, flip: true}
+  - {insert: axle_pin_friction_39.pin, into: angle_connector_4_47.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_5_60.axle, into: angle_connector_1_53.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_93.axle, into: angle_connector_4_39.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_98.axle, into: angle_connector_4_42.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_pin_friction_29.pin, into: angle_connector_1_50.hole[2], at: 0.5, flip: true, angle: 145}
+  - {insert: axle_pin_friction_35.pin, into: angle_connector_4_39.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_3_36.axle, into: angle_connector_4_42.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_3_36.axle, into: p4265c_66.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_21.axle, into: angle_connector_4_11.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_3_44.axle, into: angle_connector_1_84.hole[2], at: 1.5, flip: true, angle: 49}
+  - {insert: axle_3_44.axle, into: p4265c_86.hole[1], at: 2.25, flip: true}
+  - {insert: axle_pin_friction_46.pin, into: angle_connector_1_93.hole[2], at: 0.5, flip: true, angle: 325}
+  - {insert: axle_3_14.axle, into: axle_joiner_ridged_14.hole[2], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_40.pin, into: angle_connector_1_69.hole[2], at: 0.5, flip: true, angle: 325}
+  - {insert: axle_3_42.axle, into: angle_connector_1_76.hole[2], at: 1.5, flip: true, angle: 49}
+  - {insert: axle_pin_friction_6.pin, into: angle_connector_4_13.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_5_25.axle, into: angle_connector_4_13.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_3_5.axle, into: angle_connector_4_12.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_5_24.axle, into: angle_connector_4_12.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_3_26.axle, into: angle_connector_1_44.hole[2], at: 1.5, flip: true, angle: 49}
+  - {insert: axle_5_83.axle, into: angle_connector_4_34.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_108.axle, into: angle_connector_4_47.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_54.axle, into: angle_connector_1_47.hole[1], at: 4.5, flip: true}
+  - {insert: axle_pin_friction_28.pin, into: angle_connector_1_53.hole[2], at: 0.5, flip: true, angle: 325}
+  - {insert: axle_5_92.axle, into: angle_connector_4_39.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_99.axle, into: angle_connector_4_42.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_57.axle, into: angle_connector_1_50.hole[1], at: 4.5, flip: true}
+  - {insert: axle_pin_friction_5.pin, into: angle_connector_4_11.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_5_22.axle, into: angle_connector_4_11.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_99.axle, into: angle_connector_1_84.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_108.axle, into: angle_connector_1_93.hole[1], at: 4.5, flip: true}
+  - {insert: axle_3_14.axle, into: angle_connector_1_28.hole[2], at: 1.5, flip: true, angle: 49}
+  - {insert: axle_3_14.axle, into: p4265c_28.hole[1], at: 2.25, flip: true}
+  - {insert: axle_pin_friction_40.axle, into: axle_joiner_ridged_40.hole[1], at: 0.5, flip: true}
+  - {insert: axle_3_42.axle, into: axle_joiner_ridged_42.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_42.axle, into: p4265c_80.hole[1], at: 2.25, flip: true}
+  - {insert: axle_pin_friction_6.axle, into: axle_joiner_ridged_6.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_25.axle, into: angle_connector_1_25.hole[1], at: 4.5, flip: true}
+  - {insert: axle_3_5.axle, into: axle_joiner_ridged_5.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_5.axle, into: p4265c_5.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_24.axle, into: angle_connector_1_24.hole[1], at: 4.5, flip: true}
+  - {insert: axle_3_26.axle, into: axle_joiner_ridged_26.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_26.axle, into: p4265c_48.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_83.axle, into: angle_connector_1_68.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_54.axle, into: angle_connector_4_24.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_pin_friction_28.axle, into: axle_joiner_ridged_28.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_92.axle, into: angle_connector_1_77.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_57.axle, into: angle_connector_4_25.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_pin_friction_5.axle, into: axle_joiner_ridged_5.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_22.axle, into: angle_connector_1_22.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_28.axle, into: angle_connector_1_28.hole[1], at: 4.5, flip: true}
+  - {insert: axle_3_40.axle, into: axle_joiner_ridged_40.hole[2], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_42.axle, into: axle_joiner_ridged_42.hole[1], at: 0.5, flip: true}
+  - {insert: axle_3_6.axle, into: axle_joiner_ridged_6.hole[2], at: 0.5, flip: true}
+  - {insert: axle_5_38.axle, into: angle_connector_1_25.hole[2], at: 1, flip: true, angle: 318}
+  - {insert: axle_5_38.axle, into: angle_connector_1_24.hole[2], at: 4, flip: true, angle: 42}
+  - {insert: axle_pin_friction_26.axle, into: axle_joiner_ridged_26.hole[1], at: 0.5, flip: true}
+  - {insert: axle_3_40.axle, into: angle_connector_1_68.hole[2], at: 1.5, flip: true, angle: 49}
+  - {insert: axle_3_19.axle, into: angle_connector_4_24.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_5_55.axle, into: angle_connector_4_24.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_3_28.axle, into: axle_joiner_ridged_28.hole[2], at: 0.5, flip: true}
+  - {insert: axle_pin_friction_42.pin, into: angle_connector_1_77.hole[2], at: 0.5, flip: true, angle: 325}
+  - {insert: axle_pin_friction_20.pin, into: angle_connector_4_25.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_5_56.axle, into: angle_connector_4_25.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_39.axle, into: angle_connector_1_22.hole[2], at: 1, flip: true, angle: 138}
+  - {insert: axle_5_28.axle, into: angle_connector_4_14.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_3_40.axle, into: p4265c_74.hole[1], at: 2.25, flip: true}
+  - {insert: axle_3_6.axle, into: angle_connector_4_14.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_3_6.axle, into: p4265c_6.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_38.axle, into: p4265c_24.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_38.axle, into: p4265c_25.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_38.axle, into: bush_6.hole[1], at: 3, flip: true}
+  - {insert: axle_5_38.axle, into: p44809_9.hole[1], at: 2, flip: true, angle: 180}
+  - {insert: axle_pin_friction_26.pin, into: angle_connector_1_45.hole[2], at: 0.5, flip: true, angle: 325}
+  - {insert: axle_3_19.axle, into: axle_joiner_ridged_19.hole[2], at: 0.5, flip: true}
+  - {insert: axle_3_19.axle, into: p4265c_33.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_55.axle, into: angle_connector_1_48.hole[1], at: 4.5, flip: true}
+  - {insert: axle_3_28.axle, into: angle_connector_1_52.hole[2], at: 1.5, flip: true, angle: 49}
+  - {insert: axle_3_28.axle, into: p4265c_54.hole[1], at: 2.25, flip: true}
+  - {insert: axle_pin_friction_20.axle, into: axle_joiner_ridged_20.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_56.axle, into: angle_connector_1_49.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_39.axle, into: angle_connector_1_27.hole[2], at: 4, flip: true, angle: 222}
+  - {insert: axle_5_39.axle, into: p4265c_26.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_39.axle, into: p4265c_27.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_39.axle, into: bush_7.hole[1], at: 3, flip: true}
+  - {insert: axle_5_39.axle, into: p44809_3.hole[1], at: 2, flip: true, angle: 180}
+  - {insert: axle_5_27.axle, into: angle_connector_4_14.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_76.axle, into: p44809_9.hole[2], at: 2, flip: true, angle: 270}
+  - {insert: axle_5_52.axle, into: angle_connector_1_45.hole[1], at: 4.5, flip: true}
+  - {insert: axle_pin_friction_19.axle, into: axle_joiner_ridged_19.hole[1], at: 0.5, flip: true}
+  - {insert: axle_5_76.axle, into: angle_connector_1_48.hole[2], at: 4, flip: true, angle: 42}
+  - {insert: axle_5_59.axle, into: angle_connector_1_52.hole[1], at: 4.5, flip: true}
+  - {insert: axle_3_20.axle, into: axle_joiner_ridged_20.hole[2], at: 0.5, flip: true}
+  - {insert: axle_5_76.axle, into: angle_connector_1_49.hole[2], at: 1, flip: true, angle: 318}
+  - {insert: axle_5_27.axle, into: angle_connector_1_27.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_77.axle, into: p44809_3.hole[2], at: 2, flip: true, angle: 270}
+  - {insert: axle_5_76.axle, into: p4265c_50.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_76.axle, into: p4265c_51.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_76.axle, into: bush_12.hole[1], at: 3, flip: true}
+  - {insert: axle_5_52.axle, into: angle_connector_4_23.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_pin_friction_19.pin, into: angle_connector_4_23.hole[2], at: 0.5, flip: true, angle: 122.5}
+  - {insert: axle_5_59.axle, into: angle_connector_4_26.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_3_20.axle, into: angle_connector_4_26.hole[2], at: 1.5, flip: true, angle: 26.5}
+  - {insert: axle_3_20.axle, into: p4265c_34.hole[1], at: 2.25, flip: true}
+  - {insert: axle_5_77.axle, into: angle_connector_1_46.hole[2], at: 1, flip: true, angle: 138}
+  - {insert: axle_5_77.axle, into: angle_connector_1_51.hole[2], at: 4, flip: true, angle: 222}
+  - {insert: axle_5_77.axle, into: p4265c_52.hole[1], at: 0.25, flip: true}
+  - {insert: axle_5_77.axle, into: p4265c_53.hole[1], at: 4.75, flip: true}
+  - {insert: axle_5_77.axle, into: bush_13.hole[1], at: 3, flip: true}
+  - {insert: axle_5_53.axle, into: angle_connector_4_23.hole[3], at: 0.5, flip: false, spin: 270}
+  - {insert: axle_5_58.axle, into: angle_connector_4_26.hole[1], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_5_53.axle, into: angle_connector_1_46.hole[1], at: 4.5, flip: true}
+  - {insert: axle_5_58.axle, into: angle_connector_1_51.hole[1], at: 4.5, flip: true}
+  - {place: axle_12_1, pose: {pos: [-0.5, 13.651, 1.5], rot: [-138, 90, 0]}}

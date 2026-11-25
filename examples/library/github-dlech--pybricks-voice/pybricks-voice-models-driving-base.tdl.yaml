@@ -1,0 +1,28 @@
+tdl: 0.1
+name: driving_base
+
+parts:
+  frame_7x11_1: {part: frame-7x11, color: magenta}
+  p54696p01_1: {part: ldraw:54696p01, color: white}
+  p54696p01_2: {part: ldraw:54696p01, color: white}
+  axle_3_1: {part: axle-3, color: yellow}
+  axle_3_2: {part: axle-3, color: yellow}
+  spike_hub_1: {part: spike-hub, color: white}
+  beam_3x3_block_1: {part: beam-3x3-block, color: magenta}
+  p39370c01_1: {part: ldraw:39370c01, color: medium-azure}
+  beam_15_1: {part: beam-15, color: black}
+  beam_15_2: {part: beam-15, color: black}
+
+anchor: frame_7x11_1
+
+connect:
+  - {place: p54696p01_1, pose: {pos: [-2, -3.5, 0], rot: [0, -0, -90]}}
+  - {place: p54696p01_2, pose: {pos: [2, -3.5, 0], rot: [0, -0, 90]}}
+  - {place: axle_3_1, pose: {pos: [-6, -3.5, 0], rot: [0, -0, 0]}}
+  - {place: axle_3_2, pose: {pos: [6, -3.5, 0], rot: [0, -0, 0]}}
+  - {place: spike_hub_1, pose: {pos: [0, -5, 4], rot: [180, -0, 180]}}
+  - {place: beam_3x3_block_1, pose: {pos: [0, -5.5, 8.75], rot: [0, -0, 0]}}
+  - {place: p39370c01_1, pose: {pos: [0, -3.5, 9], rot: [0, -0, 0]}}
+  - {place: beam_15_1, pose: {pos: [-5, -5.5, 2], rot: [0, -0, 0]}}
+  - {place: beam_15_2, pose: {pos: [5, -5.5, 2], rot: [0, -0, 0]}}
+  - {place: frame_7x11_1, pose: {pos: [0, -1.5, 3], rot: [0, -0, 0]}}

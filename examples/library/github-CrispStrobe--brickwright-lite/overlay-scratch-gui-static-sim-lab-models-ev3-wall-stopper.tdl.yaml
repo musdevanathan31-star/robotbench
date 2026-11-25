@@ -1,0 +1,65 @@
+tdl: 0.1
+name: ev3-wall-stopper
+
+parts:
+  p95646_1: {part: ldraw:95646, color: white}
+  beam_15_1: {part: beam-15, color: black}
+  pin_friction_1: {part: pin-friction, color: blue}
+  pin_friction_2: {part: pin-friction, color: blue}
+  pin_friction_3: {part: pin-friction, color: black}
+  pin_friction_4: {part: pin-friction, color: black}
+  p95658_1: {part: ldraw:95658, color: white}
+  axle_4_1: {part: axle-4, color: light-bluish-gray}
+  wheel_88_1: {part: wheel-88, color: white}
+  axle_3_1: {part: axle-3, color: light-bluish-gray}
+  wheel_88_2: {part: wheel-88, color: white}
+  beam_15_2: {part: beam-15, color: black}
+  pin_friction_5: {part: pin-friction, color: blue}
+  pin_friction_6: {part: pin-friction, color: blue}
+  pin_friction_7: {part: pin-friction, color: black}
+  pin_friction_8: {part: pin-friction, color: black}
+  p95658_2: {part: ldraw:95658, color: white}
+  axle_4_2: {part: axle-4, color: light-bluish-gray}
+  wheel_88_3: {part: wheel-88, color: white}
+  axle_3_2: {part: axle-3, color: light-bluish-gray}
+  wheel_88_4: {part: wheel-88, color: white}
+  axle_12_1: {part: axle-12, color: light-bluish-gray}
+  axle_12_2: {part: axle-12, color: light-bluish-gray}
+  p95652_1: {part: ldraw:95652, color: white}
+
+anchor: beam_15_1
+
+connect:
+  - {insert: pin_friction_1.a, into: beam_15_1.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_2.a, into: beam_15_1.hole[3], at: 0.5, flip: true}
+  - {insert: pin_friction_3.b, into: beam_15_1.hole[7], at: 0.5, flip: true}
+  - {insert: pin_friction_4.b, into: beam_15_1.hole[9], at: 0.5, flip: true}
+  - {insert: axle_3_1.axle, into: beam_15_1.hole[12], at: 0.25, flip: true, angle: 90}
+  - {insert: axle_12_1.axle, into: beam_15_1.hole[15], at: 11, flip: true, angle: 90}
+  - {insert: axle_12_2.axle, into: beam_15_1.hole[13], at: 11, flip: true, angle: 90}
+  - {insert: pin_friction_1.b, into: p95658_1.hole[12], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_2.b, into: p95658_1.hole[8], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_3.a, into: p95646_1.hole[18], at: 0.5, flip: true}
+  - {insert: pin_friction_4.a, into: p95646_1.hole[24], at: 0.5, flip: true}
+  - {insert: axle_3_1.axle, into: wheel_88_2.hole[15], at: 1.725, flip: true, spin: 270}
+  - {insert: axle_12_1.axle, into: beam_15_2.hole[15], at: 1, flip: true, angle: 90}
+  - {insert: axle_12_1.axle, into: p95652_1.hole[2], at: 6, flip: false, angle: 90}
+  - {insert: axle_12_2.axle, into: beam_15_2.hole[13], at: 1, flip: true, angle: 90}
+  - {insert: axle_12_2.axle, into: p95652_1.hole[4], at: 6, flip: false, angle: 90}
+  - {insert: axle_4_1.axle, into: p95658_1.hole[21], at: 0.5, flip: false, spin: 90}
+  - {insert: axle_4_1.axle, into: p95658_1.hole[20], at: 1.5, flip: false, spin: 90}
+  - {insert: pin_friction_7.b, into: p95646_1.hole[17], at: 0.5, flip: true}
+  - {insert: pin_friction_8.b, into: p95646_1.hole[21], at: 0.5, flip: true}
+  - {insert: pin_friction_5.b, into: beam_15_2.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_6.b, into: beam_15_2.hole[3], at: 0.5, flip: true}
+  - {insert: pin_friction_7.a, into: beam_15_2.hole[7], at: 0.5, flip: true}
+  - {insert: pin_friction_8.a, into: beam_15_2.hole[9], at: 0.5, flip: true}
+  - {insert: axle_3_2.axle, into: beam_15_2.hole[12], at: 2.75, flip: true, angle: 90}
+  - {insert: axle_4_1.axle, into: wheel_88_1.hole[15], at: 3, flip: true, spin: 270}
+  - {insert: pin_friction_5.a, into: p95658_2.hole[11], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_6.a, into: p95658_2.hole[7], at: 0.5, flip: false, angle: 180}
+  - {insert: axle_3_2.axle, into: wheel_88_4.hole[15], at: 1.275, flip: true, spin: 270}
+  - {insert: axle_4_2.axle, into: p95658_2.hole[22], at: 2.5, flip: false, spin: 90}
+  - {insert: axle_4_2.axle, into: p95658_2.hole[21], at: 3.5, flip: false, spin: 90}
+  - {insert: axle_4_2.axle, into: wheel_88_3.hole[15], at: 1, flip: true, spin: 270}
+  - {place: beam_15_1, pose: {pos: [5, 0, 3], rot: [0, -0, -90]}}
