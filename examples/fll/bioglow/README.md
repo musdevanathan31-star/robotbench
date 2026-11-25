@@ -45,3 +45,22 @@ All 17 files validate with 0 errors and 0 warnings. Each attachment was also che
 uv run technik validate examples/fll/bioglow/m07-humongous-fungus.tdl.yaml
 uv run technik render examples/fll/bioglow/m07-humongous-fungus.tdl.yaml --view sheet -o m07.png
 ```
+
+## Printable mission pages
+
+`handouts/` has one page per mission (`m01.html` to `m15.html`) for printing on letter paper. Each page shows:
+
+- the attachment on the robot
+- its build steps
+- the route on the BIOGLOW mat
+- the start position
+- a SPIKE App word-block program, drawn on the page and saved as an `.llsp3` file in `handouts/programs/` that opens in the SPIKE App
+- what to calibrate and what to watch for
+
+The routes, distances and turn angles are estimates read from the videos. Measure them on your own table before relying on them.
+
+`handouts/missions.yaml` holds the route and text for each mission, and `make_handouts.py` builds the pages from it. The mat picture comes from FIRST's Field Set-Up Reference Guide, which has to be in `refs/fll-bioglow/`. Rebuild the pages, and run each block program on a virtual hub, with:
+
+```
+uv run --with pypdfium2 python examples/fll/bioglow/handouts/make_handouts.py --check
+```

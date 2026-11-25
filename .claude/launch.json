@@ -16,6 +16,20 @@
       "port": 8765
     },
     {
+      "name": "bioglow-handouts",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": [
+        "run",
+        "python",
+        "-m",
+        "http.server",
+        "8766",
+        "--directory",
+        "examples/fll/bioglow/handouts"
+      ],
+      "port": 8766
+    },
+    {
       "name": "block-editor",
       "runtimeExecutable": "uv",
       "runtimeArgs": [
