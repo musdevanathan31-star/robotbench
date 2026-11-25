@@ -112,19 +112,7 @@ parts:
   brow_l: {part: beam-3, color: yellow}
   brow_r: {part: beam-3, color: yellow}
 
-# Plates, slopes and tiles have no catalog connectors on their undersides, so
-# each is a one-part subassembly placed with a pose.
 subassemblies:
-  one_slope:
-    parts:
-      p: {part: brick-curved-6x2, color: black}
-  one_jumper:
-    parts:
-      p: {part: plate-2x2-jumper, color: white}
-  one_dot:
-    parts:
-      p: {part: tile-1x1-round, color: black}
-
   # Steps 19 and 20: a yellow 2 x 4 brick with two tan axle pins in its
   # bottom and a black 6 x 2 curved slope on top, in the brick's frame.
   end_cap:
@@ -132,21 +120,26 @@ subassemblies:
       brick: {part: brick-2x4-axle-holes, color: yellow}
       tan_1: {part: axle-pin, color: tan}
       tan_2: {part: axle-pin, color: tan}
+      slope: {part: brick-curved-6x2, color: black}
     anchor: brick
     connect:
       - {insert: tan_1.axle, into: brick.hole[3], at: 0.7, side: "-"}
       - {insert: tan_2.axle, into: brick.hole[6], at: 0.7, side: "-"}
-      - {use: one_slope, as: slope, pose: {pos: [-1, -1.2, 0], rot: [0, 90, 0]}}
+      - {mount: slope.antistud[10], on: brick.stud[1]}
+      - {mount: slope.antistud[9], on: brick.stud[3]}
 
   # Steps 30 to 32: an eye, a white 2 x 2 round brick with a jumper plate
   # and a black 1 x 1 round tile, in the brick's frame.
   eye:
     parts:
       brick: {part: brick-2x2-round, color: white}
+      jumper: {part: plate-2x2-jumper, color: white}
+      dot: {part: tile-1x1-round, color: black}
     anchor: brick
     connect:
-      - {use: one_jumper, as: jumper, pose: {pos: [0, -0.5, 0], rot: [0, 0, 0]}}
-      - {use: one_dot, as: dot, pose: {pos: [0, -0.9, 0], rot: [0, 0, 0]}}
+      - {mount: jumper.antistud[1], on: brick.stud[4]}
+      - {mount: jumper.antistud[4], on: brick.stud[1]}
+      - {mount: dot.antistud[1], on: jumper.stud[1]}
 
 anchor: crank_a
 
