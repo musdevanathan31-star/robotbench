@@ -136,10 +136,14 @@ connect:
 
   # step 14 (page 16): two white round 2x2 bricks on the left half of each
   # plate, over holes 1 and 3. They sit on the plate studs and are placed.
-  - {place: back_round_1, pose: {pos: [-4, -6.1, -4], rot: [0, 0, 0]}, step: true}
-  - {place: back_round_3, pose: {pos: [-4, -6.1, -2], rot: [0, 0, 0]}}
-  - {place: front_round_1, pose: {pos: [2, -6.1, -4], rot: [0, 0, 0]}}
-  - {place: front_round_3, pose: {pos: [2, -6.1, -2], rot: [0, 0, 0]}}
+  - {mount: back_round_1.antistud[4], on: back_plate.stud[8], step: true}
+  - {mount: back_round_1.antistud[1], on: back_plate.stud[15]}
+  - {mount: back_round_3.antistud[4], on: back_plate.stud[6]}
+  - {mount: back_round_3.antistud[1], on: back_plate.stud[13]}
+  - {mount: front_round_1.antistud[4], on: front_plate.stud[8]}
+  - {mount: front_round_1.antistud[1], on: front_plate.stud[15]}
+  - {mount: front_round_3.antistud[4], on: front_plate.stud[6]}
+  - {mount: front_round_3.antistud[1], on: front_plate.stud[13]}
 
   # step 15 (page 17): in the book the axle pins go in from under the plates
   # here, into the round bricks (written in step 13)

@@ -98,8 +98,10 @@ connect:
   # brick's lower two rows of studs, the curve rising above the brick, and the
   # tile on the slope's studs.
   - {mount: bumper_brick.hole[6], on: button_axle, at: 2.2, spin: 90, step: true}
-  - {place: bumper_slope, pose: {pos: [0.0, -0.5, -15.4], rot: [90, 0, 180]}}
-  - {place: bumper_tile, pose: {pos: [0.0, -0.5, -15.9], rot: [90, 0, 90]}}
+  - {mount: bumper_slope.antistud[9], on: bumper_brick.stud[7]}
+  - {mount: bumper_slope.antistud[6], on: bumper_brick.stud[1]}
+  - {mount: bumper_tile.antistud[1], on: bumper_slope.stud[2]}
+  - {mount: bumper_tile.antistud[5], on: bumper_slope.stud[3]}
 
   # step 11 (page 13): the bumper goes on the four front pins of the hub. The
   # inner rear corner holes of the magenta blocks take the pins.

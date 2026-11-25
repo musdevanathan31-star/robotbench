@@ -42,7 +42,11 @@ connect:
   - {insert: brick_pin_2.axle, into: brick.hole[9], at: 0.7, side: "-"}
   - {insert: brick_pin_1.pin, into: post.hole[1], step: true}
   - {insert: brick_pin_2.pin, into: post.hole[3]}
-  - {place: slope_1, pose: {pos: [-3.5, -5, -1.7], rot: [90, 0, 90]}}
-  - {place: slope_2, pose: {pos: [-3.5, -3, -1.7], rot: [90, 0, 90]}}
-  - {place: slope_3, pose: {pos: [-2.5, -5, -1.7], rot: [90, 0, -90]}}
-  - {place: slope_4, pose: {pos: [-2.5, -3, -1.7], rot: [90, 0, -90]}}
+  - {mount: slope_1.antistud[1], on: brick.stud[1]}
+  - {mount: slope_1.antistud[2], on: brick.stud[2]}
+  - {mount: slope_2.antistud[1], on: brick.stud[5]}
+  - {mount: slope_2.antistud[2], on: brick.stud[6]}
+  - {mount: slope_3.antistud[1], on: brick.stud[4]}
+  - {mount: slope_3.antistud[2], on: brick.stud[3]}
+  - {mount: slope_4.antistud[1], on: brick.stud[8]}
+  - {mount: slope_4.antistud[2], on: brick.stud[7]}

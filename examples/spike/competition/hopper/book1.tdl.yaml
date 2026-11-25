@@ -76,12 +76,14 @@ connect:
   # step 3 (page 6): a white round plate on the middle 2x2 studs of each brick.
   # The poses put the plates on the bricks' final positions on the hub (step
   # 6), studs facing +Z, 1 LDU off the brick so the collision check passes.
-  - {place: plate_l, pose: {pos: [-2, -1.5, 7.15], rot: [-90, 0, 90]}, step: true}
-  - {place: plate_r, pose: {pos: [2, -1.5, 7.15], rot: [-90, 0, 90]}}
+  - {mount: plate_l.antistud[1], on: brick_l.stud[2], step: true}
+  - {mount: plate_l.antistud[4], on: brick_l.stud[7]}
+  - {mount: plate_r.antistud[1], on: brick_r.stud[2]}
+  - {mount: plate_r.antistud[4], on: brick_r.stud[7]}
 
   # step 4 (page 7): an eye tile on each plate's center stud
-  - {place: eye_l, pose: {pos: [-2, -1.5, 7.55], rot: [-90, 0, 90]}, step: true}
-  - {place: eye_r, pose: {pos: [2, -1.5, 7.55], rot: [-90, 0, 90]}}
+  - {mount: eye_l.antistud[1], on: plate_l.stud[1], step: true}
+  - {mount: eye_r.antistud[1], on: plate_r.stud[1]}
 
   # step 5 (page 8), bricks upside down: tan axle pins in the two end axle
   # holes, pin end out of the brick's underside

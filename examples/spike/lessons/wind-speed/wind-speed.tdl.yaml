@@ -212,7 +212,8 @@ connect:
   # axle as the brick under it as an overlap (E302). The round bricks are
   # placed by pose on the bricks' far ends instead (W506).
   - {insert: brick_1_pin.axle, into: brick_1.hole[9], at: 0.7, step: true}
-  - {place: round_1, pose: {pos: [-18.0, -7.4, 9.0], rot: [0.0, 0.0, 0.0]}}
+  - {mount: round_1.antistud[4], on: brick_1.stud[1]}
+  - {mount: round_1.antistud[1], on: brick_1.stud[4]}
 
   # step 9 (page 12): a 5L axle down through the round brick and the brick.
   # Step 10 (page 13): the axle and the axle pin go into the top side of the
@@ -224,7 +225,8 @@ connect:
   # step 11 (page 14): a round brick on the far end of the second yellow
   # brick. Its other end goes on the 5L axle (step 17).
   - {mount: brick_2.hole[9], on: axle_1, at: 4.5, step: true}
-  - {place: round_2, pose: {pos: [-20.0, -9.8, 9.0], rot: [0.0, 0.0, 0.0]}}
+  - {mount: round_2.antistud[4], on: brick_2.stud[1]}
+  - {mount: round_2.antistud[1], on: brick_2.stud[4]}
 
   # step 12 (page 15): a 4L axle down through the round brick and the brick
   - {insert: axle_2, into: brick_2.hole[3], at: 1.1, step: true}
@@ -232,7 +234,8 @@ connect:
   # steps 13 and 14 (pages 16 and 17): the same on a blue brick, which sits
   # on the 4L axle of the yellow brick (step 15)
   - {mount: brick_3.hole[9], on: axle_2, at: 3.5, step: true}
-  - {place: round_3, pose: {pos: [-22.0, -12.2, 9.0], rot: [0.0, 0.0, 0.0]}}
+  - {mount: round_3.antistud[4], on: brick_3.stud[1]}
+  - {mount: round_3.antistud[1], on: brick_3.stud[4]}
   - {insert: axle_3, into: brick_3.hole[3], at: 1.1, step: true}
 
   # step 15 (page 18) stacks the blue part on the yellow part (written above)
@@ -352,7 +355,8 @@ connect:
   # overlap).
   - {mount: hub_brick.hole[1], on: shaft, at: 6.4, step: true}
   - {place: dish, pose: {pos: [-14.0, -20.8286, -4.85], rot: [150.0, 0.0, 180.0]}, step: true}
-  - {place: dish_tile, pose: {pos: [-14.0, -21.3483, -5.15], rot: [150.0, 0.0, 180.0]}}
+  - {mount: dish_tile.antistud[1], on: dish.stud[1]}
+  - {mount: dish_tile.antistud[4], on: dish.stud[4]}
   - {step: true}
 
   # step 22 (page 24): the shaft goes on the arm's end pin (gray connector)
@@ -363,10 +367,12 @@ connect:
   # stud on the magenta brick, black round tiles on them, and tan axle pins
   # in the brick's end axle holes. The plates and tiles are placed by pose
   # on the brick's final place (step 26).
-  - {place: eye_left, pose: {pos: [-17.0, -13.5, 5.15], rot: [-90.0, 0.0, 180.0]}, step: true}
-  - {place: eye_right, pose: {pos: [-19.0, -13.5, 5.15], rot: [-90.0, 0.0, 180.0]}}
-  - {place: pupil_left, pose: {pos: [-17.0, -13.5, 5.55], rot: [-90.0, 0.0, 180.0]}, step: true}
-  - {place: pupil_right, pose: {pos: [-19.0, -13.5, 5.55], rot: [-90.0, 0.0, 180.0]}}
+  - {mount: eye_left.antistud[1], on: face_brick.stud[1], step: true}
+  - {mount: eye_left.antistud[4], on: face_brick.stud[4]}
+  - {mount: eye_right.antistud[1], on: face_brick.stud[5]}
+  - {mount: eye_right.antistud[4], on: face_brick.stud[8]}
+  - {mount: pupil_left.antistud[1], on: eye_left.stud[1], step: true}
+  - {mount: pupil_right.antistud[1], on: eye_right.stud[1]}
   - {insert: face_pin_left.axle, into: face_brick.hole[3], side: "-", at: 0.7, step: true}
   - {insert: face_pin_right.axle, into: face_brick.hole[9], side: "-", at: 0.7}
 

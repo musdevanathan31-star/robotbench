@@ -21,7 +21,7 @@ means the overall layout is right but many hole choices are estimates.
 | Driving Base with color sensor | competition/driving-base-with-color-sensor | Matches | 0 | None known |
 | Driving Base tools and accessories | competition/driving-base-tools-accessories | Close | 0 | Stand steps 36 to 39 read from small pictures |
 | Markers | competition/markers | Matches | 0 | None known |
-| Crates | competition/crates | Matches | 8 overlaps | Overlaps are false: the tile has no stud joint, and a pin tip sits in an axle hole |
+| Crates | competition/crates | Matches | 4 overlaps | Overlaps are false: a pin tip sits in an axle hole |
 | Hopper | competition/hopper | Matches | 0 | One cable clip position is approximate |
 | Dozer | competition/dozer | Close | 6 overlaps | Gear stack in steps 5 to 7 and blade beam holes in step 25 don't fit our parts |
 | Line Module | competition/line-module | Matches | 0 | None known |
@@ -32,7 +32,7 @@ means the overall layout is right but many hole choices are estimates.
 | Broken | lessons/broken | Close | 2 overlaps | Base L-beam hits the side arm block; rubber band not modeled |
 | Coach | lessons/coach | Close | 0 | Eye tiles not modeled; eyebrow angles approximate |
 | Design for Someone | lessons/design-for-someone | Matches | 0 | Curved panels placed by pose |
-| Goal | lessons/goal | Matches | 0 | Bricks and plates placed by pose |
+| Goal | lessons/goal | Matches | 0 | Book 2 bricks placed by pose |
 | Going the Distance | lessons/going-the-distance | Matches | 0 | Tiles and pupils placed by pose |
 | Help | lessons/help | Close | 2 overlaps | Hub edges cut 0.4 studs into the curved panels |
 | Ideas, the LEGO Way | lessons/ideas-the-lego-way | Close | 0 | Bird stands on one plate; one brick stacked instead of lying on the body; eye tiles not modeled |
@@ -46,16 +46,17 @@ means the overall layout is right but many hole choices are estimates.
 | Super Clean-Up | lessons/supercleaup | Matches | 0 | Ribbed hoses left out |
 | Track Your Packages | lessons/track-your-packages | Close | 0 | Slider placed by pose; hub ports uncertain |
 | Veggie Love | lessons/veggie-love | Close | 0 | Book 2 carriage and rack placed by pose; finished model doesn't line up with the book picture |
-| What Is This? | lessons/what-is-this | Matches | 0 | Curved slopes and round plates placed by pose |
+| What Is This? | lessons/what-is-this | Matches | 0 | Curved slopes placed by pose |
 | Wind Speed | lessons/wind-speed | Close | 0 | Book 2 hole choices unchecked; a stand-in joiner leaves the propeller shaft tilted about 30 degrees |
 
 LEGO's folder names keep their spelling: `keep-ti-safe`, `rain-of-shine` and `supercleaup`.
 
 ## Library gaps behind most differences
 
-- Bricks, plates, tiles and slopes have no stud joint, so stacked ones are placed by pose
-  (warning W506) and the solver doesn't check them.
-- Towballs and links with ball cups have no ball joint.
+- Bricks, plates, tiles and slopes stack with stud joints, and links with ball cups snap onto
+  towballs. A part is still placed by pose (warning W506) when its antistuds don't line up
+  with the studs below it in the transcription, or when it rests on studs at one edge only.
+  The solver doesn't check placed parts.
 - The rack is not a gear, so a pinion meshing with it reports an overlap.
 - Two bricks stacked on one axle report E302, because each brick's axle hole is longer than
   the brick is tall.

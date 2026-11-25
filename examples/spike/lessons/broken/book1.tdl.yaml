@@ -109,10 +109,14 @@ connect:
   # steps 8 and 9 (pages 11 and 12): the magenta 2 x 4 brick with axle
   # holes, and four yellow 1 x 2 slopes on its studs
   - {step: true}
-  - {place: slope_1, pose: {pos: [10.5, -13, -1.7], rot: [90, 0, 90]}, step: true}
-  - {place: slope_2, pose: {pos: [10.5, -11, -1.7], rot: [90, 0, 90]}}
-  - {place: slope_3, pose: {pos: [11.5, -13, -1.7], rot: [90, 0, -90]}}
-  - {place: slope_4, pose: {pos: [11.5, -11, -1.7], rot: [90, 0, -90]}}
+  - {mount: slope_1.antistud[1], on: brick.stud[1], step: true}
+  - {mount: slope_1.antistud[2], on: brick.stud[2]}
+  - {mount: slope_2.antistud[1], on: brick.stud[5]}
+  - {mount: slope_2.antistud[2], on: brick.stud[6]}
+  - {mount: slope_3.antistud[1], on: brick.stud[4]}
+  - {mount: slope_3.antistud[2], on: brick.stud[3]}
+  - {mount: slope_4.antistud[1], on: brick.stud[8]}
+  - {mount: slope_4.antistud[2], on: brick.stud[7]}
 
   # step 10 (page 13): tan axle pins in the two end axle holes underneath
   - {insert: brick_pin_1.axle, into: brick.hole[3], at: 0.7, side: "-", step: true}

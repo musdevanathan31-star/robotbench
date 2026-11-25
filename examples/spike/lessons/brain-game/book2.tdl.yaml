@@ -128,8 +128,10 @@ connect:
   - {mount: eye_plate_2.hole[1], on: eye_pin_2.axle, at: 0.2}
   - {mount: eye_dish_2.hole[1], on: eye_pin_2.axle, at: 0.9}
   # The tiles sit on the dish studs, facing out, and are placed.
-  - {place: eye_tile_1, pose: {pos: [4, -10, -11.2], rot: [90, 0, 0]}}
-  - {place: eye_tile_2, pose: {pos: [-2, -10, -11.2], rot: [90, 0, 0]}}
+  - {mount: eye_tile_1.antistud[1], on: eye_dish_1.stud[1]}
+  - {mount: eye_tile_1.antistud[5], on: eye_dish_1.stud[4]}
+  - {mount: eye_tile_2.antistud[1], on: eye_dish_2.stud[1]}
+  - {mount: eye_tile_2.antistud[5], on: eye_dish_2.stud[4]}
   - {step: true}
   - {step: true}
   - {step: true}
@@ -148,16 +150,26 @@ connect:
   # 2x4 bricks each, loose in front of the model
   - {place: tray_back, pose: {pos: [10, 0.1, 0], rot: [0, 90, 0]}, step: true}
   - {place: tray_front, pose: {pos: [15, 0.1, 0], rot: [0, 90, 0]}}
-  - {place: brick_b1, pose: {pos: [10, -1.1, -5], rot: [0, 0, 0]}, step: true}
-  - {place: brick_b2, pose: {pos: [10, -1.1, -2], rot: [0, 0, 0]}}
-  - {place: brick_b3, pose: {pos: [10, -1.1, 1], rot: [0, 0, 0]}}
-  - {place: brick_b4, pose: {pos: [10, -1.1, 4], rot: [0, 0, 0]}}
-  - {place: brick_b5, pose: {pos: [10, -1.1, 7], rot: [0, 0, 0]}}
-  - {place: brick_f1, pose: {pos: [15, -1.1, -5], rot: [0, 0, 0]}}
-  - {place: brick_f2, pose: {pos: [15, -1.1, -2], rot: [0, 0, 0]}}
-  - {place: brick_f3, pose: {pos: [15, -1.1, 1], rot: [0, 0, 0]}}
-  - {place: brick_f4, pose: {pos: [15, -1.1, 4], rot: [0, 0, 0]}}
-  - {place: brick_f5, pose: {pos: [15, -1.1, 7], rot: [0, 0, 0]}}
+  - {mount: brick_b1.antistud[2], on: tray_back.stud[19], step: true}
+  - {mount: brick_b1.antistud[7], on: tray_back.stud[4]}
+  - {mount: brick_b2.antistud[2], on: tray_back.stud[22]}
+  - {mount: brick_b2.antistud[7], on: tray_back.stud[7]}
+  - {mount: brick_b3.antistud[2], on: tray_back.stud[25]}
+  - {mount: brick_b3.antistud[7], on: tray_back.stud[10]}
+  - {mount: brick_b4.antistud[2], on: tray_back.stud[28]}
+  - {mount: brick_b4.antistud[7], on: tray_back.stud[13]}
+  - {mount: brick_b5.antistud[2], on: tray_back.stud[31]}
+  - {mount: brick_b5.antistud[7], on: tray_back.stud[16]}
+  - {mount: brick_f1.antistud[2], on: tray_front.stud[19]}
+  - {mount: brick_f1.antistud[7], on: tray_front.stud[4]}
+  - {mount: brick_f2.antistud[2], on: tray_front.stud[22]}
+  - {mount: brick_f2.antistud[7], on: tray_front.stud[7]}
+  - {mount: brick_f3.antistud[2], on: tray_front.stud[25]}
+  - {mount: brick_f3.antistud[7], on: tray_front.stud[10]}
+  - {mount: brick_f4.antistud[2], on: tray_front.stud[28]}
+  - {mount: brick_f4.antistud[7], on: tray_front.stud[13]}
+  - {mount: brick_f5.antistud[2], on: tray_front.stud[31]}
+  - {mount: brick_f5.antistud[7], on: tray_front.stud[16]}
 
 # Page 22 shows two devices on ports A and B. Which is which is a guess.
 electronics:

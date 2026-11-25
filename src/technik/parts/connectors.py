@@ -146,7 +146,7 @@ def male_segments(c: Cylinder) -> list[tuple[str, float, float]]:
         tip is not None
         and tip[0] == "pin"
         and tip[2] - tip[1] <= 6.5
-        and c.sections[-1].radius >= 5.5
+        and 5.5 <= c.sections[-1].radius <= 6.5
         and all(r[0] == "collar" for r in runs[:-1])
     ):
         # A stud, alone or standing on a collar (the rim of a round plate or tile).

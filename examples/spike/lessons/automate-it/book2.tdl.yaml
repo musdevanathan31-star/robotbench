@@ -206,7 +206,7 @@ connect:
   - {step: true}
   # TDL has no ball joint, so the links are placed: each runs from its
   # towball toward the swing arm, along the crank.
-  - {place: rod_front, pose: {pos: [-5, -7, 2], rot: [0, 0, -90]}, step: true}
+  - {mount: rod_front.socket[1], on: crank_ball_front.ball, step: true}
   - {place: rod_back, pose: {pos: [5, -7, 2], rot: [0, 0, -90]}}
   - {mount: crank_front.hole[1], on: back_axle, at: 3.5, angle: 90, step: true}
   - {mount: crank_back.hole[1], on: out_axle, at: 2.5, angle: 90}

@@ -177,8 +177,10 @@ connect:
   # brick. Studs and plates have no connectors the solver can join, so the
   # round plates and slopes are placed by pose, on the bricks' final places
   # (step 10).
-  - {place: left_round, pose: {pos: [7.1, -6.0, 6.0], rot: [0.0, 0.0, 90.0]}, step: true}
-  - {place: right_round, pose: {pos: [-7.1, -6.0, 6.0], rot: [180.0, 0.0, 90.0]}}
+  - {mount: left_round.antistud[4], on: left_brick.stud[5], step: true}
+  - {mount: left_round.antistud[1], on: left_brick.stud[8]}
+  - {mount: right_round.antistud[4], on: right_brick.stud[5]}
+  - {mount: right_round.antistud[1], on: right_brick.stud[8]}
 
   # step 8 (page 11): a curved slope on the other four studs, the high side
   # next to the round plate

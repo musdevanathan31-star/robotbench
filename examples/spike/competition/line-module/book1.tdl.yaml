@@ -163,8 +163,10 @@ connect:
   # collision check passes.
   - {mount: cap_a.hole[1], on: post_a_axle, at: 4.4, step: true}
   - {mount: cap_b.hole[1], on: post_b_axle, at: 4.4}
-  - {place: cap_a_plate, pose: {pos: [-10, -3.95, -8], rot: [0, 0, 0]}}
-  - {place: cap_b_plate, pose: {pos: [10, -3.95, -8], rot: [0, 0, 0]}}
+  - {mount: cap_a_plate.antistud[1], on: cap_a.stud[4]}
+  - {mount: cap_a_plate.antistud[4], on: cap_a.stud[1]}
+  - {mount: cap_b_plate.antistud[1], on: cap_b.stud[1]}
+  - {mount: cap_b_plate.antistud[4], on: cap_b.stud[4]}
   - {step: true}
 
   # step 21 (page 23): red 2L axle half way into a red joiner

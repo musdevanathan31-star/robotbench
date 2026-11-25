@@ -234,8 +234,8 @@ connect:
   - {step: true}
   - {place: eye_1_plate, pose: {pos: [-3, -8, -1.2], rot: [90, 180, 90]}, step: true}
   - {place: eye_2_plate, pose: {pos: [3, -8, -1.2], rot: [90, 180, 90]}}
-  - {place: eye_1_pupil, pose: {pos: [-3, -8, -0.8], rot: [90, 180, 90]}, step: true}
-  - {place: eye_2_pupil, pose: {pos: [3, -8, -0.8], rot: [90, 180, 90]}}
+  - {mount: eye_1_pupil.antistud[1], on: eye_1_plate.stud[1], step: true}
+  - {mount: eye_2_pupil.antistud[1], on: eye_2_plate.stud[1]}
 
   # step 29 (page 32): the eyes go on the tan axle pins of the head
   - {mount: eye_1.hole[1], on: head_eye_pin_1.axle, step: true}

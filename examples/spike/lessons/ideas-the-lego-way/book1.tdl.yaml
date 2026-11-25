@@ -106,16 +106,24 @@ connect:
   - {insert: turn_pin_2.pin, into: gear.hole[5]}
   # step 5 (page 7): two black Technic plates 2 x 8 side by side. They have no
   # stud connectors in the catalog, so 'place' puts them on the brick.
-  - {place: plate_a, pose: {pos: [-1, -3.1, -5], rot: [0, 90, 0]}, step: true}
-  - {place: plate_b, pose: {pos: [1, -3.1, -5], rot: [0, 90, 0]}}
+  - {mount: plate_a.antistud[6], on: turn_brick.stud[8], step: true}
+  - {mount: plate_a.antistud[3], on: turn_brick.stud[3]}
+  - {mount: plate_b.antistud[14], on: turn_brick.stud[6]}
+  - {mount: plate_b.antistud[11], on: turn_brick.stud[1]}
   # step 6 (page 8): two yellow 1 x 2 slopes, placed by pose
-  - {place: slope_a, pose: {pos: [1.5, -3.1, -8], rot: [0, 90, 0]}, step: true}
-  - {place: slope_b, pose: {pos: [1.5, -3.1, -2], rot: [0, 90, 0]}}
+  - {mount: slope_a.antistud[1], on: plate_b.stud[2], step: true}
+  - {mount: slope_a.antistud[2], on: plate_b.stud[1]}
+  - {mount: slope_b.antistud[1], on: plate_b.stud[8]}
+  - {mount: slope_b.antistud[2], on: plate_b.stud[7]}
   # step 7 (page 9): four black 2 x 2 round tiles with hole, placed by pose
-  - {place: tile_1, pose: {pos: [-1, -3.7, -6], rot: [0, 0, 0]}, step: true}
-  - {place: tile_2, pose: {pos: [-1, -3.7, -8], rot: [0, 0, 0]}}
-  - {place: tile_3, pose: {pos: [-1, -3.7, -4], rot: [0, 0, 0]}}
-  - {place: tile_4, pose: {pos: [-1, -3.7, -2], rot: [0, 0, 0]}}
+  - {mount: tile_1.antistud[1], on: plate_a.stud[11], step: true}
+  - {mount: tile_1.antistud[4], on: plate_a.stud[4]}
+  - {mount: tile_2.antistud[1], on: plate_a.stud[9]}
+  - {mount: tile_2.antistud[4], on: plate_a.stud[2]}
+  - {mount: tile_3.antistud[1], on: plate_a.stud[13]}
+  - {mount: tile_3.antistud[4], on: plate_a.stud[6]}
+  - {mount: tile_4.antistud[1], on: plate_a.stud[15]}
+  - {mount: tile_4.antistud[4], on: plate_a.stud[8]}
   # step 8 (page 10): four tan axle pins through the tiles into the plate holes
   - {insert: stand_pin_1.pin, into: plate_a.hole[5], at: 0.1, step: true}
   - {insert: stand_pin_2.pin, into: plate_a.hole[7], at: 0.1}

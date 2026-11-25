@@ -287,7 +287,8 @@ connect:
   - {mount: flip_b.hole[1], on: flip_mid_axle, at: 2.5, spin: 180, step: true}
   - {insert: flip_b_axle, into: flip_b.hole[3], at: 0.5}
   - {mount: flip_cap.hole[1], on: flip_b_axle, at: 1.6, step: true}
-  - {place: flip_tile, pose: {pos: [-7.978, -5.828, -1], rot: [0, 0, -90]}}
+  - {mount: flip_tile.antistud[1], on: flip_cap.stud[4]}
+  - {mount: flip_tile.antistud[4], on: flip_cap.stud[1]}
   - {step: true}
   # step 28 (page 29): the arm's pin hole on the tan pin
   - {mount: flip_a.hole[2], on: flip_tan.b, angle: 0, side: "-", step: true}
@@ -332,17 +333,21 @@ connect:
   # along X; the bracket covers its front half and steps down toward the
   # middle of the base. Bracket and tile have no connector the solver can
   # join to studs, so they are placed (1 LDU up).
-  - {place: brk_r_bracket, pose: {pos: [3, -2.15, 4.5], rot: [0, 0, 0]}, step: true}
+  - {mount: brk_r_bracket.antistud[3], on: brk_r_brick.stud[5], step: true}
+  - {mount: brk_r_bracket.antistud[2], on: brk_r_brick.stud[8]}
   - {insert: brk_r_pin_1.axle, into: brk_r_brick.hole[3], at: 0.7, side: "-"}
-  - {place: brk_r_tile, pose: {pos: [3, -1.55, 3], rot: [0, 0, 0]}, step: true}
+  - {mount: brk_r_tile.antistud[1], on: brk_r_bracket.stud[9], step: true}
+  - {mount: brk_r_tile.antistud[4], on: brk_r_bracket.stud[8]}
   - {insert: brk_r_pin_2.axle, into: brk_r_brick.hole[9], at: 0.7, side: "-", step: true}
   - {insert: brk_r_pin_1.pin, into: base.hole[172], step: true}
   - {insert: brk_r_pin_2.pin, into: base.hole[174]}
   # steps 43 to 46 (pages 44 to 47): the same block on the other side,
   # turned half a turn
-  - {place: brk_l_bracket, pose: {pos: [3, -2.15, -4.5], rot: [0, 180, 0]}, step: true}
+  - {mount: brk_l_bracket.antistud[3], on: brk_l_brick.stud[8], step: true}
+  - {mount: brk_l_bracket.antistud[2], on: brk_l_brick.stud[5]}
   - {insert: brk_l_pin_1.axle, into: brk_l_brick.hole[3], at: 0.7, side: "-"}
-  - {place: brk_l_tile, pose: {pos: [3, -1.55, -3], rot: [0, 0, 0]}, step: true}
+  - {mount: brk_l_tile.antistud[1], on: brk_l_bracket.stud[8], step: true}
+  - {mount: brk_l_tile.antistud[4], on: brk_l_bracket.stud[9]}
   - {insert: brk_l_pin_2.axle, into: brk_l_brick.hole[9], at: 0.7, side: "-", step: true}
   - {insert: brk_l_pin_1.pin, into: base.hole[40], step: true}
   - {insert: brk_l_pin_2.pin, into: base.hole[42]}
@@ -445,10 +450,14 @@ connect:
   # The tan axle pins are written at step 70 with the bricks.
   - {insert: tower_pin_a.axle, into: tower_a.hole[6], at: 0.7, side: "-", step: true}
   - {insert: tower_pin_b.axle, into: tower_b.hole[6], at: 0.7, side: "-"}
-  - {place: tower_plate, pose: {pos: [3, -6.15, 0], rot: [0, 0, 0]}, step: true}
-  - {place: tower_slope_1, pose: {pos: [3, -5.75, -1.5], rot: [0, 0, 0]}, step: true}
+  - {mount: tower_plate.antistud[1], on: tower_b.stud[4], step: true}
+  - {mount: tower_plate.antistud[2], on: tower_b.stud[7]}
+  - {mount: tower_plate.antistud[4], on: tower_a.stud[5]}
+  - {mount: tower_slope_1.antistud[1], on: tower_b.stud[2], step: true}
+  - {mount: tower_slope_1.antistud[2], on: tower_b.stud[5]}
   - {place: tower_slope_2, pose: {pos: [4.5, -5.75, 0], rot: [0, 90, 0]}}
-  - {place: tower_slope_3, pose: {pos: [3, -5.75, 1.5], rot: [0, 180, 0]}}
+  - {mount: tower_slope_3.antistud[1], on: tower_a.stud[7]}
+  - {mount: tower_slope_3.antistud[2], on: tower_a.stud[4]}
   - {place: tower_slope_4, pose: {pos: [1.5, -5.75, 0], rot: [0, 270, 0]}}
   - {step: true}
   - {place: chicken, pose: {pos: [3, -6.2, 0], rot: [0, 90, 0]}, step: true}
@@ -459,10 +468,14 @@ connect:
   # steps 76 to 78 (pages 77 to 79): a yellow curved 6x1 brick under an
   # azure curved 8x3 slope, on the back half of the right magenta brick,
   # sloping down toward the back of the base. All placed on studs.
-  - {place: cover_r_base, pose: {pos: [1, -2.95, 5.5], rot: [0, 90, 0]}, step: true}
-  - {place: cover_r, pose: {pos: [1, -4.15, 5.5], rot: [0, 90, 0]}, step: true}
+  - {mount: cover_r_base.antistud[5], on: brk_r_brick.stud[1], step: true}
+  - {mount: cover_r_base.antistud[6], on: brk_r_brick.stud[2]}
+  - {mount: cover_r.antistud[5], on: cover_r_base.stud[1], step: true}
+  - {mount: cover_r.antistud[8], on: cover_r_base.stud[2]}
   - {step: true}
   # steps 79 to 81 (pages 80 to 82): the mirror cover on the left brick
-  - {place: cover_l_base, pose: {pos: [1, -2.95, -5.5], rot: [0, 90, 0]}, step: true}
-  - {place: cover_l, pose: {pos: [1, -4.15, -5.5], rot: [0, 90, 0]}, step: true}
+  - {mount: cover_l_base.antistud[5], on: brk_l_brick.stud[3], step: true}
+  - {mount: cover_l_base.antistud[6], on: brk_l_brick.stud[4]}
+  - {mount: cover_l.antistud[3], on: cover_l_base.stud[1], step: true}
+  - {mount: cover_l.antistud[6], on: cover_l_base.stud[2]}
   - {step: true}

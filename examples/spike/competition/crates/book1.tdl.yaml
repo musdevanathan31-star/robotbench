@@ -68,13 +68,17 @@ connect:
   # step 1 (page 3): a black round 2 x 2 tile with a hole on the middle studs
   # of each brick
   - {place: green_brick, pose: {pos: [0, 0, 0], rot: [0, 0, 0]}, step: true}
-  - {place: green_tile, pose: {pos: [0, -0.4, 0], rot: [0, 0, 0]}}
+  - {mount: green_tile.antistud[1], on: green_brick.stud[2]}
+  - {mount: green_tile.antistud[4], on: green_brick.stud[7]}
   - {place: blue_brick, pose: {pos: [6, 0, -8], rot: [0, 0, 0]}}
-  - {place: blue_tile, pose: {pos: [6, -0.4, -8], rot: [0, 0, 0]}}
+  - {mount: blue_tile.antistud[1], on: blue_brick.stud[2]}
+  - {mount: blue_tile.antistud[4], on: blue_brick.stud[7]}
   - {place: red_brick, pose: {pos: [14, 0, -4], rot: [0, 0, 0]}}
-  - {place: red_tile, pose: {pos: [14, -0.4, -4], rot: [0, 0, 0]}}
+  - {mount: red_tile.antistud[1], on: red_brick.stud[2]}
+  - {mount: red_tile.antistud[4], on: red_brick.stud[7]}
   - {place: yellow_brick, pose: {pos: [8, 0, 4], rot: [0, 0, 0]}}
-  - {place: yellow_tile, pose: {pos: [8, -0.4, 4], rot: [0, 0, 0]}}
+  - {mount: yellow_tile.antistud[1], on: yellow_brick.stud[2]}
+  - {mount: yellow_tile.antistud[4], on: yellow_brick.stud[7]}
 
   # step 2 (page 4): a pin with a perpendicular pin hole in each tile, the
   # hole across the brick

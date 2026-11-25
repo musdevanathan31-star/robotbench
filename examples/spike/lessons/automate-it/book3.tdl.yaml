@@ -40,6 +40,8 @@ connect:
   # sets brick height, and the axle hole of the upper brick would share
   # stations with the lower one, so the upper bricks are placed.
   - {mount: brick_a1.hole[6], on: axle_a, at: 1.7, spin: 90, step: true}
-  - {place: brick_a2, pose: {pos: [0, -2.9, 0], rot: [0, 90, 0]}}
+  - {mount: brick_a2.antistud[1], on: brick_a1.stud[1]}
+  - {mount: brick_a2.antistud[8], on: brick_a1.stud[8]}
   - {mount: brick_b1.hole[6], on: axle_b, at: 1.7, spin: 90}
-  - {place: brick_b2, pose: {pos: [6, -2.9, 6], rot: [0, 90, 0]}}
+  - {mount: brick_b2.antistud[1], on: brick_b1.stud[1]}
+  - {mount: brick_b2.antistud[8], on: brick_b1.stud[8]}
