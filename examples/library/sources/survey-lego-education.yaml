@@ -1,0 +1,506 @@
+# LEGO Education SPIKE Prime building instructions inventory
+# Surveyed 2026-11-24 from education.lego.com (en-us). No files downloaded.
+# DL = https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+# The en-au copy is at https://education.lego.com/en-au/support/spike-prime/building-instructions
+# Python lessons point to https://education.lego.com/en-us/support/spike-prime/building-instructions
+# Most PDFs exist in two asset versions: a 5ec8.../5ec9... upload (May 2020) linked from lesson
+# pages and a 5f88... upload (Oct 2020) linked from the downloads page. The downloads-page URL
+# is listed first; the lesson-page URL is listed as alt in notes where seen.
+# "45678 + expansion" means the lesson lists both the SPIKE Prime Set 45678 and the
+# "SPIKE Prime Expansion Set" without saying 45680 or 45681.
+
+- name: Break Dancer
+  set: "45678"
+  unit: Life Hacks (Break Dance)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt55dd0b3793177261/5f880233e53bb90f6c283622/break-dance-bi-pdf-book1of2.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt0968d1d5ffedabbc/5f88024125a3fc0c1a86b34a/break-dance-bi-pdf-book2of2.pdf?locale=en-us
+  format: pdf
+  books: 2
+  mechanisms: []
+  notes: "Book 1 Break Dancer Legs, book 2 Break Dancer Body. Lesson https://education.lego.com/en-us/lessons/prime-life-hacks/break-dance/ links alt versions .../blt1b1cabca80846180/5ec9079400455b25665b177d/break-dance-bi-pdf-book1of2.pdf and .../blta15ecafc09d28bab/5ec90760f8b8c35280dbf68c/break-dance-bi-pdf-book2of2.pdf. Reused in Python U6L2 Break Dancer Break Down."
+
+- name: Leo, the Trainer
+  set: "45678"
+  unit: Life Hacks (Repeat 5 Times)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt1a48e5773c8b11a4/5f8802e225f8972408a02fec/repeat-5-times-bi-pdf-book1of1.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: []
+  notes: "Sit-up machine. Lesson https://education.lego.com/en-us/lessons/prime-life-hacks/repeat-5-times/ links alt .../blt9fee8129378fe055/5ec908414abe687cfdef5121/repeat-5-times-bi-pdf-book1of1.pdf. Reused in Python U4L1 and U4L2."
+
+- name: Weathercaster
+  set: "45678"
+  unit: Life Hacks (Rain or shine?)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltca11948c05961e33/5f8802c725a3fc0c1a86b350/rain-of-shine-bi-pdf-book1of1.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: []
+  notes: "Filename misspelled 'rain-of-shine' by LEGO. Lesson https://education.lego.com/en-us/lessons/prime-life-hacks/rain-or-shine/ links alt .../blt465aba8e468f37ff/5ec908ed59651863385585ba/rain-of-shine-bi-pdf-book1of1.pdf."
+
+- name: Wind Indicator
+  set: "45678"
+  unit: Life Hacks (Wind Speed)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltcb3f3f3f050be7ca/5f8802c330c48e7ee7c062ed/wind-speed-bi-pdf-book1of2.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt3a5f33a9f27cdc4c/5f8802c6f4c5ce0e93db15a1/wind-speed-bi-pdf-book2of2.pdf?locale=en-us
+  format: pdf
+  books: 2
+  mechanisms: []
+  notes: "Book 1 Wind Indicator Plate, book 2 Wind Indicator Needle (motor-driven needle display). Lesson page links alt .../blt4d46952fff51cf5f/5ec9093e15b57c6108323939/wind-speed-bi-pdf-book1of2.pdf and .../blta3fdb404bd9b85a8/5ec909545b71b945b1213bb1/wind-speed-bi-pdf-book2of2.pdf. Reused in Python U7L3 Clean Indicator."
+
+- name: Wind Indicator (teacher solution)
+  set: "45678"
+  unit: Life Hacks (Wind Speed)
+  page_url: https://education.lego.com/en-us/lessons/prime-life-hacks/wind-speed/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltf469d8662a2c7152/5ec9095d6b4f987c36ce7af7/wind-speed-teacher-solution-bi-pdf-book1of1.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: []
+  notes: "Only on the lesson page, not on the downloads page."
+
+- name: Tomato-meter
+  set: "45678"
+  unit: Life Hacks (Veggie Love)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt0ae1799b7d16aa2b/5f8802b718bf360ec7ca888d/veggie-love-bi-pdf-book1of2.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt0392afe213f5e435/5f8802dd1189001a2dc76d6b/veggie-love-bi-pdf-book2of2.pdf?locale=en-us
+  format: pdf
+  books: 2
+  mechanisms: []
+  notes: "Book 1 Tomato-meter Bottom, book 2 Tomato-meter Top. Lesson page links alt .../blt726513986ccb08c5/5ec909babdc37e61dc299874/... and .../blt0ddbab1092f3bc2b/5ec909e46676f37c355f865f/...."
+
+- name: Game Master
+  set: "45678"
+  unit: Life Hacks (Brain Game)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltd0746117b01a34aa/5f8802c3e1d537018da30e20/brain-game-bi-pdf-book1of2.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltb85fa1938f86d44d/5f880280c3d3c30be7c15202/brain-game-bi-pdf-book2of2.pdf?locale=en-us
+  format: pdf
+  books: 2
+  mechanisms: []
+  notes: "Book 1 Game Master Body, book 2 Game Master Head. Lesson page links alt .../blt16e88c0ce14a1537/5ec90a58adecb845b74f7537/... and .../blt0ea60d474f83e95b/5ec90a5d401560610eb7ecf4/.... Reused in Python U10L3 Mind Games."
+
+- name: The Coach
+  set: "45678"
+  unit: Life Hacks (The Coach)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt23cdd348ed896466/5f8802a5d041c37a4af70694/coach-bi-pdf-book1of1.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: []
+  notes: "Lesson labels it 'Solution Example'. Lesson page links alt .../blt74278122137e7ed4/5ec90b212bcd084408605ce2/coach-bi-pdf-book1of1.pdf. Reused in Python U4L3 to U4L5."
+
+- name: Kiki, the Dog
+  set: "45678"
+  unit: Invention Squad (Help!)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt2423455cd4b1ce39/5f88029ef4c5ce0e93db159b/help-bi-pdf-book1of1.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: [sensor-mount]
+  notes: "Built around the color sensor (Python U5L4). Lesson https://education.lego.com/en-us/lessons/prime-invention-squad/help/ links alt .../blt7c8102105587e585/5ec96d37afa52a7b51941198/help-bi-pdf-book1of1.pdf."
+
+- name: Hopper
+  set: "45678"
+  unit: Invention Squad (Hopper Race)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt94f5015eec2dae38/5f88025b722f2a15c7ba2521/hopper-bi-pdf-book1of1.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: [legged-locomotion]
+  notes: "Lesson goal is moving a robot without wheels. Lesson https://education.lego.com/en-us/lessons/prime-invention-squad/hopper-race/ links alt .../blt7bbfa65868142763/5ec96ddaf1de13036f79e970/hopper-bi-pdf-book1of1.pdf. Reused in Python U2L4 Hopper Run, U3L5, U7L1."
+
+- name: Grasshopper
+  set: "45678"
+  unit: Invention Squad (Hopper Race)
+  page_url: https://education.lego.com/en-us/lessons/prime-invention-squad/hopper-race/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt28e61b3ed1dbebda/5ec96eab694dd13eb3ffbf78/hopper-teacher-solution-bi-pdf-book1of1.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: [legged-locomotion]
+  notes: "Teacher solution variant of the Hopper. Only on the lesson page."
+
+- name: Grabbers
+  set: "45678"
+  unit: Invention Squad (Super Cleanup)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt56a81c75560c9a81/5f8802cbf71916144453a493/supercleaup-bi-pdf-book1of3.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltb5e585f94cb4e72b/5f8802e5a302dc0d859a734d/supercleaup-bi-pdf-book2of3.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltb8840f08a6d0362b/5f8802dc2792080f7721405c/supercleaup-bi-pdf-book3of3.pdf?locale=en-us
+  format: pdf
+  books: 3
+  mechanisms: [gripper]
+  notes: "Book 1 The Controller (hand controller), book 2 Grabber 1, book 3 Grabber 2. Two grabber designs compared in the lesson. Lesson page links alt .../blt7f0d32ef5ad51e71/5ec96f446676f37c355f9599/..., .../blt109d7e1105803297/5ec96f592faa6a256062b52f/..., .../bltdb108d96005a741c/5ec96f33e014445192ea99e2/.... Reused in Python U7L2."
+
+- name: CNC machine
+  set: "45678"
+  unit: Invention Squad (Broken)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltf2bad60f3bd4d67a/5f88027ded5ccb12e4342da0/broken-bi-pdf-book1of2.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt8e61acba1ffbe3a5/5f8802d969efd81ab4debf1a/broken-bi-pdf-book2of2.pdf?locale=en-us
+  format: pdf
+  books: 2
+  mechanisms: []
+  notes: "Book 1 CNC Bottom, book 2 CNC Top. Lesson page also has a paper template broken-cnc-cuts.pdf (not instructions). Lesson links alt .../bltfd7524482d88cc3a/5ec9701256542b5199dc159c/... and .../blt9f8ca13435605c36/5ec970a87ec01344da574ed3/.... Reused in Python U6L4."
+
+- name: Prosthesis
+  set: "45678"
+  unit: Invention Squad (Design for Someone)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt1aaa26c441e04c6a/5f880449887a311d8fa19846/design-for-someone-bi-pdf-book1of2.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt78418d3d7505c864/5f8802404eb7997a5159387e/design-for-someone-bi-pdf-book2of2.pdf?locale=en-us
+  format: pdf
+  books: 2
+  mechanisms: []
+  notes: "Book 1 Arm Holder, book 2 Connection Interface. Lesson labels them 'Solution Example' for an arm prosthesis. Lesson links alt .../blt2e399cf8d3b5ae05/5ec9720da8bb8c02ad27b20f/... and .../bltfa53bbbf3c618f5a/5ec97160f8b8c35280dc0696/...."
+
+- name: Quality Check Robot
+  set: "45678"
+  unit: Kickstart a Business (Place Your Order)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blta28e7be5ac30e472/5f8802cda302dc0d859a7343/place-your-order-bi-pdf-book1of2.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt7f40beca9b715331/5f8802ef18cd5f0f67ac48f8/place-your-order-bi-pdf-book2of2.pdf?locale=en-us
+  format: pdf
+  books: 2
+  mechanisms: [sensor-mount]
+  notes: "Book 1 Idea Detector, book 2 Robot Head. Has a distance sensor and a color sensor (Python U8L4). Lesson links alt .../bltac101443c1c22ca4/5ec924890482bd7de694aea7/... and .../bltcd9e881400a8b7ea/5ec924f2857d582712bdde53/.... Reused in Python U7L4."
+
+- name: Delivery Cart
+  set: "45678"
+  unit: Kickstart a Business (Out of Order)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt809618df861ea1b7/5f8802a14376310c19e3370a/out-of-order-bi-pdf-book1of1.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: [drive-base]
+  notes: "Lesson links alt .../blt49da50c2bc43ea63/5ec9262c7976043edd42fb9f/out-of-order-bi-pdf-book1of1.pdf. Reused in Python U3L3 Cart Control and U3L4 Safe Delivery."
+
+- name: The Tracker
+  set: "45678"
+  unit: Kickstart a Business (Track Your Packages)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt0675149905bd97d9/5f8802afd8724422d0ad9619/track-your-packages-bi-pdf-book1of2.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt2de5c8b0f00268bf/5f8802f4bc43790f5c438a00/track-your-packages-bi-pdf-book2of2.pdf?locale=en-us
+  format: pdf
+  books: 2
+  mechanisms: [x-y-axis]
+  notes: "Book 1 Tracker Bottom, book 2 Tracker Top. Lesson calls it an X-Y tracking device that follows a path on paper. Lesson links alt .../blt2e535e07309a94c4/5ec92695d6d1293eb9f0252f/... and .../bltef85461cbd8ac537/5ec926fdd6d1293eb9f0254f/...."
+
+- name: Safe-Deposit Box
+  set: "45678"
+  unit: Kickstart a Business (Keep It Safe)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt3ee6ec3b5bb66752/5f88027b69efd81ab4debf10/keep-ti-safe-bi-pdf-book1of2.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltd437f3c489eb2124/5f8802cbe787ed1c0227088b/keep-ti-safe-bi-pdf-book2of2.pdf?locale=en-us
+  format: pdf
+  books: 2
+  mechanisms: []
+  notes: "Book 1 Safe-Deposit Box, book 2 Safe-Deposit Door. Motor locks or unlocks the door. Filename misspelled 'keep-ti-safe' by LEGO. Lesson links alt .../blt4e040ae676c39c82/5ec927f3e806087c31d76d95/... and .../blt6f9f8a049e59705a/5ec92895f32b1a633f905bf9/.... Reused in Python U8L2."
+
+- name: Super-Safe-Deposit Box
+  set: "45678"
+  unit: Kickstart a Business (Keep it really safe!)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blte3102a7d67a0841b/5f88030d25a3fc0c1a86b360/keep-it-really-safe-bi-pdf-book1of2.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt212982b019995689/5f8804bb18bf360ec7ca88d1/keep-it-really-safe-bi-pdf-book2of2.pdf?locale=en-us
+  format: pdf
+  books: 2
+  mechanisms: []
+  notes: "Downloads page labels book 1 'Super-Safe-Deposit Door and arm' and book 2 'Super-Safe-Deposit Box'. Builds on the Safe-Deposit Box; Python U8L3 says students who have the Safe-Deposit Box only add the arm. Lesson links alt .../blt890416052373ee13/5ec9298d2bcd084408606131/... and .../bltbd5a76c6d4aec5e8/5ec929e1cd4cf750c8892dc3/...."
+
+- name: Package Sorter
+  set: "45678"
+  unit: Kickstart a Business (Automate it!)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltebfffd33fc0a5e72/5f8802a1bc43790f5c4389f2/automate-it-bi-pdf-book1of3.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blte262c4974fee83b0/5f8802a3ed5ccb12e4342dac/automate-it-bi-pdf-book2of3.pdf?locale=en-us
+  format: pdf
+  books: 2
+  mechanisms: [sensor-mount]
+  notes: "Book 1 Brick Sorter Robot, book 2 Brick Sorter Base. Sorts packages by color. Lesson labels it 'Solution Example'. Lesson links newer alt versions .../blt0736063849654cd1/611664001e409f13bb3b921d/automate-it-bi-pdf-book1of3.pdf and .../blt78ed611763cfb7e4/6116642d25695f14a34d7110/automate-it-bi-pdf-book2of3.pdf (August 2021 upload, may be a revision)."
+
+- name: Boxes
+  set: "45678"
+  unit: Kickstart a Business (Automate it!)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt2cb1e769ec72a3d7/5f88022d6c54ba0f72c2081a/automate-it-bi-pdf-book3of3.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: []
+  notes: "Packages for the Package Sorter (book 3 of 3). Lesson links alt .../blt75287141b30d14a8/5ec92a38598871527942751d/automate-it-bi-pdf-book3of3.pdf."
+
+- name: Robot Hand
+  set: "45678"
+  unit: Supplementary Lessons (Pass the Brick)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltd34f6e501eb5ff30/5f8802b8bf5ab07ee90076df/pass-the-brick-bi-pdf-book1of1.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: [gripper]
+  notes: "Called Robotic Hand in the SPIKE App and lesson; picks up and passes bricks. Lesson https://education.lego.com/en-us/lessons/prime-extra-resources/pass-the-brick/ links alt .../blt9c024a9cf5579bf6/5ec828681881872623d2bd2d/pass-the-brick-bi-pdf-book1of1.pdf. Reused in Python U5L2 Claw Machine."
+
+- name: Ideas the LEGO way
+  set: "45678"
+  unit: Supplementary Lessons (Ideas, the LEGO way!)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltcbed715895a1bfdb/5f880295c8a27c1d9614c28c/ideas-the-lego-way-bi-pdf-book1of1.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: []
+  notes: "Python U2L3 Automating Action refers to a 'tower arm' shown in this lesson's video; not confirmed that this book is the tower arm. Lesson links alt .../blta9633a1bca0dbc32/5ec828ed1881872623d2bd60/ideas-the-lego-way-bi-pdf-book1of1.pdf."
+
+- name: The Thing
+  set: "45678"
+  unit: Supplementary Lessons (What is this?)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt1ba4bc34df3e62e4/5f88031ac4805b1a2cea6c7c/what-is-this-bi-pdf-book1of1.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: []
+  notes: "Lesson links alt .../blt4e5b4b810582125d/5ec829ba1df2000f9ba98b02/what-is-this-bi-pdf-book1of1.pdf."
+
+- name: Rhino
+  set: "45678"
+  unit: Supplementary Lessons (Going the Distance)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt990212b2cd50c4d3/5f88025fbc43790f5c4389ee/going-the-distance-bi-pdf-book1of2.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt734aeaae42245224/5f88025cc8a27c1d9614c288/going-the-distance-bi-pdf-book2of2.pdf?locale=en-us
+  format: pdf
+  books: 2
+  mechanisms: [drive-base, sensor-mount]
+  notes: "Book 1 Rhino's Body, book 2 Rhino's Head. Programmed to start and stop before hitting something. Lesson links alt .../blt5daa010e44db3cb8/5ec82a257976043edd42dcc7/... and .../blt1a06a16daa5c9787/5ec82a12fe6e990f9ab3b83a/.... Reused in Python U3L2 Charging Rhino."
+
+- name: Table Top Game
+  set: "45678"
+  unit: Supplementary Lessons (Goal!)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltaf274cbd7c262aea/5f88025330c48e7ee7c062e3/goal-bi-pdf-book1of2.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt1bbf8d1125cbeceb/5f88024d44cd830f46b07270/goal-bi-pdf-book2of2.pdf?locale=en-us
+  format: pdf
+  books: 2
+  mechanisms: []
+  notes: "Book 1 Player, book 2 Goal and Accessories. Lesson links alt .../blt25ccf29333726892/5ec82ab3e806087c31d74bf8/... and .../blteb6456e334796987/5ec82aad857d582712bdbec1/.... Reused in Python U5L6 Score!."
+
+- name: Driving Base 1
+  set: "45678"
+  unit: Competition Ready (Training Camp 1, Driving Around)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blte58422fa7d508a60/5f8802b882eaa522ca601c9f/driving-base-bi-pdf-book1of1.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: [drive-base]
+  notes: "Practice / Simple Driving Base, no sensors. Lesson https://education.lego.com/en-us/lessons/prime-competition-ready/training-camp-1-driving-around/ links alt .../blt06873e1b438a0d7e/5ec8e66f033ad5045f4c79a6/driving-base-bi-pdf-book1of1.pdf. Reused in Python U9L4 and U9L5."
+
+- name: Driving Base 2
+  set: "45678"
+  unit: Competition Ready (Training Camp 2, Playing with Objects)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blte58422fa7d508a60/5f8802b882eaa522ca601c9f/driving-base-bi-pdf-book1of1.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt4bbe3f59ee1a3097/5f88024bde194e1bde3f0844/driving-base-tools-accessories-bi-pdf-book1of1.pdf?locale=en-us
+  format: pdf
+  books: 2
+  mechanisms: [drive-base, lift-arm, sensor-mount]
+  notes: "First file is the Driving Base 1 book (same URL). Second is Tools and Accessories: Arm, Marker, Cube, and the distance sensor add-on. Lesson https://education.lego.com/en-us/lessons/prime-competition-ready/training-camp-2-playing-with-objects/ links alt .../blt4e022269eb67e4d6/5ec8e6ef694dd13eb3ffac29/driving-base-tools-accessories-bi-pdf-book1of1.pdf."
+
+- name: Driving Base 3
+  set: "45678"
+  unit: Competition Ready (Training Camp 3, Reacting to Lines)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blte58422fa7d508a60/5f8802b882eaa522ca601c9f/driving-base-bi-pdf-book1of1.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltc7abeab0450c5a27/5f880246e787ed1c02270883/driving-base-with-color-sensor-bi-pdf-book1of1.pdf?locale=en-us
+  format: pdf
+  books: 2
+  mechanisms: [drive-base, sensor-mount]
+  notes: "First file is the Driving Base 1 book (same URL). Second is the Color Sensor Module for line following. Lesson links alt .../blt1e6ac4849c880a3d/5ec8e74f56542b5199dc012f/driving-base-with-color-sensor-bi-pdf-book1of1.pdf."
+
+- name: Advanced Driving Base
+  set: "45678 + expansion"
+  unit: Competition Ready (Assembling an Advanced Driving Base)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt9d23fa8f579e63ea/5f8802346c54ba0f72c2081e/advanced-driving-base-bi-pdf-book1of5.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt0ee7fdaec9e58ae1/5f88021925f8972408a02fde/advanced-driving-base-bi-pdf-book2of5.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt493de8c0e8747730/5f88021dce1f390e99419eca/advanced-driving-base-bi-pdf-book3of5.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt31204a16915d90ff/5f88023d0fa6ca0be8c8d3bd/advanced-driving-base-bi-pdf-book4of5.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt12341bbb85ea4318/5f8802c42792080f77214054/advanced-driving-base-bi-pdf-book5of5.pdf?locale=en-us
+  format: pdf
+  books: 5
+  mechanisms: [drive-base, sensor-mount]
+  notes: "Book 1 Front Part, 2 Right Side, 3 Left Side, 4 Rear Part, 5 Assembly. Two large motors drive, two medium motors power tools, two color sensors. Built by a team of four, one book each, then assembled. Lesson https://education.lego.com/en-us/lessons/prime-competition-ready/assembling-an-advanced-driving-base/ links alt .../blt2d17fa746ea991e5/5ec8e83df11f7e3ed6d502d7/..., .../bltaab3ff32deffc66d/5ec8e800f32b1a633f9052dd/..., .../blt43751cee8daa89a7/5ec8e7f4f32b1a633f9052d7/..., .../bltbaec24f63e4075fc/5ec8e806f555a00375660930/..., .../bltdfc58a87376f5440/5ec8e868afa52a7b5193fda0/.... This repo already has TDL transcriptions in examples/spike/advanced-driving-base/."
+
+- name: Dozer Blade
+  set: "45678 + expansion"
+  unit: Competition Ready (Time for an Upgrade)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt8ce27485ca75b9a0/5f88026bc32d3d15cedf7c26/dozer-bi-pdf-book1of1.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: []
+  notes: "Tool attachment for the Advanced Driving Base, driven by its medium motor. Listed under 'Tools' on the downloads page. Lesson https://education.lego.com/en-us/lessons/prime-competition-ready/time-for-an-upgrade/ also links a dozer-bi-pdf-book1of1.pdf (URL not captured in full)."
+
+- name: Lift Arm
+  set: "45678 + expansion"
+  unit: Competition Ready (Time for an Upgrade)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt61c6a675caa6e159/5f880275bf5ab07ee90076db/lift-arm-bi-pdf-book1of1.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: [lift-arm]
+  notes: "Tool attachment for the Advanced Driving Base. Lesson page also links a lift-arm-bi-pdf-book1of1.pdf (URL not captured in full)."
+
+- name: Crates
+  set: "45678 + expansion"
+  unit: Competition Ready (Time for an Upgrade, Mission Ready)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltcd184ccf008fdd05/5f88023282eaa522ca601c95/crates-bi-pdf-book1of1.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: []
+  notes: "Game elements, not a mechanism. Listed under both Tools and Mission Modules with the same URL. Mission Ready lesson links alt .../blte334f0c93def38fc/5ec8e9d7f1de13036f79d5df/crates-bi-pdf-book1of1.pdf."
+
+- name: Game Module
+  set: "45678 + expansion"
+  unit: Competition Ready (Mission Ready)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltfe6f04e1aad7e4a1/5f880295ad20281d51fbc1d8/game-module-bi-pdf-book1of1.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: []
+  notes: "Field mission model. Lesson https://education.lego.com/en-us/lessons/prime-competition-ready/mission-ready/ links alt .../blt1f2c33e899ba1466/5ec8eaba15b57c6108323515/game-module-bi-pdf-book1of1.pdf."
+
+- name: Line Module
+  set: "45678 + expansion"
+  unit: Competition Ready (Mission Ready)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blte06e23b5b07790a9/5f88029344cd830f46b07278/line-module-bi-pdf-book1of1.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: []
+  notes: "Lesson calls the built item the Path model; page does not state that this book is the Path. Lesson links alt .../bltac99b85d48d3d60a/5ec8e9dcbdc37e61dc2992f3/line-module-bi-pdf-book1of1.pdf."
+
+- name: Markers
+  set: "45678 + expansion"
+  unit: Competition Ready (My Code, Our Program; Mission Ready)
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt74887606455c5c18/5f880280ed5ccb12e4342da4/markers-bi-pdf-book1of1.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: []
+  notes: "Field markers. Alt URLs: My Code, Our Program links .../blt3e300a0f13a1ede9/5ec8e8af00455b25665b12da/markers-bi-pdf-book1of1.pdf; Mission Ready links .../bltbaa91cce77e22537/5ec8e9baf555a00375660954/markers-bi-pdf-book1of1.pdf."
+
+- name: Yoga Ring
+  set: "45678"
+  unit: Training Trackers (Stretch with Data)
+  page_url: https://education.lego.com/en-us/lessons/prime-training-trackers/stretch-with-data/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltd656e8bfbc5d4cfc/5f3103a67f3b7908db031e7c/45678_yoga_ring.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: []
+  notes: "Not on the downloads page. Also in the SPIKE App BUILD section. Reused in Python U10L2."
+
+- name: Smart Bike
+  set: "45678"
+  unit: Training Trackers (This Is Uphill)
+  page_url: https://education.lego.com/en-us/lessons/prime-training-trackers/this-is-uphill/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltfca70d091e5c8caa/5f3103a848bdc47f3f1e6a83/45678_biker_book1.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blte4f14703699d8b0a/5f3103a548bdc47f3f1e6a7f/45678_biker_book2.pdf?locale=en-us
+  format: pdf
+  books: 2
+  mechanisms: []
+  notes: "Book 1 Smart Bike (electric bike that logs motor power and slope angle), book 2 Smart Biker (rider figure). Not on the downloads page. Also in the SPIKE App. Python U9L2 Bike Riding for Data likely reuses it (not checked)."
+
+- name: Smart Kettlebell
+  set: "45678"
+  unit: Training Trackers (Time for Squat Jumps)
+  page_url: https://education.lego.com/en-us/lessons/prime-training-trackers/time-for-squat-jumps/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt1d4fe609f1b9699b/5f3103a51fe0e07eae812fbe/45678_kettlebell.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: []
+  notes: "Records jump data. Not on the downloads page. Also in the SPIKE App. Reused in Python U9L1."
+
+- name: Pedometer
+  set: "45678"
+  unit: Training Trackers (Watch Your Steps)
+  page_url: https://education.lego.com/en-us/lessons/prime-training-trackers/watch-your-steps/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt602fec21c66a1dfc/5f31039d7ca22b018aed80ee/45678_pedometer_book1.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt083b1c8d889d946d/5f3103ee0269427af13892f8/45678_pedometer_book2.pdf?locale=en-us
+  format: pdf
+  books: 2
+  mechanisms: []
+  notes: "Book 1 Pedometer, book 2 Pedometer Stand. Not on the downloads page. Also in the SPIKE App."
+
+- name: Street Curling Rock
+  set: "45678"
+  unit: Training Trackers (Aim for It)
+  page_url: https://education.lego.com/en-us/lessons/prime-training-trackers/aim-for-it/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltb552231206bb31ec/5f3103aa1967337e7590cc1a/45678_street_curling_rock.pdf?locale=en-us
+  format: pdf
+  books: 1
+  mechanisms: []
+  notes: "Freewheeling vehicle that counts wheel rotations. Not on the downloads page. Also in the SPIKE App."
+
+- name: Horizontal Bar Obstacle
+  set: "45678"
+  unit: Training Trackers (The Obstacle Course)
+  page_url: https://education.lego.com/en-us/lessons/prime-training-trackers/the-obstacle-course/
+  file_urls:
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt7e725febaa25bf54/5fd9fdabe7fdff751b790fe0/45678_obstacle_course_book1.pdf?locale=en-us
+    - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt058b8e7f73b738ea/5fd9fdc5b80b0a1a68f9df6f/45678_obstacle_course_book2.pdf?locale=en-us
+  format: pdf
+  books: 2
+  mechanisms: []
+  notes: "Teacher demo model; student designs are open-ended. Not on the downloads page. No in-app mention on the lesson page."
+
+- name: "Getting Started 2: Motors and Sensors"
+  set: "45678"
+  unit: SPIKE App Getting Started (START section)
+  page_url: https://education.lego.com/en-us/lessons/get-moving-with-motors/new-moves-with-motors/
+  file_urls: []
+  format: in-app only
+  books:
+  mechanisms: []
+  notes: "Python U2L2 asks for this model built through step 19. No web or PDF instructions found. The other in-app Getting Started projects were not listed on any web page reached."

@@ -1,0 +1,2429 @@
+# Building instructions for LEGO robotics sets related to SPIKE Prime.
+# Collected 2026-11-24 from public pages. URLs recorded, no files downloaded.
+- name: Robot Inventor core booklet
+  family: robot-inventor
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/51515
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6447738.pdf
+  format: pdf
+  mechanisms: []
+  notes: Printed booklet shipped in the box (45.29 MB). Which model it covers was not checked.
+- name: Blast
+  family: robot-inventor
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/51515
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.main.pdf/51515_Blast.pdf
+  - https://brickshelf.com/gallery/Philo/SetModels/Set51515/51515_-_robot_inventor_-_blast.mpd
+  format: pdf, ldr/mpd
+  mechanisms:
+  - humanoid
+  - arm actuation
+  - projectile shooter
+  - hammer arm
+  - distance sensor mount
+  notes: 'Also buildable in the MINDSTORMS Inventor app. App is being discontinued (store listing says October 1, 2026). Mechanism
+    tags come from LEGO''s set description, not from the PDF. 40.32 MB. OMR-compliant LDraw MPD by Philippe Hurbain: https://brickshelf.com/gallery/Philo/SetModels/Set51515/51515_-_robot_inventor_-_blast.mpd
+    (posted on https://forums.ldraw.org/printthread.php?tid=23742).'
+- name: Charlie
+  family: robot-inventor
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/51515
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.main.pdf/51515_Charlie.pdf
+  format: pdf
+  mechanisms:
+  - differential drive
+  - arm actuation
+  notes: Also buildable in the MINDSTORMS Inventor app. App is being discontinued (store listing says October 1, 2026). Mechanism
+    tags come from LEGO's set description, not from the PDF. 39.21 MB.
+- name: Gelo
+  family: robot-inventor
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/51515
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.main.pdf/51515_Gelo.pdf
+  format: pdf
+  mechanisms:
+  - four-leg walker
+  - linkage
+  - distance sensor mount
+  notes: Also buildable in the MINDSTORMS Inventor app. App is being discontinued (store listing says October 1, 2026). Mechanism
+    tags come from LEGO's set description, not from the PDF. 29.47 MB.
+- name: M.V.P.
+  family: robot-inventor
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/51515
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.main.pdf/51515_MVP.pdf
+  format: pdf
+  mechanisms:
+  - steering
+  - modular attachments
+  - projectile shooter
+  notes: Also buildable in the MINDSTORMS Inventor app. App is being discontinued (store listing says October 1, 2026). Mechanism
+    tags come from LEGO's set description, not from the PDF. 59.79 MB. Modular vehicle platform.
+- name: Tricky
+  family: robot-inventor
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/51515
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.main.pdf/51515_Tricky.pdf
+  format: pdf
+  mechanisms:
+  - differential drive
+  - ball shooter
+  notes: Also buildable in the MINDSTORMS Inventor app. App is being discontinued (store listing says October 1, 2026). Mechanism
+    tags come from LEGO's set description, not from the PDF. 49.86 MB.
+- name: Charlie Drum Master (add-on)
+  family: robot-inventor
+  publisher: LEGO
+  page_url: https://github.com/maarten-pennings/Lego-Mindstorms/blob/main/ms4/faq.md
+  file_urls: []
+  format: in-app only
+  mechanisms:
+  - drum arms
+  notes: Add-on to Charlie, named in Maarten Pennings' FAQ. No PDF found on lego.com.
+- name: Tricky Chain Reaction (add-on)
+  family: robot-inventor
+  publisher: LEGO
+  page_url: https://github.com/maarten-pennings/Lego-Mindstorms/blob/main/ms4/faq.md
+  file_urls: []
+  format: in-app only
+  mechanisms: []
+  notes: Add-on to Tricky, named in Maarten Pennings' FAQ. No PDF found on lego.com.
+- name: Lightplane (community model)
+  family: robot-inventor
+  publisher: LEGO (designer Ahmad Sahar)
+  page_url: https://www.brickfanatics.com/mindstorms-alternate-builds-lego-con-robot
+  file_urls: []
+  format: in-app only
+  mechanisms: []
+  notes: Winner of the 2021 LEGO Ideas alternate-build contest. One of nine fan models LEGO added to the app Community tab
+    in 2022.
+- name: Robot drummer, LEGO CON robot (community model)
+  family: robot-inventor
+  publisher: LEGO (designer Anika Brandsma)
+  page_url: https://www.brickfanatics.com/mindstorms-alternate-builds-lego-con-robot
+  file_urls: []
+  format: in-app only
+  mechanisms:
+  - drum arms
+  notes: Needs two hubs, so two 51515 sets.
+- name: Other Robot Inventor app community models (remaining 7 of 9)
+  family: robot-inventor
+  publisher: LEGO
+  page_url: https://apps.apple.com/us/app/id1515448947
+  file_urls: []
+  format: in-app only
+  mechanisms: []
+  notes: App versions 10.4.0 to 10.4.2 (August to October 2022) added fan models to the Community tab; some need more than
+    one 51515. Names not found in any public page.
+- name: RePLAY mission models (all bags)
+  family: fll-mission-model
+  season: 2020-21 RePLAY
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2020-21/non-verbal-building-instructions/NonVerbal.zip
+  format: pdf
+  mechanisms: []
+  notes: 'Only a zip of nonverbal PDFs is listed; no per-bag links. Missions: Step Counter, Slide, Bench, Basketball, Pull-up
+    Bar, Robot Dance, Boccia, Tire Flip, Cell Phone, Treadmill, Row Machine, Weight Machine. Mission list from memory of the
+    rulebook, not checked against the PDFs. Which missions sit in each bag was not checked.'
+- name: CARGO CONNECT element and prepack overview
+  family: fll-mission-model
+  season: 2021-22 CARGO CONNECT
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2021-22/building-instructions/nonverbal/fll-challenge-cargo-connect-45816-eop-web-nonverbal.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2021-22/building-instructions/nonverbal/fll-challenge-cargo-connect-45816-model-pre-pack-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: 'Set 45816, 17 bag books. Missions: Unused Capacity, Unload Cargo Plane, Transportation Journey, Switch Engine, Accident
+    Avoidance, Unload Cargo Ship, Air Drop, Train Tracks, Sorting Center, Home Delivery, Large Delivery, Platooning Trucks,
+    Bridge, Load Cargo. Mission list from memory of the rulebook, not checked against the PDFs. Which missions sit in each
+    bag was not checked.'
+- name: CARGO CONNECT bag 1
+  family: fll-mission-model
+  season: 2021-22 CARGO CONNECT
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2021-22/building-instructions/nonverbal/fll-challenge-cargo-connect-45816-Book1-3104-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: CARGO CONNECT bag 2
+  family: fll-mission-model
+  season: 2021-22 CARGO CONNECT
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2021-22/building-instructions/nonverbal/fll-challenge-cargo-connect-45816-book2-3104-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: CARGO CONNECT bag 3
+  family: fll-mission-model
+  season: 2021-22 CARGO CONNECT
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2021-22/building-instructions/nonverbal/fll-challenge-cargo-connect-45816-book3-3104-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: CARGO CONNECT bag 4
+  family: fll-mission-model
+  season: 2021-22 CARGO CONNECT
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2021-22/building-instructions/nonverbal/fll-challenge-cargo-connect-45816-book4-3104-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: CARGO CONNECT bag 5
+  family: fll-mission-model
+  season: 2021-22 CARGO CONNECT
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2021-22/building-instructions/nonverbal/fll-challenge-cargo-connect-45816-book5-3104-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: CARGO CONNECT bag 6
+  family: fll-mission-model
+  season: 2021-22 CARGO CONNECT
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2021-22/building-instructions/nonverbal/fll-challenge-cargo-connect-45816-book6-3104-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: CARGO CONNECT bag 7
+  family: fll-mission-model
+  season: 2021-22 CARGO CONNECT
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2021-22/building-instructions/nonverbal/fll-challenge-cargo-connect-45816-Book7-3104-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: CARGO CONNECT bag 8
+  family: fll-mission-model
+  season: 2021-22 CARGO CONNECT
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2021-22/building-instructions/nonverbal/fll-challenge-cargo-connect-45816-book8-3104-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: CARGO CONNECT bag 9
+  family: fll-mission-model
+  season: 2021-22 CARGO CONNECT
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2021-22/building-instructions/nonverbal/fll-challenge-cargo-connect-45816-book9-3104-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: CARGO CONNECT bag 10
+  family: fll-mission-model
+  season: 2021-22 CARGO CONNECT
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2021-22/building-instructions/nonverbal/fll-challenge-cargo-connect-45816-book10-3104-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: CARGO CONNECT bag 11
+  family: fll-mission-model
+  season: 2021-22 CARGO CONNECT
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2021-22/building-instructions/nonverbal/fll-challenge-cargo-connect-45816-book11-3104-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: CARGO CONNECT bag 12
+  family: fll-mission-model
+  season: 2021-22 CARGO CONNECT
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2021-22/building-instructions/nonverbal/fll-challenge-cargo-connect-45816-book12-3104-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: CARGO CONNECT bag 13
+  family: fll-mission-model
+  season: 2021-22 CARGO CONNECT
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2021-22/building-instructions/nonverbal/fll-challenge-cargo-connect-45816-book13-3104-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: CARGO CONNECT bag 14
+  family: fll-mission-model
+  season: 2021-22 CARGO CONNECT
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2021-22/building-instructions/nonverbal/fll-challenge-cargo-connect-45816-book14-3104-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: CARGO CONNECT bag 15
+  family: fll-mission-model
+  season: 2021-22 CARGO CONNECT
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2021-22/building-instructions/nonverbal/fll-challenge-cargo-connect-45816-book15-3104-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: CARGO CONNECT bag 16
+  family: fll-mission-model
+  season: 2021-22 CARGO CONNECT
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2021-22/building-instructions/nonverbal/fll-challenge-cargo-connect-45816-book16-3104-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: CARGO CONNECT bag 17
+  family: fll-mission-model
+  season: 2021-22 CARGO CONNECT
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2021-22/building-instructions/nonverbal/fll-challenge-cargo-connect-45816-book17-3104-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUPERPOWERED element and prepack overview
+  family: fll-mission-model
+  season: 2022-23 SUPERPOWERED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2022-23/building-instructions/nonverbal/fll-challenge-superpowered-45820-eop-web-nonverbal.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2022-23/building-instructions/nonverbal/fll-challenge-superpowered-45820-model-prepack-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: 'Set 45820, 13 bag books. Missions: Oil Platform, Energy Storage, Solar Farm, Smart Grid, Hybrid Car, Wind Turbine,
+    Watch Television, Dinosaur Toy, Power Plant, Hydroelectric Dam, Water Reservoir, Power-to-X, Toy Factory, Rechargeable
+    Battery. Mission list from memory of the rulebook, not checked against the PDFs. Which missions sit in each bag was not
+    checked.'
+- name: SUPERPOWERED bag 1
+  family: fll-mission-model
+  season: 2022-23 SUPERPOWERED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2022-23/building-instructions/nonverbal/fll-challenge-superpowered-45820-book1-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUPERPOWERED bag 2
+  family: fll-mission-model
+  season: 2022-23 SUPERPOWERED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2022-23/building-instructions/nonverbal/fll-challenge-superpowered-45820-book2-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUPERPOWERED bag 3
+  family: fll-mission-model
+  season: 2022-23 SUPERPOWERED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2022-23/building-instructions/nonverbal/fll-challenge-superpowered-45820-book3-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUPERPOWERED bag 4
+  family: fll-mission-model
+  season: 2022-23 SUPERPOWERED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2022-23/building-instructions/nonverbal/fll-challenge-superpowered-45820-book4-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUPERPOWERED bag 5
+  family: fll-mission-model
+  season: 2022-23 SUPERPOWERED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2022-23/building-instructions/nonverbal/fll-challenge-superpowered-45820-book5-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUPERPOWERED bag 6
+  family: fll-mission-model
+  season: 2022-23 SUPERPOWERED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2022-23/building-instructions/nonverbal/fll-challenge-superpowered-45820-book6-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUPERPOWERED bag 7
+  family: fll-mission-model
+  season: 2022-23 SUPERPOWERED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2022-23/building-instructions/nonverbal/fll-challenge-superpowered-45820-book7-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUPERPOWERED bag 8
+  family: fll-mission-model
+  season: 2022-23 SUPERPOWERED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2022-23/building-instructions/nonverbal/fll-challenge-superpowered-45820-book8-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUPERPOWERED bag 9
+  family: fll-mission-model
+  season: 2022-23 SUPERPOWERED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2022-23/building-instructions/nonverbal/fll-challenge-superpowered-45820-book9-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUPERPOWERED bag 10
+  family: fll-mission-model
+  season: 2022-23 SUPERPOWERED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2022-23/building-instructions/nonverbal/fll-challenge-superpowered-45820-book10-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition. URL built from the page's pattern; the page markup lists book10 twice, so check bags 10 and 11.
+- name: SUPERPOWERED bag 11
+  family: fll-mission-model
+  season: 2022-23 SUPERPOWERED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2022-23/building-instructions/nonverbal/fll-challenge-superpowered-45820-book11-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition. URL built from the page's pattern; the page markup lists book10 twice, so check bags 10 and 11.
+- name: SUPERPOWERED bag 12
+  family: fll-mission-model
+  season: 2022-23 SUPERPOWERED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2022-23/building-instructions/nonverbal/fll-challenge-superpowered-45820-book12-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUPERPOWERED bag 13
+  family: fll-mission-model
+  season: 2022-23 SUPERPOWERED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2022-23/building-instructions/nonverbal/fll-challenge-superpowered-45820-book13-web-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: MASTERPIECE element and prepack overview
+  family: fll-mission-model
+  season: 2023-24 MASTERPIECE
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2023-24/NonVerbal%20Challenge%20BI/fll-challenge-masterpiece-45823-bi-total-eop-nonverbal.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2023-24/NonVerbal%20Challenge%20BI/fll-challenge-masterpiece-45823-bi-prepack-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: 'Set 45823, 14 bag books. Missions: 3D Cinema, Theater Scene Change, Immersive Experience, MASTERPIECE, Augmented
+    Reality Statue, Music Concert Lights and Sounds, Hologram Performer, Rolling Camera, Movie Set, Sound Mixer, Light Show,
+    Virtual Reality Artist, Craft Creator, Audience Delivery, Expert Delivery. Mission list from memory of the rulebook, not
+    checked against the PDFs. Which missions sit in each bag was not checked.'
+- name: MASTERPIECE bag 1
+  family: fll-mission-model
+  season: 2023-24 MASTERPIECE
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2023-24/NonVerbal%20Challenge%20BI/fll-challenge-masterpiece-45823-bi-book-1-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: MASTERPIECE bag 2
+  family: fll-mission-model
+  season: 2023-24 MASTERPIECE
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2023-24/NonVerbal%20Challenge%20BI/fll-challenge-masterpiece-45823-bi-book-2-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: MASTERPIECE bag 3
+  family: fll-mission-model
+  season: 2023-24 MASTERPIECE
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2023-24/NonVerbal%20Challenge%20BI/fll-challenge-masterpiece-45823-bi-book-3-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: MASTERPIECE bag 4
+  family: fll-mission-model
+  season: 2023-24 MASTERPIECE
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2023-24/NonVerbal%20Challenge%20BI/fll-challenge-masterpiece-45823-bi-book-4-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: MASTERPIECE bag 5
+  family: fll-mission-model
+  season: 2023-24 MASTERPIECE
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2023-24/NonVerbal%20Challenge%20BI/fll-challenge-masterpiece-45823-bi-book-5-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: MASTERPIECE bag 6
+  family: fll-mission-model
+  season: 2023-24 MASTERPIECE
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2023-24/NonVerbal%20Challenge%20BI/fll-challenge-masterpiece-45823-bi-book-6-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: MASTERPIECE bag 7
+  family: fll-mission-model
+  season: 2023-24 MASTERPIECE
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2023-24/NonVerbal%20Challenge%20BI/fll-challenge-masterpiece-45823-bi-book-7-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: MASTERPIECE bag 8
+  family: fll-mission-model
+  season: 2023-24 MASTERPIECE
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2023-24/NonVerbal%20Challenge%20BI/fll-challenge-masterpiece-45823-bi-book-8-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: MASTERPIECE bag 9
+  family: fll-mission-model
+  season: 2023-24 MASTERPIECE
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2023-24/NonVerbal%20Challenge%20BI/fll-challenge-masterpiece-45823-bi-book-9-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: MASTERPIECE bag 10
+  family: fll-mission-model
+  season: 2023-24 MASTERPIECE
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2023-24/NonVerbal%20Challenge%20BI/fll-challenge-masterpiece-45823-bi-book-10-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: MASTERPIECE bag 11
+  family: fll-mission-model
+  season: 2023-24 MASTERPIECE
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2023-24/NonVerbal%20Challenge%20BI/fll-challenge-masterpiece-45823-bi-book-11-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: MASTERPIECE bag 12
+  family: fll-mission-model
+  season: 2023-24 MASTERPIECE
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2023-24/NonVerbal%20Challenge%20BI/fll-challenge-masterpiece-45823-bi-book-12-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: MASTERPIECE bag 13
+  family: fll-mission-model
+  season: 2023-24 MASTERPIECE
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2023-24/NonVerbal%20Challenge%20BI/fll-challenge-masterpiece-45823-bi-book-13-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: MASTERPIECE bag 14
+  family: fll-mission-model
+  season: 2023-24 MASTERPIECE
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2023-24/NonVerbal%20Challenge%20BI/fll-challenge-masterpiece-45823-bi-book-14-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUBMERGED element and prepack overview
+  family: fll-mission-model
+  season: 2024-25 SUBMERGED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2024-25/fll-challenge-submerged-bi-total-eop-nonverbal.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2024-25/fll-challenge-submerged-bi-prepack-nonverbal.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2024-25/submerged-challenge-guidebooks.zip
+  format: pdf
+  mechanisms: []
+  notes: '14 bag books. FIRST also published text-based instructions this season. Missions: Coral Nursery, Shark, Coral Reef,
+    Scuba Diver, Angler Fish, Raise the Mast, Kraken''s Treasure, Artificial Habitat, Unexpected Encounter, Send Over the
+    Submersible, Sonar Discovery, Feed the Whale, Change Shipping Lanes, Sample Collection, Research Vessel. Mission list
+    from memory of the rulebook, not checked against the PDFs. Which missions sit in each bag was not checked.'
+- name: SUBMERGED bag 1
+  family: fll-mission-model
+  season: 2024-25 SUBMERGED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2024-25/fll-challenge-submerged-bi-book-1-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUBMERGED bag 2
+  family: fll-mission-model
+  season: 2024-25 SUBMERGED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2024-25/fll-challenge-submerged-bi-book-2-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUBMERGED bag 3
+  family: fll-mission-model
+  season: 2024-25 SUBMERGED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2024-25/fll-challenge-submerged-bi-book-3-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUBMERGED bag 4
+  family: fll-mission-model
+  season: 2024-25 SUBMERGED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2024-25/fll-challenge-submerged-bi-book-4-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUBMERGED bag 5
+  family: fll-mission-model
+  season: 2024-25 SUBMERGED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2024-25/fll-challenge-submerged-bi-book-5-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUBMERGED bag 6
+  family: fll-mission-model
+  season: 2024-25 SUBMERGED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2024-25/fll-challenge-submerged-bi-book-6-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUBMERGED bag 7
+  family: fll-mission-model
+  season: 2024-25 SUBMERGED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2024-25/fll-challenge-submerged-bi-book-7-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUBMERGED bag 8
+  family: fll-mission-model
+  season: 2024-25 SUBMERGED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2024-25/fll-challenge-submerged-bi-book-8-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUBMERGED bag 9
+  family: fll-mission-model
+  season: 2024-25 SUBMERGED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2024-25/fll-challenge-submerged-bi-book-9-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUBMERGED bag 10
+  family: fll-mission-model
+  season: 2024-25 SUBMERGED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2024-25/fll-challenge-submerged-bi-book-10-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUBMERGED bag 11
+  family: fll-mission-model
+  season: 2024-25 SUBMERGED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2024-25/fll-challenge-submerged-bi-book-11-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUBMERGED bag 12
+  family: fll-mission-model
+  season: 2024-25 SUBMERGED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2024-25/fll-challenge-submerged-bi-book-12-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUBMERGED bag 13
+  family: fll-mission-model
+  season: 2024-25 SUBMERGED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2024-25/fll-challenge-submerged-bi-book-13-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: SUBMERGED bag 14
+  family: fll-mission-model
+  season: 2024-25 SUBMERGED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2024-25/fll-challenge-submerged-bi-book-14-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: UNEARTHED element and prepack overview
+  family: fll-mission-model
+  season: 2025-26 UNEARTHED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2025-26/fll-challenge-unearthed-eop-nonverbal.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2025-26/fll-challenge-unearthed-prepack-nonverbal.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2025-26/fll-challenge-unearthed-guidebooks.zip
+  format: pdf
+  mechanisms: []
+  notes: '13 bag books. Missions: Surface Brushing, Map Reveal, Mineshaft Explorer, Careful Recovery, Who Lived Here?, Forge,
+    Heavy Lifting, Silo, What''s on Sale?, Tip the Scales, Angler Artifacts, Salvage Operation, Statue Rebuild, Forum, Site
+    Marking. Mission list from memory of the rulebook, not checked against the PDFs. Which missions sit in each bag was not
+    checked.'
+- name: UNEARTHED bag 1
+  family: fll-mission-model
+  season: 2025-26 UNEARTHED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2025-26/fll-challenge-unearthed-bi-book-1-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: UNEARTHED bag 2
+  family: fll-mission-model
+  season: 2025-26 UNEARTHED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2025-26/fll-challenge-unearthed-bi-book-2-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition. The past-challenges page links this bag to a SUBMERGED file (fll-challenge-submerged-bi-book-2-nonverbal.pdf),
+    a page error. URL here follows the UNEARTHED pattern and was not verified.
+- name: UNEARTHED bag 3
+  family: fll-mission-model
+  season: 2025-26 UNEARTHED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2025-26/fll-challenge-unearthed-bi-book-3-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: UNEARTHED bag 4
+  family: fll-mission-model
+  season: 2025-26 UNEARTHED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2025-26/fll-challenge-unearthed-bi-book-4-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: UNEARTHED bag 5
+  family: fll-mission-model
+  season: 2025-26 UNEARTHED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2025-26/fll-challenge-unearthed-bi-book-5-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: UNEARTHED bag 6
+  family: fll-mission-model
+  season: 2025-26 UNEARTHED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2025-26/fll-challenge-unearthed-bi-book-6-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: UNEARTHED bag 7
+  family: fll-mission-model
+  season: 2025-26 UNEARTHED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2025-26/fll-challenge-unearthed-bi-book-7-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: UNEARTHED bag 8
+  family: fll-mission-model
+  season: 2025-26 UNEARTHED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2025-26/fll-challenge-unearthed-bi-book-8-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: UNEARTHED bag 9
+  family: fll-mission-model
+  season: 2025-26 UNEARTHED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2025-26/fll-challenge-unearthed-bi-book-9-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: UNEARTHED bag 10
+  family: fll-mission-model
+  season: 2025-26 UNEARTHED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2025-26/fll-challenge-unearthed-bi-book-10-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: UNEARTHED bag 11
+  family: fll-mission-model
+  season: 2025-26 UNEARTHED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2025-26/fll-challenge-unearthed-bi-book-11-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: UNEARTHED bag 12
+  family: fll-mission-model
+  season: 2025-26 UNEARTHED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2025-26/fll-challenge-unearthed-bi-book-12-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition.
+- name: UNEARTHED bag 13
+  family: fll-mission-model
+  season: 2025-26 UNEARTHED
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/past-challenges
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2025-26/fll-challenge-unearthed-bi-book-13-nonverbal.pdf
+  format: pdf
+  mechanisms: []
+  notes: Nonverbal edition. The past-challenges page links this bag to a SUBMERGED file (fll-challenge-submerged-bi-book-13-nonverbal.pdf),
+    a page error. URL here follows the UNEARTHED pattern and was not verified.
+- name: BIOGLOW Founders Edition element and prepack overview
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/season-materials
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-enus-eop.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-enus-prepack.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-nonverbal-eop.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-nonverbal-prepack.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-table-building-instructions.pdf
+  format: pdf
+  mechanisms: []
+  notes: Set 45832, 13 model books, SPIKE-based Founders Edition. Each book has nonverbal, enus, frca and text-based versions.
+    LEGO Education mirrors the books at https://education.lego.com/en-us/first-lego-league/season-materials/ . Table building
+    instructions included in file_urls. Mission names not collected.
+- name: BIOGLOW Founders Edition model 1
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/season-materials
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-enus-book-01.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-nonverbal-book-01.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-text-based-bi-01.pdf
+  format: pdf
+  mechanisms: []
+  notes: enus and text-based URLs follow the pattern listed on the page; only the book-01 nonverbal URL was shown in full.
+- name: BIOGLOW Founders Edition model 2
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/season-materials
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-enus-book-02.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-nonverbal-book-02.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-text-based-bi-02.pdf
+  format: pdf
+  mechanisms: []
+  notes: enus and text-based URLs follow the pattern listed on the page; only the book-01 nonverbal URL was shown in full.
+- name: BIOGLOW Founders Edition model 3
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/season-materials
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-enus-book-03.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-nonverbal-book-03.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-text-based-bi-03.pdf
+  format: pdf
+  mechanisms: []
+  notes: enus and text-based URLs follow the pattern listed on the page; only the book-01 nonverbal URL was shown in full.
+- name: BIOGLOW Founders Edition model 4
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/season-materials
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-enus-book-04.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-nonverbal-book-04.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-text-based-bi-04.pdf
+  format: pdf
+  mechanisms: []
+  notes: enus and text-based URLs follow the pattern listed on the page; only the book-01 nonverbal URL was shown in full.
+- name: BIOGLOW Founders Edition model 5
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/season-materials
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-enus-book-05.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-nonverbal-book-05.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-text-based-bi-05.pdf
+  format: pdf
+  mechanisms: []
+  notes: enus and text-based URLs follow the pattern listed on the page; only the book-01 nonverbal URL was shown in full.
+- name: BIOGLOW Founders Edition model 6
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/season-materials
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-enus-book-06.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-nonverbal-book-06.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-text-based-bi-06.pdf
+  format: pdf
+  mechanisms: []
+  notes: enus and text-based URLs follow the pattern listed on the page; only the book-01 nonverbal URL was shown in full.
+- name: BIOGLOW Founders Edition model 7
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/season-materials
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-enus-book-07.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-nonverbal-book-07.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-text-based-bi-07.pdf
+  format: pdf
+  mechanisms: []
+  notes: enus and text-based URLs follow the pattern listed on the page; only the book-01 nonverbal URL was shown in full.
+- name: BIOGLOW Founders Edition model 8
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/season-materials
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-enus-book-08.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-nonverbal-book-08.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-text-based-bi-08.pdf
+  format: pdf
+  mechanisms: []
+  notes: enus and text-based URLs follow the pattern listed on the page; only the book-01 nonverbal URL was shown in full.
+- name: BIOGLOW Founders Edition model 9
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/season-materials
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-enus-book-09.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-nonverbal-book-09.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-text-based-bi-09.pdf
+  format: pdf
+  mechanisms: []
+  notes: enus and text-based URLs follow the pattern listed on the page; only the book-01 nonverbal URL was shown in full.
+- name: BIOGLOW Founders Edition model 10
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/season-materials
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-enus-book-10.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-nonverbal-book-10.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-text-based-bi-10.pdf
+  format: pdf
+  mechanisms: []
+  notes: enus and text-based URLs follow the pattern listed on the page; only the book-01 nonverbal URL was shown in full.
+- name: BIOGLOW Founders Edition model 11
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/season-materials
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-enus-book-11.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-nonverbal-book-11.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-text-based-bi-11.pdf
+  format: pdf
+  mechanisms: []
+  notes: enus and text-based URLs follow the pattern listed on the page; only the book-01 nonverbal URL was shown in full.
+- name: BIOGLOW Founders Edition model 12
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/season-materials
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-enus-book-12.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-nonverbal-book-12.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-text-based-bi-12.pdf
+  format: pdf
+  mechanisms: []
+  notes: enus and text-based URLs follow the pattern listed on the page; only the book-01 nonverbal URL was shown in full.
+- name: BIOGLOW Founders Edition model 13
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: FIRST / LEGO
+  page_url: https://www.firstinspires.org/resources/library/fll/season-materials
+  file_urls:
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-enus-book-13.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-bi-nonverbal-book-13.pdf
+  - https://firstinspires.blob.core.windows.net/fll/challenge/2026-27/fll-challenge-bioglow-text-based-bi-13.pdf
+  format: pdf
+  mechanisms: []
+  notes: enus and text-based URLs follow the pattern listed on the page; only the book-01 nonverbal URL was shown in full.
+- name: BIOGLOW Future Edition game model 1
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt1e381e53b246c9a6/6a69a044e5cfc80021ba0472/45834_01_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Set 45834, Future Edition grades 3-8. Built for the Computer Science & AI kits, so parts may differ from SPIKE Prime.
+- name: BIOGLOW Future Edition game model 2
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt4a68c7940c3294d7/6a69a0400dd9bd280fc21a28/45834_02_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Set 45834, Future Edition grades 3-8. Built for the Computer Science & AI kits, so parts may differ from SPIKE Prime.
+- name: BIOGLOW Future Edition game model 3
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt19780f11ba12d896/6a69a040f1695541f8560968/45834_03_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Set 45834, Future Edition grades 3-8. Built for the Computer Science & AI kits, so parts may differ from SPIKE Prime.
+- name: BIOGLOW Future Edition game model 4
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt839803f2fd167a03/6a69a040b08d728620bb8612/45834_04_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Set 45834, Future Edition grades 3-8. Built for the Computer Science & AI kits, so parts may differ from SPIKE Prime.
+- name: BIOGLOW Future Edition game model 5
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blta71c9127f7cc2415/6a69a0408a62327d8133a66f/45834_05_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Set 45834, Future Edition grades 3-8. Built for the Computer Science & AI kits, so parts may differ from SPIKE Prime.
+- name: BIOGLOW Future Edition game model 6
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltbe5c71901e872706/6a69a040b469f65b563cd8f6/45834_06_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Set 45834, Future Edition grades 3-8. Built for the Computer Science & AI kits, so parts may differ from SPIKE Prime.
+- name: BIOGLOW Future Edition game model 7
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blte6b76a3426d647f9/6a69a04087930015cd6aafbc/45834_07_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Set 45834, Future Edition grades 3-8. Built for the Computer Science & AI kits, so parts may differ from SPIKE Prime.
+- name: BIOGLOW Future Edition game model 8
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltcf18a79918e193ac/6a69a04117e9ee1897e395f4/45834_08_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Set 45834, Future Edition grades 3-8. Built for the Computer Science & AI kits, so parts may differ from SPIKE Prime.
+- name: BIOGLOW Future Edition game model 9
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt65f89915c49a1ac1/6a69a042d2b04fbde02a9747/45834_09_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Set 45834, Future Edition grades 3-8. Built for the Computer Science & AI kits, so parts may differ from SPIKE Prime.
+- name: BIOGLOW Future Edition game model 1+2 combined
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt5ec3ce18dcbe021c/6a69a041adf8081a20323d7d/45834_01_and_02_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Set 45834, Future Edition grades 3-8. Built for the Computer Science & AI kits, so parts may differ from SPIKE Prime.
+- name: BIOGLOW Future Edition game model E1
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt60e8270633acf28b/6a69a047c5cd7b30dc301574/45834_E01_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Set 45834, Future Edition grades 3-8. Built for the Computer Science & AI kits, so parts may differ from SPIKE Prime.
+- name: BIOGLOW Future Edition game model E2
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt02e168de505f5dec/6a69a0474a863463cc8e8913/45834_E02_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Set 45834, Future Edition grades 3-8. Built for the Computer Science & AI kits, so parts may differ from SPIKE Prime.
+- name: BIOGLOW Future Edition game model E3
+  family: fll-mission-model
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt4c55cd88545553d5/6a69a0471dd9938081404883/45834_E03_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Set 45834, Future Edition grades 3-8. Built for the Computer Science & AI kits, so parts may differ from SPIKE Prime.
+- name: FLL Future Edition team tool Driver (45521)
+  family: fll-robot
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltc9683e55ee5fc5eb/6a69a0651dd9935de0404887/45521_Driver_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Robot build for FLL Future Edition from the Computer Science & AI kit 45521 (45521 grades 3-5, 45522 grades 6-8,
+    shipping since April 2026). Different electronics from SPIKE Prime; Technic compatibility not checked.
+- name: FLL Future Edition team tool Operator (45521)
+  family: fll-robot
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt3c38ea6a7e9fd4b4/6a69a065ea3e7e3665d08711/45521_Operator_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Robot build for FLL Future Edition from the Computer Science & AI kit 45521 (45521 grades 3-5, 45522 grades 6-8,
+    shipping since April 2026). Different electronics from SPIKE Prime; Technic compatibility not checked.
+- name: FLL Future Edition team tool Technician (45521)
+  family: fll-robot
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltf2f54b5270cb7202/6a69a06534c91d78fc6e85e8/45521_Technician_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Robot build for FLL Future Edition from the Computer Science & AI kit 45521 (45521 grades 3-5, 45522 grades 6-8,
+    shipping since April 2026). Different electronics from SPIKE Prime; Technic compatibility not checked.
+- name: FLL Future Edition team tool Specialist (45521)
+  family: fll-robot
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt2f1fff72ae4f1c01/6a69a065c5cd7b9e8b301578/45521_Specialist_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Robot build for FLL Future Edition from the Computer Science & AI kit 45521 (45521 grades 3-5, 45522 grades 6-8,
+    shipping since April 2026). Different electronics from SPIKE Prime; Technic compatibility not checked.
+- name: FLL Future Edition team tool Driver (45522)
+  family: fll-robot
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltd6487ca0f7239aa4/6a69a085d2b04f2d5a2a974b/45522_Driver_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Robot build for FLL Future Edition from the Computer Science & AI kit 45522 (45521 grades 3-5, 45522 grades 6-8,
+    shipping since April 2026). Different electronics from SPIKE Prime; Technic compatibility not checked.
+- name: FLL Future Edition team tool Operator (45522)
+  family: fll-robot
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blte46a7421990b356c/6a69a0855f29186be713a717/45522_Operator_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Robot build for FLL Future Edition from the Computer Science & AI kit 45522 (45521 grades 3-5, 45522 grades 6-8,
+    shipping since April 2026). Different electronics from SPIKE Prime; Technic compatibility not checked.
+- name: FLL Future Edition team tool Technician (45522)
+  family: fll-robot
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt22c2aa00e8f668ce/6a69a0858793004daa6aafc0/45522_Technician_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Robot build for FLL Future Edition from the Computer Science & AI kit 45522 (45521 grades 3-5, 45522 grades 6-8,
+    shipping since April 2026). Different electronics from SPIKE Prime; Technic compatibility not checked.
+- name: FLL Future Edition team tool Specialist (45522)
+  family: fll-robot
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/first-lego-league/season-materials/
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt4b313b996272c733/6a69a08593d04a3ec0824580/45522_Specialist_BI.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Robot build for FLL Future Edition from the Computer Science & AI kit 45522 (45521 grades 3-5, 45522 grades 6-8,
+    shipping since April 2026). Different electronics from SPIKE Prime; Technic compatibility not checked.
+- name: Competition Ready unit robots (Advanced Driving Base, Guided Mission)
+  family: fll-robot
+  season: 2026-27 BIOGLOW
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/lessons/prime-competition-ready/
+  file_urls: []
+  format: in-app only
+  mechanisms:
+  - differential drive
+  - attachment motors
+  - color sensor mount
+  notes: Cross-reference only. These are SPIKE Prime lessons (Advanced Driving Base, Guided Mission 2026-27 using Driving
+    Base with Color Sensor, archived missions Boccia and Crane with a Dozer Blade), so they belong to the SPIKE Prime survey.
+    FIRST publishes no robot build of its own.
+- name: Coop Bot
+  family: third-party
+  publisher: PrimeLessons / FLLTutorials (Arvind Seshan)
+  page_url: https://primelessons.org/en/RobotDesigns.html
+  file_urls:
+  - https://primelessons.org/RobotDesigns/instructions/CoopBot.pdf
+  - https://primelessons.org/RobotDesigns/instructions/CoopBotCableManagement.pdf
+  - https://flltutorials.com/en/RobotGame/CoopBot.pdf
+  format: pdf
+  mechanisms:
+  - differential drive
+  - modular base
+  - universal attachment mount
+  notes: SPIKE Prime 45678 plus parts from expansion 45681. Includes a sample universal attachment. Site license CC BY-NC-SA
+    4.0; page says designs are for training and competition use should cite the source.
+- name: Droid Bot M (SPIKE Prime)
+  family: third-party
+  publisher: PrimeLessons (Arvind and Sanjay Seshan)
+  page_url: https://primelessons.org/en/RobotDesigns.html
+  file_urls:
+  - https://primelessons.org/RobotDesigns/instructions/DroidBotMSpikePrime.pdf
+  format: pdf
+  mechanisms:
+  - differential drive
+  - modular base
+  notes: Also listed at https://flltutorials.com/en/robotgame/building/one%20kit%20build/2020/07/06/DroidBotMSP.html . Site
+    license CC BY-NC-SA 4.0; page says designs are for training and competition use should cite the source.
+- name: Droid Bot M (Robot Inventor)
+  family: third-party
+  publisher: PrimeLessons (Sanjay and Arvind Seshan)
+  page_url: https://primelessons.org/en/RobotDesigns.html
+  file_urls:
+  - https://primelessons.org/RobotDesigns/instructions/DroidBotMRobotInventor.pdf
+  format: pdf
+  mechanisms:
+  - differential drive
+  - modular base
+  notes: 51515 version of Droid Bot M. Site license CC BY-NC-SA 4.0; page says designs are for training and competition use
+    should cite the source.
+- name: Droid Bot E (Expansion)
+  family: third-party
+  publisher: PrimeLessons (Arvind and Sanjay Seshan)
+  page_url: https://primelessons.org/en/RobotDesigns.html
+  file_urls:
+  - https://primelessons.org/RobotDesigns/instructions/DroidBotEBuildInstructions.pdf
+  - https://primelessons.org/RobotDesigns/instructions/DroidBotEAttachment.pdf
+  format: pdf
+  mechanisms:
+  - differential drive
+  - attachment mount
+  notes: SPIKE Prime with expansion set. Separate attachment PDF. Site license CC BY-NC-SA 4.0; page says designs are for
+    training and competition use should cite the source.
+- name: Droid Bot IV
+  family: third-party
+  publisher: PrimeLessons (Sanjay and Arvind Seshan)
+  page_url: https://primelessons.org/en/RobotDesigns.html
+  file_urls:
+  - https://primelessons.org/RobotDesigns/instructions/DroidBotIVBuildInstructions.pdf
+  - https://primelessons.org/RobotDesigns/instructions/DroidBotIVAttachment.pdf
+  format: pdf
+  mechanisms:
+  - differential drive
+  - attachment mount
+  notes: SPIKE Prime. Separate attachment PDF. Site license CC BY-NC-SA 4.0; page says designs are for training and competition
+    use should cite the source.
+- name: ADB Modified
+  family: third-party
+  publisher: PrimeLessons (Arvind and Sanjay Seshan)
+  page_url: https://primelessons.org/en/RobotDesigns.html
+  file_urls:
+  - https://primelessons.org/RobotDesigns/instructions/ADBModifications.pdf
+  format: pdf
+  mechanisms:
+  - color sensor mount
+  notes: Modification of LEGO's Advanced Driving Base that moves the color sensors. Site license CC BY-NC-SA 4.0; page says
+    designs are for training and competition use should cite the source.
+- name: Tricky Grab and Lift
+  family: third-party
+  publisher: PrimeLessons (Arvind and Sanjay Seshan)
+  page_url: https://primelessons.org/en/RobotDesigns.html
+  file_urls:
+  - https://primelessons.org/RobotDesigns/instructions/TrickyGrabandLift.pdf
+  format: pdf
+  mechanisms:
+  - gripper
+  - lift arm
+  notes: 'Robot Inventor extension of Tricky; grabs the red Duplo ball. Code: https://primelessons.org/RobotDesigns/instructions/TrickyGrabandLift.lms
+    . Site license CC BY-NC-SA 4.0; page says designs are for training and competition use should cite the source.'
+- name: Tic-Tac-Toe robot
+  family: third-party
+  publisher: PrimeLessons (Arvind Seshan)
+  page_url: https://primelessons.org/en/RobotDesigns.html
+  file_urls:
+  - https://primelessons.org/RobotDesigns/instructions/tic-tac-toe.pdf
+  format: pdf
+  mechanisms: []
+  notes: Robot Inventor. Needs 4 extra blue and 4 extra red zamor spheres (54821). Site license CC BY-NC-SA 4.0; page says
+    designs are for training and competition use should cite the source.
+- name: Earthquake Simulator
+  family: third-party
+  publisher: PrimeLessons (Arvind and Sanjay Seshan)
+  page_url: https://primelessons.org/en/RobotDesigns.html
+  file_urls:
+  - https://primelessons.org/RobotDesigns/instructions/SPEarthquakeSimulator.pdf
+  - https://primelessons.org/RobotDesigns/instructions/EarthquakeSimulatorLessonPlan.pdf
+  format: pdf
+  mechanisms:
+  - crank
+  - shaker table
+  notes: SPIKE Prime. Print and Scan (code only), 3D Printer and Rock Paper Scissors are listed but have no build PDF. Site
+    license CC BY-NC-SA 4.0; page says designs are for training and competition use should cite the source.
+- name: Educator++
+  family: third-party
+  publisher: FLLTutorials (Einav Bar-Nir, D-Bug FRC 3316)
+  page_url: https://flltutorials.com/en/robotgame/building/one%20kit%20build/2020/07/06/Educator++.html
+  file_urls:
+  - https://flltutorials.com/en/RobotGame/Educator%2B%2BEnglish.pdf
+  - https://flltutorials.com/en/RobotGame/Educator++.pdf
+  format: pdf
+  mechanisms:
+  - differential drive
+  notes: EV3 core education kit plus a color sensor and two liftarms. Hebrew and English PDFs. Site license CC BY-NC-SA 4.0;
+    page says designs are for training and competition use should cite the source.
+- name: DroidBot 2.0
+  family: third-party
+  publisher: FLLTutorials (Seshan Brothers)
+  page_url: https://flltutorials.com/en/robotgame/building/one%20kit%20build/2018/06/24/DroidBot2.html
+  file_urls:
+  - https://flltutorials.com/translations/en-us/RobotGame/DroidBot2BuildInstructions.pdf
+  - https://flltutorials.com/translations/en-us/RobotGame/DroidBot2.lxf
+  - https://flltutorials.com/translations/en-us/RobotGame/Snap2.lxf
+  format: pdf, lxf
+  mechanisms:
+  - differential drive
+  - attachment lock beam
+  notes: EV3 45544 plus color sensor. Photo-based PDF; LDD .lxf files for robot and attachment (convertible to LDraw). Site
+    license CC BY-NC-SA 4.0; page says designs are for training and competition use should cite the source.
+- name: DroidBot Model C
+  family: third-party
+  publisher: FLLTutorials (Seshan Brothers)
+  page_url: https://flltutorials.com/en/robotgame/building/one%20kit%20build/2018/06/18/DroidBot-Model-C.html
+  file_urls:
+  - https://flltutorials.com/translations/en-us/RobotGame/DroidBotModelCBuildInstructions1.01.pdf
+  - https://flltutorials.com/translations/en-us/RobotGame/DroidBotModelCAttachment.pdf
+  - https://studio.bricklink.com/v2/build/model.page?idModel=50899
+  format: pdf, io
+  mechanisms:
+  - differential drive
+  - wall-riding wheels
+  - attachment mount
+  notes: EV3 45544 plus color sensor and medium motor. BrickLink Studio online model. Site license CC BY-NC-SA 4.0; page says
+    designs are for training and competition use should cite the source.
+- name: COR3
+  family: third-party
+  publisher: FLLTutorials (Michael Buss Andersen)
+  page_url: https://flltutorials.com/en/robotgame/building/one%20kit%20build/2018/06/12/COR3.html
+  file_urls:
+  - https://flltutorials.com/translations/en-us/RobotGame/COR3.pdf
+  format: pdf
+  mechanisms:
+  - differential drive
+  - pivoting brick mount
+  notes: One EV3 core set. Site license CC BY-NC-SA 4.0; page says designs are for training and competition use should cite
+    the source.
+- name: Medium Motor Robot
+  family: third-party
+  publisher: FLLTutorials (Jay Kinze)
+  page_url: https://flltutorials.com/en/robotgame/building/2018/06/08/Medium-Motor-Bot.html
+  file_urls:
+  - https://flltutorials.com/translations/en-us/RobotGame/MediumMotorBotnew.lxf
+  format: lxf
+  mechanisms:
+  - differential drive
+  - upward attachment motors
+  - outer wall
+  notes: EV3 parts (4 medium motors, 2 color, gyro, ultrasonic). LDD .lxf only, no instructions. Site license CC BY-NC-SA
+    4.0; page says designs are for training and competition use should cite the source.
+- name: Medium Motor Chassis
+  family: third-party
+  publisher: FLLTutorials (Sam Last)
+  page_url: https://flltutorials.com/en/robotgame/building/2018/06/06/Medium-Motor-Chassis.html
+  file_urls:
+  - https://flltutorials.com/translations/en-us/RobotGame/MediumMotorChassis.lxf
+  - https://flltutorials.com/translations/en-us/RobotGame/MediumMotorAttachment.lxf
+  format: lxf
+  mechanisms:
+  - differential drive
+  - upward attachment motors
+  - outer wall
+  notes: EV3 parts. LDD .lxf chassis and sample attachment, no instructions. Site license CC BY-NC-SA 4.0; page says designs
+    are for training and competition use should cite the source.
+- name: TACObot
+  family: third-party
+  publisher: Carnegie Mellon Robotics Academy
+  page_url: https://www.cmu.edu/roboticsacademy/roboticscurriculum/Lego%20Curriculum/lego_spike_prime_resources.html
+  file_urls:
+  - https://www.cmu.edu/roboticsacademy/roboticscurriculum/Lego%20Curriculum/tacobot_build.pdf
+  format: pdf
+  mechanisms:
+  - differential drive
+  notes: SPIKE Prime course robot. File URL resolved from a relative link and not opened. The same page links the LEGO Education
+    Rhino build (going-the-distance), which is SPIKE Prime lesson content. Page shows only a CMU copyright notice.
+- name: CMU SPIKE Prime props (Fork, Spoon, Knife, Wifi Module, challenge table)
+  family: third-party
+  publisher: Carnegie Mellon Robotics Academy
+  page_url: https://www.cmu.edu/roboticsacademy/roboticscurriculum/Lego%20Curriculum/lego_spike_prime_resources.html
+  file_urls:
+  - https://www.cmu.edu/roboticsacademy/roboticscurriculum/Lego%20Curriculum/files/fork.pdf
+  - https://www.cmu.edu/roboticsacademy/roboticscurriculum/Lego%20Curriculum/files/spoon-2.pdf
+  - https://www.cmu.edu/roboticsacademy/roboticscurriculum/Lego%20Curriculum/files/knife.pdf
+  - https://www.cmu.edu/roboticsacademy/roboticscurriculum/Lego%20Curriculum/files/wifi-module.pdf
+  - https://www.cmu.edu/roboticsacademy/roboticscurriculum/Lego%20Curriculum/files/table-build.pdf
+  format: pdf
+  mechanisms: []
+  notes: Game pieces for the CMU challenges, not robots. URLs resolved from relative links.
+- name: SPIKE Prime StarterBot
+  family: third-party
+  publisher: Pybricks
+  page_url: https://pybricks.com/learn/building-a-robot/spike-prime/
+  file_urls: []
+  format: images on web page
+  mechanisms:
+  - differential drive
+  - ball caster
+  - distance sensor mount
+  - color sensor mount
+  - bumper
+  notes: Photo steps embedded in the page (starterbot-prime-01.png to -26.png), no PDF or model file. Page says a near-identical
+    MINDSTORMS Inventor variant uses a swivel wheel. Copyright notice only.
+- name: A Simple Spike Prime Robot
+  family: third-party
+  publisher: University of Southern Maine STEM outreach (Thomas Bickford)
+  page_url: https://usm.maine.edu/stem-outreach-services/
+  file_urls:
+  - https://usm.maine.edu/stem-outreach-services/wp-content/uploads/sites/421/2023/10/a_simple_spike_prime_robot-6onapage2.pdf
+  format: pdf
+  mechanisms:
+  - differential drive
+  notes: 56 pieces. States it is free for non-profit, non-commercial, education use.
+- name: Cooley robot chassis
+  family: third-party
+  publisher: FLLCasts
+  page_url: https://fllcasts.com/materials/1281-cooley-a-robot-base-chassis-from-lego-education-spike-prime-set-with-3d-building-instructions
+  file_urls: []
+  format: 3D web viewer (buildin3d)
+  mechanisms:
+  - differential drive
+  notes: SPIKE Prime. Page returned 403 to the fetcher. Most FLLCasts instructions need a paid subscription.
+- name: FLLCasts season attachments (MASTERPIECE, UNEARTHED and others)
+  family: third-party
+  publisher: FLLCasts
+  page_url: https://fllcasts.com/categories/lego-spike-prime
+  file_urls: []
+  format: 3D web viewer (buildin3d)
+  mechanisms:
+  - mission attachments
+  notes: 'Examples: M14/M15 attachment, M05-M07 attachment, M10 Tip the Scales, M08 Silo (UNEARTHED); M01, M03, M10, M13 (MASTERPIECE);
+    RePLAY basketball. Paid subscription for full builds.'
+- name: SPIKE Prime drive base (FLL curriculum lesson 2)
+  family: third-party
+  publisher: Reach for STEM Initiative
+  page_url: https://fll-curriculum.pages.dev/guides/Curriculum/Lesson-2-Part-1
+  file_urls: []
+  format: video
+  mechanisms:
+  - differential drive
+  notes: Page has a video heading but no instruction file. No license stated.
+- name: One Kit Projects for Robot Inventor
+  family: third-party
+  publisher: Dave Parker (onekitprojects.com)
+  page_url: https://www.onekitprojects.com/
+  file_urls: []
+  format: pdf
+  mechanisms: []
+  notes: Free single-kit 51515 projects (FAQ by Maarten Pennings says over 75). Project list and format not readable by the
+    fetcher. Copyright notice only.
+- name: Color Sorter
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltc07cd1e69ab4c867/5f8801f31e95ad78fa1e8bac/ev3-model-core-set-color-sorter.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - conveyor
+  - color sensor mount
+  notes: EV3 core set 45544 model.
+- name: Gyro Boy
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt9b683d3a8c4c4078/5f8801eba0ee6b216678e013/ev3-model-core-set-gyro-boy.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - self-balancing
+  - gyro sensor mount
+  notes: EV3 core set 45544 model.
+- name: Puppy
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt074d025a1a1eccd9/5f8801e41189001a2dc76d4d/ev3-model-core-set-puppy.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - leg linkage
+  notes: EV3 core set 45544 model.
+- name: Robot Arm H25
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt1462fd6a67d57cc5/5f8801e9722f2a15c7ba2511/ev3-model-core-set-robot-arm-h25.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - turntable
+  - lift arm
+  - gripper
+  - gear reduction
+  notes: EV3 core set 45544 model.
+- name: Elephant
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltf801f707490913e5/5f8803d74376310c19e3372a/ev3-model-expansion-set-elephant.pdf?locale=en-us
+  - https://forums.ldraw.org/attachment.php?aid=8693
+  format: pdf, ldr/mpd
+  mechanisms:
+  - leg linkage
+  - trunk lift
+  notes: Needs 45544 plus 45560. Fan MPD by Javier Orquera on the LDraw forum (thread https://forums.ldraw.org/post-45018.html).
+- name: Remote Control
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt646d76e5edd0d6d2/5f8803c1631d5a2165df4148/ev3-model-expansion-set-remote-control.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Needs 45544 plus expansion 45560.
+- name: Spinner Factory
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt2e7dd25fa585f070/5f88048976c33f0f51b36514/ev3-model-expansion-set-spinner-factory.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Needs 45544 plus expansion 45560.
+- name: Stair Climber
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt37ca3874f333f89e/5f880425a302dc0d859a736b/ev3-model-expansion-set-stair-climber.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Needs 45544 plus expansion 45560.
+- name: Tank Bot
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt1bfa79c081c5ec69/5f8803b730c48e7ee7c06309/ev3-model-expansion-set-tank-bot.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - tracked drive
+  notes: Needs 45544 plus expansion 45560.
+- name: Znap
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blte6d45139bd062a7d/5f88042ac7a3ba77aa91cc2e/ev3-model-expansion-set-znap.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Needs 45544 plus expansion 45560.
+- name: 'Robot Educator: Driving Base'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltc8481dd2666822ff/5f8801e3f4f4cf0fa39d2fef/ev3-rem-driving-base.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - differential drive
+  - caster
+  notes: Robot Educator tutorial build for 45544; sensor and motor add-ons attach to the Driving Base.
+- name: 'Robot Educator: Color Sensor Down'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt8b300493e30608e9/5f8801dfb8b59a77a945d13c/ev3-rem-color-sensor-down-driving-base.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - color sensor mount
+  notes: Robot Educator tutorial build for 45544; sensor and motor add-ons attach to the Driving Base.
+- name: 'Robot Educator: Color Sensor Forward'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt4e905d4d328957d7/5f8801d9d041c37a4af70688/ev3-color-sensor-forward-driving-base.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - color sensor mount
+  notes: Robot Educator tutorial build for 45544; sensor and motor add-ons attach to the Driving Base.
+- name: 'Robot Educator: Cuboid'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt1fe124b60c33b2b7/5f8801dd30c48e7ee7c062df/ev3-cuboid.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: Robot Educator tutorial build for 45544; sensor and motor add-ons attach to the Driving Base.
+- name: 'Robot Educator: Gyro Sensor'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltc961107e6587a579/5f8801dd3b19d21d4a6085bf/ev3-gyro-sensor-driving-base.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - gyro sensor mount
+  notes: Robot Educator tutorial build for 45544; sensor and motor add-ons attach to the Driving Base.
+- name: 'Robot Educator: Medium Motor Driving Base'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt9f94cc95ebe17900/5f8801dd69efd81ab4debf02/ev3-medium-motor-driving-base.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - lift arm
+  - attachment motor
+  notes: Robot Educator tutorial build for 45544; sensor and motor add-ons attach to the Driving Base.
+- name: 'Robot Educator: Touch Sensor Driving Base'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt95682a19090a6923/5f8801e2ad20281d51fbc1cc/ev3-touch-sensor-driving-base.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - bumper
+  - touch sensor mount
+  notes: Robot Educator tutorial build for 45544; sensor and motor add-ons attach to the Driving Base.
+- name: 'Robot Educator: Ultrasonic Sensor Driving Base'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blte04fb7bf4f716f3d/5f8801e3bf5ab07ee90076c9/ev3-ultrasonic-sensor-driving-base.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - distance sensor mount
+  notes: Robot Educator tutorial build for 45544; sensor and motor add-ons attach to the Driving Base.
+- name: 'Design Engineering Projects: Anglerfish'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt553a0836f9d95bec/5f88045af71916144453a4b1/anglerfish.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Ball Conveyor'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt3eb57b07cfc3a5e5/5f880465c7a3ba77aa91cc34/ball-conveyor.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - conveyor
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Ball Rest 1'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt37143702a3e4dc56/5f880456d8724422d0ad9655/ball-rest_1.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Ball Rest 2'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt97bfb01e64655a42/5f880456a0ee6b216678e041/ball-rest_2.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Ball Wheel'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt05e07327140abe6b/5f88045576c33f0f51b3650c/ball-wheel.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Bevel Bot'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt3a78864e422af01e/5f88045618cd5f0f67ac491c/bevel-bot.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - bevel gears
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Bevel Gears'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltab1ba7f427bbedbf/5f88045684666e038f3a7a6e/bevel-gears.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - bevel gears
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Catch'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt8d111f51aa2226a9/5f880458bf5ab07ee9007711/catch.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Chute'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltb808362b40fdb177/5f880458ce1f390e99419f20/chute.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Color Sensor V1'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltbf109e523676f847/5f880458de194e1bde3f0872/color-sensor_v1.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - color sensor mount
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Color Sensor V2'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltdf5d94763f6ece0b/5f880459721f8178f2e5e65c/color-sensor_v2.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - color sensor mount
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Color Squares'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blte255447fa4f44376/5f88045e8d6e4b1bfcb176e1/color-squares.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Cuboid (DEP)'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt0d71a6e6cb801837/5f880460feae340396c3b6d1/cuboid.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: EV3 Frames'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blte8b73203d47ce23d/5f880468631d5a2165df415e/ev3-frames.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - frame
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Eye'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt8e2aa5664c9936a7/5f88045a3b19d21d4a6085fd/eye.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Flower'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt6ac7e9a4e64f217b/5f88048218cd5f0f67ac4922/flower.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Foot'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt5f05b88df84f5b9a/5f88045cc8a27c1d9614c2cc/foot.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Gear Bot'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltffbf5c2a271a8d41/5f88045ebf5ab07ee9007715/gear-bot.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - gear train
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Gear Down'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt24bcdca29ff1c6ed/5f88045c2792080f77214072/gear-down.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - gear reduction
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Gear Up'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltbe576c7f4beeba67/5f88045fad20281d51fbc206/gear-up.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - gear up
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Gorilla'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt236515b92caf2015/5f8804632792080f77214076/gorilla.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Grabber'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt31053b1ec794fc08/5f88045e69efd81ab4debf4c/grabber.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - gripper
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Gyro Sensor (DEP)'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt0c34d5de25fd641f/5f8804611e95ad78fa1e8bf8/gyro-sensor.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - gyro sensor mount
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Insect'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltf2e1ac446d38691a/5f880480ad20281d51fbc20a/insect.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - leg linkage
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Jaw'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt0f23505caadfb143/5f8804744eb7997a515938a6/jaw.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - jaw
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Large Motor and Connector'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt724e3bf5972a5ff6/5f88045f83a36a1be55e9c3c/large-motor-and-connector.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - motor mount
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Large Motor and Wheel'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt620f556489359447/5f8804609c6df0019641bba6/large-motor-and-wheel.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - motor mount
+  - wheel
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Leg 1'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt9aa39022f051fe70/5f880461c32d3d15cedf7c54/leg-1.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - leg linkage
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Leg 2'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltf72ee0660873a328/5f880462b74e541ab5584712/leg-2.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - leg linkage
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Leg 3'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltb651ef7f3838db1a/5f8804631189001a2dc76da5/leg-3.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - leg linkage
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Pen Arm'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blta5e7a06ed03f2e8b/5f88048a1189001a2dc76daf/pen-arm.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - lift arm
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Pen Holder'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt311ac87fbd9ad6e9/5f88047ef13ed90f8d868278/pen-holder.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Pick and Place'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt97375a69c18533e8/5f88048a82eaa522ca601cdf/pick-and-place.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - lift arm
+  - gripper
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Plot Bot'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt059a44808fe6e15d/5f88047cc3d3c30be7c15232/plot-bot.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - plotter
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Ramp'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blta4b08eafecb40168/5f88047ef71916144453a4b5/ramp.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Seesaw'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt07bdff9af47ede5d/5f880472de194e1bde3f0876/seesaw.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Sorter Bot'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt700c4533bbcf4dc9/5f880470e53bb90f6c283652/sorter-bot.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Speed Bot'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt7bddc6ee7e97c774/5f88046f25f8972408a0301a/speed-bot.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - gear up
+  - differential drive
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Toddle Bot'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltf3933d31b16ed8b2/5f88047fbf5ab07ee900771b/toddle-bot.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - walker
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Touch Sensor (DEP)'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltdcfe8840fea89789/5f880468b703d12407e48b97/touch-sensor.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - touch sensor mount
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Tracks'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt6c5f53787cc75f54/5f8804692792080f7721407a/tracks.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - tracked drive
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Turntable'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt4e0ce64ab47aef27/5f88046b30c48e7ee7c0631b/turntable.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - turntable
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Turtle'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blte28b5fd9eb2432c0/5f88047b8d6e4b1bfcb176e5/turtle.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: 'Design Engineering Projects: Ultrasonic Sensor (DEP)'
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltaf7c2ecf8234e451/5f88046b2792080f7721407e/ultrasonic-sensor.pdf?locale=en-us
+  format: pdf
+  mechanisms:
+  - distance sensor mount
+  notes: EV3 Design Engineering Projects curriculum build; mechanism tags from the title only.
+- name: Space Challenge models 01-24 (45570)
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt7f24720b5bfe3f77/5f8803e1903b21144512e1a6/45570_digit_mod01.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: 24 mission-style models for the EV3 Space Challenge set 45570; files are 45570_digit_mod01.pdf to 45570_digit_mod24.pdf
+    on the same page, each with its own asset path. Only model 01 listed here.
+- name: Science models 40-53
+  family: ev3-edu
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/mindstorms-ev3/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt4ff8cc231defd086/5f8803c625a3fc0c1a86b37c/40.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: 14 EV3 science-pack models (40.pdf to 53.pdf), each with its own asset path. Only model 40 listed here.
+- name: EV3 31313 core booklet
+  family: ev3-home
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/31313
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6124045.pdf
+  format: pdf
+  mechanisms: []
+  notes: In-box booklet, 11.55 MB. Model covered not checked.
+- name: EV3RSTORM
+  family: ev3-home
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/31313
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.extra.pdf/31313_X_EV3RSTORM.pdf
+  format: pdf
+  mechanisms:
+  - tracked drive
+  - projectile shooter
+  - spinning blade
+  notes: One of the five main 31313 models. Mechanism tags from memory of the model, not from the PDF.
+- name: GRIPP3R
+  family: ev3-home
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/31313
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.extra.pdf/31313_X_GRIPP3R.pdf
+  format: pdf
+  mechanisms:
+  - tracked drive
+  - gripper
+  notes: One of the five main 31313 models. Mechanism tags from memory of the model, not from the PDF.
+- name: R3PTAR
+  family: ev3-home
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/31313
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.extra.pdf/31313_X_R3PTAR.pdf
+  format: pdf
+  mechanisms:
+  - snake body
+  - strike linkage
+  notes: One of the five main 31313 models. Mechanism tags from memory of the model, not from the PDF.
+- name: SPIK3R
+  family: ev3-home
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/31313
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.extra.pdf/31313_X_SPIK3R.pdf
+  - http://www.brickshelf.com/gallery/Philo/SetModels/Set31313/31313_-_mindstorms_ev3_-_spike3r.mpd
+  format: pdf, ldr/mpd
+  mechanisms:
+  - six-leg walker
+  - linkage
+  - claw
+  notes: One of the five main 31313 models. Mechanism tags from memory of the model, not from the PDF. OMR-compliant MPD by
+    Philippe Hurbain.
+- name: TRACK3R
+  family: ev3-home
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/31313
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.extra.pdf/31313_X_TRACK3R.pdf
+  - http://www.brickshelf.com/gallery/Philo/SetModels/Set31313/31313_-_mindstorms_ev3_-_track3r.mpd
+  format: pdf, ldr/mpd
+  mechanisms:
+  - tracked drive
+  - interchangeable tools
+  notes: One of the five main 31313 models. Mechanism tags from memory of the model, not from the PDF. OMR-compliant MPD by
+    Philippe Hurbain.
+- name: BANNER PRINT3R
+  family: ev3-home
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/31313
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.extra.pdf/31313_X_BANNER%20PRINT3R.pdf
+  format: pdf
+  mechanisms:
+  - plotter
+  - paper feed
+  notes: LEGO-designed bonus model for 31313. Mechanism tags from memory of the model, not from the PDF.
+- name: BOBB3E
+  family: ev3-home
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/31313
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.extra.pdf/31313_X_BOBB3E.pdf
+  format: pdf
+  mechanisms:
+  - forklift
+  - lift arm
+  notes: LEGO-designed bonus model for 31313. Mechanism tags from memory of the model, not from the PDF.
+- name: DINOREX
+  family: ev3-home
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/31313
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.extra.pdf/31313_X_DINOREX.pdf
+  format: pdf
+  mechanisms:
+  - four-leg walker
+  notes: LEGO-designed bonus model for 31313. Mechanism tags from memory of the model, not from the PDF.
+- name: EL3CTRIC GUITAR
+  family: ev3-home
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/31313
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.extra.pdf/31313_X_EL3CTRIC%20GUITAR.pdf
+  format: pdf
+  mechanisms: []
+  notes: LEGO-designed bonus model for 31313. Mechanism tags from memory of the model, not from the PDF.
+- name: EV3 GAME
+  family: ev3-home
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/31313
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.extra.pdf/31313_X_EV3%20GAME.pdf
+  format: pdf
+  mechanisms: []
+  notes: LEGO-designed bonus model for 31313. Mechanism tags from memory of the model, not from the PDF.
+- name: EV3D4
+  family: ev3-home
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/31313
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.extra.pdf/31313_X_EV3D4.pdf
+  format: pdf
+  mechanisms: []
+  notes: LEGO-designed bonus model for 31313. Mechanism tags from memory of the model, not from the PDF.
+- name: EV3MEG
+  family: ev3-home
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/31313
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.extra.pdf/31313_X_EV3MEG.pdf
+  format: pdf
+  mechanisms:
+  - tracked drive
+  - modular attachments
+  notes: LEGO-designed bonus model for 31313. Mechanism tags from memory of the model, not from the PDF.
+- name: KRAZ3
+  family: ev3-home
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/31313
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.extra.pdf/31313_X_KRAZ3.pdf
+  format: pdf
+  mechanisms: []
+  notes: LEGO-designed bonus model for 31313. Mechanism tags from memory of the model, not from the PDF.
+- name: MR B3AM
+  family: ev3-home
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/31313
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.extra.pdf/31313_X_MR%20B3AM.pdf
+  format: pdf
+  mechanisms: []
+  notes: LEGO-designed bonus model for 31313. Mechanism tags from memory of the model, not from the PDF.
+- name: RAC3 TRUCK
+  family: ev3-home
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/31313
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.extra.pdf/31313_X_RAC3%20TRUCK.pdf
+  format: pdf
+  mechanisms:
+  - steering
+  notes: LEGO-designed bonus model for 31313. Mechanism tags from memory of the model, not from the PDF.
+- name: ROBODOZ3R
+  family: ev3-home
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/31313
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.extra.pdf/31313_X_ROBODOZ3R.pdf
+  format: pdf
+  mechanisms:
+  - tracked drive
+  - dozer blade
+  notes: LEGO-designed bonus model for 31313. Mechanism tags from memory of the model, not from the PDF.
+- name: WACK3M
+  family: ev3-home
+  publisher: LEGO
+  page_url: https://www.lego.com/en-us/service/buildinginstructions/31313
+  file_urls:
+  - https://www.lego.com/cdn/product-assets/product.bi.additional.extra.pdf/31313_X_WACK3M.pdf
+  format: pdf
+  mechanisms: []
+  notes: LEGO-designed bonus model for 31313. Mechanism tags from memory of the model, not from the PDF.
+- name: SPIKE Essential unit models (30 models, 5 units)
+  family: spike-essential
+  publisher: LEGO Education
+  page_url: https://education.lego.com/en-us/product-resources/45345-spike-essential-resource-page/downloads/building-instructions
+  file_urls:
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltf0bac8739bf2d2ae/5f572f02aa9c5d49b5c93176/U1L1.pdf?locale=en-us
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/bltad482daa5492437d/612e28618f8f7644bdf4d50b/U3L2.pdf?locale=en-us
+  - https://assets.education.lego.com/v3/assets/blt293eea581807678a/blt78943cfe8fcad767/61bac26e191c5560467dc51e/U3L6.pdf?locale=en-us
+  format: pdf
+  mechanisms: []
+  notes: '45345 uses System bricks with small motors; few Technic beam patterns. Files are named U<unit>L<lesson>.pdf. Examples
+    listed: Boat Trip (U1L1), Taxi! Taxi! (U3L2), Big Bus (U3L6). Others include Arctic Ride, Cave Car, The Fast Lane, River
+    Ferry, Hovering Helicopter, Swamp Boat, Cable Car.'

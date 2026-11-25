@@ -1,0 +1,864 @@
+# Survey of digital 3D model files for SPIKE Prime, Robot Inventor, EV3 and FLL builds.
+# Compiled 2026-11-24. No files were downloaded; URLs and metadata come from the listing pages.
+#
+# Coverage gaps:
+# - LDraw OMR has no models for 45678, 45680, 45681, 45345, 45544, 45560 or any FIRST LEGO League set.
+#   OMR searches run: "Mindstorms", "Robot", "Spike", "Education", "Dacta", "456". Only 31313, 40413,
+#   51515 and 8527 (NXT) exist.
+# - Rebrickable blocks automated access (HTTP 402 to fetches, Cloudflare check in both browsers), so the
+#   Rebrickable entries come from search-engine snippets. File formats on those pages are not verified,
+#   and no total MOC count for 45678 or 51515 could be read.
+# - BrickLink (Studio gallery) was offline for maintenance on 2026-11-24.
+# - OMR model pages don't print a license. OMR rules require the CCAL 2.0 / CC BY header inside each file.
+
+# ---------------------------------------------------------------- LDraw OMR
+- name: "51515-1 Robot Inventor - Blast"
+  source: LDraw OMR
+  author: Philippe Hurbain (Philo)
+  base_sets: ["51515"]
+  page_url: https://library.ldraw.org/omr/sets/1228
+  file_url: https://library.ldraw.org/media/omr_models/1533/51515-1_Blast.mpd
+  format: LDraw .mpd
+  cost: free
+  license: not stated on page (OMR files carry the LDraw CCAL 2.0 / CC BY header)
+  part_count: null
+  mechanisms: [walker, arm, attachment-mount]
+  notes: Only Robot Inventor model in the OMR. Also mirrored at brickshelf.com/gallery/Philo/SetModels/Set51515/51515_-_robot_inventor_-_blast.mpd.
+
+- name: "40413-1 Mini Robots"
+  source: LDraw OMR
+  author: Philippe Hurbain (Philo)
+  base_sets: ["40413"]
+  page_url: https://library.ldraw.org/omr/sets/1227
+  file_url: https://library.ldraw.org/media/omr_models/1532/40413-1.mpd
+  format: LDraw .mpd
+  cost: free
+  license: not stated on page (OMR header)
+  part_count: null
+  mechanisms: []
+  notes: Promotional add-on for 51515. Small System-brick figures, little Technic content.
+
+- name: "31313-1 Mindstorms EV3 - Spike3r"
+  source: LDraw OMR
+  author: Philippe Hurbain (Philo)
+  base_sets: ["31313"]
+  page_url: https://library.ldraw.org/omr/sets/1018
+  file_url: https://library.ldraw.org/media/omr_models/1530/31313-1_Spike3r.mpd
+  format: LDraw .mpd
+  cost: free
+  license: not stated on page (OMR header)
+  part_count: null
+  mechanisms: [walker, gear-reduction, lift-arm]
+  notes: Listed twice on the set page (model ids 1215 and 1530); the page doesn't explain the duplicate.
+
+- name: "31313-1 Mindstorms EV3 - Track3r"
+  source: LDraw OMR
+  author: Philippe Hurbain (Philo)
+  base_sets: ["31313"]
+  page_url: https://library.ldraw.org/omr/sets/1018
+  file_url: https://library.ldraw.org/media/omr_models/1531/31313-1_Track3r.mpd
+  format: LDraw .mpd
+  cost: free
+  license: not stated on page (OMR header)
+  part_count: null
+  mechanisms: [drive-base, tracks, attachment-mount, gripper]
+  notes: Tracked vehicle with interchangeable front tools. Duplicate also at model id 1216.
+
+- name: "8527-1 Mindstorms NXT - Tri-bot Base"
+  source: LDraw OMR
+  author: Cameron (LegoManIAm94)
+  base_sets: ["8527"]
+  page_url: https://library.ldraw.org/omr/sets/1389
+  file_url: https://library.ldraw.org/media/omr_models/1711/8527-1_Tri-bot-Base.mpd
+  format: LDraw .mpd
+  cost: free
+  license: not stated on page (OMR header)
+  part_count: null
+  mechanisms: [drive-base]
+  notes: NXT era, studless Technic. Outside the requested set list but the closest older relative.
+
+- name: "8527-1 Mindstorms NXT - Tri-bot"
+  source: LDraw OMR
+  author: Cameron (LegoManIAm94)
+  base_sets: ["8527"]
+  page_url: https://library.ldraw.org/omr/sets/1389
+  file_url: https://library.ldraw.org/media/omr_models/1775/8527-1_Tri-bot.mpd
+  format: LDraw .mpd
+  cost: free
+  license: not stated on page (OMR header)
+  part_count: null
+  mechanisms: [drive-base, gripper]
+  notes: ""
+
+- name: "8527-1 Mindstorms NXT - Basket Tri-bot"
+  source: LDraw OMR
+  author: Cameron (LegoManIAm94)
+  base_sets: ["8527"]
+  page_url: https://library.ldraw.org/omr/sets/1389
+  file_url: https://library.ldraw.org/media/omr_models/1776/8527-1_Basket-Tri-bot.mpd
+  format: LDraw .mpd
+  cost: free
+  license: not stated on page (OMR header)
+  part_count: null
+  mechanisms: [drive-base, attachment-mount]
+  notes: ""
+
+- name: "8527-1 Mindstorms NXT - QuickDraw Tri-bot"
+  source: LDraw OMR
+  author: Cameron (LegoManIAm94)
+  base_sets: ["8527"]
+  page_url: https://library.ldraw.org/omr/sets/1389
+  file_url: https://library.ldraw.org/media/omr_models/1777/8527-1_QuickDraw-Tri-bot.mpd
+  format: LDraw .mpd
+  cost: free
+  license: not stated on page (OMR header)
+  part_count: null
+  mechanisms: [drive-base, attachment-mount]
+  notes: ""
+
+- name: "8527-1 Mindstorms NXT - Whacker Tri-bot"
+  source: LDraw OMR
+  author: Cameron (LegoManIAm94)
+  base_sets: ["8527"]
+  page_url: https://library.ldraw.org/omr/sets/1389
+  file_url: https://library.ldraw.org/media/omr_models/1778/8527-1_Whacker-Tri-bot.mpd
+  format: LDraw .mpd
+  cost: free
+  license: not stated on page (OMR header)
+  part_count: null
+  mechanisms: [drive-base, attachment-mount]
+  notes: ""
+
+# ---------------------------------------------------------------- Philo on Bricksafe / BrickHub
+- name: Spike Prime line following rodent
+  source: Bricksafe (Philo)
+  author: Philippe Hurbain (Philo)
+  base_sets: ["45678"]
+  page_url: https://bricksafe.com/pages/Philo/spike-prime-line-following-rodent
+  file_url: https://bricksafe.com/files/Philo/spike-prime-line-following-rodent/Rodent.mpd
+  format: LDraw .mpd (also PDF instructions and .llsp program)
+  cost: free
+  license: not stated on Bricksafe; the BrickHub copy says "Redistributable under CCAL version 2.0"
+  part_count: 176
+  mechanisms: [drive-base]
+  notes: Announced in LDraw forum thread "Spike Prime MOCs" (forums.ldraw.org/thread-23914.html). Same model on BrickHub as /i/560.
+
+- name: Spike Prime color sorter
+  source: Bricksafe (Philo)
+  author: Philippe Hurbain (Philo)
+  base_sets: ["45678"]
+  page_url: https://bricksafe.com/pages/Philo/spike-prime-color-sorter
+  file_url: https://bricksafe.com/files/Philo/spike-prime-color-sorter/Sorter.mpd
+  format: LDraw .mpd (also PDF and two .llsp programs)
+  cost: free
+  license: not stated
+  part_count: null
+  mechanisms: [conveyor, sorter]
+  notes: Single-set build from the core kit.
+
+- name: Spikeman
+  source: Bricksafe (Philo)
+  author: Philippe Hurbain (Philo)
+  base_sets: ["45678"]
+  page_url: https://bricksafe.com/pages/Philo/spikeman
+  file_url: https://bricksafe.com/files/Philo/spikeman/Spikeman-1.mpd
+  format: LDraw .mpd (also PDF and .llsp)
+  cost: free
+  license: not stated
+  part_count: null
+  mechanisms: [walker, crank, center-of-gravity-shift]
+  notes: Page text says "COG-shifting walker, built from LEGO SPIKE Prime 45678 set". Also listed on Rebrickable as MOC-38550 (rebrickable.com/mocs/MOC-38550/Philoo/spikeman/).
+
+- name: Spike Prime Rodent
+  source: BrickHub
+  author: Philippe Hurbain (Philo)
+  base_sets: ["45678"]
+  page_url: https://brickhub.org/i/560
+  file_url: "https://brickhub.org/i/data/560/Spike%20Prime%20Rodent.mpd"
+  format: LDraw .mpd (OMR-style, unofficial parts inlined; Studio-safe variant offered)
+  cost: free
+  license: CCAL 2.0 (CC BY 2.0), stated on page
+  part_count: 176
+  mechanisms: [drive-base]
+  notes: Duplicate of the Bricksafe rodent. File path shown on page as data/560/...; full URL assembled from it.
+
+# ---------------------------------------------------------------- BrickHub (Lasse Deleuran and others)
+- name: Compact Robot Base for FLL Super Powered
+  source: BrickHub
+  author: Lasse Deleuran
+  base_sets: ["45678"]
+  page_url: https://brickhub.org/i/910
+  file_url: "https://brickhub.org/i/data/910/45678%20-%20Compact%20Robot%20Base%20for%20FLL%20Super%20Powered.mpd"
+  format: LDraw .mpd (OMR-style; Studio-safe variant offered)
+  cost: free
+  license: CCAL 2.0 (CC BY 2.0), stated on page
+  part_count: 108
+  mechanisms: [drive-base, lift-arm, attachment-mount]
+  notes: 2022 FLL SUPERPOWERED robot. Drive motors on B and F, large lift motor on D. Word Blocks programs at c-mt.dk. Team Dregos (github.com/Team-Dregos/Super-Powered) built from this design.
+
+- name: FLL solving robot prototype 2
+  source: BrickHub
+  author: Lasse Deleuran
+  base_sets: ["EV3 (45544 family, not stated)"]
+  page_url: https://brickhub.org/i/352
+  file_url: "https://brickhub.org/i/data/352/FLL%20solving%20robot%20prototype%202.mpd"
+  format: LDraw .mpd
+  cost: free
+  license: Public Domain, stated on page
+  part_count: 197
+  mechanisms: [drive-base, bevel-gear, lift-arm, attachment-mount]
+  notes: 2017 Hydro Dynamics. Two XL drive motors, front M motor direct to lift, bevel gears replaced the casters.
+
+- name: FLL solving robot prototype 1
+  source: BrickHub
+  author: Lasse Deleuran
+  base_sets: ["EV3 (45544 family, not stated)"]
+  page_url: https://brickhub.org/i/351
+  file_url: "https://brickhub.org/i/data/351/FLL%20solving%20robot%20prototype%201.mpd"
+  format: LDraw .mpd
+  cost: free
+  license: Public Domain, stated on page
+  part_count: 172
+  mechanisms: [drive-base, attachment-mount]
+  notes: 2017 Hydro Dynamics prototype, color sensor on port 1, two front motors.
+
+- name: Kevin 5 FLL Robot
+  source: BrickHub
+  author: Interstellar_1 (title credits "Mindstorms Man SWARM.io")
+  base_sets: []
+  page_url: https://brickhub.org/i/592
+  file_url: "https://brickhub.org/i/data/592/Kevin%205%20FLL%20Robot%20by%20Mindstorms%20Man%20SWARM.io.mpd"
+  format: LDraw .mpd
+  cost: free
+  license: not stated
+  part_count: 321
+  mechanisms: [drive-base]
+  notes: Mindstorms theme on BrickHub; hardware generation (EV3 or SPIKE) not stated on page.
+
+# ---------------------------------------------------------------- GitHub
+- name: SPIKE Prime Advanced Driving Base (reconstruction)
+  source: GitHub (martijas/fll-sim)
+  author: martijas
+  base_sets: ["45678", "45681"]
+  page_url: https://github.com/martijas/fll-sim/blob/main/apps/desktop/resources/robots/advanced-driving-base.ldr
+  file_url: https://raw.githubusercontent.com/martijas/fll-sim/main/apps/desktop/resources/robots/advanced-driving-base.ldr
+  format: LDraw .ldr (14.5 KB)
+  cost: free
+  license: none stated for the repo (part geometry CC BY 4.0, per ATTRIBUTION.txt)
+  part_count: null
+  mechanisms: [drive-base, attachment-mount]
+  notes: Rebuilt part by part from LEGO Education instructions. Ports stored as "0 !FLLSIM PORT" meta lines. Same model packed as .mpd in mrubens/fll-practice.
+
+- name: SPIKE Prime Driving Base 1 / 2 / 3 (Competition Ready lessons)
+  source: GitHub (martijas/fll-sim)
+  author: martijas
+  base_sets: ["45678"]
+  page_url: https://github.com/martijas/fll-sim/tree/main/apps/desktop/resources/robots
+  file_url: https://raw.githubusercontent.com/martijas/fll-sim/main/apps/desktop/resources/robots/driving-base-1.ldr
+  format: LDraw .ldr (3.5 to 5 KB each)
+  cost: free
+  license: none stated for the repo
+  part_count: null
+  mechanisms: [drive-base, caster]
+  notes: Three files (driving-base-1/2/3.ldr) plus a minimal spike-drivebase.ldr (693 bytes). driving-base-3 includes a color sensor.
+
+- name: FLL tool attachments (lift arm, DB2 arm, dozer blade, force and distance mounts)
+  source: GitHub (martijas/fll-sim)
+  author: martijas
+  base_sets: ["45678"]
+  page_url: https://github.com/martijas/fll-sim/tree/main/apps/desktop/resources/tools
+  file_url: https://raw.githubusercontent.com/martijas/fll-sim/main/apps/desktop/resources/tools/lift-arm.ldr
+  format: LDraw .ldr (five files, 0.6 to 4.2 KB)
+  cost: free
+  license: none stated for the repo
+  part_count: null
+  mechanisms: [lift-arm, attachment-mount, sensor-mount]
+  notes: Files lift-arm, db2-arm, dozer-blade, db2-force, db2-distance. Small, clean attachment examples.
+
+- name: FLL BIOGLOW 2026-27 mission models M01 to M15
+  source: GitHub (martijas/fll-sim)
+  author: martijas
+  base_sets: ["FLL 2026-27 Challenge set"]
+  page_url: https://github.com/martijas/fll-sim/tree/main/apps/desktop/resources/missions
+  file_url: https://raw.githubusercontent.com/martijas/fll-sim/main/apps/desktop/resources/missions/m08-09.ldr
+  format: LDraw .ldr (17 files, 1 to 35 KB)
+  cost: free
+  license: none stated for the repo; model files carry "Model data for simulation use"
+  part_count: null
+  mechanisms: [lever, latch, hinge, slider]
+  notes: Reconstructed from FIRST building instructions. README says M08/09 orientation still unconfirmed.
+
+- name: FLL practice attachments (scoop, basket, sweeper, dozer, arm)
+  source: GitHub (mrubens/fll-practice)
+  author: mrubens
+  base_sets: ["45678", "45681"]
+  page_url: https://github.com/mrubens/fll-practice/tree/main/models/src
+  file_url: https://raw.githubusercontent.com/mrubens/fll-practice/main/models/src/scoop-moving.ldr
+  format: LDraw .ldr sources (0.2 to 1.9 KB) plus self-contained packed .mpd in models/attach/
+  cost: free
+  license: MIT (repo); LDraw geometry CC BY 4.0; snap data CC BY-SA 4.0
+  part_count: null
+  mechanisms: [attachment-mount, lift-arm, scoop, basket]
+  notes: Driving bases and missions are copies of fll-sim. Attachments basket, scoop and sweeper are this repo's own. Packed .mpd embed every part.
+
+- name: Pybricks voice demo driving base
+  source: GitHub (dlech/pybricks-voice)
+  author: dlech
+  base_sets: ["45678"]
+  page_url: https://github.com/dlech/pybricks-voice/blob/main/pybricks_voice/models/driving_base.ldr
+  file_url: https://raw.githubusercontent.com/dlech/pybricks-voice/main/pybricks_voice/models/driving_base.ldr
+  format: LDraw .ldr (1.3 KB)
+  cost: free
+  license: MIT
+  part_count: null
+  mechanisms: [drive-base]
+  notes: Very small driving base used by a simulator. Author is a Pybricks core developer.
+
+- name: SPIKE Transporter
+  source: GitHub (kuboaki/spike_transporter)
+  author: kuboaki
+  base_sets: ["45678"]
+  page_url: https://github.com/kuboaki/spike_transporter
+  file_url: https://raw.githubusercontent.com/kuboaki/spike_transporter/main/images/spike_transporter.ldr
+  format: LDraw .ldr (17.9 KB) and seven Studio .io files (base, carrier, container, line monitor, wall detector)
+  cost: free
+  license: MIT
+  part_count: null
+  mechanisms: [drive-base, cargo-carrier, sensor-mount]
+  notes: Line-following transport vehicle. Studio gallery copy at bricklink.com/v3/studio/design.page?idModel=541490 (BrickLink offline when checked).
+
+- name: VirtualSpike default robot
+  source: GitHub (tools-for-fll/VirtualSpike)
+  author: tools-for-fll
+  base_sets: ["45678"]
+  page_url: https://github.com/tools-for-fll/VirtualSpike/blob/main/models/Default.ldr
+  file_url: https://raw.githubusercontent.com/tools-for-fll/VirtualSpike/main/models/Default.ldr
+  format: LDraw .ldr
+  cost: free
+  license: BSD-3-Clause
+  part_count: null
+  mechanisms: [drive-base]
+  notes: Uses the SPIKE hub (39367p01) and large motors (54675).
+
+- name: VirtualSpike FLL mission models 2024, 2025, 2026
+  source: GitHub (tools-for-fll/VirtualSpike)
+  author: tools-for-fll
+  base_sets: ["FLL MASTERPIECE, SUBMERGED and UNEARTHED Challenge sets"]
+  page_url: https://github.com/tools-for-fll/VirtualSpike/tree/main/models
+  file_url: https://raw.githubusercontent.com/tools-for-fll/VirtualSpike/main/models/2025/CoralNursery.ldr
+  format: LDraw .ldr (59 files)
+  cost: free
+  license: BSD-3-Clause (repo)
+  part_count: null
+  mechanisms: [lever, hinge, slider, latch]
+  notes: 21 files for 2024, 22 for 2025, 16 for 2026. MovieSet.ldr is 831 KB.
+
+- name: Yellow2 SPIKE Prime robot
+  source: GitHub (qwolilowp/lego_rbot_yellow2_spike)
+  author: qwolilowp
+  base_sets: ["45678"]
+  page_url: https://github.com/qwolilowp/lego_rbot_yellow2_spike
+  file_url: https://raw.githubusercontent.com/qwolilowp/lego_rbot_yellow2_spike/main/CADfiles/yellow2.ldr
+  format: LDraw .ldr (35.9 KB, LeoCAD)
+  cost: free
+  license: none stated
+  part_count: null
+  mechanisms: [drive-base, sensor-mount]
+  notes: Built in LeoCAD, instructions via LPub3D.
+
+- name: Carobo3 drive base
+  source: GitHub (qwolilowp/lego_rbot_carobo3)
+  author: qwolilowp
+  base_sets: ["45678"]
+  page_url: https://github.com/qwolilowp/lego_rbot_carobo3
+  file_url: https://raw.githubusercontent.com/qwolilowp/lego_rbot_carobo3/main/CADfiles/carobo3_drivebase.ldr
+  format: LDraw .ldr (17.1 KB)
+  cost: free
+  license: none stated
+  part_count: null
+  mechanisms: [drive-base, sensor-mount]
+  notes: Uses SPIKE hub, color sensor and 45601-series parts.
+
+- name: RoboMakers CAD class robots (Robofest, RoboRAVE, SPIKE Essential base)
+  source: GitHub (daewonlee81-glitch/mindstorms-cad)
+  author: daewonlee81-glitch
+  base_sets: ["45678", "45345", "31313"]
+  page_url: https://github.com/daewonlee81-glitch/mindstorms-cad/tree/main/classes
+  file_url: "https://raw.githubusercontent.com/daewonlee81-glitch/mindstorms-cad/main/classes/Essential%20Base/Essential-Base.ldr"
+  format: LDraw .ldr (21 files, 0.7 to 19.8 KB, plus two 676 KB Othello boards)
+  cost: free
+  license: none stated
+  part_count: null
+  mechanisms: [drive-base, sensor-mount, attachment-mount]
+  notes: Korean class material. Only SPIKE Essential files found anywhere in this survey (ESS-BASE, Essential-Base). Also RF Robot, LC-RR line base, sumo CUP robot. A copy exists in BWCbewchan/mindxVexGo.
+
+- name: Robot arm (lms-esp32)
+  source: GitHub (GTACAus/roboarm)
+  author: GTAC (Gene Technology Access Centre, Australia)
+  base_sets: ["45678 (large motors)"]
+  page_url: https://github.com/GTACAus/roboarm
+  file_url: https://raw.githubusercontent.com/GTACAus/roboarm/main/robot_arm_updates_website/lms-esp32/arm/arm-instructions.ldr
+  format: LDraw .ldr (5.5 KB) and four Studio .io files (arm, abbreviated arm, steps, bucket)
+  cost: free
+  license: none stated
+  part_count: null
+  mechanisms: [arm, turntable, gear-reduction, gripper]
+  notes: Uses SPIKE large motors with an ESP32 controller.
+
+- name: PATTY WRO Future Engineers vehicle
+  source: GitHub (GalaxyCrew2/PATI)
+  author: GalaxyCrew2
+  base_sets: ["45678"]
+  page_url: https://github.com/GalaxyCrew2/PATI/tree/main/3D%20Model
+  file_url: "https://raw.githubusercontent.com/GalaxyCrew2/PATI/main/3D%20Model/LDraw.ldr"
+  format: LDraw .ldr (29 KB) and Studio .io
+  cost: free
+  license: none stated
+  part_count: null
+  mechanisms: [steering, drive-base, differential]
+  notes: Self-driving car for WRO Future Engineers; steering and rear drive are typical of that category (not confirmed from file).
+
+- name: spRInt (IDE Series 2025)
+  source: GitHub (frosetrain/sprint)
+  author: frosetrain
+  base_sets: ["45678"]
+  page_url: https://github.com/frosetrain/sprint
+  file_url: https://raw.githubusercontent.com/frosetrain/sprint/main/model.ldr
+  format: LDraw .ldr (3.7 KB)
+  cost: free
+  license: none stated
+  part_count: null
+  mechanisms: [drive-base]
+  notes: Competition robot with large motors and color sensor.
+
+- name: BrickHubRemote rover and veegbot
+  source: GitHub (Zylex2902/RemoteHub)
+  author: Zylex2902
+  base_sets: ["45678"]
+  page_url: https://github.com/Zylex2902/RemoteHub/tree/main/site/app/bricks
+  file_url: https://raw.githubusercontent.com/Zylex2902/RemoteHub/main/site/app/bricks/veegbot.ldr
+  format: LDraw .ldr (demo, rover, veegbot; 1 to 2.6 KB)
+  cost: free
+  license: NOASSERTION (custom)
+  part_count: null
+  mechanisms: [drive-base, sweeper]
+  notes: Small demo models for a web remote-control app.
+
+- name: FLL practice robot (Telemark FIRST)
+  source: GitHub (telemarkfirst/telemarkfirst.github.io)
+  author: telemarkfirst
+  base_sets: ["45678"]
+  page_url: https://github.com/telemarkfirst/telemarkfirst.github.io/tree/main/scripts/assets
+  file_url: https://raw.githubusercontent.com/telemarkfirst/telemarkfirst.github.io/main/scripts/assets/fll-practice-robot.ldr
+  format: LDraw .ldr (41.8 KB; parts bundle in a separate 1.8 MB .ldr)
+  cost: free
+  license: none stated
+  part_count: null
+  mechanisms: [drive-base]
+  notes: Also four small FLL field-object files (cargo, obstacle, target base, target lever).
+
+- name: FLL robot test models (buildinginstructions.js)
+  source: GitHub (LasseD/buildinginstructions.js)
+  author: Lasse Deleuran
+  base_sets: ["45678"]
+  page_url: https://github.com/LasseD/buildinginstructions.js/tree/master/models
+  file_url: https://raw.githubusercontent.com/LasseD/buildinginstructions.js/master/models/fll.mpd
+  format: LDraw .mpd (fll.mpd 10.7 KB; fll_full.mpd 861 KB with parts inlined; test_spike_philo.mpd 1.76 MB)
+  cost: free
+  license: Unlicense (repo)
+  part_count: null
+  mechanisms: [drive-base, lift-arm]
+  notes: Renderer test files. fll.mpd is likely a BrickHub FLL robot; test_spike_philo.mpd is likely a Philo SPIKE model. Neither identity confirmed without opening the files.
+
+- name: Brickwright sim-lab models
+  source: GitHub (CrispStrobe/brickwright-lite)
+  author: CrispStrobe
+  base_sets: ["45678", "45681"]
+  page_url: https://github.com/CrispStrobe/brickwright-lite/tree/main/overlay/scratch-gui/static/sim-lab/models
+  file_url: https://raw.githubusercontent.com/CrispStrobe/brickwright-lite/main/overlay/scratch-gui/static/sim-lab/models/driving-base.ldr
+  format: LDraw .ldr and .mpd (262 files)
+  cost: free
+  license: NOASSERTION (README says BSD-3/Apache/MIT)
+  part_count: null
+  mechanisms: [drive-base, differential, gearbox, crane, forklift, excavator, chain-drive, rack-and-pinion, crank-rocker, clutch, pendulum, governor]
+  notes: Large mechanism catalogue for a simulator, pushed daily. Names (helixgate, quiet-partner, momentum-twins) suggest generated content; treat as unverified until a sample is checked for valid connections.
+
+- name: Pybricks device models
+  source: GitHub (pybricks/pybricks-api)
+  author: Pybricks
+  base_sets: ["45678", "51515"]
+  page_url: https://github.com/pybricks/pybricks-api/blob/master/doc/main/cad/devices.mpd
+  file_url: https://raw.githubusercontent.com/pybricks/pybricks-api/master/doc/main/cad/devices.mpd
+  format: LDraw .mpd (106 KB)
+  cost: free
+  license: MIT
+  part_count: null
+  mechanisms: []
+  notes: Hubs, motors and sensors laid out for documentation figures. Not a robot; useful as a reference for device part numbers.
+
+- name: Mindstorms racecar
+  source: GitHub (BerghammerJ22013/mindstorms)
+  author: BerghammerJ22013
+  base_sets: []
+  page_url: https://github.com/BerghammerJ22013/mindstorms
+  file_url: "https://github.com/BerghammerJ22013/mindstorms/blob/claude%2Ffriendly-galileo-a7qtiw/model/racecar.mpd"
+  format: LDraw .mpd (1.3 KB)
+  cost: free
+  license: none stated
+  part_count: null
+  mechanisms: []
+  notes: Tiny file on a non-standard default branch. Low value.
+
+# ---------------------------------------------------------------- Mecabricks
+- name: Robot Inventor
+  source: Mecabricks
+  author: Kenetay
+  base_sets: ["51515"]
+  page_url: https://www.mecabricks.com/en/models/1w2rx9gov8W
+  file_url: null
+  format: Mecabricks (.zmbx via workshop)
+  cost: login required
+  license: not stated
+  part_count: null
+  mechanisms: []
+  notes: No description on page. Download or LDraw export not offered on the public page.
+
+- name: LEGO MINDSTORMS Mini Robots (40413-1)
+  source: Mecabricks
+  author: not shown in listing
+  base_sets: ["40413"]
+  page_url: https://www.mecabricks.com/en/models/Dp2l8VAQ2MV
+  file_url: null
+  format: Mecabricks
+  cost: login required
+  license: not stated
+  part_count: null
+  mechanisms: []
+  notes: The OMR already has this set as LDraw.
+
+- name: Sliding Arm - Submerged FLL
+  source: Mecabricks
+  author: Wornpepper
+  base_sets: ["45678"]
+  page_url: https://www.mecabricks.com/en/models/b82x3G93a1z
+  file_url: null
+  format: Mecabricks
+  cost: login required
+  license: not stated
+  part_count: null
+  mechanisms: [linear-slide, attachment-mount]
+  notes: 'Page says "a arm made for the First Lego League game robot". 2024-25 SUBMERGED season.'
+
+- name: Spike attachment for boat path
+  source: Mecabricks
+  author: Juggy
+  base_sets: ["45678"]
+  page_url: https://www.mecabricks.com/en/models/eVaPnoBPjzB
+  file_url: null
+  format: Mecabricks
+  cost: login required
+  license: not stated
+  part_count: null
+  mechanisms: [lift-arm, attachment-mount]
+  notes: SUBMERGED M13 attachment built on the basic SPIKE lift arm.
+
+- name: Boat Extraction FLL
+  source: Mecabricks
+  author: Wornpepper
+  base_sets: ["45678"]
+  page_url: https://www.mecabricks.com/en/models/1k2qeON12E0
+  file_url: null
+  format: Mecabricks
+  cost: login required
+  license: not stated
+  part_count: null
+  mechanisms: [attachment-mount]
+  notes: ""
+
+- name: Fll Attachment solar farm
+  source: Mecabricks
+  author: not read
+  base_sets: ["45678"]
+  page_url: https://www.mecabricks.com/en/models/VzvMWkNN2Jp
+  file_url: null
+  format: Mecabricks
+  cost: login required
+  license: not stated
+  part_count: null
+  mechanisms: [attachment-mount]
+  notes: 2022-23 SUPERPOWERED attachment (from title).
+
+- name: Ev3 Grab and Lift Robot (T.A.M.E.)
+  source: Mecabricks
+  author: SantiagoSiles
+  base_sets: ["45544"]
+  page_url: https://www.mecabricks.com/en/models/X8jOmk19aYJ
+  file_url: null
+  format: Mecabricks
+  cost: login required
+  license: not stated
+  part_count: null
+  mechanisms: [drive-base, gripper, lift-arm]
+  notes: EV3 grab-and-lift robot; base set inferred from title.
+
+# ---------------------------------------------------------------- Rebrickable (from search snippets; pages not readable by automation)
+- name: Bob-bot FLL SPIKE Robot
+  source: Rebrickable
+  author: uImagine
+  base_sets: ["45678", "45681"]
+  page_url: https://rebrickable.com/mocs/MOC-171388/uImagine/bob-bot-fll-spike-robot/
+  file_url: null
+  format: PDF instructions (per snippet); digital file not confirmed
+  cost: free
+  license: not stated
+  part_count: 259
+  mechanisms: [drive-base, attachment-mount]
+  notes: 15 x 18 studs, large wheels, three large and one medium angular motor.
+
+- name: First Lego League Advanced Spike
+  source: Rebrickable
+  author: williamfrantz
+  base_sets: ["45678", "51515"]
+  page_url: https://rebrickable.com/mocs/MOC-88815/williamfrantz/first-lego-league-advanced-spike/
+  file_url: null
+  format: PDF instructions (per snippet); digital file not confirmed
+  cost: free
+  license: not stated
+  part_count: 238
+  mechanisms: [drive-base, attachment-mount, gripper, forklift]
+  notes: Includes three powered attachments (claw, forklift). Buildable with Robot Inventor parts.
+
+- name: First Lego League Simple Spike
+  source: Rebrickable
+  author: williamfrantz
+  base_sets: ["45678"]
+  page_url: https://rebrickable.com/mocs/MOC-87179/williamfrantz/first-lego-league-simple-spike/
+  file_url: null
+  format: PDF instructions (per snippet)
+  cost: free
+  license: not stated
+  part_count: 87
+  mechanisms: [drive-base]
+  notes: Very compact base around the large motors and large wheels.
+
+- name: Spike Prime FLL Robot - 3
+  source: Rebrickable
+  author: eduardo.apv
+  base_sets: ["45678"]
+  page_url: https://rebrickable.com/mocs/MOC-231754/eduardo.apv/spike-prime-fll-robot-3/
+  file_url: null
+  format: Studio .io (per snippet, needs BrickLink Studio)
+  cost: free
+  license: not stated
+  part_count: 266
+  mechanisms: [drive-base, attachment-mount]
+  notes: Download on Rebrickable requires a login.
+
+- name: Spike Prime FLL Robot
+  source: Rebrickable
+  author: not shown in snippet
+  base_sets: ["45678"]
+  page_url: https://rebrickable.com/mocs/MOC-224534/
+  file_url: null
+  format: not confirmed
+  cost: not confirmed
+  license: not stated
+  part_count: 239
+  mechanisms: [drive-base]
+  notes: Seen only in the Rebrickable "Lego spike" search listing.
+
+- name: Spike Prime FLL Robot Design
+  source: Rebrickable
+  author: not shown in snippet
+  base_sets: ["45678"]
+  page_url: https://rebrickable.com/mocs/MOC-255051/
+  file_url: null
+  format: not confirmed
+  cost: not confirmed
+  license: not stated
+  part_count: 171
+  mechanisms: [drive-base]
+  notes: Seen only in the search listing.
+
+- name: Liftarm for Spike Prime "Driving Base" Robot
+  source: Rebrickable
+  author: DLuders
+  base_sets: ["45678"]
+  page_url: https://rebrickable.com/mocs/MOC-234830/DLuders/liftarm-for-spike-prime-driving-base-robot/
+  file_url: null
+  format: not confirmed
+  cost: free (per snippet)
+  license: not stated
+  part_count: 22
+  mechanisms: [lift-arm, attachment-mount]
+  notes: Add-on for the official SPIKE Driving Base.
+
+- name: Grab-and-Lift Attachment for SPIKE Prime "Droidbot IV" Robot
+  source: Rebrickable
+  author: DLuders
+  base_sets: ["45678"]
+  page_url: https://rebrickable.com/mocs/MOC-236113/DLuders/grab-and-lift-attachment-for-spike-prime-droidbot-iv-robot/
+  file_url: null
+  format: not confirmed
+  cost: not confirmed
+  license: not stated
+  part_count: null
+  mechanisms: [gripper, lift-arm, attachment-mount]
+  notes: Fits the PrimeLessons Droid Bot IV.
+
+- name: Little Gripper Prime
+  source: Rebrickable
+  author: jimmy.bolanos
+  base_sets: ["45678"]
+  page_url: https://rebrickable.com/mocs/MOC-72899/jimmy.bolanos/little-gripper-prime/
+  file_url: null
+  format: PDF instructions (per snippet)
+  cost: not confirmed
+  license: not stated
+  part_count: 98
+  mechanisms: [gripper, drive-base]
+  notes: Two-motor gripper robot from the core set.
+
+- name: Simple robot arm - pick and place (Spike Prime lesson)
+  source: Rebrickable
+  author: mareklew
+  base_sets: ["45678"]
+  page_url: https://rebrickable.com/mocs/MOC-178586/mareklew/simple-robot-arm-pick-and-place-spike-prime-lesson/
+  file_url: null
+  format: PDF instructions, 54 steps (per snippet)
+  cost: not confirmed
+  license: not stated
+  part_count: 109
+  mechanisms: [arm, gripper, turntable]
+  notes: Gripper subassembly built in parallel.
+
+- name: Spike Prime Tricycle with a differential
+  source: Rebrickable
+  author: mareklew
+  base_sets: ["45678", "45681"]
+  page_url: https://rebrickable.com/mocs/MOC-197509/mareklew/spike-prime-tricycle-with-a-differential-just-add-a-differential/
+  file_url: null
+  format: not confirmed
+  cost: not confirmed
+  license: not stated
+  part_count: null
+  mechanisms: [differential, steering, drive-base]
+  notes: Needs differential housing 62821 in addition to the sets.
+
+- name: Spike Prime Spirograph
+  source: Rebrickable
+  author: Insidehardware
+  base_sets: ["45678"]
+  page_url: https://rebrickable.com/mocs/MOC-176348/Insidehardware/spike-prime-spirograph/
+  file_url: null
+  format: not confirmed
+  cost: not confirmed
+  license: not stated
+  part_count: null
+  mechanisms: [gear-train, turntable]
+  notes: ""
+
+- name: Rock Paper Scissors Rebuilt Spike Prime 45678
+  source: Rebrickable
+  author: MarlinZ
+  base_sets: ["45678"]
+  page_url: https://rebrickable.com/mocs/MOC-279978/MarlinZ/rock-paper-scissors-rebuilt-spike-prime-45678-code/
+  file_url: null
+  format: PDF instructions
+  cost: paid
+  license: not stated
+  part_count: null
+  mechanisms: []
+  notes: A 51515 version exists as MOC-253098.
+
+- name: Lego Spike Prime Color Code Game Robot
+  source: Rebrickable
+  author: mgBricks
+  base_sets: ["45678"]
+  page_url: https://rebrickable.com/mocs/MOC-197268/mgBricks/lego-spike-prime-color-code-game-robot/
+  file_url: null
+  format: not confirmed
+  cost: not confirmed
+  license: not stated
+  part_count: null
+  mechanisms: []
+  notes: mgBricks also has Sorting Robot (MOC-197683) and Useless Box (MOC-199557).
+
+- name: Egg-Inventor (multi-color egg decorating bot)
+  source: Rebrickable
+  author: Bundy
+  base_sets: ["51515"]
+  page_url: https://rebrickable.com/mocs/MOC-66441/Bundy/egg-inventor-mindstorms-51515-robot-inventor-multi-color-egg-decorating-bot/
+  file_url: null
+  format: not confirmed (programs as .lms)
+  cost: not confirmed
+  license: not stated
+  part_count: 463
+  mechanisms: [turntable, arm]
+  notes: Bundy also has BopIt-Inventor (MOC-67815) and Inventor Writer (MOC-61225).
+
+- name: Tilt wheeled vehicle (51515 alternate build)
+  source: Rebrickable
+  author: jemunoz0
+  base_sets: ["51515"]
+  page_url: https://rebrickable.com/mocs/MOC-72116/
+  file_url: null
+  format: not confirmed
+  cost: free (per Eurobricks post)
+  license: not stated
+  part_count: null
+  mechanisms: [steering, tilting-suspension, drive-base]
+  notes: Eurobricks thread 185612.
+
+- name: Generic Buggy - Alt of 51515
+  source: Rebrickable
+  author: Goldblast
+  base_sets: ["51515"]
+  page_url: https://rebrickable.com/mocs/MOC-240771/Goldblast/generic-buggy-alt-of-51515/
+  file_url: null
+  format: not confirmed
+  cost: not confirmed
+  license: not stated
+  part_count: null
+  mechanisms: [drive-base, steering]
+  notes: ""
+
+- name: Robotic pet cat "Fluffy" 51515
+  source: Rebrickable
+  author: AmberCat
+  base_sets: ["51515"]
+  page_url: https://rebrickable.com/mocs/MOC-142236/AmberCat/robotic-pet-cat-fluffy-51515/
+  file_url: null
+  format: PDF generated from Studio (per snippet)
+  cost: not confirmed
+  license: not stated
+  part_count: null
+  mechanisms: [walker]
+  notes: AmberCat also has a projectile shooter (MOC-144643).
+
+# ---------------------------------------------------------------- PDF-only community designs (no machine-readable file)
+- name: Droid Bot IV
+  source: PrimeLessons
+  author: Sanjay and Arvind Seshan
+  base_sets: ["45678"]
+  page_url: https://primelessons.org/en/RobotDesigns.html
+  file_url: https://primelessons.org/RobotDesigns/instructions/DroidBotIVBuildInstructions.pdf
+  format: PDF only
+  cost: free
+  license: not stated (site asks for citation in competition)
+  part_count: null
+  mechanisms: [drive-base, attachment-mount]
+  notes: Widely copied FLL base. Same page has Droid Bot E, Droid Bot M (SPIKE and 51515), Coop Bot, ADB Modified; all PDF.
+
+- name: SPIKE Prime Advanced Driving Base (official)
+  source: LEGO Education
+  author: LEGO Education
+  base_sets: ["45678", "45681"]
+  page_url: https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions
+  file_url: null
+  format: PDF only
+  cost: free
+  license: LEGO terms
+  part_count: null
+  mechanisms: [drive-base, attachment-mount]
+  notes: No official digital model. LDraw reconstructions exist in martijas/fll-sim and mrubens/fll-practice.

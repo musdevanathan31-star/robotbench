@@ -1,0 +1,446 @@
+# Books and book-like collections with LEGO Technic, SPIKE Prime, Robot Inventor
+# and MINDSTORMS assembly patterns. Legitimate sources only. Prices are USD list
+# prices seen on the publisher page on 2026-11-24. No Starch states "All of our
+# ebooks are DRM-free" (https://nostarch.com/about_ebooks.htm).
+
+# ---------------------------------------------------------------- Isogawa
+
+- title: "The LEGO Technic Idea Book: Simple Machines"
+  author: Yoshihito Isogawa
+  publisher: No Starch Press
+  year: 2010
+  isbn: "9781593272777"
+  formats: [print, pdf]
+  legit_sources:
+    - {kind: publisher-print-plus-ebook, url: "https://nostarch.com/technic_machines.htm", price: "$24.99"}
+    - {kind: publisher-ebook-drm-free, url: "https://nostarch.com/technic_machines.htm", price: "$19.99"}
+    - {kind: publisher-sample-chapter, url: "https://www.nostarch.com/download/TechnicMachines_Sample.pdf", price: free}
+    - {kind: publisher-set-of-three, url: "https://nostarch.com/node/172", price: "$49.95 (three print books with PDFs)"}
+  companion_files:
+    - "http://www.isogawastudio.co.jp/legostudio/others/ideabook_partslist.html"
+  mechanisms: [gear-train, worm-gear, bevel-gear, pulley, crank, cam, rack-and-pinion, ratchet, differential]
+  notes: "Photo-based, no text or step instructions; each model is shown from several angles. Parts list for the three Technic Idea Books is on the author's site (unreachable during this survey)."
+
+- title: "The LEGO Technic Idea Book: Wheeled Wonders"
+  author: Yoshihito Isogawa
+  publisher: No Starch Press
+  year: 2010
+  isbn: "9781593272784"
+  formats: [print, pdf]
+  legit_sources:
+    - {kind: publisher-print-plus-ebook, url: "https://nostarch.com/technic_wheels.htm", price: "$19.95"}
+    - {kind: publisher-ebook-drm-free, url: "https://nostarch.com/technic_wheels.htm", price: "$15.95"}
+    - {kind: publisher-sample-chapter, url: "https://www.nostarch.com/download/TechnicWheels_Sample.pdf", price: free}
+  companion_files:
+    - "http://www.isogawastudio.co.jp/legostudio/others/ideabook_partslist.html"
+  mechanisms: [drive-base, steering, differential, gear-train, suspension, tracked-vehicle, rubber-band-drive]
+  notes: "Photo-based vehicle chassis and drive ideas with no text. 144 pages."
+
+- title: "The LEGO Technic Idea Book: Fantastic Contraptions"
+  author: Yoshihito Isogawa
+  publisher: No Starch Press
+  year: 2010
+  isbn: "9781593272791"
+  formats: [print, pdf]
+  legit_sources:
+    - {kind: publisher-print-plus-ebook, url: "https://nostarch.com/technic_contraptions.htm", price: "$19.99"}
+    - {kind: publisher-ebook-drm-free, url: "https://nostarch.com/technic_contraptions.htm", price: "$15.99"}
+    - {kind: publisher-sample-chapter, url: "https://www.nostarch.com/download/TechnicContraptions_Sample.pdf", price: free}
+  companion_files:
+    - "http://www.isogawastudio.co.jp/legostudio/others/ideabook_partslist.html"
+  mechanisms: [walker, linkage, crank, catapult, spring, propeller, vibration-drive]
+  notes: "Photo-based. Includes walkers, catapults and spring- and propeller-driven gadgets."
+
+- title: "LEGO Technic Non-Electric Models: Simple Machines"
+  author: Yoshihito Isogawa
+  publisher: No Starch Press
+  year: 2021
+  isbn: "9781718501201"
+  formats: [print, pdf, epub]
+  legit_sources:
+    - {kind: publisher-print-plus-ebook, url: "https://nostarch.com/nonelectric_simplemachines", price: "$24.99"}
+    - {kind: publisher-ebook-drm-free, url: "https://nostarch.com/nonelectric_simplemachines", price: "$14.99"}
+  companion_files: []
+  mechanisms: [gear-train, worm-gear, crank, cam, ratchet, clutch, linkage]
+  notes: "2021 reworking of the Technic Idea Book material for current parts, no motors. 192 pages, photo-based."
+
+- title: "LEGO Technic Non-Electric Models: Clever Contraptions"
+  author: Yoshihito Isogawa
+  publisher: No Starch Press
+  year: 2021
+  isbn: "9781718501706"
+  formats: [print, pdf, epub]
+  legit_sources:
+    - {kind: publisher-print-plus-ebook, url: "https://nostarch.com/nonelectric_clevercontraptions", price: "$24.99"}
+    - {kind: publisher-ebook-drm-free, url: "https://nostarch.com/nonelectric_clevercontraptions", price: "$14.99"}
+  companion_files: []
+  mechanisms: [walker, linkage, crank, rubber-band-drive, spring, catapult]
+  notes: "106 motor-free mechanisms, 192 pages, photo-based."
+
+- title: "The LEGO Power Functions Idea Book, Vol. 1: Machines and Mechanisms"
+  author: Yoshihito Isogawa
+  publisher: No Starch Press
+  year: 2015
+  isbn: "9781593276881"
+  formats: [print, pdf, epub]
+  legit_sources:
+    - {kind: publisher-print-plus-ebook, url: "https://nostarch.com/powerfunctions1", price: "$24.99"}
+    - {kind: publisher-ebook-drm-free, url: "https://nostarch.com/powerfunctions1", price: "$19.99"}
+    - {kind: internet-archive-lending, url: "https://archive.org/details/legopowerfunctio0000isog_f2e0", price: free}
+  companion_files:
+    - "http://www.isogawastudio.co.jp/warehouse/PFIB_partslist_20160404.xlsx"
+  mechanisms: [gear-train, worm-gear, differential, crank, linkage, rack-and-pinion, cam, clutch, turntable, intermittent-motion]
+  notes: "324 pages, photo-based. The publisher page links Facebook videos of builds such as a sine-wave drawing machine."
+
+- title: "The LEGO Power Functions Idea Book, Vol. 2: Cars and Contraptions"
+  author: Yoshihito Isogawa
+  publisher: No Starch Press
+  year: 2015
+  isbn: "9781593276898"
+  formats: [print, pdf, epub]
+  legit_sources:
+    - {kind: publisher-print-plus-ebook, url: "https://nostarch.com/powerfunctions2", price: "$24.99"}
+    - {kind: publisher-ebook-drm-free, url: "https://nostarch.com/powerfunctions2", price: "$19.99"}
+  companion_files:
+    - "http://www.isogawastudio.co.jp/warehouse/PFIB_partslist_20160404.xlsx"
+  mechanisms: [drive-base, steering, differential, tracked-vehicle, walker, gripper, lift]
+  notes: "328 pages, photo-based. The Excel parts list covers both volumes."
+
+- title: "The LEGO MINDSTORMS EV3 Idea Book: 181 Simple Machines and Clever Contraptions"
+  author: Yoshihito Isogawa
+  publisher: No Starch Press
+  year: 2014
+  isbn: "9781593276003"
+  formats: [print, pdf, epub]
+  legit_sources:
+    - {kind: publisher-print-plus-ebook, url: "https://nostarch.com/ev3ideabook", price: "$24.95"}
+    - {kind: publisher-ebook-drm-free, url: "https://nostarch.com/ev3ideabook", price: "$19.95"}
+    - {kind: publisher-toc, url: "https://nostarch.com/download/EV3Idea_toc.pdf", price: free}
+  companion_files:
+    - "Extra-parts list for EV3 Education kits 45544/45560, hosted on isogawastudio.co.jp (linked from the publisher page; exact URL not confirmed)"
+  mechanisms: [gear-train, worm-gear, drive-base, steering, gripper, crank, linkage, walker, ratchet, lift]
+  notes: "232 pages, photo-based, built from retail set 31313. Mobi only on request to the publisher."
+
+- title: "The LEGO BOOST Idea Book: 95 Simple Robots and Hints for Making More!"
+  author: Yoshihito Isogawa
+  publisher: No Starch Press
+  year: 2018
+  isbn: "9781593279844"
+  formats: [print, pdf, epub]
+  legit_sources:
+    - {kind: publisher-print-plus-ebook, url: "https://nostarch.com/boostideabook", price: "$24.95"}
+    - {kind: publisher-ebook-drm-free, url: "https://nostarch.com/boostideabook", price: "$19.95"}
+  companion_files: []
+  mechanisms: [drive-base, steering, gripper, crank, linkage, walker, gear-train]
+  notes: "264 pages, photo-based, uses set 17101 only."
+
+- title: "The LEGO MINDSTORMS Robot Inventor Idea Book: 128 Simple Machines and Clever Contraptions"
+  author: Yoshihito Isogawa
+  publisher: No Starch Press
+  year: 2021
+  isbn: "9781718501775"
+  formats: [print, pdf, epub]
+  legit_sources:
+    - {kind: publisher-print-plus-ebook, url: "https://nostarch.com/lego-mindstorms-robot-inventor-idea-book", price: "$34.99"}
+    - {kind: publisher-ebook-drm-free, url: "https://nostarch.com/lego-mindstorms-robot-inventor-idea-book", price: "$27.99"}
+    - {kind: publisher-toc, url: "https://nostarch.com/download/samples/Isogawa501775_contents.pdf", price: free}
+    - {kind: author-video, url: "https://www.youtube.com/ISOGAWAYoshihito/", price: free}
+  companion_files: []
+  mechanisms: [gear-train, worm-gear, drive-base, steering, gripper, crank, linkage, walker, lift, ratchet]
+  notes: "200 pages, photo-based, uses set 51515 only. Closest Isogawa book to SPIKE Prime, though the 51515 part mix differs from the 45678 education set. No SPIKE Prime idea book by Isogawa was found."
+
+- title: "Yoshihito Isogawa: YouTube channel and isogawastudio.co.jp"
+  author: Yoshihito Isogawa
+  publisher: self
+  year: null
+  isbn: null
+  formats: [web, video]
+  legit_sources:
+    - {kind: author-video, url: "https://www.youtube.com/ISOGAWAYoshihito/", price: free}
+    - {kind: author-site, url: "http://www.isogawastudio.co.jp/", price: free}
+    - {kind: author-parts-list, url: "http://www.isogawastudio.co.jp/legostudio/others/ideabook_partslist.html", price: free}
+    - {kind: author-parts-list, url: "http://www.isogawastudio.co.jp/warehouse/PFIB_partslist_20160404.xlsx", price: free}
+  companion_files: []
+  mechanisms: [gear-train, linkage, walker, crank, drive-base]
+  notes: "Videos show book models in motion. The site refused connections from this survey, so galleries and the self-published Tora no Maki could not be checked."
+
+# ---------------------------------------------------------------- Sariel
+
+- title: "The Unofficial LEGO Technic Builder's Guide (1st edition)"
+  author: Pawel "Sariel" Kmiec
+  publisher: No Starch Press
+  year: 2012
+  isbn: "9781593274344"
+  formats: [print, pdf, epub]
+  legit_sources:
+    - {kind: oreilly-learning, url: "https://www.oreilly.com/library/view/-/9781457172342/", price: subscription}
+    - {kind: publisher-sample-toc, url: "https://nostarch.com/download/samples/lego_technic_Dtoc.pdf", price: free}
+  companion_files: []
+  mechanisms: [gear-train, worm-gear, differential, steering, suspension, transmission, linear-actuator, pneumatics, tracked-vehicle]
+  notes: "352 pages, $29.95 list in 2012. Replaced by the 2nd edition; No Starch no longer sells it separately."
+
+- title: "The Unofficial LEGO Technic Builder's Guide, 2nd Edition"
+  author: Pawel "Sariel" Kmiec
+  publisher: No Starch Press
+  year: 2016
+  isbn: "9781593277604"
+  formats: [print, pdf, epub]
+  legit_sources:
+    - {kind: publisher-ebook-drm-free, url: "https://www.nostarch.com/technicbuilder2", price: "$27.95"}
+    - {kind: oreilly-learning, url: "https://www.oreilly.com/library/view/-/9781492018339/", price: subscription}
+    - {kind: publisher-resource-list, url: "https://nostarch.com/node/246", price: free}
+  companion_files: []
+  mechanisms: [gear-train, worm-gear, differential, planetary-gear, steering, suspension, transmission, linear-actuator, pneumatics, tracked-vehicle, walker]
+  notes: "Text-and-diagram book that explains why mechanisms work, with 13 new building instructions over the 1st edition. The publisher page showed only the ebook; no print price was listed."
+
+- title: "Sariel's gears tutorial and free building instructions (sariel.pl)"
+  author: Pawel "Sariel" Kmiec
+  publisher: self
+  year: 2010
+  isbn: null
+  formats: [web]
+  legit_sources:
+    - {kind: author-tutorial, url: "https://sariel.pl/2009/09/gears-tutorial/", price: free}
+    - {kind: author-tutorials-index, url: "https://sariel.pl/category/tutorials/", price: free}
+    - {kind: author-downloads, url: "https://sariel.pl/downloads/", price: free}
+    - {kind: author-tool, url: "http://gears.sariel.pl/", price: free}
+    - {kind: author-instructions, url: "https://sariel.pl/2026/07/2-speed-sliding-gear-transmission/", price: free}
+    - {kind: author-instructions, url: "https://sariel.pl/2026/05/3-speed-flat-servo-transmission/", price: free}
+    - {kind: author-instructions, url: "https://sariel.pl/2026/05/infinite-stepper-mechanism/", price: free}
+  companion_files: []
+  mechanisms: [gear-train, worm-gear, bevel-gear, clutch-gear, differential, transmission, steering, backlash]
+  notes: "Gears tutorial dated 2009, updated February 2010; covers ratios, efficiency and backlash per gear type. Recent posts carry free building instructions for transmissions."
+
+# ---------------------------------------------------------------- Valk
+
+- title: "The LEGO MINDSTORMS EV3 Discovery Book"
+  author: Laurens Valk
+  publisher: No Starch Press
+  year: 2014
+  isbn: "9781593275327"
+  formats: [print, pdf, epub]
+  legit_sources:
+    - {kind: publisher-print-plus-ebook, url: "https://www.nostarch.com/ev3discovery", price: "$34.95"}
+    - {kind: publisher-ebook-drm-free, url: "https://www.nostarch.com/ev3discovery", price: "$27.95"}
+    - {kind: publisher-sample-chapter, url: "https://nostarch.com/download/EV3DB_p141-148.pdf", price: free}
+    - {kind: oreilly-learning, url: "https://www.oreilly.com/library/view/the-lego-mindstorms/9781457185366/", price: subscription}
+    - {kind: internet-archive-lending, url: "https://archive.org/details/legomindstormsev0000valk", price: free}
+  companion_files:
+    - "http://robotsquare.com/books/ev3discovery/companion-page/"
+  mechanisms: [drive-base, gear-train, gripper, steering, walker, lift]
+  notes: "Step-by-step instructions with a gearing chapter; robots include SNATCH3R arm, Formula EV3 and LAVA R3X walker. Companion page has programs and solutions, not model files."
+
+- title: "Unofficial LEGO MINDSTORMS NXT 2.0 Inventor's Guide"
+  author: David J. Perdue with Laurens Valk
+  publisher: No Starch Press
+  year: 2010
+  isbn: "9781593272159"
+  formats: [print, pdf, epub]
+  legit_sources:
+    - {kind: publisher-print-plus-ebook, url: "https://nostarch.com/nxtig2.htm", price: "$29.95"}
+    - {kind: publisher-ebook-drm-free, url: "https://nostarch.com/nxtig2.htm", price: "$23.95"}
+  companion_files: []
+  mechanisms: [gear-train, drive-base, steering, gripper, walker]
+  notes: "336 pages with step instructions. This is the Inventor's Guide series; Mark Rollins did not write it."
+
+- title: "Laurens Valk free material (robotsquare.com, Pybricks StarterBot)"
+  author: Laurens Valk
+  publisher: self
+  year: null
+  isbn: null
+  formats: [web]
+  legit_sources:
+    - {kind: author-tutorials, url: "https://robotsquare.com/category/tutorials/ev3-building-tutorials/", price: free}
+    - {kind: pybricks-build, url: "https://pybricks.com/learn/building-a-robot/spike-prime/", price: free}
+    - {kind: pybricks-build, url: "https://pybricks.com/learn/building-a-robot/mindstorms-inventor/", price: free}
+  companion_files: []
+  mechanisms: [drive-base]
+  notes: "Robotsquare has EV3 building tutorials only. Valk is on the Pybricks core team, and Pybricks hosts a two-motor StarterBot per hub; no Valk Robot Inventor or SPIKE book was found."
+
+# ---------------------------------------------------------------- Benedettelli
+
+- title: "Creating Cool MINDSTORMS NXT Robots"
+  author: Daniele Benedettelli
+  publisher: Apress
+  year: 2008
+  isbn: "9781590599662"
+  formats: [print, pdf]
+  legit_sources:
+    - {kind: publisher, url: "https://link.springer.com/book/10.1007/978-1-4302-0599-9", price: "not seen"}
+    - {kind: internet-archive-lending, url: "https://archive.org/details/creatingcoolmind0000bene", price: free}
+  companion_files: []
+  mechanisms: [walker, drive-base, gripper, gear-train]
+  notes: "608 pages with step instructions for NXT robots. Springer page redirects to a login, so price was not seen."
+
+- title: "The LEGO MINDSTORMS EV3 Laboratory"
+  author: Daniele Benedettelli
+  publisher: No Starch Press
+  year: 2013
+  isbn: "9781593275334"
+  formats: [print, pdf, epub]
+  legit_sources:
+    - {kind: publisher-print-plus-ebook, url: "https://nostarch.com/ev3lab", price: "$34.95"}
+    - {kind: publisher-ebook-drm-free, url: "https://nostarch.com/ev3lab", price: "$27.95"}
+    - {kind: publisher-sample-chapter, url: "https://nostarch.com/download/samples/EV3Laboratory_introch2.pdf", price: free}
+    - {kind: oreilly-learning, url: "https://www.oreilly.com/library/view/-/9781457185229/", price: subscription}
+  companion_files: []
+  mechanisms: [walker, drive-base, gear-train, gripper, crank]
+  notes: "432 pages, five robots from set 31313 including the T-R3X biped."
+
+- title: "The LEGO MINDSTORMS Robot Inventor Activity Book"
+  author: Daniele Benedettelli
+  publisher: No Starch Press
+  year: 2021
+  isbn: "9781718501812"
+  formats: [print, pdf, epub]
+  legit_sources:
+    - {kind: publisher-print-plus-ebook, url: "https://nostarch.com/node/626", price: "$34.99"}
+    - {kind: publisher-ebook-drm-free, url: "https://nostarch.com/node/626", price: "$27.99"}
+    - {kind: publisher-sample-chapter, url: "https://nostarch.com/download/samples/LegoRobotInventorActivity_ch2.pdf", price: free}
+  companion_files:
+    - "https://nostarch.com/download/samples/LMRI_book_programs_v1.zip"
+    - "https://nostarch.com/download/RIAB_errata_print1.pdf"
+  mechanisms: [drive-base, walker, gripper, gear-train]
+  notes: "200 pages with step instructions for set 51515. The ZIP holds program files, not model files."
+
+# ---------------------------------------------------------------- Others
+
+- title: "Beginning LEGO MINDSTORMS EV3"
+  author: Mark Rollins
+  publisher: Apress
+  year: 2014
+  isbn: "9781430264361"
+  formats: [print, pdf]
+  legit_sources:
+    - {kind: oreilly-learning, url: "https://www.oreilly.com/library/view/-/9781430264361/", price: subscription}
+  companion_files: []
+  mechanisms: [drive-base, gear-train, gripper]
+  notes: "Rollins' EV3 book is from Apress; no Rollins 'Unofficial Inventor's Guide' was found. Springer store page needs a login, so price was not seen."
+
+- title: "Winning Design! LEGO MINDSTORMS EV3 Design Patterns for Fun and Competition (2nd edition)"
+  author: James Jeffrey Trobaugh
+  publisher: Apress
+  year: 2017
+  isbn: "9781484221044"
+  formats: [print, pdf, epub]
+  legit_sources:
+    - {kind: oreilly-learning, url: "https://www.oreilly.com/library/view/winning-design-lego/9781484221044/", price: subscription}
+    - {kind: publisher, url: "https://www.springer.com/978-1-4842-2104-4", price: "not seen"}
+  companion_files: []
+  mechanisms: [drive-base, attachment, gripper, lift, gear-train]
+  notes: "FLL-oriented robot and attachment design patterns for EV3. A 2010 NXT first edition exists but was not checked."
+
+- title: "FIRST LEGO League: The Unofficial Guide"
+  author: James Floyd Kelly and Jonathan Daudelin
+  publisher: No Starch Press
+  year: 2008
+  isbn: "9781593271855"
+  formats: [pdf, epub]
+  legit_sources:
+    - {kind: publisher-ebook-drm-free, url: "https://nostarch.com/firstlego", price: "$23.95"}
+    - {kind: publisher-sample, url: "https://nostarch.com/download/FLL_sample.pdf", price: free}
+    - {kind: oreilly-learning, url: "https://www.oreilly.com/library/view/first-lego-league/9781457169526/", price: subscription}
+  companion_files: []
+  mechanisms: [drive-base, attachment]
+  notes: "NXT-era FLL guide; the publisher now sells only the ebook. Covers team process as much as robot building."
+
+- title: "Getting Started with LEGO MINDSTORMS"
+  author: Barbara Bratzel and Rob Torok
+  publisher: No Starch Press
+  year: 2022
+  isbn: "9781718502420"
+  formats: [print, pdf, epub]
+  legit_sources:
+    - {kind: publisher-print-plus-ebook, url: "https://nostarch.com/getting-started-lego%C2%AE-mindstorms", price: "$19.99"}
+    - {kind: publisher-ebook-drm-free, url: "https://nostarch.com/getting-started-lego%C2%AE-mindstorms", price: "$15.99"}
+  companion_files:
+    - "Seymour the Owl cover-model building instructions PDF (linked from the publisher page)"
+  mechanisms: [drive-base, gear-train, sturdy-structure]
+  notes: "144 pages, written for both Robot Inventor 51515 and SPIKE Prime."
+
+- title: "Mastering LEGO MINDSTORMS"
+  author: Barbara Bratzel and Rob Torok
+  publisher: No Starch Press
+  year: 2022
+  isbn: "9781718503144"
+  formats: [print, pdf, epub]
+  legit_sources:
+    - {kind: publisher-print-plus-ebook, url: "https://nostarch.com/mastering-lego%C2%AE-mindstorms", price: "$19.99"}
+    - {kind: publisher-ebook-drm-free, url: "https://nostarch.com/mastering-lego%C2%AE-mindstorms", price: "$15.99"}
+  companion_files:
+    - "https://nostarch.com/download/WandatheGiraffe.pdf"
+  mechanisms: [drive-base, gripper]
+  notes: "136 pages, mostly Python and Word Blocks programming for Robot Inventor and SPIKE Prime."
+
+- title: "Design Innovative Robots with LEGO SPIKE Prime"
+  author: Aaron Maurer
+  publisher: Packt
+  year: 2022
+  isbn: "9781801811576"
+  formats: [print, pdf, epub]
+  legit_sources:
+    - {kind: publisher, url: "https://packtpub.com/product/design-innovative-robots-with-lego-spike-prime/9781801811576", price: "ebook $35.99 list, paperback $43.99 (from search snippet)"}
+    - {kind: oreilly-learning, url: "https://www.oreilly.com/library/view/design-innovative-robots/9781801811576/", price: subscription}
+  companion_files: []
+  mechanisms: [gripper, linkage, drive-base, gear-train]
+  notes: "264 pages, seven SPIKE Prime builds including a joystick arm, sumobot and dragster. Ebook ISBN 9781801813389."
+
+- title: "Smart Robotics with LEGO MINDSTORMS Robot Inventor"
+  author: Aaron Maurer
+  publisher: Packt
+  year: 2021
+  isbn: "9781800568402"
+  formats: [print, pdf, epub]
+  legit_sources:
+    - {kind: oreilly-learning, url: "https://oreilly.com/library/view/smart-robotics-with/9781800568402", price: subscription}
+    - {kind: publisher, url: "https://packtpub.com/product/smart-robotics-with-lego-mindstorms-robot-inventor/9781800568402", price: "not seen"}
+  companion_files: []
+  mechanisms: [drive-base, gripper, walker]
+  notes: "Robot Inventor 51515 builds. Packt page blocked automated access, so price and page count were not confirmed."
+
+# ---------------------------------------------------------------- free collections
+
+- title: "PrimeLessons robot designs"
+  author: PrimeLessons.org
+  publisher: self
+  year: null
+  isbn: null
+  formats: [web, pdf]
+  legit_sources:
+    - {kind: site, url: "https://primelessons.org/en/RobotDesigns.html", price: free}
+  companion_files:
+    - "https://primelessons.org/RobotDesigns/instructions/CoopBot.pdf"
+    - "https://primelessons.org/RobotDesigns/instructions/DroidBotMSpikePrime.pdf"
+    - "https://primelessons.org/RobotDesigns/instructions/DroidBotMRobotInventor.pdf"
+    - "https://primelessons.org/RobotDesigns/instructions/DroidBotEBuildInstructions.pdf"
+    - "https://primelessons.org/RobotDesigns/instructions/DroidBotIVBuildInstructions.pdf"
+    - "https://primelessons.org/RobotDesigns/instructions/ADBModifications.pdf"
+    - "https://primelessons.org/RobotDesigns/instructions/DroidBotEAttachment.pdf"
+    - "https://primelessons.org/RobotDesigns/instructions/DroidBotIVAttachment.pdf"
+    - "https://primelessons.org/RobotDesigns/instructions/TrickyGrabandLift.pdf"
+  mechanisms: [drive-base, attachment, gripper, lift]
+  notes: "FLL-style SPIKE Prime and Robot Inventor drive bases with attachment modules, as PDF instructions. No Studio or LDD files."
+
+- title: "LEGO Education SPIKE Prime building instructions"
+  author: LEGO Education
+  publisher: LEGO
+  year: null
+  isbn: null
+  formats: [web, pdf]
+  legit_sources:
+    - {kind: manufacturer, url: "https://education.lego.com/en-us/product-resources/spike-prime/downloads/building-instructions", price: free}
+  companion_files: []
+  mechanisms: [drive-base, gripper, lift, gear-train, linkage]
+  notes: "Official instructions for the Advanced Driving Base and lesson models. Contents were not reviewed in this survey."
+
+- title: "Pybricks StarterBot building instructions"
+  author: Pybricks
+  publisher: self
+  year: null
+  isbn: null
+  formats: [web]
+  legit_sources:
+    - {kind: site, url: "https://pybricks.com/learn/building-a-robot/", price: free}
+  companion_files: []
+  mechanisms: [drive-base]
+  notes: "Two-motor drive base per hub type: SPIKE Prime, Robot Inventor, SPIKE Essential, Technic, BOOST, City."
