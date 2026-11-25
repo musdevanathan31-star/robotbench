@@ -51,6 +51,8 @@ Building the MuJoCo world takes 1 to 5 s per run, most of it in `to_mjcf` comput
 
 On November 25, 2026 the first frame appeared 2.0 s after Run, the 30.3 simulated seconds played in 30.4 s, and the simulation ran at 3.9x real time, so the run stayed ahead of the playback the whole time.
 
+The checker repeated both measurements on November 25, 2026, after merging `build/liveruns`, with other build agents still running. With physics on, the compact driving base took 0.11 s per simulated second (9.1x real time) and the Advanced Driving Base took 0.34 s (2.9x). With physics off they took 8.4 s and 88 s, and the compact base's 8.4 s is slower than the range above because the machine was busier. In the browser the first frame appeared 1.8 s after Run, and 30.3 simulated seconds played in 30.4 s with the simulation at 4.0x real time. The full test suite passed, 189 tests in 142 s.
+
 ## Server module layout
 
 | Module | What it holds |
