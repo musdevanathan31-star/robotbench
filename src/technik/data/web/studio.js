@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { BuildUI } from "./builder.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -329,6 +330,16 @@ function projectScreen() {
     document.querySelectorAll("[data-pbody]").forEach((x) => (x.hidden = x.dataset.pbody !== b.dataset.ptab));
   }));
   showTab(storeGet("studio:tab:" + token, "build"));
+  const build = new BuildUI({
+    view, editor, setText, setStatus,
+    send: (m) => send(m),
+    flush: () => flush(),
+    file: () => file || "",
+    dropPending: (f) => {
+      delete pending[f];
+      savePending();
+    },
+  });
 
   // Project menu.
   const menu = $("project-menu");
@@ -408,6 +419,18 @@ function projectScreen() {
       if (owner && send({ type: "edit", file, text: q.text, id: q.id })) editSentAt = performance.now();
     }, 500);
   });
+
+  // Send the text pane's waiting edit now, so a builder action applies to the newest text.
+  function flush() {
+    clearTimeout(debounce);
+    const q = file && pending[file];
+    if (!q || !q.dirty) return;
+    q.id = nextId();
+    q.ids.push(q.id);
+    q.dirty = false;
+    savePending();
+    if (owner) send({ type: "edit", file, text: q.text, id: q.id });
+  }
 
   function setText(text) {
     programmatic = true;
@@ -493,6 +516,7 @@ function projectScreen() {
         pick.value = msg.file;
         pick.onchange = () => send({ type: "open_file", file: pick.value });
         pick.disabled = false;
+        build.onFiles(msg);
         break;
       }
       case "file": {
@@ -502,6 +526,7 @@ function projectScreen() {
         // Unsaved edits from before take the place of the file on disk.
         setText(p ? p.text : msg.text);
         if (p) sendPending();
+        build.onFile(file);
         break;
       }
       case "saved": {
@@ -550,6 +575,8 @@ function projectScreen() {
       case "error":
         setStatus(msg.message);
         break;
+      default:
+        build.onMessage(msg);
     }
   }
 

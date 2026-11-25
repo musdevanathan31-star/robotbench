@@ -214,6 +214,7 @@ class BuildTools:
                 "part": out.part,
                 "history": {"undo": b.can_undo(), "redo": b.can_redo()},
                 "fits": _quick_fits(b),
+                "join": b.last is not None and bool({"join", "stack"} & set(b.last.stmt)),
             }
         )
         if out.changed and b.last is not None and b.last.axes and b.last.fits is None:
@@ -295,6 +296,7 @@ class BuildTools:
             "history": {"undo": b.can_undo(), "redo": b.can_redo()},
             "fits": _quick_fits(b),
             "empty": not asm.instances,
+            "used": sorted({i.part.name for i in asm.instances.values() if not i.auto}),
             "names": {i.id: buildinfo.part_name(i) for i in asm.instances.values()},
         }
 

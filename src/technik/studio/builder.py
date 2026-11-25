@@ -670,7 +670,12 @@ class Builder:
         old = self.last.stmt
         self.last.stmt = stmt
         self.last.fits = None
-        text = self._with_opts(self.text, self.last, self.last.opts)
+        if self.last.alts:
+            self.last.alts = [{**a, "with": part} for a in self.last.alts]
+            line = self.document().statements[self.last.index].line
+            text = tdltext.replace_statement(self.text, line, self.last.alts[self.last.alt])
+        else:
+            text = self._with_opts(self.text, self.last, self.last.opts)
         asm = self.placed(text).assembly
         bad = _new_errors(self.last.errors, asm)
         if bad:
