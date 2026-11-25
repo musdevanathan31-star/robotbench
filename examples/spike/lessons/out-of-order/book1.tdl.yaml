@@ -285,20 +285,23 @@ connect:
 
   # steps 35 to 38 (pages 38 to 41): the bridge. Two magenta 2 x 16 plates
   # side by side, a yellow brick across each end on top, and under each end
-  # a blue brick on a green brick. The plates have no anti-stud connectors in
-  # the catalog, so the plates and the green bricks are placed with a pose.
-  - {place: bridge_plate_1, pose: {pos: [0, 0, 16], rot: [0, 0, 0]}, step: true}
-  - {place: bridge_plate_2, pose: {pos: [0, 0, 18], rot: [0, 0, 0]}}
-  - {mount: bridge_yellow_1.hole[1], on: bridge_plate_1.stud[32], step: true}
-  - {mount: bridge_yellow_1.hole[7], on: bridge_plate_2.stud[16]}
-  - {mount: bridge_yellow_2.hole[1], on: bridge_plate_1.stud[17]}
-  - {mount: bridge_yellow_2.hole[7], on: bridge_plate_2.stud[1]}
+  # a blue brick on a green brick. The bridge is loose, so its first green
+  # brick is placed beside the model and the rest stacks on studs.
   - {place: bridge_green_1, pose: {pos: [-7, 1.6, 17], rot: [0, 90, 0]}, step: true}
-  - {place: bridge_green_2, pose: {pos: [7, 1.6, 17], rot: [0, 90, 0]}}
-  - {mount: bridge_blue_1.hole[1], on: bridge_green_1.stud[8], step: true}
-  - {mount: bridge_blue_1.hole[7], on: bridge_green_1.stud[5]}
-  - {mount: bridge_blue_2.hole[1], on: bridge_green_2.stud[8]}
-  - {mount: bridge_blue_2.hole[7], on: bridge_green_2.stud[5]}
+  - {mount: bridge_blue_1.antistud[8], on: bridge_green_1.stud[8]}
+  - {mount: bridge_blue_1.antistud[5], on: bridge_green_1.stud[5]}
+  - {mount: bridge_plate_1.antistud[15], on: bridge_blue_1.stud[2], step: true}
+  - {mount: bridge_plate_1.antistud[31], on: bridge_blue_1.stud[1]}
+  - {mount: bridge_plate_2.antistud[15], on: bridge_blue_1.stud[4]}
+  - {mount: bridge_plate_2.antistud[31], on: bridge_blue_1.stud[3]}
+  - {insert: bridge_blue_2.stud[1], into: bridge_plate_1.antistud[17]}
+  - {insert: bridge_blue_2.stud[2], into: bridge_plate_1.antistud[1]}
+  - {insert: bridge_green_2.stud[8], into: bridge_blue_2.antistud[8]}
+  - {insert: bridge_green_2.stud[5], into: bridge_blue_2.antistud[5]}
+  - {mount: bridge_yellow_1.antistud[8], on: bridge_plate_1.stud[32], step: true}
+  - {mount: bridge_yellow_1.antistud[5], on: bridge_plate_2.stud[16]}
+  - {mount: bridge_yellow_2.antistud[8], on: bridge_plate_1.stud[17]}
+  - {mount: bridge_yellow_2.antistud[5], on: bridge_plate_2.stud[1]}
 
   # step 39 (page 42): the finished model beside the bridge
   - {step: true}
