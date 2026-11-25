@@ -16,6 +16,7 @@
 <script src="https://unpkg.com/blockly@10.4.3/blocks_compressed.js"></script>
 <script src="https://unpkg.com/blockly@10.4.3/msg/en.js"></script>
 <link rel="stylesheet" href="/web/program.css">
+<link rel="stylesheet" href="/web/tests.css">
 <script type="importmap">
 { "imports": {
   "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
@@ -328,7 +329,24 @@
       </div>
     </section>
     <section id="area-match" class="area empty" hidden><h1>Match</h1><p>Field setup arrives with environment support. Until then, drag the robot in the Program tab.</p></section>
-    <section id="area-tests" class="area empty" hidden><h1>Tests</h1><p>Tests aren't available yet. Run your program several times from the Program tab.</p></section>
+    <section id="area-tests" class="area tests" hidden>
+  <div class="tests-left">
+    <h2>Test files</h2>
+    <ul id="tests-list" class="rows"></ul>
+    <p id="tests-none" class="muted" hidden>This project has no tests yet. A test is a .test.yaml file in the project's tests folder.</p>
+  </div>
+  <div class="tests-report">
+    <div class="tests-head">
+      <h2 id="test-title">No test picked</h2>
+      <label class="inline">Runs <input id="test-runs" type="number" min="0" max="500" value="20"></label>
+      <button id="test-run" disabled>Run</button>
+      <button id="test-stop" hidden>Stop</button>
+    </div>
+    <p id="test-status" class="muted"></p>
+    <div id="test-cells" class="test-cells"></div>
+    <div id="test-summary"></div>
+  </div>
+</section>
   </div>
 </main>
 
@@ -377,5 +395,6 @@
 
 <script type="module" src="/web/studio.js"></script>
 <script type="module" src="/web/program.js"></script>
+<script type="module" src="/web/tests.js"></script>
 </body>
 </html>
