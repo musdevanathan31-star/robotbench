@@ -119,10 +119,7 @@ connect:
   # step 8 (page 11): a round brick on the far end of a yellow brick. The
   # brick is written in its final place on the frame (step 10), so the tan
   # axle pin that holds it there shows in this step instead of step 9.
-  # The catalog's axle holes in the 2 x 4 brick and the round brick are
-  # longer than the bricks, so the checker reads a round brick on the same
-  # axle as the brick under it as an overlap (E302). The round bricks are
-  # placed by pose on the bricks' far ends instead (W506).
+  # The round brick sits on the studs at the brick's far end.
   - {insert: brick_1_pin.axle, into: brick_1.hole[9], at: 0.7, step: true}
   - {mount: round_1.antistud[4], on: brick_1.stud[1]}
   - {mount: round_1.antistud[1], on: brick_1.stud[4]}
