@@ -8,9 +8,8 @@ name: Crates (competition ready)
 # 10. Page 1 shows the finished crates and page 2 the set boxes. TDL step N
 # is book step N (page N + 2).
 #
-# The tile has no stud connectors in the catalog, so each brick and tile is
-# placed with a pose: the tile sits on the four middle studs of its brick.
-# The four crates are spread out as on page 1.
+# The four crates are separate objects, so the bricks of the blue, red and
+# yellow crates are placed with a pose, spread out as on page 1.
 
 parts:
   # green crate
