@@ -62,6 +62,10 @@ brick-curved-2x2:
   set:
     - {name: "antistud[3]", center: [-10, -2, 10]}
     - {name: "antistud[4]", center: [10, -2, 10]}
+chicken:
+  # The chicken has one stud hole under its feet, which the LDCad data leaves out.
+  add:
+    - {name: "antistud[1]", kind: antistud, center: [0, -2, 0], axis: [0, -1, 0], length: 4}
 brick-curved-8x2:
   # The LDCad data reads the tube under the high end as a short pin and a stud pointing
   # down. The part has no studs or pins on its top.
