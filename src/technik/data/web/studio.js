@@ -300,8 +300,13 @@ function projectScreen() {
     gutters: ["CodeMirror-linenumbers", "diag-gutter"],
   });
 
+  // program.js and later areas reach the view, the socket and every message through this.
+  const studio = (window.studio = { THREE, view, token, send: (m) => send(m), handlers: [], onTab: [], isOwner: () => owner });
+
   // Tabs and context bar.
   function showTab(name) {
+    const slot = name === "program" ? $("program-view") : $("build-view");
+    if (slot && $("view3d").parentElement !== slot) slot.appendChild($("view3d"));
     document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
     for (const n of Object.keys(CONTEXT)) $("area-" + n).hidden = n !== name;
     const ctx = $("context");
@@ -322,7 +327,10 @@ function projectScreen() {
       document.querySelector('[data-tab="build"] .dot').hidden = true;
     }
     storeSet("studio:tab:" + token, name);
+    view.resize();
+    for (const fn of studio.onTab) fn(name);
   }
+  studio.showTab = (name) => showTab(name);
   document.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
   document.querySelectorAll("[data-ptab]").forEach((b) => (b.onclick = () => {
     document.querySelectorAll("[data-ptab]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
@@ -551,6 +559,7 @@ function projectScreen() {
         setStatus(msg.message);
         break;
     }
+    for (const fn of studio.handlers) fn(msg);
   }
 
   function placed(msg) {

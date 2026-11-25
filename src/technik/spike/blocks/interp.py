@@ -147,6 +147,9 @@ class Interpreter:
             return self._force_state(a["PORT"], a["OPTION"])
         if op == "flipperevents_whenCondition":
             return bool(self.eval(a.get("CONDITION"), where))
+        if op == "flipperevents_whenButton":
+            down = str(a.get("BUTTON", "left")) in getattr(self.hub, "buttons", ())
+            return not down if a.get("EVENT") == "released" else down
         if op == "flipperevents_whenTimer":
             return self.hub.time - self.timer_start > float(self.eval(a["VALUE"], where))
         return False
@@ -395,7 +398,8 @@ class Interpreter:
             f = h.read(_port(ev(a["PORT"], where)), "force")
             return f / 10.0 if a.get("UNIT") == "newton" else f
         if op == "flippersensors_buttonIsPressed":
-            return a.get("EVENT") == "released"
+            down = str(a.get("BUTTON", "left")) in getattr(h, "buttons", ())
+            return not down if a.get("EVENT") == "released" else down
         if op == "flippersensors_orientationAxis":
             yaw, pitch, roll = h.tilt_angles()
             return {"yaw": yaw, "pitch": pitch, "roll": roll}[a.get("AXIS", "pitch")] / 10.0
