@@ -14,7 +14,7 @@ Facts about the current code were checked on November 25, 2026.
 | Running | The server runs the whole program, then sends back one `.glb`. | A live view with run, pause, stop, step and speed controls, and a hub panel with port values. |
 | Field | There's a floor mat image, and colliders exist only for wheels, tires, casters and the floor (`_colliders` in `physics/world.py`). The distance sensor casts a single ray, and the force sensor always reads 0. | Field models that the robot pushes and lifts, attachment colliders, a ray cone for the distance sensor and a working force sensor. |
 | Testing | You get one run at a time, with `--ideal` to turn backlash and slip off. | Test files with checks, repeated runs with random changes named after things students see at the table, and a report of pass rate, spread and which change causes failures. |
-| Reference robot | The Advanced Driving Base has 25 overlaps, and its wheels sit about 16 mm above its ball casters. | A corrected Advanced Driving Base, because it's the robot most students will start from. |
+| Reference robot | The Advanced Driving Base has 0 overlaps, and both wheels and both ball casters touch the floor plane (`tests/test_adb.py`). | A corrected Advanced Driving Base, because it's the robot most students will start from. |
 
 ## Milestones
 

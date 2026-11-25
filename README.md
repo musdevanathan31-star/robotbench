@@ -77,7 +77,7 @@ The line follower in `examples/programs` follows the oval with the compact drivi
 
 ## Examples
 
-- `examples/spike/advanced-driving-base/`: the LEGO SPIKE Prime Advanced Driving Base, transcribed from the five LEGO Education instruction books. Each part book is its own file, and `robot.tdl.yaml` imports and assembles them (220 parts).
+- `examples/spike/advanced-driving-base/`: the LEGO SPIKE Prime Advanced Driving Base, transcribed from the five LEGO Education instruction books. Each part book is its own file, and `robot.tdl.yaml` imports and assembles them (234 parts).
 - `examples/spike/driving-base-simple.tdl.yaml`: a compact two-motor base with a color sensor.
 - `examples/mechanisms/`: gear trains, a worm drive, bevel gears, a four-bar linkage, a crank and slider, and motor modules, each with its `describe` output.
 - `examples/programs/`: SPIKE 3 Python programs and word-block programs in text form.
