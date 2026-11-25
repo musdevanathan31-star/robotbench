@@ -33,6 +33,8 @@ class Placement:
     seconds: float = 0.0
     parts: int = 0
     name: str = ""
+    # The placed Assembly, for the builder's checks and connector lists. Not sent.
+    assembly: object = field(default=None, repr=False, compare=False)
 
     @property
     def ok(self) -> bool:
@@ -63,7 +65,7 @@ def place_text(text: str, source: Path, catalog, meshes: MeshStore) -> Placement
     with PLACE_LOCK:
         doc, diags = parse_text(text, str(source))
         asm = build(doc, catalog, diags)
-    res = Placement(name=asm.name or source.stem)
+    res = Placement(name=asm.name or source.stem, assembly=asm)
     res.diagnostics = [_diag(d) for d in asm.diagnostics]
     res.errors = sum(d.severity == "error" for d in asm.diagnostics)
     res.warnings = len(asm.diagnostics) - res.errors
