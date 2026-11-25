@@ -1,0 +1,148 @@
+tdl: 0.1
+name: Super Clean-Up, base with hub and large motor (book 3)
+
+# The hub stands on its long side with ports A, C and E down, so ports B, D
+# and F face up. The button face looks to the side. The front face (with the
+# speaker) carries two black 15L beams that stand up past the hub, and the
+# large motor sits on a magenta block at their top. Book 1 and book 2 hang
+# their attachment on the hub's upper side at the back end.
+#
+# Hub axes (LDraw part axes): +x is up in the book, so right[] holes are on
+# the upper side. front[] holes are on the speaker face (z = -100).
+#
+# Ports used by books 1 and 2:
+#   top_back_a, top_back_b
+#       right[6] and right[8], the two outer holes of the back group on the
+#       upper side
+
+parts:
+  hub: {part: spike-hub}
+
+  # step 1: pins in the lower holes of the speaker face
+  front_pin_a: {part: pin-friction, color: black}
+  front_pin_b: {part: pin-friction, color: black}
+
+  # step 2: tan axle pin and yellow cross block in the upper middle hole
+  cable_pin: {part: axle-pin, color: tan}
+  cable_clip: {part: cross-block-1x2, color: yellow}
+
+  # step 3: pins in the upper side at the front end
+  side_pin_a: {part: pin-friction, color: black}
+  side_pin_b: {part: pin-friction, color: black}
+
+  # step 4: magenta block with four corner pins
+  low_block: {part: beam-3x3-block, color: magenta}
+  low_block_pin_1: {part: pin-friction, color: black}
+  low_block_pin_3: {part: pin-friction, color: black}
+  low_block_pin_7: {part: pin-friction, color: black}
+  low_block_pin_9: {part: pin-friction, color: black}
+
+  # step 6
+  post_a: {part: beam-15, color: black}
+  post_b: {part: beam-15, color: black}
+
+  # steps 7 and 8: second magenta block, four corner pins and two face pins
+  top_block: {part: beam-3x3-block, color: magenta}
+  top_block_pin_1: {part: pin-friction, color: black}
+  top_block_pin_3: {part: pin-friction, color: black}
+  top_block_pin_7: {part: pin-friction, color: black}
+  top_block_pin_9: {part: pin-friction, color: black}
+  top_block_pin_4: {part: pin-friction, color: black}
+  top_block_pin_6: {part: pin-friction, color: black}
+
+  # step 9
+  motor: {part: spike-large-motor}
+
+  # steps 10 to 12: wheel on a red 2L axle
+  rim: {part: wheel-18, color: white}
+  tire: {part: tire-23, color: black}
+  wheel_axle: {part: axle-2, color: red}
+
+  # step 13: pins in the motor's back face
+  motor_back_pin_1: {part: pin-friction, color: black}
+  motor_back_pin_2: {part: pin-friction, color: black}
+
+  # step 15
+  arm_a: {part: beam-7, color: medium-azure}
+  arm_b: {part: beam-7, color: medium-azure}
+
+anchor: hub
+
+connect:
+  - {place: hub, pose: {pos: [0, 0, 0], rot: [0, 0, -90]}}
+
+  # step 1 (page 4): two pins in the speaker face, lower column
+  - {insert: front_pin_a.a, into: hub.front[1], step: true}
+  - {insert: front_pin_b.a, into: hub.front[3]}
+
+  # step 2 (page 5): axle pin in the middle hole of the upper column, cross
+  # block on its axle
+  - {insert: cable_pin.pin, into: hub.front[5], step: true}
+  - {mount: cable_clip.hole[1], on: cable_pin.axle}
+
+  # step 3 (page 6): two pins in the upper side, front group
+  - {insert: side_pin_a.a, into: hub.right[1], step: true}
+  - {insert: side_pin_b.a, into: hub.right[3]}
+
+  # step 4 (page 7): pins in the block's four corner holes
+  - {insert: low_block_pin_1.a, into: low_block.hole[1], step: true}
+  - {insert: low_block_pin_3.a, into: low_block.hole[3]}
+  - {insert: low_block_pin_7.a, into: low_block.hole[7]}
+  - {insert: low_block_pin_9.a, into: low_block.hole[9]}
+
+  # step 5 (page 8): the block lies on the upper side on the step 3 pins
+  - {mount: low_block.hole[4], on: side_pin_a.b, step: true}
+  - {mount: low_block.hole[6], on: side_pin_b.b}
+
+  # step 6 (page 9): two 15L beams on the speaker-face pins (hole 2) and on
+  # the block's corner pins (hole 8)
+  - {mount: post_a.hole[2], on: front_pin_a.b, step: true}
+  - {mount: post_a.hole[8], on: low_block_pin_7.b}
+  - {mount: post_b.hole[2], on: front_pin_b.b}
+  - {mount: post_b.hole[8], on: low_block_pin_9.b}
+
+  # step 7 (page 10)
+  - {insert: top_block_pin_1.a, into: top_block.hole[1], step: true}
+  - {insert: top_block_pin_3.a, into: top_block.hole[3]}
+  - {insert: top_block_pin_7.a, into: top_block.hole[7]}
+  - {insert: top_block_pin_9.a, into: top_block.hole[9]}
+
+  # step 8 (page 11): two pins up in the block's face
+  - {insert: top_block_pin_4.a, into: top_block.hole[4], step: true}
+  - {insert: top_block_pin_6.a, into: top_block.hole[6]}
+
+  # step 9 (page 12): the motor sits on those pins through the two front
+  # holes of one side face, output to the side, body pointing back
+  - {mount: motor.right[4], on: top_block_pin_4.b, step: true}
+  - {mount: motor.right[2], on: top_block_pin_6.b}
+
+  # step 10 (page 13): tire on the rim
+  - {mount: tire.tire, on: rim.rim, step: true}
+
+  # step 11 (page 14): red 2L axle in the rim
+  - {insert: wheel_axle, into: rim.center, at: 0.5, step: true}
+
+  # step 12 (page 15): wheel on the motor output
+  - {mount: motor.output, on: wheel_axle, at: 1.5, step: true}
+
+  # step 13 (page 16): two pins in the motor's back face
+  - {insert: motor_back_pin_1.a, into: motor.back[1], step: true}
+  - {insert: motor_back_pin_2.a, into: motor.back[2]}
+
+  # step 14 (page 17): the block's corner pins go into hole 14 of the 15L beams
+  - {mount: post_a.hole[14], on: top_block_pin_7.b, step: true}
+  - {mount: post_b.hole[14], on: top_block_pin_9.b}
+
+  # step 15 (page 18): two 7L beams from the lower block to the upper block
+  - {mount: arm_a.hole[1], on: low_block_pin_1.b, step: true}
+  - {mount: arm_a.hole[7], on: top_block_pin_1.b}
+  - {mount: arm_b.hole[1], on: low_block_pin_3.b}
+  - {mount: arm_b.hole[7], on: top_block_pin_3.b}
+
+ports:
+  top_back_a: hub.right[6]
+  top_back_b: hub.right[8]
+
+electronics:
+  hub: hub
+  ports: {E: motor}

@@ -1,0 +1,266 @@
+tdl: 0.1
+name: Broken, book 2
+
+# Book 2 of the SPIKE Prime lesson model "Broken": an azure 11 x 15 frame
+# with two medium motors. Motor A turns a wheel through a 36-tooth and a
+# 12-tooth gear; motor C moves the gear rack of the rack arm. Book 2 adds the
+# rack arm and the base with the hub from book 1 (rack-arm.tdl.yaml and
+# base.tdl.yaml). Every book step is a TDL step with the same number. Page N
+# shows step N - 2.
+#
+# Axes: the frame is the anchor, its long sides along Z, the motors on top
+# (-Y). The magenta end blocks sit at opposite corners of the frame.
+# Hub ports (page 38): A motor_a (wheel), C motor_b (rack). The page shows
+# only A and C; which motor goes to which port is a guess.
+
+imports:
+  rack_arm: rack-arm.tdl.yaml
+  base: base.tdl.yaml
+
+parts:
+  frame: {part: frame-11x15, color: medium-azure}
+  motor_pin_1: {part: pin-friction, color: black}
+  motor_pin_2: {part: pin-friction, color: black}
+  end_pin_l1: {part: pin-friction, color: black}
+  end_pin_l2: {part: pin-friction, color: black}
+  end_pin_r1: {part: pin-friction, color: black}
+  end_pin_r2: {part: pin-friction, color: black}
+  block_l: {part: beam-3x3-block, color: magenta}
+  block_r: {part: beam-3x3-block, color: magenta}
+  axle_9: {part: axle-9, color: light-bluish-gray}
+  conn_l: {part: angle-connector-2, color: black}
+  conn_r: {part: angle-connector-2, color: black}
+  axle_r: {part: axle-3, color: yellow}
+  axle_l: {part: axle-7, color: yellow}
+  deck_pin_l1: {part: pin-friction, color: black}
+  deck_pin_l2: {part: pin-friction, color: black}
+  deck_pin_l3: {part: pin-friction, color: black}
+  deck_pin_r1: {part: pin-friction, color: black}
+  deck_pin_r2: {part: pin-friction, color: black}
+  deck_pin_r3: {part: pin-friction, color: black}
+  deck_1: {part: beam-15, color: black}
+  deck_2: {part: beam-15, color: black}
+  deck_3: {part: beam-15, color: black}
+  motor_seat_1: {part: pin-friction, color: black}
+  motor_seat_2: {part: pin-friction, color: black}
+  motor_a: {part: spike-medium-motor}
+  foot_pin_1: {part: pin-friction, color: black}
+  foot_pin_2: {part: pin-friction, color: black}
+  foot_1: {part: beam-3, color: yellow}
+  foot_2: {part: beam-3, color: yellow}
+  wheel: {part: wheel-18, color: white}
+  tire: {part: tire-23, color: black}
+  wheel_bush: {part: bush, color: light-bluish-gray}
+  side_beam: {part: beam-11, color: magenta}
+  side_pin_1: {part: pin-friction, color: black}
+  side_pin_3: {part: pin-friction, color: black}
+  side_pin_5: {part: pin-friction, color: black}
+  side_pin_7: {part: pin-friction, color: black}
+  side_pin_8: {part: pin-friction, color: black}
+  side_pin_10: {part: pin-friction, color: black}
+  side_pin_11: {part: pin-friction, color: black}
+  side_t: {part: beam-T-3x3, color: black}
+  side_block_a: {part: beam-3x3-block, color: black}
+  side_block_b: {part: beam-3x3-block, color: black}
+  t_pin_1: {part: pin-friction, color: black}
+  t_pin_2: {part: pin-friction, color: black}
+  block_a_pin_1: {part: pin-friction, color: black}
+  block_a_pin_2: {part: pin-friction, color: black}
+  block_b_pin_1: {part: pin-friction, color: black}
+  block_b_pin_2: {part: pin-friction, color: black}
+  drive_axle: {part: axle-9, color: light-bluish-gray}
+  drive_joiner: {part: axle-joiner, color: white}
+  drive_end: {part: axle-3, color: yellow}
+  bearing: {part: beam-3, color: yellow}
+  small_gear: {part: gear-12-double-bevel, color: light-bluish-gray}
+  arm_block: {part: beam-3x3-block, color: black}
+  arm_block_pin_1: {part: pin-friction, color: black}
+  arm_block_pin_2: {part: pin-friction, color: black}
+  motor_b: {part: spike-medium-motor}
+  rack_axle_b: {part: axle-2, color: red}
+  clip_pin: {part: axle-pin, color: tan}
+  rack_gear: {part: gear-12-double-bevel, color: light-bluish-gray}
+  cable_clip: {part: cable-clip, color: magenta}
+  front_brick: {part: brick-2x4-axle-holes, color: blue}
+  brick_pin_1: {part: axle-pin, color: tan}
+  brick_pin_2: {part: axle-pin, color: tan}
+  big_gear: {part: gear-36-double-bevel, color: light-bluish-gray}
+
+anchor: frame
+
+connect:
+  # step 1 (page 3): six black pins in the azure 11 x 15 frame: two standing
+  # in the top of one long side, two in each short end
+  - {insert: motor_pin_1.a, into: frame.hole[22], step: true}
+  - {insert: motor_pin_2.a, into: frame.hole[26]}
+  - {insert: end_pin_l1.a, into: frame.hole[2]}
+  - {insert: end_pin_l2.a, into: frame.hole[4]}
+  - {insert: end_pin_r1.a, into: frame.hole[47], side: "-"}
+  - {insert: end_pin_r2.a, into: frame.hole[45], side: "-"}
+
+  # step 2 (page 4): a magenta 3 x 3 block on the pins at each short end
+  - {mount: block_l.hole[1], on: end_pin_l1.b, step: true}
+  - {mount: block_l.hole[3], on: end_pin_l2.b}
+  - {mount: block_r.hole[1], on: end_pin_r1.b}
+  - {mount: block_r.hole[3], on: end_pin_r2.b}
+
+  # step 3 (page 5): two black 180-degree angle connectors on the ends of a
+  # gray 9L axle
+  - {mount: conn_l.hole[3], on: axle_9, at: 0.5, step: true}
+  - {mount: conn_r.hole[1], on: axle_9, at: 8.5}
+
+  # step 4 (page 6): the axle goes into the frame; a yellow 3L axle holds the
+  # far connector to the frame end
+  - {insert: axle_r, into: [conn_r.hole[3], frame.hole[43]], at: [0.5, 1.5], flip: true, step: true}
+
+  # step 5 (page 7): six black pins in the frame ends and a yellow 7L axle
+  # through the near connector and the frame end
+  - {insert: deck_pin_l1.a, into: frame.hole[7], step: true}
+  - {insert: deck_pin_l2.a, into: frame.hole[9]}
+  - {insert: deck_pin_l3.a, into: frame.hole[11]}
+  - {insert: deck_pin_r1.a, into: frame.hole[44]}
+  - {insert: deck_pin_r2.a, into: frame.hole[46]}
+  - {insert: deck_pin_r3.a, into: frame.hole[48]}
+  - {insert: axle_l, into: [conn_l.hole[1], frame.hole[6]], at: [0.5, 1.5]}
+
+  # step 6 (page 8): three black 15L beams across the short ends
+  - {mount: deck_1.hole[1], on: deck_pin_l1.b, step: true}
+  - {mount: deck_1.hole[15], on: deck_pin_r1.b}
+  - {mount: deck_2.hole[1], on: deck_pin_l2.b}
+  - {mount: deck_2.hole[15], on: deck_pin_r2.b}
+  - {mount: deck_3.hole[1], on: deck_pin_l3.b}
+  - {mount: deck_3.hole[15], on: deck_pin_r3.b}
+
+  # step 7 (page 9): two black pins in the first 15L beam
+  - {insert: motor_seat_1.a, into: deck_1.hole[7], step: true}
+  - {insert: motor_seat_2.a, into: deck_1.hole[9]}
+
+  # step 8 (page 10): two black pins in a medium motor
+  - {insert: foot_pin_1.a, into: motor_a.right[5], step: true}
+  - {insert: foot_pin_2.a, into: motor_a.right[6]}
+
+  # step 9 (page 11): two yellow 3L beams on those pins
+  - {mount: foot_1.hole[1], on: foot_pin_1.b, side: "-", step: true}
+  - {mount: foot_2.hole[1], on: foot_pin_2.b, side: "-"}
+
+  # step 10 (page 12): the motor goes on the beam pins, the yellow beams on
+  # the two pins standing in the frame
+  - {mount: motor_a.right[1], on: motor_seat_2.b, step: true}
+  - {mount: motor_a.right[2], on: motor_seat_1.b}
+  - {mount: foot_1.hole[3], on: motor_pin_2.b, angle: 90}
+  - {mount: foot_2.hole[3], on: motor_pin_1.b, angle: 90}
+
+  # step 11 (page 13): a tire on an 18 mm rim
+  - {mount: tire.tire, on: wheel.rim, step: true}
+
+  # step 12 (page 14): the wheel and a bush on the yellow 7L axle
+  - {mount: wheel.center, on: axle_l, at: 2.5, step: true}
+  - {mount: wheel_bush, on: axle_l, at: 3.5}
+
+  # steps 13 to 17 (pages 15 to 19): the side arm, built on its own: a
+  # magenta 11L beam with seven pins, a black T beam, two black 3 x 3 blocks
+  # and pins in them
+  - {insert: side_pin_11.a, into: side_beam.hole[11], step: true}
+  - {insert: side_pin_1.a, into: side_beam.hole[1], side: "-", step: true}
+  - {insert: side_pin_3.a, into: side_beam.hole[3], side: "-"}
+  - {insert: side_pin_5.a, into: side_beam.hole[5]}
+  - {insert: side_pin_7.a, into: side_beam.hole[7]}
+  - {insert: side_pin_8.a, into: side_beam.hole[8]}
+  - {insert: side_pin_10.a, into: side_beam.hole[10]}
+  - {mount: side_block_a.hole[1], on: side_pin_1.b, step: true}
+  - {mount: side_block_a.hole[3], on: side_pin_3.b}
+  - {mount: side_block_b.hole[1], on: side_pin_5.b}
+  - {mount: side_block_b.hole[3], on: side_pin_7.b}
+  - {mount: side_t.hole[1], on: side_pin_8.b}
+  - {mount: side_t.hole[5], on: side_pin_10.b}
+  - {insert: t_pin_1.a, into: side_t.hole[2], step: true}
+  - {insert: t_pin_2.a, into: side_t.hole[3]}
+  - {insert: block_a_pin_1.a, into: side_block_a.hole[2], step: true}
+  - {insert: block_a_pin_2.a, into: side_block_a.hole[8]}
+  - {insert: block_b_pin_1.a, into: side_block_b.hole[7]}
+  - {insert: block_b_pin_2.a, into: side_block_b.hole[9]}
+
+  # step 18 (page 20): the side arm goes on the yellow axle and the frame
+  - {mount: side_t.hole[4], on: axle_l, at: 4.5, angle: 180, step: true}
+  - {mount: side_beam.hole[9], on: axle_l, at: 5.5, angle: 180}
+  - {mount: block_l.hole[9], on: side_pin_11.b}
+  - {insert: block_b_pin_1.b, into: frame.hole[10]}
+  - {insert: block_b_pin_2.b, into: frame.hole[8]}
+
+  # step 19 (page 21): gray 9L axle, white axle joiner and yellow 3L axle
+  - {mount: drive_joiner.hole[1], on: drive_axle, at: 8.5, step: true}
+  - {insert: drive_end, into: drive_joiner.hole[2], at: 0.5}
+
+  # step 20 (page 22): the long axle goes into the back of the motor output
+  - {insert: drive_axle, into: motor_a.output_back, at: 0.5, step: true}
+
+  # step 21 (page 23): a yellow 3L beam on the axle end and the T beam pins,
+  # and a 12-tooth double bevel gear on the end of the 7L axle
+  - {mount: bearing.hole[1], on: drive_end, at: 1.5, step: true}
+  - {mount: bearing.hole[2], on: t_pin_1.b}
+  - {mount: bearing.hole[3], on: t_pin_2.b}
+  - {mount: small_gear, on: axle_l, at: 6.5}
+
+  # step 22 (page 24): two black pins in a black 3 x 3 block
+  - {insert: arm_block_pin_1.a, into: arm_block.hole[1], step: true}
+  - {insert: arm_block_pin_2.a, into: arm_block.hole[3]}
+
+  # step 23 (page 25): the block goes on the side arm
+  - {insert: arm_block_pin_1.b, into: side_block_b.hole[2], step: true}
+  - {insert: arm_block_pin_2.b, into: side_block_b.hole[8]}
+
+  # step 24 (page 26): second medium motor, a red 2L axle in the back of its
+  # output and a tan axle pin in its back end
+  - {insert: rack_axle_b, into: motor_b.output_back, at: 0.5, step: true}
+  - {insert: clip_pin.pin, into: motor_b.bottom[4]}
+
+  # step 25 (page 27): a 12-tooth gear on the red axle, the magenta cable
+  # clip on the axle pin
+  - {mount: rack_gear, on: rack_axle_b, at: 1.5, step: true}
+  - {mount: cable_clip.hole[1], on: clip_pin.axle}
+
+  # step 26 (page 28): cable routing, no parts
+  - {step: true}
+
+  # step 27 (page 29): the motor goes on the pins of the first side block
+  - {mount: motor_b.right[2], on: block_a_pin_1.b, step: true}
+  - {mount: motor_b.right[4], on: block_a_pin_2.b}
+
+  # step 28 (page 30): tan axle pins in a blue 2 x 4 brick
+  - {insert: brick_pin_1.axle, into: front_brick.hole[3], at: 0.7, side: "-", step: true}
+  - {insert: brick_pin_2.axle, into: front_brick.hole[9], at: 0.7, side: "-"}
+
+  # step 29 (page 31): the brick on the output of the second motor
+  - {insert: brick_pin_1.pin, into: motor_b.output_pin[1], step: true}
+  - {insert: brick_pin_2.pin, into: motor_b.output_pin[3]}
+
+  # step 30 (page 32): the rack arm from book 1
+  - {step: true}
+
+  # step 31 (page 33): the rack arm goes on top with the rack on the gear of
+  # motor C. The book shows no pin here, so the arm is placed by pose. The
+  # book has the arm near the middle and the free end of the rack toward the
+  # 36-tooth gear; with the H beam kept clear of motor C this pose puts the arm
+  # at the gear end instead, with the rack running toward the hub.
+  - {use: rack_arm, as: arm, pose: {pos: [6, -3.25, -10], rot: [0, -90, 0]}, step: true}
+
+  # step 32 (page 34): a 36-tooth double bevel gear on the yellow 3L axle,
+  # meshing with the 12-tooth gear on the wheel axle
+  - {mount: big_gear.center, on: drive_end, at: 2.5, step: true}
+  - {mesh: [big_gear, small_gear]}
+
+  # step 33 (page 35): the base from book 1 goes under the frame, the hub at
+  # the end away from the 36-tooth gear. The gray 3L pin in the azure L beam
+  # is pushed into the side hole of the magenta block at that end;
+  # base.tdl.yaml writes the pin pushed in. Known fault: the upright arm of
+  # the base's far azure L beam overlaps the side arm's black block (E301).
+  - {use: base, as: base, pose: {pos: [-2, 2, 1], rot: [0, 180, 0]}, step: true}
+  - {insert: base/long_pin.a, into: block_r.hole[7]}
+
+  # steps 34 and 35 (pages 36 and 37): turn the model and plug in the cables
+  - {step: true}
+  - {step: true}
+
+electronics:
+  hub: base/hub
+  ports: {A: motor_a, C: motor_b}

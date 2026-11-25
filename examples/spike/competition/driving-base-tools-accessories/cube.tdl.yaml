@@ -1,0 +1,41 @@
+tdl: 0.1
+name: Driving Base tools and accessories, brick cube (steps 30 and 31)
+
+# A 4 x 4 cube of eight 2 x 4 bricks with axle holes, in four layers. The
+# two lower layers are a blue and a yellow brick side by side. The two upper
+# layers are a red and a green brick turned 90 degrees, so they tie the lower
+# bricks together. TDL step N is book step N + 29 (page N + 30).
+
+parts:
+  # book step 30
+  blue_1: {part: brick-2x4-axle-holes, color: blue}
+  blue_2: {part: brick-2x4-axle-holes, color: blue}
+  # book step 31
+  yellow_1: {part: brick-2x4-axle-holes, color: yellow}
+  yellow_2: {part: brick-2x4-axle-holes, color: yellow}
+  red_1: {part: brick-2x4-axle-holes, color: red}
+  red_2: {part: brick-2x4-axle-holes, color: red}
+  green_1: {part: brick-2x4-axle-holes, color: green}
+  green_2: {part: brick-2x4-axle-holes, color: green}
+
+anchor: blue_1
+
+connect:
+  # step 1 (book step 30, page 31): two blue bricks stacked
+  - {mount: blue_2.hole[1], on: blue_1.stud[1], step: true}
+  - {mount: blue_2.hole[11], on: blue_1.stud[8]}
+
+  # step 2 (book step 31, page 32): two yellow bricks stacked beside the blue
+  # ones, then the green and red layers across both stacks
+  - {mount: red_1.hole[1], on: blue_2.stud[3], step: true}
+  - {mount: red_1.hole[2], on: blue_2.stud[4]}
+  - {insert: yellow_2.stud[1], into: red_1.hole[10], side: "-"}
+  - {insert: yellow_2.stud[2], into: red_1.hole[11]}
+  - {mount: yellow_2.hole[1], on: yellow_1.stud[1]}
+  - {mount: yellow_2.hole[11], on: yellow_1.stud[8]}
+  - {mount: green_1.hole[1], on: blue_2.stud[7]}
+  - {mount: green_1.hole[10], on: yellow_2.stud[5]}
+  - {mount: red_2.hole[1], on: red_1.stud[1]}
+  - {mount: red_2.hole[11], on: red_1.stud[8]}
+  - {mount: green_2.hole[1], on: green_1.stud[1]}
+  - {mount: green_2.hole[11], on: green_1.stud[8]}

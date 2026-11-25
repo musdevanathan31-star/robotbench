@@ -1,0 +1,94 @@
+tdl: 0.1
+name: Driving Base tools and accessories, field stand (steps 32 to 39)
+
+# A stand built on its own: a magenta 11 beam on edge with yellow round
+# joiners as feet, two light blue 3x5 L beams holding a black 15 beam
+# upright, and two black 3x11 panels near the top. TDL step N is book step
+# N + 31 (page N + 32).
+#
+# Steps 1 to 4 (book 32 to 35) follow the pages hole by hole. The places of
+# the panels and the yellow 3 beam in steps 5 to 8 (book 36 to 39) are read
+# from small pictures and are approximate.
+
+parts:
+  # book step 32
+  base: {part: beam-11, color: magenta}
+  pin_1: {part: pin-3-friction, color: blue}
+  pin_4: {part: pin-3-friction, color: blue}
+  pin_6: {part: pin-3-friction, color: blue}
+  # book step 33
+  foot_back: {part: pin-joiner-round, color: yellow}
+  foot_front: {part: pin-joiner-round, color: yellow}
+  l_back: {part: beam-L-3x5, color: medium-azure}
+  l_pin_6: {part: pin-3-friction, color: blue}
+  l_pin_7: {part: pin-3-friction, color: blue}
+  # book step 34
+  post: {part: beam-15, color: black}
+  # book step 35
+  post_pin_15: {part: pin-3-friction, color: blue}
+  post_pin_11: {part: pin-3-friction, color: blue}
+  l_front: {part: beam-L-3x5, color: medium-azure}
+  # book step 36
+  panel_back: {part: panel-3x11, color: black}
+  # book step 37
+  arm: {part: beam-3, color: yellow}
+  arm_pin_1: {part: pin-3-friction, color: blue}
+  arm_pin_3: {part: pin-3-friction, color: blue}
+  # book step 39
+  panel_front: {part: panel-3x11, color: black}
+
+anchor: base
+
+connect:
+  # step 1 (book step 32, page 33): blue long pins centered in holes 1, 4
+  # and 6 of the magenta 11 beam, sticking out on both sides. The pose stands
+  # the beam on edge with the post side up.
+  - {place: base, pose: {pos: [0, 0, 0], rot: [0, 0, -90]}, step: true}
+  - {insert: pin_1.b, into: base.hole[1]}
+  - {insert: pin_4.b, into: base.hole[4]}
+  - {insert: pin_6.b, into: base.hole[6]}
+
+  # step 2 (book step 33, page 34): yellow joiners on both ends of the hole 1
+  # pin as feet. An L beam behind the magenta beam on the back ends of the
+  # hole 4 and hole 6 pins, its long arm along the magenta beam and its short
+  # arm standing up, with two blue long pins in the short arm pointing front.
+  - {mount: foot_back.hole[1], on: pin_1.a, side: "-", step: true}
+  - {mount: foot_front.hole[1], on: pin_1.c}
+  - {mount: l_back.hole[5], on: pin_6.a}
+  - {mount: l_back.hole[3], on: pin_4.a}
+  - {insert: l_pin_6.a, into: l_back.hole[6]}
+  - {insert: l_pin_7.a, into: l_back.hole[7]}
+
+  # step 3 (book step 34, page 35): the 15 beam stands up on the two pins,
+  # in the plane of the magenta beam
+  - {mount: post.hole[1], on: l_pin_6.b, step: true}
+  - {mount: post.hole[2], on: l_pin_7.b}
+
+  # step 4 (book step 35, page 36): blue long pins centered in holes 15 and
+  # 11 of the 15 beam. The second L beam goes on the front ends of the four
+  # pins, its long arm standing up along the 15 beam.
+  - {insert: post_pin_15.b, into: post.hole[15], step: true}
+  - {insert: post_pin_11.b, into: post.hole[11]}
+  - {mount: l_front.hole[5], on: pin_6.c}
+  - {mount: l_front.hole[4], on: l_pin_6.c}
+  - {mount: l_front.hole[3], on: l_pin_7.c}
+  - {mount: l_front.hole[7], on: pin_4.c}
+
+  # step 5 (book step 36, page 37): a 3x11 panel on the back ends of the two
+  # upper pins, by the holes in one of its long edges
+  - {mount: panel_back.hole[7], on: post_pin_15.a, side: "-", step: true}
+  - {mount: panel_back.hole[23], on: post_pin_11.a}
+
+  # step 6 (book step 37, page 38): a yellow 3 beam with blue long pins
+  # centered in its end holes
+  - {insert: arm_pin_1.b, into: arm.hole[1], step: true}
+  - {insert: arm_pin_3.b, into: arm.hole[3]}
+
+  # step 7 (book step 38, page 39): the yellow beam goes on the front end of
+  # the top pin of the 15 beam by its middle hole, lying across the post
+  - {mount: arm.hole[2], on: post_pin_15.c, angle: 90, step: true}
+
+  # step 8 (book step 39, page 40): the second panel on the front ends of the
+  # yellow beam's pins, by the two face holes at one end, hanging down
+  - {mount: panel_front.hole[4], on: arm_pin_1.c, step: true}
+  - {mount: panel_front.hole[6], on: arm_pin_3.c}

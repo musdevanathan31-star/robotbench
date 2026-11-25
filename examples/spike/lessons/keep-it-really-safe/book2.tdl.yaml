@@ -1,0 +1,328 @@
+tdl: 0.1
+name: Keep It Really Safe, book 2
+
+# Book 2 builds the hub unit with a medium and a large motor, then adds the book 1
+# model in step 28 and the top plate and the lamp arm after it.
+# The place statement stands the hub upright in the axes of book 1 (LDraw
+# axes, -Y up): screen toward the front (+X), button end down, ports B, D
+# and F toward the right (+Z).
+
+imports:
+  book1: book1.tdl.yaml
+
+parts:
+  # steps 1 and 2: medium motor on the back of the hub
+  motor_r: {part: spike-medium-motor}
+  motor_r_pin_1: {part: pin-friction, color: black}
+  motor_r_pin_2: {part: pin-friction, color: black}
+  hub: {part: spike-hub}
+
+  # steps 3 to 6: curved panel on the outside of the right motor
+  panel_r: {part: panel-curved-3x11, color: medium-azure}
+  panel_r_ball: {part: pin-towball, color: black}
+  panel_r_pin_12: {part: pin-friction, color: black}
+  panel_r_pin_6: {part: pin-friction, color: black}
+  panel_r_pin_3: {part: pin-friction, color: black}
+
+  # steps 7 and 8: large motor on the hub's left face
+  hub_pin_l6: {part: pin-friction, color: black}
+  hub_pin_l1: {part: pin-friction, color: black}
+  motor_l: {part: spike-large-motor}
+
+  # steps 9 to 11: beams across the top
+  top_pin_l: {part: pin-3-friction, color: blue}
+  top_pin_l2: {part: pin-3-friction, color: blue}
+  top_pin_r: {part: pin-3-friction, color: blue}
+  top_pin_r2: {part: pin-friction, color: black}
+  top_beam_l: {part: beam-5, color: magenta}
+  top_beam_r: {part: beam-3, color: yellow}
+  top_beam: {part: beam-13, color: medium-azure}
+
+  # steps 12 to 14: the same beams under the motors and the hub
+  low_beam: {part: beam-13, color: medium-azure}
+  low_pin_1: {part: pin-3-friction, color: blue}
+  low_pin_5: {part: pin-3-friction, color: blue}
+  low_beam_l: {part: beam-5, color: magenta}
+  low_pin_7: {part: pin-friction, color: black}
+  low_pin_11: {part: pin-friction, color: black}
+
+  # steps 15 to 17: curved panel on the outside of the large motor
+  motor_l_pin_1: {part: pin-friction, color: black}
+  motor_l_pin_3: {part: pin-friction, color: black}
+  motor_l_pin_5: {part: pin-friction, color: black}
+  motor_l_pin_7: {part: pin-friction, color: black}
+  panel_l: {part: panel-curved-3x11, color: medium-azure}
+  panel_l_foot: {part: axle-pin, color: tan}
+  panel_l_post: {part: axle-pin-3-long-axle, color: black}
+
+  # steps 18 and 19: T-beam and cable holders on the back
+  motor_l_back_pin: {part: pin-friction, color: black}
+  hub_back_pin_7: {part: axle-pin, color: tan}
+  hub_back_pin_5: {part: axle-pin, color: tan}
+  t_beam: {part: beam-T-3x3, color: black}
+  clip_upper: {part: cross-block-1x2, color: blue}
+  clip_lower: {part: cross-block-1x2, color: medium-azure}
+
+  # steps 24 and 25: beams on the medium motor's hub and the hub's back
+  out_pin_2: {part: pin-friction, color: black}
+  out_pin_4: {part: pin-friction, color: black}
+  hub_pin_6: {part: pin-friction, color: black}
+  hub_pin_4: {part: pin-friction, color: black}
+  crank: {part: beam-5, color: magenta}
+  stop_beam: {part: beam-3, color: yellow}
+  stop_ball: {part: pin-towball, color: black}
+
+  # steps 26 and 27: gears on the large motor
+  gear_axle: {part: axle-3, color: yellow}
+  gear_small: {part: gear-20-double-bevel, color: tan}
+  gear_big: {part: gear-36-double-bevel, color: dark-bluish-gray}
+
+  # steps 22 and 23: yellow beam on the back edge of the right panel
+  back_beam: {part: beam-3, color: yellow}
+
+  # steps 29 to 32: second baseplate as a roof
+  roof: {part: frame-11x19-base, color: yellow}
+  roof_pin_23: {part: pin-friction, color: black}
+  roof_pin_177: {part: pin-friction, color: black}
+  roof_pin_21: {part: pin-friction, color: black}
+  roof_pin_43: {part: pin-friction, color: black}
+  roof_l: {part: beam-L-2x4, color: yellow}
+  roof_beam: {part: beam-15, color: black}
+
+  # step 34: towball pins and bush pins on the roof
+  roof_ball_1: {part: pin-towball, color: black}
+  roof_ball_199: {part: pin-towball, color: black}
+  roof_bush_7: {part: pin-3-bush, color: light-bluish-gray}
+  roof_bush_205: {part: pin-3-bush, color: light-bluish-gray}
+
+  # steps 35 to 37: two 7L beams on the outside of book 1's right frame
+  rside_1: {part: beam-7, color: medium-azure}
+  rside_2: {part: beam-7, color: medium-azure}
+  rside_1_pin_1: {part: pin-friction, color: black}
+  rside_1_pin_7: {part: pin-friction, color: black}
+  rside_2_pin_1: {part: pin-friction, color: black}
+  rside_2_pin_7: {part: pin-friction, color: black}
+
+anchor: hub
+
+connect:
+  - {place: hub, pose: {pos: [0, 0, 0], rot: [0, 270, 90]}}
+
+  # step 1 (page 4): pins in the right face, in the head hole next to the
+  # output and in the hole at the far end of the body, in the same row
+  - {insert: motor_r_pin_1.a, into: motor_r.right[1], step: true}
+  - {insert: motor_r_pin_2.a, into: motor_r.right[5]}
+
+  # step 2 (page 5): the hub goes on the pins by two holes of its right face
+  - {mount: hub.right[3], on: motor_r_pin_1.b, step: true}
+  - {mount: hub.right[8], on: motor_r_pin_2.b}
+
+  # step 3 (page 6): black towball pin in the end hole of the panel's inner row
+  - {insert: panel_r_ball.pin, into: panel_r.hole[1], step: true}
+
+  # step 4 (page 7): three pins in the inner row, two near the ball end and
+  # one at the other end
+  - {insert: panel_r_pin_12.a, into: panel_r.hole[12], step: true}
+  - {insert: panel_r_pin_6.a, into: panel_r.hole[6]}
+  - {insert: panel_r_pin_3.a, into: panel_r.hole[3]}
+
+  # step 5 (page 8): the panel is turned upright, ball down
+  - {step: true}
+
+  # step 6 (page 9): the panel goes on the motor's left face, ball at the
+  # motor's head end
+  - {insert: panel_r_pin_3.b, into: motor_r.left[2], step: true}
+  - {insert: panel_r_pin_6.b, into: motor_r.left[4]}
+  - {insert: panel_r_pin_12.b, into: motor_r.left[6]}
+
+  # step 7 (page 10): two pins in the hub's left face, in the front column at
+  # the top and at the bottom
+  - {insert: hub_pin_l6.a, into: hub.left[6], step: true}
+  - {insert: hub_pin_l1.a, into: hub.left[1]}
+
+  # step 8 (page 11): the large motor on them, head up and output to the
+  # front
+  - {mount: motor_l.left[1], on: hub_pin_l6.b, step: true}
+  - {mount: motor_l.left[7], on: hub_pin_l1.b}
+
+  # step 9 (page 12): blue 3L pins up out of the two holes in the end of the
+  # large motor's head and out of the medium motor's back end, and a black pin
+  # beside the last one
+  - {insert: top_pin_l.a, into: motor_l.front[2], step: true}
+  - {insert: top_pin_l2.a, into: motor_l.front[1]}
+  - {insert: top_pin_r.a, into: motor_r.back[2]}
+  - {insert: top_pin_r2.a, into: motor_r.back[1]}
+
+  # step 10 (page 13): magenta 5L beam on the large motor, yellow 3L beam on
+  # the medium motor
+  - {mount: top_beam_l.hole[1], on: top_pin_l.b, step: true}
+  - {mount: top_beam_l.hole[5], on: top_pin_l2.b}
+  - {mount: top_beam_r.hole[1], on: top_pin_r.b}
+  - {mount: top_beam_r.hole[3], on: top_pin_r2.b}
+
+  # step 11 (page 14): blue 13L beam across the top on the three blue pins
+  - {mount: top_beam.hole[1], on: top_pin_l.c, step: true}
+  - {mount: top_beam.hole[5], on: top_pin_l2.c}
+  - {mount: top_beam.hole[13], on: top_pin_r.c}
+
+  # step 12 (page 15): blue 3L pins in holes 1 and 5 of a 13L beam
+  - {insert: low_pin_1.a, into: low_beam.hole[1], step: true}
+  - {insert: low_pin_5.a, into: low_beam.hole[5]}
+
+  # step 13 (page 16): magenta 5L beam on the blue pins, black pins in holes 7
+  # and 11 on the same side
+  - {mount: low_beam_l.hole[1], on: low_pin_1.b, step: true}
+  - {mount: low_beam_l.hole[5], on: low_pin_5.b}
+  - {insert: low_pin_7.a, into: low_beam.hole[7]}
+  - {insert: low_pin_11.a, into: low_beam.hole[11]}
+
+  # step 14 (page 17): the beams go under the model. The blue pins go into the
+  # two holes in the end of the large motor's body and the black pins into the
+  # middle row of the hub's lower end.
+  - {insert: low_pin_1.c, into: motor_l.back[2], step: true}
+  - {insert: low_pin_5.c, into: motor_l.back[1]}
+  - {insert: low_pin_7.b, into: hub.front[2]}
+  - {insert: low_pin_11.b, into: hub.front[5]}
+
+  # step 15 (page 18): four pins in the front row of the large motor's outer
+  # face, two in the head and two in the body
+  - {insert: motor_l_pin_1.a, into: motor_l.right[1], step: true}
+  - {insert: motor_l_pin_3.a, into: motor_l.right[3]}
+  - {insert: motor_l_pin_5.a, into: motor_l.right[5]}
+  - {insert: motor_l_pin_7.a, into: motor_l.right[7]}
+
+  # step 16 (page 19): tan axle pin in one end of the second panel, black axle
+  # pin with a 2L axle in the other end
+  - {insert: panel_l_foot.pin, into: panel_l.hole[14], side: "-", step: true}
+  - {insert: panel_l_post.pin, into: panel_l.hole[2]}
+
+  # step 17 (page 20): the panel goes on the four pins, axle up
+  - {mount: panel_l.hole[3], on: motor_l_pin_1.b, step: true}
+  - {mount: panel_l.hole[6], on: motor_l_pin_3.b}
+  - {mount: panel_l.hole[9], on: motor_l_pin_5.b}
+  - {mount: panel_l.hole[12], on: motor_l_pin_7.b}
+
+  # step 18 (page 21), seen from the back: a black pin in the large motor's
+  # bottom face next to the panel, and tan axle pins in two holes of the hub's
+  # back. The book also puts two black pins in the holes of the panel's back
+  # edge. The catalog panel has no holes there (a pin in that spot overlaps
+  # the panel), so those two pins are left out and the T-beam hangs on the
+  # motor pin alone.
+  - {insert: motor_l_back_pin.a, into: motor_l.bottom[2], step: true}
+  - {insert: hub_back_pin_7.pin, into: hub.bottom[7]}
+  - {insert: hub_back_pin_5.pin, into: hub.bottom[5]}
+
+  # step 19 (page 22): black T-beam on the pins, its bar upright along the
+  # panel; blue and blue-green cable holders on the tan axles
+  - {mount: t_beam.hole[2], on: motor_l_back_pin.b, angle: 0, step: true}
+  - {mount: clip_upper.hole[1], on: hub_back_pin_7.axle}
+  - {mount: clip_lower.hole[1], on: hub_back_pin_5.axle}
+
+  # step 20 (page 23) routes the cables and adds no parts
+  - {step: true}
+
+  # step 21 (page 24) plugs the motor cables into the hub and adds no parts
+  - {step: true}
+
+  # step 22 (page 25): the book puts blue 3L pins in both end holes of a
+  # yellow 3L beam. They go into two holes in the right panel's back edge,
+  # which the catalog panel (panel-curved-3x11, LDraw 11954) doesn't have,
+  # so the pins are left out.
+  - {step: true}
+
+  # step 23 (page 26): the beam stands 1 stud behind the right panel's back
+  # edge, over the cable, its end holes in line with where the edge holes
+  # are, 2 and 4 studs above the panel's middle. It is placed because its
+  # pins are left out.
+  - {place: back_beam, pose: {pos: [-1.5, -1, 8], rot: [0, 270, 270]}, step: true}
+
+  # step 24 (page 27), seen from the back: pins in the upper and lower pin
+  # holes of the medium motor's hub, and in two holes of the hub's back next
+  # to it, at the lower corner
+  - {insert: out_pin_2.a, into: motor_r.output_pin[2], step: true}
+  - {insert: out_pin_4.a, into: motor_r.output_pin[4]}
+  - {insert: hub_pin_6.a, into: hub.bottom[6]}
+  - {insert: hub_pin_4.a, into: hub.bottom[4]}
+
+  # step 25 (page 28): magenta 5L beam upright on the motor's hub pins, by
+  # holes 3 and 5; yellow 3L beam on the hub pins and a towball pin in its
+  # middle hole
+  - {mount: crank.hole[3], on: out_pin_2.b, step: true}
+  - {mount: crank.hole[5], on: out_pin_4.b}
+  - {mount: stop_beam.hole[1], on: hub_pin_6.b}
+  - {mount: stop_beam.hole[3], on: hub_pin_4.b}
+  - {insert: stop_ball.pin, into: stop_beam.hole[2]}
+
+  # step 26 (page 29), seen from the front: yellow 3L axle in the large
+  # motor's output and the tan 20-tooth gear on it
+  - {insert: gear_axle, into: motor_l.output, at: 0.5, step: true}
+  - {mount: gear_small, on: gear_axle, at: 1.5}
+
+  # step 27 (page 30): the 36-tooth gear on the end of the axle
+  - {mount: gear_big, on: gear_axle, at: 2.5, step: true}
+
+  # step 28 (page 31): the book 1 model goes behind the hub unit. The tan
+  # axle pin at the bottom of the left panel goes into the front left corner
+  # hole of book 1's base, so the panel stands on the base and the beams
+  # under the hub hang in front of the base's front edge, level with its
+  # underside. Book 1's yellow L-beam sits just behind the panel.
+  - {use: book1, as: book1, step: true}
+  - {insert: panel_l_foot.axle, into: book1/base.hole[11], spin: 90}
+
+  # step 29 (page 32): four pins in the second baseplate, numbered as it
+  # lies in the finished model (row 1 at the left end, column 1 at the back):
+  # two in the back edge at rows 3 and 17, two in column 10 at rows 2 and 4
+  - {insert: roof_pin_23.a, into: roof.hole[23], side: "-", step: true}
+  - {insert: roof_pin_177.a, into: roof.hole[177], side: "-"}
+  - {insert: roof_pin_21.a, into: roof.hole[21], side: "-"}
+  - {insert: roof_pin_43.a, into: roof.hole[43], side: "-"}
+
+  # step 30 (page 33): black 15L beam on the back edge pins, yellow L-beam on
+  # the other two, its axle hole at the left end
+  - {mount: roof_beam.hole[1], on: roof_pin_23.b, step: true}
+  - {mount: roof_beam.hole[15], on: roof_pin_177.b}
+  - {mount: roof_l.hole[2], on: roof_pin_21.b}
+  - {mount: roof_l.hole[4], on: roof_pin_43.b}
+
+  # step 31 (page 34) turns the plate over and adds no parts
+  - {step: true}
+
+  # step 32 (page 35): the plate goes on top, the beams underneath, on the
+  # black axle of the left panel and the gray axles of book 1. Here the plate
+  # rests on the hub's 13L beam, 1 stud above book 1's frames, and the axles
+  # end flush with its top. In the book the plate sits on the frames and the
+  # axles stick up 1 stud.
+  - {mount: roof.hole[11], on: panel_l_post.axle, at: 1.5, step: true}
+  - {mount: roof.hole[3], on: book1/post_left.axle, at: 1.45}
+  - {mount: roof.hole[201], on: book1/post_right.axle, at: 1.45}
+
+  # step 33 (page 36) plugs book 1's motor into port E and adds no parts
+  - {step: true}
+
+  # step 34 (page 37): towball pins in the two back corners of the roof, and
+  # gray bush pins in the middle of each short edge, bush up
+  - {insert: roof_ball_1.pin, into: roof.hole[1], step: true}
+  - {insert: roof_ball_199.pin, into: roof.hole[199]}
+  - {insert: roof_bush_7.a, into: roof.hole[7]}
+  - {insert: roof_bush_205.a, into: roof.hole[205]}
+
+  # step 35 (page 38): two blue 7L beams
+  # step 36 (page 39): black pins in both end holes of each
+  - {insert: rside_1_pin_1.a, into: rside_1.hole[1], step: true}
+  - {insert: rside_1_pin_7.a, into: rside_1.hole[7]}
+  - {insert: rside_2_pin_1.a, into: rside_2.hole[1]}
+  - {insert: rside_2_pin_7.a, into: rside_2.hole[7]}
+
+  # step 37 (page 40), seen from the back: the beams go across the outside of
+  # book 1's right frame. The book has them 2 and 4 studs above the frame's
+  # bottom edge. The upper one would use the hole that holds book 1's
+  # upright brace, so it goes 2 studs higher here.
+  - {insert: rside_1_pin_1.b, into: book1/right_frame.hole[18], side: "-", step: true}
+  - {insert: rside_1_pin_7.b, into: book1/right_frame.hole[19], side: "-"}
+  - {insert: rside_2_pin_1.b, into: book1/right_frame.hole[10], side: "-"}
+  - {insert: rside_2_pin_7.b, into: book1/right_frame.hole[11], side: "-"}
+
+  # Steps 38 to 52 (pages 41 to 55) are not written yet: the L-beam 3x5 and
+  # black 5x7 frame on the right side, the lamp arm on the left, and the loose
+  # gear and brick stack. They wait on the roof height in step 32, which is
+  # still 1 stud above book 1's frames.

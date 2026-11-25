@@ -1,0 +1,45 @@
+tdl: 0.1
+name: Automate It, book 3
+
+# Book 3 of Automate It: two loose loads for the towers of book 1. Each is a
+# black 36-tooth double bevel gear with a yellow 3 axle in its center and two
+# 2 x 4 bricks with axle holes stacked on the axle, magenta on one gear and
+# yellow on the other. TDL step N is book step N (3 steps, pages 3 to 5).
+#
+# The two loads aren't joined, so the second gear is placed 6 studs to the
+# side of the first. The bricks lie with their long side across the line
+# through the gear's two round holes (page 5, view from below).
+
+parts:
+  # step 1
+  gear_a: {part: gear-36-double-bevel, color: black}
+  gear_b: {part: gear-36-double-bevel, color: black}
+  # step 2
+  axle_a: {part: axle-3, color: yellow}
+  axle_b: {part: axle-3, color: yellow}
+  # step 3
+  brick_a1: {part: brick-2x4-axle-holes, color: magenta}
+  brick_a2: {part: brick-2x4-axle-holes, color: magenta}
+  brick_b1: {part: brick-2x4-axle-holes, color: yellow}
+  brick_b2: {part: brick-2x4-axle-holes, color: yellow}
+
+anchor: gear_a
+
+connect:
+  # step 1 (page 3): two gears lying flat
+  - {place: gear_a, pose: {pos: [0, 0, 0], rot: [-90, 0, 0]}, step: true}
+  - {place: gear_b, pose: {pos: [6, 0, 6], rot: [-90, 0, 0]}}
+
+  # step 2 (page 4): a yellow 3 axle in the center of each gear, standing up
+  # 2 studs
+  - {insert: axle_a, into: gear_a.center, at: 0.5, step: true}
+  - {insert: axle_b, into: gear_b.center, at: 0.5}
+
+  # step 3 (page 5): two bricks on each axle, the lower one by its center
+  # axle hole, the upper one stacked on its studs. TDL has no stud joint that
+  # sets brick height, and the axle hole of the upper brick would share
+  # stations with the lower one, so the upper bricks are placed.
+  - {mount: brick_a1.hole[6], on: axle_a, at: 1.7, spin: 90, step: true}
+  - {place: brick_a2, pose: {pos: [0, -2.9, 0], rot: [0, 90, 0]}}
+  - {mount: brick_b1.hole[6], on: axle_b, at: 1.7, spin: 90}
+  - {place: brick_b2, pose: {pos: [6, -2.9, 6], rot: [0, 90, 0]}}

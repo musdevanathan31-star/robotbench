@@ -1,0 +1,18 @@
+tdl: 0.1
+name: Driving Base (competition ready)
+
+# The finished model: book1.tdl.yaml, the only book.
+
+imports:
+  book1: book1.tdl.yaml
+
+parts: {}
+
+anchor: book1/frame
+
+connect:
+  - {use: book1, as: book1}
+
+electronics:
+  hub: book1/hub
+  ports: {C: book1/motor_r, D: book1/motor_l, E: book1/lmotor}

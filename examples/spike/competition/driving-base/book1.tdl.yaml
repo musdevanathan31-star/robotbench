@@ -1,0 +1,273 @@
+tdl: 0.1
+name: Driving Base (competition ready)
+
+# SPIKE Prime competition-ready Driving Base, one book of 34 steps on pages 3
+# to 36. Page 1 is the cover, page 2 the set box and page 37 the port map.
+# TDL step N is book step N (page N + 2).
+#
+# Axes are those of the magenta 7x11 frame, in LDraw axes with -Y up. The
+# front of the robot, where the large motor with the 12-tooth gear sits, is
+# +X. The ball caster is at the back (-X). The robot's left is -Z and its
+# right is +Z. The two medium motors lie on the frame with their outputs
+# pointing out to the sides and drive the 56 mm wheels.
+#
+# Hub ports (page 37): C right medium motor, D left medium motor, E large
+# motor at the front.
+#
+# The book shows the hub on its own in step 6 and builds the posts and the
+# caster under it in steps 7 to 13. The hub's first statement is in step 8,
+# where the first post goes into it, so step renders show the hub from step 8.
+
+parts:
+  # step 1
+  frame: {part: frame-7x11, color: magenta}
+  # step 2
+  fpin_l1: {part: pin-friction, color: black}
+  fpin_l2: {part: pin-friction, color: black}
+  fpin_l3: {part: pin-friction, color: black}
+  fpin_r1: {part: pin-friction, color: black}
+  fpin_r2: {part: pin-friction, color: black}
+  fpin_r3: {part: pin-friction, color: black}
+  # step 3
+  motor_l: {part: spike-medium-motor}
+  motor_r: {part: spike-medium-motor}
+  wpin_l1: {part: pin-friction, color: black}
+  wpin_l2: {part: pin-friction, color: black}
+  wpin_r1: {part: pin-friction, color: black}
+  wpin_r2: {part: pin-friction, color: black}
+  # step 4
+  axle_l: {part: axle-3, color: yellow}
+  axle_r: {part: axle-3, color: yellow}
+  # step 5
+  tpin_l1: {part: pin-friction, color: black}
+  tpin_l2: {part: pin-friction, color: black}
+  tpin_l5: {part: pin-friction, color: black}
+  tpin_l6: {part: pin-friction, color: black}
+  tpin_r1: {part: pin-friction, color: black}
+  tpin_r2: {part: pin-friction, color: black}
+  tpin_r5: {part: pin-friction, color: black}
+  tpin_r6: {part: pin-friction, color: black}
+  # step 6
+  hub: {part: spike-hub}
+  # step 7
+  post_a: {part: beam-3, color: yellow}
+  post_a_conn: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  post_b: {part: beam-3, color: yellow}
+  post_b_conn: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  # step 9
+  cpin_1: {part: pin-friction, color: black}
+  cpin_2: {part: pin-friction, color: black}
+  # step 10
+  caster_block: {part: beam-3x3-block, color: magenta}
+  cpin_3: {part: pin-friction, color: black}
+  cpin_4: {part: pin-friction, color: black}
+  # step 11
+  caster: {part: beam-H-3x5-ball-socket, color: medium-azure}
+  ball: {part: ball-19, color: white}
+  # step 12
+  caster_axle_pin: {part: axle-pin, color: tan}
+  # step 13
+  caster_clip: {part: cable-clip, color: yellow}
+  # step 15
+  beam_r: {part: beam-15, color: black}
+  beam_r_axle_pin: {part: axle-pin, color: tan}
+  # step 17
+  clip_r: {part: cable-clip, color: medium-azure}
+  # step 20
+  beam_l: {part: beam-15, color: black}
+  beam_l_axle_pin: {part: axle-pin, color: tan}
+  # step 22
+  clip_l: {part: cable-clip, color: bright-green}
+  # step 25
+  wheel_l: {part: wheel-56}
+  wheel_r: {part: wheel-56}
+  # step 26
+  cap_l: {part: technic-tooth, color: white}
+  cap_r: {part: technic-tooth, color: white}
+  # steps 27 to 31: the large motor with a gear, built on its own
+  lmotor: {part: spike-large-motor}
+  lmotor_axle: {part: axle-2, color: red}
+  lmotor_gear: {part: gear-12-double-bevel, color: black}
+  lpost_a: {part: beam-3, color: yellow}
+  lpost_a_conn: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  lpost_b: {part: beam-3, color: yellow}
+  lpost_b_conn: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  lpin_a1: {part: pin-friction, color: black}
+  lpin_a2: {part: pin-friction, color: black}
+  lpin_b1: {part: pin-friction, color: black}
+  lpin_b2: {part: pin-friction, color: black}
+
+anchor: frame
+
+connect:
+  # step 1 (page 3): the magenta 7x11 frame
+  - {place: frame, pose: {pos: [0, 0, 0], rot: [0, 0, 0]}, step: true}
+
+  # step 2 (page 4): three pins at each short end, standing up
+  - {insert: fpin_l1.a, into: frame.hole[7], step: true}
+  - {insert: fpin_l2.a, into: frame.hole[11]}
+  - {insert: fpin_l3.a, into: frame.hole[5]}
+  - {insert: fpin_r1.a, into: frame.hole[32]}
+  - {insert: fpin_r2.a, into: frame.hole[23]}
+  - {insert: fpin_r3.a, into: frame.hole[30]}
+
+  # step 3 (page 5): the medium motors lie on the pins, outputs out, and
+  # two pins go into opposite holes of each output
+  - {mount: motor_l.left[1], on: fpin_l1.b, step: true}
+  - {mount: motor_l.left[2], on: fpin_l2.b}
+  - {mount: motor_l.left[3], on: fpin_l3.b}
+  - {mount: motor_r.right[1], on: fpin_r1.b}
+  - {mount: motor_r.right[2], on: fpin_r2.b}
+  - {mount: motor_r.right[3], on: fpin_r3.b}
+  - {insert: wpin_l1.a, into: motor_l.output_pin[2]}
+  - {insert: wpin_l2.a, into: motor_l.output_pin[4]}
+  - {insert: wpin_r1.a, into: motor_r.output_pin[2]}
+  - {insert: wpin_r2.a, into: motor_r.output_pin[4]}
+
+  # step 4 (page 6): yellow 3 axles in the outputs
+  - {insert: axle_l, into: motor_l.output, at: 0.5, step: true}
+  - {insert: axle_r, into: motor_r.output, at: 0.5}
+
+  # step 5 (page 7): four pins in the top of each motor, two over the white
+  # part and two over the blue back
+  - {insert: tpin_l1.a, into: motor_l.right[1], step: true}
+  - {insert: tpin_l2.a, into: motor_l.right[2]}
+  - {insert: tpin_l5.a, into: motor_l.right[5]}
+  - {insert: tpin_l6.a, into: motor_l.right[6]}
+  - {insert: tpin_r1.a, into: motor_r.left[1]}
+  - {insert: tpin_r2.a, into: motor_r.left[2]}
+  - {insert: tpin_r5.a, into: motor_r.left[5]}
+  - {insert: tpin_r6.a, into: motor_r.left[6]}
+
+  # step 6 (page 8): the hub, turned upside down. It gets placed by the
+  # posts in step 8.
+  - {step: true}
+
+  # step 7 (page 9): a yellow 3 beam on the pins of each 1x3 pin connector
+  - {mount: post_a.hole[1], on: post_a_conn.pin[1], step: true}
+  - {mount: post_a.hole[3], on: post_a_conn.pin[3]}
+  - {mount: post_b.hole[1], on: post_b_conn.pin[1]}
+  - {mount: post_b.hole[3], on: post_b_conn.pin[3]}
+
+  # step 8 (page 10): the posts go into the corner holes at one end of the
+  # hub's bottom, connectors on the inside
+  - {insert: post_a_conn.pin[4], into: hub.bottom[12], angle: 270, step: true}
+  - {insert: post_b_conn.pin[2], into: hub.bottom[9], angle: 270}
+
+  # step 9 (page 11): two pins in the middle holes at the other end
+  - {insert: cpin_1.a, into: hub.bottom[2], step: true}
+  - {insert: cpin_2.a, into: hub.bottom[3]}
+
+  # step 10 (page 12): magenta 3x3 block on the pins, two pins in its side
+  # holes
+  - {mount: caster_block.hole[2], on: cpin_1.b, step: true}
+  - {mount: caster_block.hole[8], on: cpin_2.b}
+  - {insert: cpin_3.a, into: caster_block.hole[4]}
+  - {insert: cpin_4.a, into: caster_block.hole[6]}
+
+  # step 11 (page 13): ball caster on the block's pins, ball in the socket
+  - {mount: caster.bar_hole[1], on: cpin_3.b, step: true}
+  - {mount: caster.bar_hole[2], on: cpin_4.b}
+  - {insert: ball.ball, into: caster.socket}
+
+  # step 12 (page 14): tan axle pin in the middle hole of one side of the
+  # caster
+  - {insert: caster_axle_pin.pin, into: caster.hole[2], step: true}
+
+  # step 13 (page 15): yellow cable clip on the axle pin
+  - {mount: caster_clip.hole[1], on: caster_axle_pin.axle, step: true}
+
+  # step 14 (page 16): the hub goes on the inner pins of both motors
+  - {mount: hub.bottom[8], on: tpin_l2.b, step: true}
+  - {mount: hub.bottom[4], on: tpin_l6.b}
+  - {mount: hub.bottom[7], on: tpin_r2.b}
+  - {mount: hub.bottom[1], on: tpin_r6.b}
+
+  # step 15 (page 17): a 15 beam with an axle pin in hole 12, axle end up
+  - {insert: beam_r_axle_pin.pin, into: beam_r.hole[12], step: true}
+
+  # step 16 (page 18): the beam lies on the outer pins on top of the right
+  # motor, flush with the motor's back end, and on the free outer pin of the
+  # front post's connector. Holes 1 to 4 reach past the front.
+  - {mount: beam_r.hole[15], on: tpin_r5.b, step: true}
+  - {mount: beam_r.hole[7], on: tpin_r1.b}
+  - {mount: beam_r.hole[5], on: post_b_conn.pin[4]}
+
+  # step 17 (page 19): blue cable clip on the axle pin
+  - {mount: clip_r.hole[1], on: beam_r_axle_pin.axle, step: true}
+
+  # step 18 (page 20) and step 19 (page 21) route the right motor's cable
+  # through the clip and plug it into port C
+  - {step: true}
+  - {step: true}
+
+  # step 20 (page 22): the second 15 beam, axle pin in hole 4
+  - {insert: beam_l_axle_pin.pin, into: beam_l.hole[4], step: true}
+
+  # step 21 (page 23), model turned: the beam lies the same way on the left
+  # motor and the other post's connector
+  - {mount: beam_l.hole[1], on: tpin_l5.b, step: true}
+  - {mount: beam_l.hole[9], on: tpin_l1.b}
+  - {mount: beam_l.hole[11], on: post_a_conn.pin[2]}
+
+  # step 22 (page 24): green cable clip
+  - {mount: clip_l.hole[1], on: beam_l_axle_pin.axle, step: true}
+
+  # steps 23 and 24 (pages 25 and 26) route the left motor's cable through the
+  # clip into port D
+  - {step: true}
+  - {step: true}
+
+  # step 25 (page 27): wheels on the axles and the two pins in each output
+  - {mount: wheel_r.hole[2], on: wpin_r1.b, step: true}
+  - {mount: wheel_r.hole[8], on: wpin_r2.b}
+  - {mount: wheel_r.center, on: axle_r, at: 1.5}
+  - {mount: wheel_l.hole[2], on: wpin_l1.b}
+  - {mount: wheel_l.hole[8], on: wpin_l2.b}
+  - {mount: wheel_l.center, on: axle_l, at: 1.5}
+
+  # step 26 (page 28): white teeth on the axle ends as hub caps
+  - {mount: cap_r.hole[1], on: axle_r, at: 2.5, step: true}
+  - {mount: cap_l.hole[1], on: axle_l, at: 2.5}
+
+  # step 27 (page 29): the large motor upside down, a red 2 axle in the back
+  # of its output
+  - {insert: lmotor_axle, into: lmotor.output_back, at: 0.5, step: true}
+
+  # step 28 (page 30): 12-tooth double bevel gear on the axle
+  - {mount: lmotor_gear, on: lmotor_axle, at: 1.5, step: true}
+
+  # step 29 (page 31): two more yellow 3 beams on pin connectors
+  - {mount: lpost_a.hole[1], on: lpost_a_conn.pin[1], step: true}
+  - {mount: lpost_a.hole[3], on: lpost_a_conn.pin[3]}
+  - {mount: lpost_b.hole[1], on: lpost_b_conn.pin[1]}
+  - {mount: lpost_b.hole[3], on: lpost_b_conn.pin[3]}
+
+  # step 30 (page 32): black pins through the end holes of each connector
+  - {insert: lpin_a1.a, into: lpost_a_conn.hole[1], step: true}
+  - {insert: lpin_a2.a, into: lpost_a_conn.hole[3]}
+  - {insert: lpin_b1.a, into: lpost_b_conn.hole[1], side: "-"}
+  - {insert: lpin_b2.a, into: lpost_b_conn.hole[3], side: "-"}
+
+  # step 31 (page 33): the black pins go into the back holes of the white
+  # part on both sides of the large motor; the yellow beams sit in front of
+  # the connectors and the connectors' free pins point back
+  - {mount: lmotor.right[3], on: lpin_a1.b, step: true}
+  - {mount: lmotor.right[4], on: lpin_a2.b}
+  - {mount: lmotor.left[3], on: lpin_b1.b}
+  - {mount: lmotor.left[4], on: lpin_b2.b}
+
+  # step 32 (page 34): the large motor goes under the front of the hub. The
+  # upper free pin of each of its connectors goes into the front end hole of
+  # the post connector above it.
+  - {insert: lpost_a_conn.pin[4], into: post_a_conn.hole[3], side: "-", step: true}
+  - {insert: lpost_b_conn.pin[4], into: post_b_conn.hole[1], side: "-"}
+
+  # step 33 (page 35) plugs the large motor into port E and clips its cable
+  # into the yellow clip at the ball caster; step 34 (page 36) turns the model
+  - {step: true}
+  - {step: true}
+
+electronics:
+  hub: hub
+  ports: {C: motor_r, D: motor_l, E: lmotor}

@@ -1,0 +1,228 @@
+tdl: 0.1
+name: Automate It, book 1
+
+# Book 1 of Automate It: the hub, the yellow 11 x 19 base, an azure and two
+# magenta frames, the medium motor with a magenta block on its output, and
+# two towers. TDL step N is book step N (19 steps, pages 4 to 22).
+#
+# Coordinates are the hub's LDraw axes. The base runs from the hub's right
+# face (ports B, D, F) toward +X; the azure frame is at the far end. Base
+# hole numbers count across the 11 holes of a row, rows from the hub end.
+
+parts:
+  hub: {part: spike-hub}
+  # step 1
+  hub_pin_front: {part: pin-friction, color: black}
+  hub_pin_back: {part: pin-friction, color: black}
+  # step 2
+  base: {part: frame-11x19-base, color: yellow}
+  # step 3
+  motor_pin_1: {part: pin-friction, color: black}
+  motor_pin_2: {part: pin-friction, color: black}
+  motor_pin_3: {part: pin-friction, color: black}
+  motor_pin_4: {part: pin-friction, color: black}
+  block_axle_pin: {part: axle-pin, color: tan}
+  red_block: {part: cross-block-1x2, color: red}
+  # step 4
+  side_pin_l1: {part: pin-friction, color: black}
+  side_pin_l2: {part: pin-friction, color: black}
+  end_pin_1: {part: pin-friction, color: black}
+  end_pin_2: {part: pin-friction, color: black}
+  side_pin_r1: {part: pin-friction, color: black}
+  side_pin_r2: {part: pin-friction, color: black}
+  # step 5
+  azure_frame: {part: frame-11x15, color: medium-azure}
+  left_frame: {part: frame-7x11, color: magenta}
+  right_frame: {part: frame-7x11, color: magenta}
+  # step 6
+  bar_1: {part: beam-3, color: yellow}
+  bar_1_pin_a: {part: pin-friction, color: black}
+  bar_1_pin_b: {part: pin-friction, color: black}
+  bar_2: {part: beam-3, color: yellow}
+  bar_2_pin_a: {part: pin-friction, color: black}
+  bar_2_pin_b: {part: pin-friction, color: black}
+  # step 7
+  ball_1: {part: pin-towball, color: black}
+  ball_2: {part: pin-towball, color: black}
+  # step 8
+  motor: {part: spike-medium-motor}
+  motor_conn_r: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  motor_conn_l: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  # step 9
+  motor_l_r: {part: beam-L-3x5, color: medium-azure}
+  motor_l_l: {part: beam-L-3x5, color: medium-azure}
+  # step 10
+  out_pin_1: {part: pin-friction, color: black}
+  out_pin_2: {part: pin-friction, color: black}
+  # step 11
+  out_block: {part: beam-3x3-block, color: magenta}
+  # step 12
+  out_long_1: {part: pin-3-friction, color: blue}
+  out_long_2: {part: pin-3-friction, color: blue}
+  # tower A, steps 14 to 18
+  tower_a_bar: {part: beam-5, color: magenta}
+  tower_a_pin_1: {part: pin-3-friction, color: blue}
+  tower_a_pin_2: {part: pin-3-friction, color: blue}
+  tower_a_h: {part: beam-H-3x5, color: light-bluish-gray}
+  tower_a_conn_1: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  tower_a_block_1: {part: beam-3x3-block, color: black}
+  tower_a_conn_2: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  tower_a_block_2: {part: beam-3x3-block, color: black}
+  tower_a_axle_pin_1: {part: axle-pin, color: tan}
+  tower_a_axle_pin_2: {part: axle-pin, color: tan}
+  # tower B, steps 14 to 18
+  tower_b_bar: {part: beam-5, color: magenta}
+  tower_b_pin_1: {part: pin-3-friction, color: blue}
+  tower_b_pin_2: {part: pin-3-friction, color: blue}
+  tower_b_h: {part: beam-H-3x5, color: light-bluish-gray}
+  tower_b_conn_1: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  tower_b_block_1: {part: beam-3x3-block, color: black}
+  tower_b_conn_2: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  tower_b_block_2: {part: beam-3x3-block, color: black}
+  tower_b_axle_pin_1: {part: axle-pin, color: tan}
+  tower_b_axle_pin_2: {part: axle-pin, color: tan}
+
+anchor: hub
+
+connect:
+  # step 1 (page 4): two black pins in the bottom row of the hub's right face
+  # (ports B, D, F), one at each end
+  - {insert: hub_pin_front.a, into: hub.right[3], step: true}
+  - {insert: hub_pin_back.a, into: hub.right[8]}
+
+  # step 2 (page 5): the yellow 11 x 19 base goes on the two pins by side
+  # holes of one short end
+  - {mount: base.hole[10], on: hub_pin_front.b, step: true}
+  - {mount: base.hole[2], on: hub_pin_back.b}
+
+  # step 3 (page 6): four black pins standing in the base, a tan axle pin
+  # and a red cross block on it
+  - {insert: motor_pin_1.a, into: base.hole[103], step: true}
+  - {insert: motor_pin_2.a, into: base.hole[107]}
+  - {insert: motor_pin_3.a, into: base.hole[169]}
+  - {insert: motor_pin_4.a, into: base.hole[173]}
+  - {insert: block_axle_pin.pin, into: base.hole[54]}
+  - {mount: red_block.hole[1], on: block_axle_pin.axle}
+
+  # step 4 (page 7): six black pins in side holes at the far end of the base
+  - {insert: side_pin_l1.a, into: base.hole[188], step: true}
+  - {insert: side_pin_l2.a, into: base.hole[144]}
+  - {insert: end_pin_1.a, into: base.hole[200]}
+  - {insert: end_pin_2.a, into: base.hole[208]}
+  - {insert: side_pin_r1.a, into: base.hole[198]}
+  - {insert: side_pin_r2.a, into: base.hole[154]}
+
+  # step 5 (page 8): the azure frame on the end pins, a magenta frame on
+  # each pair of side pins
+  - {mount: azure_frame.hole[2], on: end_pin_1.b, step: true}
+  - {mount: azure_frame.hole[10], on: end_pin_2.b}
+  - {mount: left_frame.hole[2], on: side_pin_l1.b}
+  - {mount: left_frame.hole[6], on: side_pin_l2.b}
+  - {mount: right_frame.hole[2], on: side_pin_r1.b}
+  - {mount: right_frame.hole[6], on: side_pin_r2.b}
+
+  # step 6 (page 9): two yellow 3 beams, each with a black pin in both end
+  # holes
+  - {insert: bar_1_pin_a.a, into: bar_1.hole[1], step: true}
+  - {insert: bar_1_pin_b.a, into: bar_1.hole[3]}
+  - {insert: bar_2_pin_a.a, into: bar_2.hole[1]}
+  - {insert: bar_2_pin_b.a, into: bar_2.hole[3]}
+
+  # step 7 (page 10): the yellow beams go on the base by the end next to the
+  # azure frame, and a black towball pin goes into each far corner of the
+  # azure frame
+  - {insert: bar_1_pin_a.b, into: base.hole[207], step: true}
+  - {insert: bar_1_pin_b.b, into: base.hole[185]}
+  - {insert: bar_2_pin_a.b, into: base.hole[205]}
+  - {insert: bar_2_pin_b.b, into: base.hole[183]}
+  - {insert: ball_1.pin, into: azure_frame.hole[38]}
+  - {insert: ball_2.pin, into: azure_frame.hole[48]}
+
+  # step 8 (page 11): the medium motor, built on its own, with a gray 1 x 3
+  # connector on the bottom row of holes of each side face. The book builds
+  # the motor off the model and sets it on the base in step 13; the solver
+  # can't close the two-connector loop when the motor arrives through the
+  # base pins, so the motor is placed at its final pose here: output up,
+  # output end toward the azure frame, centered across the base.
+  - {place: motor, pose: {pos: [14, -2.5, 0], rot: [0, -90, 0]}, step: true}
+  - {insert: motor_conn_r.pin[1], into: motor.right[2]}
+  - {insert: motor_conn_r.pin[3], into: motor.right[4]}
+  - {insert: motor_conn_l.pin[1], into: motor.left[2]}
+  - {insert: motor_conn_l.pin[3], into: motor.left[4]}
+
+  # step 9 (page 12): an azure 3 x 5 L beam on the outer pins of each
+  # connector, the corner at the output end and the short arm up
+  - {mount: motor_l_r.hole[3], on: motor_conn_r.pin[2], step: true}
+  - {mount: motor_l_r.hole[1], on: motor_conn_r.pin[4]}
+  - {mount: motor_l_l.hole[3], on: motor_conn_l.pin[2], side: "-"}
+  - {mount: motor_l_l.hole[1], on: motor_conn_l.pin[4]}
+
+  # step 10 (page 13): two black pins in opposite pin holes of the output
+  - {insert: out_pin_1.a, into: motor.output_pin[1], step: true}
+  - {insert: out_pin_2.a, into: motor.output_pin[3]}
+
+  # step 11 (page 14): the magenta 3 x 3 block on the two pins
+  - {mount: out_block.hole[2], on: out_pin_1.b, step: true}
+  - {mount: out_block.hole[8], on: out_pin_2.b}
+
+  # step 12 (page 15): two blue long pins through the block's other two holes
+  # into the output
+  - {insert: out_long_1.a, into: motor.output_pin[2], step: true}
+  - {insert: out_long_1.b, into: out_block.hole[4]}
+  - {insert: out_long_2.a, into: motor.output_pin[4]}
+  - {insert: out_long_2.b, into: out_block.hole[6]}
+
+  # step 13 (page 16): the motor goes on the base. The back vertical holes of
+  # the two connectors go on the black pins nearer the hub. The two pins
+  # nearer the azure frame stay free in front of the motor.
+  - {insert: motor_pin_1.b, into: motor_conn_r.hole[3], step: true}
+  - {insert: motor_pin_2.b, into: motor_conn_l.hole[3]}
+
+  # two towers, built on their own. Step 14 (page 17): a blue long pin
+  # through each end hole of a magenta 5 beam
+  - {insert: tower_a_pin_1.b, into: tower_a_bar.hole[1], step: true}
+  - {insert: tower_a_pin_2.b, into: tower_a_bar.hole[5]}
+  - {insert: tower_b_pin_1.b, into: tower_b_bar.hole[1]}
+  - {insert: tower_b_pin_2.b, into: tower_b_bar.hole[5]}
+
+  # step 15 (page 18): a gray H beam on the pins, standing up
+  - {mount: tower_a_h.hole[1], on: tower_a_pin_1.c, step: true}
+  - {mount: tower_a_h.hole[7], on: tower_a_pin_2.c}
+  - {mount: tower_b_h.hole[3], on: tower_b_pin_1.c}
+  - {mount: tower_b_h.hole[9], on: tower_b_pin_2.c}
+
+  # step 16 (page 19): a gray 1 x 3 connector, pins down in the H beam's cross
+  # bar
+  - {insert: tower_a_conn_1.pin[1], into: tower_a_h.hole[4], side: "-", step: true}
+  - {insert: tower_a_conn_1.pin[3], into: tower_a_h.hole[6]}
+  - {insert: tower_b_conn_1.pin[1], into: tower_b_h.hole[4]}
+  - {insert: tower_b_conn_1.pin[3], into: tower_b_h.hole[6]}
+
+  # step 17 (page 20): a black 3 x 3 block on the connector, and a second
+  # connector on top of it
+  - {mount: tower_a_block_1.hole[1], on: tower_a_conn_1.pin[2], step: true}
+  - {mount: tower_a_block_1.hole[3], on: tower_a_conn_1.pin[4]}
+  - {insert: tower_a_conn_2.pin[1], into: tower_a_block_1.hole[7]}
+  - {insert: tower_a_conn_2.pin[3], into: tower_a_block_1.hole[9]}
+  - {mount: tower_b_block_1.hole[1], on: tower_b_conn_1.pin[2]}
+  - {mount: tower_b_block_1.hole[3], on: tower_b_conn_1.pin[4]}
+  - {insert: tower_b_conn_2.pin[1], into: tower_b_block_1.hole[7]}
+  - {insert: tower_b_conn_2.pin[3], into: tower_b_block_1.hole[9]}
+
+  # step 18 (page 21): a second black 3 x 3 block, and two tan axle pins in its
+  # top holes
+  - {mount: tower_a_block_2.hole[1], on: tower_a_conn_2.pin[2], step: true}
+  - {mount: tower_a_block_2.hole[3], on: tower_a_conn_2.pin[4]}
+  - {insert: tower_a_axle_pin_1.pin, into: tower_a_block_2.hole[7]}
+  - {insert: tower_a_axle_pin_2.pin, into: tower_a_block_2.hole[9]}
+  - {mount: tower_b_block_2.hole[1], on: tower_b_conn_2.pin[2]}
+  - {mount: tower_b_block_2.hole[3], on: tower_b_conn_2.pin[4]}
+  - {insert: tower_b_axle_pin_1.pin, into: tower_b_block_2.hole[7]}
+  - {insert: tower_b_axle_pin_2.pin, into: tower_b_block_2.hole[9]}
+
+  # step 19 (page 22): the towers go in the outer end of each magenta frame, the
+  # blue pins through the frame's end holes
+  - {insert: tower_a_pin_1.a, into: left_frame.hole[27], step: true}
+  - {insert: tower_a_pin_2.a, into: left_frame.hole[31]}
+  - {insert: tower_b_pin_1.a, into: right_frame.hole[27]}
+  - {insert: tower_b_pin_2.a, into: right_frame.hole[31]}

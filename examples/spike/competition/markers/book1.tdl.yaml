@@ -1,0 +1,49 @@
+tdl: 0.1
+name: Markers (competition ready)
+
+# Two identical field markers: a 56 mm wheel lying flat as the base, a
+# magenta 5 beam on two tan long pins, and a magenta 7x11 frame standing on
+# the pins. One book of 3 steps on pages 3 to 5. Page 1 shows the finished
+# markers and page 2 the set boxes. TDL step N is book step N (page N + 2).
+# The book builds both markers side by side, so the second one is placed 9
+# studs to the right of the first.
+
+parts:
+  # step 1
+  a_wheel: {part: wheel-56}
+  a_pin_1: {part: pin-3-smooth, color: tan}
+  a_pin_2: {part: pin-3-smooth, color: tan}
+  b_wheel: {part: wheel-56}
+  b_pin_1: {part: pin-3-smooth, color: tan}
+  b_pin_2: {part: pin-3-smooth, color: tan}
+  # step 2
+  a_beam: {part: beam-5, color: magenta}
+  b_beam: {part: beam-5, color: magenta}
+  # step 3
+  a_frame: {part: frame-7x11, color: magenta}
+  b_frame: {part: frame-7x11, color: magenta}
+
+anchor: a_wheel
+
+connect:
+  # step 1 (page 3): each wheel lies flat, and two tan long pins stand in the
+  # pin holes 2 studs on either side of the hub
+  - {place: a_wheel, pose: {pos: [0, 0, 0], rot: [-90, 0, 0]}, step: true}
+  - {place: b_wheel, pose: {pos: [9, 0, 0], rot: [-90, 0, 0]}}
+  - {insert: a_pin_1.a, into: a_wheel.hole[1]}
+  - {insert: a_pin_2.a, into: a_wheel.hole[9]}
+  - {insert: b_pin_1.a, into: b_wheel.hole[1]}
+  - {insert: b_pin_2.a, into: b_wheel.hole[9]}
+
+  # step 2 (page 4): a magenta 5 beam on the pins by its end holes
+  - {mount: a_beam.hole[1], on: a_pin_1.b, step: true}
+  - {mount: a_beam.hole[5], on: a_pin_2.b}
+  - {mount: b_beam.hole[1], on: b_pin_1.b}
+  - {mount: b_beam.hole[5], on: b_pin_2.b}
+
+  # step 3 (page 5): the 7x11 frame stands on the pin ends by the two edge
+  # holes 2 studs from the corners of one short side
+  - {mount: a_frame.hole[2], on: a_pin_1.c, step: true}
+  - {mount: a_frame.hole[6], on: a_pin_2.c}
+  - {mount: b_frame.hole[2], on: b_pin_1.c}
+  - {mount: b_frame.hole[6], on: b_pin_2.c}

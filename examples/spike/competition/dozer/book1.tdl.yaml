@@ -1,0 +1,220 @@
+tdl: 0.1
+name: Dozer
+
+# Dozer, an attachment for the Advanced Driving Base, one book (27 pages).
+# TDL step N is book step N on page N + 1. Page 1 shows the finished
+# attachment. Step 26 (page 27) puts it on the driving base; that step is in
+# dozer-on-adb.tdl.yaml.
+#
+# Coordinates are those of the magenta 3x3 block (the anchor), in LDraw axes
+# with -Y up. The black 5x7 frame lies flat around the block with its long
+# axis along Z. A 9L axle and a 6L axle, joined by a white axle joiner, run
+# along Z two studs above the frame on two yellow T-beams. Quarter gear rings
+# hang from both axle ends and carry the blade at their lower ends. The
+# 36-tooth gear under the frame turns the vertical axle, whose 12-tooth bevel
+# gear drives the 20-tooth gears on the long axle and so swings the rings.
+
+parts:
+  # steps 1 to 3
+  block: {part: beam-3x3-block, color: magenta}
+  block_pin_7: {part: pin-friction, color: black}
+  block_pin_9: {part: pin-friction, color: black}
+  joiner_7: {part: pin-joiner-round, color: yellow}
+  joiner_9: {part: pin-joiner-round, color: yellow}
+  frame: {part: frame-5x7, color: black}
+
+  # step 4: 3L pins through the frame's short sides
+  back_pin_1: {part: pin-3-friction, color: blue}
+  back_pin_3: {part: pin-3-friction, color: blue}
+  front_pin_7: {part: pin-3-friction, color: blue}
+  front_pin_9: {part: pin-3-friction, color: blue}
+
+  # steps 5 to 7: vertical axle
+  drive_axle: {part: axle-4, color: black}
+  drive_bush: {part: bush-half, color: yellow}
+  bevel_12: {part: gear-12-double-bevel, color: tan}
+  gear_36: {part: gear-36-double-bevel, color: light-bluish-gray}
+
+  # steps 8 to 13: long axle
+  long_axle: {part: axle-9, color: light-bluish-gray}
+  long_joiner: {part: axle-joiner-ridged, color: white}
+  stop_block: {part: cross-block-1x3-pins, color: red}
+  stop_ball: {part: pin-towball, color: black}
+  mid_bush: {part: bush, color: light-bluish-gray}
+  gear_20_a: {part: gear-20-double-bevel, color: tan}
+  gear_20_b: {part: gear-20-double-bevel, color: tan}
+  back_t: {part: beam-T-3x3, color: yellow}
+  back_bush: {part: bush, color: light-bluish-gray}
+  front_axle: {part: axle-6, color: red}
+
+  # step 15
+  front_t: {part: beam-T-3x3, color: yellow}
+  front_bush: {part: bush, color: light-bluish-gray}
+
+  # step 16: inner gear rings
+  back_ring: {part: gear-ring-quarter, color: black}
+  front_ring: {part: gear-ring-quarter, color: black}
+  back_ring_bush: {part: bush, color: light-bluish-gray}
+  front_ring_bush: {part: bush, color: light-bluish-gray}
+
+  # steps 17 to 19: cross blocks at the lower ends of the rings
+  back_foot: {part: cross-block-2x2-split, color: black}
+  front_foot: {part: cross-block-2x2-split, color: black}
+  back_foot_axle: {part: axle-2, color: red}
+  front_foot_axle: {part: axle-2, color: red}
+  back_foot_pin_2: {part: pin-friction, color: black}
+  back_foot_pin_3: {part: pin-friction, color: black}
+  front_foot_pin_2: {part: pin-friction, color: black}
+  front_foot_pin_3: {part: pin-friction, color: black}
+
+  # steps 20 and 21: outer gear rings
+  back_ring_pin_8: {part: pin, color: light-bluish-gray}
+  back_ring_pin_4: {part: pin, color: light-bluish-gray}
+  front_ring_pin_8: {part: pin, color: light-bluish-gray}
+  front_ring_pin_4: {part: pin, color: light-bluish-gray}
+  back_ring_2: {part: gear-ring-quarter, color: black}
+  front_ring_2: {part: gear-ring-quarter, color: black}
+
+  # steps 22 to 24: blade
+  blade_back: {part: beam-11, color: magenta}
+  blade_pin_2: {part: pin-3-smooth, color: tan}
+  blade_pin_10: {part: pin-3-smooth, color: tan}
+  blade_beam: {part: beam-15, color: black}
+  blade_panel: {part: panel-curved-3x11, color: medium-azure}
+
+anchor: block
+
+connect:
+  # step 1 (page 2): two pins in the holes of one side face of the block
+  - {insert: block_pin_7.a, into: block.hole[7], step: true}
+  - {insert: block_pin_9.a, into: block.hole[9]}
+
+  # step 2 (page 3): a round pin joiner on each pin
+  - {mount: joiner_7.hole[1], on: block_pin_7.b, step: true}
+  - {mount: joiner_9.hole[1], on: block_pin_9.b}
+
+  # step 3 (page 4): the frame goes around the block. It is held by the pins
+  # of step 4.
+  - {step: true}
+
+  # step 4 (page 5): 3L pins from outside through the frame's short sides,
+  # into the block's other side face at the back and into the joiners at the
+  # front. One stud of each pin sticks out.
+  - {insert: back_pin_1.a, into: block.hole[1], step: true}
+  - {insert: back_pin_3.a, into: block.hole[3]}
+  - {mount: frame.hole[4], on: back_pin_1.b, side: "-"}
+  - {mount: frame.hole[2], on: back_pin_3.b}
+  - {insert: front_pin_7.a, into: joiner_7.hole[2], side: "-"}
+  - {insert: front_pin_9.a, into: joiner_9.hole[2], side: "-"}
+  - {insert: front_pin_7.b, into: frame.hole[19]}
+  - {insert: front_pin_9.b, into: frame.hole[17]}
+
+  # steps 5 to 7 (pages 6 to 8): yellow half bush on one end of a 4L axle and
+  # the 12-tooth gear against it; the axle goes down through the block's
+  # center hole and the 36-tooth gear goes on underneath. Half a stud of
+  # axle sticks out under the 36-tooth gear; on the driving base it goes
+  # into a hole of the magenta block under the hub. Stacked this way, the
+  # top of this axle reaches the 9L axle above it (E301), which the book's
+  # pictures don't show; the stack is kept as the book draws it.
+  - {insert: drive_axle, into: block.hole[5], at: 2, flip: true, step: true}
+  - {mount: drive_bush, on: drive_axle, at: 0.25}
+  - {mount: bevel_12, on: drive_axle, at: 1, step: true}
+  - {mount: gear_36, on: drive_axle, at: 3, step: true}
+
+  # step 8 (page 9): white axle joiner on one end of the 9L axle
+  - {mount: long_joiner.hole[1], on: long_axle, at: 8.5, step: true}
+
+  # step 9 (page 10): red cross block next to the joiner, its axle hole on
+  # the axle and its pin holes above
+  - {mount: stop_block.hole[1], on: long_axle, at: 7.5, spin: 270, step: true}
+
+  # step 10 (page 11)
+  - {mount: mid_bush, on: long_axle, at: 6.5, step: true}
+
+  # step 11 (page 12): two 20-tooth gears
+  - {mount: gear_20_b, on: long_axle, at: 5.5, step: true}
+  - {mount: gear_20_a, on: long_axle, at: 4.5}
+
+  # step 12 (page 13): T-beam by the top hole of its stem, then a bush
+  - {mount: back_t.hole[2], on: long_axle, at: 3.5, side: "-", step: true}
+  - {mount: back_bush, on: long_axle, at: 2.5}
+
+  # step 13 (page 14): towball pin in the red block's top hole, ball to the
+  # back; red 6L axle in the joiner's free end
+  - {insert: stop_ball.pin, into: stop_block.hole[3], side: "-", step: true}
+  - {insert: front_axle, into: long_joiner.hole[2], at: 0.5}
+
+  # step 14 (page 15): the T-beam's cross bar goes onto the back 3L pins, so
+  # the axle runs along the frame two studs above it
+  - {mount: back_t.hole[1], on: back_pin_1.c, step: true}
+  - {mount: back_t.hole[5], on: back_pin_3.c}
+
+  # step 15 (page 16): second T-beam on the red axle and onto the front pins,
+  # then a bush
+  - {mount: front_t.hole[2], on: front_axle, at: 2.5, step: true}
+  - {mount: front_t.hole[1], on: front_pin_9.c}
+  - {mount: front_t.hole[5], on: front_pin_7.c}
+  - {mount: front_bush, on: front_axle, at: 3.5}
+
+  # step 16 (page 17): a gear ring hangs from each axle end by one of its end
+  # axle tabs, lower end toward -Z. The two rings are mirror images of each
+  # other in use: the back ring hangs from tab 11 and the front ring from
+  # tab 1. The tabs are half a stud thick. A bush goes on each axle end. The
+  # bush is written half a stud out from the ring, where it ends up once the
+  # outer ring's tab is fitted in step 21.
+  - {mount: back_ring.hole[11], on: long_axle, at: 1.75, step: true}
+  - {mount: back_ring_bush, on: long_axle, at: 0.5}
+  - {mount: front_ring.hole[1], on: front_axle, at: 4.25, side: "-", angle: 90}
+  - {mount: front_ring_bush, on: front_axle, at: 5.5}
+
+  # step 17 (page 18): red 2L axle in one end of each split cross block, one
+  # stud sticking out
+  - {insert: back_foot_axle, into: back_foot.hole[4], at: 0.75, flip: true, step: true}
+  - {insert: front_foot_axle, into: front_foot.hole[4], at: 0.75, flip: true, spin: 90}
+
+  # step 18 (page 19): pins up in the two pin holes of each cross block
+  - {insert: back_foot_pin_2.a, into: back_foot.hole[2], step: true}
+  - {insert: back_foot_pin_3.a, into: back_foot.hole[3]}
+  - {insert: front_foot_pin_2.a, into: front_foot.hole[2]}
+  - {insert: front_foot_pin_3.a, into: front_foot.hole[3]}
+
+  # step 19 (page 20): the red axles go into the rings' lower tabs. The back
+  # cross block is outside its ring and the front one inside its ring.
+  - {mount: back_ring.hole[1], on: back_foot_axle, at: 1.75, step: true}
+  - {mount: front_ring.hole[11], on: front_foot_axle, at: 1.25, side: "-"}
+
+  # step 20 (page 21): pins in two holes of each ring, sticking out
+  - {insert: back_ring_pin_8.a, into: back_ring.hole[8], side: "-", step: true}
+  - {insert: back_ring_pin_4.a, into: back_ring.hole[4], side: "-"}
+  - {insert: front_ring_pin_4.a, into: front_ring.hole[4], side: "-"}
+  - {insert: front_ring_pin_8.a, into: front_ring.hole[8], side: "-"}
+
+  # step 21 (page 22): an outer ring on each pair of pins, turned over
+  # against the inner ring, so its end tabs go on the axles next to the
+  # inner ring's tabs
+  - {mount: back_ring_2.hole[4], on: back_ring_pin_8.b, step: true}
+  - {mount: back_ring_2.hole[8], on: back_ring_pin_4.b}
+  - {mount: front_ring_2.hole[8], on: front_ring_pin_4.b}
+  - {mount: front_ring_2.hole[4], on: front_ring_pin_8.b}
+
+  # step 22 (page 23): tan 3L pins in holes 2 and 10 of the magenta 11 beam
+  - {insert: blade_pin_2.a, into: blade_back.hole[2], step: true}
+  - {insert: blade_pin_10.a, into: blade_back.hole[10]}
+
+  # step 23 (page 24): black 15 beam on the pins, holes 4 and 12
+  - {mount: blade_beam.hole[4], on: blade_pin_2.b, step: true}
+  - {mount: blade_beam.hole[12], on: blade_pin_10.b}
+
+  # step 24 (page 25): curved panel on the pins' free ends
+  - {mount: blade_panel.hole[3], on: blade_pin_2.c, step: true}
+  - {mount: blade_panel.hole[12], on: blade_pin_10.c}
+
+  # step 25 (page 26): the blade's 15 beam goes onto the cross blocks' pins.
+  # The book uses holes 1, 2, 14 and 15, but the ring and axle stack above
+  # puts the two pairs of pins 12 studs apart, so holes 13 and 14 are used at
+  # the front; the end of the magenta 11 beam then overlaps the front cross
+  # block (E301).
+  - {mount: blade_beam.hole[1], on: back_foot_pin_2.b, step: true}
+  - {mount: blade_beam.hole[2], on: back_foot_pin_3.b}
+  - {mount: blade_beam.hole[13], on: front_foot_pin_2.b}
+  - {mount: blade_beam.hole[14], on: front_foot_pin_3.b}

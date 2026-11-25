@@ -1,0 +1,18 @@
+tdl: 0.1
+name: Driving Base with Color Sensor (competition ready)
+
+# The finished model: book1.tdl.yaml, the only book.
+
+imports:
+  book1: book1.tdl.yaml
+
+parts: {}
+
+anchor: book1/base/frame
+
+connect:
+  - {use: book1, as: book1}
+
+electronics:
+  hub: book1/base/hub
+  ports: {B: book1/sensor, C: book1/base/motor_r, D: book1/base/motor_l, E: book1/base/lmotor}

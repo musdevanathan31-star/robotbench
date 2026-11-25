@@ -1,0 +1,16 @@
+tdl: 0.1
+name: Veggie Love
+
+# The finished model is book 2, which imports book 1.
+
+imports:
+  full: book2.tdl.yaml
+
+anchor: full/base/hub
+
+connect:
+  - {use: full, as: full}
+
+electronics:
+  hub: full/base/hub
+  ports: {E: full/carriage/motor}

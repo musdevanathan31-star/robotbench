@@ -1,0 +1,18 @@
+tdl: 0.1
+name: Out of Order
+
+# The finished model. It is the one book, book1.tdl.yaml.
+
+imports:
+  book1: book1.tdl.yaml
+
+parts: {}
+
+anchor: model/plate
+
+connect:
+  - {use: book1, as: model}
+
+electronics:
+  hub: model/hub
+  ports: {A: model/motor_r, C: model/motor_c, E: model/motor_l, F: model/distance_sensor}

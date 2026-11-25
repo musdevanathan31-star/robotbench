@@ -1,0 +1,308 @@
+tdl: 0.1
+name: Out of Order, book 1
+
+# SPIKE Prime lesson model "Out of Order" (one book, 39 steps, step N on
+# page N + 3). A yellow 11 x 19 base plate carries the hub at one end and two
+# black 3 x 11 panels along its long edges. Under the plate hang two medium
+# motors with 56 mm wheels, the distance sensor between them, and a third
+# medium motor with two small rims and tires under the hub end. Steps 35 to
+# 39 build a separate bridge of plates and bricks that is not joined to the
+# robot.
+#
+# Coordinates are those of the base plate, in LDraw axes with -Y up. Plate
+# hole n is in column k = (n - 1) % 11 (x = -100 + 20 k LDU) and row
+# p = (n - 1) // 11 (z = -180 + 20 p LDU). The hub sits on rows 0 to 6 with
+# its long axis along X. The free end of the plate (rows 7 to 18, +Z) is the
+# front, where the distance sensor and the wheels are.
+#
+# Not matched to the book:
+# - The underside follows the book in its parts and in what holds what, but
+#   most hole positions are estimates: the 3 x 3 blocks, the magenta 11 beam
+#   and the H beam (steps 6 to 12), the two cable guides (steps 13 to 20),
+#   the motors and the black 15 beam.
+# - The third motor's tires use tire-23; the book's black tires on the small
+#   white rims may be a different tire.
+# - The bridge (steps 35 to 38) stands free; it is placed beside the robot.
+
+parts:
+  plate: {part: frame-11x19-base, color: yellow}
+  # step 1
+  hub_pin_1: {part: pin-friction, color: black}
+  hub_pin_2: {part: pin-friction, color: black}
+  hub_pin_3: {part: pin-friction, color: black}
+  hub_pin_4: {part: pin-friction, color: black}
+  # step 2
+  hub: {part: spike-hub}
+  # step 3
+  panel_pin_1: {part: pin-friction, color: black}
+  panel_pin_2: {part: pin-friction, color: black}
+  panel_pin_3: {part: pin-friction, color: black}
+  panel_pin_4: {part: pin-friction, color: black}
+  # step 4
+  panel_l: {part: panel-3x11, color: black}
+  panel_r: {part: panel-3x11, color: black}
+  # step 5: pins in the underside
+  under_pin_1: {part: pin-friction, color: black}
+  under_pin_2: {part: pin-friction, color: black}
+  under_pin_3: {part: pin-friction, color: black}
+  under_pin_4: {part: pin-friction, color: black}
+  under_pin_5: {part: pin-friction, color: black}
+  under_pin_6: {part: pin-friction, color: black}
+  # steps 6 and 7: two 3 x 3 blocks with pins
+  blk_1: {part: beam-3x3-block, color: magenta}
+  blk_2: {part: beam-3x3-block, color: magenta}
+  blk_1_pin_a: {part: pin-friction, color: black}
+  blk_1_pin_b: {part: pin-friction, color: black}
+  blk_2_pin_a: {part: pin-friction, color: black}
+  blk_2_pin_b: {part: pin-friction, color: black}
+  blk_1_top: {part: pin-friction, color: black}
+  blk_2_top: {part: pin-friction, color: black}
+  # step 9
+  edge_pin_1: {part: pin-friction, color: black}
+  edge_pin_2: {part: pin-friction, color: black}
+  edge_pin_3: {part: pin-friction, color: black}
+  edge_pin_4: {part: pin-friction, color: black}
+  # step 10
+  end_beam: {part: beam-11, color: magenta}
+  h_beam: {part: beam-H-3x5, color: light-bluish-gray}
+  # step 11
+  h_pin_1: {part: pin-friction, color: black}
+  h_pin_2: {part: pin-friction, color: black}
+  h_pin_3: {part: pin-friction, color: black}
+  h_pin_4: {part: pin-friction, color: black}
+  # step 12
+  blk_3: {part: beam-3x3-block, color: magenta}
+  blk_4: {part: beam-3x3-block, color: magenta}
+  # steps 13 to 15: first cable guide
+  guide_1: {part: beam-3, color: yellow}
+  guide_1_pin_a: {part: pin-friction, color: black}
+  guide_1_pin_b: {part: pin-friction, color: black}
+  guide_1_axle: {part: axle-3, color: black}
+  guide_1_clip_a: {part: cross-block-1x2, color: magenta}
+  guide_1_clip_b: {part: cross-block-1x2, color: blue}
+  # steps 17 to 19: second cable guide
+  guide_2: {part: beam-3, color: yellow}
+  guide_2_pin_a: {part: pin-friction, color: black}
+  guide_2_pin_b: {part: pin-friction, color: black}
+  guide_2_axle: {part: axle-3, color: light-bluish-gray}
+  guide_2_clip: {part: cross-block-1x2, color: yellow}
+  # step 21
+  motor_l: {part: spike-medium-motor}
+  # step 22
+  distance_sensor: {part: spike-distance-sensor}
+  # step 24
+  motor_r: {part: spike-medium-motor}
+  # step 25
+  bar_pin_1: {part: pin-friction, color: black}
+  bar_pin_2: {part: pin-friction, color: black}
+  bar_pin_3: {part: pin-friction, color: black}
+  bar_pin_4: {part: pin-friction, color: black}
+  # step 26
+  bar: {part: beam-15, color: black}
+  # step 27
+  motor_c: {part: spike-medium-motor}
+  motor_c_pin_1: {part: axle-pin, color: tan}
+  motor_c_pin_2: {part: axle-pin, color: tan}
+  # steps 28 and 29
+  rim_1: {part: wheel-18, color: white}
+  rim_2: {part: wheel-18, color: white}
+  tire_1: {part: tire-23, color: black}
+  tire_2: {part: tire-23, color: black}
+  # steps 32 and 33
+  wheel_l: {part: wheel-56}
+  wheel_r: {part: wheel-56}
+  wheel_l_pin_1: {part: pin-friction, color: black}
+  wheel_l_pin_2: {part: pin-friction, color: black}
+  wheel_r_pin_1: {part: pin-friction, color: black}
+  wheel_r_pin_2: {part: pin-friction, color: black}
+  # steps 35 to 38: the bridge
+  bridge_plate_1: {part: plate-2x16, color: magenta}
+  bridge_plate_2: {part: plate-2x16, color: magenta}
+  bridge_yellow_1: {part: ldraw:3001, color: yellow}
+  bridge_yellow_2: {part: ldraw:3001, color: yellow}
+  bridge_green_1: {part: ldraw:3001, color: green}
+  bridge_green_2: {part: ldraw:3001, color: green}
+  bridge_blue_1: {part: ldraw:3001, color: blue}
+  bridge_blue_2: {part: ldraw:3001, color: blue}
+
+anchor: plate
+
+connect:
+  # step 1 (page 4): four pins at the corners of the hub's place, rows 0
+  # and 6
+  - {insert: hub_pin_1.a, into: plate.hole[1], step: true}
+  - {insert: hub_pin_2.a, into: plate.hole[11]}
+  - {insert: hub_pin_3.a, into: plate.hole[67]}
+  - {insert: hub_pin_4.a, into: plate.hole[77]}
+
+  # step 2 (page 5): the hub on those pins, its long side across the plate
+  - {mount: hub.bottom[9], on: hub_pin_1.b, step: true}
+  - {mount: hub.bottom[1], on: hub_pin_2.b}
+  - {mount: hub.bottom[12], on: hub_pin_3.b}
+  - {mount: hub.bottom[4], on: hub_pin_4.b}
+
+  # step 3 (page 6): two pins along each long edge of the free end
+  - {insert: panel_pin_1.a, into: plate.hole[111], step: true}
+  - {insert: panel_pin_2.a, into: plate.hole[177]}
+  - {insert: panel_pin_3.a, into: plate.hole[121]}
+  - {insert: panel_pin_4.a, into: plate.hole[187]}
+
+  # step 4 (page 7): a black panel stands on each pair, flush with the edge
+  - {mount: panel_l.hole[7], on: panel_pin_1.b, step: true}
+  - {mount: panel_l.hole[31], on: panel_pin_2.b}
+  - {mount: panel_r.hole[7], on: panel_pin_3.b}
+  - {mount: panel_r.hole[31], on: panel_pin_4.b}
+
+  # step 5 (page 8), model turned over: six pins in the underside, two for
+  # each motor and two for the 3 x 3 blocks that carry the sensor
+  - {insert: under_pin_1.a, into: plate.hole[57], side: "-", step: true}
+  - {insert: under_pin_2.a, into: plate.hole[145], side: "-"}
+  - {insert: under_pin_3.a, into: plate.hole[65], side: "-"}
+  - {insert: under_pin_4.a, into: plate.hole[153], side: "-"}
+  - {insert: under_pin_5.a, into: plate.hole[168], side: "-"}
+  - {insert: under_pin_6.a, into: plate.hole[174], side: "-"}
+
+  # steps 6 and 7 (pages 9 and 10): two pins in the face of each 3 x 3 block
+  # and one in its side
+  - {insert: blk_1_pin_a.a, into: blk_1.hole[5], step: true}
+  - {insert: blk_1_pin_b.a, into: blk_1.hole[9]}
+  - {insert: blk_2_pin_a.a, into: blk_2.hole[5]}
+  - {insert: blk_2_pin_b.a, into: blk_2.hole[9]}
+  - {insert: blk_1_top.a, into: blk_1.hole[7], step: true}
+  - {insert: blk_2_top.a, into: blk_2.hole[7]}
+
+  # step 8 (page 11): the blocks hang from the underside pins on their side
+  # pins, standing upright, faces toward the front
+  - {mount: blk_1.hole[3], on: under_pin_5.b, angle: 0, step: true}
+  - {mount: blk_2.hole[3], on: under_pin_6.b, angle: 0}
+
+  # step 9 (page 12): pins in the underside at the hub end
+  - {insert: edge_pin_1.a, into: plate.hole[13], side: "-", step: true}
+  - {insert: edge_pin_2.a, into: plate.hole[21], side: "-"}
+  - {insert: edge_pin_3.a, into: plate.hole[38], side: "-"}
+  - {insert: edge_pin_4.a, into: plate.hole[40], side: "-"}
+
+  # step 10 (page 13): the magenta 11 beam across the hub end and the gray H
+  # beam behind it
+  - {mount: end_beam.hole[2], on: edge_pin_1.b, step: true}
+  - {mount: end_beam.hole[10], on: edge_pin_2.b}
+  - {mount: h_beam.hole[3], on: edge_pin_3.b}
+  - {mount: h_beam.hole[1], on: edge_pin_4.b}
+
+  # step 11 (page 14): pins in the H beam and in the 11 beam, pointing down
+  - {insert: h_pin_1.a, into: h_beam.hole[7], step: true}
+  - {insert: h_pin_2.a, into: h_beam.hole[9]}
+  - {insert: h_pin_3.a, into: end_beam.hole[5]}
+  - {insert: h_pin_4.a, into: end_beam.hole[7]}
+
+  # step 12 (page 15): two more 3 x 3 blocks, one under the H beam and one
+  # under the 11 beam
+  - {mount: blk_3.hole[4], on: h_pin_1.b, step: true}
+  - {mount: blk_3.hole[6], on: h_pin_2.b}
+  - {mount: blk_4.hole[4], on: h_pin_3.b}
+  - {mount: blk_4.hole[6], on: h_pin_4.b}
+
+  # steps 13 to 15 (pages 16 to 18): first cable guide, a yellow 3 beam with
+  # two pins, a black axle and two cross blocks
+  - {insert: guide_1_pin_a.a, into: guide_1.hole[1], step: true}
+  - {insert: guide_1_pin_b.a, into: guide_1.hole[3]}
+  - {insert: guide_1_axle, into: guide_1.hole[2], at: 0.5, side: "-", step: true}
+  - {mount: guide_1_clip_a.hole[1], on: guide_1_axle, at: 1.5, step: true}
+  - {mount: guide_1_clip_b.hole[1], on: guide_1_axle, at: 2.5}
+
+  # step 16 (page 19): the guide goes on the side of the third block
+  - {insert: guide_1_pin_a.b, into: blk_3.hole[1], step: true}
+  - {insert: guide_1_pin_b.b, into: blk_3.hole[3]}
+
+  # steps 17 to 19 (pages 20 to 22): second cable guide
+  - {insert: guide_2_pin_a.a, into: guide_2.hole[1], step: true}
+  - {insert: guide_2_pin_b.a, into: guide_2.hole[3]}
+  - {insert: guide_2_axle, into: guide_2.hole[2], at: 0.5, side: "-", step: true}
+  - {mount: guide_2_clip.hole[1], on: guide_2_axle, at: 1.5, step: true}
+
+  # step 20 (page 23): the guide goes on the side of the third block, on the
+  # other side
+  - {insert: guide_2_pin_a.b, into: blk_3.hole[7], step: true}
+  - {insert: guide_2_pin_b.b, into: blk_3.hole[9]}
+
+  # step 21 (page 24): the left medium motor on its two underside pins,
+  # output facing outward, cable to port E
+  - {mount: motor_l.left[2], on: under_pin_2.b, step: true}
+  - {mount: motor_l.left[6], on: under_pin_1.b}
+
+  # steps 22 and 23 (pages 25 and 26): the distance sensor on the four
+  # pins of the first two blocks, facing the front
+  - {mount: distance_sensor.back[1], on: blk_1_pin_a.b, step: true}
+  - {mount: distance_sensor.back[2], on: blk_2_pin_a.b}
+  - {step: true}
+
+  # step 24 (page 27): the right medium motor, cable to port A
+  - {mount: motor_r.right[2], on: under_pin_4.b, step: true}
+  - {mount: motor_r.right[6], on: under_pin_3.b}
+
+  # step 25 (page 28): two pins in the top of each motor's back end
+  - {insert: bar_pin_1.a, into: motor_l.right[6], step: true}
+  - {insert: bar_pin_2.a, into: motor_l.right[5]}
+  - {insert: bar_pin_3.a, into: motor_r.left[6]}
+  - {insert: bar_pin_4.a, into: motor_r.left[5]}
+
+  # step 26 (page 29): a black 15 beam across both motors
+  - {mount: bar.hole[4], on: bar_pin_1.b, step: true}
+  - {mount: bar.hole[12], on: bar_pin_3.b}
+  - {mount: bar.hole[2], on: bar_pin_2.b}
+  - {mount: bar.hole[14], on: bar_pin_4.b}
+
+  # step 27 (page 30): the third motor with two tan axle pins
+  - {insert: motor_c_pin_1.pin, into: motor_c.left[5], step: true}
+  - {insert: motor_c_pin_2.pin, into: motor_c.right[5]}
+
+  # steps 28 to 30 (pages 31 to 33): a rim and tire on each side of the
+  # third motor, on the tan axle pins in its back end
+  - {mount: rim_1, on: motor_c_pin_1.axle, step: true}
+  - {mount: rim_2, on: motor_c_pin_2.axle}
+  - {mount: tire_1.tire, on: rim_1.rim, step: true}
+  - {mount: tire_2.tire, on: rim_2.rim}
+  - {step: true}
+
+  # step 31 (page 34): the third motor goes under the hub end, pinned by
+  # its bottom face to the 3 x 3 block under the 11 beam, lying across the
+  # plate
+  - {join: [blk_4.hole[5], motor_c.bottom[1]], angle: 90, step: true}
+
+  # steps 32 and 33 (pages 35 and 36): two pins in each wheel
+  - {step: true}
+  - {insert: wheel_l_pin_1.a, into: wheel_l.hole[2], step: true}
+  - {insert: wheel_l_pin_2.a, into: wheel_l.hole[8]}
+  - {insert: wheel_r_pin_1.a, into: wheel_r.hole[2]}
+  - {insert: wheel_r_pin_2.a, into: wheel_r.hole[8]}
+
+  # step 34 (page 37), model turned back over: the wheels on the motor
+  # outputs
+  - {insert: wheel_l_pin_1.b, into: motor_l.output_pin[1], step: true}
+  - {insert: wheel_l_pin_2.b, into: motor_l.output_pin[3]}
+  - {insert: wheel_r_pin_1.b, into: motor_r.output_pin[1]}
+  - {insert: wheel_r_pin_2.b, into: motor_r.output_pin[3]}
+
+  # steps 35 to 38 (pages 38 to 41): the bridge. Two magenta 2 x 16 plates
+  # side by side, a yellow brick across each end on top, and under each end
+  # a blue brick on a green brick. The plates have no anti-stud connectors in
+  # the catalog, so the plates and the green bricks are placed with a pose.
+  - {place: bridge_plate_1, pose: {pos: [0, 0, 16], rot: [0, 0, 0]}, step: true}
+  - {place: bridge_plate_2, pose: {pos: [0, 0, 18], rot: [0, 0, 0]}}
+  - {mount: bridge_yellow_1.hole[1], on: bridge_plate_1.stud[32], step: true}
+  - {mount: bridge_yellow_1.hole[7], on: bridge_plate_2.stud[16]}
+  - {mount: bridge_yellow_2.hole[1], on: bridge_plate_1.stud[17]}
+  - {mount: bridge_yellow_2.hole[7], on: bridge_plate_2.stud[1]}
+  - {place: bridge_green_1, pose: {pos: [-7, 1.6, 17], rot: [0, 90, 0]}, step: true}
+  - {place: bridge_green_2, pose: {pos: [7, 1.6, 17], rot: [0, 90, 0]}}
+  - {mount: bridge_blue_1.hole[1], on: bridge_green_1.stud[8], step: true}
+  - {mount: bridge_blue_1.hole[7], on: bridge_green_1.stud[5]}
+  - {mount: bridge_blue_2.hole[1], on: bridge_green_2.stud[8]}
+  - {mount: bridge_blue_2.hole[7], on: bridge_green_2.stud[5]}
+
+  # step 39 (page 42): the finished model beside the bridge
+  - {step: true}
+
+electronics:
+  hub: hub
+  ports: {A: motor_r, C: motor_c, E: motor_l, F: distance_sensor}

@@ -1,0 +1,218 @@
+tdl: 0.1
+name: Ideas the LEGO Way
+
+# SPIKE Prime lesson model "Ideas the LEGO Way", one book of 35 steps. TDL
+# step N is book step N; page N + 2 shows step N.
+#
+# A yellow 11 x 19 base with a bird on a turning 36-tooth gear and a crane of
+# three beams on a magenta block. The base is the anchor.
+#
+# Placed by pose (System parts with no matching connectors in the catalog):
+# the two black 2 x 8 plates, the two yellow slopes, the four round tiles and
+# the eye brick. The tiles sit 0.2 stud high so their underside does not
+# overlap the plate studs in the collision check.
+#
+# Known differences from the book:
+# - The bird stands on one of the two plates, its four stand pins in a row,
+#   where the book has it over the middle of both plates. Both slopes are on
+#   the other plate's outer row for the same reason.
+# - The second yellow brick of step 17 is stacked on the first instead of
+#   lying on top of the body.
+# - The eye tiles and pupils (steps 26 and 27) are not modeled, and the eye
+#   brick is placed, not pinned to the head.
+
+parts:
+  base: {part: frame-11x19-base, color: yellow}
+  post_pin_1: {part: pin-friction, color: black}
+  post_pin_2: {part: pin-friction, color: black}
+  gear_pin: {part: axle-pin, color: tan}
+  gear: {part: gear-36-double-bevel, color: light-bluish-gray}
+  post_block: {part: beam-3x3-block, color: magenta}
+  post_block_pin: {part: pin-friction, color: black}
+  turn_brick: {part: brick-2x4-axle-holes, color: yellow}
+  turn_pin_1: {part: axle-pin, color: tan}
+  turn_pin_2: {part: axle-pin, color: tan}
+  plate_a: {part: plate-2x8-holes, color: black}
+  plate_b: {part: plate-2x8-holes, color: black}
+  slope_a: {part: slope-1x2, color: yellow}
+  slope_b: {part: slope-1x2, color: yellow}
+  tile_1: {part: tile-2x2-round-hole, color: black}
+  tile_2: {part: tile-2x2-round-hole, color: black}
+  tile_3: {part: tile-2x2-round-hole, color: black}
+  tile_4: {part: tile-2x2-round-hole, color: black}
+  stand_pin_1: {part: axle-pin, color: tan}
+  stand_pin_2: {part: axle-pin, color: tan}
+  stand_pin_3: {part: axle-pin, color: tan}
+  stand_pin_4: {part: axle-pin, color: tan}
+  cross_a: {part: cross-block-1x3, color: white}
+  body_axle: {part: axle-5, color: light-bluish-gray}
+  back_axle: {part: axle-3, color: yellow}
+  neck: {part: beam-bent-3x7, color: yellow}
+  cross_b: {part: cross-block-1x3, color: white}
+  beak_axle: {part: axle-2, color: red}
+  tail_axle: {part: axle-3, color: yellow}
+  beak: {part: technic-tooth, color: white}
+  cross_c: {part: cross-block-1x3, color: white}
+  cross_d: {part: cross-block-1x3, color: white}
+  foot_a: {part: beam-3x3-block, color: magenta}
+  foot_b: {part: beam-3x3-block, color: magenta}
+  foot_pin_1: {part: pin-friction, color: black}
+  foot_pin_2: {part: pin-friction, color: black}
+  neck_pin_1: {part: pin-3-friction, color: blue}
+  neck_pin_2: {part: pin-3-friction, color: blue}
+  side_brick_1: {part: brick-2x4-axle-holes, color: yellow}
+  side_brick_2: {part: brick-2x4-axle-holes, color: yellow}
+  head: {part: beam-3x3-block, color: magenta}
+  head_conn: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  ear_1: {part: pin-joiner-round, color: medium-azure}
+  ear_2: {part: pin-joiner-round, color: medium-azure}
+  nose_brick: {part: brick-2x4-axle-holes, color: magenta}
+  nose_pin_1: {part: axle-pin, color: tan}
+  nose_pin_2: {part: axle-pin, color: tan}
+  nose_axle: {part: axle-2, color: red}
+  nose_gear: {part: gear-12-double-bevel, color: light-bluish-gray}
+  eye_brick: {part: brick-2x4-axle-holes, color: magenta}
+  eye_pin_1: {part: axle-pin, color: tan}
+  eye_pin_2: {part: axle-pin, color: tan}
+  crane_block: {part: beam-3x3-block, color: black}
+  crane_pin_1: {part: pin-friction, color: black}
+  crane_pin_2: {part: pin-friction, color: black}
+  mast: {part: beam-13, color: medium-azure}
+  strut: {part: beam-11, color: magenta}
+  top_pin_1: {part: pin-friction, color: black}
+  top_pin_2: {part: pin-friction, color: black}
+  jib: {part: beam-15, color: black}
+
+anchor: base
+
+connect:
+  # step 1 (page 3): two black pins and a tan axle pin in the base
+  - {insert: post_pin_1.a, into: base.hole[167], step: true}
+  - {insert: post_pin_2.a, into: base.hole[157]}
+  - {insert: gear_pin.pin, into: base.hole[50]}
+  # step 2 (page 4): a 36-tooth double bevel gear lying on the tan axle pin, a
+  # magenta 3 x 3 block on the two pins and a black pin in its center hole
+  - {mount: gear.center, on: gear_pin.axle, step: true}
+  - {mount: post_block.hole[2], on: post_pin_1.b}
+  - {mount: post_block.hole[4], on: post_pin_2.b}
+  - {insert: post_block_pin.a, into: post_block.hole[5]}
+  # step 3 (page 5): two tan axle pins in the end axle holes of a yellow 2 x 4
+  # brick with axle holes
+  - {insert: turn_pin_1.axle, into: turn_brick.hole[3], at: 0.7, side: "-", step: true}
+  - {insert: turn_pin_2.axle, into: turn_brick.hole[9], at: 0.7, side: "-"}
+  # step 4 (page 6): the brick goes on the gear, its axle pins in the two pin
+  # holes next to the gear center
+  - {insert: turn_pin_1.pin, into: gear.hole[1], step: true}
+  - {insert: turn_pin_2.pin, into: gear.hole[5]}
+  # step 5 (page 7): two black Technic plates 2 x 8 side by side. They have no
+  # stud connectors in the catalog, so 'place' puts them on the brick.
+  - {place: plate_a, pose: {pos: [-1, -3.1, -5], rot: [0, 90, 0]}, step: true}
+  - {place: plate_b, pose: {pos: [1, -3.1, -5], rot: [0, 90, 0]}}
+  # step 6 (page 8): two yellow 1 x 2 slopes, placed by pose
+  - {place: slope_a, pose: {pos: [1.5, -3.1, -8], rot: [0, 90, 0]}, step: true}
+  - {place: slope_b, pose: {pos: [1.5, -3.1, -2], rot: [0, 90, 0]}}
+  # step 7 (page 9): four black 2 x 2 round tiles with hole, placed by pose
+  - {place: tile_1, pose: {pos: [-1, -3.7, -6], rot: [0, 0, 0]}, step: true}
+  - {place: tile_2, pose: {pos: [-1, -3.7, -8], rot: [0, 0, 0]}}
+  - {place: tile_3, pose: {pos: [-1, -3.7, -4], rot: [0, 0, 0]}}
+  - {place: tile_4, pose: {pos: [-1, -3.7, -2], rot: [0, 0, 0]}}
+  # step 8 (page 10): four tan axle pins through the tiles into the plate holes
+  - {insert: stand_pin_1.pin, into: plate_a.hole[5], at: 0.1, step: true}
+  - {insert: stand_pin_2.pin, into: plate_a.hole[7], at: 0.1}
+  - {insert: stand_pin_3.pin, into: plate_a.hole[3], at: 0.1}
+  - {insert: stand_pin_4.pin, into: plate_a.hole[1], at: 0.1}
+  # step 9 (page 11): the plate assembly goes on the brick; the plates are
+  # already placed there
+  - {step: true}
+  # step 10 (page 12): a gray 5L axle and a yellow 3L axle in the two axle
+  # holes of a white 1 x 3 cross block
+  - {insert: body_axle, into: cross_a.hole[1], at: 0.5, step: true}
+  - {insert: back_axle, into: cross_a.hole[3], at: 0.5}
+  # step 11 (page 13): the yellow 3 x 7 bent beam and a second cross block on
+  # the two axles
+  - {mount: neck.hole[5], on: body_axle, at: 1.5, step: true}
+  - {mount: neck.hole[7], on: back_axle, at: 1.5}
+  - {mount: cross_b.hole[1], on: body_axle, at: 2.5}
+  - {mount: cross_b.hole[3], on: back_axle, at: 2.5}
+  # step 12 (page 14): a red 2L axle in the short arm and a yellow 3L axle in
+  # the end of the long arm
+  - {insert: beak_axle, into: neck.hole[9], at: 0.5, step: true}
+  - {insert: tail_axle, into: neck.hole[1], at: 1.5}
+  # step 13 (page 15): a white tooth on the red axle and two cross blocks on the
+  # yellow 3L axle
+  - {mount: beak.hole[1], on: beak_axle, at: 1.5, step: true}
+  - {mount: cross_c.hole[1], on: tail_axle, at: 0.5}
+  - {mount: cross_d.hole[1], on: tail_axle, at: 2.5}
+  # step 14 (page 16): two magenta 3 x 3 blocks, the feet
+  - {step: true}
+  # step 15 (page 17): two black pins in one foot, two blue 3L pins in the other
+  - {insert: foot_pin_1.a, into: foot_a.hole[4], step: true}
+  - {insert: foot_pin_2.a, into: foot_a.hole[6]}
+  - {insert: neck_pin_1.c, into: foot_b.hole[4], side: "-"}
+  - {insert: neck_pin_2.c, into: foot_b.hole[6], side: "-"}
+  # step 16 (page 18): the feet go up into the pin holes of the four cross
+  # blocks; the blue pins come out on top
+  - {mount: cross_a.hole[2], on: foot_pin_1.b, step: true}
+  - {mount: cross_b.hole[2], on: foot_pin_2.b}
+  - {mount: cross_c.hole[2], on: neck_pin_1.b, angle: 180}
+  - {mount: cross_d.hole[2], on: neck_pin_2.b, angle: 180}
+  # step 17 (page 19): two yellow 2 x 4 bricks with axle holes. One goes on the
+  # free end of the 5L axle, the other on its studs; the book has the
+  # second brick on top of the body, which this file does not match.
+  - {mount: side_brick_2.hole[6], on: body_axle, at: 4.0, step: true}
+  - {mount: side_brick_1.hole[1], on: side_brick_2.stud[1]}
+  - {mount: side_brick_1.hole[11], on: side_brick_2.stud[8]}
+  # step 18 (page 20): the magenta 3 x 3 head on the blue pins, a gray 1 x 3
+  # connector with 4 pins in its top
+  - {mount: head.hole[4], on: neck_pin_1.a, angle: 0, step: true}
+  - {mount: head.hole[6], on: neck_pin_2.a}
+  - {insert: head_conn.pin[1], into: head.hole[2], side: "-"}
+  - {insert: head_conn.pin[3], into: head.hole[8]}
+  # step 19 (page 21): two azure round pin joiners on the connector, the ears
+  - {mount: ear_1.hole[1], on: head_conn.pin[2], step: true}
+  - {mount: ear_2.hole[1], on: head_conn.pin[4]}
+  # step 20 (page 22): two tan axle pins in a magenta 2 x 4 brick
+  - {insert: nose_pin_1.axle, into: nose_brick.hole[3], at: 0.7, side: "-", step: true}
+  - {insert: nose_pin_2.axle, into: nose_brick.hole[9], at: 0.7, side: "-"}
+  # step 21 (page 23): the brick goes on the front of the head
+  - {insert: nose_pin_1.pin, into: head.hole[7], step: true}
+  - {insert: nose_pin_2.pin, into: head.hole[9]}
+  # step 22 (page 24): a red 2L axle
+  - {step: true}
+  # step 23 (page 25): a 12-tooth double bevel gear on the axle
+  - {mount: nose_gear.center, on: nose_axle, at: 1.6, step: true}
+  # step 24 (page 26): the axle goes into the center axle hole of the brick
+  - {insert: nose_axle, into: nose_brick.hole[6], at: 0.3, step: true}
+  # step 25 (page 27): a second magenta 2 x 4 brick for the eyes. Its pins have
+  # no free hole on the head in this file, so the brick is placed by pose
+  # above the nose brick.
+  - {place: eye_brick, pose: {pos: [-1, -8.2, -0.3], rot: [-90, 0, 0]}, step: true}
+  # step 26 (page 28): two white 2 x 2 round tiles on the brick, not modeled
+  - {step: true}
+  # step 27 (page 29): two dark 1 x 1 round pieces, not modeled
+  - {step: true}
+  # step 28 (page 30): two tan axle pins in the brick
+  - {insert: eye_pin_1.axle, into: eye_brick.hole[3], at: 0.7, side: "-", step: true}
+  - {insert: eye_pin_2.axle, into: eye_brick.hole[9], at: 0.7, side: "-"}
+  # step 29 (page 31): the eye brick goes on the head; already placed
+  - {step: true}
+  # step 30 (page 32): the bird goes on the four tan axle pins of the plates
+  - {mount: foot_a.hole[2], on: stand_pin_1.axle, step: true}
+  - {mount: foot_a.hole[8], on: stand_pin_2.axle}
+  - {mount: foot_b.hole[2], on: stand_pin_3.axle, side: "-"}
+  - {mount: foot_b.hole[8], on: stand_pin_4.axle}
+  # step 31 (page 33): two black pins in a black 3 x 3 block
+  - {insert: crane_pin_1.a, into: crane_block.hole[1], step: true}
+  - {insert: crane_pin_2.a, into: crane_block.hole[3]}
+  # step 32 (page 34): an azure 13L beam and a magenta 11L beam on the pins.
+  # The angles close the loop with the 15L beam of step 34.
+  - {mount: mast.hole[1], on: crane_pin_1.b, angle: 90, step: true}
+  - {mount: strut.hole[1], on: crane_pin_2.b, angle: 52.8054}
+  # step 33 (page 35): black pins in the top holes of both beams
+  - {insert: top_pin_1.a, into: mast.hole[13], step: true}
+  - {insert: top_pin_2.a, into: strut.hole[11]}
+  # step 34 (page 36): a black 15L beam across the two pins
+  - {mount: jib.hole[4], on: top_pin_1.b, angle: 243.3694, step: true}
+  - {mount: jib.hole[13], on: top_pin_2.b}
+  # step 35 (page 37): the crane goes on the black pin of the magenta block
+  - {mount: crane_block.hole[5], on: post_block_pin.b, step: true}

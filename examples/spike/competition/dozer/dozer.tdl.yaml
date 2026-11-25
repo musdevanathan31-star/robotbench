@@ -1,0 +1,14 @@
+tdl: 0.1
+name: Dozer (full model)
+
+# The Dozer is built in one book, so the full model is book 1.
+
+imports:
+  book1: book1.tdl.yaml
+
+parts: {}
+
+anchor: book1/block
+
+connect:
+  - {use: book1, as: book1}

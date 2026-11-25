@@ -288,9 +288,14 @@ def describe(
 @app.command()
 def export(
     model: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="TDL file")],
-    out: Annotated[Path, typer.Option("--out", "-o", help=".mpd, .glb or .xml file")],
+    out: Annotated[
+        Path,
+        typer.Option(
+            "--out", "-o", help=".mpd or .ldr (LDraw), .glb (glTF), or .html (3D viewer page)"
+        ),
+    ],
 ) -> None:
-    """Export a TDL model to LDraw .mpd."""
+    """Export a TDL model to LDraw, glTF, or a 3D viewer page that opens from disk."""
     from technik.export.ldraw import write_mpd
     from technik.tdl.assemble import load
 
@@ -301,6 +306,13 @@ def export(
     suffix = out.suffix.lower()
     if suffix in (".mpd", ".ldr"):
         write_mpd(asm, out)
+    elif suffix in (".glb", ".html"):
+        from technik.export.gltf import export_glb, write_viewer
+
+        glb = out.with_suffix(".glb")
+        export_glb(asm, glb, name=asm.name or model.stem)
+        if suffix == ".html":
+            write_viewer(glb, out, title=asm.name or model.stem)
     else:
         typer.echo(f"Unsupported export format {suffix}.")
         raise typer.Exit(2)

@@ -1,0 +1,125 @@
+tdl: 0.1
+name: Driving Base arm attachment (tools and accessories book, steps 1 to 16)
+
+# Two black arms on a gray cross axle, carried by a block of two magenta 5
+# beams and a light blue 3x5 L beam. The yellow 7 axle that ties the arms
+# together turns in the top hole of the L beam, and the 12-tooth gear on it
+# meshes with the gear on the Driving Base's large motor, so the motor raises
+# and lowers the arms. TDL step N is book step N (page N + 1).
+#
+# Ports for the assembly (book step 17):
+#   motor_pin_1, motor_pin_2
+#       the black pins standing in the middle holes of the two white cross
+#       blocks. They go into the front face of the large motor.
+
+parts:
+  # step 1
+  mag_back: {part: beam-5, color: magenta}
+  pin_1: {part: pin-3-friction, color: blue}
+  pin_4: {part: pin-3-friction, color: blue}
+  # step 2
+  frame_l: {part: beam-L-3x5, color: medium-azure}
+  # step 3
+  mag_front: {part: beam-5, color: magenta}
+  # step 4
+  block_back: {part: cross-block-1x3, color: white}
+  axle_3: {part: axle-5, color: light-bluish-gray}
+  axle_5: {part: axle-5, color: light-bluish-gray}
+  # step 6
+  block_front: {part: cross-block-1x3, color: white}
+  # step 7
+  motor_pin_back: {part: pin-friction, color: black}
+  motor_pin_front: {part: pin-friction, color: black}
+  # step 8
+  angle_a: {part: angle-connector-4, color: white}
+  cross_axle: {part: axle-9, color: light-bluish-gray}
+  # step 9
+  arm_a: {part: beam-bent-double, color: black}
+  arm_axle: {part: axle-7, color: yellow}
+  # step 10
+  link_a: {part: beam-2-axle, color: medium-azure}
+  # step 11
+  gear: {part: gear-12-double-bevel, color: black}
+  # step 13
+  bush: {part: bush, color: light-bluish-gray}
+  link_b: {part: beam-2-axle, color: medium-azure}
+  # step 14
+  arm_b: {part: beam-bent-double, color: black}
+  # step 15
+  angle_b: {part: angle-connector-4, color: white}
+
+anchor: mag_back
+
+connect:
+  # step 1 (page 2): blue long pins in holes 1 and 4 of a magenta 5 beam
+  - {insert: pin_1.a, into: mag_back.hole[1], step: true}
+  - {insert: pin_4.a, into: mag_back.hole[4]}
+
+  # step 2 (page 3): the 3x5 L beam goes on the pins by its corner hole and
+  # hole 2, its short arm standing up at the hole 1 end
+  - {mount: frame_l.hole[5], on: pin_1.b, step: true}
+  - {mount: frame_l.hole[2], on: pin_4.b}
+
+  # step 3 (page 4): the second magenta 5 beam on the pin ends
+  - {mount: mag_front.hole[1], on: pin_1.c, step: true}
+  - {mount: mag_front.hole[4], on: pin_4.c}
+
+  # step 4 (page 5): two gray 5 axles in the end holes of a white 1x3 cross
+  # block
+  - {insert: axle_3, into: block_back.hole[1], at: 0.5, step: true}
+  - {insert: axle_5, into: block_back.hole[3], at: 0.5}
+
+  # step 5 (page 6): the axles go through holes 3 and 5 of both magenta beams
+  # and through the L beam between them
+  - insert: axle_3
+    into: [mag_back.hole[3], frame_l.hole[3], mag_front.hole[3]]
+    at: [1.5, 2.5, 3.5]
+    step: true
+  - {insert: axle_5, into: [mag_back.hole[5], frame_l.hole[1], mag_front.hole[5]], at: [1.5, 2.5, 3.5]}
+
+  # step 6 (page 7): a second white cross block on the axle ends
+  - {mount: block_front.hole[1], on: axle_3, at: 4.5, step: true}
+  - {mount: block_front.hole[3], on: axle_5, at: 4.5}
+
+  # step 7 (page 8): black pins in the middle holes of both cross blocks,
+  # standing on the side of the L beam's short arm
+  - {insert: motor_pin_back.a, into: block_back.hole[2], step: true}
+  - {insert: motor_pin_front.a, into: block_front.hole[2]}
+
+  # step 8 (page 9): start the arms. A gray 9 axle in the axle hole of a
+  # white #4 angle connector.
+  - {insert: cross_axle, into: angle_a.hole[1], at: 0.5, step: true}
+
+  # step 9 (page 10): a double bent beam on the axle by the axle hole at the
+  # end of its short arm, and a yellow 7 axle in the axle hole at the end of
+  # its long arm
+  - {mount: arm_a.hole[10], on: cross_axle, at: 1.5, step: true}
+  - {insert: arm_axle, into: arm_a.hole[1], at: 0.5}
+
+  # step 10 (page 11): a light blue 2 beam on the yellow axle by its axle hole
+  - {mount: link_a.hole[1], on: arm_axle, at: 1.5, step: true}
+
+  # step 11 (page 12): 12-tooth double bevel gear
+  - {mount: gear, on: arm_axle, at: 2.5, step: true}
+
+  # step 12 (page 13): the yellow axle goes through the top hole of the L
+  # beam's short arm, above the magenta beams
+  - {insert: arm_axle, into: frame_l.hole[7], at: 3.5, step: true}
+
+  # step 13 (page 14): a bush and a second light blue 2 beam on the yellow axle
+  - {mount: bush, on: arm_axle, at: 4.5, step: true}
+  - {mount: link_b.hole[1], on: arm_axle, at: 5.5}
+
+  # step 14 (page 15): the second arm on the ends of both axles
+  - {mount: arm_b.hole[1], on: arm_axle, at: 6.5, step: true}
+  - {mount: arm_b.hole[10], on: cross_axle, at: 7.5}
+
+  # step 15 (page 16): a second #4 angle connector on the end of the gray axle
+  - {mount: angle_b.hole[1], on: cross_axle, at: 8.5, step: true}
+
+  # step 16 (page 17) turns the attachment over and adds no parts
+  - {step: true}
+
+ports:
+  motor_pin_1: motor_pin_back.b
+  motor_pin_2: motor_pin_front.b

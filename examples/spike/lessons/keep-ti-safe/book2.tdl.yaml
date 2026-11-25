@@ -1,0 +1,370 @@
+tdl: 0.1
+name: Keep It Safe (book 2)
+
+imports:
+  book1: book1.tdl.yaml
+
+parts:
+  # step 1
+  door_motor: {part: spike-medium-motor}
+  door_motor_pin_top: {part: pin-friction, color: black}
+  door_motor_pin_bottom: {part: pin-friction, color: black}
+  # step 2
+  hub: {part: spike-hub}
+  # steps 3 to 6
+  right_panel: {part: panel-curved-3x11, color: medium-azure}
+  right_panel_ball: {part: pin-towball, color: black}
+  right_panel_pin_1: {part: pin-friction, color: black}
+  right_panel_pin_2: {part: pin-friction, color: black}
+  right_panel_pin_3: {part: pin-friction, color: black}
+  # steps 7 and 8
+  hub_left_pin_top: {part: pin-friction, color: black}
+  hub_left_pin_bottom: {part: pin-friction, color: black}
+  lock_motor: {part: spike-large-motor}
+  # steps 9 to 11: beams across the top
+  top_pin_left: {part: pin-3-friction, color: blue}
+  top_pin_mid: {part: pin-3-friction, color: blue}
+  top_pin_right: {part: pin-3-friction, color: blue}
+  top_pin_black: {part: pin-friction, color: black}
+  top_short: {part: beam-3, color: yellow}
+  top_spacer: {part: beam-5, color: magenta}
+  top_beam: {part: beam-13, color: medium-azure}
+
+  # steps 12 to 14: beams across the bottom
+  bottom_beam: {part: beam-13, color: medium-azure}
+  bottom_pin_1: {part: pin-3-friction, color: blue}
+  bottom_pin_5: {part: pin-3-friction, color: blue}
+  bottom_spacer: {part: beam-5, color: magenta}
+  bottom_pin_7: {part: pin-friction, color: black}
+  bottom_pin_11: {part: pin-friction, color: black}
+  # steps 15 to 17: left panel on the large motor
+  lock_pin_1: {part: pin-friction, color: black}
+  lock_pin_3: {part: pin-friction, color: black}
+  lock_pin_5: {part: pin-friction, color: black}
+  lock_pin_7: {part: pin-friction, color: black}
+  left_panel: {part: panel-curved-3x11, color: medium-azure}
+  left_panel_top_axle: {part: axle-pin-3-long-axle, color: black}
+  left_panel_bottom_axle: {part: axle-pin, color: tan}
+
+  # step 18: pins on the back
+  back_pin_1: {part: pin-friction, color: black}
+  back_pin_2: {part: pin-friction, color: black}
+  back_pin_3: {part: pin-friction, color: black}
+  hub_back_axle_top: {part: axle-pin, color: tan}
+  hub_back_axle_bottom: {part: axle-pin, color: tan}
+  # step 19: handle and cable guides on the back
+  handle: {part: beam-T-3x3, color: black}
+  cable_guide_top: {part: cross-block-1x2, color: blue}
+  cable_guide_bottom: {part: cross-block-1x2, color: medium-azure}
+
+  # steps 22 and 23: yellow beam 3 on the right panel side
+  latch: {part: beam-3, color: yellow}
+  latch_pin_1: {part: pin-3-friction, color: blue}
+  latch_pin_3: {part: pin-3-friction, color: blue}
+
+  # steps 24 and 25: arm on the medium motor
+  arm_pin_1: {part: pin-friction, color: black}
+  arm_pin_2: {part: pin-friction, color: black}
+  arm_pin_3: {part: pin-friction, color: black}
+  arm_pin_4: {part: pin-friction, color: black}
+  arm: {part: beam-5, color: magenta}
+  arm_tip: {part: beam-3, color: yellow}
+  arm_ball: {part: pin-towball, color: black}
+
+  # steps 26 and 27: dial on the large motor
+  dial_axle: {part: axle-3, color: yellow}
+  dial_small: {part: gear-20-double-bevel, color: tan}
+  dial: {part: gear-36-double-bevel, color: dark-bluish-gray}
+  # steps 29 to 32: the lid, a second yellow baseplate
+  lid: {part: frame-11x19-base, color: yellow}
+  lid_pin_13: {part: pin-friction, color: black}
+  lid_pin_35: {part: pin-friction, color: black}
+  lid_pin_33: {part: pin-friction, color: black}
+  lid_pin_187: {part: pin-friction, color: black}
+  lid_arm: {part: beam-L-2x4, color: yellow}
+  lid_beam: {part: beam-15, color: black}
+
+  # step 33: corner pins on top of the lid
+  lid_ball_1: {part: pin-towball, color: black}
+  lid_ball_2: {part: pin-towball, color: black}
+  lid_post_1: {part: pin-3-bush, color: light-bluish-gray}
+  lid_post_2: {part: pin-3-bush, color: light-bluish-gray}
+  # steps 34 to 36: two beams 7 on the right frame
+  rail_1: {part: beam-7, color: medium-azure}
+  rail_2: {part: beam-7, color: medium-azure}
+  rail_1_pin_1: {part: pin-friction, color: black}
+  rail_1_pin_7: {part: pin-friction, color: black}
+  rail_2_pin_1: {part: pin-friction, color: black}
+  rail_2_pin_7: {part: pin-friction, color: black}
+
+  # steps 37 and 38: black 5x7 frame hanging from the lid
+  lid_edge_pin_1: {part: pin-friction, color: black}
+  lid_edge_pin_2: {part: pin-friction, color: black}
+  lid_edge_pin_3: {part: pin-friction, color: black}
+  lid_edge_pin_5: {part: pin-friction, color: black}
+  side_pin: {part: pin-friction, color: black}
+  shelf_frame: {part: frame-5x7, color: black}
+
+  # steps 39 to 42: azure L beam at the front of the right end
+  corner: {part: beam-L-3x5, color: medium-azure}
+  corner_pin_1: {part: pin-friction, color: black}
+  corner_pin_2: {part: pin-friction, color: black}
+  corner_pin_3: {part: pin-friction, color: black}
+  # steps 43 to 46: the loose valuables put in the safe
+  valuable_brick_1: {part: ldraw:3001, color: magenta}
+  valuable_brick_2: {part: ldraw:3001, color: magenta}
+  valuable_axle: {part: axle-3, color: yellow}
+  valuable_gear: {part: gear-24, color: dark-bluish-gray}
+  valuable_bush: {part: bush, color: light-bluish-gray}
+
+anchor: book1/base
+
+connect:
+  # step 1 (page 4): pins in the motor's right face, in the holes next to the
+  # face with the cross hole, at the cable end and at the output end
+  - {insert: door_motor_pin_top.a, into: door_motor.right[6], step: true}
+  - {insert: door_motor_pin_bottom.a, into: door_motor.right[2]}
+
+  # step 2 (page 5): the hub stands with its screen to the front and its
+  # button end down. The motor stands at its right side, cable end up and
+  # output to the back; the pins go into the front corner holes of the hub's
+  # right side.
+  - {insert: door_motor_pin_top.b, into: hub.right[6], step: true}
+  - {insert: door_motor_pin_bottom.b, into: hub.right[1]}
+
+  # step 3 (page 6): black towball pin in the panel's end hole on the
+  # flange side
+  - {insert: right_panel_ball.pin, into: right_panel.hole[14], step: true}
+
+  # step 4 (page 7): pins in three flange holes, two at the ends of the group
+  # next to the towball and one at the far end
+  - {insert: right_panel_pin_1.a, into: right_panel.hole[3], step: true}
+  - {insert: right_panel_pin_2.a, into: right_panel.hole[9]}
+  - {insert: right_panel_pin_3.a, into: right_panel.hole[12]}
+
+  # step 5 (page 8) turns the panel over; no parts
+  - {step: true}
+
+  # step 6 (page 9): the panel goes on the motor's left face, towball down
+  - {insert: right_panel_pin_1.b, into: door_motor.left[6], step: true}
+  - {insert: right_panel_pin_2.b, into: door_motor.left[4]}
+  - {insert: right_panel_pin_3.b, into: door_motor.left[2]}
+
+  # step 7 (page 10): pins in the front corner holes of the hub's left side
+  - {insert: hub_left_pin_top.a, into: hub.left[6], step: true}
+  - {insert: hub_left_pin_bottom.a, into: hub.left[1]}
+
+  # step 8 (page 11): the large motor goes on them, output up and to the front
+  - {mount: lock_motor.left[1], on: hub_left_pin_top.b, step: true}
+  - {mount: lock_motor.left[7], on: hub_left_pin_bottom.b}
+
+  # step 9 (page 12): blue 3L pins up out of both holes in the large motor's
+  # top face and the inner hole in the medium motor's top face; a black pin
+  # in the medium motor's outer hole
+  - {insert: top_pin_left.a, into: lock_motor.front[2], step: true}
+  - {insert: top_pin_mid.a, into: lock_motor.front[1]}
+  - {insert: top_pin_right.a, into: door_motor.back[2]}
+  - {insert: top_pin_black.a, into: door_motor.back[1]}
+
+  # step 10 (page 13): magenta beam 5 on the large motor's pins, yellow beam
+  # 3 on the medium motor's pins
+  - {mount: top_spacer.hole[1], on: top_pin_left.b, step: true}
+  - {mount: top_spacer.hole[5], on: top_pin_mid.b}
+  - {mount: top_short.hole[1], on: top_pin_right.b}
+  - {mount: top_short.hole[3], on: top_pin_black.b}
+
+  # step 11 (page 14): beam 13 across the top on the three blue pins
+  - {mount: top_beam.hole[1], on: top_pin_left.c, step: true}
+  - {mount: top_beam.hole[5], on: top_pin_mid.c}
+  - {mount: top_beam.hole[13], on: top_pin_right.c}
+
+  # step 12 (page 15): blue 3L pins in holes 1 and 5 of a second beam 13
+  - {insert: bottom_pin_1.a, into: bottom_beam.hole[1], step: true}
+  - {insert: bottom_pin_5.a, into: bottom_beam.hole[5]}
+
+  # step 13 (page 16): magenta beam 5 on them, black pins in holes 7 and 11
+  - {mount: bottom_spacer.hole[1], on: bottom_pin_1.b, step: true}
+  - {mount: bottom_spacer.hole[5], on: bottom_pin_5.b}
+  - {insert: bottom_pin_7.a, into: bottom_beam.hole[7]}
+  - {insert: bottom_pin_11.a, into: bottom_beam.hole[11]}
+
+  # step 14 (page 17): the beams go across the bottom, blue pins in the large
+  # motor's cable end and black pins in the hub's bottom end
+  - {insert: bottom_pin_1.c, into: lock_motor.back[2], step: true}
+  - {insert: bottom_pin_5.c, into: lock_motor.back[1]}
+  - {insert: bottom_pin_7.b, into: hub.front[2]}
+  - {insert: bottom_pin_11.b, into: hub.front[5]}
+
+  # step 15 (page 18): pins in the front holes of the large motor's outer face
+  - {insert: lock_pin_1.a, into: lock_motor.right[1], step: true}
+  - {insert: lock_pin_3.a, into: lock_motor.right[3]}
+  - {insert: lock_pin_5.a, into: lock_motor.right[5]}
+  - {insert: lock_pin_7.a, into: lock_motor.right[7]}
+
+  # step 16 (page 19): a black axle pin with 2L axle in one end of the second
+  # panel's hinge tube and a tan axle pin in the other, axles out
+  - {insert: left_panel_top_axle.pin, into: left_panel.hole[2], at: 1, step: true}
+  - {insert: left_panel_bottom_axle.pin, into: left_panel.hole[14], side: "-"}
+
+  # step 17 (page 20): the panel goes on the four pins, long axle up
+  - {insert: lock_pin_1.b, into: left_panel.hole[3], step: true}
+  - {insert: lock_pin_3.b, into: left_panel.hole[6]}
+  - {insert: lock_pin_5.b, into: left_panel.hole[9]}
+  - {insert: lock_pin_7.b, into: left_panel.hole[12]}
+
+  # step 18 (page 21), seen from the back: pins in the top two holes of the
+  # left panel's back row and in the large motor's outer face; tan axle pins
+  # in the hub's bottom face next to the large motor
+  - {insert: back_pin_1.a, into: left_panel.hole[5], step: true}
+  - {insert: back_pin_2.a, into: left_panel.hole[7]}
+  - {insert: back_pin_3.a, into: lock_motor.right[2]}
+  - {insert: hub_back_axle_top.pin, into: hub.bottom[7]}
+  - {insert: hub_back_axle_bottom.pin, into: hub.bottom[5]}
+
+  # step 19 (page 22): black T-beam on the two panel pins, stem holes 2 and
+  # 4; cable guides on the tan axle pins
+  - {mount: handle.hole[2], on: back_pin_1.b, step: true}
+  - {mount: handle.hole[4], on: back_pin_2.b}
+  - {mount: cable_guide_top.hole[1], on: hub_back_axle_top.axle}
+  - {mount: cable_guide_bottom.hole[1], on: hub_back_axle_bottom.axle}
+
+  # step 20 (page 23) routes the cables; no parts
+  - {step: true}
+
+  # step 21 (page 24) turns the model around; no parts
+  - {step: true}
+
+  # step 22 (page 25): blue 3L pins in the end holes of a yellow beam 3
+  - {insert: latch_pin_1.a, into: latch.hole[1], step: true}
+  - {insert: latch_pin_3.a, into: latch.hole[3], side: "-"}
+
+  # step 23 (page 26): the beam goes on the outer face of the medium motor's
+  # cable end, next to the right panel
+  - {insert: latch_pin_1.c, into: door_motor.left[5], angle: 180, step: true}
+
+  # step 24 (page 27): pins in the four holes of the medium motor's hub
+  - {insert: arm_pin_1.a, into: door_motor.output_pin[1], step: true}
+  - {insert: arm_pin_2.a, into: door_motor.output_pin[2]}
+  - {insert: arm_pin_3.a, into: door_motor.output_pin[3]}
+  - {insert: arm_pin_4.a, into: door_motor.output_pin[4]}
+
+  # step 25 (page 28): magenta beam 5 on the two pins in line with it, yellow
+  # beam 3 on a side pin, towball pin in the yellow beam
+  - {mount: arm.hole[2], on: arm_pin_2.b, step: true}
+  - {mount: arm.hole[4], on: arm_pin_4.b}
+  - {mount: arm_tip.hole[2], on: arm_pin_3.b}
+  - {insert: arm_ball.pin, into: arm_tip.hole[3]}
+
+  # step 26 (page 29), front view: yellow axle 3 in the large motor's output,
+  # tan 20-tooth gear on it
+  - {insert: dial_axle, into: lock_motor.output, at: 0.5, step: true}
+  - {mount: dial_small, on: dial_axle, at: 1.5}
+
+  # step 27 (page 30): 36-tooth gear on the axle end
+  - {mount: dial, on: dial_axle, at: 2.5, step: true}
+
+  # step 28 (page 31): the door goes on the front of the book 1 model. The tan
+  # axle under the left panel turns in the front left corner hole of the
+  # baseplate.
+  - {use: book1, as: book1, step: true}
+  - {insert: left_panel_bottom_axle.axle, into: book1/arm.hole[1], side: "-", spin: 270}
+
+  # step 29 (page 32): pins in the lid, laid out like the base in book 1 but
+  # turned end for end: two at one end of a long side for the L liftarm, two
+  # 2 studs in from the ends of the other long side
+  - {insert: lid_pin_13.a, into: lid.hole[13], step: true}
+  - {insert: lid_pin_35.a, into: lid.hole[35]}
+  - {insert: lid_pin_33.a, into: lid.hole[33]}
+  - {insert: lid_pin_187.a, into: lid.hole[187]}
+
+  # step 30 (page 33): yellow L liftarm and black beam 15 on the pins
+  - {mount: lid_arm.hole[2], on: lid_pin_13.b, step: true}
+  - {mount: lid_arm.hole[4], on: lid_pin_35.b}
+  - {mount: lid_beam.hole[1], on: lid_pin_33.b}
+  - {mount: lid_beam.hole[15], on: lid_pin_187.b}
+
+  # step 31 (page 34) turns the lid over; no parts
+  - {step: true}
+
+  # step 32 (page 35): the lid goes on top, its L liftarm's axle hole on the
+  # door's black axle. In the book the side frames' 2L axles go up through
+  # the lid's corner holes 9 and 207. Here the door stands 1 stud higher than
+  # the side frames (its panels sit on the base's L liftarm), so the lid ends
+  # up 2 studs above the frames and those two axles are left unconnected.
+  - {mount: lid_arm.hole[1], on: left_panel_top_axle.axle, at: 1.5, side: "-", spin: 270, step: true}
+
+  # step 33 (page 36): black towball pins in the front left and back right
+  # corner holes of the lid, gray pins with stop bush in the other two corners
+  - {insert: lid_ball_1.pin, into: lid.hole[1], side: "-", step: true}
+  - {insert: lid_ball_2.pin, into: lid.hole[209], side: "-"}
+  - {insert: lid_post_1.a, into: lid.hole[11], side: "-"}
+  - {insert: lid_post_2.a, into: lid.hole[199], side: "-"}
+
+  # step 34 (page 37) shows two beams 7; they are written with their pins in
+  # step 35
+  - {step: true}
+
+  # step 35 (page 38): pins in the end holes of both beams
+  - {insert: rail_1_pin_1.a, into: rail_1.hole[1], step: true}
+  - {insert: rail_1_pin_7.a, into: rail_1.hole[7]}
+  - {insert: rail_2_pin_1.a, into: rail_2.hole[1]}
+  - {insert: rail_2_pin_7.a, into: rail_2.hole[7]}
+
+  # step 36 (page 39): the beams go across the outside of the right frame, in
+  # the 3rd and 5th holes from the bottom of its front and back edges
+  - {insert: rail_1_pin_1.b, into: book1/side_r.hole[22], step: true}
+  - {insert: rail_1_pin_7.b, into: book1/side_r.hole[23]}
+  - {insert: rail_2_pin_1.b, into: book1/side_r.hole[18]}
+  - {insert: rail_2_pin_7.b, into: book1/side_r.hole[19]}
+
+  # step 37 (page 40): pins in the 1st, 2nd, 3rd and 5th holes (from the
+  # front) of the lid's right end, and one in the right frame's front edge
+  - {insert: lid_edge_pin_1.a, into: lid.hole[200], step: true}
+  - {insert: lid_edge_pin_2.a, into: lid.hole[202]}
+  - {insert: lid_edge_pin_3.a, into: lid.hole[204]}
+  - {insert: lid_edge_pin_5.a, into: lid.hole[208]}
+  - {insert: side_pin.a, into: book1/side_r.hole[15], side: "-"}
+
+  # step 38 (page 41): the black frame hangs from the 3rd and 5th lid pins by
+  # its top corner holes
+  - {mount: shelf_frame.hole[1], on: lid_edge_pin_5.b, step: true}
+  - {mount: shelf_frame.hole[5], on: lid_edge_pin_3.b}
+
+  # step 39 (page 42) shows the azure L beam; it is written with its pins
+  - {step: true}
+
+  # step 40 (page 43): a pin in the end hole of the long arm
+  - {insert: corner_pin_1.a, into: corner.hole[1], step: true}
+
+  # step 41 (page 44): two pins in the short arm
+  - {insert: corner_pin_2.a, into: corner.hole[6], side: "-", step: true}
+  - {insert: corner_pin_3.a, into: corner.hole[7], side: "-"}
+
+  # step 42 (page 45), model turned around: the L beam goes on the 1st and
+  # 2nd lid pins at the front of the right end
+  - {mount: corner.hole[4], on: lid_edge_pin_2.b, step: true}
+  - {mount: corner.hole[2], on: lid_edge_pin_1.b}
+
+  # step 43 (page 46): two magenta 2x4 bricks stacked. They are loose, so a
+  # place statement puts them beside the model's right end.
+  - {place: valuable_brick_1, pose: {pos: [0, -0.6, 16], rot: [0, 90, 0]}, step: true}
+  - {mount: valuable_brick_2.hole[1], on: valuable_brick_1.stud[1]}
+  - {mount: valuable_brick_2.hole[8], on: valuable_brick_1.stud[8]}
+
+  # step 44 (page 47) shows the gray 24-tooth gear; step 45 (page 48) puts a
+  # yellow axle 3 in it and a bush on top. Also loose, placed beside the
+  # bricks.
+  - {step: true}
+  - {place: valuable_gear, pose: {pos: [0, -0.25, 21], rot: [-90, 0, 0]}, step: true}
+  - {insert: valuable_axle, into: valuable_gear.center, at: 0.5}
+  - {mount: valuable_bush, on: valuable_axle, at: 2.5}
+
+  # step 46 (page 49): the bricks and the gear go into the safe; they stay
+  # where they were placed
+  - {step: true}
+
+electronics:
+  hub: hub
+  # page 50: two motors on ports B and C. The medium door motor is next to
+  # the B side of the hub, the large lock motor next to the C side.
+  ports: {B: door_motor, C: lock_motor}

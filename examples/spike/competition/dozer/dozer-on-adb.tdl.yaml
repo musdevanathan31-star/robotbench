@@ -1,0 +1,38 @@
+tdl: 0.1
+name: Dozer on the Advanced Driving Base (book step 26)
+
+# Book step 26 (page 27): the Dozer sits in the opening of the driving base's
+# magenta 7x11 frame. Its 36-tooth gear meshes with the 28-tooth gear on the
+# front medium motor (port D), 4 studs away, and its blade reaches forward
+# (+X, the robot's front).
+#
+# In the book the two red bush pins in the magenta frame's front side (holes
+# 13 and 21) are pushed in one stud, into the long-side holes of the Dozer's
+# black 5x7 frame. The driving base files keep those pins in their original
+# position and can't be edited here, so the Dozer is placed with a pose
+# instead of on the pins. The pose puts the black frame's center at
+# (6, -6, 0), level with the magenta frame and centered in its opening.
+#
+# The book shows the blade raised on the driving base. book1.tdl.yaml has it
+# lowered, as on its own pages, and an import can't change that joint, so
+# here the lower parts of the gear rings overlap the front of the magenta
+# frame and the pins on top of the front part's magenta blocks (E301).
+
+imports:
+  adb: ../../advanced-driving-base/robot.tdl.yaml
+  dozer: book1.tdl.yaml
+
+parts: {}
+
+anchor: adb/front/frame
+
+connect:
+  - {use: adb, as: adb}
+
+  # step 26 (page 27)
+  - {use: dozer, as: dozer, pose: {pos: [6, -6, -1], rot: [0, -90, 0]}, step: true}
+  - {mesh: [dozer/gear_36, adb/front/motor_gear]}
+
+electronics:
+  hub: adb/hub
+  ports: {A: adb/right/motor, B: adb/front/left_sensor, C: adb/rear/motor, D: adb/front/motor, E: adb/left/motor, F: adb/front/right_sensor}

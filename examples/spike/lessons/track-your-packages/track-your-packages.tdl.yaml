@@ -1,0 +1,16 @@
+tdl: 0.1
+name: Track Your Packages
+
+# The finished model: book 2 (the cart) with the slider and base from book 1.
+
+imports:
+  cart: book2.tdl.yaml
+
+anchor: cart/frame
+
+connect:
+  - {use: cart, as: cart}
+
+electronics:
+  hub: cart/pk/hub
+  ports: {A: cart/motor_b, C: cart/motor_a}

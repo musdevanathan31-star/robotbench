@@ -1,0 +1,333 @@
+tdl: 0.1
+name: What Is This? (book 1)
+
+# TDL step N is book step N. Step N is on book page N + 3.
+#
+# Coordinates are those of the yellow 11 x 19 base plate, flat at the origin
+# in LDraw axes (-Y up). The hub sits on the base plate's z = -180 end (the
+# back) and the standing plate at the z = +180 end (the front). In the book's
+# front view the robot's left is +X.
+#
+# The standing plate (stand) is a second 11 x 19 plate. "Row r, col c" in the
+# comments means its hole r * 11 + c + 1: row 0 is its top end, row 18 the end
+# that rests on the base plate, and col 0 the long edge at x = +100. Its top
+# face (the face the steps 4 to 6 parts go on) faces the hub. Its bottom face,
+# with the motor, faces the front.
+
+parts:
+  base: {part: frame-11x19-base, color: yellow}
+
+  # step 1: pins for the hub
+  hub_pin_1: {part: pin-friction, color: black}
+  hub_pin_2: {part: pin-friction, color: black}
+  hub_pin_3: {part: pin-friction, color: black}
+  hub_pin_4: {part: pin-friction, color: black}
+
+  # step 2
+  hub: {part: spike-hub}
+
+  # step 3: bent 4-pin connectors at the front corners of the base plate
+  conn_left: {part: pin-connector-bent-4pins, color: light-bluish-gray}
+  conn_right: {part: pin-connector-bent-4pins, color: light-bluish-gray}
+
+  # step 4: the standing plate with four pins in its middle column
+  stand: {part: frame-11x19-base, color: yellow}
+  stand_pin_4: {part: pin-friction, color: black}
+  stand_pin_7: {part: pin-friction, color: black}
+  stand_pin_8: {part: pin-friction, color: black}
+  stand_pin_10: {part: pin-friction, color: black}
+
+  # steps 5 and 6
+  back_beam: {part: beam-5, color: magenta}
+  back_block: {part: beam-3x3-block, color: magenta}
+  back_block_pin_1: {part: pin-friction, color: black}
+  back_block_pin_2: {part: pin-friction, color: black}
+
+  # steps 7 to 9: two magenta bricks with a round plate, a curved slope and
+  # two tan axle pins each
+  left_brick: {part: brick-2x4-axle-holes, color: magenta}
+  left_round: {part: plate-2x2-round-axle, color: medium-azure}
+  left_slope: {part: ldraw:15068, color: yellow}
+  left_brick_pin_1: {part: axle-pin, color: tan}
+  left_brick_pin_2: {part: axle-pin, color: tan}
+  right_brick: {part: brick-2x4-axle-holes, color: magenta}
+  right_round: {part: plate-2x2-round-axle, color: medium-azure}
+  right_slope: {part: ldraw:15068, color: yellow}
+  right_brick_pin_1: {part: axle-pin, color: tan}
+  right_brick_pin_2: {part: axle-pin, color: tan}
+
+  # step 12: pins and a 4-pin connector in the stand's front face
+  motor_pin_left: {part: pin-friction, color: black}
+  motor_pin_right: {part: pin-friction, color: black}
+  motor_pin_low: {part: pin-friction, color: black}
+  front_conn: {part: pin-connector-3-4pins, color: light-bluish-gray}
+
+  # step 13
+  motor: {part: spike-medium-motor}
+  front_block: {part: beam-3x3-block, color: magenta}
+
+  # steps 14 and 15: motor axle with the 12-tooth gear at the back
+  motor_axle: {part: axle-7, color: yellow}
+  small_gear: {part: gear-12-double-bevel, color: black}
+  motor_axle_bush: {part: bush, color: light-bluish-gray}
+
+  # steps 16 to 18: back arm
+  back_gear: {part: gear-36-double-bevel, color: black}
+  back_gear_pin_1: {part: pin-friction, color: black}
+  back_gear_pin_2: {part: pin-friction, color: black}
+  back_arm: {part: beam-15, color: black}
+  arm_axle: {part: axle-11, color: yellow}
+
+  # step 20
+  arm_stop: {part: beam-9, color: black}
+  arm_axle_bush_back: {part: bush, color: light-bluish-gray}
+
+  # steps 21 and 22: back cross beam with a long axle pin at each end
+  cross_back: {part: beam-13, color: medium-azure}
+  cross_back_pin_top: {part: axle-pin-3-long-axle, color: black}
+  cross_back_bush_top: {part: bush, color: light-bluish-gray}
+  cross_back_pin_low: {part: axle-pin-3-long-axle, color: black}
+  cross_back_bush_low: {part: bush, color: light-bluish-gray}
+
+  # step 23
+  frame: {part: frame-11x15, color: medium-azure}
+
+  # steps 24 and 25: front cross beam
+  cross_front: {part: beam-13, color: medium-azure}
+  cross_front_pin_top: {part: axle-pin-3-long-axle, color: black}
+  cross_front_bush_top: {part: bush, color: light-bluish-gray}
+  cross_front_pin_low: {part: axle-pin-3-long-axle, color: black}
+  cross_front_bush_low: {part: bush, color: light-bluish-gray}
+
+  # steps 28 to 31: roller
+  roller_plate_1: {part: plate-2x2-round-axle, color: medium-azure}
+  roller_plate_2: {part: plate-2x2-round-axle, color: medium-azure}
+  roller_axle: {part: axle-11, color: yellow}
+  roller_brick_1: {part: brick-2x2-round, color: white}
+  roller_brick_2: {part: brick-2x2-round, color: white}
+  roller_brick_3: {part: brick-2x2-round, color: white}
+  roller_brick_4: {part: brick-2x2-round, color: white}
+  roller_tile: {part: tile-2x2-round-hole, color: black}
+
+  # step 32
+  roller_bush_back: {part: bush, color: light-bluish-gray}
+
+  # step 33
+  arm_axle_bush_front: {part: bush, color: light-bluish-gray}
+
+  # steps 34 and 35: front arm
+  front_arm: {part: beam-15, color: black}
+  front_gear_pin_1: {part: pin-friction, color: black}
+  front_gear_pin_2: {part: pin-friction, color: black}
+  front_gear: {part: gear-36-double-bevel, color: black}
+
+  # step 37
+  pointer: {part: technic-tooth, color: white}
+  roller_bush_front: {part: bush, color: light-bluish-gray}
+
+anchor: base
+
+connect:
+  - {place: base, pose: {pos: [0, 0, 0], rot: [0, 0, 0]}}
+
+  # step 1 (page 4): pins in the four holes under the hub, the corners of the
+  # back end and the edge holes 6 rows in
+  - {insert: hub_pin_1.a, into: base.hole[1], step: true}
+  - {insert: hub_pin_2.a, into: base.hole[11]}
+  - {insert: hub_pin_3.a, into: base.hole[67]}
+  - {insert: hub_pin_4.a, into: base.hole[77]}
+
+  # step 2 (page 5): the hub, ports B, D and F toward the front
+  - {mount: hub.bottom[1], on: hub_pin_2.b, flip: true, angle: 90, step: true}
+  - {mount: hub.bottom[9], on: hub_pin_1.b}
+  - {mount: hub.bottom[4], on: hub_pin_4.b}
+  - {mount: hub.bottom[12], on: hub_pin_3.b}
+
+  # step 3 (page 6): a bent connector in each front corner, its free pins
+  # pointing back toward the hub
+  - {insert: conn_left.pin[4], into: base.hole[209], step: true}
+  - {insert: conn_left.pin[3], into: base.hole[187]}
+  - {insert: conn_right.pin[4], into: base.hole[199]}
+  - {insert: conn_right.pin[3], into: base.hole[177]}
+
+  # step 4 (page 7): pins in the stand's middle column, rows 4, 7, 8 and 10,
+  # from its top face. The stand is written in its final place on the bent
+  # connectors (step 11).
+  - {mount: stand.hole[199], on: conn_left.pin[2], step: true}
+  - {mount: stand.hole[177], on: conn_left.pin[1]}
+  - {mount: stand.hole[209], on: conn_right.pin[2]}
+  - {mount: stand.hole[187], on: conn_right.pin[1]}
+  - {insert: stand_pin_4.a, into: stand.hole[50]}
+  - {insert: stand_pin_7.a, into: stand.hole[83]}
+  - {insert: stand_pin_8.a, into: stand.hole[94]}
+  - {insert: stand_pin_10.a, into: stand.hole[116]}
+
+  # step 5 (page 8): the 5L beam on the row 4 and 7 pins (its holes 2 and 5),
+  # and the 3 x 3 block standing on the row 8 and 10 pins
+  - {mount: back_beam.hole[2], on: stand_pin_4.b, step: true}
+  - {mount: back_beam.hole[5], on: stand_pin_7.b}
+  - {mount: back_block.hole[1], on: stand_pin_8.b}
+  - {mount: back_block.hole[3], on: stand_pin_10.b}
+
+  # step 6 (page 9): pins in the block's two outer corner holes
+  - {insert: back_block_pin_1.a, into: back_block.hole[7], step: true}
+  - {insert: back_block_pin_2.a, into: back_block.hole[9]}
+
+  # step 7 (page 10): a round plate on the four studs at one end of each
+  # brick. Studs and plates have no connectors the solver can join, so the
+  # round plates and slopes are placed by pose, on the bricks' final places
+  # (step 10).
+  - {place: left_round, pose: {pos: [7.1, -6.0, 6.0], rot: [0.0, 0.0, 90.0]}, step: true}
+  - {place: right_round, pose: {pos: [-7.1, -6.0, 6.0], rot: [180.0, 0.0, 90.0]}}
+
+  # step 8 (page 11): a curved slope on the other four studs, the high side
+  # next to the round plate
+  - {place: left_slope, pose: {pos: [7.5, -8.0, 6.0], rot: [0.0, 0.0, 90.0]}, step: true}
+  - {place: right_slope, pose: {pos: [-7.5, -8.0, 6.0], rot: [180.0, 0.0, 90.0]}}
+
+  # step 9 (page 12): tan axle pins in the two end axle holes, from the bottom
+  - {insert: left_brick_pin_1.axle, into: left_brick.hole[3], side: "-", at: 0.7, step: true}
+  - {insert: left_brick_pin_2.axle, into: left_brick.hole[9], side: "-", at: 0.7}
+  - {insert: right_brick_pin_1.axle, into: right_brick.hole[3], side: "-", at: 0.7}
+  - {insert: right_brick_pin_2.axle, into: right_brick.hole[9], side: "-", at: 0.7}
+
+  # step 10 (page 13): the bricks go on the stand's long edges, pins in the
+  # side holes at rows 11 and 13, studs pointing out
+  - {insert: left_brick_pin_1.pin, into: stand.hole[122], step: true}
+  - {insert: left_brick_pin_2.pin, into: stand.hole[144]}
+  - {insert: right_brick_pin_1.pin, into: stand.hole[132]}
+  - {insert: right_brick_pin_2.pin, into: stand.hole[154]}
+
+  # step 11 (page 14) stands the plate on the bent connectors (written in step 4)
+  - {step: true}
+
+  # step 12 (page 15): front face pins at row 6 cols 4 and 6 and row 13
+  # col 5, and the 4-pin connector at row 3 cols 4 and 6
+  - {insert: front_conn.pin[1], into: stand.hole[38], side: "-", step: true}
+  - {insert: front_conn.pin[3], into: stand.hole[40], side: "-"}
+  - {insert: motor_pin_left.a, into: stand.hole[71], side: "-"}
+  - {insert: motor_pin_right.a, into: stand.hole[73], side: "-"}
+  - {insert: motor_pin_low.a, into: stand.hole[149], side: "-"}
+
+  # step 13 (page 16): the motor, output to the front, on the three pins; the
+  # magenta block on the connector's front pins
+  - {mount: motor.bottom[2], on: motor_pin_right.b, flip: true, step: true}
+  - {mount: motor.bottom[3], on: motor_pin_left.b}
+  - {mount: motor.bottom[4], on: motor_pin_low.b}
+  - {mount: front_block.hole[2], on: front_conn.pin[2]}
+  - {mount: front_block.hole[8], on: front_conn.pin[4]}
+
+  # step 14 (page 17), model turned around: the 7L axle goes through beam 5's
+  # hole 4 and the stand into the back of the motor's output
+  - insert: motor_axle
+    into: [motor.output_back, stand.hole[72], back_beam.hole[4]]
+    at: [0.5, 1.5, 2.5]
+    step: true
+
+  # step 15 (page 18): the 12-tooth gear against beam 5, a bush behind it
+  - {mount: small_gear, on: motor_axle, at: 3.5, step: true}
+  - {mount: motor_axle_bush, on: motor_axle, at: 4.5}
+
+  # steps 16 and 17 (pages 19 and 20): pins in two opposite holes of the
+  # 36-tooth gear, beam 15's holes 13 and 15 on them
+  - {insert: back_gear_pin_1.a, into: back_gear.hole[1], step: true}
+  - {insert: back_gear_pin_2.a, into: back_gear.hole[5]}
+  - {mount: back_arm.hole[13], on: back_gear_pin_1.b, step: true}
+  - {mount: back_arm.hole[15], on: back_gear_pin_2.b}
+
+  # step 18 (page 21): an 11L axle through hole 14 and the gear's center,
+  # 1 stud out past the beam. It is written in its final place: through
+  # beam 5's hole 1 and the stand at row 3 (step 19), so the 36-tooth gear
+  # meshes with the 12-tooth gear, and on through the 4-pin connector's middle
+  # hole and the front block's center hole.
+  - insert: arm_axle
+    into: [stand.hole[39], back_beam.hole[1], back_gear.center, back_arm.hole[14], front_conn.hole[2], front_block.hole[5]]
+    at: [4.5, 3.5, 2.5, 1.5, 5.5, 6.5]
+    angle: 0
+    step: true
+
+  # step 19 (page 22) puts the arm on the stand (written in step 18)
+  - {step: true}
+
+  # step 20 (page 23): beam 9 on the end of the 11L axle (hole 2), the 7L
+  # axle (hole 5) and the block's two pins (holes 7 and 9), held by a bush
+  - {mount: arm_stop.hole[2], on: arm_axle, at: 0.5, step: true}
+  - {mount: arm_stop.hole[5], on: motor_axle, at: 5.5}
+  - {mount: arm_stop.hole[7], on: back_block_pin_1.b}
+  - {mount: arm_stop.hole[9], on: back_block_pin_2.b}
+  - {mount: arm_axle_bush_back, on: motor_axle, at: 6.5}
+
+  # step 21 (page 24): the frame on top hangs from two crossed 13L beams. Each
+  # beam has a long axle pin through each end hole, the 2L axle part through
+  # the beam and a bush, the pin part free. The back beam's pins point to the
+  # front.
+  - {insert: cross_back_pin_top.axle, into: cross_back.hole[1], at: 0.5, step: true}
+  - {mount: cross_back_bush_top, on: cross_back_pin_top.axle, at: 1.5}
+
+  # step 22 (page 25)
+  - {insert: cross_back_pin_low.axle, into: cross_back.hole[13], at: 0.5, angle: 0, step: true}
+  - {mount: cross_back_bush_low, on: cross_back_pin_low.axle, at: 1.5}
+
+  # step 23 (page 26): the frame's lower corner on the right (seen from the
+  # front) goes on the back beam's top pin
+  - {mount: frame.hole[1], on: cross_back_pin_top.pin, angle: -56.44, step: true}
+
+  # steps 24 and 25 (pages 27 and 28): the front beam, pins pointing back
+  - {insert: cross_front_pin_top.axle, into: cross_front.hole[1], at: 0.5, step: true}
+  - {mount: cross_front_bush_top, on: cross_front_pin_top.axle, at: 1.5}
+  - {insert: cross_front_pin_low.axle, into: cross_front.hole[13], at: 0.5, step: true}
+  - {mount: cross_front_bush_low, on: cross_front_pin_low.axle, at: 1.5}
+
+  # step 26 (page 29): the front beam's top pin in the frame's other lower corner
+  - {insert: cross_front_pin_top.pin, into: frame.hole[11], step: true}
+
+  # step 27 (page 30): the beams' lower pins go into the stand's top corners,
+  # the back beam on the left, the front beam on the right, so the beams
+  # cross and the frame stands level above the stand
+  - {insert: cross_back_pin_low.pin, into: stand.hole[1], angle: 56.44, step: true}
+  - {insert: cross_front_pin_low.pin, into: stand.hole[11], side: "-"}
+
+  # steps 28 to 31 (pages 31 to 34): the roller. Two round plates, then four
+  # round bricks and a round tile with a hole on an 11L axle, studs toward
+  # the tile.
+  - {mount: roller_plate_1, on: roller_axle, at: 2.2, step: true}
+  - {mount: roller_plate_2, on: roller_axle, at: 2.6}
+  - {step: true}
+  - {mount: roller_brick_1.hole[1], on: roller_axle, at: 3.4, step: true}
+  - {mount: roller_brick_2.hole[1], on: roller_axle, at: 4.6}
+  - {mount: roller_brick_3.hole[1], on: roller_axle, at: 5.8}
+  - {mount: roller_brick_4.hole[1], on: roller_axle, at: 7.0}
+  - {mount: roller_tile, on: roller_axle, at: 7.85, step: true}
+
+  # step 32 (page 35): the roller axle goes through the back arm's top hole
+  # and gets a bush behind it
+  - {insert: roller_axle, into: back_arm.hole[1], at: 1.5, step: true}
+  - {mount: roller_bush_back, on: roller_axle, at: 0.5}
+
+  # step 33 (page 36): a bush on the front end of the arm axle
+  - {mount: arm_axle_bush_front, on: arm_axle, at: 7.5, step: true}
+
+  # steps 34 and 35 (pages 37 and 38): the front arm, pins in its holes 13
+  # and 15 and the second 36-tooth gear on them
+  - {insert: front_gear_pin_1.a, into: front_arm.hole[13], step: true}
+  - {insert: front_gear_pin_2.a, into: front_arm.hole[15]}
+  - {mount: front_gear.hole[1], on: front_gear_pin_1.b, step: true}
+  - {mount: front_gear.hole[5], on: front_gear_pin_2.b}
+
+  # step 36 (page 39): the front arm goes on the arm axle (hole 14 and the
+  # gear's center) and on the roller axle (hole 1)
+  - {mount: front_arm.hole[14], on: arm_axle, at: 8.5, step: true}
+  - {mount: front_gear.center, on: arm_axle, at: 9.5}
+  - {mount: front_arm.hole[1], on: roller_axle, at: 8.5}
+
+  # step 37 (page 40): the white pointer on the arm axle's front end and a
+  # bush on the roller axle
+  - {mount: pointer.hole[1], on: arm_axle, at: 10.5, step: true}
+  - {mount: roller_bush_front, on: roller_axle, at: 9.5}
+
+  # step 38 (page 41) shows the finished model and adds no parts
+  - {step: true}
+
+electronics:
+  hub: hub
+  ports: {F: motor}

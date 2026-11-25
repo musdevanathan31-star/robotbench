@@ -1,0 +1,17 @@
+tdl: 0.1
+name: Break Dance
+
+# The full model. Book 2 imports book 1 and puts the body on it, so this
+# file only copies book 2.
+
+imports:
+  book2: book2.tdl.yaml
+
+anchor: book2/book1/hub
+
+connect:
+  - {use: book2, as: book2}
+
+electronics:
+  hub: book2/book1/hub
+  ports: {B: book2/book1/leg_motor, D: book2/body_motor, F: book2/head}

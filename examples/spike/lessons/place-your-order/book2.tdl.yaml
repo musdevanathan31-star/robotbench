@@ -1,0 +1,149 @@
+tdl: 0.1
+name: Place Your Order, book 2 (complete model)
+
+# Book 2 builds the head (steps 1 to 10): two medium motors joined through a
+# magenta 3 x 3 block, with the distance sensor on a second block at the top.
+# Step 11 sets the head on the book 1 base, steps 13 to 15 add a loose marker
+# and step 16 four stacks of bricks. TDL step N is book 2 step N.
+#
+# Coordinates are those of the book 1 frame (the base's anchor).
+#
+# Hub ports (page 20): A upper motor, C distance sensor, D color sensor,
+# F lower motor.
+#
+# Known differences from the book:
+# - Step 11: book 1 puts four pins in a 2 x 6 rectangle for the lower motor,
+#   but the medium motor's underside (catalog and LDraw 54696) has only four
+#   holes in a T, so it sits on the two pins at one end of the rectangle and
+#   the other two stay empty.
+# - Step 15: no pin joins the marker to the motor in the book, so the marker
+#   is placed with a pose beside the lower motor.
+# - The validator reports E402 for the upper motor. The upper motor's body
+#   hangs on its own output, so it can turn; this looks like a checker
+#   limitation.
+
+imports:
+  base: book1.tdl.yaml
+
+parts:
+  motor_low: {part: spike-medium-motor}
+  # step 1
+  disc_pin_a: {part: pin-friction, color: black}
+  disc_pin_b: {part: pin-friction, color: black}
+  # step 2
+  block_low: {part: beam-3x3-block, color: magenta}
+  # step 3
+  block_pin_1: {part: pin-friction, color: black}
+  block_pin_2: {part: pin-friction, color: black}
+  block_pin_3: {part: pin-friction, color: black}
+  block_pin_4: {part: pin-friction, color: black}
+  # step 5
+  elbow: {part: angle-connector-1, color: light-bluish-gray}
+  elbow_pin: {part: axle-pin, color: tan}
+  # step 6
+  handle_pin: {part: pin-3-bush, color: light-bluish-gray}
+  # step 8
+  motor_high: {part: spike-medium-motor}
+  top_pin_a: {part: pin-friction, color: black}
+  top_pin_b: {part: pin-friction, color: black}
+  # step 9
+  block_high: {part: beam-3x3-block, color: magenta}
+  sensor_pin_a: {part: pin-friction, color: black}
+  sensor_pin_b: {part: pin-friction, color: black}
+  # step 10
+  distance: {part: spike-distance-sensor}
+
+subassemblies:
+  marker:
+    parts:
+      blue: {part: angle-connector-1, color: medium-azure}
+      axle: {part: axle-2, color: red}
+      magenta: {part: angle-connector-1, color: magenta}
+    anchor: blue
+    connect:
+      - {insert: axle, into: blue.hole[1], at: 0.5}
+      - {mount: magenta.hole[1], on: axle, at: 1.5, flip: true}
+  pair_magenta:
+    parts:
+      lower: {part: ldraw:3001, color: magenta}
+      upper: {part: ldraw:3001, color: magenta}
+    anchor: lower
+    connect:
+      - {mount: upper.hole[1], on: lower.stud[8]}
+      - {mount: upper.hole[8], on: lower.stud[1]}
+  pair_red:
+    parts:
+      lower: {part: ldraw:3001, color: red}
+      upper: {part: ldraw:3001, color: red}
+    anchor: lower
+    connect:
+      - {mount: upper.hole[1], on: lower.stud[8]}
+      - {mount: upper.hole[8], on: lower.stud[1]}
+  pair_blue:
+    parts:
+      lower: {part: ldraw:3001, color: blue}
+      upper: {part: ldraw:3001, color: blue}
+    anchor: lower
+    connect:
+      - {mount: upper.hole[1], on: lower.stud[8]}
+      - {mount: upper.hole[8], on: lower.stud[1]}
+  pair_green:
+    parts:
+      lower: {part: ldraw:3001, color: green}
+      upper: {part: ldraw:3001, color: green}
+    anchor: lower
+    connect:
+      - {mount: upper.hole[1], on: lower.stud[8]}
+      - {mount: upper.hole[8], on: lower.stud[1]}
+
+anchor: base/frame
+
+connect:
+  - {insert: disc_pin_a.a, into: motor_low.output_pin[2], step: true}
+  - {insert: disc_pin_b.a, into: motor_low.output_pin[4]}
+  - {step: true}
+  - {insert: block_pin_1.a, into: block_low.hole[2], side: "-", step: true}
+  - {insert: block_pin_2.a, into: block_low.hole[4], side: "-"}
+  - {insert: block_pin_3.a, into: block_low.hole[6], side: "-"}
+  - {insert: block_pin_4.a, into: block_low.hole[8], side: "-"}
+  - {mount: block_low.hole[1], on: disc_pin_a.b, step: true}
+  - {mount: block_low.hole[3], on: disc_pin_b.b}
+  - {insert: elbow_pin.axle, into: elbow.hole[1], step: true}
+  - {insert: handle_pin.a, into: elbow.hole[2], step: true}
+  - {insert: handle_pin.b, into: block_low.hole[5], step: true}
+  - {insert: elbow_pin.pin, into: motor_low.output_pin[3]}
+  - {mount: motor_high.output_pin[1], on: block_pin_3.b, step: true}
+  - {mount: motor_high.output_pin[3], on: block_pin_2.b}
+  - {mount: motor_high.output_pin[2], on: block_pin_4.b}
+  - {mount: motor_high.output_pin[4], on: block_pin_1.b}
+  - {insert: top_pin_a.a, into: motor_high.right[5]}
+  - {insert: top_pin_b.a, into: motor_high.right[6]}
+  - {mount: block_high.hole[2], on: top_pin_a.b, step: true}
+  - {mount: block_high.hole[8], on: top_pin_b.b}
+  - {insert: sensor_pin_a.a, into: block_high.hole[1]}
+  - {insert: sensor_pin_b.a, into: block_high.hole[3]}
+  - {mount: distance.left[2], on: sensor_pin_a.b, step: true}
+  - {mount: distance.left[1], on: sensor_pin_b.b}
+
+  # step 11 (page 13): the head goes on two of the base's back pins
+  - {use: base, as: base, step: true}
+  - {mount: motor_low.bottom[2], on: base/pin_p2.b}
+  - {mount: motor_low.bottom[3], on: base/pin_p4.b}
+  # step 12 (page 14) turns the model and adds no parts
+  - {step: true}
+  # steps 13 and 14 (pages 15, 16) build the marker; step 15 (page 17) sets it
+  # beside the lower motor
+  - {step: true}
+  - {step: true}
+  - {use: marker, as: marker, pose: {pos: [-15, -1, -5], rot: [0, 0, 0]}, step: true}
+  # step 16 (page 18): four pairs of 2 x 4 bricks; step 17 (page 19) shows
+  # them beside the model
+  - {use: pair_magenta, as: pair_magenta, pose: {pos: [-2, 0, 14], rot: [0, 0, 0]}, step: true}
+  - {use: pair_red, as: pair_red, pose: {pos: [-7, 0, 14], rot: [0, 0, 0]}}
+  - {use: pair_blue, as: pair_blue, pose: {pos: [-12, 0, 14], rot: [0, 0, 0]}}
+  - {use: pair_green, as: pair_green, pose: {pos: [-17, 0, 14], rot: [0, 0, 0]}}
+  - {step: true}
+
+electronics:
+  hub: base/hub
+  ports: {A: motor_high, C: distance, D: base/sensor, F: motor_low}

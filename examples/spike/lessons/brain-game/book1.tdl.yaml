@@ -1,0 +1,182 @@
+tdl: 0.1
+name: Brain Game, book 1
+
+# Layout. The yellow 11x19 base frame lies flat at the origin, long sides
+# along Z. "p" counts its 19 positions along Z from the left end (z = -180),
+# and "s" counts its 11 positions across from the back edge (x = -100, s = 0)
+# to the front edge (x = +100, s = 10). Base hole number = 11 (p - 1) + s + 1.
+# The book shows the model from the front-left: front is +X, left is -Z.
+# TDL step N is book step N (23 steps, pages 3 to 25). Subassemblies built
+# off the model in the book appear in place in the step that builds them.
+
+parts:
+  # steps 1 to 3
+  base: {part: frame-11x19-base, color: yellow}
+  sensor_pin_4: {part: pin-friction, color: black}
+  sensor_pin_6: {part: pin-friction, color: black}
+  back_pin_6: {part: pin-3-friction, color: blue}
+  back_pin_12: {part: pin-3-friction, color: blue}
+  front_pin_6: {part: pin-3-friction, color: blue}
+  front_pin_12: {part: pin-3-friction, color: blue}
+  back_rail: {part: beam-13, color: medium-azure}
+  front_rail: {part: beam-13, color: medium-azure}
+
+  # steps 4 to 7: back panel
+  back_panel: {part: panel-3x11, color: black}
+  back_bush_l: {part: pin-3-bush, color: light-bluish-gray}
+  back_bush_r: {part: pin-3-bush, color: light-bluish-gray}
+  back_beam: {part: beam-15, color: black}
+  back_end_pin: {part: pin-friction, color: black}
+
+  # step 8
+  sensor: {part: spike-color-sensor}
+
+  # steps 9 to 12: front panel
+  front_panel: {part: panel-3x11, color: black}
+  front_bush_l: {part: pin-3-bush, color: light-bluish-gray}
+  front_bush_r: {part: pin-3-bush, color: light-bluish-gray}
+  front_beam: {part: beam-15, color: black}
+  front_end_pin: {part: pin-friction, color: black}
+
+  # steps 13 to 16: plates with round bricks on the panels, and the curved
+  # panel on the left end
+  back_plate: {part: plate-2x8-holes, color: black}
+  front_plate: {part: plate-2x8-holes, color: black}
+  back_round_1: {part: brick-2x2-round, color: white}
+  back_round_3: {part: brick-2x2-round, color: white}
+  front_round_1: {part: brick-2x2-round, color: white}
+  front_round_3: {part: brick-2x2-round, color: white}
+  back_plate_pin_1: {part: axle-pin-friction, color: black}
+  back_plate_pin_3: {part: axle-pin-friction, color: black}
+  front_plate_pin_1: {part: axle-pin-friction, color: black}
+  front_plate_pin_3: {part: axle-pin-friction, color: black}
+  left_cover: {part: panel-curved-3x11, color: medium-azure}
+
+  # steps 17 to 22: two upright frames along the back and front edges
+  back_frame: {part: frame-11x15, color: medium-azure}
+  back_frame_foot_l: {part: pin-3-bush, color: light-bluish-gray}
+  back_frame_foot_r: {part: pin-3-bush, color: light-bluish-gray}
+  back_frame_peg: {part: pin-3-bush, color: light-bluish-gray}
+  back_frame_link: {part: pin-3-hole, color: light-bluish-gray}
+  front_frame: {part: frame-11x15, color: medium-azure}
+  front_frame_foot_l: {part: pin-3-bush, color: light-bluish-gray}
+  front_frame_foot_r: {part: pin-3-bush, color: light-bluish-gray}
+  front_frame_peg: {part: pin-3-bush, color: light-bluish-gray}
+  front_frame_link: {part: pin-3-hole, color: light-bluish-gray}
+
+  # step 23: cross beam between the frames
+  cross_beam: {part: beam-13, color: medium-azure}
+
+connect:
+  # step 1 (page 3): two black pins in the middle of the base, at p6 s4 and
+  # p6 s6
+  - {insert: sensor_pin_4.a, into: base.hole[60], step: true}
+  - {insert: sensor_pin_6.a, into: base.hole[62]}
+
+  # step 2 (page 4): blue 3L pins at p6 and p12, in rows s1 and s7
+  - {insert: back_pin_6.a, into: base.hole[57], step: true}
+  - {insert: back_pin_12.a, into: base.hole[123]}
+  - {insert: front_pin_6.a, into: base.hole[63]}
+  - {insert: front_pin_12.a, into: base.hole[129]}
+
+  # step 3 (page 5): a 13L beam on each pair, holes 5 and 11
+  - {mount: back_rail.hole[5], on: back_pin_6.b, step: true}
+  - {mount: back_rail.hole[11], on: back_pin_12.b}
+  - {mount: front_rail.hole[5], on: front_pin_6.b}
+  - {mount: front_rail.hole[11], on: front_pin_12.b}
+
+  # step 4 (page 6): gray bush pins through the top corner holes of a black
+  # 3x11 panel, from the back. The panel is shown where it ends up in step
+  # 7: standing on its long edge, flat face to the front.
+  - {mount: back_panel.hole[10], on: back_pin_6.c, step: true}
+  - {mount: back_panel.hole[34], on: back_pin_12.c}
+  - {insert: back_bush_l.a, into: back_panel.hole[4], side: "-"}
+  - {insert: back_bush_r.a, into: back_panel.hole[35], side: "-"}
+
+  # step 5 (page 7): black 15L beam on the pins in front of the panel, by
+  # holes 2 and 10
+  - {mount: back_beam.hole[2], on: back_bush_l.b, step: true}
+  - {mount: back_beam.hole[10], on: back_bush_r.b}
+
+  # step 6 (page 8): black pin in the top hole of the panel's left end
+  - {insert: back_end_pin.a, into: back_panel.hole[1], step: true}
+
+  # step 7 (page 9): the panel stands on the back 13L beam, the blue pins in
+  # its outermost cross holes (written in step 4)
+  - {step: true}
+
+  # step 8 (page 10): the color sensor on the two black pins, its sensing
+  # face up
+  - {mount: sensor.back[1], on: sensor_pin_4.b, step: true}
+  - {mount: sensor.back[2], on: sensor_pin_6.b}
+
+  # steps 9 to 12 (pages 11 to 14): the front panel is built like the back
+  # one, with the bush pins from the front, so its 15L beam ends up behind
+  # it. It stands on the front 13L beam.
+  - {mount: front_panel.hole[10], on: front_pin_6.c, step: true}
+  - {mount: front_panel.hole[34], on: front_pin_12.c}
+  - {insert: front_bush_l.a, into: front_panel.hole[4]}
+  - {insert: front_bush_r.a, into: front_panel.hole[35]}
+  - {mount: front_beam.hole[2], on: front_bush_l.b, step: true}
+  - {mount: front_beam.hole[10], on: front_bush_r.b}
+  - {insert: front_end_pin.a, into: front_panel.hole[1], step: true}
+  - {step: true}
+
+  # step 13 (page 15): two black 2x8 plates with holes, on top of the panels.
+  # Black axle pins hold them: the pin ends in the panels' top cross holes
+  # at p6 and p8, the axle ends up through plate holes 1 and 3.
+  - {insert: back_plate_pin_1.pin, into: back_panel.hole[7], step: true}
+  - {insert: back_plate_pin_3.pin, into: back_panel.hole[15]}
+  - {mount: back_plate.hole[1], on: back_plate_pin_1.axle, at: 0.1, side: "+"}
+  - {mount: back_plate.hole[3], on: back_plate_pin_3.axle, at: 0.1, side: "+"}
+  - {insert: front_plate_pin_1.pin, into: front_panel.hole[7]}
+  - {insert: front_plate_pin_3.pin, into: front_panel.hole[15]}
+  - {mount: front_plate.hole[1], on: front_plate_pin_1.axle, at: 0.1, side: "+"}
+  - {mount: front_plate.hole[3], on: front_plate_pin_3.axle, at: 0.1, side: "+"}
+
+  # step 14 (page 16): two white round 2x2 bricks on the left half of each
+  # plate, over holes 1 and 3. They sit on the plate studs and are placed.
+  - {place: back_round_1, pose: {pos: [-4, -6.1, -4], rot: [0, 0, 0]}, step: true}
+  - {place: back_round_3, pose: {pos: [-4, -6.1, -2], rot: [0, 0, 0]}}
+  - {place: front_round_1, pose: {pos: [2, -6.1, -4], rot: [0, 0, 0]}}
+  - {place: front_round_3, pose: {pos: [2, -6.1, -2], rot: [0, 0, 0]}}
+
+  # step 15 (page 17): in the book the axle pins go in from under the plates
+  # here, into the round bricks (written in step 13)
+  - {step: true}
+
+  # step 16 (page 18): the plates go on the panels, and the blue-green
+  # curved panel goes on the black pins in the panels' left ends
+  - {mount: left_cover.hole[4], on: back_end_pin.b, side: "+", step: true}
+  - {mount: left_cover.hole[10], on: front_end_pin.b}
+
+  # step 17 (page 19): an 11x15 frame with gray bush pins in its two bottom
+  # corners, pointing out of its face
+  - {insert: back_frame_foot_l.a, into: back_frame.hole[1], step: true}
+  - {insert: back_frame_foot_r.a, into: back_frame.hole[11]}
+
+  # step 18 (page 20): a gray bush pin in the frame's right side, 3 holes
+  # above the middle, pointing in toward the base (it holds the book 2 deck),
+  # and a gray pin with a cross hole 3 holes above the bottom, pointing right
+  - {insert: back_frame_peg.a, into: back_frame.hole[31], step: true}
+  - {insert: back_frame_link.a, into: back_frame.hole[17], side: "-"}
+
+  # step 19 (page 21), seen from the right end: the frame stands along the
+  # back edge of the base, outside it, its corner pins in the base's side
+  # holes at p8 and p18
+  - {insert: back_frame_foot_l.b, into: base.hole[78], step: true}
+  - {insert: back_frame_foot_r.b, into: base.hole[188]}
+
+  # steps 20 to 22 (pages 22 to 24): the second frame, built the same way,
+  # along the front edge
+  - {insert: front_frame_foot_l.a, into: front_frame.hole[38], step: true}
+  - {insert: front_frame_foot_r.a, into: front_frame.hole[48]}
+  - {insert: front_frame_peg.a, into: front_frame.hole[19], step: true}
+  - {insert: front_frame_link.a, into: front_frame.hole[33], side: "-"}
+  - {insert: front_frame_foot_l.b, into: base.hole[88], step: true}
+  - {insert: front_frame_foot_r.b, into: base.hole[198]}
+
+  # step 23 (page 25): a 13L beam across the right end on the two pins with
+  # cross holes
+  - {mount: cross_beam.hole[1], on: back_frame_link.b, step: true}
+  - {mount: cross_beam.hole[13], on: front_frame_link.b}

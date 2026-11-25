@@ -1,0 +1,118 @@
+tdl: 0.1
+name: Veggie Love, book 1
+
+# Book 1 (16 steps, pages 4 to 19) builds the base: the hub, a yellow
+# 11 x 19 plate on the end of the hub, a gear rack along the back edge,
+# a blue 13L beam beside it, two magenta bricks with posts and two black
+# frames along the front edge. TDL step N is book step N.
+#
+# Coordinates are the hub's LDraw axes. The plate lies level at the hub's
+# +Z end (back face). On the plate, x runs across it and z along it.
+#
+# Plate hole numbers for the rack corner, the beams, the magenta bricks and
+# the frames were counted from the book pictures and match them by eye.
+
+parts:
+  hub: {part: spike-hub}
+  # step 1
+  hub_pin_a: {part: pin-3-hole, color: light-bluish-gray}
+  hub_pin_b: {part: pin-3-hole, color: light-bluish-gray}
+  # step 2
+  base: {part: frame-11x19-base, color: yellow}
+  # steps 3 to 5: the corner piece that holds the end of the rack
+  corner_link: {part: beam-thin-3, color: white}
+  corner_tan: {part: axle-pin, color: tan}
+  corner_post: {part: axle-pin-3, color: black}
+  corner_elbow: {part: angle-connector-6, color: yellow}
+  rack_tan: {part: axle-pin, color: tan}
+  # step 7
+  rail: {part: beam-9, color: black}
+  rail_pin: {part: pin-friction, color: black}
+  rail_post: {part: pin-3-friction, color: blue}
+  # step 9
+  rack: {part: rack-13, color: black}
+  # step 10
+  guide_pin_1: {part: pin-friction, color: black}
+  guide_pin_2: {part: pin-friction, color: black}
+  # step 11
+  guide: {part: beam-13, color: medium-azure}
+  # step 12
+  stop_a: {part: brick-2x4-axle-holes, color: magenta}
+  stop_b: {part: brick-2x4-axle-holes, color: magenta}
+  # step 13
+  stop_post_1: {part: axle-pin-3, color: black}
+  stop_post_2: {part: axle-pin-3, color: black}
+  stop_post_3: {part: axle-pin-3, color: black}
+  stop_post_4: {part: axle-pin-3, color: black}
+  # step 15
+  tray_pin_1: {part: pin-friction, color: black}
+  tray_pin_2: {part: pin-friction, color: black}
+  tray_pin_3: {part: pin-friction, color: black}
+  tray_pin_4: {part: pin-friction, color: black}
+  # step 16
+  tray_a: {part: frame-5x7, color: black}
+  tray_b: {part: frame-5x7, color: black}
+
+anchor: hub
+
+connect:
+  # step 1 (page 4): two gray long pins with pin hole in the bottom holes of
+  # the hub's front face
+  - {insert: hub_pin_a.a, into: hub.back[3], step: true}
+  - {insert: hub_pin_b.a, into: hub.back[6]}
+  # step 2 (page 5): the plate goes on them by two side holes of its end
+  - {mount: base.hole[4], on: hub_pin_a.b, step: true}
+  - {mount: base.hole[8], on: hub_pin_b.b}
+  # step 3 (page 6): a tan axle pin in a white 3L thin beam
+  - {insert: corner_tan.axle, into: corner_link.hole[1], step: true}
+  # step 4 (page 7): a black axle pin in the other end, pointing the other way
+  - {insert: corner_post.axle, into: corner_link.hole[3], side: "-", step: true}
+  # step 5 (page 8): a yellow 90 degree angle connector on the black pin, a
+  # tan axle pin in its top
+  - {mount: corner_elbow.hole[2], on: corner_post.a, step: true}
+  - {insert: rack_tan.axle, into: corner_elbow.hole[1]}
+  # step 6 (page 9): the corner piece goes into the side hole at the far
+  # back corner of the plate
+  - {insert: corner_tan.pin, into: base.hole[208], angle: 180, step: true}
+  # step 7 (page 10): a black 9L beam with a blue long pin in one end and a
+  # black pin in the other
+  - {insert: rail_post.b, into: rail.hole[1], step: true}
+  - {insert: rail_pin.a, into: rail.hole[9], side: "-"}
+  # step 8 (page 11): the beam on the plate along the back edge
+  - {insert: rail_post.c, into: base.hole[107], step: true}
+  - {insert: rail_pin.b, into: base.hole[19]}
+  # step 9 (page 12): the rack on the blue pin and the corner piece
+  - {mount: rack.hole[1], on: rack_tan.pin, step: true}
+  - {mount: rack.hole[4], on: rail_post.a, angle: 180}
+  # step 10 (page 13): two pins in the plate
+  - {insert: guide_pin_1.a, into: base.hole[62], step: true}
+  - {insert: guide_pin_2.a, into: base.hole[194]}
+  # step 11 (page 14): the blue 13L beam on them
+  - {mount: guide.hole[1], on: guide_pin_1.b, step: true}
+  - {mount: guide.hole[13], on: guide_pin_2.b}
+  # step 12 (page 15): two magenta 2 x 4 bricks
+  # step 13 (page 16): two black axle pins up through diagonal corners of
+  # each brick, axle ends down
+  - {mount: stop_a.hole[1], on: stop_post_1.b, step: true}
+  - {mount: stop_a.hole[11], on: stop_post_2.b}
+  - {mount: stop_b.hole[1], on: stop_post_3.b}
+  - {mount: stop_b.hole[11], on: stop_post_4.b}
+  # step 14 (page 17): the bricks go on the plate, the axle ends in plate
+  # holes: one beside the end of the black beam, one at the far front corner
+  - {insert: stop_post_1.axle, into: base.hole[16], at: 1, step: true}
+  - {insert: stop_post_2.axle, into: base.hole[50], at: 1}
+  - {insert: stop_post_3.axle, into: base.hole[157], at: 1}
+  - {insert: stop_post_4.axle, into: base.hole[191], at: 1}
+  # step 15 (page 18): four pins in the side holes of the plate's front edge
+  - {insert: tray_pin_1.a, into: base.hole[12], step: true}
+  - {insert: tray_pin_2.a, into: base.hole[34]}
+  - {insert: tray_pin_3.a, into: base.hole[78]}
+  - {insert: tray_pin_4.a, into: base.hole[100]}
+  # step 16 (page 19): two black 5 x 7 frames on them, lying flat
+  - {mount: tray_a.hole[2], on: tray_pin_1.b, step: true}
+  - {mount: tray_a.hole[4], on: tray_pin_2.b}
+  - {mount: tray_b.hole[2], on: tray_pin_3.b}
+  - {mount: tray_b.hole[4], on: tray_pin_4.b}
+
+electronics:
+  hub: hub

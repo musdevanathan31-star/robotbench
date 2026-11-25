@@ -1,0 +1,52 @@
+tdl: 0.1
+name: Driving Base with Color Sensor (competition ready)
+
+# Adds a color sensor, looking down, under the front end of the left 15 beam
+# of the competition Driving Base. One book of 4 steps on pages 3 to 6. Page 1
+# is the cover, page 2 the set box and page 7 the port map. TDL step 1 is the
+# finished driving base plus book step 1, so TDL step N is book step N.
+#
+# Axes are those of ../driving-base/book1.tdl.yaml: front +X, up -Y, the
+# robot's left -Z.
+#
+# Hub ports (page 7): B color sensor, C right medium motor, D left medium
+# motor, E large motor.
+
+imports:
+  base: ../driving-base/book1.tdl.yaml
+
+parts:
+  # step 1
+  clip_axle_pin: {part: axle-pin, color: tan}
+  # step 2
+  sensor: {part: spike-color-sensor}
+  sensor_pin_1: {part: pin-friction, color: black}
+  sensor_pin_2: {part: pin-friction, color: black}
+  # step 3
+  sensor_clip: {part: cable-clip, color: blue}
+
+anchor: base/frame
+
+connect:
+  # step 1 (page 3): the finished driving base. A tan axle pin goes into hole
+  # 10 of the left 15 beam, axle end up.
+  - {use: base, as: base, step: true}
+  - {insert: clip_axle_pin.pin, into: base/beam_l.hole[10]}
+
+  # step 2 (page 4): two black pins in the holes on the back of the sensor,
+  # beside the cable
+  - {insert: sensor_pin_1.a, into: sensor.back[1], step: true}
+  - {insert: sensor_pin_2.a, into: sensor.back[2]}
+
+  # step 3 (page 5): a blue cable clip on the sensor cable. The book clips it
+  # onto the tan axle pin in step 4; the file puts it there now.
+  - {mount: sensor_clip.hole[1], on: clip_axle_pin.axle, step: true}
+
+  # step 4 (page 6): the sensor's pins go up into holes 13 and 15 of the left
+  # beam, so the sensor hangs under the beam's front end, lens down
+  - {insert: sensor_pin_1.b, into: base/beam_l.hole[13], side: "-", step: true}
+  - {insert: sensor_pin_2.b, into: base/beam_l.hole[15], side: "-"}
+
+electronics:
+  hub: base/hub
+  ports: {B: sensor, C: base/motor_r, D: base/motor_l, E: base/lmotor}

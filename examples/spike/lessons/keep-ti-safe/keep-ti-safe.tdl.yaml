@@ -1,0 +1,19 @@
+tdl: 0.1
+name: Keep It Safe
+
+# The full model. Book 2 imports book 1 and builds the door, the lid and the
+# shelves on it, so this file only copies book 2.
+
+imports:
+  book2: book2.tdl.yaml
+
+parts: {}
+
+anchor: book2/book1/base
+
+connect:
+  - {use: book2, as: book2}
+
+electronics:
+  hub: book2/hub
+  ports: {B: book2/door_motor, C: book2/lock_motor}

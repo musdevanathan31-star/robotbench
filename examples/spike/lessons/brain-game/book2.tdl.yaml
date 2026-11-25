@@ -1,0 +1,165 @@
+tdl: 0.1
+name: Brain Game, book 2
+
+# Book 2 builds a second 11x19 baseplate (the deck) with the medium motor
+# and its roller underneath and the hub on top, then slides it between the
+# two frames of book 1 in step 15. TDL step N is book step N (19 steps,
+# pages 4 to 22).
+# Axes are those of book 1: the deck lies over book 1's base, front +X, left
+# -Z, -Y up. Deck hole number = 11 (p - 1) + s + 1, with p counting the 19
+# positions along Z from the left end and s the 11 positions across from the
+# back edge (s = 0) to the front edge (s = 10).
+
+imports:
+  book1: book1.tdl.yaml
+
+parts:
+  deck: {part: frame-11x19-base, color: yellow}
+
+  # steps 1 to 7: connectors, motor, roller and cover under the deck
+  conn_head: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  conn_body: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  conn_cover_b: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  conn_cover_f: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  motor: {part: spike-medium-motor}
+  roller_axle: {part: axle-3, color: yellow}
+  roller_1: {part: pulley, color: light-bluish-gray}
+  roller_2: {part: pulley, color: light-bluish-gray}
+  cover: {part: panel-curved-3x11, color: medium-azure}
+
+  # steps 8 and 9: hub on top
+  hub_pin_1: {part: pin-friction, color: black}
+  hub_pin_4: {part: pin-friction, color: black}
+  hub_pin_9: {part: pin-friction, color: black}
+  hub_pin_12: {part: pin-friction, color: black}
+  hub: {part: spike-hub}
+
+  # steps 10 to 14: the eyes
+  eye_pin_1: {part: axle-pin, color: tan}
+  eye_pin_2: {part: axle-pin, color: tan}
+  eye_plate_1: {part: plate-2x2-round-axle, color: medium-azure}
+  eye_plate_2: {part: plate-2x2-round-axle, color: medium-azure}
+  eye_dish_1: {part: dish-6x6, color: trans-clear}
+  eye_dish_2: {part: dish-6x6, color: trans-clear}
+  eye_tile_1: {part: tile-2x2-round, color: white}
+  eye_tile_2: {part: tile-2x2-round, color: white}
+
+  # steps 17 and 18: game pieces, loose beside the model
+  tray_back: {part: plate-2x16, color: magenta}
+  tray_front: {part: plate-2x16, color: magenta}
+  brick_b1: {part: brick-2x4-axle-holes, color: red}
+  brick_b2: {part: brick-2x4-axle-holes, color: yellow}
+  brick_b3: {part: brick-2x4-axle-holes, color: green}
+  brick_b4: {part: brick-2x4-axle-holes, color: magenta}
+  brick_b5: {part: brick-2x4-axle-holes, color: blue}
+  brick_f1: {part: brick-2x4-axle-holes, color: yellow}
+  brick_f2: {part: brick-2x4-axle-holes, color: blue}
+  brick_f3: {part: brick-2x4-axle-holes, color: magenta}
+  brick_f4: {part: brick-2x4-axle-holes, color: red}
+  brick_f5: {part: brick-2x4-axle-holes, color: green}
+
+anchor: deck
+
+connect:
+  # The deck sits 10 studs above book 1's base. Page 18 shows it nearer 7
+  # studs up, resting on the round bricks, but then nothing fits under it:
+  # the motor and connector stack is 4 studs deep.
+  - {place: deck, pose: {pos: [0, -10, 0], rot: [0, 0, 0]}}
+
+  # step 1 (page 4): four gray 4-pin connectors in the deck. The book builds
+  # this face up and turns the deck over in step 8; here the connectors go in
+  # from underneath. Two sit over the channel between book 1's panels, at p8
+  # and p16, and two at the left end, at p1.
+  - {insert: conn_head.pin[1], into: deck.hole[169], side: "-", step: true}
+  - {insert: conn_head.pin[3], into: deck.hole[171], side: "-"}
+  - {insert: conn_body.pin[1], into: deck.hole[81], side: "-"}
+  - {insert: conn_body.pin[3], into: deck.hole[83], side: "-"}
+  - {insert: conn_cover_b.pin[1], into: deck.hole[1], side: "-"}
+  - {insert: conn_cover_b.pin[3], into: deck.hole[3], side: "-"}
+  - {insert: conn_cover_f.pin[1], into: deck.hole[7], side: "-"}
+  - {insert: conn_cover_f.pin[3], into: deck.hole[9], side: "-"}
+
+  # step 2 (page 5): the medium motor on its side on the channel connectors,
+  # output to the back. Its head sits at p16, toward the right end, where the
+  # roller clears book 1's plates and round bricks.
+  - {mount: motor.left[1], on: conn_head.pin[2], step: true}
+  - {mount: motor.left[2], on: conn_head.pin[4]}
+  - {mount: motor.left[5], on: conn_body.pin[2]}
+  - {mount: motor.left[6], on: conn_body.pin[4]}
+
+  # steps 3 to 6 (pages 6 to 9): a yellow 3L axle with two belt wheels, in
+  # the motor output. The book also puts a tire on each wheel.
+  - {insert: roller_axle, into: motor.output, at: 0.5, step: true}
+  - {mount: roller_1.hole[4], on: roller_axle, at: 1.5, step: true}
+  - {mount: roller_2.hole[4], on: roller_axle, at: 2.5}
+  - {step: true}
+  - {step: true}
+
+  # step 7 (page 10): the blue-green curved panel on the two connectors at
+  # the left end
+  - {mount: cover.hole[3], on: conn_cover_b.pin[2], step: true}
+  - {mount: cover.hole[6], on: conn_cover_b.pin[4]}
+  - {mount: cover.hole[9], on: conn_cover_f.pin[2]}
+  - {mount: cover.hole[12], on: conn_cover_f.pin[4]}
+
+  # step 8 (page 11): the deck turned over, and four black pins up out of
+  # its top at p8 and p18, 3 studs either side of the middle
+  - {insert: hub_pin_1.a, into: deck.hole[80], step: true}
+  - {insert: hub_pin_4.a, into: deck.hole[86]}
+  - {insert: hub_pin_9.a, into: deck.hole[190]}
+  - {insert: hub_pin_12.a, into: deck.hole[196]}
+
+  # step 9 (page 12): the hub on the pins, screen up
+  - {mount: hub.bottom[1], on: hub_pin_1.b, step: true}
+  - {mount: hub.bottom[4], on: hub_pin_4.b}
+  - {mount: hub.bottom[9], on: hub_pin_9.b}
+  - {mount: hub.bottom[12], on: hub_pin_12.b}
+
+  # step 10 (page 13): tan axle pins in the left end face of the deck, 2
+  # studs behind the middle and 4 studs in front of it
+  - {insert: eye_pin_1.pin, into: deck.hole[10], step: true}
+  - {insert: eye_pin_2.pin, into: deck.hole[4]}
+
+  # steps 11 to 13 (pages 14 to 16): each eye is a blue-green 2x2 round
+  # plate, a clear 6x6 dish and a white round 2x2 tile with a spiral
+  # step 14 (page 17): the eyes go on the tan axles
+  - {mount: eye_plate_1.hole[1], on: eye_pin_1.axle, at: 0.2, step: true}
+  - {mount: eye_dish_1.hole[1], on: eye_pin_1.axle, at: 0.9}
+  - {mount: eye_plate_2.hole[1], on: eye_pin_2.axle, at: 0.2}
+  - {mount: eye_dish_2.hole[1], on: eye_pin_2.axle, at: 0.9}
+  # The tiles sit on the dish studs, facing out, and are placed.
+  - {place: eye_tile_1, pose: {pos: [4, -10, -11.2], rot: [90, 0, 0]}}
+  - {place: eye_tile_2, pose: {pos: [-2, -10, -11.2], rot: [90, 0, 0]}}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+
+  # step 15 (page 18): the deck slides between book 1's frames, onto the two
+  # gray bush pins in the frames' right sides
+  - {use: book1, as: book1, step: true}
+  - {mount: deck.hole[188], on: book1/back_frame_peg.b, angle: 270}
+  - {mount: deck.hole[198], on: book1/front_frame_peg.b}
+  # The two pins are in line, so the angle keeps book 1 upright.
+
+  # step 16 (page 19) plugs in the cables and adds no parts
+  - {step: true}
+
+  # steps 17 and 18 (pages 20 and 21): two magenta 2x16 plates with five
+  # 2x4 bricks each, loose in front of the model
+  - {place: tray_back, pose: {pos: [10, 0.1, 0], rot: [0, 90, 0]}, step: true}
+  - {place: tray_front, pose: {pos: [15, 0.1, 0], rot: [0, 90, 0]}}
+  - {place: brick_b1, pose: {pos: [10, -1.1, -5], rot: [0, 0, 0]}, step: true}
+  - {place: brick_b2, pose: {pos: [10, -1.1, -2], rot: [0, 0, 0]}}
+  - {place: brick_b3, pose: {pos: [10, -1.1, 1], rot: [0, 0, 0]}}
+  - {place: brick_b4, pose: {pos: [10, -1.1, 4], rot: [0, 0, 0]}}
+  - {place: brick_b5, pose: {pos: [10, -1.1, 7], rot: [0, 0, 0]}}
+  - {place: brick_f1, pose: {pos: [15, -1.1, -5], rot: [0, 0, 0]}}
+  - {place: brick_f2, pose: {pos: [15, -1.1, -2], rot: [0, 0, 0]}}
+  - {place: brick_f3, pose: {pos: [15, -1.1, 1], rot: [0, 0, 0]}}
+  - {place: brick_f4, pose: {pos: [15, -1.1, 4], rot: [0, 0, 0]}}
+  - {place: brick_f5, pose: {pos: [15, -1.1, 7], rot: [0, 0, 0]}}
+
+# Page 22 shows two devices on ports A and B. Which is which is a guess.
+electronics:
+  hub: hub
+  ports: {A: book1/sensor, B: motor}

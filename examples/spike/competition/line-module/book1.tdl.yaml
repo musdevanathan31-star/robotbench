@@ -1,0 +1,177 @@
+tdl: 0.1
+name: Line Module
+
+# Line Module, a field model, one book (25 pages). TDL step N is book step N
+# on page N + 2. Page 1 shows the finished model and page 2 the two set
+# boxes. Step 23 (page 25) attaches the Line Module to the Game Module and
+# isn't part of this file.
+#
+# Coordinates are those of the lower yellow triangle (the anchor), in LDraw
+# axes with -Y up. Two quarter gear rings meet over the triangle's apex and
+# form a half circle lying flat. A wheel lies flat under the middle of each
+# ring, and an L-shaped arm of 5L axles hangs from each end of the half
+# circle. A 32L axle runs out from one arm and a short red axle and joiner
+# from the other.
+
+parts:
+  # steps 1 to 3: two triangles held by blue axle pins
+  triangle_low: {part: beam-thin-triangle, color: yellow}
+  triangle_up: {part: beam-thin-triangle, color: yellow}
+  tri_axle_pin_1: {part: axle-pin-friction, color: blue}
+  tri_axle_pin_7: {part: axle-pin-friction, color: blue}
+  tri_pin_2: {part: pin-friction, color: black}
+  tri_pin_6: {part: pin-friction, color: black}
+
+  # steps 4 and 5: red cross blocks with yellow 7L axles
+  block_1: {part: cross-block-1x3-pins, color: red}
+  block_7: {part: cross-block-1x3-pins, color: red}
+  axle_7_1: {part: axle-7, color: yellow}
+  axle_7_7: {part: axle-7, color: yellow}
+
+  # steps 6 to 9: the half circle
+  apex_pin: {part: axle-pin-3-long-axle, color: black}
+  ring_a: {part: gear-ring-quarter, color: black}
+  ring_b: {part: gear-ring-quarter, color: black}
+  apex_bush: {part: bush, color: light-bluish-gray}
+
+  # steps 10 to 13: wheels under the rings
+  wheel_a: {part: wheel-56}
+  wheel_b: {part: wheel-56}
+  wheel_a_pin_1: {part: pin-friction, color: black}
+  wheel_a_pin_9: {part: pin-friction, color: black}
+  wheel_b_pin_1: {part: pin-friction, color: black}
+  wheel_b_pin_9: {part: pin-friction, color: black}
+  wheel_a_axle: {part: axle-4, color: black}
+  wheel_b_axle: {part: axle-4, color: black}
+  wheel_a_beam: {part: beam-5, color: magenta}
+  wheel_b_beam: {part: beam-5, color: magenta}
+
+  # steps 14 to 18: L-shaped arms
+  arm_a_conn_top: {part: axle-joiner-bush, color: black}
+  arm_a_conn_end: {part: axle-joiner-bush, color: black}
+  arm_b_conn_top: {part: axle-joiner-bush, color: black}
+  arm_b_conn_end: {part: axle-joiner-bush, color: black}
+  arm_a_axle: {part: axle-5, color: light-bluish-gray}
+  arm_b_axle: {part: axle-5, color: light-bluish-gray}
+  post_a_axle: {part: axle-5, color: light-bluish-gray}
+  post_b_axle: {part: axle-5, color: light-bluish-gray}
+  post_a_plate_1: {part: plate-2x2-round-axle, color: medium-azure}
+  post_a_plate_2: {part: plate-2x2-round-axle, color: medium-azure}
+  post_a_tile: {part: tile-2x2-round-hole, color: black}
+  post_b_plate_1: {part: plate-2x2-round-axle, color: medium-azure}
+  post_b_plate_2: {part: plate-2x2-round-axle, color: medium-azure}
+  post_b_tile: {part: tile-2x2-round-hole, color: black}
+
+  # steps 19 and 20: white caps
+  cap_a: {part: brick-2x2-round, color: white}
+  cap_b: {part: brick-2x2-round, color: white}
+  cap_a_plate: {part: plate-2x2-jumper, color: white}
+  cap_b_plate: {part: plate-2x2-jumper, color: white}
+
+  # steps 21 and 22: the lines
+  short_axle: {part: axle-2, color: red}
+  short_joiner: {part: axle-joiner-ridged, color: red}
+  long_axle: {part: axle-32, color: black}
+  long_joiner: {part: axle-joiner-ridged, color: red}
+
+anchor: triangle_low
+
+connect:
+  # step 1 (page 3): blue axle pins, axle end first, through the end axle
+  # holes of a triangle
+  - {insert: tri_axle_pin_1.axle, into: triangle_low.hole[1], at: 0.25, side: "-", step: true}
+  - {insert: tri_axle_pin_7.axle, into: triangle_low.hole[7], at: 0.25, side: "-"}
+
+  # step 2 (page 4): the second triangle on the axle ends
+  - {mount: triangle_up.hole[1], on: tri_axle_pin_1.axle, at: 0.75, step: true}
+  - {mount: triangle_up.hole[7], on: tri_axle_pin_7.axle, at: 0.75}
+
+  # step 3 (page 5): pins through the round holes next to the end holes
+  - {insert: tri_pin_2.a, into: [triangle_up.hole[2], triangle_low.hole[2]], at: [0.25, 0.75], step: true}
+  - {insert: tri_pin_6.a, into: [triangle_up.hole[6], triangle_low.hole[6]], at: [0.25, 0.75]}
+
+  # step 4 (page 6): red cross blocks on each pair of pins, axle holes
+  # outward
+  - {mount: block_1.hole[2], on: tri_axle_pin_1.pin, step: true}
+  - {mount: block_1.hole[3], on: tri_pin_2.b}
+  - {mount: block_7.hole[2], on: tri_axle_pin_7.pin}
+  - {mount: block_7.hole[3], on: tri_pin_6.b}
+
+  # step 5 (page 7), turned over: yellow 7L axles in the blocks' axle holes
+  - {insert: axle_7_1, into: block_1.hole[1], at: 0.5, step: true}
+  - {insert: axle_7_7, into: block_7.hole[1], at: 0.5, side: "-"}
+
+  # step 6 (page 8): axle pin in the apex hole, axle up
+  - {insert: apex_pin.pin, into: [triangle_low.hole[5], triangle_up.hole[5]], at: [0.25, 0.75], step: true}
+
+  # steps 7 and 8 (pages 9 and 10): two quarter rings by their end tabs on
+  # the axle, one tab over the other, so they make a half circle
+  - {mount: ring_a.hole[11], on: apex_pin.axle, at: 0.25, step: true}
+  - {mount: ring_b.hole[11], on: apex_pin.axle, at: 0.75, side: "-", angle: 180, step: true}
+
+  # step 9 (page 11)
+  - {mount: apex_bush, on: apex_pin.axle, at: 1.5, step: true}
+
+  # step 10 (page 12): pins in two opposite hub holes of each wheel
+  - {insert: wheel_a_pin_1.a, into: wheel_a.hole[1], step: true}
+  - {insert: wheel_a_pin_9.a, into: wheel_a.hole[9]}
+  - {insert: wheel_b_pin_1.a, into: wheel_b.hole[1]}
+  - {insert: wheel_b_pin_9.a, into: wheel_b.hole[9]}
+
+  # step 11 (page 13): 4L axle up through each hub
+  - {insert: wheel_a_axle, into: wheel_a.hole[5], at: 0.5, step: true}
+  - {insert: wheel_b_axle, into: wheel_b.hole[5], at: 0.5}
+
+  # step 12 (page 14): magenta 5 beam across the hub on the pins and axle
+  - {mount: wheel_a_beam.hole[1], on: wheel_a_pin_1.b, step: true}
+  - {mount: wheel_a_beam.hole[5], on: wheel_a_pin_9.b}
+  - {mount: wheel_b_beam.hole[1], on: wheel_b_pin_1.b}
+  - {mount: wheel_b_beam.hole[5], on: wheel_b_pin_9.b}
+
+  # step 13 (page 15): the axles go up into the middle axle hole of each ring
+  - {mount: ring_a.hole[6], on: wheel_a_axle, at: 2.5, step: true}
+  - {mount: ring_b.hole[6], on: wheel_b_axle, at: 2.5, side: "-"}
+
+  # step 14 (page 16): an axle connector on both ends of a 5L axle, twice
+  - {mount: arm_a_conn_top.hole[2], on: arm_a_axle, at: 0.5, side: "-", step: true}
+  - {mount: arm_a_conn_end.hole[2], on: arm_a_axle, at: 4.5, spin: 90}
+  - {mount: arm_b_conn_top.hole[2], on: arm_b_axle, at: 0.5, side: "-"}
+  - {mount: arm_b_conn_end.hole[2], on: arm_b_axle, at: 4.5, spin: 90}
+
+  # step 15 (page 17): 5L axle up from one connector of each arm
+  - {insert: post_a_axle, into: arm_a_conn_top.hole[1], at: 0.5, step: true}
+  - {insert: post_b_axle, into: arm_b_conn_top.hole[1], at: 0.5}
+
+  # step 16 (page 18) and step 17 (page 19): two azure round plates and a
+  # black round tile slid down each post
+  - {mount: post_a_plate_1.hole[1], on: post_a_axle, at: 1.2, step: true}
+  - {mount: post_a_plate_2.hole[1], on: post_a_axle, at: 1.6}
+  - {mount: post_a_tile.hole[1], on: post_a_axle, at: 2.05}
+  - {mount: post_b_plate_1.hole[1], on: post_b_axle, at: 1.2}
+  - {mount: post_b_plate_2.hole[1], on: post_b_axle, at: 1.6}
+  - {mount: post_b_tile.hole[1], on: post_b_axle, at: 2.05}
+  - {step: true}
+
+  # step 18 (page 20): the posts go up through the free end tabs of the rings
+  - {mount: ring_a.hole[1], on: post_a_axle, at: 2.5, step: true}
+  - {mount: ring_b.hole[1], on: post_b_axle, at: 3.0, side: "-"}
+
+  # steps 19 and 20 (pages 21 and 22): a white round brick with a round
+  # plate on top goes on each post end. Both are written at step 19.
+  # The round plates have no connector the solver can join to the brick's
+  # studs, so they are placed on top of the bricks, 1 LDU up so the
+  # collision check passes.
+  - {mount: cap_a.hole[1], on: post_a_axle, at: 4.4, step: true}
+  - {mount: cap_b.hole[1], on: post_b_axle, at: 4.4}
+  - {place: cap_a_plate, pose: {pos: [-10, -3.95, -8], rot: [0, 0, 0]}}
+  - {place: cap_b_plate, pose: {pos: [10, -3.95, -8], rot: [0, 0, 0]}}
+  - {step: true}
+
+  # step 21 (page 23): red 2L axle half way into a red joiner
+  - {insert: short_axle, into: short_joiner.hole[1], at: 1.5, step: true}
+
+  # step 22 (page 24): the short axle goes into the free connector of arm B,
+  # and a 32L axle with a red joiner on its far end into that of arm A
+  - {insert: short_axle, into: arm_b_conn_end.hole[1], at: 0.5, step: true}
+  - {insert: long_axle, into: arm_a_conn_end.hole[1], at: 0.5, side: "-"}
+  - {mount: long_joiner.hole[1], on: long_axle, at: 31.5}

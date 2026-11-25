@@ -1,0 +1,19 @@
+tdl: 0.1
+name: Super Clean-Up
+
+# The finished model: the grabber from book 1 hung on the base from book 3.
+# Book 2 builds a second grabber for the same base (book2.tdl.yaml).
+
+imports:
+  grabber: book1.tdl.yaml
+
+parts: {}
+
+anchor: grabber/motor
+
+connect:
+  - {use: grabber, as: grabber}
+
+electronics:
+  hub: grabber/base/hub
+  ports: {A: grabber/motor, E: grabber/base/motor}

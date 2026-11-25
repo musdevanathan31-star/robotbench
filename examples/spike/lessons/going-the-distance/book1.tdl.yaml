@@ -1,0 +1,152 @@
+tdl: 0.1
+name: Going the Distance, book 1 (driving base)
+
+# Book 1 of Going the Distance: a small driving base built on the hub. Two
+# medium motors lie on the hub's yellow bottom with their outputs facing out
+# to the sides, a 56 mm wheel on each output, and a ball caster at the back
+# end. TDL step N is book step N (16 steps, pages 4 to 19).
+#
+# Coordinates are the hub's LDraw axes with the hub upright (-Y up), as in the
+# finished model. The book builds steps 2 to 15 with the hub upside down. The
+# speaker end of the hub (front, -Z) is the front of the robot and the ball
+# caster is at the back (+Z). Motor A is on the hub's left face side (-X,
+# ports A, C, E) and motor B on its right face side (+X, ports B, D, F).
+
+parts:
+  hub: {part: spike-hub}
+  # step 1
+  front_pin_1: {part: pin-friction, color: black}
+  front_pin_2: {part: pin-friction, color: black}
+  front_pin_3: {part: pin-friction, color: black}
+  front_pin_4: {part: pin-friction, color: black}
+  # step 2
+  caster_conn: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  # step 3
+  caster: {part: beam-H-3x5-ball-socket, color: medium-azure}
+  caster_ball: {part: ball-19, color: white}
+  # step 4
+  motor_pin_1: {part: pin-friction, color: black}
+  motor_pin_2: {part: pin-friction, color: black}
+  motor_pin_3: {part: pin-friction, color: black}
+  motor_pin_4: {part: pin-friction, color: black}
+  motor_pin_7: {part: pin-friction, color: black}
+  motor_pin_8: {part: pin-friction, color: black}
+  # step 5
+  motor_a: {part: spike-medium-motor}
+  # step 6
+  wheel_pin_a1: {part: pin-friction, color: black}
+  wheel_pin_a2: {part: pin-friction, color: black}
+  # step 7
+  motor_b: {part: spike-medium-motor}
+  # step 8
+  wheel_pin_b1: {part: pin-friction, color: black}
+  wheel_pin_b2: {part: pin-friction, color: black}
+  # step 12
+  wheel_a: {part: wheel-56}
+  wheel_b: {part: wheel-56}
+  # step 13
+  wheel_axle_a: {part: axle-3, color: yellow}
+  wheel_axle_b: {part: axle-3, color: yellow}
+  # step 14
+  hubcap_a: {part: technic-tooth, color: white}
+  hubcap_b: {part: technic-tooth, color: white}
+
+# Steps 9 and 10: the cable clip. It isn't fixed to the model, so it is a
+# subassembly placed with a pose; a part placed on its own inside an imported
+# file loses its pose, but a subassembly used with a pose keeps it.
+subassemblies:
+  clip:
+    anchor: block_1
+    parts:
+      block_1: {part: cross-block-1x2, color: magenta}
+      axle: {part: axle-2, color: red}
+      block_2: {part: cross-block-1x2, color: blue}
+    connect:
+      - {insert: axle, into: block_1.hole[1], at: 0.5}
+      - {mount: block_2.hole[1], on: axle, at: 1.5}
+
+anchor: hub
+
+connect:
+  # step 1 (page 4): four black pins in the speaker end of the hub, in the top
+  # and bottom holes of both columns
+  - {insert: front_pin_1.a, into: hub.front[1], step: true}
+  - {insert: front_pin_2.a, into: hub.front[3]}
+  - {insert: front_pin_3.a, into: hub.front[4]}
+  - {insert: front_pin_4.a, into: hub.front[6]}
+
+  # step 2 (page 5), hub upside down: a gray 1 x 3 connector with four pins
+  # goes into the two back corner holes on the +X side of the yellow bottom
+  - {insert: caster_conn.pin[1], into: hub.bottom[11], step: true}
+  - {insert: caster_conn.pin[3], into: hub.bottom[12]}
+
+  # step 3 (page 6): the azure H beam with ball socket goes on the connector's
+  # free pins by the two holes of its cross bar, socket away from the hub, and
+  # the white ball snaps into the socket
+  - {mount: caster.bar_hole[1], on: caster_conn.pin[2], step: true}
+  - {mount: caster.bar_hole[2], on: caster_conn.pin[4]}
+  - {insert: caster_ball.ball, into: caster.socket}
+
+  # step 4 (page 7): six black pins in the yellow bottom: the four holes along
+  # the speaker end and the two side holes one stud in from the back end
+  - {insert: motor_pin_1.a, into: hub.bottom[1], step: true}
+  - {insert: motor_pin_2.a, into: hub.bottom[2]}
+  - {insert: motor_pin_3.a, into: hub.bottom[3]}
+  - {insert: motor_pin_4.a, into: hub.bottom[4]}
+  - {insert: motor_pin_7.a, into: hub.bottom[7]}
+  - {insert: motor_pin_8.a, into: hub.bottom[8]}
+
+  # step 5 (page 8): the first medium motor lies on the -X half of the bottom,
+  # output end at the speaker end and the output facing out of the -X side
+  - {mount: motor_a.right[1], on: motor_pin_1.b, step: true}
+  - {mount: motor_a.right[2], on: motor_pin_2.b}
+  - {mount: motor_a.right[5], on: motor_pin_7.b}
+
+  # step 6 (page 9): two black pins in opposite pin holes of its output
+  - {insert: wheel_pin_a1.a, into: motor_a.output_pin[2], step: true}
+  - {insert: wheel_pin_a2.a, into: motor_a.output_pin[4]}
+
+  # step 7 (page 10): the second medium motor on the +X half, output facing
+  # out of the +X side
+  - {mount: motor_b.left[1], on: motor_pin_4.b, step: true}
+  - {mount: motor_b.left[2], on: motor_pin_3.b}
+  - {mount: motor_b.left[5], on: motor_pin_8.b}
+
+  # step 8 (page 11): two black pins in its output
+  - {insert: wheel_pin_b1.a, into: motor_b.output_pin[2], step: true}
+  - {insert: wheel_pin_b2.a, into: motor_b.output_pin[4]}
+
+  # steps 9 to 11 (pages 12 to 14): a cable clip of a magenta and a blue cross
+  # block joined by a red 2 axle. It clamps the two motor cables in its pin
+  # holes and isn't fixed to the model, so it is placed above the back of the
+  # hub, where the cables run.
+  - {use: clip, as: clip, pose: {pos: [-1, -6, 7], rot: [0, 0, 0]}, step: true}
+  - {step: true}
+  - {step: true}
+
+  # step 12 (page 15): a 56 mm wheel on the two pins of each motor output
+  - {mount: wheel_a.hole[4], on: wheel_pin_a1.b, step: true}
+  - {mount: wheel_a.hole[6], on: wheel_pin_a2.b}
+  - {mount: wheel_b.hole[4], on: wheel_pin_b1.b}
+  - {mount: wheel_b.hole[6], on: wheel_pin_b2.b}
+
+  # steps 13 to 15 (pages 16 to 18): a yellow 3 axle with a white tooth on its
+  # end goes through each wheel's center into the motor output. The axles and
+  # teeth are written in their final position at step 13.
+  - insert: wheel_axle_a
+    into: [motor_a.output, wheel_a.center]
+    at: [0.5, 1.5]
+    step: true
+  - insert: wheel_axle_b
+    into: [motor_b.output, wheel_b.center]
+    at: [0.5, 1.5]
+  - {mount: hubcap_a.hole[1], on: wheel_axle_a, at: 2.6, step: true}
+  - {mount: hubcap_b.hole[1], on: wheel_axle_b, at: 2.6}
+  - {step: true}
+
+  # step 16 (page 19) turns the model over and adds no parts
+  - {step: true}
+
+electronics:
+  hub: hub
+  ports: {A: motor_a, B: motor_b}

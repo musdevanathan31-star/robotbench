@@ -181,7 +181,11 @@ def parse_text(text: str, source: str = "") -> tuple[Document, list[Diagnostic]]
             )
         )
     doc.name = str(raw.get("name", "") or "")
-    doc.parts = _parse_parts(raw.get("parts"), "parts", raw, diags)
+    # A file that only imports other files and joins them needs no parts of its own.
+    parts_node = raw.get("parts")
+    if parts_node is None and raw.get("imports"):
+        parts_node = {}
+    doc.parts = _parse_parts(parts_node, "parts", raw, diags)
     anchor = raw.get("anchor")
     doc.anchor = str(anchor) if anchor is not None else None
     doc.statements = _parse_statements(raw.get("connect"), "connect", diags)

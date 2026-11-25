@@ -1,0 +1,194 @@
+tdl: 0.1
+name: Super Clean-Up, hose grabber (book 2)
+
+# Steps 1 to 13 build the same motor frame and crank as book 1 (book1.tdl.yaml)
+# steps 1 to 13. Steps 14 to 22 build two short arms, each a yellow 90-degree
+# angle connector, an azure 2L beam and a magenta 5L beam on a black 4L axle,
+# with a second angle connector on top. Two ribbed hoses join the angle
+# connectors to make the claws. Step 23 hangs the grabber on the base from
+# book 3, the same way as book 1 step 28.
+#
+# The two ribbed hoses (step 19) are left out: the bent hose has no catalog
+# part with connectors.
+
+imports:
+  base: book3.tdl.yaml
+
+parts:
+  motor: {part: spike-medium-motor}
+
+  # steps 1 to 3: first L-beam and connector, on the motor's far side
+  l_far: {part: beam-L-3x5, color: medium-azure}
+  l_far_pin_1: {part: pin-friction, color: black}
+  l_far_pin_3: {part: pin-friction, color: black}
+  l_far_pin_5: {part: pin-friction, color: black}
+  l_far_pin_7: {part: pin-friction, color: black}
+  conn_far: {part: pin-connector-3-4pins, color: light-bluish-gray}
+
+  # steps 4 to 7: second L-beam and connector, on the near side
+  l_near: {part: beam-L-3x5, color: medium-azure}
+  l_near_pin_1: {part: pin-friction, color: black}
+  l_near_pin_3: {part: pin-friction, color: black}
+  l_near_pin_5: {part: pin-friction, color: black}
+  l_near_pin_7: {part: pin-friction, color: black}
+  conn_near: {part: pin-connector-3-4pins, color: light-bluish-gray}
+
+  # step 8
+  hang_block: {part: beam-3x3-block, color: magenta}
+
+  # step 9
+  tie_beam: {part: beam-3, color: yellow}
+  drive_axle: {part: axle-3, color: yellow}
+  top_pin_2: {part: pin-friction, color: black}
+  top_pin_3: {part: pin-friction, color: black}
+
+  # step 10
+  pivot_beam: {part: beam-5, color: magenta}
+  pivot_pin_left: {part: pin-friction, color: black}
+  pivot_pin_right: {part: pin-friction, color: black}
+
+  # steps 11 to 13: crank
+  link_block: {part: cross-block-1x3, color: white}
+  crank_pin: {part: axle-pin, color: tan}
+  crank: {part: beam-2-axle, color: medium-azure}
+
+  # steps 14 to 18: two arms
+  arm_a_axle: {part: axle-4, color: black}
+  arm_a_low: {part: angle-connector-6, color: yellow}
+  arm_a_lever: {part: beam-2-axle, color: medium-azure}
+  arm_a_lever_pin: {part: pin-friction, color: black}
+  arm_a_beam: {part: beam-5, color: magenta}
+  arm_a_top: {part: angle-connector-6, color: yellow}
+  arm_b_axle: {part: axle-4, color: black}
+  arm_b_low: {part: angle-connector-6, color: yellow}
+  arm_b_lever: {part: beam-2-axle, color: medium-azure}
+  arm_b_lever_pin: {part: pin-friction, color: black}
+  arm_b_beam: {part: beam-5, color: magenta}
+  arm_b_top: {part: angle-connector-6, color: yellow}
+
+  # step 21
+  arm_a_end_pin: {part: pin-friction, color: black}
+  link_axle_pin: {part: axle-pin-3-long-axle, color: black}
+
+  # step 22
+  arm_link: {part: beam-H-3x5, color: light-bluish-gray}
+
+anchor: motor
+
+connect:
+  - {place: motor, pose: {pos: [0, 0, 0], rot: [180, 0, 0]}}
+
+  # step 1: pins in holes 1 and 3 of the L-beam's long arm
+  - {insert: l_far_pin_1.a, into: l_far.hole[1], side: "-", step: true}
+  - {insert: l_far_pin_3.a, into: l_far.hole[3], side: "-"}
+
+  # step 2: pins in the corner and end holes of the short arm, and a
+  # connector on the long arm's pins
+  - {insert: l_far_pin_5.a, into: l_far.hole[5], side: "-", step: true}
+  - {insert: l_far_pin_7.a, into: l_far.hole[7], side: "-"}
+  - {mount: conn_far.hole[1], on: l_far_pin_1.b}
+  - {mount: conn_far.hole[3], on: l_far_pin_3.b}
+
+  # step 3: the L-beam goes on the motor's far side at its back end,
+  # long arm on top
+  - {mount: motor.right[6], on: l_far_pin_5.b, step: true}
+  - {mount: motor.right[5], on: l_far_pin_7.b}
+
+  # step 4: pins in holes 1 and 3 of the second L-beam's long arm
+  - {insert: l_near_pin_1.b, into: l_near.hole[1], step: true}
+  - {insert: l_near_pin_3.b, into: l_near.hole[3]}
+
+  # step 5: second connector on those pins
+  - {mount: conn_near.hole[1], on: l_near_pin_1.a, step: true}
+  - {mount: conn_near.hole[3], on: l_near_pin_3.a}
+
+  # step 6: pins in the short arm, on the connector side
+  - {insert: l_near_pin_5.a, into: l_near.hole[5], step: true}
+  - {insert: l_near_pin_7.a, into: l_near.hole[7]}
+
+  # step 7: the second L-beam goes on the motor's near side
+  - {mount: motor.left[6], on: l_near_pin_5.b, step: true}
+  - {mount: motor.left[5], on: l_near_pin_7.b}
+
+  # step 8: magenta block hangs from the connectors' lower pins next
+  # to the motor
+  - {mount: hang_block.hole[1], on: conn_far.pin[3], step: true}
+  - {mount: hang_block.hole[3], on: conn_near.pin[3]}
+
+  # step 9: yellow 3L beam across the connectors' upper pins next to
+  # the motor; yellow 3L axle in output_back; pins in the two side holes of
+  # the motor's top face
+  - {mount: tie_beam.hole[1], on: conn_far.pin[4], step: true}
+  - {mount: tie_beam.hole[3], on: conn_near.pin[4]}
+  - {insert: drive_axle, into: motor.output_back, at: 0.5}
+  - {insert: top_pin_2.a, into: motor.bottom[2]}
+  - {insert: top_pin_3.a, into: motor.bottom[3]}
+
+  # step 10: magenta 5L beam on the pins and the axle, with pins up
+  # in its end holes
+  - {mount: pivot_beam.hole[2], on: top_pin_2.b, step: true}
+  - {mount: pivot_beam.hole[4], on: top_pin_3.b}
+  - {insert: pivot_pin_left.a, into: pivot_beam.hole[1]}
+  - {insert: pivot_pin_right.a, into: pivot_beam.hole[5]}
+
+  # step 11: tan axle pin in an end hole of the white cross block
+  - {insert: crank_pin.axle, into: link_block.hole[1], spin: 270, step: true}
+
+  # step 12: azure 2L beam on the tan pin
+  - {mount: crank.hole[2], on: crank_pin.pin, side: "-", step: true}
+
+  # step 13: the crank goes on the yellow axle, and the cross block
+  # lies on the motor beside the 5L beam
+  - {mount: crank.hole[1], on: drive_axle, at: 2.5, spin: 180, step: true}
+
+  # step 14 (page 16): a black 4L axle in the end axle hole of each angle
+  # connector
+  - {insert: arm_a_axle, into: arm_a_low.hole[1], at: 0.5, spin: 0, step: true}
+  - {insert: arm_b_axle, into: arm_b_low.hole[1], at: 0.5, spin: 0}
+
+  # step 15 (page 17): azure 2L beam on each axle, axle hole down the axle
+  - {mount: arm_a_lever.hole[1], on: arm_a_axle, at: 1.5, step: true}
+  - {mount: arm_b_lever.hole[1], on: arm_b_axle, at: 1.5}
+
+  # step 16 (page 18): a pin up in each 2L beam's round hole
+  - {insert: arm_a_lever_pin.a, into: arm_a_lever.hole[2], step: true}
+  - {insert: arm_b_lever_pin.a, into: arm_b_lever.hole[2]}
+
+  # step 17 (page 19): magenta 5L beam on the axle and the pin, holes 1 and 2
+  - {mount: arm_a_beam.hole[1], on: arm_a_axle, at: 2.5, step: true}
+  - {mount: arm_a_beam.hole[2], on: arm_a_lever_pin.b}
+  - {mount: arm_b_beam.hole[1], on: arm_b_axle, at: 2.5}
+  - {mount: arm_b_beam.hole[2], on: arm_b_lever_pin.b}
+
+  # step 18 (page 20): second angle connector on the top of each axle
+  - {mount: arm_a_top.hole[1], on: arm_a_axle, at: 3.5, spin: 0, step: true}
+  - {mount: arm_b_top.hole[1], on: arm_b_axle, at: 3.5, spin: 0}
+
+  # step 19 (page 21): two ribbed hoses between the angle connectors' side
+  # holes (not modeled)
+  - {step: true}
+
+  # step 20 (page 22): the arms go on the pins in the ends of the magenta 5L
+  # beam on the motor, through hole 4 of their 5L beams
+  - {mount: arm_a_beam.hole[4], on: pivot_pin_right.b, angle: -90, side: "-", step: true}
+  - {mount: arm_b_beam.hole[4], on: pivot_pin_left.b, angle: 90}
+
+  # step 21 (page 23): black pin in hole 5 of arm A; black axle pin down
+  # through hole 3 of arm B into the white cross block's free end hole
+  - {insert: arm_a_end_pin.a, into: arm_a_beam.hole[5], side: "-", step: true}
+  - insert: link_axle_pin.axle
+    into: [arm_b_beam.hole[3], link_block.hole[3]]
+    at: [0.5, 1.5]
+
+  # step 22 (page 24): gray H-beam on the two pins
+  - {mount: arm_link.hole[1], on: arm_a_end_pin.b, step: true}
+  - {mount: arm_link.hole[9], on: link_axle_pin.pin}
+
+  # step 23 (page 25): the grabber hangs on the base from book 3
+  - {use: base, as: base, pose: {pos: [1.5, 3, -15], rot: [0, 0, -90]}, step: true}
+  - {insert: conn_far.pin[1], into: base/hub.right[8]}
+  - {insert: conn_near.pin[1], into: base/hub.right[6]}
+
+electronics:
+  hub: base/hub
+  ports: {A: motor, E: base/motor}

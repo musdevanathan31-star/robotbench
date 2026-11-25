@@ -1,0 +1,124 @@
+tdl: 0.1
+name: Place Your Order, book 1
+
+# Book 1 (13 steps, pages 4 to 16) builds the base: a black 5 x 7 frame with
+# two blue L beams, a yellow 11 x 19 plate on top, the color sensor at one
+# end, two yellow bricks with curved slopes, and the hub standing on the
+# L beams' connectors. TDL step N is book step N. Coordinates are the
+# frame's LDraw axes. Hub port D: color sensor (book 2, page 20).
+#
+# The 2 x 2 curved slopes (LDraw 15068) and the 3 x 8 curved slopes sit on
+# studs, which have no usable catalog connectors here, so each is a one-part
+# subassembly placed with 'use ... pose'.
+
+parts:
+  frame: {part: frame-5x7, color: black}
+  # step 1
+  tan_pin: {part: axle-pin, color: tan}
+  # step 2
+  pin_f1: {part: pin-friction, color: black}
+  pin_f2: {part: pin-friction, color: black}
+  pin_n1: {part: pin-friction, color: black}
+  pin_n2: {part: pin-friction, color: black}
+  red_block: {part: cross-block-1x2, color: red}
+  # step 3
+  l_far: {part: beam-L-3x5, color: medium-azure}
+  l_near: {part: beam-L-3x5, color: medium-azure}
+  # step 4
+  block_far: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  block_near: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  # step 5
+  pin_lf1: {part: pin-friction, color: black}
+  pin_lf2: {part: pin-friction, color: black}
+  pin_ln1: {part: pin-friction, color: black}
+  pin_ln2: {part: pin-friction, color: black}
+  # step 6
+  plate: {part: frame-11x19-base, color: yellow}
+  # step 7
+  pin_p1: {part: pin-friction, color: black}
+  pin_p2: {part: pin-friction, color: black}
+  pin_p3: {part: pin-friction, color: black}
+  pin_p4: {part: pin-friction, color: black}
+  pin_s1: {part: pin-friction, color: black}
+  pin_s2: {part: pin-friction, color: black}
+  # step 8
+  sensor: {part: spike-color-sensor}
+  # step 9
+  brick_far: {part: brick-2x4-axle-holes, color: yellow}
+  brick_near: {part: brick-2x4-axle-holes, color: yellow}
+  bpin_f1: {part: axle-pin, color: tan}
+  bpin_f2: {part: axle-pin, color: tan}
+  bpin_n1: {part: axle-pin, color: tan}
+  bpin_n2: {part: axle-pin, color: tan}
+  # step 13
+  hub: {part: spike-hub}
+
+# Steps 11 and 12 add two 2 x 2 curved slopes and two 3 x 8 curved slopes on
+# the yellow bricks. The 2 x 2 curved slope (LDraw 15068) has no catalog
+# connectors on its underside, so each of these parts is a one-part
+# subassembly placed with 'use ... pose'. A pose kept this way survives when
+# another file imports this one; a plain 'place' statement does not.
+subassemblies:
+  curve:
+    parts:
+      brick: {part: ldraw:15068, color: yellow}
+  slope_left:
+    parts:
+      slope: {part: slope-curved-8x3-left, color: medium-azure}
+  slope_right:
+    parts:
+      slope: {part: slope-curved-8x3-right, color: medium-azure}
+
+anchor: frame
+
+connect:
+  - {insert: tan_pin.pin, into: frame.hole[20], step: true}
+  - {insert: pin_f1.a, into: frame.hole[1], step: true}
+  - {insert: pin_f2.a, into: frame.hole[8]}
+  - {insert: pin_n1.a, into: frame.hole[5]}
+  - {insert: pin_n2.a, into: frame.hole[9]}
+  - {mount: red_block.hole[1], on: tan_pin.axle, angle: 180}
+  - {mount: l_far.hole[4], on: pin_f1.b, step: true}
+  - {mount: l_far.hole[2], on: pin_f2.b}
+  - {mount: l_near.hole[4], on: pin_n1.b, side: "-"}
+  - {mount: l_near.hole[2], on: pin_n2.b}
+  - {insert: block_far.pin[1], into: l_far.hole[3], step: true}
+  - {insert: block_far.pin[3], into: l_far.hole[1]}
+  - {insert: block_near.pin[1], into: l_near.hole[3], side: "-"}
+  - {insert: block_near.pin[3], into: l_near.hole[1]}
+  - {insert: pin_lf1.a, into: l_far.hole[5], side: "-", step: true}
+  - {insert: pin_lf2.a, into: l_far.hole[7], side: "-"}
+  - {insert: pin_ln1.a, into: l_near.hole[5]}
+  - {insert: pin_ln2.a, into: l_near.hole[7]}
+  - {mount: plate.hole[67], on: pin_lf1.b, step: true}
+  - {mount: plate.hole[89], on: pin_lf2.b}
+  - {mount: plate.hole[23], on: pin_ln1.b}
+  - {mount: plate.hole[1], on: pin_ln2.b}
+  - {insert: pin_p1.a, into: plate.hole[207], side: "-", step: true}
+  - {insert: pin_p2.a, into: plate.hole[201], side: "-"}
+  - {insert: pin_p3.a, into: plate.hole[185], side: "-"}
+  - {insert: pin_p4.a, into: plate.hole[179], side: "-"}
+  - {insert: pin_s1.a, into: plate.hole[25], side: "-"}
+  - {insert: pin_s2.a, into: plate.hole[47], side: "-"}
+  - {mount: sensor.left[2], on: pin_s1.b, step: true}
+  - {mount: sensor.left[1], on: pin_s2.b}
+  - {insert: bpin_f1.axle, into: brick_far.hole[3], at: 0.7, side: "-", step: true}
+  - {insert: bpin_f2.axle, into: brick_far.hole[9], at: 0.7, side: "-"}
+  - {insert: bpin_n1.axle, into: brick_near.hole[3], at: 0.7, side: "-"}
+  - {insert: bpin_n2.axle, into: brick_near.hole[9], at: 0.7, side: "-"}
+  - {insert: bpin_n1.pin, into: plate.hole[3], side: "-", step: true}
+  - {insert: bpin_n2.pin, into: plate.hole[5]}
+  - {insert: bpin_f1.pin, into: plate.hole[69], side: "-"}
+  - {insert: bpin_f2.pin, into: plate.hole[71]}
+  - {use: curve, as: curve_far, pose: {pos: [-2, -1.7, -6], rot: [0, 0, 0]}, step: true}
+  - {use: curve, as: curve_near, pose: {pos: [4, -1.7, -6], rot: [0, 0, 0]}}
+  - {use: slope_left, as: slope_far, pose: {pos: [-2.5, -2.9, -8], rot: [0, 0, 0]}, step: true}
+  - {use: slope_right, as: slope_near, pose: {pos: [4.5, -2.9, -8], rot: [0, 0, 0]}}
+  - {mount: hub.front[1], on: block_far.pin[2], step: true}
+  - {mount: hub.front[3], on: block_far.pin[4]}
+  - {mount: hub.front[4], on: block_near.pin[2]}
+  - {mount: hub.front[6], on: block_near.pin[4]}
+
+electronics:
+  hub: hub
+  ports: {D: sensor}

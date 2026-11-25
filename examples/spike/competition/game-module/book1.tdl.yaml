@@ -1,0 +1,468 @@
+tdl: 0.1
+name: Game Module
+
+# Game Module, a field model, one book (82 pages). TDL step N is book step
+# N on page N + 1. Page 1 shows the finished model.
+#
+# Coordinates are those of the yellow 11x19 baseplate (the anchor), in LDraw
+# axes with -Y up. The base lies flat with its long axis along Z; +X is the
+# front, where the magenta frame stands. Two 88 mm wheels lie flat under the
+# base on azure 7L beams. A 13L rack slides along X between two magenta
+# beams and is driven by a 12-tooth gear; a black panel hangs from its back
+# end and a stack of yellow L-beams with a chicken tower stands on its front
+# end. Behind the stack a flipper arm swings on a tan pin between two bent
+# pin connectors. Two long arms run along X at the sides, from the magenta
+# frame in front to two yellow uprights behind the base that carry a black
+# panel at the top.
+#
+# Parts without connectors the solver can join (round tiles, plates,
+# slopes, brackets, the chicken) are placed with `place`, 1 LDU above the
+# studs they sit on. The rack, the middle L-beam of the stack and the
+# azure beams of the arms only rest on other parts, so they are placed too.
+# The 12-tooth gear meshes with the rack; the collision check reports that
+# mesh as an overlap (E301), since it doesn't treat the rack as a gear.
+
+parts:
+  # step 1: 3L pins in the baseplate
+  base: {part: frame-11x19-base, color: yellow}
+  wpin_1: {part: pin-3-friction, color: blue}
+  wpin_2: {part: pin-3-friction, color: blue}
+  wpin_3: {part: pin-3-friction, color: blue}
+  wpin_4: {part: pin-3-friction, color: blue}
+  wpin_5: {part: pin-3-friction, color: blue}
+  wpin_6: {part: pin-3-friction, color: blue}
+  wpin_7: {part: pin-3-friction, color: blue}
+  wpin_8: {part: pin-3-friction, color: blue}
+
+  # step 2
+  wbeam_1: {part: beam-7, color: medium-azure}
+  wbeam_2: {part: beam-7, color: medium-azure}
+  wbeam_3: {part: beam-7, color: medium-azure}
+  wbeam_4: {part: beam-7, color: medium-azure}
+
+  # step 3
+  wheel_a: {part: wheel-88}
+  wheel_b: {part: wheel-88}
+
+  # steps 4 and 5: magenta 5L beams with pins
+  mag_a: {part: beam-5, color: magenta}
+  mag_b: {part: beam-5, color: magenta}
+  mag_a_pin_1: {part: pin-friction, color: black}
+  mag_a_pin_5: {part: pin-friction, color: black}
+  mag_b_pin_1: {part: pin-friction, color: black}
+  mag_b_pin_5: {part: pin-friction, color: black}
+  mag_a_pin_3: {part: pin-friction, color: black}
+  mag_b_pin_3: {part: pin-friction, color: black}
+
+  # steps 8 to 10
+  bridge: {part: beam-3, color: yellow}
+  mag_a_apin: {part: axle-pin-friction, color: blue}
+  mag_b_apin: {part: axle-pin-friction, color: blue}
+  pinion_block_a: {part: cross-block-1x2, color: black}
+  pinion_block_b: {part: cross-block-1x2, color: black}
+
+  # steps 11 to 14: rack and back panel
+  rack: {part: rack-13, color: black}
+  rack_axle: {part: axle-3, color: yellow}
+  rack_block_a: {part: cross-block-1x2, color: black}
+  rack_block_b: {part: cross-block-1x2, color: black}
+  rack_pin_a: {part: pin-friction, color: black}
+  rack_pin_m: {part: pin-friction, color: black}
+  rack_pin_b: {part: pin-friction, color: black}
+  back_panel: {part: panel-3x11, color: black}
+
+  # step 16: pinion
+  pinion_axle: {part: axle-3, color: yellow}
+  pinion: {part: gear-12-double-bevel, color: black}
+
+  # steps 17 to 32: flipper on a 9L axle between two bent pin connectors
+  flip_conn_l: {part: pin-connector-bent-4pins, color: light-bluish-gray}
+  flip_pin_l: {part: pin-friction, color: black}
+  flip_white_l: {part: beam-3, color: white}
+  flip_az_l: {part: beam-L-3x5, color: medium-azure}
+  flip_tan: {part: pin-3-smooth, color: tan}
+  flip_axle: {part: axle-9, color: light-bluish-gray}
+  flip_gear: {part: gear-12-double-bevel, color: black}
+  flip_a: {part: angle-connector-4, color: white}
+  flip_a_axle: {part: axle-2, color: red}
+  flip_mid_axle: {part: axle-3, color: yellow}
+  flip_bush: {part: bush-half, color: yellow}
+  flip_b: {part: angle-connector-4, color: white}
+  flip_b_axle: {part: axle-2, color: red}
+  flip_cap: {part: brick-2x2-round, color: white}
+  flip_tile: {part: tile-2x2-round-hole, color: black}
+  flip_pin_r: {part: pin-friction, color: black}
+  flip_az_r: {part: beam-L-3x5, color: medium-azure}
+  flip_white_r: {part: beam-3, color: white}
+  flip_conn_r: {part: pin-connector-bent-4pins, color: light-bluish-gray}
+
+  # steps 33 to 38: yellow L-beam stack on the front end of the rack
+  stack_mid: {part: beam-L-2x4, color: yellow}
+  stack_top_axle: {part: axle-3, color: yellow}
+  stack_block_a: {part: cross-block-1x2, color: black}
+  stack_block_b: {part: cross-block-1x2, color: black}
+  stack_pin_4: {part: pin-3-friction, color: blue}
+  stack_pin_5: {part: pin-3-friction, color: blue}
+  stack_l: {part: beam-L-2x4, color: yellow}
+  stack_r: {part: beam-L-2x4, color: yellow}
+  stack_low_axle: {part: axle-3, color: yellow}
+
+  # steps 39 to 46: two bracket blocks
+  brk_r_bracket: {part: bracket-5x2, color: white}
+  brk_r_brick: {part: brick-2x4-axle-holes, color: magenta}
+  brk_r_tile: {part: tile-2x2-round-hole, color: red}
+  brk_r_pin_1: {part: axle-pin, color: tan}
+  brk_r_pin_2: {part: axle-pin, color: tan}
+  brk_l_bracket: {part: bracket-5x2, color: white}
+  brk_l_brick: {part: brick-2x4-axle-holes, color: magenta}
+  brk_l_tile: {part: tile-2x2-round-hole, color: red}
+  brk_l_pin_1: {part: axle-pin, color: tan}
+  brk_l_pin_2: {part: axle-pin, color: tan}
+
+  # steps 47 and 48: black 9L beams with bush pins
+  fbeam_l: {part: beam-9, color: black}
+  fbeam_r: {part: beam-9, color: black}
+  fbeam_l_pin_1: {part: pin-3-bush, color: light-bluish-gray}
+  fbeam_l_pin_8: {part: pin-3-bush, color: light-bluish-gray}
+  fbeam_l_pin_9: {part: pin-3-bush, color: light-bluish-gray}
+  fbeam_r_pin_1: {part: pin-3-bush, color: light-bluish-gray}
+  fbeam_r_pin_8: {part: pin-3-bush, color: light-bluish-gray}
+  fbeam_r_pin_9: {part: pin-3-bush, color: light-bluish-gray}
+
+  # steps 49 to 58: left arm, steps 59 to 68: right arm
+  arm_l_azure: {part: beam-13, color: medium-azure}
+  arm_l_pin_10: {part: pin-friction, color: black}
+  arm_l_pin_13: {part: pin-friction, color: black}
+  arm_l_black: {part: beam-15, color: black}
+  arm_l_conn: {part: pin-connector-bent-4pins, color: light-bluish-gray}
+  arm_l_pin_15: {part: pin-friction, color: black}
+  arm_l_y1: {part: beam-bent-3x7, color: yellow}
+  arm_l_y2: {part: beam-bent-3x7, color: yellow}
+  arm_l_apin: {part: axle-pin-friction, color: blue}
+  arm_l_pin_y: {part: pin-friction, color: black}
+  arm_l_raxle: {part: axle-2, color: red}
+  arm_l_block: {part: cross-block-1x3-pins, color: red}
+  arm_l_pin_top: {part: pin-friction, color: black}
+  arm_r_azure: {part: beam-13, color: medium-azure}
+  arm_r_pin_10: {part: pin-friction, color: black}
+  arm_r_pin_13: {part: pin-friction, color: black}
+  arm_r_black: {part: beam-15, color: black}
+  arm_r_conn: {part: pin-connector-bent-4pins, color: light-bluish-gray}
+  arm_r_pin_15: {part: pin-friction, color: black}
+  arm_r_y1: {part: beam-bent-3x7, color: yellow}
+  arm_r_y2: {part: beam-bent-3x7, color: yellow}
+  arm_r_apin: {part: axle-pin-friction, color: blue}
+  arm_r_pin_y: {part: pin-friction, color: black}
+  arm_r_raxle: {part: axle-2, color: red}
+  arm_r_block: {part: cross-block-1x3-pins, color: red}
+  arm_r_pin_top: {part: pin-friction, color: black}
+
+  # step 69: top panel and front frame
+  top_panel: {part: panel-3x11, color: black}
+  front_frame: {part: frame-7x11, color: magenta}
+
+  # steps 70 to 75: chicken tower
+  tower_a: {part: brick-2x4-axle-holes, color: magenta}
+  tower_b: {part: brick-2x4-axle-holes, color: magenta}
+  tower_plate: {part: plate-2x2-jumper, color: medium-azure}
+  tower_slope_1: {part: slope-1x2, color: yellow}
+  tower_slope_2: {part: slope-1x2, color: yellow}
+  tower_slope_3: {part: slope-1x2, color: yellow}
+  tower_slope_4: {part: slope-1x2, color: yellow}
+  tower_pin_a: {part: axle-pin, color: tan}
+  tower_pin_b: {part: axle-pin, color: tan}
+  chicken: {part: chicken, color: white}
+
+  # steps 76 to 81: curved covers on the bracket blocks
+  cover_r_base: {part: brick-curved-6x1, color: yellow}
+  cover_r: {part: slope-curved-8x3-right, color: medium-azure}
+  cover_l_base: {part: brick-curved-6x1, color: yellow}
+  cover_l: {part: slope-curved-8x3-left, color: medium-azure}
+
+anchor: base
+
+connect:
+  # step 1 (page 2): 3L pins up through the baseplate; the book builds the
+  # base upside down, here it is written the right way up
+  - {insert: wpin_1.a, into: base.hole[3], side: "-", step: true}
+  - {insert: wpin_2.a, into: base.hole[9], side: "-"}
+  - {insert: wpin_3.a, into: base.hole[47], side: "-"}
+  - {insert: wpin_4.a, into: base.hole[53], side: "-"}
+  - {insert: wpin_5.a, into: base.hole[157], side: "-"}
+  - {insert: wpin_6.a, into: base.hole[163], side: "-"}
+  - {insert: wpin_7.a, into: base.hole[201], side: "-"}
+  - {insert: wpin_8.a, into: base.hole[207], side: "-"}
+
+  # step 2 (page 3): azure 7L beams across the pins
+  - {mount: wbeam_1.hole[1], on: wpin_1.b, step: true}
+  - {mount: wbeam_1.hole[7], on: wpin_2.b}
+  - {mount: wbeam_2.hole[1], on: wpin_3.b}
+  - {mount: wbeam_2.hole[7], on: wpin_4.b}
+  - {mount: wbeam_3.hole[1], on: wpin_5.b}
+  - {mount: wbeam_3.hole[7], on: wpin_6.b}
+  - {mount: wbeam_4.hole[1], on: wpin_7.b}
+  - {mount: wbeam_4.hole[7], on: wpin_8.b}
+
+  # step 3 (page 4): wheels on the pin ends
+  - {mount: wheel_a.hole[3], on: wpin_1.c, step: true}
+  - {mount: wheel_a.hole[25], on: wpin_2.c}
+  - {mount: wheel_b.hole[3], on: wpin_5.c}
+  - {mount: wheel_b.hole[25], on: wpin_6.c}
+  - {mount: wheel_a.hole[5], on: wpin_3.c}
+  - {mount: wheel_a.hole[27], on: wpin_4.c}
+  - {mount: wheel_b.hole[5], on: wpin_7.c}
+  - {mount: wheel_b.hole[27], on: wpin_8.c}
+
+  # step 4 (page 5): two magenta 5L beams with pins down through their end
+  # holes. The beams are written in their final place on the base, which
+  # the book adds in step 6.
+  - {insert: mag_a_pin_1.a, into: base.hole[95], step: true}
+  - {insert: mag_a_pin_5.a, into: base.hole[91]}
+  - {insert: mag_b_pin_1.a, into: base.hole[117]}
+  - {insert: mag_b_pin_5.a, into: base.hole[113]}
+  - {mount: mag_a.hole[1], on: mag_a_pin_1.b}
+  - {mount: mag_a.hole[5], on: mag_a_pin_5.b}
+  - {mount: mag_b.hole[1], on: mag_b_pin_1.b}
+  - {mount: mag_b.hole[5], on: mag_b_pin_5.b}
+  # step 5 (page 6): pins up through the middle holes
+  - {insert: mag_a_pin_3.a, into: mag_a.hole[3], step: true}
+  - {insert: mag_b_pin_3.a, into: mag_b.hole[3]}
+  # step 6 (page 7): the base is turned over and the beams go on it
+  - {step: true}
+  # step 7 (page 8): top view to check the positions, no new parts
+  - {step: true}
+
+  # step 8 (page 9): yellow 3L beam on the middle pins
+  - {mount: bridge.hole[1], on: mag_a_pin_3.b, step: true}
+  - {mount: bridge.hole[3], on: mag_b_pin_3.b}
+
+  # step 9 (page 10): blue axle pins, axle up
+  - {insert: mag_a_apin.pin, into: mag_a.hole[2], step: true}
+  - {insert: mag_b_apin.pin, into: mag_b.hole[2]}
+
+  # step 10 (page 11): cross blocks with their pin holes toward the front
+  - {mount: pinion_block_a.hole[1], on: mag_a_apin.axle, spin: 180, step: true}
+  - {mount: pinion_block_b.hole[1], on: mag_b_apin.axle, spin: 180}
+
+  # steps 11 to 14 (pages 12 to 15): the rack with a 3L axle through its
+  # end axle hole, cross blocks on the axle ends, three pins down and the
+  # black panel on the pins. The rack only lies on the base, between the
+  # magenta beams and under the yellow 3L beam, so it is placed.
+  - {place: rack, pose: {pos: [0, -1, 0], rot: [0, 180, 0]}, step: true}
+  - {insert: rack_axle, into: rack.hole[3], at: 1.5}
+  - {mount: rack_block_a.hole[1], on: rack_axle, at: 0.5, step: true}
+  - {mount: rack_block_b.hole[1], on: rack_axle, at: 2.5}
+  - {insert: rack_pin_a.a, into: rack_block_a.hole[2], side: "-", step: true}
+  - {insert: rack_pin_m.a, into: rack.hole[4], side: "-"}
+  - {insert: rack_pin_b.a, into: rack_block_b.hole[2], side: "-"}
+  - {mount: back_panel.hole[19], on: rack_pin_m.b, angle: 90, step: true}
+  - {mount: back_panel.hole[15], on: rack_pin_a.b}
+  - {mount: back_panel.hole[23], on: rack_pin_b.b}
+  # step 15 (page 16): the rack goes on the base
+  - {step: true}
+
+  # step 16 (page 17): 3L axle through the front cross blocks with the
+  # 12-tooth gear between them, on the rack
+  - {insert: pinion_axle, into: [pinion_block_a.hole[2], pinion_block_b.hole[2]], at: [0.5, 2.5], step: true}
+  - {mount: pinion, on: pinion_axle, at: 1.5}
+
+  # steps 17 to 20 (pages 18 to 21): left bent connector with a black pin
+  # in its corner hole, a white 3L beam on its back pins, an azure L-beam on
+  # the black pin and a tan 3L pin in the L-beam
+  - {insert: flip_pin_l.a, into: flip_conn_l.hole[2], step: true}
+  - {mount: flip_white_l.hole[1], on: flip_conn_l.pin[1], step: true}
+  - {mount: flip_white_l.hole[3], on: flip_conn_l.pin[2]}
+  - {mount: flip_az_l.hole[7], on: flip_pin_l.b, step: true}
+  - {insert: flip_tan.a, into: flip_az_l.hole[3], step: true}
+  # steps 21 and 22 (pages 22 and 23): 9L axle with a 12-tooth gear through
+  # the connector's top hole and the L-beam's corner hole
+  - {mount: flip_gear, on: flip_axle, at: 5, step: true}
+  - {insert: flip_axle, into: [flip_conn_l.hole[1], flip_az_l.hole[5]], at: [2, 3], step: true}
+  # steps 23 to 27 (pages 24 to 28): the flipper arm, two angle connectors
+  # joined by a yellow 3L axle, a red 2L axle with a yellow half bush at the
+  # lower end and a white round brick with a black round tile at the top
+  - {insert: flip_a_axle, into: flip_a.hole[1], at: 0.5, step: true}
+  - {insert: flip_mid_axle, into: flip_a.hole[3], at: 0.5, step: true}
+  - {mount: flip_bush, on: flip_a_axle, at: 1.75}
+  - {mount: flip_b.hole[1], on: flip_mid_axle, at: 2.5, spin: 180, step: true}
+  - {insert: flip_b_axle, into: flip_b.hole[3], at: 0.5}
+  - {mount: flip_cap.hole[1], on: flip_b_axle, at: 1.6, step: true}
+  - {place: flip_tile, pose: {pos: [-7.978, -5.828, -1], rot: [0, 0, -90]}}
+  - {step: true}
+  # step 28 (page 29): the arm's pin hole on the tan pin
+  - {mount: flip_a.hole[2], on: flip_tan.b, angle: 0, side: "-", step: true}
+  # steps 29 to 31 (pages 30 to 32): right L-beam on the axle, right bent
+  # connector with its white beam, joined by a black pin
+  - {mount: flip_az_r.hole[5], on: flip_axle, at: 6, step: true}
+  - {insert: flip_pin_r.a, into: flip_az_r.hole[7]}
+  - {mount: flip_white_r.hole[1], on: flip_conn_r.pin[1], step: true}
+  - {mount: flip_white_r.hole[3], on: flip_conn_r.pin[2]}
+  - {mount: flip_conn_r.hole[2], on: flip_pin_r.b, step: true}
+  - {mount: flip_conn_r.hole[1], on: flip_axle, at: 7}
+  # step 32 (page 33): the flipper goes on the base, the connectors' lower
+  # pins in the base behind the magenta beams
+  - {insert: flip_conn_l.pin[3], into: base.hole[68], step: true}
+  - {insert: flip_conn_l.pin[4], into: base.hole[70]}
+  - {insert: flip_conn_r.pin[3], into: base.hole[123]}
+  - {insert: flip_conn_r.pin[4], into: base.hole[125]}
+
+  # steps 33 to 37 (pages 34 to 38): the stack. A yellow L-beam lies on its
+  # side with a 3L axle through its end axle hole, cross blocks go on the
+  # axle ends, two blue 3L pins through the corner, and two more L-beams
+  # hang from the pins, one on each side, with a 3L axle through their
+  # lower axle holes
+  - {place: stack_mid, pose: {pos: [2, -4, 0], rot: [90, 0, 90]}, step: true}
+  - {insert: stack_top_axle, into: stack_mid.hole[1], at: 1.5}
+  - {mount: stack_block_a.hole[1], on: stack_top_axle, at: 0.5, step: true}
+  - {mount: stack_block_b.hole[1], on: stack_top_axle, at: 2.5}
+  - {insert: stack_pin_4.b, into: stack_mid.hole[4], side: "-", step: true}
+  - {insert: stack_pin_5.b, into: stack_mid.hole[5], side: "-"}
+  - {mount: stack_l.hole[4], on: stack_pin_4.a, step: true}
+  - {mount: stack_l.hole[3], on: stack_pin_5.a}
+  - {mount: stack_r.hole[4], on: stack_pin_4.c}
+  - {mount: stack_r.hole[3], on: stack_pin_5.c}
+  - {insert: stack_low_axle, into: [stack_l.hole[1], stack_r.hole[1]], at: [0.5, 2.5], step: true}
+  # step 38 (page 39): the lower axle goes through the axle hole at the
+  # front end of the rack, so the stack moves with the rack. The middle
+  # L-beam is placed so the solver keeps the stack upright.
+  - {insert: stack_low_axle, into: rack.hole[2], at: 1.5, step: true}
+
+  # steps 39 to 42 (pages 40 to 43): a white bracket on a magenta 2x4 brick
+  # with a red round tile, on two tan axle pins in the base. The brick lies
+  # along X; the bracket covers its front half and steps down toward the
+  # middle of the base. Bracket and tile have no connector the solver can
+  # join to studs, so they are placed (1 LDU up).
+  - {place: brk_r_bracket, pose: {pos: [3, -2.15, 4.5], rot: [0, 0, 0]}, step: true}
+  - {insert: brk_r_pin_1.axle, into: brk_r_brick.hole[3], at: 0.7, side: "-"}
+  - {place: brk_r_tile, pose: {pos: [3, -1.55, 3], rot: [0, 0, 0]}, step: true}
+  - {insert: brk_r_pin_2.axle, into: brk_r_brick.hole[9], at: 0.7, side: "-", step: true}
+  - {insert: brk_r_pin_1.pin, into: base.hole[172], step: true}
+  - {insert: brk_r_pin_2.pin, into: base.hole[174]}
+  # steps 43 to 46 (pages 44 to 47): the same block on the other side,
+  # turned half a turn
+  - {place: brk_l_bracket, pose: {pos: [3, -2.15, -4.5], rot: [0, 180, 0]}, step: true}
+  - {insert: brk_l_pin_1.axle, into: brk_l_brick.hole[3], at: 0.7, side: "-"}
+  - {place: brk_l_tile, pose: {pos: [3, -1.55, -3], rot: [0, 0, 0]}, step: true}
+  - {insert: brk_l_pin_2.axle, into: brk_l_brick.hole[9], at: 0.7, side: "-", step: true}
+  - {insert: brk_l_pin_1.pin, into: base.hole[40], step: true}
+  - {insert: brk_l_pin_2.pin, into: base.hole[42]}
+
+  # steps 47 and 48 (pages 48 and 49): black 9L beams with bush pins at
+  # holes 1, 8 and 9; holes 8 and 9 pin into the base near its ends and the
+  # beams stick out over the front
+  - {insert: fbeam_l_pin_9.a, into: fbeam_l.hole[9], step: true}
+  - {insert: fbeam_l_pin_8.a, into: fbeam_l.hole[8]}
+  - {insert: fbeam_l_pin_1.a, into: fbeam_l.hole[1]}
+  - {insert: fbeam_r_pin_9.a, into: fbeam_r.hole[9]}
+  - {insert: fbeam_r_pin_8.a, into: fbeam_r.hole[8]}
+  - {insert: fbeam_r_pin_1.a, into: fbeam_r.hole[1]}
+  - {insert: fbeam_l_pin_9.b, into: base.hole[19], step: true}
+  - {insert: fbeam_l_pin_8.b, into: base.hole[20]}
+  - {insert: fbeam_r_pin_9.b, into: base.hole[195]}
+  - {insert: fbeam_r_pin_8.b, into: base.hole[196]}
+
+  # steps 49 to 58 (pages 50 to 59): left arm. An azure 13L beam on edge
+  # runs along X from in front of the base to the middle, with a black 15L
+  # beam pinned to its inner side that reaches behind the base. Two yellow
+  # bent beams rise from the back end and carry a red cross block on top.
+  # The arm only rests on the flipper connector and white beam, so the
+  # azure beam is placed.
+  # step 49 (page 50): black pins in holes 10 and 13 of the azure beam
+  - {place: arm_l_azure, pose: {pos: [9, -4, -4], rot: [90, 0, -90]}, step: true}
+  - {insert: arm_l_pin_10.a, into: arm_l_azure.hole[10], side: "-"}
+  - {insert: arm_l_pin_13.a, into: arm_l_azure.hole[13], side: "-"}
+  # step 50 (page 51): black 15L beam on the pins and a bent pin
+  # connector on the front end, its two back pins in holes 1 and 3
+  - {mount: arm_l_black.hole[1], on: arm_l_pin_10.b, step: true}
+  - {mount: arm_l_black.hole[4], on: arm_l_pin_13.b}
+  - {insert: arm_l_conn.pin[2], into: arm_l_azure.hole[1], side: "-"}
+  - {insert: arm_l_conn.pin[1], into: arm_l_azure.hole[3], side: "-"}
+  # step 51 (page 52): pin in the far end of the black beam
+  - {insert: arm_l_pin_15.a, into: arm_l_black.hole[15], side: "-", step: true}
+  # step 52 (page 53): first yellow bent beam, its short arm along
+  # the black beam and its long arm rising toward the back
+  - {mount: arm_l_y1.hole[8], on: arm_l_pin_15.b, angle: 126.87, side: "-", step: true}
+  # steps 53 and 54 (pages 54 and 55): second yellow bent
+  # beam with a blue axle pin in its lower axle hole, a black pin and a
+  # red 2L axle in its upper axle hole
+  - {insert: arm_l_apin.axle, into: arm_l_y2.hole[1], step: true}
+  - {insert: arm_l_pin_y.a, into: arm_l_y2.hole[4], side: "-", step: true}
+  - {insert: arm_l_raxle, into: arm_l_y2.hole[9], at: 0.5}
+  # step 55 (page 56): the second beam on the first, along its long arm
+  - {insert: arm_l_apin.pin, into: arm_l_y1.hole[5], side: "-", angle: 90, step: true}
+  - {insert: arm_l_pin_y.b, into: arm_l_y1.hole[2]}
+  # steps 56 and 57 (pages 57 and 58): red cross block with a
+  # black pin up, on the red axle
+  - {insert: arm_l_pin_top.a, into: arm_l_block.hole[3], step: true}
+  - {mount: arm_l_block.hole[1], on: arm_l_raxle, at: 1.5, step: true}
+  # step 58 (page 59): the arm goes on the model
+  - {step: true}
+
+  # steps 59 to 68 (pages 60 to 69): the right arm, a mirror copy
+  - {place: arm_r_azure, pose: {pos: [9, -4, 4], rot: [90, 0, -90]}, step: true}
+  - {insert: arm_r_pin_10.a, into: arm_r_azure.hole[10], side: "+"}
+  - {insert: arm_r_pin_13.a, into: arm_r_azure.hole[13], side: "+"}
+  # step 60 (page 61): black 15L beam on the pins and a bent pin
+  # connector on the front end, its two back pins in holes 1 and 3
+  - {mount: arm_r_black.hole[1], on: arm_r_pin_10.b, step: true}
+  - {mount: arm_r_black.hole[4], on: arm_r_pin_13.b}
+  - {insert: arm_r_conn.pin[2], into: arm_r_azure.hole[1], side: "+"}
+  - {insert: arm_r_conn.pin[1], into: arm_r_azure.hole[3], side: "+"}
+  # step 61 (page 62): pin in the far end of the black beam
+  - {insert: arm_r_pin_15.a, into: arm_r_black.hole[15], side: "-", step: true}
+  # step 62 (page 63): first yellow bent beam, its short arm along
+  # the black beam and its long arm rising toward the back
+  - {mount: arm_r_y1.hole[8], on: arm_r_pin_15.b, angle: 126.87, step: true}
+  # steps 63 and 64 (pages 64 and 65): second yellow bent
+  # beam with a blue axle pin in its lower axle hole, a black pin and a
+  # red 2L axle in its upper axle hole
+  - {insert: arm_r_apin.axle, into: arm_r_y2.hole[1], step: true}
+  - {insert: arm_r_pin_y.a, into: arm_r_y2.hole[4], side: "-", step: true}
+  - {insert: arm_r_raxle, into: arm_r_y2.hole[9], at: 0.5}
+  # step 65 (page 66): the second beam on the first, along its long arm
+  - {insert: arm_r_apin.pin, into: arm_r_y1.hole[5], side: "-", angle: 90, step: true}
+  - {insert: arm_r_pin_y.b, into: arm_r_y1.hole[2]}
+  # steps 66 and 67 (pages 67 and 68): red cross block with a
+  # black pin up, on the red axle
+  - {insert: arm_r_pin_top.a, into: arm_r_block.hole[3], step: true}
+  - {mount: arm_r_block.hole[1], on: arm_r_raxle, at: 1.5, step: true}
+  # step 68 (page 69): the arm goes on the model
+  - {step: true}
+
+  # step 69 (page 70): black panel on the pins at the tops of the arms, and
+  # the magenta 7x11 frame on the front pins of the arms' bent connectors
+  - {mount: top_panel.hole[4], on: arm_l_pin_top.b, step: true}
+  - {mount: top_panel.hole[35], on: arm_r_pin_top.b}
+  - {mount: front_frame.hole[10], on: arm_l_conn.pin[3]}
+  - {mount: front_frame.hole[14], on: arm_l_conn.pin[4]}
+  - {mount: front_frame.hole[18], on: arm_r_conn.pin[4]}
+  - {mount: front_frame.hole[22], on: arm_r_conn.pin[3]}
+
+  # steps 70 to 74 (pages 71 to 75): chicken tower, two magenta 2x4 bricks
+  # side by side with an azure round plate, four yellow slopes and the
+  # chicken on top, and a tan axle pin under the middle of each brick.
+  # Plate, slopes and chicken sit on studs and are placed.
+  # The tan axle pins are written at step 70 with the bricks.
+  - {insert: tower_pin_a.axle, into: tower_a.hole[6], at: 0.7, side: "-", step: true}
+  - {insert: tower_pin_b.axle, into: tower_b.hole[6], at: 0.7, side: "-"}
+  - {place: tower_plate, pose: {pos: [3, -6.15, 0], rot: [0, 0, 0]}, step: true}
+  - {place: tower_slope_1, pose: {pos: [3, -5.75, -1.5], rot: [0, 0, 0]}, step: true}
+  - {place: tower_slope_2, pose: {pos: [4.5, -5.75, 0], rot: [0, 90, 0]}}
+  - {place: tower_slope_3, pose: {pos: [3, -5.75, 1.5], rot: [0, 180, 0]}}
+  - {place: tower_slope_4, pose: {pos: [1.5, -5.75, 0], rot: [0, 270, 0]}}
+  - {step: true}
+  - {place: chicken, pose: {pos: [3, -6.2, 0], rot: [0, 90, 0]}, step: true}
+  # step 75 (page 76): the tower goes on the cross blocks of the stack
+  - {insert: tower_pin_a.pin, into: stack_block_a.hole[2], step: true}
+  - {insert: tower_pin_b.pin, into: stack_block_b.hole[2]}
+
+  # steps 76 to 78 (pages 77 to 79): a yellow curved 6x1 brick under an
+  # azure curved 8x3 slope, on the back half of the right magenta brick,
+  # sloping down toward the back of the base. All placed on studs.
+  - {place: cover_r_base, pose: {pos: [1, -2.95, 5.5], rot: [0, 90, 0]}, step: true}
+  - {place: cover_r, pose: {pos: [1, -4.15, 5.5], rot: [0, 90, 0]}, step: true}
+  - {step: true}
+  # steps 79 to 81 (pages 80 to 82): the mirror cover on the left brick
+  - {place: cover_l_base, pose: {pos: [1, -2.95, -5.5], rot: [0, 90, 0]}, step: true}
+  - {place: cover_l, pose: {pos: [1, -4.15, -5.5], rot: [0, 90, 0]}, step: true}
+  - {step: true}

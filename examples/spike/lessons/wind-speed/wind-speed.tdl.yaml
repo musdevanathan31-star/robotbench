@@ -1,0 +1,393 @@
+tdl: 0.1
+name: Wind Speed
+
+# The full model: book 1 and book 2 in one file. TDL steps 1 to 20 are book 1
+# steps 1 to 20, and TDL step 20 + N is book 2 step N. The comments keep the
+# book step numbers.
+#
+# The books are copied here, not imported, because place statements inside
+# an imported file are dropped when the import is placed as a unit, and the
+# round bricks, the dish, the eyes and the pupils are held only by studs, so
+# they need place statements.
+#
+# Book 2 steps 27 to 29 join the motor part to book 1: the gray connector
+# under the leg goes into the plate, a 3L yellow axle runs through the center
+# of the book 1 post and the block on the motor's side, and a magenta 5L beam
+# goes on the end of that axle and on the post's pin.
+
+parts:
+  # step 1
+  hub: {part: spike-hub}
+  hub_pin_1: {part: pin-friction, color: black}
+  hub_pin_2: {part: pin-friction, color: black}
+  hub_pin_3: {part: pin-friction, color: black}
+  hub_pin_4: {part: pin-friction, color: black}
+
+  # step 2
+  plate: {part: frame-11x19-base, color: yellow}
+
+  # step 3: frame with four pins in its bottom side
+  frame: {part: frame-5x7, color: black}
+  frame_pin_1: {part: pin-friction, color: black}
+  frame_pin_2: {part: pin-friction, color: black}
+  frame_pin_3: {part: pin-friction, color: black}
+  frame_pin_4: {part: pin-friction, color: black}
+
+  # step 4: two 3 x 3 blocks. block_a is at the frame's far end, block_b
+  # on the hub side.
+  block_a: {part: beam-3x3-block, color: magenta}
+  block_b: {part: beam-3x3-block, color: magenta}
+
+  # step 5
+  block_a_pin_1: {part: pin-friction, color: black}
+  block_a_pin_2: {part: pin-friction, color: black}
+  block_b_pin_1: {part: pin-friction, color: black}
+  block_b_pin_2: {part: pin-friction, color: black}
+  block_b_axle_pin: {part: axle-pin, color: tan}
+
+  # step 6
+  block_b_clip: {part: cross-block-1x2, color: magenta}
+
+  # steps 8 to 10: first brick of the staircase
+  brick_1: {part: brick-2x4-axle-holes, color: yellow}
+  round_1: {part: brick-2x2-round, color: white}
+  axle_1: {part: axle-5, color: light-bluish-gray}
+  brick_1_pin: {part: axle-pin, color: tan}
+
+  # steps 11 and 12
+  brick_2: {part: brick-2x4-axle-holes, color: yellow}
+  round_2: {part: brick-2x2-round, color: white}
+  axle_2: {part: axle-4, color: black}
+
+  # steps 13 and 14
+  brick_3: {part: brick-2x4-axle-holes, color: blue}
+  round_3: {part: brick-2x2-round, color: white}
+  axle_3: {part: axle-4, color: black}
+
+  # step 16
+  brick_4: {part: brick-2x4-axle-holes, color: blue}
+
+  # steps 18 and 19: support for the motor part
+  post_conn: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  post_block: {part: beam-3x3-block, color: black}
+  post_pin: {part: pin-friction, color: black}
+
+
+  # step 1
+  motor: {part: spike-medium-motor}
+  out_pin_1: {part: pin-friction, color: black}
+  out_pin_2: {part: pin-friction, color: black}
+
+  # step 2: pins in the side face near the output
+  side_pin_1: {part: pin-friction, color: black}
+  side_pin_2: {part: pin-friction, color: black}
+
+  # step 3: pins in the back end and in the other side face near the back
+  back_pin_1: {part: pin-friction, color: black}
+  back_pin_2: {part: pin-friction, color: black}
+  top_pin_1: {part: pin-friction, color: black}
+  top_pin_2: {part: pin-friction, color: black}
+
+  # step 4
+  top_beam: {part: beam-3, color: yellow}
+  head_block: {part: beam-3x3-block, color: black}
+
+  # step 5
+  head_pin_1: {part: pin-friction, color: black}
+  head_pin_2: {part: pin-friction, color: black}
+
+  # step 6
+  face_block: {part: beam-3x3-block, color: magenta}
+  face_pin_1: {part: pin-friction, color: black}
+  face_pin_2: {part: pin-friction, color: black}
+
+  # step 7
+  hat_beam: {part: beam-9, color: black}
+
+  # step 8
+  arm_pin: {part: pin-friction, color: black}
+  pivot_axle: {part: axle-3, color: light-bluish-gray}
+
+  # step 9
+  side_beam: {part: beam-9, color: black}
+  side_beam_pin: {part: pin-friction, color: black}
+
+  # step 10
+  arm: {part: beam-7, color: medium-azure}
+  arm_pin_end: {part: pin-friction, color: black}
+  arm_pin_mid: {part: pin-friction, color: black}
+
+  # step 12
+  crank: {part: beam-bent-3x7, color: black}
+  crank_pin: {part: axle-pin, color: tan}
+
+  # step 14: leg under the output
+  leg_conn: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  leg_block: {part: beam-3x3-block, color: black}
+
+  # step 16: block on the side pins
+  side_block: {part: beam-3x3-block, color: black}
+
+  # steps 17 and 18: the propeller shaft
+  shaft_joiner: {part: axle-joiner, color: black}
+  shaft: {part: axle-7, color: yellow}
+  shaft_low: {part: axle-3, color: yellow}
+  shaft_end: {part: angle-connector-1, color: light-bluish-gray}
+
+  # steps 19 to 21: the propeller
+  hub_brick: {part: brick-2x2-round, color: white}
+  dish: {part: dish-6x6, color: trans-clear}
+  dish_tile: {part: tile-2x2-round-hole, color: black}
+
+  # steps 23 to 25: the face
+  face_brick: {part: brick-2x4-axle-holes, color: magenta}
+  eye_left: {part: plate-2x2-jumper, color: white}
+  eye_right: {part: plate-2x2-jumper, color: white}
+  pupil_left: {part: tile-1x1-round, color: black}
+  pupil_right: {part: tile-1x1-round, color: black}
+  face_pin_left: {part: axle-pin, color: tan}
+  face_pin_right: {part: axle-pin, color: tan}
+
+
+  # book 2 steps 28 and 29
+  link_axle: {part: axle-3, color: yellow}
+  link_beam: {part: beam-5, color: magenta}
+
+anchor: hub
+
+connect:
+  - {place: hub, pose: {pos: [0, 0, 0], rot: [0, 0, 0]}}
+
+  # ---- book 1 ----
+
+  # step 1 (page 4): pins in the bottom row of holes on the hub's port A,
+  # C and E side
+  - {insert: hub_pin_1.a, into: hub.left[3], step: true}
+  - {insert: hub_pin_2.a, into: hub.left[4]}
+  - {insert: hub_pin_3.a, into: hub.left[5]}
+  - {insert: hub_pin_4.a, into: hub.left[8]}
+
+  # step 2 (page 5): the plate's short end on the pins, holes 2, 4, 8 and 10
+  - {mount: plate.hole[2], on: hub_pin_1.b, step: true}
+  - {mount: plate.hole[4], on: hub_pin_2.b}
+  - {mount: plate.hole[8], on: hub_pin_3.b}
+  - {mount: plate.hole[10], on: hub_pin_4.b}
+
+  # step 3 (page 6): pins in the four cross holes of one long side of the frame
+  - {insert: frame_pin_1.a, into: frame.hole[5], step: true}
+  - {insert: frame_pin_2.a, into: frame.hole[9]}
+  - {insert: frame_pin_3.a, into: frame.hole[13]}
+  - {insert: frame_pin_4.a, into: frame.hole[20]}
+
+  # step 4 (page 7): the blocks lie flat on the pins, by one pair of corner holes
+  - {mount: block_a.hole[1], on: frame_pin_1.b, step: true}
+  - {mount: block_a.hole[3], on: frame_pin_2.b}
+  - {mount: block_b.hole[1], on: frame_pin_3.b}
+  - {mount: block_b.hole[3], on: frame_pin_4.b}
+
+  # step 5 (page 8): pins in the other corner holes, and a tan axle pin up
+  # into the top face of block_b, in the edge hole at the hub end
+  - {insert: block_a_pin_1.a, into: block_a.hole[7], step: true}
+  - {insert: block_a_pin_2.a, into: block_a.hole[9]}
+  - {insert: block_b_pin_1.a, into: block_b.hole[7]}
+  - {insert: block_b_pin_2.a, into: block_b.hole[9]}
+  - {insert: block_b_axle_pin.pin, into: block_b.hole[6]}
+
+  # step 6 (page 9): a 1 x 2 cross block on the axle, its pin hole pointing
+  # toward the frame
+  - {mount: block_b_clip.hole[1], on: block_b_axle_pin.axle, step: true}
+
+  # step 7 (page 10): the blocks' pins go into the plate's far long side, in
+  # the four side holes nearest the end away from the hub
+  - {mount: plate.hole[198], on: block_a_pin_1.b, step: true}
+  - {mount: plate.hole[176], on: block_a_pin_2.b}
+  - {mount: plate.hole[154], on: block_b_pin_1.b}
+  - {mount: plate.hole[132], on: block_b_pin_2.b}
+
+  # step 8 (page 11): a round brick on the far end of a yellow brick. The
+  # brick is written in its final place on the frame (step 10), so the tan
+  # axle pin that holds it there shows in this step instead of step 9.
+  # The catalog's axle holes in the 2 x 4 brick and the round brick are
+  # longer than the bricks, so the checker reads a round brick on the same
+  # axle as the brick under it as an overlap (E302). The round bricks are
+  # placed by pose on the bricks' far ends instead (W506).
+  - {insert: brick_1_pin.axle, into: brick_1.hole[9], at: 0.7, step: true}
+  - {place: round_1, pose: {pos: [-18.0, -7.4, 9.0], rot: [0.0, 0.0, 0.0]}}
+
+  # step 9 (page 12): a 5L axle down through the round brick and the brick.
+  # Step 10 (page 13): the axle and the axle pin go into the top side of the
+  # frame, positions 4 and 6 from the far end.
+  - {insert: axle_1, into: [frame.hole[10], brick_1.hole[3]], at: [0.9, 2.1], step: true}
+  - {insert: brick_1_pin.pin, into: frame.hole[14]}
+  - {step: true}
+
+  # step 11 (page 14): a round brick on the far end of the second yellow
+  # brick. Its other end goes on the 5L axle (step 17).
+  - {mount: brick_2.hole[9], on: axle_1, at: 4.5, step: true}
+  - {place: round_2, pose: {pos: [-20.0, -9.8, 9.0], rot: [0.0, 0.0, 0.0]}}
+
+  # step 12 (page 15): a 4L axle down through the round brick and the brick
+  - {insert: axle_2, into: brick_2.hole[3], at: 1.1, step: true}
+
+  # steps 13 and 14 (pages 16 and 17): the same on a blue brick, which sits
+  # on the 4L axle of the yellow brick (step 15)
+  - {mount: brick_3.hole[9], on: axle_2, at: 3.5, step: true}
+  - {place: round_3, pose: {pos: [-22.0, -12.2, 9.0], rot: [0.0, 0.0, 0.0]}}
+  - {insert: axle_3, into: brick_3.hole[3], at: 1.1, step: true}
+
+  # step 15 (page 18) stacks the blue part on the yellow part (written above)
+  - {step: true}
+
+  # step 16 (page 19): the top blue brick on the 4L axle of the blue brick
+  - {mount: brick_4.hole[9], on: axle_3, at: 3.5, step: true}
+
+  # step 17 (page 20) puts the stack on the first brick (written above)
+  - {step: true}
+
+  # step 18 (page 21): the black block stands on two pins of the 4-pin
+  # connector, by the corner holes along its bottom edge
+  - {mount: post_block.hole[1], on: post_conn.pin[1], step: true}
+  - {mount: post_block.hole[3], on: post_conn.pin[3]}
+
+  # step 19 (page 22): a pin in the block's face, side hole toward the hub
+  - {insert: post_pin.a, into: post_block.hole[6], step: true}
+
+  # step 20 (page 23): the connector's other two pins go into the plate's
+  # middle column, rows 13 and 15
+  - {insert: post_conn.pin[2], into: plate.hole[149], step: true}
+  - {insert: post_conn.pin[4], into: plate.hole[171]}
+
+  # ---- book 2 ----
+  # The motor part is written in its final place on book 1 (book 2 step 27).
+  - {place: motor, pose: {pos: [-18, -3.5, 3], rot: [90, 90, 0]}}
+
+  # step 1 (page 3): pins in two opposite pin holes of the output
+  - {insert: out_pin_1.a, into: motor.output_pin[1], step: true}
+  - {insert: out_pin_2.a, into: motor.output_pin[3]}
+
+  # step 2 (page 4): pins in the two side holes at the output end
+  - {insert: side_pin_1.a, into: motor.right[1], step: true}
+  - {insert: side_pin_2.a, into: motor.right[2]}
+
+  # step 3 (page 5), turned around: two pins in the back end and two in the
+  # other side face at the back end
+  - {insert: back_pin_1.a, into: motor.back[1], step: true}
+  - {insert: back_pin_2.a, into: motor.back[2]}
+  - {insert: top_pin_1.a, into: motor.left[5]}
+  - {insert: top_pin_2.a, into: motor.left[6]}
+
+  # step 4 (page 6): a yellow 3L beam on the side pins, and the black block
+  # flat on the back pins by two opposite holes of its cross
+  - {mount: top_beam.hole[1], on: top_pin_1.b, step: true}
+  - {mount: top_beam.hole[3], on: top_pin_2.b}
+  - {mount: head_block.hole[4], on: back_pin_1.b}
+  - {mount: head_block.hole[6], on: back_pin_2.b}
+
+  # step 5 (page 7): two pins up in the other two outer holes of the cross
+  - {insert: head_pin_1.a, into: head_block.hole[2], step: true}
+  - {insert: head_pin_2.a, into: head_block.hole[8]}
+
+  # step 6 (page 8): the magenta block stands on them by two corner holes,
+  # with pins in the two corner holes at its top
+  - {mount: face_block.hole[1], on: head_pin_1.b, step: true}
+  - {mount: face_block.hole[3], on: head_pin_2.b}
+  - {insert: face_pin_1.a, into: face_block.hole[7]}
+  - {insert: face_pin_2.a, into: face_block.hole[9]}
+
+  # step 7 (page 9): beam 9 on top, by its holes 1 and 3
+  - {mount: hat_beam.hole[1], on: face_pin_1.b, step: true}
+  - {mount: hat_beam.hole[3], on: face_pin_2.b}
+
+  # step 8 (page 10): a pin in the +Y face at the output end, and a 3L axle
+  # in a corner hole of the black block on the same side
+  - {insert: arm_pin.a, into: motor.bottom[2], step: true}
+  - {insert: pivot_axle, into: head_block.hole[1], at: 0.5}
+
+  # step 9 (page 11): beam 9 down the +Y face, hole 1 on the axle and hole 9
+  # on the pin, with a pin out of hole 7
+  - {mount: side_beam.hole[9], on: arm_pin.b, angle: 180, step: true}
+  - {mount: side_beam.hole[1], on: pivot_axle, at: 1.5}
+  - {insert: side_beam_pin.a, into: side_beam.hole[7]}
+
+  # step 10 (page 12): pins in holes 1 and 4 of the blue 7L beam
+  - {insert: arm_pin_end.a, into: arm.hole[1], step: true}
+  - {insert: arm_pin_mid.a, into: arm.hole[4]}
+
+  # step 11 (page 13): the blue beam's hole 7 on the pin of beam 9
+  - {mount: arm.hole[7], on: side_beam_pin.b, angle: -30, step: true}
+
+  # step 12 (page 14): a tan axle pin in the axle hole at the long end of
+  # the bent beam
+  - {insert: crank_pin.axle, into: crank.hole[1], step: true}
+
+  # step 13 (page 15): the axle hole at the short end on the 3L axle
+  - {mount: crank.hole[9], on: pivot_axle, at: 2.5, step: true}
+
+  # step 14 (page 16): the black block on two pins of the gray connector
+  - {mount: leg_block.hole[1], on: leg_conn.pin[1], step: true}
+  - {mount: leg_block.hole[3], on: leg_conn.pin[3]}
+
+  # step 15 (page 17): the leg on the output pins, connector down
+  - {mount: leg_block.hole[6], on: out_pin_1.b, step: true}
+  - {mount: leg_block.hole[4], on: out_pin_2.b}
+
+  # step 16 (page 18): the other black block on the side pins
+  - {mount: side_block.hole[4], on: side_pin_1.b, step: true}
+  - {mount: side_block.hole[6], on: side_pin_2.b}
+
+  # step 17 (page 19): the 7L yellow axle in the black axle joiner
+  - {insert: shaft, into: shaft_joiner.hole[2], at: 0.4, side: "-", step: true}
+
+  # step 18 (page 20): a 3L yellow axle in the joiner's other end and the
+  # gray angle connector on it
+  - {insert: shaft_low, into: shaft_joiner.hole[1], at: 2.4, step: true}
+  - {mount: shaft_end.hole[1], on: shaft_low, at: 0.5, side: "-"}
+
+  # steps 19 to 21 (pages 21 to 23): the white round brick, the clear dish
+  # on its studs and the black round tile on the dish. Turned over, the
+  # round brick goes on the end of the 7L axle. Studs and plates have no
+  # connectors the solver can join, so the dish and the tile are placed by
+  # pose on the round brick's final place (1 LDU above a true seat, the tile
+  # 4 LDU, since the collision check reads a stud in a plate bottom as an
+  # overlap).
+  - {mount: hub_brick.hole[1], on: shaft, at: 6.4, step: true}
+  - {place: dish, pose: {pos: [-14.0, -20.8286, -4.85], rot: [150.0, 0.0, 180.0]}, step: true}
+  - {place: dish_tile, pose: {pos: [-14.0, -21.3483, -5.15], rot: [150.0, 0.0, 180.0]}}
+  - {step: true}
+
+  # step 22 (page 24): the shaft goes on the arm's end pin (gray connector)
+  # and on the tan pin of the bent beam (joiner)
+  - {mount: shaft_end.hole[2], on: arm_pin_end.b, step: true}
+
+  # steps 23 to 25 (pages 25 to 27): the face. Two round plates with one
+  # stud on the magenta brick, black round tiles on them, and tan axle pins
+  # in the brick's end axle holes. The plates and tiles are placed by pose
+  # on the brick's final place (step 26).
+  - {place: eye_left, pose: {pos: [-17.0, -13.5, 5.15], rot: [-90.0, 0.0, 180.0]}, step: true}
+  - {place: eye_right, pose: {pos: [-19.0, -13.5, 5.15], rot: [-90.0, 0.0, 180.0]}}
+  - {place: pupil_left, pose: {pos: [-17.0, -13.5, 5.55], rot: [-90.0, 0.0, 180.0]}, step: true}
+  - {place: pupil_right, pose: {pos: [-19.0, -13.5, 5.55], rot: [-90.0, 0.0, 180.0]}}
+  - {insert: face_pin_left.axle, into: face_brick.hole[3], side: "-", at: 0.7, step: true}
+  - {insert: face_pin_right.axle, into: face_brick.hole[9], side: "-", at: 0.7}
+
+  # step 26 (page 28): the face on the magenta block's outer cross holes
+  - {insert: face_pin_left.pin, into: face_block.hole[4], side: "-", step: true}
+  - {insert: face_pin_right.pin, into: face_block.hole[6], side: "-"}
+
+  # book 2 step 27 (page 29): the motor part on book 1. The gray connector
+  # under the leg goes into the plate's far half, next to the frame.
+  - {insert: leg_conn.pin[2], into: plate.hole[195], step: true}
+  - {insert: leg_conn.pin[4], into: plate.hole[197]}
+
+  # book 2 step 28 (page 30): a 3L axle through the post's center hole into
+  # the side block's top cross hole
+  - {insert: link_axle, into: [post_block.hole[5], side_block.hole[2]], at: [1.5, 2.5], step: true}
+
+  # book 2 step 29 (page 31): the magenta 5L beam on the axle end and the
+  # post's pin
+  - {mount: link_beam.hole[4], on: link_axle, at: 0.5, step: true}
+  - {mount: link_beam.hole[5], on: post_pin.b}
+
+electronics:
+  hub: hub
+  ports: {A: motor}

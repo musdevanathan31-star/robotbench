@@ -1,0 +1,149 @@
+tdl: 0.1
+name: Driving Base tools and accessories (book 1, assembly)
+
+# The book builds four things for the competition Driving Base: an arm
+# attachment driven by the large motor (steps 1 to 17, arms.tdl.yaml), a force
+# sensor bumper and a distance sensor on the hub (steps 18 to 29, written
+# here), a brick cube (steps 30 and 31, cube.tdl.yaml) and a stand (steps 32 to
+# 39, stand.tdl.yaml). Step 40 shows all of them on the table. Page 1 is the
+# cover, page 2 holds step 1 and page 42 the port map. TDL step N is book step
+# N (page N + 1).
+#
+# The arm attachment, cube and stand are built step by step in their own
+# files. Here each one arrives whole in the first step of its part of the
+# book, and the later steps of that part are empty markers.
+#
+# Axes are those of ../driving-base/book1.tdl.yaml: front +X, up -Y, the
+# robot's left -Z.
+#
+# Hub ports (page 42): A force sensor, C right medium motor, D left medium
+# motor, E large motor, F distance sensor.
+
+imports:
+  base: ../driving-base/book1.tdl.yaml
+  arms: arms.tdl.yaml
+  cube: cube.tdl.yaml
+  stand: stand.tdl.yaml
+
+parts:
+  # step 18
+  cable_axle_pin: {part: axle-pin, color: tan}
+  # step 19
+  force: {part: spike-force-sensor}
+  force_pin_1: {part: pin-friction, color: black}
+  force_pin_2: {part: pin-friction, color: black}
+  # step 20
+  force_clip: {part: cable-clip, color: magenta}
+  # step 23
+  dist_beam: {part: beam-7, color: medium-azure}
+  dist_pin_1: {part: pin-friction, color: black}
+  dist_pin_3: {part: pin-friction, color: black}
+  dist_pin_5: {part: pin-friction, color: black}
+  dist_pin_7: {part: pin-friction, color: black}
+  # step 24
+  dist: {part: spike-distance-sensor}
+  # step 25
+  dist_axle_pin: {part: axle-pin, color: tan}
+  # step 26
+  dist_clip: {part: cross-block-1x2, color: red}
+
+anchor: base/frame
+
+connect:
+  # steps 1 to 16 (pages 2 to 17): the arm attachment, see arms.tdl.yaml
+  - {use: arms, as: arms, step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+
+  # step 17 (page 18): the finished Driving Base. The attachment's two black
+  # pins go into the round holes in the front of the large motor, and its
+  # 12-tooth gear meshes with the motor's gear.
+  - {use: base, as: base, step: true}
+  - {insert: arms.motor_pin_1, into: base/lmotor.front[2]}
+  - {insert: arms.motor_pin_2, into: base/lmotor.front[1]}
+
+  # step 18 (page 19): a tan axle pin in hole 6 of the right 15 beam, axle end
+  # up
+  - {insert: cable_axle_pin.pin, into: base/beam_r.hole[6], step: true}
+
+  # step 19 (page 20): black pins in the two side holes at the black end of
+  # the force sensor
+  - {insert: force_pin_1.a, into: force.right[3], step: true}
+  - {insert: force_pin_2.a, into: force.right[4]}
+
+  # step 20 (page 21): a magenta cable clip on the sensor cable. The book
+  # clips it onto the tan axle pin in step 21; the file puts it there now.
+  - {mount: force_clip.hole[1], on: cable_axle_pin.axle, step: true}
+
+  # step 21 (page 22): the force sensor's pins go into the front holes of the
+  # large motor's right side, button forward
+  - {insert: force_pin_1.b, into: base/lmotor.left[1], step: true}
+  - {insert: force_pin_2.b, into: base/lmotor.left[2]}
+
+  # step 22 (page 23) plugs the force sensor into port A
+  - {step: true}
+
+  # step 23 (page 24): a light blue 7 beam, black pins up in holes 3 and 5
+  # and down in holes 1 and 7
+  - {insert: dist_pin_3.a, into: dist_beam.hole[3], side: "-", step: true}
+  - {insert: dist_pin_5.a, into: dist_beam.hole[5], side: "-"}
+  - {insert: dist_pin_1.a, into: dist_beam.hole[1]}
+  - {insert: dist_pin_7.a, into: dist_beam.hole[7]}
+
+  # step 24 (page 25): the distance sensor stands on the upper pins by the
+  # two holes in its end
+  - {mount: dist.left[1], on: dist_pin_3.b, step: true}
+  - {mount: dist.left[2], on: dist_pin_5.b}
+
+  # step 25 (page 26): a tan axle pin in the back of the sensor near the beam
+  - {insert: dist_axle_pin.pin, into: dist.back[1], step: true}
+
+  # step 26 (page 27): a red cross block on the axle pin as a cable holder
+  - {mount: dist_clip.hole[1], on: dist_axle_pin.axle, step: true}
+
+  # step 27 (page 28) routes the cable through the red block
+  - {step: true}
+
+  # step 28 (page 29), model turned: the lower pins go into the two top
+  # corner holes at the front of the hub. The sensor looks forward.
+  - {insert: dist_pin_1.b, into: base/hub.top[4], step: true}
+  - {insert: dist_pin_7.b, into: base/hub.top[3]}
+
+  # step 29 (page 30) plugs the distance sensor into port F
+  - {step: true}
+
+  # steps 30 and 31 (pages 31 and 32): the brick cube, see cube.tdl.yaml. It
+  # stands on the table 20 studs in front of the robot.
+  - {use: cube, as: cube, pose: {pos: [20, 0.3, 0], rot: [0, 0, 0]}, step: true}
+  - {step: true}
+
+  # steps 32 to 39 (pages 33 to 40): the stand, see stand.tdl.yaml. It
+  # stands on the table in front of the cube.
+  - {use: stand, as: stand, pose: {pos: [34, 1, 2], rot: [0, 0, -90]}, step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+
+  # step 40 (page 41) shows everything together
+  - {step: true}
+
+electronics:
+  hub: base/hub
+  ports: {A: force, C: base/motor_r, D: base/motor_l, E: base/lmotor, F: dist}

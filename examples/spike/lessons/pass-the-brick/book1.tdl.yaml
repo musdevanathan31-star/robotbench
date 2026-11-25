@@ -1,0 +1,194 @@
+tdl: 0.1
+name: Pass the Brick
+
+# The hub stands as in the book: screen up, button end toward the frames.
+# Two magenta 7x11 frames stacked 1 stud apart on a gray connector stick out
+# of the button end, and a medium motor with a two-armed gripper hangs on
+# the far ends of the frames. Steps 6 to 27 build the gripper upside
+# down (motor output down); step 28 turns it over and adds it.
+#
+# The gripper is a linkage. The motor turns the azure crank; the white cross
+# block hangs from the crank's tan pin, and the black axle in its free end
+# drives the second finger, which pivots on the pin in beam hole 5. The gray
+# H-beam couples the black axle to the first finger's tan pin, and the first
+# finger pivots on the pin in beam hole 1. The angle hints (crank 180, both
+# fingers 270, white block -90) pick the closed pose with both fingers
+# pointing away from the motor, white block beside the beam.
+
+parts:
+  hub: {part: spike-hub}
+  # step 1
+  hub_pin_1: {part: pin-friction, color: black}
+  hub_pin_3: {part: pin-friction, color: black}
+  hub_pin_4: {part: pin-friction, color: black}
+  hub_pin_6: {part: pin-friction, color: black}
+  # steps 2 to 5
+  frame_low: {part: frame-7x11, color: magenta}
+  spacer: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  frame_high: {part: frame-7x11, color: magenta}
+  motor_pin_1: {part: pin-friction, color: black}
+  motor_pin_2: {part: pin-friction, color: black}
+
+  # steps 6 and 7: motor with a magenta beam 5 across its back face
+  motor: {part: spike-medium-motor}
+  crank_axle: {part: axle-3, color: yellow}
+  beam_pin_2: {part: pin-friction, color: black}
+  beam_pin_4: {part: pin-friction, color: black}
+  beam: {part: beam-5, color: magenta}
+  pivot_pin_1: {part: pin-friction, color: black}
+  pivot_pin_5: {part: pin-friction, color: black}
+
+  # steps 8 to 10: crank
+  crank_link_pin: {part: axle-pin, color: tan}
+  crank_link: {part: cross-block-1x3, color: white}
+  crank: {part: beam-2-axle, color: medium-azure}
+
+  # steps 11 to 18: first finger
+  wheel_1: {part: wheel-18, color: white}
+  tire_1: {part: tire-23, color: black}
+  wheel_axle_1: {part: axle-3, color: yellow}
+  brick_1: {part: brick-2x4-axle-holes, color: magenta}
+  arm_1: {part: beam-bent-4x4, color: black}
+  arm_axle_1: {part: axle-3, color: yellow}
+  tile_1a: {part: tile-2x2-round-hole, color: black}
+  tile_1b: {part: tile-2x2-round-hole, color: black}
+  arm_pin_1: {part: axle-pin, color: tan}
+
+  # steps 19 to 25: second finger
+  wheel_2: {part: wheel-18, color: white}
+  tire_2: {part: tire-23, color: black}
+  wheel_axle_2: {part: axle-3, color: yellow}
+  brick_2: {part: brick-2x4-axle-holes, color: magenta}
+  arm_2: {part: beam-bent-4x4, color: black}
+  arm_axle_2: {part: axle-3, color: yellow}
+  tile_2a: {part: tile-2x2-round-hole, color: black}
+  tile_2b: {part: tile-2x2-round-hole, color: black}
+
+  # steps 26 and 27
+  link_axle: {part: axle-3, color: black}
+  coupler: {part: beam-H-3x5, color: light-bluish-gray}
+
+anchor: hub
+
+connect:
+  # step 1 (page 4): pins in the top and bottom holes of both columns on the
+  # hub's button end
+  - {insert: hub_pin_1.a, into: hub.front[1], step: true}
+  - {insert: hub_pin_3.a, into: hub.front[3]}
+  - {insert: hub_pin_4.a, into: hub.front[4]}
+  - {insert: hub_pin_6.a, into: hub.front[6]}
+
+  # step 2 (page 5): gray 4-pin connector on two top holes of one long side
+  # of the first frame, near one end
+  - {insert: spacer.pin[1], into: frame_low.hole[10], step: true}
+  - {insert: spacer.pin[3], into: frame_low.hole[14]}
+
+  # step 3 (page 6): second frame on the connector's upper pins
+  - {mount: frame_high.hole[10], on: spacer.pin[2], step: true}
+  - {mount: frame_high.hole[14], on: spacer.pin[4]}
+
+  # step 4 (page 7): the frames go on the hub's pins by the outer holes of
+  # their short end, the lower frame on the bottom pins
+  - {mount: frame_low.hole[27], on: hub_pin_3.b, step: true}
+  - {mount: frame_low.hole[31], on: hub_pin_6.b}
+  - {mount: frame_high.hole[27], on: hub_pin_1.b}
+  - {mount: frame_high.hole[31], on: hub_pin_4.b}
+
+  # step 5 (page 8): a pin in the middle hole of each frame's far short end
+  - {insert: motor_pin_1.a, into: frame_high.hole[4], step: true}
+  - {insert: motor_pin_2.a, into: frame_low.hole[4]}
+
+  # step 6 (page 9): the motor lies with its output down. Yellow axle 3 in the
+  # cross hole of the face opposite the output, pins in the two holes beside
+  # it.
+  - {insert: crank_axle, into: motor.output_back, at: 0.5, step: true}
+  - {insert: beam_pin_2.a, into: motor.bottom[2]}
+  - {insert: beam_pin_4.a, into: motor.bottom[3]}
+
+  # step 7 (page 10): magenta beam 5 on the two pins and the axle, holes 2,
+  # 3 and 4; pins up out of its end holes
+  - {mount: beam.hole[2], on: beam_pin_2.b, step: true}
+  - {mount: beam.hole[4], on: beam_pin_4.b}
+  - {insert: pivot_pin_1.a, into: beam.hole[1]}
+  - {insert: pivot_pin_5.a, into: beam.hole[5]}
+
+  # step 8 (page 11): tan axle pin in an end axle hole of the white cross
+  # block
+  - {insert: crank_link_pin.axle, into: crank_link.hole[1], step: true}
+
+  # step 9 (page 12): azure 2L liftarm on the tan pin by its round hole
+  - {mount: crank.hole[2], on: crank_link_pin.pin, side: "-", angle: -90, step: true}
+
+  # step 10 (page 13): the liftarm goes on the yellow axle by its cross hole,
+  # the white block under it
+  - {mount: crank.hole[1], on: crank_axle, at: 2.5, angle: 180, step: true}
+
+  # step 11 (page 14): tire on a white rim
+  - {mount: tire_1.tire, on: wheel_1.rim, step: true}
+
+  # step 12 (page 15): yellow axle 3 up in the rim
+  - {insert: wheel_axle_1, into: wheel_1.center, at: 0.5, step: true}
+
+  # step 13 (page 16): magenta brick on the axle by an end axle hole
+  - {mount: brick_1.hole[3], on: wheel_axle_1, at: 1.7, step: true}
+
+  # step 14 (page 17): yellow axle 3 in the short arm's end of a black bent
+  # liftarm
+  - {insert: arm_axle_1, into: arm_1.hole[7], at: 0.5, step: true}
+
+  # step 15 (page 18): the axle goes up into the brick's other end axle hole
+  - {mount: brick_1.hole[9], on: arm_axle_1, at: 1.7, spin: 180, step: true}
+
+  # step 16 (page 19): round tiles with holes over both axle ends
+  - {mount: tile_1a.hole[1], on: wheel_axle_1, at: 2.7, step: true}
+  - {mount: tile_1b.hole[1], on: arm_axle_1, at: 2.7}
+
+  # step 17 (page 20): tan axle pin in the long arm's end, pin up
+  - {insert: arm_pin_1.axle, into: arm_1.hole[1], step: true}
+
+  # step 18 (page 21): the finger's liftarm goes on the pin in the beam's
+  # end hole by the hole next to the tan pin
+  - {mount: arm_1.hole[2], on: pivot_pin_1.b, angle: 270, step: true}
+
+  # step 19 (page 22): second tire and rim
+  - {mount: tire_2.tire, on: wheel_2.rim, step: true}
+
+  # step 20 (page 23)
+  - {insert: wheel_axle_2, into: wheel_2.center, at: 0.5, step: true}
+
+  # step 21 (page 24)
+  - {mount: brick_2.hole[3], on: wheel_axle_2, at: 1.7, step: true}
+
+  # step 22 (page 25)
+  - {insert: arm_axle_2, into: arm_2.hole[7], at: 0.5, step: true}
+
+  # step 23 (page 26)
+  - {mount: brick_2.hole[9], on: arm_axle_2, at: 1.7, spin: 180, step: true}
+
+  # step 24 (page 27)
+  - {mount: tile_2a.hole[1], on: wheel_axle_2, at: 2.7, step: true}
+  - {mount: tile_2b.hole[1], on: arm_axle_2, at: 2.7}
+
+  # step 25 (page 28): the second finger's liftarm goes on the pin in the
+  # beam's other end hole, its end axle hole over the white block's free
+  # axle hole
+  - {mount: arm_2.hole[2], on: pivot_pin_5.b, angle: 270, step: true}
+
+  # step 26 (page 29): black axle 3 down through the liftarm's end into the
+  # white block
+  - {insert: link_axle, into: [arm_2.hole[3], crank_link.hole[3]], at: [1.5, 0.5], step: true}
+
+  # step 27 (page 30): gray H-beam on top, on the tan pin of the first finger
+  # and the black axle
+  - {mount: coupler.hole[1], on: arm_pin_1.pin, step: true}
+  - {mount: coupler.hole[9], on: link_axle, at: 2.5}
+
+  # step 28 (page 31): the gripper, turned output up, goes on the two pins in
+  # the frames' far ends by the holes in the motor's cable-end face
+  - {mount: motor.back[1], on: motor_pin_1.b, step: true}
+  - {mount: motor.back[2], on: motor_pin_2.b}
+
+electronics:
+  hub: hub
+  # page 32: the gripper motor is on port F
+  ports: {F: motor}

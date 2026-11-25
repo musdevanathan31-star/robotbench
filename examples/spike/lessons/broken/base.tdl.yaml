@@ -1,0 +1,91 @@
+tdl: 0.1
+name: Broken, base (book 1 steps 19 to 27)
+
+# The base of book 1 steps 19 to 27, on its own so book2.tdl.yaml can import
+# it. book1.tdl.yaml has the same statements.
+
+parts:
+  base: {part: frame-11x19-base, color: yellow}
+  conn_1: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  conn_2: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  conn_pin_1: {part: pin-friction, color: black}
+  conn_pin_2: {part: pin-friction, color: black}
+  end_beam_1: {part: beam-11, color: magenta}
+  short_beam_1: {part: beam-3, color: yellow}
+  corner_1: {part: beam-L-3x5, color: medium-azure}
+  hub_pin_1: {part: pin-friction, color: black}
+  hub_pin_2: {part: pin-friction, color: black}
+  long_pin: {part: pin-3-smooth, color: light-bluish-gray}
+  hub: {part: spike-hub}
+  clip_axle_pin: {part: axle-pin, color: tan}
+  clip_block: {part: cross-block-1x2, color: medium-azure}
+  conn_3: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  conn_4: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  conn_pin_3: {part: pin-friction, color: black}
+  conn_pin_4: {part: pin-friction, color: black}
+  end_beam_2: {part: beam-11, color: magenta}
+  short_beam_2: {part: beam-3, color: yellow}
+  corner_2: {part: beam-L-3x5, color: medium-azure}
+
+anchor: base
+
+connect:
+  # --- base ----------------------------------------------------------------
+  # step 19 (page 22): two 1x3 connectors with 4 pins in the side holes of
+  # one short end of the base, one at each corner. The middle side hole
+  # stays free.
+  - {insert: conn_1.pin[1], into: base.hole[10], step: true}
+  - {insert: conn_1.pin[3], into: base.hole[8]}
+  - {insert: conn_2.pin[1], into: base.hole[4]}
+  - {insert: conn_2.pin[3], into: base.hole[2]}
+
+  # step 20 (page 23): black pins standing in the outer cross hole of each
+  # connector
+  - {insert: conn_pin_1.a, into: conn_1.hole[1], side: "-", step: true}
+  - {insert: conn_pin_2.a, into: conn_2.hole[3], side: "-"}
+
+  # step 21 (page 24): a magenta 11L beam on the two pins by holes 1 and 9.
+  # A yellow 3L beam goes on the outer pins of the first connector and an
+  # azure 3 x 5 L beam on those of the second, its short arm up.
+  - {mount: end_beam_1.hole[1], on: conn_pin_1.b, step: true}
+  - {mount: end_beam_1.hole[9], on: conn_pin_2.b}
+  - {mount: short_beam_1.hole[1], on: conn_1.pin[2]}
+  - {mount: short_beam_1.hole[3], on: conn_1.pin[4]}
+  - {mount: corner_1.hole[1], on: conn_2.pin[2]}
+  - {mount: corner_1.hole[3], on: conn_2.pin[4]}
+
+  # step 22 (page 25): black pins in the middle holes of the two beams and a
+  # gray 3L pin in the top hole of the L beam. The pin is written as book 2
+  # step 33 pushes it in, its long end toward the far end of the base.
+  - {insert: hub_pin_1.a, into: short_beam_1.hole[2], step: true}
+  - {insert: hub_pin_2.a, into: corner_1.hole[2]}
+  - {insert: long_pin.c, into: corner_1.hole[7], side: "-"}
+
+  # step 23 (page 26): the hub goes on the two black pins, ports A, C and E
+  # toward the base
+  - {mount: hub.left[5], on: hub_pin_1.b, step: true}
+  - {mount: hub.left[3], on: hub_pin_2.b}
+
+  # step 24 (page 27): a tan axle pin in the hub's top corner hole and an
+  # azure cross block on it
+  - {insert: clip_axle_pin.pin, into: hub.top[1], step: true}
+  - {mount: clip_block.hole[1], on: clip_axle_pin.axle}
+
+  # step 25 (page 28): two more connectors at the other short end
+  - {insert: conn_3.pin[1], into: base.hole[200], step: true}
+  - {insert: conn_3.pin[3], into: base.hole[202]}
+  - {insert: conn_4.pin[1], into: base.hole[206]}
+  - {insert: conn_4.pin[3], into: base.hole[208]}
+
+  # step 26 (page 29)
+  - {insert: conn_pin_3.a, into: conn_3.hole[1], side: "-", step: true}
+  - {insert: conn_pin_4.a, into: conn_4.hole[3], side: "-"}
+
+  # step 27 (page 30): the same beams as step 21 at this end, the L beam
+  # again on the side of the hub's L beam
+  - {mount: end_beam_2.hole[9], on: conn_pin_3.b, step: true}
+  - {mount: end_beam_2.hole[1], on: conn_pin_4.b}
+  - {mount: short_beam_2.hole[1], on: conn_4.pin[2]}
+  - {mount: short_beam_2.hole[3], on: conn_4.pin[4]}
+  - {mount: corner_2.hole[1], on: conn_3.pin[4], side: "-"}
+  - {mount: corner_2.hole[3], on: conn_3.pin[2]}

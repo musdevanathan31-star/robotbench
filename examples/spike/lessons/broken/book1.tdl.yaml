@@ -1,0 +1,223 @@
+tdl: 0.1
+name: Broken, book 1
+
+# Book 1 of the SPIKE Prime lesson model "Broken" builds three separate
+# pieces. Every book step is a TDL step with the same number.
+#   steps 1 to 12   the rack arm: a 13L gear rack on an H beam, with a 9L
+#                   beam standing up and a magenta brick on its top end
+#   steps 13 to 18  a loose block of two H beams, two T beams and a yellow
+#                   and a green brick; it stays loose in the finished model
+#   steps 19 to 27  the base: the yellow 11 x 19 baseplate with the hub at
+#                   one short end
+# The base is the anchor. The rack arm and the loose block are placed beside
+# it with 'place'. Book 2 needs the rack arm and the base as separate pieces,
+# so the same statements are also in rack-arm.tdl.yaml and base.tdl.yaml,
+# which book2.tdl.yaml imports. A change here has to be made there too.
+#
+# Not modeled: the yellow rubber band of step 12. The four yellow 1 x 2
+# slopes of step 9 have no connectors, so 'place' puts them on the brick;
+# they show from step 1 in step renders because a placed part has no step.
+
+parts:
+  # base (steps 19 to 27)
+  base: {part: frame-11x19-base, color: yellow}
+  conn_1: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  conn_2: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  conn_pin_1: {part: pin-friction, color: black}
+  conn_pin_2: {part: pin-friction, color: black}
+  end_beam_1: {part: beam-11, color: magenta}
+  short_beam_1: {part: beam-3, color: yellow}
+  corner_1: {part: beam-L-3x5, color: medium-azure}
+  hub_pin_1: {part: pin-friction, color: black}
+  hub_pin_2: {part: pin-friction, color: black}
+  long_pin: {part: pin-3-smooth, color: light-bluish-gray}
+  hub: {part: spike-hub}
+  clip_axle_pin: {part: axle-pin, color: tan}
+  clip_block: {part: cross-block-1x2, color: medium-azure}
+  conn_3: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  conn_4: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  conn_pin_3: {part: pin-friction, color: black}
+  conn_pin_4: {part: pin-friction, color: black}
+  end_beam_2: {part: beam-11, color: magenta}
+  short_beam_2: {part: beam-3, color: yellow}
+  corner_2: {part: beam-L-3x5, color: medium-azure}
+  # rack arm (steps 1 to 12)
+  arm_lift: {part: beam-2-axle, color: medium-azure}
+  arm_pin: {part: pin-friction, color: black}
+  arm_axle_pin: {part: axle-pin, color: tan}
+  arm_h: {part: beam-H-3x5, color: light-bluish-gray}
+  arm_h_pin_1: {part: pin-friction, color: black}
+  arm_h_pin_2: {part: pin-friction, color: black}
+  rack: {part: rack-13, color: black}
+  rack_axle: {part: axle-2, color: red}
+  towball: {part: pin-towball, color: black}
+  post: {part: beam-9, color: black}
+  brick: {part: brick-2x4-axle-holes, color: magenta}
+  brick_pin_1: {part: axle-pin, color: tan}
+  brick_pin_2: {part: axle-pin, color: tan}
+  slope_1: {part: slope-1x2, color: yellow}
+  slope_2: {part: slope-1x2, color: yellow}
+  slope_3: {part: slope-1x2, color: yellow}
+  slope_4: {part: slope-1x2, color: yellow}
+  # loose block (steps 13 to 18)
+  block_h_1: {part: beam-H-3x5, color: light-bluish-gray}
+  block_conn: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  block_h_2: {part: beam-H-3x5, color: light-bluish-gray}
+  block_pin_1: {part: pin-3-friction, color: blue}
+  block_pin_2: {part: pin-3-friction, color: blue}
+  block_t_1: {part: beam-T-3x3, color: black}
+  block_t_2: {part: beam-T-3x3, color: black}
+  yellow_brick: {part: brick-2x4-axle-holes, color: yellow}
+  green_brick: {part: brick-2x4-axle-holes, color: green}
+  yellow_brick_pin_1: {part: axle-pin, color: tan}
+  yellow_brick_pin_2: {part: axle-pin, color: tan}
+  green_brick_pin_1: {part: axle-pin, color: tan}
+  green_brick_pin_2: {part: axle-pin, color: tan}
+
+anchor: base
+
+connect:
+  # --- rack arm ------------------------------------------------------------
+  # step 1 (page 4): a black pin in the round hole of an azure 2L beam
+  - {place: arm_lift, pose: {pos: [14, -8, 0], rot: [0, 0, 0]}, step: true}
+  - {insert: arm_pin.a, into: arm_lift.hole[2]}
+
+  # step 2 (page 5): a tan axle pin in the axle hole, on the same face
+  - {insert: arm_axle_pin.axle, into: arm_lift.hole[1], step: true}
+
+  # step 3 (page 6): the H beam on the black pin by the end hole of its
+  # cross bar
+  - {mount: arm_h.hole[4], on: arm_pin.b, angle: 90, side: "-", step: true}
+
+  # step 4 (page 7): black pins in the two end holes of the far bar
+  - {insert: arm_h_pin_1.a, into: arm_h.hole[7], step: true}
+  - {insert: arm_h_pin_2.a, into: arm_h.hole[9]}
+
+  # step 5 (page 8): the 13L gear rack on the tan pin by its end pin hole
+  - {mount: rack.hole[4], on: arm_axle_pin.pin, angle: 90, step: true}
+
+  # step 6 (page 9): a red 2L axle through the rack's axle hole next to it
+  # into the middle hole of the near bar of the H beam
+  - {insert: rack_axle, into: [rack.hole[3], arm_h.hole[2]], at: [0.5, 1.5], step: true}
+
+  # step 7 (page 10): the 9L beam on the two black pins by holes 6 and 4,
+  # and a black towball pin in hole 2 from the other face
+  - {mount: post.hole[6], on: arm_h_pin_1.b, step: true}
+  - {mount: post.hole[4], on: arm_h_pin_2.b}
+  - {insert: towball.pin, into: post.hole[2], side: "-"}
+
+  # steps 8 and 9 (pages 11 and 12): the magenta 2 x 4 brick with axle
+  # holes, and four yellow 1 x 2 slopes on its studs
+  - {step: true}
+  - {place: slope_1, pose: {pos: [10.5, -13, -1.7], rot: [90, 0, 90]}, step: true}
+  - {place: slope_2, pose: {pos: [10.5, -11, -1.7], rot: [90, 0, 90]}}
+  - {place: slope_3, pose: {pos: [11.5, -13, -1.7], rot: [90, 0, -90]}}
+  - {place: slope_4, pose: {pos: [11.5, -11, -1.7], rot: [90, 0, -90]}}
+
+  # step 10 (page 13): tan axle pins in the two end axle holes underneath
+  - {insert: brick_pin_1.axle, into: brick.hole[3], at: 0.7, side: "-", step: true}
+  - {insert: brick_pin_2.axle, into: brick.hole[9], at: 0.7, side: "-"}
+
+  # step 11 (page 14): the brick goes on holes 1 and 3 of the 9L beam, on
+  # the face away from the H beam
+  - {insert: brick_pin_1.pin, into: post.hole[1], step: true}
+  - {insert: brick_pin_2.pin, into: post.hole[3]}
+
+  # step 12 (page 15): a rubber band around the brick and the towball, not
+  # modeled
+  - {step: true}
+
+  # --- loose block ---------------------------------------------------------
+  # step 13 (page 16): a 1 x 3 connector with 4 pins in the end holes of one
+  # bar of an H beam
+  - {place: block_h_1, pose: {pos: [-13, -4, 0], rot: [0, 0, 0]}, step: true}
+  - {insert: block_conn.pin[1], into: block_h_1.hole[1]}
+  - {insert: block_conn.pin[3], into: block_h_1.hole[3]}
+
+  # step 14 (page 17): a second H beam on the other two pins
+  - {mount: block_h_2.hole[1], on: block_conn.pin[2], step: true}
+  - {mount: block_h_2.hole[3], on: block_conn.pin[4]}
+
+  # step 15 (page 18): blue 3L pins through the end holes of both cross bars
+  - {insert: block_pin_1.b, into: block_h_2.hole[6], step: true}
+  - {insert: block_pin_2.b, into: block_h_1.hole[6], side: "-"}
+
+  # step 16 (page 19): a black T beam on each side, on the pin ends
+  - {mount: block_t_1.hole[1], on: block_pin_1.c, step: true}
+  - {mount: block_t_1.hole[5], on: block_pin_2.a}
+  - {mount: block_t_2.hole[5], on: block_pin_1.a}
+  - {mount: block_t_2.hole[1], on: block_pin_2.c}
+
+  # step 17 (page 20): tan axle pins in the end axle holes of the green brick
+  - {insert: green_brick_pin_1.axle, into: green_brick.hole[3], at: 0.7, side: "-", step: true}
+  - {insert: green_brick_pin_2.axle, into: green_brick.hole[9], at: 0.7, side: "-"}
+
+  # step 18 (page 21): the yellow brick goes on two tan axle pins in the
+  # stem of one T beam, and the green brick on the end holes of the H beam
+  # bar on top
+  - {insert: yellow_brick_pin_1.pin, into: block_t_1.hole[2], side: "-", step: true}
+  - {insert: yellow_brick_pin_2.pin, into: block_t_1.hole[4], side: "-"}
+  - {mount: yellow_brick.hole[3], on: yellow_brick_pin_1.axle, at: 0.7}
+  - {mount: yellow_brick.hole[9], on: yellow_brick_pin_2.axle, at: 0.7}
+  - {insert: green_brick_pin_1.pin, into: block_h_2.hole[7]}
+  - {insert: green_brick_pin_2.pin, into: block_h_2.hole[9]}
+
+  # --- base ----------------------------------------------------------------
+  # step 19 (page 22): two 1x3 connectors with 4 pins in the side holes of
+  # one short end of the base, one at each corner. The middle side hole
+  # stays free.
+  - {insert: conn_1.pin[1], into: base.hole[10], step: true}
+  - {insert: conn_1.pin[3], into: base.hole[8]}
+  - {insert: conn_2.pin[1], into: base.hole[4]}
+  - {insert: conn_2.pin[3], into: base.hole[2]}
+
+  # step 20 (page 23): black pins standing in the outer cross hole of each
+  # connector
+  - {insert: conn_pin_1.a, into: conn_1.hole[1], side: "-", step: true}
+  - {insert: conn_pin_2.a, into: conn_2.hole[3], side: "-"}
+
+  # step 21 (page 24): a magenta 11L beam on the two pins by holes 1 and 9.
+  # A yellow 3L beam goes on the outer pins of the first connector and an
+  # azure 3 x 5 L beam on those of the second, its short arm up.
+  - {mount: end_beam_1.hole[1], on: conn_pin_1.b, step: true}
+  - {mount: end_beam_1.hole[9], on: conn_pin_2.b}
+  - {mount: short_beam_1.hole[1], on: conn_1.pin[2]}
+  - {mount: short_beam_1.hole[3], on: conn_1.pin[4]}
+  - {mount: corner_1.hole[1], on: conn_2.pin[2]}
+  - {mount: corner_1.hole[3], on: conn_2.pin[4]}
+
+  # step 22 (page 25): black pins in the middle holes of the two beams and a
+  # gray 3L pin in the top hole of the L beam. The pin is written as book 2
+  # step 33 pushes it in, its long end toward the far end of the base.
+  - {insert: hub_pin_1.a, into: short_beam_1.hole[2], step: true}
+  - {insert: hub_pin_2.a, into: corner_1.hole[2]}
+  - {insert: long_pin.c, into: corner_1.hole[7], side: "-"}
+
+  # step 23 (page 26): the hub goes on the two black pins, ports A, C and E
+  # toward the base
+  - {mount: hub.left[5], on: hub_pin_1.b, step: true}
+  - {mount: hub.left[3], on: hub_pin_2.b}
+
+  # step 24 (page 27): a tan axle pin in the hub's top corner hole and an
+  # azure cross block on it
+  - {insert: clip_axle_pin.pin, into: hub.top[1], step: true}
+  - {mount: clip_block.hole[1], on: clip_axle_pin.axle}
+
+  # step 25 (page 28): two more connectors at the other short end
+  - {insert: conn_3.pin[1], into: base.hole[200], step: true}
+  - {insert: conn_3.pin[3], into: base.hole[202]}
+  - {insert: conn_4.pin[1], into: base.hole[206]}
+  - {insert: conn_4.pin[3], into: base.hole[208]}
+
+  # step 26 (page 29)
+  - {insert: conn_pin_3.a, into: conn_3.hole[1], side: "-", step: true}
+  - {insert: conn_pin_4.a, into: conn_4.hole[3], side: "-"}
+
+  # step 27 (page 30): the same beams as step 21 at this end, the L beam
+  # again on the side of the hub's L beam
+  - {mount: end_beam_2.hole[9], on: conn_pin_3.b, step: true}
+  - {mount: end_beam_2.hole[1], on: conn_pin_4.b}
+  - {mount: short_beam_2.hole[1], on: conn_4.pin[2]}
+  - {mount: short_beam_2.hole[3], on: conn_4.pin[4]}
+  - {mount: corner_2.hole[1], on: conn_3.pin[4], side: "-"}
+  - {mount: corner_2.hole[3], on: conn_3.pin[2]}

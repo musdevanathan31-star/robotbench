@@ -1,0 +1,159 @@
+tdl: 0.1
+name: Hopper
+
+# Hopper, competition-ready model, one book (26 pages). TDL step N is book
+# step N. Page 1 shows the finished model, page 2 the set box, page 3 the
+# battery going into the hub. Step 1 is on page 4 and step N on page N + 3.
+#
+# Coordinates are those of the hub, in LDraw axes with -Y up. The hub's long
+# axis is Z. The face at +Z (the Bluetooth button end) carries the two eye
+# bricks and is the hopper's front. The A, C, E ports are on the -X side and
+# B, D, F on the +X side.
+#
+# Two medium motors lie under the hub, one on each long side, with their
+# outputs facing out sideways (E on the -X side, F on the +X side). A bent
+# leg on each motor hub swings to make the model hop.
+#
+# Plates and tiles have no stud or anti-stud connectors that the solver can
+# join, so the white round plates and the eye tiles are placed with `place`
+# at the positions of the brick studs. The yellow and red cross blocks only
+# clip the motor cables together and are placed the same way.
+
+parts:
+  # step 1
+  hub: {part: spike-hub}
+
+  # steps 2 to 5: eye bricks
+  brick_l: {part: brick-2x4-axle-holes, color: yellow}
+  brick_r: {part: brick-2x4-axle-holes, color: yellow}
+  plate_l: {part: plate-2x2-jumper, color: white}
+  plate_r: {part: plate-2x2-jumper, color: white}
+  eye_l: {part: "ldraw:98138p07", color: black}
+  eye_r: {part: "ldraw:98138p07", color: black}
+  brick_l_pin_1: {part: axle-pin, color: tan}
+  brick_l_pin_2: {part: axle-pin, color: tan}
+  brick_r_pin_1: {part: axle-pin, color: tan}
+  brick_r_pin_2: {part: axle-pin, color: tan}
+
+  # step 7: pins in the hub's underside
+  pin_9: {part: pin-friction, color: black}
+  pin_10: {part: pin-friction, color: black}
+  pin_11: {part: pin-friction, color: black}
+  pin_12: {part: pin-friction, color: black}
+  pin_5: {part: pin-friction, color: black}
+  pin_6: {part: pin-friction, color: black}
+
+  # steps 8 and 9
+  motor_e: {part: spike-medium-motor}
+  motor_f: {part: spike-medium-motor}
+
+  # steps 10 to 13: cable holder
+  clip_yellow: {part: cross-block-1x2, color: yellow}
+  clip_axle: {part: axle-2, color: red}
+  clip_red: {part: cross-block-1x2, color: red}
+
+  # steps 14 to 17: leg on motor E
+  leg_e: {part: beam-bent-4x4, color: black}
+  leg_e_conn: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  leg_e_axle: {part: axle-2, color: red}
+  leg_e_foot: {part: beam-thin-2, color: black}
+
+  # steps 18 to 21: leg on motor F
+  leg_f: {part: beam-bent-4x4, color: black}
+  leg_f_conn: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  leg_f_axle: {part: axle-2, color: red}
+  leg_f_foot: {part: beam-thin-2, color: black}
+
+anchor: hub
+
+connect:
+  # step 1 (page 4): the hub
+  - {place: hub, pose: {pos: [0, 0, 0], rot: [0, 0, 0]}, step: true}
+
+  # step 2 (page 5): two 2x4 bricks with axle holes
+  - {step: true}
+
+  # step 3 (page 6): a white round plate on the middle 2x2 studs of each brick.
+  # The poses put the plates on the bricks' final positions on the hub (step
+  # 6), studs facing +Z, 1 LDU off the brick so the collision check passes.
+  - {place: plate_l, pose: {pos: [-2, -1.5, 7.15], rot: [-90, 0, 90]}, step: true}
+  - {place: plate_r, pose: {pos: [2, -1.5, 7.15], rot: [-90, 0, 90]}}
+
+  # step 4 (page 7): an eye tile on each plate's center stud
+  - {place: eye_l, pose: {pos: [-2, -1.5, 7.55], rot: [-90, 0, 90]}, step: true}
+  - {place: eye_r, pose: {pos: [2, -1.5, 7.55], rot: [-90, 0, 90]}}
+
+  # step 5 (page 8), bricks upside down: tan axle pins in the two end axle
+  # holes, pin end out of the brick's underside
+  - {insert: brick_l_pin_1.axle, into: brick_l.hole[3], side: "-", at: 0.7, step: true}
+  - {insert: brick_l_pin_2.axle, into: brick_l.hole[9], side: "-", at: 0.7}
+  - {insert: brick_r_pin_1.axle, into: brick_r.hole[3], side: "-", at: 0.7}
+  - {insert: brick_r_pin_2.axle, into: brick_r.hole[9], side: "-", at: 0.7}
+
+  # step 6 (page 9): the bricks stand on the hub's +Z face, each on the top and
+  # bottom holes of one column
+  - {insert: brick_l_pin_1.pin, into: hub.back[1], step: true}
+  - {insert: brick_l_pin_2.pin, into: hub.back[3]}
+  - {insert: brick_r_pin_1.pin, into: hub.back[4]}
+  - {insert: brick_r_pin_2.pin, into: hub.back[6]}
+
+  # step 7 (page 10), hub upside down: pins in the four underside holes at the
+  # front end and in the two side holes 2 studs from the back end
+  - {insert: pin_9.a, into: hub.bottom[9], step: true}
+  - {insert: pin_10.a, into: hub.bottom[10]}
+  - {insert: pin_11.a, into: hub.bottom[11]}
+  - {insert: pin_12.a, into: hub.bottom[12]}
+  - {insert: pin_5.a, into: hub.bottom[5]}
+  - {insert: pin_6.a, into: hub.bottom[6]}
+
+  # step 8 (page 11): motor E lies on its side on the -X pins, output facing
+  # out of the -X side at the front end
+  - {mount: motor_e.left[1], on: pin_9.b, step: true}
+  - {mount: motor_e.left[2], on: pin_10.b}
+  - {mount: motor_e.left[5], on: pin_5.b}
+
+  # step 9 (page 12): motor F on the +X pins, output facing out of the +X side
+  - {mount: motor_f.right[1], on: pin_12.b, step: true}
+  - {mount: motor_f.right[2], on: pin_11.b}
+  - {mount: motor_f.right[5], on: pin_6.b}
+
+  # steps 10 to 12 (pages 13 to 15): red 2L axle through the yellow cross
+  # block's axle hole, red cross block on its other end
+  - {insert: clip_axle, into: clip_yellow.hole[1], at: 0.5, step: true}
+  - {step: true}
+  - {mount: clip_red.hole[1], on: clip_axle, at: 1.5, step: true}
+
+  # step 13 (page 16): the blocks clip the two motor cables together beside
+  # the hub's -Z end (the speaker face). Cables aren't modeled, so the pose
+  # only puts the blocks about where the book shows them.
+  - {place: clip_yellow, pose: {pos: [-0.5, 1, -7], rot: [0, 0, 0]}, step: true}
+
+  # step 14 (page 17): connector pins in holes 2 and 4 of the bent beam
+  - {insert: leg_e_conn.pin[1], into: leg_e.hole[2], step: true}
+  - {insert: leg_e_conn.pin[3], into: leg_e.hole[4]}
+
+  # step 15 (page 18): red 2L axle in the end axle hole of the long arm
+  - {insert: leg_e_axle, into: leg_e.hole[7], at: 0.5, side: "-", step: true}
+
+  # step 16 (page 19): thin 2L beam on the axle's free end, in line with the
+  # long arm so it reaches 1 stud past its end
+  - {mount: leg_e_foot.hole[1], on: leg_e_axle, at: 1.25, spin: 90, step: true}
+
+  # step 17 (page 20): the connector's other pins go into the motor hub
+  - {insert: leg_e_conn.pin[2], into: motor_e.output_pin[2], step: true}
+  - {insert: leg_e_conn.pin[4], into: motor_e.output_pin[4]}
+
+  # steps 18 to 21 (pages 21 to 24): the same leg, mirrored, on motor F
+  - {insert: leg_f_conn.pin[1], into: leg_f.hole[2], side: "-", step: true}
+  - {insert: leg_f_conn.pin[3], into: leg_f.hole[4]}
+  - {insert: leg_f_axle, into: leg_f.hole[7], at: 0.5, step: true}
+  - {mount: leg_f_foot.hole[1], on: leg_f_axle, at: 1.25, spin: 90, step: true}
+  - {insert: leg_f_conn.pin[2], into: motor_f.output_pin[2], step: true}
+  - {insert: leg_f_conn.pin[4], into: motor_f.output_pin[4]}
+
+  # step 22 (page 25) turns the model over and adds no parts
+  - {step: true}
+
+electronics:
+  hub: hub
+  ports: {E: motor_e, F: motor_f}

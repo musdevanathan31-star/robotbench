@@ -1,0 +1,263 @@
+tdl: 0.1
+name: Keep It Safe (book 1)
+
+# Coordinates are those of the yellow 11x19 baseplate, in LDraw axes with -Y
+# up. The baseplate lies flat with its long sides along Z. X = -100 is the
+# back long side and X = +100 the front; Z = -180 is the left short side and
+# Z = +180 the right one, as seen from the front.
+
+parts:
+  base: {part: frame-11x19-base, color: yellow}
+
+  # steps 1 to 3
+  base_pin_bl: {part: pin-friction, color: black}
+  base_pin_br: {part: pin-friction, color: black}
+  back_beam: {part: beam-15, color: black}
+  wall_pin_l: {part: pin-friction, color: black}
+  wall_pin_r: {part: pin-friction, color: black}
+  side_pin_1: {part: pin-friction, color: black}
+  side_pin_2: {part: pin-friction, color: black}
+
+  # steps 4 to 10: the back wall, built apart
+  wall_end_r: {part: beam-11, color: magenta}
+  wall_end_r_pin_2: {part: pin-friction, color: black}
+  wall_end_r_pin_10: {part: pin-friction, color: black}
+  wall_end_r_pin_11: {part: pin-friction, color: black}
+  wall: {part: frame-11x15, color: medium-azure}
+  bar_pin_l1: {part: pin-friction, color: black}
+  bar_pin_l2: {part: pin-friction, color: black}
+  bar_pin_l3: {part: pin-friction, color: black}
+  bar_pin_l4: {part: pin-friction, color: black}
+  bar_pin_r1: {part: pin-friction, color: black}
+  bar_pin_r2: {part: pin-friction, color: black}
+  bar_pin_r3: {part: pin-friction, color: black}
+  bar_pin_r4: {part: pin-friction, color: black}
+  bar_1: {part: beam-15, color: black}
+  bar_2: {part: beam-15, color: black}
+  bar_3: {part: beam-15, color: black}
+  bar_4: {part: beam-15, color: black}
+  wall_end_l_pin_2: {part: pin-friction, color: black}
+  wall_end_l_pin_10: {part: pin-friction, color: black}
+  wall_end_l: {part: beam-11, color: magenta}
+  side_r: {part: frame-7x11, color: magenta}
+
+  # steps 12 to 15: the post on the right frame
+  post: {part: beam-7, color: medium-azure}
+  post_axle_pin_1: {part: axle-pin, color: tan}
+  post_axle_pin_7: {part: axle-pin, color: tan}
+  post_arm_1: {part: beam-2-axle, color: medium-azure}
+  post_arm_7: {part: beam-2-axle, color: medium-azure}
+  post_pin_1: {part: pin-3-friction, color: blue}
+  post_pin_7: {part: pin-3-friction, color: blue}
+
+  # steps 16 to 19: pins and the magenta block at the front left
+  block_pin_1: {part: pin-friction, color: black}
+  block_pin_3: {part: pin-friction, color: black}
+  side_l_pin_1: {part: pin-friction, color: black}
+  side_l_pin_2: {part: pin-friction, color: black}
+  arm_pin_1: {part: pin-friction, color: black}
+  arm_pin_2: {part: pin-friction, color: black}
+  block: {part: beam-3x3-block, color: magenta}
+  block_pin: {part: pin-3-bush, color: light-bluish-gray}
+
+  # steps 20 and 21: the left frame and a yellow L liftarm
+  side_l: {part: frame-7x11, color: magenta}
+  arm: {part: beam-L-2x4, color: yellow}
+  side_l_top_pin: {part: pin-3-bush, color: light-bluish-gray}
+
+  # steps 22 to 24: the medium motor in the left frame
+  motor: {part: spike-medium-motor}
+  motor_pin_1: {part: pin-friction, color: black}
+  motor_pin_3: {part: pin-friction, color: black}
+  motor_pin_5: {part: pin-friction, color: black}
+
+  # steps 25 and 26: cable guide on the back of the right frame
+  guide_pin: {part: axle-pin, color: tan}
+  guide: {part: cross-block-1x2, color: yellow}
+
+  # steps 28 to 30: three beams on the outside of the left frame
+  shelf_1: {part: beam-7, color: medium-azure}
+  shelf_2: {part: beam-7, color: medium-azure}
+  shelf_3: {part: beam-7, color: medium-azure}
+  shelf_1_pin_1: {part: pin-friction, color: black}
+  shelf_1_pin_7: {part: pin-friction, color: black}
+  shelf_2_pin_1: {part: pin-friction, color: black}
+  shelf_2_pin_7: {part: pin-friction, color: black}
+  shelf_3_pin_1: {part: pin-friction, color: black}
+  shelf_3_pin_7: {part: pin-friction, color: black}
+
+  # step 31: axles on top of both frames for the lid in book 2
+  lid_axle_l: {part: axle-pin-3-long-axle, color: black}
+  lid_axle_r: {part: axle-pin-3-long-axle, color: black}
+
+anchor: base
+
+connect:
+  # step 1 (page 3): pins in the back long side, 2 studs in from each end
+  - {insert: base_pin_bl.a, into: base.hole[23], step: true}
+  - {insert: base_pin_br.a, into: base.hole[177]}
+
+  # step 2 (page 4): beam 15 on them
+  - {mount: back_beam.hole[1], on: base_pin_bl.b, step: true}
+  - {mount: back_beam.hole[15], on: base_pin_br.b}
+
+  # step 3 (page 5): two pins in front of the beam's end holes, two in the
+  # right short side
+  - {insert: wall_pin_l.a, into: base.hole[35], step: true}
+  - {insert: wall_pin_r.a, into: base.hole[167]}
+  - {insert: side_pin_1.a, into: base.hole[201]}
+  - {insert: side_pin_2.a, into: base.hole[205]}
+
+  # step 4 (page 6): pins in holes 2, 10 and 11 of a magenta beam 11
+  - {insert: wall_end_r_pin_2.a, into: wall_end_r.hole[2], step: true}
+  - {insert: wall_end_r_pin_10.a, into: wall_end_r.hole[10]}
+  - {insert: wall_end_r_pin_11.a, into: wall_end_r.hole[11], side: "-"}
+
+  # step 5 (page 7): the 11x15 frame on the pins in holes 2 and 10
+  - {mount: wall.hole[47], on: wall_end_r_pin_2.b, step: true}
+  - {mount: wall.hole[39], on: wall_end_r_pin_10.b}
+
+  # step 6 (page 8): pins in the odd inner holes of both short sides
+  - {insert: bar_pin_l1.a, into: wall.hole[3], side: "-", step: true}
+  - {insert: bar_pin_l2.a, into: wall.hole[5], side: "-"}
+  - {insert: bar_pin_l3.a, into: wall.hole[7], side: "-"}
+  - {insert: bar_pin_l4.a, into: wall.hole[9], side: "-"}
+  - {insert: bar_pin_r1.a, into: wall.hole[40], side: "-"}
+  - {insert: bar_pin_r2.a, into: wall.hole[42], side: "-"}
+  - {insert: bar_pin_r3.a, into: wall.hole[44], side: "-"}
+  - {insert: bar_pin_r4.a, into: wall.hole[46], side: "-"}
+
+  # step 7 (page 9): four beams 15 across the frame
+  - {mount: bar_1.hole[1], on: bar_pin_l1.b, step: true}
+  - {mount: bar_1.hole[15], on: bar_pin_r1.b}
+  - {mount: bar_2.hole[1], on: bar_pin_l2.b}
+  - {mount: bar_2.hole[15], on: bar_pin_r2.b}
+  - {mount: bar_3.hole[1], on: bar_pin_l3.b}
+  - {mount: bar_3.hole[15], on: bar_pin_r3.b}
+  - {mount: bar_4.hole[1], on: bar_pin_l4.b}
+  - {mount: bar_4.hole[15], on: bar_pin_r4.b}
+
+  # step 8 (page 10): pins out of the left short side
+  - {insert: wall_end_l_pin_2.a, into: wall.hole[10], step: true}
+  - {insert: wall_end_l_pin_10.a, into: wall.hole[2]}
+
+  # step 9 (page 11): second magenta beam 11 on them
+  - {mount: wall_end_l.hole[2], on: wall_end_l_pin_2.b, step: true}
+  - {mount: wall_end_l.hole[10], on: wall_end_l_pin_10.b}
+
+  # step 10 (page 12): magenta 7x11 frame on the pin in hole 11
+  - {mount: side_r.hole[1], on: wall_end_r_pin_11.b, step: true}
+
+  # step 11 (page 13): the wall goes on the pins of step 3, the 7x11 frame
+  # standing on the right short side
+  - {mount: wall.hole[13], on: wall_pin_l.b, step: true}
+  - {mount: wall.hole[37], on: wall_pin_r.b}
+  - {mount: side_r.hole[27], on: side_pin_1.b}
+  - {mount: side_r.hole[31], on: side_pin_2.b}
+
+  # step 12 (page 14): tan axle pins in the end holes of an azure beam 7
+  - {insert: post_axle_pin_1.pin, into: post.hole[1], step: true}
+  - {insert: post_axle_pin_7.pin, into: post.hole[7]}
+
+  # step 13 (page 15): a 2L liftarm on each axle end, pin hole toward the
+  # middle of the beam
+  - {mount: post_arm_1.hole[1], on: post_axle_pin_1.axle, step: true}
+  - {mount: post_arm_7.hole[1], on: post_axle_pin_7.axle}
+
+  # step 14 (page 16): blue 3L pins through the liftarms into beam holes 2
+  # and 6, one stud left sticking out
+  - {insert: post_pin_1.a, into: post.hole[2], step: true}
+  - {insert: post_pin_1.b, into: post_arm_1.hole[2]}
+  - {insert: post_pin_7.a, into: post.hole[6]}
+  - {insert: post_pin_7.b, into: post_arm_7.hole[2]}
+
+  # step 15 (page 17): the post goes on the front edge of the right frame,
+  # pins in its 2nd and 6th holes from the bottom
+  - {insert: post_pin_1.c, into: side_r.hole[25], side: "-", step: true}
+  - {insert: post_pin_7.c, into: side_r.hole[17], side: "-"}
+
+  # step 16 (page 18): six pins at the front left of the baseplate
+  - {insert: block_pin_1.a, into: base.hole[38], step: true}
+  - {insert: block_pin_3.a, into: base.hole[40]}
+  - {insert: side_l_pin_1.a, into: base.hole[3]}
+  - {insert: side_l_pin_2.a, into: base.hole[7]}
+  - {insert: arm_pin_1.a, into: base.hole[21]}
+  - {insert: arm_pin_2.a, into: base.hole[43]}
+
+  # step 17 (page 19): the magenta 3x3 block. It is written here on its
+  # first base pin, where step 19 puts it.
+  - {mount: block.hole[1], on: block_pin_1.b, step: true}
+
+  # step 18 (page 20): gray pin with bush in the block's center hole. Step 24
+  # pushes it in, so it is written fully in.
+  - {insert: block_pin.a, into: block.hole[5], side: "-", step: true}
+
+  # step 19 (page 21): the block stands on the two middle pins, center hole
+  # along Z
+  - {mount: block.hole[3], on: block_pin_3.b, step: true}
+
+  # step 20 (page 22): the second magenta frame stands on the left short side;
+  # the yellow L liftarm lies on the front pins, short arm toward the back
+  - {mount: side_l.hole[27], on: side_l_pin_1.b, step: true}
+  - {mount: side_l.hole[31], on: side_l_pin_2.b}
+  - {mount: arm.hole[2], on: arm_pin_1.b, side: "-"}
+  - {mount: arm.hole[4], on: arm_pin_2.b}
+
+  # step 21 (page 23): gray pin with bush through the frame's top back corner
+  # into the top hole of the left magenta beam 11
+  - {insert: side_l_top_pin.a, into: side_l.hole[1], step: true}
+  - {insert: side_l_top_pin.b, into: wall_end_l.hole[11]}
+
+  # step 22 (page 24): pins in the motor's left face, two at the output end
+  # and one at the cable end
+  - {insert: motor_pin_1.a, into: motor.left[1], step: true}
+  - {insert: motor_pin_3.a, into: motor.left[3]}
+  - {insert: motor_pin_5.a, into: motor.left[5]}
+
+  # step 23 (page 25): the motor goes into the left frame's opening, output
+  # to the outside, its pins in the 2nd, 8th and 10th holes from the bottom
+  # of the frame's front edge
+  - {insert: motor_pin_1.b, into: side_l.hole[9], step: true}
+  - {insert: motor_pin_3.b, into: side_l.hole[13]}
+  - {insert: motor_pin_5.b, into: side_l.hole[25]}
+
+  # step 24 (page 26): the block's pin is pushed into the hole in the motor's
+  # back face at the cable end
+  - {insert: block_pin.b, into: motor.bottom[4], step: true}
+
+  # step 25 (page 27): tan axle pin in a yellow cross block
+  - {insert: guide_pin.axle, into: guide.hole[1], step: true}
+
+  # step 26 (page 28), seen from the back: the axle pin goes into the 2nd hole
+  # from the bottom of the right frame's back edge
+  - {insert: guide_pin.pin, into: side_r.hole[24], step: true}
+
+  # step 27 (page 29): the motor cable runs through the cross block; no parts
+  - {step: true}
+
+  # step 28 (page 30) shows the three beams 7 alone; they are written with
+  # their pins in step 29
+  - {step: true}
+
+  # step 29 (page 31): pins in the end holes of the three beams
+  - {insert: shelf_1_pin_1.a, into: shelf_1.hole[1], step: true}
+  - {insert: shelf_1_pin_7.a, into: shelf_1.hole[7]}
+  - {insert: shelf_2_pin_1.a, into: shelf_2.hole[1]}
+  - {insert: shelf_2_pin_7.a, into: shelf_2.hole[7]}
+  - {insert: shelf_3_pin_1.a, into: shelf_3.hole[1]}
+  - {insert: shelf_3_pin_7.a, into: shelf_3.hole[7]}
+
+  # step 30 (page 32): the beams go on the outside of the left frame, in the
+  # 3rd, 5th and 7th holes from the bottom of its back and front edges
+  - {insert: shelf_1_pin_1.b, into: side_l.hole[14], side: "-", step: true}
+  - {insert: shelf_1_pin_7.b, into: side_l.hole[15], side: "-"}
+  - {insert: shelf_2_pin_1.b, into: side_l.hole[18], side: "-"}
+  - {insert: shelf_2_pin_7.b, into: side_l.hole[19], side: "-"}
+  - {insert: shelf_3_pin_1.b, into: side_l.hole[22], side: "-"}
+  - {insert: shelf_3_pin_7.b, into: side_l.hole[23], side: "-"}
+
+  # step 31 (page 33): black axle pins with 2L axles in the top edge of each
+  # frame, one stud from the back corner
+  - {insert: lid_axle_l.pin, into: side_l.hole[2], step: true}
+  - {insert: lid_axle_r.pin, into: side_r.hole[2]}
+

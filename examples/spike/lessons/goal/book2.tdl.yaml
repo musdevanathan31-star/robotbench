@@ -1,0 +1,131 @@
+tdl: 0.1
+name: Goal, book 2 (ball, spinner, goal and bricks)
+
+# Book 2 of Goal builds four loose pieces for the game: a rolling "ball" on a
+# bent beam with a small wheel and two gears (steps 1 to 6), a spinner of two
+# 36-tooth gears on a red axle (steps 7 and 8), the goal of two magenta frames
+# and two 15 beams (steps 9 to 12), and six 2 x 4 bricks (step 13). TDL step
+# N is book step N (13 steps, pages 3 to 15).
+#
+# The pieces aren't joined, so each piece's first part is placed apart from
+# the others. Coordinates are LDraw axes with -Y up.
+
+parts:
+  # step 1
+  ball_beam: {part: beam-bent-3x7, color: black}
+  ball_axle_pin_1: {part: axle-pin, color: tan}
+  ball_axle_pin_2: {part: axle-pin, color: tan}
+  ball_pin_1: {part: pin-friction, color: black}
+  ball_pin_2: {part: pin-friction, color: black}
+  # step 2
+  ball_bar: {part: beam-3, color: yellow}
+  ball_block: {part: beam-3x3-block, color: magenta}
+  # step 3
+  ball_long_pin_1: {part: pin-3-friction, color: blue}
+  ball_long_pin_2: {part: pin-3-friction, color: blue}
+  ball_wheel_pin: {part: axle-pin, color: tan}
+  # step 4
+  ball_rim: {part: wheel-18, color: white}
+  ball_tire: {part: tire-23, color: black}
+  # step 6
+  ball_gear_1: {part: gear-28-double-bevel, color: light-bluish-gray}
+  ball_gear_2: {part: gear-28-double-bevel, color: light-bluish-gray}
+  # step 7
+  spin_gear_1: {part: gear-36-double-bevel, color: light-bluish-gray}
+  spin_axle: {part: axle-2, color: red}
+  # step 8
+  spin_gear_2: {part: gear-36-double-bevel, color: light-bluish-gray}
+  # step 9
+  goal_beam_back: {part: beam-15, color: black}
+  goal_pin_1: {part: pin-friction, color: black}
+  goal_pin_2: {part: pin-friction, color: black}
+  # step 10
+  goal_frame_1: {part: frame-7x11, color: magenta}
+  goal_frame_2: {part: frame-7x11, color: magenta}
+  # step 11
+  goal_pin_3: {part: pin-friction, color: black}
+  goal_pin_4: {part: pin-friction, color: black}
+  # step 12
+  goal_beam_front: {part: beam-15, color: black}
+  # step 13
+  brick_red_1: {part: brick-2x4-axle-holes, color: red}
+  brick_red_2: {part: brick-2x4-axle-holes, color: red}
+  brick_yellow_1: {part: brick-2x4-axle-holes, color: yellow}
+  brick_yellow_2: {part: brick-2x4-axle-holes, color: yellow}
+  brick_green_1: {part: brick-2x4-axle-holes, color: green}
+  brick_green_2: {part: brick-2x4-axle-holes, color: green}
+
+anchor: ball_beam
+
+connect:
+  # step 1 (page 3): the black 3 x 7 bent beam lies flat. Tan axle pins go in
+  # the axle holes at both ends, pin end up, and black pins in hole 3 of the
+  # long arm and the bend hole 7.
+  - {place: ball_beam, pose: {pos: [0, 0, 0], rot: [0, 0, 0]}, step: true}
+  - {insert: ball_axle_pin_1.axle, into: ball_beam.hole[1], at: 0.5}
+  - {insert: ball_axle_pin_2.axle, into: ball_beam.hole[9], at: 0.5}
+  - {insert: ball_pin_1.a, into: ball_beam.hole[3]}
+  - {insert: ball_pin_2.a, into: ball_beam.hole[7]}
+
+  # step 2 (page 4): a yellow 3 beam on the pins at the long end, and the
+  # magenta 3 x 3 block standing on the pins at the short end by two corner
+  # holes
+  - {mount: ball_bar.hole[1], on: ball_axle_pin_1.pin, step: true}
+  - {mount: ball_bar.hole[3], on: ball_pin_1.b}
+  - {mount: ball_block.hole[7], on: ball_axle_pin_2.pin, side: "-"}
+  - {mount: ball_block.hole[9], on: ball_pin_2.b}
+
+  # step 3 (page 5): two blue long pins in the block's top corner holes,
+  # pointing up, and a tan axle pin in its center hole
+  - {insert: ball_long_pin_1.a, into: ball_block.hole[1], step: true}
+  - {insert: ball_long_pin_2.a, into: ball_block.hole[3]}
+  - {insert: ball_wheel_pin.pin, into: ball_block.hole[5]}
+
+  # step 4 (page 6): a black tire on a white rim
+  - {mount: ball_tire.tire, on: ball_rim.rim, step: true}
+
+  # step 5 (page 7): the wheel on the tan axle pin
+  - {mount: ball_rim.center, on: ball_wheel_pin.axle, step: true}
+
+  # step 6 (page 8): two gray 28-tooth gears on the blue pins
+  - {mount: ball_gear_1.hole[1], on: ball_long_pin_1.b, step: true}
+  - {mount: ball_gear_1.hole[5], on: ball_long_pin_2.b}
+  - {mount: ball_gear_2.hole[1], on: ball_long_pin_1.c}
+  - {mount: ball_gear_2.hole[5], on: ball_long_pin_2.c}
+
+  # step 7 (page 9): the spinner, a red 2 axle in the center of a gray
+  # 36-tooth gear
+  - {place: spin_gear_1, pose: {pos: [10, 0, 0], rot: [-90, 0, 0]}, step: true}
+  - {insert: spin_axle, into: spin_gear_1.center, at: 0.5}
+
+  # step 8 (page 10): a second 36-tooth gear on the red axle
+  - {mount: spin_gear_2.center, on: spin_axle, at: 1.5, step: true}
+
+  # step 9 (page 11): the goal. A black 15 beam lies flat with a black pin
+  # pushed up into each end hole from below.
+  - {place: goal_beam_back, pose: {pos: [0, -12, 12], rot: [0, 90, 0]}, step: true}
+  - {insert: goal_pin_1.a, into: goal_beam_back.hole[1], side: "-"}
+  - {insert: goal_pin_2.a, into: goal_beam_back.hole[15], side: "-"}
+
+  # step 10 (page 12): a magenta 7 x 11 frame stands under each end of the
+  # beam, its short top edge on the pin by the side hole nearest the back
+  - {mount: goal_frame_1.hole[2], on: goal_pin_1.b, angle: 90, step: true}
+  - {mount: goal_frame_2.hole[2], on: goal_pin_2.b, angle: 90}
+
+  # step 11 (page 13): a black pin in the front side hole of each frame's top
+  # edge, pointing up
+  - {insert: goal_pin_3.a, into: goal_frame_1.hole[6], step: true}
+  - {insert: goal_pin_4.a, into: goal_frame_2.hole[6]}
+
+  # step 12 (page 14): the second 15 beam on these pins
+  - {mount: goal_beam_front.hole[1], on: goal_pin_3.b, step: true}
+  - {mount: goal_beam_front.hole[15], on: goal_pin_4.b}
+
+  # step 13 (page 15): six loose 2 x 4 bricks, two each of red, yellow and
+  # green
+  - {place: brick_red_1, pose: {pos: [0, 0, -8], rot: [0, 0, 0]}, step: true}
+  - {place: brick_red_2, pose: {pos: [0, 0, -11], rot: [0, 0, 0]}}
+  - {place: brick_yellow_1, pose: {pos: [5, 0, -8], rot: [0, 0, 0]}}
+  - {place: brick_yellow_2, pose: {pos: [5, 0, -11], rot: [0, 0, 0]}}
+  - {place: brick_green_1, pose: {pos: [10, 0, -8], rot: [0, 0, 0]}}
+  - {place: brick_green_2, pose: {pos: [10, 0, -11], rot: [0, 0, 0]}}

@@ -1,0 +1,195 @@
+tdl: 0.1
+name: Design for Someone, book 2
+
+# Book 2 of "Design for Someone" adds a tower with the force sensor on a
+# second magenta frame, joined by four yellow bent beams to a magenta frame
+# that goes under the book 1 base plate. TDL step N is book step N (18 steps,
+# step N on page N + 2). The book 1 model joins at step 17; step 18 turns the
+# model back over and adds no parts.
+#
+# Coordinates are those of the book 1 base plate (see book1.tdl.yaml). The
+# under frame (frame_b) lies 2 studs below the plate, under plate positions
+# 1 to 7. The tower frame (frame_t) lies at the same height beyond the
+# plate's -Z end. Each pair of yellow bent beams has a gray 1 x 3 pin
+# connector between its two layers, so the four beams form a parallelogram.
+# The book shows their straight arms running along Z, which puts the tower
+# frame 1.6 studs off the plate's hole grid in X.
+#
+# Tower frame local layout: the 1 x 3 pin connectors and the black and azure
+# beams stand at the long edge next to the yellow beams. The two gray bush
+# pins point inward from the opposite long edge.
+#
+# Hub ports (book 2 page 21): A and E the two medium motors of book 1,
+# B the color sensor, D the force sensor.
+
+imports:
+  book1: book1.tdl.yaml
+
+parts:
+  # step 1
+  frame_b: {part: frame-7x11, color: magenta}
+  cb1: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  cb2: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  cb3: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  # step 2: lower yellow beams with black 4 axles
+  yl1: {part: beam-bent-3x7, color: yellow}
+  yl2: {part: beam-bent-3x7, color: yellow}
+  ax1: {part: axle-4, color: black}
+  ax2: {part: axle-4, color: black}
+  # step 3
+  cy1: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  cy2: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  ya1: {part: axle-3, color: yellow}
+  ya2: {part: axle-3, color: yellow}
+  # steps 5 and 6
+  conn_t1: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  bp1: {part: pin-3-friction, color: blue}
+  bp2: {part: pin-3-friction, color: blue}
+  # step 7
+  frame_t: {part: frame-7x11, color: magenta}
+  # step 8
+  bush1: {part: pin-3-bush, color: light-bluish-gray}
+  bush2: {part: pin-3-bush, color: light-bluish-gray}
+  conn_t2: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  # step 9
+  bk1: {part: beam-15, color: black}
+  bk2: {part: beam-15, color: black}
+  # step 10
+  conn_t3: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  pk1: {part: pin-friction, color: black}
+  pk2: {part: pin-friction, color: black}
+  # step 11
+  az1: {part: beam-13, color: medium-azure}
+  az2: {part: beam-13, color: medium-azure}
+  # step 12
+  force_sensor: {part: spike-force-sensor}
+  # step 13
+  blk: {part: beam-3x3-block, color: black}
+  pb1: {part: pin-friction, color: black}
+  pb2: {part: pin-friction, color: black}
+  # step 16: upper yellow beams
+  yu1: {part: beam-bent-3x7, color: yellow}
+  yu2: {part: beam-bent-3x7, color: yellow}
+
+anchor: book1/plate
+
+connect:
+  # step 1 (page 3): three 1 x 3 pin connectors on the frame, one on each
+  # short edge at the corner away from the yellow beams and one in the middle
+  # of the long edge next to them
+  - {insert: cb1.pin[1], into: frame_b.hole[5], step: true}
+  - {insert: cb1.pin[3], into: frame_b.hole[7]}
+  - {insert: cb2.pin[1], into: frame_b.hole[14]}
+  - {insert: cb2.pin[3], into: frame_b.hole[18]}
+  - {insert: cb3.pin[1], into: frame_b.hole[30]}
+  - {insert: cb3.pin[3], into: frame_b.hole[32]}
+
+  # step 2 (page 4): a black 4 axle in the end axle hole of each short arm
+  - {insert: ax1, into: yl1.hole[9], at: 0.5, step: true}
+  - {insert: ax2, into: yl2.hole[9], at: 0.5}
+
+  # step 3 (page 5): a pin connector in holes 3 and 5 and a yellow 3 axle in
+  # the end axle hole of each long arm
+  - {insert: cy1.pin[1], into: yl1.hole[3], step: true}
+  - {insert: cy1.pin[3], into: yl1.hole[5]}
+  - {insert: ya1, into: yl1.hole[1], at: 0.5}
+  - {insert: cy2.pin[1], into: yl2.hole[3]}
+  - {insert: cy2.pin[3], into: yl2.hole[5]}
+  - {insert: ya2, into: yl2.hole[1], at: 0.5}
+
+  # step 4 (page 6): the black axles go up through the two corners of one
+  # long edge of the frame
+  - {mount: frame_b.hole[1], on: ax1, at: 1.5, step: true}
+  - {mount: frame_b.hole[26], on: ax2, at: 1.5}
+
+  # step 5 (page 7): start of the tower
+  - {step: true}
+
+  # step 6 (page 8): two blue long pins up through the end holes of a pin
+  # connector
+  - {insert: bp1.a, into: conn_t1.hole[1], step: true}
+  - {insert: bp2.a, into: conn_t1.hole[3]}
+
+  # step 7 (page 9): the connector goes into two side holes of a long edge of
+  # the second frame, on the inside
+  - {insert: conn_t1.pin[2], into: frame_t.hole[13], step: true}
+  - {insert: conn_t1.pin[4], into: frame_t.hole[17]}
+
+  # step 8 (page 10): two bush pins point inward from the other long edge,
+  # and a second pin connector goes on the blue pins
+  - {insert: bush1.a, into: frame_t.hole[12], side: "-", step: true}
+  - {insert: bush2.a, into: frame_t.hole[20], side: "-"}
+  - {mount: conn_t2.hole[1], on: bp1.b}
+  - {mount: conn_t2.hole[3], on: bp2.b}
+
+  # step 9 (page 11): two black 15 beams stand on the outer pins of the upper
+  # connector
+  - {mount: bk1.hole[1], on: conn_t2.pin[2], angle: 270, step: true}
+  - {mount: bk2.hole[1], on: conn_t2.pin[4], angle: 270}
+
+  # step 10 (page 12): a third pin connector joins the black beams at hole 12,
+  # and a black pin goes in the top hole of each, pointing inward
+  - {insert: conn_t3.pin[2], into: bk1.hole[12], step: true}
+  - {insert: conn_t3.pin[4], into: bk2.hole[12]}
+  - {insert: pk1.a, into: bk1.hole[15], side: "-"}
+  - {insert: pk2.a, into: bk2.hole[15], side: "-"}
+
+  # step 11 (page 13): two azure 13 beams on the inner pins of the three
+  # connectors
+  - {mount: az1.hole[1], on: conn_t1.pin[1], step: true}
+  - {mount: az1.hole[2], on: conn_t2.pin[1]}
+  - {mount: az1.hole[13], on: conn_t3.pin[1]}
+  - {mount: az2.hole[1], on: conn_t1.pin[3]}
+  - {mount: az2.hole[2], on: conn_t2.pin[3]}
+  - {mount: az2.hole[13], on: conn_t3.pin[3]}
+
+  # step 12 (page 14): the force sensor's back end goes on the black pins,
+  # the sensor lying over the azure beams with its button pointing inward
+  - {mount: force_sensor.back[1], on: pk1.b, step: true}
+  - {mount: force_sensor.back[2], on: pk2.b}
+
+  # step 13 (page 15): two black pins in the side holes of one edge of a black
+  # 3 x 3 block
+  - {insert: pb1.a, into: blk.hole[1], step: true}
+  - {insert: pb2.a, into: blk.hole[3]}
+
+  # step 14 (page 16): the block goes on the outer face of the black beams at
+  # hole 5, as a cable guide
+  - {insert: pb1.b, into: bk1.hole[5], step: true}
+  - {insert: pb2.b, into: bk2.hole[5]}
+
+  # step 15 (page 17): the tower frame goes on the yellow axles, so the lower
+  # yellow beams join the two frames
+  - {mount: frame_t.hole[7], on: ya1, at: 1.5, step: true}
+  - {mount: frame_t.hole[32], on: ya2, at: 1.5}
+
+  # step 16 (page 18): the upper yellow beams go on the yellow axles, the top
+  # pins of the connectors and the black axles
+  - {mount: yu1.hole[1], on: ya1, at: 2.5, step: true}
+  - {mount: yu1.hole[3], on: cy1.pin[2]}
+  - {mount: yu1.hole[5], on: cy1.pin[4]}
+  - {mount: yu1.hole[9], on: ax1, at: 2.5}
+  - {mount: yu2.hole[1], on: ya2, at: 2.5}
+  - {mount: yu2.hole[3], on: cy2.pin[2]}
+  - {mount: yu2.hole[5], on: cy2.pin[4]}
+  - {mount: yu2.hole[9], on: ax2, at: 2.5}
+
+  # step 17 (page 19), book 1 model upside down: the under frame's connector
+  # pins and the black axles go into the underside of the plate at positions
+  # 1 to 7
+  - {use: book1, as: book1, step: true}
+  - {insert: ax1, into: book1/plate.hole[11], at: 3.5, side: "-"}
+  - {insert: ax2, into: book1/plate.hole[1], at: 3.5, side: "-"}
+  - {insert: cb1.pin[2], into: book1/plate.hole[55], side: "-"}
+  - {insert: cb1.pin[4], into: book1/plate.hole[77], side: "-"}
+  - {insert: cb2.pin[2], into: book1/plate.hole[7], side: "-"}
+  - {insert: cb2.pin[4], into: book1/plate.hole[5], side: "-"}
+  - {insert: cb3.pin[2], into: book1/plate.hole[45], side: "-"}
+  - {insert: cb3.pin[4], into: book1/plate.hole[67], side: "-"}
+
+  # step 18 (page 20) turns the model back over
+  - {step: true}
+
+electronics:
+  hub: book1/hub
+  ports: {A: book1/motor_l, B: book1/color_sensor, D: force_sensor, E: book1/motor_r}

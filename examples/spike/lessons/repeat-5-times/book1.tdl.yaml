@@ -1,0 +1,287 @@
+tdl: 0.1
+name: Repeat 5 Times
+
+# One book, 34 steps (pages 4 to 37). TDL step N is book step N.
+# Two medium motors lie on their sides on a yellow 11 x 19 base, outputs
+# facing each other. Each output turns a double bent beam (a crank). The two
+# cranks are tied together by a 5L and a 9L axle with gray angle connectors
+# on the ends, and the hub rests on pins in those angle connectors. Two
+# magenta blocks with wheels sit on the hub's port side, eyes and eyebrows on
+# the other side, and two yellow bricks with black curved slopes on its ends.
+#
+# Coordinates are those of the first double bent beam (crank_a), turned so
+# the base is level (-Y up).
+#
+# This file is a rough transcription. Known differences from the book:
+# - Steps 1 to 11: the order of parts on the two axles, the bent beam holes
+#   the 9L axle and the tan pins use, and where the black 2L beam, the gray
+#   connector with four pins and the gray pin with pin hole (step 6) go were
+#   read from small pictures and are guesses.
+# - Step 12: the tan axle pin in the end of the first crank is written with
+#   its axle half in motor A's output, which keeps it clear of the second
+#   crank.
+# - Steps 15 and 16: the motors sit across the base near one end; in the
+#   book the base runs the other way under them.
+# - Step 18: the angle connectors on the 9L axle sit half a stud out from
+#   those on the 5L axle, so only two of the four pins reach the hub; the
+#   other two point down. The hub comes out turned 90 degrees from the book.
+# - Steps 19 to 33: the hub faces used for the end caps, drums and eyes
+#   follow Rain or Shine and are not checked against the book.
+# - validate reports E402 for both motors: their outputs share one axis and
+#   both drive the same rigid crank frame, so neither can turn alone.
+#
+# Hub ports (page 37): B and F, the two motors.
+
+parts:
+  crank_a: {part: beam-bent-double, color: black}
+  # step 1
+  corner_1: {part: angle-connector-1, color: light-bluish-gray}
+  axle_short: {part: axle-5, color: light-bluish-gray}
+  # step 2
+  crank_a_pin: {part: pin-friction, color: black}
+  crank_a_tan: {part: axle-pin, color: tan}
+  # step 3
+  corner_2: {part: angle-connector-1, color: light-bluish-gray}
+  axle_long: {part: axle-9, color: light-bluish-gray}
+  # step 4
+  bush_far: {part: bush, color: light-bluish-gray}
+  # step 5
+  link_a: {part: beam-thin-3, color: white}
+  link_a_tan: {part: axle-pin, color: tan}
+  # step 6
+  stub: {part: beam-2-axle, color: black}
+  cross_pins: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  hole_pin: {part: pin-3-hole, color: light-bluish-gray}
+  # step 7
+  crank_b: {part: beam-bent-double, color: black}
+  # step 8
+  link_b: {part: beam-thin-3, color: white}
+  link_b_tan: {part: axle-pin, color: tan}
+  # step 10
+  bush_near: {part: bush, color: light-bluish-gray}
+  # step 11
+  corner_3: {part: angle-connector-1, color: light-bluish-gray}
+  corner_4: {part: angle-connector-1, color: light-bluish-gray}
+  # step 12
+  motor_a: {part: spike-medium-motor}
+  # step 13
+  motor_b: {part: spike-medium-motor}
+  # step 14
+  side_beam: {part: beam-9, color: black}
+  side_pin_1: {part: pin-friction, color: black}
+  side_pin_2: {part: pin-friction, color: black}
+  # step 15
+  base: {part: frame-11x19-base, color: yellow}
+  base_pin_1: {part: pin-friction, color: black}
+  base_pin_2: {part: pin-friction, color: black}
+  base_pin_3: {part: pin-friction, color: black}
+  base_pin_4: {part: pin-friction, color: black}
+  base_pin_5: {part: pin-friction, color: black}
+  base_pin_6: {part: pin-friction, color: black}
+  base_pin_7: {part: pin-friction, color: black}
+  base_pin_8: {part: pin-friction, color: black}
+  # step 17
+  hub_pin_1: {part: pin-friction, color: black}
+  hub_pin_2: {part: pin-friction, color: black}
+  hub_pin_3: {part: pin-friction, color: black}
+  hub_pin_4: {part: pin-friction, color: black}
+  # step 18
+  hub: {part: spike-hub}
+  # step 22
+  drum_block_a: {part: beam-3x3-block, color: magenta}
+  drum_block_b: {part: beam-3x3-block, color: magenta}
+  drum_pin_1: {part: pin-friction, color: black}
+  drum_pin_2: {part: pin-friction, color: black}
+  drum_pin_3: {part: pin-friction, color: black}
+  drum_pin_4: {part: pin-friction, color: black}
+  # step 23
+  drum_tan_a: {part: axle-pin, color: tan}
+  drum_tan_b: {part: axle-pin, color: tan}
+  # step 24
+  drum_rim_a: {part: wheel-18, color: white}
+  drum_rim_b: {part: wheel-18, color: white}
+  # step 25
+  drum_tire_a: {part: tire-23, color: black}
+  drum_tire_b: {part: tire-23, color: black}
+  # step 29
+  brow_pin_l: {part: pin-friction, color: black}
+  brow_pin_r: {part: pin-friction, color: black}
+  eye_pin_l: {part: axle-pin, color: tan}
+  eye_pin_r: {part: axle-pin, color: tan}
+  # step 34
+  brow_l: {part: beam-3, color: yellow}
+  brow_r: {part: beam-3, color: yellow}
+
+# Plates, slopes and tiles have no catalog connectors on their undersides, so
+# each is a one-part subassembly placed with a pose.
+subassemblies:
+  one_slope:
+    parts:
+      p: {part: brick-curved-6x2, color: black}
+  one_jumper:
+    parts:
+      p: {part: plate-2x2-jumper, color: white}
+  one_dot:
+    parts:
+      p: {part: tile-1x1-round, color: black}
+
+  # Steps 19 and 20: a yellow 2 x 4 brick with two tan axle pins in its
+  # bottom and a black 6 x 2 curved slope on top, in the brick's frame.
+  end_cap:
+    parts:
+      brick: {part: brick-2x4-axle-holes, color: yellow}
+      tan_1: {part: axle-pin, color: tan}
+      tan_2: {part: axle-pin, color: tan}
+    anchor: brick
+    connect:
+      - {insert: tan_1.axle, into: brick.hole[3], at: 0.7, side: "-"}
+      - {insert: tan_2.axle, into: brick.hole[6], at: 0.7, side: "-"}
+      - {use: one_slope, as: slope, pose: {pos: [-1, -1.2, 0], rot: [0, 90, 0]}}
+
+  # Steps 30 to 32: an eye, a white 2 x 2 round brick with a jumper plate
+  # and a black 1 x 1 round tile, in the brick's frame.
+  eye:
+    parts:
+      brick: {part: brick-2x2-round, color: white}
+    anchor: brick
+    connect:
+      - {use: one_jumper, as: jumper, pose: {pos: [0, -0.5, 0], rot: [0, 0, 0]}}
+      - {use: one_dot, as: dot, pose: {pos: [0, -0.9, 0], rot: [0, 0, 0]}}
+
+anchor: crank_a
+
+connect:
+  # the model is built in crank_a's frame, turned so the base is level
+  - {place: crank_a, pose: {pos: [0, 0, 0], rot: [0, 0, 90]}}
+  # step 1 (page 4): a gray angle connector on the end of a 5L axle
+  - {insert: axle_short, into: corner_1.hole[1], at: 0.5, spin: 90, step: true}
+  # step 2 (page 5): the double bent beam goes on the axle by the axle hole
+  # at the end of its long arm. A black pin and a tan axle pin go into the
+  # two holes at the end of the short arm.
+  - {mount: crank_a.hole[1], on: axle_short, at: 1.5, step: true}
+  - {insert: crank_a_pin.a, into: crank_a.hole[9], side: "-"}
+  - {insert: crank_a_tan.axle, into: crank_a.hole[10], at: 1, side: "-"}
+  # step 3 (page 6): a second angle connector on a 9L axle
+  - {insert: axle_long, into: corner_2.hole[1], at: 0.5, spin: 90, step: true}
+  # step 4 (page 7): a bush on the far end
+  - {mount: bush_far, on: axle_long, at: 7.5, step: true}
+  # step 5 (page 8): a white 3L thin beam on the axle, a tan axle pin in its
+  # other end
+  - {mount: link_a.hole[1], on: axle_long, at: 1.25, step: true}
+  - {insert: link_a_tan.axle, into: link_a.hole[3], at: 0.25}
+  # step 6 (page 9): the 9L axle goes through hole 3 of the bent beam and the
+  # tan pin into hole 5. A black 2L beam, a gray connector with four pins and
+  # a gray pin with pin hole go on the short arm.
+  - {mount: crank_a.hole[3], on: axle_long, at: 2, step: true}
+  - {insert: link_a_tan.pin, into: crank_a.hole[5], side: "-"}
+  - {mount: stub.hole[1], on: axle_short, at: 3.5}
+  - {insert: cross_pins.pin[1], into: crank_a.hole[7], side: "-"}
+  - {insert: hole_pin.a, into: crank_a.hole[8], side: "-"}
+  # step 7 (page 10): the second double bent beam on both axles
+  - {mount: crank_b.hole[1], on: axle_short, at: 2.5, step: true}
+  - {mount: crank_b.hole[3], on: axle_long, at: 3}
+  # steps 8 and 9 (pages 11, 12): a second white thin beam with a tan axle
+  # pin goes on the 9L axle, its pin in hole 5 of the second bent beam
+  - {insert: link_b_tan.axle, into: link_b.hole[3], at: 0.25, step: true}
+  - {mount: link_b.hole[1], on: axle_long, at: 3.75, step: true}
+  - {insert: link_b_tan.pin, into: crank_b.hole[5]}
+  # step 10 (page 13): a bush
+  - {mount: bush_near, on: axle_long, at: 4.5, step: true}
+  # step 11 (page 14): angle connectors on the other ends of both axles
+  - {mount: corner_3.hole[1], on: axle_short, at: 4.5, spin: 90, step: true}
+  - {mount: corner_4.hole[1], on: axle_long, at: 8.5, spin: 90}
+  # step 12 (page 15): motor A's output against the end of the first crank,
+  # the black pin in an output pin hole, the output marker lined up
+  - {mount: motor_a.output_pin[3], on: crank_a_pin.b, angle: 180, step: true}
+  - {insert: crank_a_tan.axle, into: motor_a.output, at: 0}
+  # step 13 (page 16): motor B the same way on the second crank
+  - {join: [crank_b.hole[9], motor_b.output_pin[1]], angle: 180, step: true}
+  # step 14 (page 17): a black 9L beam across the back ends of the motors,
+  # on pins in their end faces
+  - {insert: side_pin_1.a, into: motor_a.back[1], step: true}
+  - {insert: side_pin_2.a, into: motor_b.back[2]}
+  - {mount: side_beam.hole[8], on: side_pin_1.b}
+  - {mount: side_beam.hole[1], on: side_pin_2.b}
+  # step 15 (page 18): eight black pins in the base, four under each motor
+  - {insert: base_pin_1.a, into: motor_a.left[1], step: true}
+  - {insert: base_pin_2.a, into: motor_a.left[2]}
+  - {insert: base_pin_3.a, into: motor_a.left[3]}
+  - {insert: base_pin_4.a, into: motor_a.left[4]}
+  - {insert: base_pin_5.a, into: motor_b.right[1]}
+  - {insert: base_pin_6.a, into: motor_b.right[2]}
+  - {insert: base_pin_7.a, into: motor_b.right[3]}
+  - {insert: base_pin_8.a, into: motor_b.right[4]}
+  # step 16 (page 19): the motor unit, turned over, goes on the base
+  - {mount: base.hole[25], on: base_pin_1.b, step: true}
+  - {mount: base.hole[23], on: base_pin_2.b}
+  - {mount: base.hole[47], on: base_pin_3.b}
+  - {mount: base.hole[45], on: base_pin_4.b}
+  - {mount: base.hole[30], on: base_pin_5.b}
+  - {mount: base.hole[32], on: base_pin_6.b}
+  - {mount: base.hole[52], on: base_pin_7.b}
+  - {mount: base.hole[54], on: base_pin_8.b}
+
+  # step 17 (page 20): four pins up out of the angle connectors
+  - {insert: hub_pin_1.a, into: corner_1.hole[2], step: true}
+  - {insert: hub_pin_2.a, into: corner_2.hole[2], side: "-"}
+  - {insert: hub_pin_3.a, into: corner_3.hole[2], side: "-"}
+  - {insert: hub_pin_4.a, into: corner_4.hole[2]}
+  # step 18 (page 21): the hub on the pins. Here the angle connectors on the
+  # 9L axle sit half a stud out from those on the 5L axle (the white thin
+  # beam is between connector and crank), so only the two 5L axle pins reach
+  # hub holes.
+  - {mount: hub.bottom[5], on: hub_pin_1.b, step: true}
+  - {mount: hub.bottom[6], on: hub_pin_3.b}
+
+  # steps 19 and 20 (pages 22, 23) build the two end caps; step 21 (page 24)
+  # puts their tan pins into the hub's end faces
+  - {use: end_cap, as: end_a, step: true}
+  - {step: true}
+  - {insert: end_a/tan_1.pin, into: hub.front[1], step: true}
+  - {insert: end_a/tan_2.pin, into: hub.front[2]}
+  - {use: end_cap, as: end_b}
+  - {insert: end_b/tan_1.pin, into: hub.back[4]}
+  - {insert: end_b/tan_2.pin, into: hub.back[5]}
+
+  # steps 22 to 25 (pages 25 to 28): two magenta 3 x 3 blocks, each with two
+  # black pins in one edge, a tan axle pin in the middle, a white rim and a
+  # black tire
+  - {insert: drum_pin_1.a, into: drum_block_a.hole[1], step: true}
+  - {insert: drum_pin_2.a, into: drum_block_a.hole[3]}
+  - {insert: drum_pin_3.a, into: drum_block_b.hole[1]}
+  - {insert: drum_pin_4.a, into: drum_block_b.hole[3]}
+  - {insert: drum_tan_a.pin, into: drum_block_a.hole[5], step: true}
+  - {insert: drum_tan_b.pin, into: drum_block_b.hole[5]}
+  - {mount: drum_rim_a, on: drum_tan_a.axle, step: true}
+  - {mount: drum_rim_b, on: drum_tan_b.axle}
+  - {mount: drum_tire_a.tire, on: drum_rim_a.rim, step: true}
+  - {mount: drum_tire_b.tire, on: drum_rim_b.rim}
+  # step 26 (page 29): the blocks go on the hub's side with ports A, C, E
+  - {insert: drum_pin_1.b, into: hub.left[1], step: true}
+  - {insert: drum_pin_2.b, into: hub.left[3]}
+  - {insert: drum_pin_3.b, into: hub.left[6]}
+  - {insert: drum_pin_4.b, into: hub.left[8]}
+  # steps 27 and 28 (pages 30, 31) plug in the cables and add no parts
+  - {step: true}
+  - {step: true}
+  # step 29 (page 32): model turned round; black pins and tan axle pins in
+  # the hub's other side
+  - {insert: brow_pin_l.a, into: hub.right[1], step: true}
+  - {insert: brow_pin_r.a, into: hub.right[6]}
+  - {insert: eye_pin_l.pin, into: hub.right[3]}
+  - {insert: eye_pin_r.pin, into: hub.right[8]}
+  # steps 30 to 32 (pages 33 to 35) build the eyes; step 33 (page 36) puts
+  # them on the tan pins
+  - {use: eye, as: eye_l, step: true}
+  - {use: eye, as: eye_r}
+  - {step: true}
+  - {step: true}
+  - {mount: eye_l/brick.hole[1], on: eye_pin_l.axle, step: true}
+  - {mount: eye_r/brick.hole[1], on: eye_pin_r.axle}
+  # step 34 (page 37): yellow 3L beams as eyebrows
+  - {mount: brow_l.hole[1], on: brow_pin_l.b, angle: 30, step: true}
+  - {mount: brow_r.hole[1], on: brow_pin_r.b, angle: -30}
+
+electronics:
+  hub: hub
+  ports: {B: motor_a, F: motor_b}

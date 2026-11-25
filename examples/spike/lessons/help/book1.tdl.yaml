@@ -1,0 +1,285 @@
+tdl: 0.1
+name: Help, book 1
+
+# SPIKE Prime lesson model "Help" (one book, 39 steps, step N on page N + 3).
+# The hub lies flat on a frame of two curved panels and three magenta 3 x 3
+# blocks, which stands on the yellow 11 x 19 base plate. A color sensor sits
+# at the hub's USB end, a head of two magenta bricks with eyes and a curved
+# slope stands on top, and two black bent beams carry three stacks of 2 x 4
+# bricks on the plate. Steps 19 and 39 of the book join parts already listed.
+#
+# Coordinates are those of the base plate, in LDraw axes with -Y up. Plate
+# hole n is in column k = (n - 1) % 11 (x = -100 + 20 k LDU) and row
+# p = (n - 1) // 11 (z = -180 + 20 p LDU). The magenta frame sits off the
+# plate's -Z end. The hub's long axis runs along Z, its USB end and the
+# color sensor toward +Z, over the plate.
+#
+# Not matched to the book:
+# - The plate hole positions of the tan axle pins and black axle pins
+#   (steps 2 and 33/36), and with them the places of the bent beams and the
+#   brick stacks, are estimates; the bent beams are mirror images.
+# - The hub's lower side edges overlap the inner walls of the curved panels
+#   by about 0.4 stud (E301). The hub is held by the bush pins in its bottom
+#   row of side holes and rests on the stacked 3 x 3 blocks; the other rows
+#   collide with the blocks or the connectors.
+# - Four parts are placed with a pose: the color sensor (no pin joins it to
+#   the hub), the yellow brick stack (it rests loose on the plate), and the
+#   round eye plates and tiles (no connectors in the catalog).
+
+parts:
+  # step 1
+  frame: {part: frame-7x11, color: magenta}
+  frame_pin_1: {part: pin-friction, color: black}
+  frame_pin_2: {part: pin-friction, color: black}
+  # step 2
+  plate: {part: frame-11x19-base, color: yellow}
+  plate_pin: {part: pin-3-friction, color: blue}
+  plate_axle_pin_1: {part: axle-pin, color: tan}
+  plate_axle_pin_2: {part: axle-pin, color: tan}
+  # step 3
+  panel_a: {part: panel-curved-3x11, color: medium-azure}
+  conn_a1: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  conn_a2: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  # step 4
+  block_1: {part: beam-3x3-block, color: magenta}
+  block_2: {part: beam-3x3-block, color: magenta}
+  # step 5
+  block_pin_1: {part: pin-friction, color: black}
+  block_pin_2: {part: pin-friction, color: black}
+  # step 6
+  block_3: {part: beam-3x3-block, color: magenta}
+  # step 7
+  conn_b1: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  conn_b2: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  # step 8
+  panel_b: {part: panel-curved-3x11, color: medium-azure}
+  # step 9
+  bush_a1: {part: pin-3-bush, color: light-bluish-gray}
+  bush_a2: {part: pin-3-bush, color: light-bluish-gray}
+  bush_b1: {part: pin-3-bush, color: light-bluish-gray}
+  bush_b2: {part: pin-3-bush, color: light-bluish-gray}
+  # steps 11 to 16: color sensor with a thin beam on each side
+  thin_1: {part: beam-thin-3, color: white}
+  thin_1_pin: {part: pin-friction, color: black}
+  thin_1_ap1: {part: axle-pin, color: tan}
+  thin_1_ap2: {part: axle-pin, color: tan}
+  color_sensor: {part: spike-color-sensor}
+  thin_2: {part: beam-thin-3, color: white}
+  thin_2_pin: {part: pin-friction, color: black}
+  thin_2_ap1: {part: axle-pin, color: tan}
+  thin_2_ap2: {part: axle-pin, color: tan}
+  # step 17
+  hub: {part: spike-hub}
+  # steps 20 to 24: head
+  head_axle: {part: axle-5, color: light-bluish-gray}
+  head_conn_1: {part: angle-connector-6, color: yellow}
+  head_brick_1: {part: brick-2x4-axle-holes, color: magenta}
+  head_brick_2: {part: brick-2x4-axle-holes, color: magenta}
+  head_conn_2: {part: angle-connector-6, color: yellow}
+  head_eye_pin_1: {part: axle-pin, color: tan}
+  head_eye_pin_2: {part: axle-pin, color: tan}
+  head_foot_1: {part: axle-pin, color: tan}
+  head_foot_2: {part: axle-pin, color: tan}
+  # steps 26 to 28: eyes
+  eye_1: {part: brick-2x2-round, color: white}
+  eye_2: {part: brick-2x2-round, color: white}
+  eye_1_plate: {part: plate-2x2-jumper, color: white}
+  eye_2_plate: {part: plate-2x2-jumper, color: white}
+  eye_1_pupil: {part: tile-1x1-round, color: black}
+  eye_2_pupil: {part: tile-1x1-round, color: black}
+  # step 30
+  hood_1: {part: brick-curved-6x2, color: medium-azure}
+  hood_2: {part: brick-curved-6x2, color: medium-azure}
+  # steps 31 to 36: two black bent beams
+  arm_1: {part: beam-bent-4x4, color: black}
+  arm_1_axle: {part: axle-3, color: yellow}
+  arm_1_pin: {part: axle-pin-friction, color: black}
+  arm_2: {part: beam-bent-4x4, color: black}
+  arm_2_axle: {part: axle-3, color: yellow}
+  arm_2_pin: {part: axle-pin-friction, color: black}
+  # steps 37 and 38: brick stacks
+  green_1: {part: brick-2x4-axle-holes, color: green}
+  green_2: {part: brick-2x4-axle-holes, color: green}
+  yellow_1: {part: brick-2x4-axle-holes, color: yellow}
+  yellow_2: {part: brick-2x4-axle-holes, color: yellow}
+  blue_1: {part: brick-2x4-axle-holes, color: blue}
+  blue_2: {part: brick-2x4-axle-holes, color: blue}
+
+anchor: plate
+
+connect:
+  # step 1 (page 4): two black pins in the outer side holes 2 and 10 of one
+  # long side of the frame
+  - {insert: frame_pin_1.a, into: frame.hole[8], step: true}
+  - {insert: frame_pin_2.a, into: frame.hole[24]}
+
+  # step 2 (page 5): the frame goes on the -Z end of the plate. A blue long
+  # pin stands in the plate near that end, and two tan axle pins stand near
+  # the -X long edge.
+  - {insert: frame_pin_1.b, into: plate.hole[2], step: true}
+  - {insert: frame_pin_2.b, into: plate.hole[10]}
+  - {insert: plate_pin.a, into: plate.hole[28]}
+  - {insert: plate_axle_pin_1.pin, into: plate.hole[159]}
+  - {insert: plate_axle_pin_2.pin, into: plate.hole[161]}
+
+  # step 3 (page 6): two 1 x 3 pin connectors in the lower row of the first
+  # curved panel
+  - {insert: conn_a1.pin[1], into: panel_a.hole[5], side: "-", step: true}
+  - {insert: conn_a1.pin[3], into: panel_a.hole[7]}
+  - {insert: conn_a2.pin[1], into: panel_a.hole[8], side: "-"}
+  - {insert: conn_a2.pin[3], into: panel_a.hole[11]}
+
+  # step 4 (page 7): a magenta 3 x 3 block on each connector
+  - {mount: block_1.hole[1], on: conn_a1.pin[2], step: true}
+  - {mount: block_1.hole[3], on: conn_a1.pin[4]}
+  - {mount: block_2.hole[1], on: conn_a2.pin[2]}
+  - {mount: block_2.hole[3], on: conn_a2.pin[4]}
+
+  # step 5 (page 8): two black pins in the top of the first block
+  - {insert: block_pin_1.a, into: block_1.hole[4], step: true}
+  - {insert: block_pin_2.a, into: block_1.hole[6]}
+
+  # step 6 (page 9): a third block on those pins
+  - {mount: block_3.hole[4], on: block_pin_1.b, step: true}
+  - {mount: block_3.hole[6], on: block_pin_2.b}
+
+  # step 7 (page 10): two more connectors on the far side of the lower blocks
+  - {insert: conn_b1.pin[1], into: block_1.hole[7], step: true}
+  - {insert: conn_b1.pin[3], into: block_1.hole[9]}
+  - {insert: conn_b2.pin[1], into: block_2.hole[7]}
+  - {insert: conn_b2.pin[3], into: block_2.hole[9]}
+
+  # step 8 (page 11): the second curved panel on those connectors
+  # The panel is turned end for end, so the two panels are mirror images.
+  - {mount: panel_b.hole[11], on: conn_b1.pin[2], step: true}
+  - {mount: panel_b.hole[8], on: conn_b1.pin[4]}
+  - {mount: panel_b.hole[7], on: conn_b2.pin[2]}
+  - {mount: panel_b.hole[5], on: conn_b2.pin[4]}
+
+  # step 9 (page 12): a gray bush pin through the end hole of the upper row
+  # at each end of both panels, bush outside, pointing inward
+  - {insert: bush_a1.a, into: panel_a.hole[3], side: "-", step: true}
+  - {insert: bush_a2.a, into: panel_a.hole[12], side: "-"}
+  - {insert: bush_b1.a, into: panel_b.hole[3], side: "-"}
+  - {insert: bush_b2.a, into: panel_b.hole[12], side: "-"}
+
+  # step 10 (page 13): the frame goes on the blue pin, which passes up
+  # through the centers of the stacked blocks
+  - {mount: block_1.hole[5], on: plate_pin.b, angle: 270, step: true}
+  - {mount: block_3.hole[5], on: plate_pin.c, angle: 270}
+
+  # step 11 (page 14): a white thin beam with a black pin in its middle hole
+  - {insert: thin_1_pin.a, into: thin_1.hole[2], step: true}
+
+  # step 12 (page 15): tan axle pins in its end holes, on the other side
+  - {mount: thin_1.hole[1], on: thin_1_ap1.axle, step: true}
+  - {mount: thin_1.hole[3], on: thin_1_ap2.axle}
+
+  # step 13 (page 16): the color sensor's side goes on the tan pins. In
+  # step 17 the sensor stands against the hub's USB end, lens outward. The
+  # book shows no pin or axle between the sensor and the hub, so the sensor
+  # is placed there with a pose.
+  - {place: color_sensor, pose: {pos: [0, -4, -3.5], rot: [0, 180, 0]}, step: true}
+  - {insert: thin_1_ap1.pin, into: color_sensor.right[1]}
+  - {insert: thin_1_ap2.pin, into: color_sensor.right[2]}
+
+  # steps 14 to 16 (pages 17 to 19): the same on the other side
+  - {insert: thin_2_pin.a, into: thin_2.hole[2], step: true}
+  - {mount: thin_2.hole[1], on: thin_2_ap1.axle, step: true}
+  - {mount: thin_2.hole[3], on: thin_2_ap2.axle}
+  - {insert: thin_2_ap1.pin, into: color_sensor.left[1], step: true}
+  - {insert: thin_2_ap2.pin, into: color_sensor.left[2]}
+
+  # step 17 (page 20): the hub. It is placed by the bush pins in step 18.
+  - {step: true}
+
+  # step 18 (page 21): the hub goes between the panels, on the four bush pins
+  - {mount: hub.right[3], on: bush_a2.b, step: true}
+  - {mount: hub.right[8], on: bush_a1.b}
+  - {mount: hub.left[3], on: bush_b1.b}
+  - {mount: hub.left[8], on: bush_b2.b}
+
+  # step 19 (page 22): the sensor cable goes into port B
+  - {step: true}
+
+  # step 20 (page 23): a gray 5 axle in the arm of a yellow angle connector
+  - {insert: head_axle, into: head_conn_1.hole[3], at: 0.5, step: true}
+
+  # steps 21 and 22 (pages 24 and 25): two magenta bricks on the axle, the
+  # second on the studs of the first
+  # The catalog gives the axle holes of this brick 1.4 studs of length, so
+  # two stacked bricks can't share an axle at their true 1.2 stud spacing.
+  # The second brick sits 0.2 studs (one stud height) off the first.
+  - {mount: head_brick_1.hole[3], on: head_axle, at: 1.75, step: true}
+  - {mount: head_brick_2.hole[3], on: head_axle, at: 3.15, step: true}
+
+  # step 23 (page 26): the second angle connector on the other end
+  - {mount: head_conn_2.hole[3], on: head_axle, at: 4.5, step: true}
+
+  # step 24 (page 27): tan axle pins in the elbow and the down arm of each
+  # angle connector
+  - {insert: head_eye_pin_1.pin, into: head_conn_1.hole[2], step: true}
+  - {insert: head_eye_pin_2.pin, into: head_conn_2.hole[2], side: "-"}
+  - {insert: head_foot_1.axle, into: head_conn_1.hole[1]}
+  - {insert: head_foot_2.axle, into: head_conn_2.hole[1]}
+
+  # step 25 (page 28): the head goes on the top holes at the hub's USB end
+  - {insert: head_foot_1.pin, into: hub.top[3], angle: 90, step: true}
+  - {insert: head_foot_2.pin, into: hub.top[4], angle: 270}
+
+  # steps 26 to 28 (pages 29 to 31): two eyes, each a white round brick, a
+  # round plate with one stud and a black round tile. The plate and the tile
+  # have no connectors in the catalog, so they are placed with a pose, in
+  # their final positions on the eyes of step 29.
+  - {step: true}
+  - {place: eye_1_plate, pose: {pos: [-3, -8, -1.2], rot: [90, 180, 90]}, step: true}
+  - {place: eye_2_plate, pose: {pos: [3, -8, -1.2], rot: [90, 180, 90]}}
+  - {place: eye_1_pupil, pose: {pos: [-3, -8, -0.8], rot: [90, 180, 90]}, step: true}
+  - {place: eye_2_pupil, pose: {pos: [3, -8, -0.8], rot: [90, 180, 90]}}
+
+  # step 29 (page 32): the eyes go on the tan axle pins of the head
+  - {mount: eye_1.hole[1], on: head_eye_pin_1.axle, step: true}
+  - {mount: eye_2.hole[1], on: head_eye_pin_2.axle}
+
+  # step 30 (page 33): two curved slopes on the head bricks
+  # One slope sits on the upper studs of the outer magenta brick. The other
+  # goes the other way round, its studs in the upper anti-stud holes of the
+  # inner brick. Both curve back over the hub, with the bricks between them.
+  - {mount: hood_1.hole[8], on: head_brick_2.stud[7], step: true}
+  - {mount: hood_1.hole[10], on: head_brick_2.stud[5]}
+  - {insert: hood_2.stud[2], into: head_brick_1.hole[8], side: "-"}
+  - {insert: hood_2.stud[1], into: head_brick_1.hole[7]}
+
+  # steps 31 to 33 (pages 34 to 36): a black bent beam with a yellow 3 axle
+  # standing in one end and a black axle pin pointing down from the other.
+  # It goes on the plate with the axle pin in a hole and the first tan axle
+  # pin in its hole 4.
+  - {insert: arm_1_axle, into: arm_1.hole[1], at: 0.5, flip: true, step: true}
+  - {insert: arm_1_pin.axle, into: arm_1.hole[7], step: true}
+  - {insert: arm_1_pin.pin, into: plate.hole[156], angle: 126.87, step: true}
+  - {insert: plate_axle_pin_1.axle, into: arm_1.hole[4]}
+
+  # steps 34 to 36 (pages 37 to 39): the second bent beam, the mirror image
+  - {insert: arm_2_axle, into: arm_2.hole[1], at: 0.5, flip: true, step: true}
+  - {insert: arm_2_pin.axle, into: arm_2.hole[7], step: true}
+  - {insert: arm_2_pin.pin, into: plate.hole[164], angle: 126.87, step: true}
+  - {insert: plate_axle_pin_2.axle, into: arm_2.hole[4]}
+
+  # steps 37 and 38 (pages 40 and 41): three 2 x 4 bricks, then a second
+  # brick on each. The yellow stack stands on the plate and is not
+  # held by a stud or an axle, so it is placed with a pose.
+  - {place: yellow_1, pose: {pos: [-3, -1.7, 3], rot: [0, 0, 0]}, step: true}
+  - {mount: green_2.hole[1], on: green_1.stud[1], step: true}
+  - {mount: green_2.hole[2], on: green_1.stud[3]}
+  - {mount: yellow_2.hole[1], on: yellow_1.stud[1]}
+  - {mount: yellow_2.hole[2], on: yellow_1.stud[3]}
+  - {mount: blue_2.hole[1], on: blue_1.stud[1]}
+  - {mount: blue_2.hole[2], on: blue_1.stud[3]}
+
+  # step 39 (page 42): the stacks go on the yellow axles of the bent beams
+  - {mount: green_1.hole[3], on: arm_1_axle, at: 1.7, spin: 90, step: true}
+  - {mount: blue_1.hole[3], on: arm_2_axle, at: 1.7, spin: 90}
+
+electronics:
+  hub: hub
+  ports: {B: color_sensor}

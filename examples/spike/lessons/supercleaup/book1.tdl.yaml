@@ -1,0 +1,244 @@
+tdl: 0.1
+name: Super Clean-Up, grabber (book 1)
+
+# Steps 1 to 27 build the grabber around a medium motor. Step 28 hangs it on
+# the base from book 3 (book3.tdl.yaml).
+#
+# The medium motor lies with its output facing down, so its bottom face (with
+# output_back) is on top. Two azure L-beams on the motor's sides reach past
+# its back end and carry two gray 4-pin connectors, joined by a yellow 3L beam
+# on top and a magenta block below. The yellow axle in output_back turns an
+# azure crank that drives the right jaw through a white cross block. A gray
+# H-beam links the two jaws so they close together.
+#
+# Levels above the motor's top face: L1 holds the magenta 5L beam and the
+# white cross block, L2 the jaw beams and the crank, L3 the H-beam.
+
+imports:
+  base: book3.tdl.yaml
+
+parts:
+  motor: {part: spike-medium-motor}
+
+  # steps 1 to 3: first L-beam and connector, on the motor's far side
+  l_far: {part: beam-L-3x5, color: medium-azure}
+  l_far_pin_1: {part: pin-friction, color: black}
+  l_far_pin_3: {part: pin-friction, color: black}
+  l_far_pin_5: {part: pin-friction, color: black}
+  l_far_pin_7: {part: pin-friction, color: black}
+  conn_far: {part: pin-connector-3-4pins, color: light-bluish-gray}
+
+  # steps 4 to 7: second L-beam and connector, on the near side
+  l_near: {part: beam-L-3x5, color: medium-azure}
+  l_near_pin_1: {part: pin-friction, color: black}
+  l_near_pin_3: {part: pin-friction, color: black}
+  l_near_pin_5: {part: pin-friction, color: black}
+  l_near_pin_7: {part: pin-friction, color: black}
+  conn_near: {part: pin-connector-3-4pins, color: light-bluish-gray}
+
+  # step 8
+  hang_block: {part: beam-3x3-block, color: magenta}
+
+  # step 9
+  tie_beam: {part: beam-3, color: yellow}
+  drive_axle: {part: axle-3, color: yellow}
+  top_pin_2: {part: pin-friction, color: black}
+  top_pin_3: {part: pin-friction, color: black}
+
+  # step 10
+  pivot_beam: {part: beam-5, color: magenta}
+  pivot_pin_left: {part: pin-friction, color: black}
+  pivot_pin_right: {part: pin-friction, color: black}
+
+  # steps 11 to 13: crank
+  link_block: {part: cross-block-1x3, color: white}
+  crank_pin: {part: axle-pin, color: tan}
+  crank: {part: beam-2-axle, color: medium-azure}
+
+  # steps 14 to 19: left jaw
+  lj_top_bent: {part: beam-bent-double, color: black}
+  lj_top_axle_pin: {part: axle-pin, color: tan}
+  lj_top_pin: {part: pin-friction, color: black}
+  lj_top_block: {part: beam-3x3-block, color: magenta}
+  lj_long_pin_a: {part: pin-3-friction, color: blue}
+  lj_long_pin_b: {part: pin-3-friction, color: blue}
+  lj_beam: {part: beam-9, color: black}
+  lj_beam_pin: {part: pin-friction, color: black}
+  lj_low_block: {part: beam-3x3-block, color: magenta}
+  lj_low_bent: {part: beam-bent-double, color: black}
+  lj_low_axle_pin: {part: axle-pin, color: tan}
+  lj_low_pin: {part: pin-friction, color: black}
+
+  # steps 21 to 24: right jaw. The black 2L beams in the book have two axle
+  # holes; the catalog 2L beam has one axle hole and one round hole.
+  rj_under_a: {part: beam-2-axle, color: black}
+  rj_under_b: {part: beam-2-axle, color: black}
+  rj_axle_1: {part: axle-3, color: yellow}
+  rj_axle_2: {part: axle-3, color: yellow}
+  rj_axle_3: {part: axle-3, color: yellow}
+  rj_axle_4: {part: axle-3, color: yellow}
+  rj_beam: {part: beam-9, color: black}
+  rj_bent: {part: beam-bent-double, color: black}
+  rj_over_a: {part: beam-2-axle, color: black}
+  rj_over_b: {part: beam-2-axle, color: black}
+
+  # step 26
+  link_axle_pin: {part: axle-pin-3-long-axle, color: black}
+
+  # step 27
+  jaw_link: {part: beam-H-3x5, color: light-bluish-gray}
+
+anchor: motor
+
+connect:
+  - {place: motor, pose: {pos: [0, 0, 0], rot: [180, 0, 0]}}
+
+  # step 1 (page 3): pins in holes 1 and 3 of the L-beam's long arm
+  - {insert: l_far_pin_1.a, into: l_far.hole[1], side: "-", step: true}
+  - {insert: l_far_pin_3.a, into: l_far.hole[3], side: "-"}
+
+  # step 2 (page 4): pins in the corner and end holes of the short arm, and a
+  # connector on the long arm's pins
+  - {insert: l_far_pin_5.a, into: l_far.hole[5], side: "-", step: true}
+  - {insert: l_far_pin_7.a, into: l_far.hole[7], side: "-"}
+  - {mount: conn_far.hole[1], on: l_far_pin_1.b}
+  - {mount: conn_far.hole[3], on: l_far_pin_3.b}
+
+  # step 3 (page 5): the L-beam goes on the motor's far side at its back end,
+  # long arm on top
+  - {mount: motor.right[6], on: l_far_pin_5.b, step: true}
+  - {mount: motor.right[5], on: l_far_pin_7.b}
+
+  # step 4 (page 6): second connector with pins in its end holes
+  - {insert: l_near_pin_1.a, into: conn_near.hole[1], step: true}
+  - {insert: l_near_pin_3.a, into: conn_near.hole[3]}
+
+  # step 5 (page 7): second L-beam on those pins, holes 1 and 3
+  - {mount: l_near.hole[1], on: l_near_pin_1.b, side: "-", step: true}
+  - {mount: l_near.hole[3], on: l_near_pin_3.b, side: "-"}
+
+  # step 6 (page 8): pins in the short arm, on the connector side
+  - {insert: l_near_pin_5.a, into: l_near.hole[5], step: true}
+  - {insert: l_near_pin_7.a, into: l_near.hole[7]}
+
+  # step 7 (page 9): the second L-beam goes on the motor's near side
+  - {mount: motor.left[6], on: l_near_pin_5.b, step: true}
+  - {mount: motor.left[5], on: l_near_pin_7.b}
+
+  # step 8 (page 10): magenta block hangs from the connectors' lower pins next
+  # to the motor's back end
+  - {mount: hang_block.hole[1], on: conn_far.pin[3], step: true}
+  - {mount: hang_block.hole[3], on: conn_near.pin[3]}
+
+  # step 9 (page 11): yellow 3L beam across the connectors' upper pins next to
+  # the motor; yellow 3L axle in output_back; pins in the two side holes of
+  # the motor's top face
+  - {mount: tie_beam.hole[1], on: conn_far.pin[4], step: true}
+  - {mount: tie_beam.hole[3], on: conn_near.pin[4]}
+  - {insert: drive_axle, into: motor.output_back, at: 0.5}
+  - {insert: top_pin_2.a, into: motor.bottom[2]}
+  - {insert: top_pin_3.a, into: motor.bottom[3]}
+
+  # step 10 (page 12): magenta 5L beam on the pins and the axle, with pins up
+  # in its end holes
+  - {mount: pivot_beam.hole[2], on: top_pin_2.b, step: true}
+  - {mount: pivot_beam.hole[4], on: top_pin_3.b}
+  - {insert: pivot_pin_left.a, into: pivot_beam.hole[1]}
+  - {insert: pivot_pin_right.a, into: pivot_beam.hole[5]}
+
+  # step 11 (page 13): tan axle pin in an end hole of the white cross block
+  - {insert: crank_pin.axle, into: link_block.hole[1], spin: 270, step: true}
+
+  # step 12 (page 14): azure 2L beam on the tan pin
+  - {mount: crank.hole[2], on: crank_pin.pin, side: "-", step: true}
+
+  # step 13 (page 15): the crank goes on the yellow axle, and the cross block
+  # lies on the motor beside the 5L beam
+  - {mount: crank.hole[1], on: drive_axle, at: 2.5, spin: 180, step: true}
+
+  # step 14 (page 16): black pin in hole 3 and tan axle pin in hole 1 of a
+  # double-bent beam
+  - {insert: lj_top_pin.a, into: lj_top_bent.hole[3], step: true}
+  - {insert: lj_top_axle_pin.axle, into: lj_top_bent.hole[1]}
+
+  # step 15 (page 17): magenta block on those pins, blue 3L pins in the
+  # block's other two corner holes
+  - {mount: lj_top_block.hole[1], on: lj_top_axle_pin.pin, side: "-", step: true}
+  - {mount: lj_top_block.hole[3], on: lj_top_pin.b}
+  - {insert: lj_long_pin_a.a, into: lj_top_block.hole[7]}
+  - {insert: lj_long_pin_b.a, into: lj_top_block.hole[9]}
+
+  # step 16 (page 18): 9L beam on the blue pins (holes 3 and 1), black pin in
+  # hole 9
+  - {mount: lj_beam.hole[3], on: lj_long_pin_a.b, step: true}
+  - {mount: lj_beam.hole[1], on: lj_long_pin_b.b}
+  - {insert: lj_beam_pin.a, into: lj_beam.hole[9], side: "-"}
+
+  # step 17 (page 19): second magenta block on the blue pins' free ends
+  - {mount: lj_low_block.hole[1], on: lj_long_pin_a.c, step: true}
+  - {mount: lj_low_block.hole[3], on: lj_long_pin_b.c}
+
+  # step 18 (page 20): second double-bent beam with a tan axle pin in hole 1
+  # and a black pin in hole 3
+  - {insert: lj_low_axle_pin.axle, into: lj_low_bent.hole[1], side: "-", step: true}
+  - {insert: lj_low_pin.a, into: lj_low_bent.hole[3], side: "-"}
+
+  # step 19 (page 21): it goes on the second block
+  - {insert: lj_low_axle_pin.pin, into: lj_low_block.hole[7], step: true}
+  - {insert: lj_low_pin.b, into: lj_low_block.hole[9]}
+
+  # step 20 (page 22): the left jaw's 9L beam goes on the pin in hole 5 of the
+  # magenta 5L beam, through its hole 8
+  - {mount: lj_beam.hole[8], on: pivot_pin_right.b, angle: -90, side: "-", step: true}
+
+  # step 21 (page 23): two black 2L beams
+  # step 22 (page 24): a yellow 3L axle in each of their holes. The axles
+  # that the bent beam takes go in the 2L beams' axle holes. The angle
+  # hints turn the 2L beams so the 9L beam and the bent beam lie side by
+  # side.
+  - {insert: rj_axle_1, into: rj_under_a.hole[1], at: 0.5, step: true}
+  - {insert: rj_axle_2, into: rj_under_a.hole[2], at: 0.5, angle: 90, step: true}
+  - {insert: rj_axle_3, into: rj_under_b.hole[1], at: 0.5}
+  - {insert: rj_axle_4, into: rj_under_b.hole[2], at: 0.5, angle: 90}
+
+  # step 23 (page 25): a 9L beam and a double-bent beam on the axles, side by
+  # side. The 9L beam takes the axles in its holes 3 and 1, the bent beam in
+  # its holes 1 and 3, so the bent beam's straight arm runs back past the 9L
+  # beam's hole 1.
+  - {mount: rj_beam.hole[3], on: rj_axle_2, at: 1.5, step: true}
+  - {mount: rj_beam.hole[1], on: rj_axle_4, at: 1.5}
+  - {mount: rj_bent.hole[1], on: rj_axle_1, at: 1.5, spin: 180}
+  - {mount: rj_bent.hole[3], on: rj_axle_3, at: 1.5}
+
+  # step 24 (page 26): two more black 2L beams on top
+  - {mount: rj_over_a.hole[1], on: rj_axle_1, at: 2.5, step: true}
+  - {mount: rj_over_a.hole[2], on: rj_axle_2, at: 2.5}
+  - {mount: rj_over_b.hole[1], on: rj_axle_3, at: 2.5}
+  - {mount: rj_over_b.hole[2], on: rj_axle_4, at: 2.5}
+
+  # step 25 (page 27): the right jaw's 9L beam goes on the pin in hole 1 of
+  # the magenta 5L beam, through its hole 8
+  - {mount: rj_beam.hole[8], on: pivot_pin_left.b, angle: 90, step: true}
+
+  # step 26 (page 28): black axle pin down through hole 7 of the right jaw's
+  # 9L beam into the white cross block's free end hole
+  - insert: link_axle_pin.axle
+    into: [rj_beam.hole[7], link_block.hole[3]]
+    at: [0.5, 1.5]
+    step: true
+
+  # step 27 (page 29): gray H-beam on the pin in hole 9 of the left jaw's 9L
+  # beam and on the black axle pin's pin
+  - {mount: jaw_link.hole[1], on: lj_beam_pin.b, step: true}
+  - {mount: jaw_link.hole[9], on: link_axle_pin.pin}
+
+  # step 28 (page 30): the grabber hangs on the base. The connectors' free
+  # pins go into the two outer holes of the back group on the hub's upper
+  # side. The pose puts the base's anchor (the hub) where those pins reach.
+  - {use: base, as: base, pose: {pos: [1.5, 3, -15], rot: [0, 0, -90]}, step: true}
+  - {insert: conn_far.pin[1], into: base/hub.right[8]}
+  - {insert: conn_near.pin[1], into: base/hub.right[6]}
+
+electronics:
+  hub: base/hub
+  ports: {A: motor, E: base/motor}

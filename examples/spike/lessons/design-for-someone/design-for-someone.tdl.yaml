@@ -1,0 +1,18 @@
+tdl: 0.1
+name: Design for Someone
+
+# The finished model: book 2, which imports book 1.
+
+imports:
+  book2: book2.tdl.yaml
+
+parts: {}
+
+anchor: model/book1/plate
+
+connect:
+  - {use: book2, as: model}
+
+electronics:
+  hub: model/book1/hub
+  ports: {A: model/book1/motor_l, B: model/book1/color_sensor, D: model/force_sensor, E: model/book1/motor_r}

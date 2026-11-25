@@ -1,0 +1,156 @@
+tdl: 0.1
+name: Break Dance (book 2)
+
+# Book 2 builds the dancer's body on two gray H-beams and puts it on the
+# tops of the book 1 legs in step 15. The body has no connection to book 1
+# before step 15, so its parts are placed from there.
+
+imports:
+  book1: book1.tdl.yaml
+
+parts:
+  # steps 1 to 5: two H-beams with the black 3x3 block on top
+  hip_back: {part: beam-H-3x5, color: light-bluish-gray}
+  hip_front: {part: beam-H-3x5, color: light-bluish-gray}
+  hip_post: {part: pin-3-friction, color: blue}
+  hip_pin_1: {part: pin-friction, color: black}
+  hip_pin_3: {part: pin-friction, color: black}
+  hip_pin_7: {part: pin-friction, color: black}
+  hip_pin_9: {part: pin-friction, color: black}
+  block_pin_l: {part: pin-friction, color: black}
+  block_pin_r: {part: pin-friction, color: black}
+  waist: {part: beam-3x3-block, color: black}
+  waist_pin: {part: pin-friction, color: black}
+
+  # step 6
+  body_motor: {part: spike-medium-motor}
+
+  # steps 7 and 8: back pins, T-beam, red axle and gear
+  back_pin_l: {part: pin-friction, color: black}
+  back_pin_r: {part: pin-friction, color: black}
+  gear_axle: {part: axle-2, color: red}
+  neck: {part: beam-T-3x3, color: black}
+  neck_pin: {part: pin-friction, color: black}
+  shoulder_gear: {part: gear-24, color: light-bluish-gray}
+
+  # steps 9 to 12: two arms
+  left_arm: {part: beam-bent-4x4, color: black}
+  left_arm_axle_pin: {part: axle-pin, color: tan}
+  left_arm_pin: {part: pin-friction, color: black}
+  left_arm_axle: {part: axle-3, color: yellow}
+  left_hand: {part: brick-2x4-axle-holes, color: yellow}
+  left_shoulder: {part: beam-3x3-block, color: magenta}
+  left_shoulder_pin_1: {part: pin-friction, color: black}
+  left_shoulder_pin_2: {part: pin-friction, color: black}
+  right_arm: {part: beam-bent-4x4, color: black}
+  right_arm_axle_pin: {part: axle-pin, color: tan}
+  right_arm_pin: {part: pin-friction, color: black}
+  right_arm_axle: {part: axle-3, color: yellow}
+  right_hand: {part: brick-2x4-axle-holes, color: yellow}
+  right_shoulder: {part: beam-3x3-block, color: magenta}
+  right_shoulder_pin_1: {part: pin-friction, color: black}
+  right_shoulder_pin_2: {part: pin-friction, color: black}
+
+  # step 14
+  head: {part: spike-distance-sensor}
+
+anchor: book1/hub
+
+connect:
+  # step 1 (page 3): blue 3L pin in the middle hole of an H-beam's cross bar
+  - {insert: hip_post.a, into: hip_back.hole[5], step: true}
+
+  # step 2 (page 4): pins in the four outer holes of the end bars
+  - {insert: hip_pin_1.a, into: hip_back.hole[1], side: "-", step: true}
+  - {insert: hip_pin_3.a, into: hip_back.hole[3], side: "-"}
+  - {insert: hip_pin_7.a, into: hip_back.hole[7], side: "-"}
+  - {insert: hip_pin_9.a, into: hip_back.hole[9], side: "-"}
+
+  # step 3 (page 5): second H-beam on them, in front of the first
+  - {mount: hip_front.hole[1], on: hip_pin_1.b, step: true}
+  - {mount: hip_front.hole[3], on: hip_pin_3.b}
+  - {mount: hip_front.hole[7], on: hip_pin_7.b}
+  - {mount: hip_front.hole[9], on: hip_pin_9.b}
+
+  # step 4 (page 6): pins in the end holes of the front cross bar
+  - {insert: block_pin_l.a, into: hip_front.hole[4], step: true}
+  - {insert: block_pin_r.a, into: hip_front.hole[6]}
+
+  # step 5 (page 7): the black 3x3 block lies on top, its cross of holes on
+  # the three pins; a pin in the block's front hole
+  - {mount: waist.hole[4], on: hip_post.b, step: true}
+  - {mount: waist.hole[2], on: block_pin_l.b}
+  - {mount: waist.hole[8], on: block_pin_r.b}
+  - {insert: waist_pin.a, into: waist.hole[6]}
+
+  # step 6 (page 8): the motor stands on the blue pin and the block's pin,
+  # cable end down, output to the right
+  - {mount: body_motor.back[1], on: hip_post.c, step: true}
+  - {mount: body_motor.back[2], on: waist_pin.b}
+
+  # step 7 (page 9): pins in the top two holes of the motor's back face; red
+  # axle 2 in the cross hole opposite the output
+  - {insert: back_pin_l.a, into: body_motor.left[2], step: true}
+  - {insert: back_pin_r.a, into: body_motor.left[1]}
+  - {insert: gear_axle, into: body_motor.output_back, at: 0.5}
+
+  # step 8 (page 10): T-beam on the back pins by the ends of its cross bar,
+  # stem up; gray 24-tooth gear on the red axle; a pin in the top hole of the
+  # stem, sticking out to the front
+  - {mount: neck.hole[1], on: back_pin_l.b, step: true}
+  - {mount: neck.hole[5], on: back_pin_r.b}
+  - {mount: shoulder_gear, on: gear_axle, at: 1.5}
+  - {insert: neck_pin.a, into: neck.hole[2], side: "-"}
+
+  # step 9 (page 11): tan axle pin in the cross hole at the long arm's end
+  - {insert: left_arm_axle_pin.axle, into: left_arm.hole[1], side: "-", step: true}
+  - {insert: right_arm_axle_pin.axle, into: right_arm.hole[1], side: "-"}
+
+  # step 10 (page 12): black pin in the next hole, yellow axle 3 in the cross
+  # hole at the short arm's end, on the other face
+  - {insert: left_arm_pin.a, into: left_arm.hole[2], side: "-", step: true}
+  - {insert: left_arm_axle, into: left_arm.hole[7], at: 0.5}
+  - {insert: right_arm_pin.a, into: right_arm.hole[2], side: "-"}
+  - {insert: right_arm_axle, into: right_arm.hole[7], at: 0.5}
+
+  # step 11 (page 13): yellow brick on the yellow axle by its middle cross
+  # hole; magenta block on the tan pin (center hole) and the black pin
+  - {mount: left_hand.hole[6], on: left_arm_axle, at: 2.2, side: "-", step: true}
+  - {mount: left_shoulder.hole[5], on: left_arm_axle_pin.pin}
+  - {mount: left_shoulder.hole[2], on: left_arm_pin.b}
+  - {mount: right_hand.hole[6], on: right_arm_axle, at: 2.2, side: "-"}
+  - {mount: right_shoulder.hole[5], on: right_arm_axle_pin.pin}
+  - {mount: right_shoulder.hole[2], on: right_arm_pin.b}
+
+  # step 12 (page 14): pins in the two corner holes on the block's inner edge
+  - {insert: left_shoulder_pin_1.a, into: left_shoulder.hole[7], step: true}
+  - {insert: left_shoulder_pin_2.a, into: left_shoulder.hole[9]}
+  - {insert: right_shoulder_pin_1.a, into: right_shoulder.hole[7]}
+  - {insert: right_shoulder_pin_2.a, into: right_shoulder.hole[9]}
+
+  # step 13 (page 15): the right arm's pins go into two opposite pin holes of
+  # the motor hub. The left arm goes on the gear; the catalog's 24-tooth gear
+  # has its pin holes only 0.7 stud from the center, so only one of the two
+  # pins is connected.
+  - {insert: right_shoulder_pin_1.b, into: body_motor.output_pin[2], step: true}
+  - {insert: right_shoulder_pin_2.b, into: body_motor.output_pin[4]}
+  - {insert: left_shoulder_pin_1.b, into: shoulder_gear.hole[1], angle: 180}
+
+  # step 14 (page 16): the distance sensor sits on top of the motor, eyes to
+  # the front, on the pin in the T-beam
+  - {mount: head.back[1], on: neck_pin.b, step: true}
+
+  # step 15 (page 17): the body goes on the book 1 model. The black axles at
+  # the tops of the legs go through the middle holes of the H-beams' end
+  # bars, the right leg's on the output side and the left leg's on the gear
+  # side.
+  - {use: book1, as: book1, step: true}
+  - {mount: hip_front.hole[2], on: book1/right_top_axle, at: 1.5, side: "-"}
+  - {mount: hip_back.hole[2], on: book1/right_top_axle, at: 0.5, side: "-"}
+  - {mount: hip_front.hole[8], on: book1/left_top_axle, at: 1.5}
+  - {mount: hip_back.hole[8], on: book1/left_top_axle, at: 0.5}
+
+electronics:
+  hub: book1/hub
+  # page 18: leg motor on B, body motor on D, distance sensor on F
+  ports: {B: book1/leg_motor, D: body_motor, F: head}

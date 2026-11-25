@@ -1,0 +1,48 @@
+tdl: 0.1
+name: Broken, rack arm (book 1 steps 1 to 12)
+
+# The rack arm of book 1 steps 1 to 12, on its own so book2.tdl.yaml can
+# import it. book1.tdl.yaml has the same statements with comments per step.
+# The four yellow slopes have no connectors and are placed by pose. The
+# rubber band of step 12 is not modeled.
+
+parts:
+  arm_lift: {part: beam-2-axle, color: medium-azure}
+  arm_pin: {part: pin-friction, color: black}
+  arm_axle_pin: {part: axle-pin, color: tan}
+  arm_h: {part: beam-H-3x5, color: light-bluish-gray}
+  arm_h_pin_1: {part: pin-friction, color: black}
+  arm_h_pin_2: {part: pin-friction, color: black}
+  rack: {part: rack-13, color: black}
+  rack_axle: {part: axle-2, color: red}
+  towball: {part: pin-towball, color: black}
+  post: {part: beam-9, color: black}
+  brick: {part: brick-2x4-axle-holes, color: magenta}
+  brick_pin_1: {part: axle-pin, color: tan}
+  brick_pin_2: {part: axle-pin, color: tan}
+  slope_1: {part: slope-1x2, color: yellow}
+  slope_2: {part: slope-1x2, color: yellow}
+  slope_3: {part: slope-1x2, color: yellow}
+  slope_4: {part: slope-1x2, color: yellow}
+
+anchor: arm_lift
+
+connect:
+  - {insert: arm_pin.a, into: arm_lift.hole[2], step: true}
+  - {insert: arm_axle_pin.axle, into: arm_lift.hole[1], step: true}
+  - {mount: arm_h.hole[4], on: arm_pin.b, angle: 90, step: true}
+  - {insert: arm_h_pin_1.a, into: arm_h.hole[7], step: true}
+  - {insert: arm_h_pin_2.a, into: arm_h.hole[9]}
+  - {mount: rack.hole[4], on: arm_axle_pin.pin, step: true}
+  - {insert: rack_axle, into: [rack.hole[3], arm_h.hole[2]], at: [0.5, 1.5], step: true}
+  - {mount: post.hole[6], on: arm_h_pin_1.b, step: true}
+  - {mount: post.hole[4], on: arm_h_pin_2.b}
+  - {insert: towball.pin, into: post.hole[2], side: "-"}
+  - {insert: brick_pin_1.axle, into: brick.hole[3], at: 0.7, side: "-", step: true}
+  - {insert: brick_pin_2.axle, into: brick.hole[9], at: 0.7, side: "-"}
+  - {insert: brick_pin_1.pin, into: post.hole[1], step: true}
+  - {insert: brick_pin_2.pin, into: post.hole[3]}
+  - {place: slope_1, pose: {pos: [-3.5, -5, -1.7], rot: [90, 0, 90]}}
+  - {place: slope_2, pose: {pos: [-3.5, -3, -1.7], rot: [90, 0, 90]}}
+  - {place: slope_3, pose: {pos: [-2.5, -5, -1.7], rot: [90, 0, -90]}}
+  - {place: slope_4, pose: {pos: [-2.5, -3, -1.7], rot: [90, 0, -90]}}

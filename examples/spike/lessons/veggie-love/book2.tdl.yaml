@@ -1,0 +1,144 @@
+tdl: 0.1
+name: Veggie Love, book 2 (complete model)
+
+# Book 2 (15 steps, pages 3 to 17) builds a carriage on a medium motor and
+# sets it on the book 1 base. The motor's gear rolls on the fixed rack of
+# the base, and a second rack above the gear carries a yellow 7L axle that
+# sweeps across the plate. TDL step N is book 2 step N.
+#
+# Coordinates are those of book 1 (the hub's LDraw axes). The carriage rests
+# on the base without pins (it is held only by the gear on the rack), so it
+# is a subassembly placed with a pose, and so is the second rack.
+#
+# Hub port (page 17): E, the motor.
+#
+# This is a rough transcription. Known differences from the book:
+# - The motor's pose and the faces used for its pins were read from small
+#   pictures; the gear sits over the fixed rack but the mesh is not checked.
+# - Steps 8 to 10 and 15: where the second magenta block and the six pins
+#   go on the carriage, and how the second rack is held, are guesses. The
+#   second rack is posed above the gear.
+
+imports:
+  base: book1.tdl.yaml
+
+subassemblies:
+  # steps 1 to 6: the carriage, in the motor's frame
+  carriage:
+    parts:
+      motor: {part: spike-medium-motor}
+      brick: {part: brick-2x4-axle-holes, color: blue}
+      brick_tan_1: {part: axle-pin, color: tan}
+      brick_tan_2: {part: axle-pin, color: tan}
+      pin_1: {part: pin-friction, color: black}
+      pin_2: {part: pin-friction, color: black}
+      pin_3: {part: pin-friction, color: black}
+      pin_4: {part: pin-friction, color: black}
+      pin_5: {part: pin-friction, color: black}
+      pin_6: {part: pin-friction, color: black}
+      block: {part: beam-3x3-block, color: magenta}
+      leg_a: {part: beam-5, color: magenta}
+      leg_b: {part: beam-5, color: magenta}
+      gear_axle: {part: axle-2, color: red}
+      gear: {part: gear-12-double-bevel, color: dark-bluish-gray}
+    anchor: motor
+    connect:
+      # step 1: two tan axle pins in the blue brick
+      - {insert: brick_tan_1.axle, into: brick.hole[3], step: true}
+      - {insert: brick_tan_2.axle, into: brick.hole[9]}
+      # step 2: the brick on the motor's output
+      - {mount: motor.output_pin[2], on: brick_tan_1.pin, side: "-", step: true}
+      - {mount: motor.output_pin[4], on: brick_tan_2.pin}
+      # step 3: six pins in the motor's right face
+      - {insert: pin_1.a, into: motor.right[1], step: true}
+      - {insert: pin_2.a, into: motor.right[2]}
+      - {insert: pin_3.a, into: motor.right[3]}
+      - {insert: pin_4.a, into: motor.right[4]}
+      - {insert: pin_5.a, into: motor.right[5]}
+      - {insert: pin_6.a, into: motor.right[6]}
+      # step 4: a magenta 3 x 3 block on the back pins, two magenta 5L beams
+      # across the front pins as legs
+      - {mount: block.hole[4], on: pin_5.b, step: true}
+      - {mount: block.hole[6], on: pin_6.b}
+      - {mount: leg_a.hole[3], on: pin_1.b}
+      - {mount: leg_a.hole[1], on: pin_2.b}
+      - {mount: leg_b.hole[3], on: pin_3.b}
+      - {mount: leg_b.hole[1], on: pin_4.b}
+      # step 5: a red 2L axle in the back of the output
+      - {insert: gear_axle, into: motor.output_back, at: 0.5, step: true}
+      # step 6: the gear on it
+      - {mount: gear, on: gear_axle, at: 1.5, step: true}
+    ports:
+      top_a: motor.left[1]
+      top_b: motor.left[2]
+
+  # steps 11 to 13: the second rack with a red 2L axle in its end, a white
+  # thin beam and a yellow 7L axle pointing down
+  sweeper:
+    parts:
+      rack: {part: rack-13, color: black}
+      end_axle: {part: axle-2, color: red}
+      arm: {part: beam-thin-3, color: white}
+      blade: {part: axle-7, color: yellow}
+    anchor: rack
+    connect:
+      - {insert: end_axle, into: rack.hole[2], at: 0.5, step: true}
+      - {mount: arm.hole[1], on: end_axle, at: 1.25, angle: -90, step: true}
+      - {insert: blade, into: arm.hole[3], at: 0.25, step: true}
+
+parts:
+  # steps 8 to 10
+  top_block: {part: beam-3x3-block, color: magenta}
+  top_block_pin_1: {part: pin-friction, color: black}
+  top_block_pin_2: {part: pin-friction, color: black}
+  top_pin_1: {part: pin-friction, color: black}
+  top_pin_2: {part: pin-friction, color: black}
+  top_pin_3: {part: pin-friction, color: black}
+  top_pin_4: {part: pin-friction, color: black}
+  top_pin_5: {part: pin-friction, color: black}
+  top_pin_6: {part: pin-friction, color: black}
+  # step 15
+  cap_a: {part: beam-5, color: magenta}
+  cap_b: {part: beam-5, color: magenta}
+
+anchor: base/hub
+
+connect:
+  - {use: base, as: base}
+  # steps 1 to 6 build the carriage; step 7 (page 9) sets it on the base
+  # with the gear on the fixed rack
+  - {use: carriage, as: carriage, step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+  - {place: carriage/motor, pose: {pos: [4, -3.75, 18], rot: [0, 0, 90]}, step: true}
+  # step 8 (page 10): a magenta block with two pins
+  - {insert: top_block_pin_1.a, into: top_block.hole[1], step: true}
+  - {insert: top_block_pin_2.a, into: top_block.hole[3]}
+  # step 9 (page 11): the block on the top face of the motor
+  - {insert: top_block_pin_1.b, into: carriage/motor.left[5], step: true}
+  - {insert: top_block_pin_2.b, into: carriage/motor.left[6]}
+  # step 10 (page 12): six pins in the top of the carriage
+  - {insert: top_pin_1.a, into: carriage/motor.left[1], step: true}
+  - {insert: top_pin_2.a, into: carriage/motor.left[2]}
+  - {insert: top_pin_3.a, into: carriage/motor.left[3]}
+  - {insert: top_pin_4.a, into: carriage/motor.left[4]}
+  - {insert: top_pin_5.a, into: top_block.hole[7]}
+  - {insert: top_pin_6.a, into: top_block.hole[9]}
+  # steps 11 to 13 (pages 13 to 15) build the second rack; step 14 (page 16)
+  # lays it on the gear
+  - {use: sweeper, as: sweeper, step: true}
+  - {step: true}
+  - {step: true}
+  - {place: sweeper/rack, pose: {pos: [2, -4.75, 22], rot: [180, -90, 0]}, step: true}
+  # step 15 (page 17): two magenta 5L beams across the top pins
+  - {mount: cap_a.hole[1], on: top_pin_1.b, step: true}
+  - {mount: cap_a.hole[3], on: top_pin_2.b}
+  - {mount: cap_b.hole[1], on: top_pin_3.b}
+  - {mount: cap_b.hole[3], on: top_pin_4.b}
+
+electronics:
+  hub: base/hub
+  ports: {E: carriage/motor}

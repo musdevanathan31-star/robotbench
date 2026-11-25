@@ -1,0 +1,113 @@
+tdl: 0.1
+name: Going the Distance
+
+# The finished model, a copy of book2.tdl.yaml. Parts placed with 'place'
+# lose their pose when their file is imported, so this file can't just
+# import book 2.
+#
+# Book 2 of Going the Distance builds a bumper on the force sensor and
+# hangs it on the four front pins of the book 1 driving base. Two white
+# "eyes" sit on the sensor's sides, and a magenta brick with a black curved
+# slope sits on a 3 axle in the sensor's button. TDL step N is book step N
+# (11 steps, pages 3 to 13). The sensor goes to hub port C.
+#
+# Coordinates are those of book1.tdl.yaml (hub upright, front -Z). The sensor
+# points forward: its button faces -Z and its black back end faces the hub.
+# A magenta 3 x 3 block on each side of the sensor's back end hangs on one
+# column of the hub's front pins by the two corner holes of its inner edge.
+
+imports:
+  base: book1.tdl.yaml
+
+parts:
+  # step 1
+  sensor: {part: spike-force-sensor}
+  # step 2
+  side_pin_l1: {part: pin-friction, color: black}
+  side_pin_l2: {part: pin-friction, color: black}
+  side_pin_r1: {part: pin-friction, color: black}
+  side_pin_r2: {part: pin-friction, color: black}
+  # step 3
+  block_l: {part: beam-3x3-block, color: magenta}
+  block_r: {part: beam-3x3-block, color: magenta}
+  # step 4
+  eye_pin_l: {part: axle-pin, color: tan}
+  eye_pin_r: {part: axle-pin, color: tan}
+  button_axle: {part: axle-3, color: yellow}
+  # step 5
+  eye_l: {part: brick-2x2-round, color: white}
+  eye_r: {part: brick-2x2-round, color: white}
+  eye_tile_l: {part: tile-2x2-round-hole, color: white}
+  eye_tile_r: {part: tile-2x2-round-hole, color: white}
+  # step 6
+  pupil_l: {part: tile-1x1-round, color: black}
+  pupil_r: {part: tile-1x1-round, color: black}
+  # step 8
+  bumper_brick: {part: brick-2x4-axle-holes, color: magenta}
+  # step 9
+  bumper_slope: {part: brick-curved-6x2, color: black}
+  bumper_tile: {part: tile-2x2-round, color: black}
+
+anchor: base/hub
+
+connect:
+  - {use: base, as: base}
+
+  # step 1 (page 3) shows the force sensor alone. A part's step is that of its
+  # first connection, so the sensor arrives with its pins in step 2.
+  - {step: true}
+
+  # step 2 (page 4): two black pins in the vertical pair of holes at the back
+  # end of each side of the sensor
+  - {insert: side_pin_l1.a, into: sensor.left[3], step: true}
+  - {insert: side_pin_l2.a, into: sensor.left[4]}
+  - {insert: side_pin_r1.a, into: sensor.right[3]}
+  - {insert: side_pin_r2.a, into: sensor.right[4]}
+
+  # step 3 (page 5): a magenta 3 x 3 block on each pair of pins by the top and
+  # bottom holes of its middle row
+  - {mount: block_l.hole[6], on: side_pin_l1.b, step: true}
+  - {mount: block_l.hole[4], on: side_pin_l2.b}
+  - {mount: block_r.hole[6], on: side_pin_r1.b}
+  - {mount: block_r.hole[4], on: side_pin_r2.b}
+
+  # step 4 (page 6): a tan axle pin in the top front hole of each side, axle
+  # out, and a yellow 3 axle in the button
+  - {insert: eye_pin_l.pin, into: sensor.left[1], step: true}
+  - {insert: eye_pin_r.pin, into: sensor.right[1]}
+  - {insert: button_axle, into: sensor.front[1], at: 0.5}
+
+  # step 5 (page 7): two eyes, each a white 2 x 2 round brick with a white
+  # round tile with hole on top. TDL has no stud joints, so the tiles are
+  # placed with the bricks in step 7.
+  # step 6 (page 8): a black 1 x 1 round tile in the hole of each eye tile
+  # step 7 (page 9): the eyes go on the tan axle pins
+  - {mount: eye_l.hole[1], on: eye_pin_l.axle, step: true}
+  - {mount: eye_r.hole[1], on: eye_pin_r.axle}
+  - {place: eye_tile_l, pose: {pos: [-3.8, -2.5, -11.0], rot: [-90, -90, 0]}}
+  - {place: pupil_l, pose: {pos: [-4.2, -2.5, -11.0], rot: [-90, -90, 0]}}
+  - {place: eye_tile_r, pose: {pos: [3.8, -2.5, -11.0], rot: [90, -90, 0]}}
+  - {place: pupil_r, pose: {pos: [4.2, -2.5, -11.0], rot: [90, -90, 0]}}
+
+  # step 8 (page 10): a magenta 2 x 4 brick with axle holes
+  # step 9 (page 11): a black 6 x 2 curved slope on the brick and a black
+  # 2 x 2 round tile on the slope's top studs
+  # step 10 (page 12): the brick goes on the yellow axle by its middle axle
+  # hole, standing on end with its studs forward. TDL has no stud joints, so
+  # the slope and the round tile are placed: the slope's stud end on the
+  # brick's lower two rows of studs, the curve rising above the brick, and the
+  # tile on the slope's studs.
+  - {mount: bumper_brick.hole[6], on: button_axle, at: 2.2, spin: 90, step: true}
+  - {place: bumper_slope, pose: {pos: [0.0, -0.5, -15.4], rot: [90, 0, 180]}}
+  - {place: bumper_tile, pose: {pos: [0.0, -0.5, -15.9], rot: [90, 0, 90]}}
+
+  # step 11 (page 13): the bumper goes on the four front pins of the hub. The
+  # inner rear corner holes of the magenta blocks take the pins.
+  - {mount: block_l.hole[1], on: base/front_pin_2.b, step: true}
+  - {mount: block_l.hole[3], on: base/front_pin_1.b}
+  - {mount: block_r.hole[7], on: base/front_pin_4.b}
+  - {mount: block_r.hole[9], on: base/front_pin_3.b}
+
+electronics:
+  hub: base/hub
+  ports: {A: base/motor_a, B: base/motor_b, C: sensor}

@@ -1,0 +1,18 @@
+tdl: 0.1
+name: Coach
+
+# The finished model is the one book.
+
+imports:
+  book1: book1.tdl.yaml
+
+parts: {}
+
+anchor: model/hip
+
+connect:
+  - {use: book1, as: model}
+
+electronics:
+  hub: model/hub
+  ports: {B: model/motor_l, F: model/motor_r}

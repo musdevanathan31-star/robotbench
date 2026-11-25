@@ -38,3 +38,20 @@ def test_build_pdf(gpu, tmp_path):
     out = build_pdf(load(EXAMPLES / "reduction.tdl.yaml"), tmp_path / "steps.pdf")
     data = out.read_bytes()
     assert data.startswith(b"%PDF") and data.count(b"/Type /Page") >= 10
+
+
+def test_placed_part_arrives_in_its_place_step(ldraw):
+    from technik.parts.catalog import Catalog
+    from technik.render.instructions import part_steps
+    from technik.tdl.assemble import build
+    from technik.tdl.parse import parse_text
+
+    text = (
+        "tdl: 0.1\nparts:\n  beam: {part: beam-5}\n  pin: {part: pin-friction}\n"
+        "  loose: {part: beam-3}\nconnect:\n  - {insert: pin.a, into: beam.hole[1], step: true}\n"
+        "  - {step: true}\n  - {place: loose, pose: {pos: [0, -3, 0]}, step: true}\n"
+    )
+    doc, diags = parse_text(text)
+    steps = part_steps(build(doc, Catalog(ldraw), diags))
+    assert steps["loose"] == 3
+    assert steps["pin"] == 1

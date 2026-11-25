@@ -1,0 +1,14 @@
+tdl: 0.1
+name: Ideas the LEGO Way
+
+# The finished model is the one book.
+
+imports:
+  book1: book1.tdl.yaml
+
+parts: {}
+
+anchor: model/base
+
+connect:
+  - {use: book1, as: model}

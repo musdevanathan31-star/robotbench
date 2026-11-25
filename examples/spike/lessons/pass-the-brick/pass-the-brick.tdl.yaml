@@ -1,0 +1,16 @@
+tdl: 0.1
+name: Pass the Brick
+
+# The full model. The model has one book, so this file copies book 1.
+
+imports:
+  book1: book1.tdl.yaml
+
+anchor: book1/hub
+
+connect:
+  - {use: book1, as: book1}
+
+electronics:
+  hub: book1/hub
+  ports: {F: book1/motor}

@@ -1,0 +1,144 @@
+tdl: 0.1
+name: Break Dance (book 1)
+
+# The hub lies flat with its screen up, in its own LDraw axes: long sides
+# along Z, the button end at -Z, ports A, C and E on the -X side. The legs
+# hang on axles in the -X side and lean toward +Z. Hub, legs and the book 2
+# body form a four-bar linkage driven by the link. The leg angles are the
+# pose where the link fits (right leg -67) and the tops of both legs are
+# 4 studs apart, the spacing of the H-beam holes book 2 puts on them (left
+# leg -87.25).
+
+parts:
+  hub: {part: spike-hub}
+  # steps 1 and 2: black 3x3 block with two gray 4-pin connectors
+  block: {part: beam-3x3-block, color: black}
+  top_conn: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  side_conn: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  # steps 3 and 4
+  hub_pin: {part: pin-friction, color: black}
+  leg_motor: {part: spike-medium-motor}
+
+  # step 5: crank ball and the two leg axles
+  crank_ball: {part: pin-towball, color: black}
+  right_hip_axle: {part: axle-3, color: black}
+  left_hip_axle: {part: axle-3, color: black}
+
+  # steps 6 to 11: right leg
+  right_arm: {part: beam-2-axle, color: medium-azure}
+  right_arm_pin: {part: pin-friction, color: black}
+  right_arm_axle_pin: {part: axle-pin, color: tan}
+  right_leg: {part: beam-13, color: medium-azure}
+  right_top_axle: {part: axle-4, color: black}
+  right_top_bush: {part: bush, color: light-bluish-gray}
+  right_leg_ball: {part: pin-towball, color: black}
+  rod: {part: link-6, color: dark-bluish-gray}
+
+  # step 13
+  right_foot: {part: brick-2x4-axle-holes, color: blue}
+
+  # steps 14 to 17: left leg
+  left_arm: {part: beam-2-axle, color: medium-azure}
+  left_arm_pin: {part: pin-friction, color: black}
+  left_arm_axle_pin: {part: axle-pin, color: tan}
+  left_leg: {part: beam-13, color: medium-azure}
+  left_top_axle: {part: axle-4, color: black}
+  left_top_bush: {part: bush, color: light-bluish-gray}
+
+  # step 18
+  left_foot: {part: brick-2x4-axle-holes, color: blue}
+
+anchor: hub
+
+connect:
+  - {place: hub, pose: {pos: [0, 0, 0], rot: [0, 0, 0]}}
+
+  # step 1 (page 4): a gray connector's two lower pins go into two corner
+  # holes on one side of the black block
+  - {insert: top_conn.pin[1], into: block.hole[1], step: true}
+  - {insert: top_conn.pin[3], into: block.hole[3]}
+
+  # step 2 (page 5): second gray connector on the block's face, in the + holes
+  - {insert: side_conn.pin[1], into: block.hole[2], step: true}
+  - {insert: side_conn.pin[3], into: block.hole[8]}
+
+  # step 3 (page 6): the block goes on the hub's button end
+  - {insert: side_conn.pin[2], into: hub.front[1], step: true}
+  - {insert: side_conn.pin[4], into: hub.front[3]}
+
+  # step 3 (page 6): a black pin down into the hub's top corner hole next to
+  # the block
+  - {insert: hub_pin.a, into: hub.top[1]}
+
+  # step 4 (page 7): the medium motor lies on its side on the three pins,
+  # output toward the ports side, body past the button end
+  - {mount: leg_motor.right[1], on: hub_pin.b, angle: 180, step: true}
+  - {mount: leg_motor.right[3], on: top_conn.pin[4]}
+  - {mount: leg_motor.right[4], on: top_conn.pin[2]}
+
+  # step 5 (page 8): towball pin in a pin hole of the motor hub; two black
+  # axles 3 in the bottom holes of the two vertical columns on the hub's
+  # port side
+  - {insert: crank_ball.pin, into: leg_motor.output_pin[2], step: true}
+  - {insert: right_hip_axle, into: hub.left[3], at: 0.5}
+  - {insert: left_hip_axle, into: hub.left[8], at: 0.5}
+
+  # step 6 (page 9) shows the 2L liftarm; it is written in step 7
+  - {step: true}
+
+  # step 7 (page 10): black pin in the liftarm's round hole, tan axle pin in
+  # its cross hole
+  - {insert: right_arm_pin.a, into: right_arm.hole[2], step: true}
+  - {insert: right_arm_axle_pin.axle, into: right_arm.hole[1], side: "-"}
+
+  # step 8 (page 11): beam 13 on both pins, holes 10 and 11
+  - {mount: right_leg.hole[10], on: right_arm_axle_pin.pin, step: true}
+  - {mount: right_leg.hole[11], on: right_arm_pin.b}
+
+  # step 9 (page 12): black axle 4 through the beam's end hole, bush on the
+  # front end
+  - {insert: right_top_axle, into: right_leg.hole[13], at: 2.5, step: true}
+  - {mount: right_top_bush, on: right_top_axle, at: 3.5}
+
+  # step 10 (page 13): towball pin in hole 6, ball to the front
+  - {insert: right_leg_ball.pin, into: right_leg.hole[6], side: "-", step: true}
+
+  # step 11 (page 14): the black link goes on the towball. The catalog has no
+  # ball socket connectors on link-6, so step 12 places it with a pose.
+  - {step: true}
+
+  # step 12 (page 15): the leg's bottom hole goes on the axle near the E
+  # port; the link's other end snaps on the motor's crank ball. The leg angle
+  # (-67) puts the two ball centers 100 LDU apart, the link's socket spacing.
+  # The pose puts the link's first socket on the leg's ball and its second
+  # socket on the crank ball, socket axes along X.
+  - {mount: right_leg.hole[1], on: right_hip_axle, at: 1.5, side: "-", angle: -67, step: true}
+  - {place: rod, pose: {pos: [-5, -5.103, -2.046], rot: [180, 4.6, 90]}}
+
+  # step 13 (page 16): blue brick on the axle end, through its end axle hole
+  - {mount: right_foot.hole[9], on: right_hip_axle, at: 2.7, step: true}
+
+  # step 14 (page 17) shows the second liftarm
+  - {step: true}
+
+  # step 15 (page 18)
+  - {insert: left_arm_pin.a, into: left_arm.hole[2], step: true}
+  - {insert: left_arm_axle_pin.axle, into: left_arm.hole[1], side: "-"}
+
+  # step 16 (page 19)
+  - {mount: left_leg.hole[10], on: left_arm_axle_pin.pin, step: true}
+  - {mount: left_leg.hole[11], on: left_arm_pin.b}
+
+  # step 17 (page 20)
+  - {insert: left_top_axle, into: left_leg.hole[13], at: 2.5, step: true}
+  - {mount: left_top_bush, on: left_top_axle, at: 3.5}
+
+  # step 18 (pages 21 and 22): the second leg on the other axle, blue brick on
+  # the axle end
+  - {mount: left_leg.hole[1], on: left_hip_axle, at: 1.5, side: "-", angle: -87.25, step: true}
+  - {mount: left_foot.hole[9], on: left_hip_axle, at: 2.7}
+
+electronics:
+  hub: hub
+  # book 2 page 18: the leg motor is on port B
+  ports: {B: leg_motor}

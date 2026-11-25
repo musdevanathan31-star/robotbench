@@ -1,0 +1,300 @@
+tdl: 0.1
+name: Track Your Packages, cart (book 2)
+
+# Book 2 builds the package cart on an azure 11 x 15 frame and joins it to
+# the two pieces from book 1 (book1.tdl.yaml, imported as pk). TDL step N is
+# book step N (step N on page N + 2).
+#
+# Frame coordinates (LDraw axes, -Y up): long sides along Z. The frame's -Z
+# end carries the drive side: the yellow 7L axle with the left wheel, the
+# magenta 11L rail and the 36-tooth gear. Motor A (port C) drives the 7L
+# axle through a 9L axle, a white joiner and a 12-tooth gear. Motor B
+# (port A) sits on the rail and turns the blue pusher brick.
+#
+# Not matched to the book:
+# - Steps 9 and 10: the yellow 3L beams are put on the frame pins first and
+#   motor A joins them in step 10; the book puts the beams on the motor in
+#   step 9. The finished positions are the same.
+# - Step 19 only shows the 9L axle; it is first connected in step 20.
+# - Step 31: the slider from book 1 is placed with a pose next to the black
+#   3x3 block of step 24. The book pushes the H-beam onto that block's pins;
+#   with that joint the solver could not close the loop, so the slider's
+#   exact position is approximate.
+# - Step 36: the base from book 1 is held by its own place statement in
+#   book1.tdl.yaml, chosen so the two gray bush pins of the base reach the
+#   magenta blocks' corner holes. The joints are declared here and validate.
+# - Hole choices that are estimates: the rail pin holes (step 14), the black
+#   block holes (steps 15, 17), the cover frame holes (steps 33 and 34) and
+#   the motor B face (step 28).
+# - Step 3: the black joiners on the 9L axle are drawn with a perpendicular
+#   pin hole; axle-joiner-ridged (6538a) stands in for them.
+# - Hub ports: motor A on C and motor B on A, read from the cable picture on
+#   page 39; uncertain.
+
+imports:
+  packages: book1.tdl.yaml
+
+parts:
+  frame: {part: frame-11x15, color: medium-azure}
+  fpin_a: {part: pin-friction, color: black}
+  fpin_b: {part: pin-friction, color: black}
+  lpin_a: {part: pin-friction, color: black}
+  lpin_b: {part: pin-friction, color: black}
+  rpin_a: {part: pin-friction, color: black}
+  rpin_b: {part: pin-friction, color: black}
+  lblock: {part: beam-3x3-block, color: magenta}
+  rblock: {part: beam-3x3-block, color: magenta}
+  long_axle: {part: axle-9, color: light-bluish-gray}
+  ljoin: {part: axle-joiner-ridged, color: black}
+  rjoin: {part: axle-joiner-ridged, color: black}
+  raxle: {part: axle-3, color: yellow}
+  lpin_1: {part: pin-friction, color: black}
+  lpin_2: {part: pin-friction, color: black}
+  lpin_3: {part: pin-friction, color: black}
+  rpin_1: {part: pin-friction, color: black}
+  rpin_2: {part: pin-friction, color: black}
+  rpin_3: {part: pin-friction, color: black}
+  laxle: {part: axle-7, color: yellow}
+  beam_1: {part: beam-15, color: black}
+  beam_2: {part: beam-15, color: black}
+  beam_3: {part: beam-15, color: black}
+  beam3_pin_7: {part: pin-friction, color: black}
+  beam3_pin_9: {part: pin-friction, color: black}
+  motor_a: {part: spike-medium-motor}
+  ma_pin_a: {part: pin-friction, color: black}
+  ma_pin_b: {part: pin-friction, color: black}
+  ma_beam_a: {part: beam-3, color: yellow}
+  ma_beam_b: {part: beam-3, color: yellow}
+  lrim: {part: wheel-18, color: white}
+  ltire: {part: tire-23, color: black}
+  rrim: {part: wheel-18, color: white}
+  rtire: {part: tire-23, color: black}
+  lbush: {part: bush, color: light-bluish-gray}
+
+  rail: {part: beam-11, color: magenta}
+  rail_pin_11: {part: pin-friction, color: black}
+  rail_pin_1: {part: pin-friction, color: black}
+  rail_pin_3: {part: pin-friction, color: black}
+  rail_pin_5: {part: pin-friction, color: black}
+  rail_pin_7: {part: pin-friction, color: black}
+  rail_pin_8: {part: pin-friction, color: black}
+  rail_pin_10: {part: pin-friction, color: black}
+  rail_t: {part: beam-T-3x3, color: black}
+  rail_block_a: {part: beam-3x3-block, color: black}
+  rail_block_b: {part: beam-3x3-block, color: black}
+  t_pin_low: {part: pin-friction, color: black}
+  t_pin_high: {part: pin-friction, color: black}
+  block_a_pin_1: {part: pin-friction, color: black}
+  block_a_pin_3: {part: pin-friction, color: black}
+  block_b_pin_1: {part: pin-friction, color: black}
+  block_b_pin_3: {part: pin-friction, color: black}
+  drive_axle: {part: axle-9, color: light-bluish-gray}
+  drive_joiner: {part: axle-joiner, color: white}
+  drive_end: {part: axle-3, color: yellow}
+  drive_beam: {part: beam-3, color: yellow}
+  drive_gear: {part: gear-12-double-bevel, color: black}
+  post_block: {part: beam-3x3-block, color: black}
+  post_pin_1: {part: pin-friction, color: black}
+  post_pin_3: {part: pin-friction, color: black}
+  post_pin_7: {part: pin-friction, color: black}
+  post_pin_9: {part: pin-friction, color: black}
+  motor_b: {part: spike-medium-motor}
+  mb_axle: {part: axle-2, color: red}
+  mb_axle_pin: {part: axle-pin, color: tan}
+  mb_gear: {part: gear-12-double-bevel, color: black}
+  mb_clip: {part: cross-block-1x2, color: magenta}
+  mb_pin_a: {part: pin-friction, color: black}
+  mb_pin_b: {part: pin-friction, color: black}
+  pusher: {part: brick-2x4-axle-holes, color: blue}
+  pusher_pin_a: {part: axle-pin, color: tan}
+  pusher_pin_b: {part: axle-pin, color: tan}
+  cover_beam: {part: beam-5, color: magenta}
+  cover_pin_a: {part: pin-friction, color: black}
+  cover_pin_b: {part: pin-friction, color: black}
+  cover: {part: frame-5x7, color: black}
+  big_gear: {part: gear-36-double-bevel, color: light-bluish-gray}
+
+anchor: frame
+
+connect:
+  - {place: frame, pose: {pos: [0, 0, 0], rot: [0, 0, 0]}}
+
+  # step 1 (page 3): pins in the frame: two at the near long side, two in each short end
+  - {insert: fpin_a.a, into: frame.hole[22], step: true}
+  - {insert: fpin_b.a, into: frame.hole[26]}
+  - {insert: lpin_a.a, into: frame.hole[2]}
+  - {insert: lpin_b.a, into: frame.hole[4]}
+  - {insert: rpin_a.a, into: frame.hole[39], side: "-"}
+  - {insert: rpin_b.a, into: frame.hole[41], side: "-"}
+
+  # step 2 (page 4): magenta 3x3 blocks on the short-end pins
+  - {mount: lblock.hole[7], on: lpin_a.b, step: true}
+  - {mount: lblock.hole[9], on: lpin_b.b}
+  - {mount: rblock.hole[7], on: rpin_a.b}
+  - {mount: rblock.hole[9], on: rpin_b.b}
+
+  # step 3 (page 5): gray 9L axle with a black joiner on each end
+  - {mount: rjoin.hole[1], on: long_axle, at: 8.5, step: true}
+  - {mount: ljoin.hole[1], on: long_axle, at: 0.5, side: "-"}
+
+  # step 4 (page 6): yellow 3L axle through the far end into the near joiner
+  - {insert: raxle, into: [frame.hole[43], rjoin.hole[2]], at: [1.5, 0.5], flip: true, step: true}
+
+  # step 5 (page 7): six pins up in the short ends, yellow 7L axle through the -Z end
+  - {insert: lpin_1.a, into: frame.hole[11], step: true}
+  - {insert: lpin_2.a, into: frame.hole[9]}
+  - {insert: lpin_3.a, into: frame.hole[7]}
+  - {insert: rpin_1.a, into: frame.hole[48]}
+  - {insert: rpin_2.a, into: frame.hole[46]}
+  - {insert: rpin_3.a, into: frame.hole[44]}
+  - {insert: laxle, into: frame.hole[6], at: 6.5}
+
+  # step 6 (page 8): three black 15L beams across the frame
+  - {mount: beam_1.hole[1], on: lpin_1.b, step: true}
+  - {mount: beam_1.hole[15], on: rpin_1.b}
+  - {mount: beam_2.hole[1], on: lpin_2.b}
+  - {mount: beam_2.hole[15], on: rpin_2.b}
+  - {mount: beam_3.hole[1], on: lpin_3.b}
+  - {mount: beam_3.hole[15], on: rpin_3.b}
+
+  # step 7 (page 9): two pins up in the third 15L beam
+  - {insert: beam3_pin_7.a, into: beam_3.hole[7], step: true}
+  - {insert: beam3_pin_9.a, into: beam_3.hole[9]}
+
+  # step 8 (page 10): pins in motor A's back side holes
+  - {insert: ma_pin_a.a, into: motor_a.right[5], step: true}
+  - {insert: ma_pin_b.a, into: motor_a.right[6]}
+
+  # step 9 (page 11): yellow 3L beams (put on the frame pins here, see header)
+  - {mount: ma_beam_a.hole[1], on: fpin_a.b, angle: 270, step: true}
+  - {mount: ma_beam_b.hole[1], on: fpin_b.b, angle: 270}
+
+  # step 10 (page 12): motor A goes on the frame
+  - {insert: ma_pin_a.b, into: ma_beam_b.hole[3], step: true}
+  - {insert: ma_pin_b.b, into: ma_beam_a.hole[3]}
+  - {insert: beam3_pin_7.b, into: motor_a.right[2]}
+  - {insert: beam3_pin_9.b, into: motor_a.right[1]}
+
+  # step 11 (page 13): tires on the rims
+  - {mount: ltire.tire, on: lrim.rim, step: true}
+  - {mount: rtire.tire, on: rrim.rim}
+
+  # step 12 (page 14): wheels on both axles, bush on the 7L axle
+  - {mount: lrim.center, on: laxle, at: 5.5, step: true}
+  - {mount: lbush, on: laxle, at: 4.5}
+  - {mount: rrim.center, on: raxle, at: 2.5}
+
+  # step 13 (page 15): magenta 11L rail with a pin in its end hole
+  - {insert: rail_pin_11.a, into: rail.hole[11], step: true}
+
+  # step 14 (page 16): six pins in the rail
+  - {insert: rail_pin_1.a, into: rail.hole[1], side: "-", step: true}
+  - {insert: rail_pin_3.a, into: rail.hole[3], side: "-"}
+  - {insert: rail_pin_5.a, into: rail.hole[5], side: "-"}
+  - {insert: rail_pin_7.a, into: rail.hole[7], side: "-"}
+  - {insert: rail_pin_8.a, into: rail.hole[8], side: "-"}
+  - {insert: rail_pin_10.a, into: rail.hole[10], side: "-"}
+
+  # step 15 (page 17): black T-beam and two black 3x3 blocks on the rail pins
+  - {mount: rail_t.hole[5], on: rail_pin_1.b, step: true}
+  - {mount: rail_t.hole[1], on: rail_pin_3.b}
+  - {mount: rail_block_a.hole[7], on: rail_pin_5.b}
+  - {mount: rail_block_a.hole[9], on: rail_pin_7.b}
+  - {mount: rail_block_b.hole[7], on: rail_pin_8.b}
+  - {mount: rail_block_b.hole[9], on: rail_pin_10.b}
+
+  # step 16 (page 18): two pins in the T-beam
+  - {insert: t_pin_low.a, into: rail_t.hole[3], step: true}
+  - {insert: t_pin_high.a, into: rail_t.hole[2]}
+
+  # step 17 (page 19): pins up in the two blocks
+  - {insert: block_a_pin_1.a, into: rail_block_a.hole[2], side: "-", step: true}
+  - {insert: block_a_pin_3.a, into: rail_block_a.hole[8], side: "-"}
+  - {insert: block_b_pin_1.a, into: rail_block_b.hole[2], side: "-"}
+  - {insert: block_b_pin_3.a, into: rail_block_b.hole[8], side: "-"}
+
+  # step 18 (page 20): the rail goes on the 7L axle
+  - {mount: rail.hole[2], on: laxle, at: 3.5, angle: 0, step: true}
+
+  # step 19 (page 21): the gray 9L axle (shown alone)
+  - {step: true}
+
+  # step 20 (page 22): yellow 3L axle and white joiner on the 9L axle
+  - {mount: drive_joiner.hole[2], on: drive_axle, at: 9, step: true}
+  - {insert: drive_end, into: drive_joiner.hole[1], at: 0.5}
+
+  # step 21 (page 23): the 9L axle goes into motor A's back output
+  - {insert: drive_axle, into: motor_a.output_back, at: 0, step: true}
+
+  # step 22 (page 24): yellow 3L beam on the T-beam pins and the 3L axle, 12-tooth gear on the axle
+  - {mount: drive_beam.hole[1], on: drive_end, at: 1.5, step: true}
+  - {mount: drive_beam.hole[2], on: t_pin_high.b}
+  - {mount: drive_beam.hole[3], on: t_pin_low.b}
+  - {mount: drive_gear, on: drive_end, at: 2.5}
+
+  # step 23 (page 25): black 3x3 block with four pins
+  - {insert: post_pin_1.a, into: post_block.hole[1], step: true}
+  - {insert: post_pin_3.a, into: post_block.hole[3]}
+  - {insert: post_pin_7.a, into: post_block.hole[7]}
+  - {insert: post_pin_9.a, into: post_block.hole[9]}
+
+  # step 24 (page 26): the block goes on the third 15L beam
+  - {insert: post_pin_7.b, into: beam_3.hole[3], step: true}
+  - {insert: post_pin_9.b, into: beam_3.hole[5]}
+
+  # step 25 (page 27): motor B with a red 2L axle in its back output and a tan axle pin in its side
+  - {insert: mb_axle, into: motor_b.output_back, at: 0.5, step: true}
+  - {insert: mb_axle_pin.pin, into: motor_b.right[5]}
+
+  # step 26 (page 28): 12-tooth gear, magenta clip and two pins on motor B
+  - {mount: mb_gear, on: mb_axle, at: 1.5, step: true}
+  - {mount: mb_clip.hole[1], on: mb_axle_pin.axle}
+  - {insert: mb_pin_a.a, into: motor_b.right[1]}
+  - {insert: mb_pin_b.a, into: motor_b.right[3]}
+
+  # step 27 (page 29): the model is turned; no parts
+  - {step: true}
+
+  # step 28 (page 30): motor B goes on the pins of the second black block
+  - {mount: motor_b.left[1], on: block_b_pin_3.b, step: true}
+  - {mount: motor_b.left[3], on: block_b_pin_1.b}
+
+  # step 29 (page 31): two tan axle pins in the blue brick
+  - {insert: pusher_pin_a.axle, into: pusher.hole[3], step: true}
+  - {insert: pusher_pin_b.axle, into: pusher.hole[9]}
+
+  # step 30 (page 32): the brick goes on motor B's output
+  - {insert: pusher_pin_a.pin, into: motor_b.output_pin[1], step: true}
+  - {insert: pusher_pin_b.pin, into: motor_b.output_pin[3]}
+
+  # step 31 (page 33): the slider from book 1
+  - {use: packages, as: pk, pose: {pos: [1, -7, -3], rot: [0, 0, 90]}, step: true}
+
+  # step 32 (page 34): magenta 5L beam with two pins
+  - {insert: cover_pin_a.a, into: cover_beam.hole[1], step: true}
+  - {insert: cover_pin_b.a, into: cover_beam.hole[5]}
+
+  # step 33 (page 35): black 5x7 frame on the 5L beam
+  - {insert: cover_pin_a.b, into: cover.hole[6], step: true}
+  - {insert: cover_pin_b.b, into: cover.hole[14]}
+
+  # step 34 (page 36): the frame goes on motor B's pins
+  - {mount: cover.hole[1], on: mb_pin_a.b, step: true}
+  - {mount: cover.hole[8], on: mb_pin_b.b}
+
+  # step 35 (page 37): 36-tooth gear on the 7L axle, in mesh with the 12-tooth gear
+  - {mount: big_gear, on: laxle, at: 0.5, step: true}
+
+  # step 36 (page 38): the base from book 1; its bush pins go into the magenta blocks
+  - {insert: pk/hub_l_top_pin.b, into: rblock.hole[1], step: true}
+  - {insert: pk/far_l_top_pin.b, into: lblock.hole[3]}
+
+  # step 37 (page 39): cables to the hub; no parts
+  - {step: true}
+
+  # step 38 (page 40): finished model; no parts
+  - {step: true}
+
+electronics:
+  hub: pk/hub
+  ports: {A: motor_b, C: motor_a}

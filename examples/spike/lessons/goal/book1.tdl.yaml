@@ -1,0 +1,117 @@
+tdl: 0.1
+name: Goal, book 1 (kicker)
+
+# Book 1 of Goal: the hub stands on its button end on two bent beams, a
+# medium motor is pinned to the hub's yellow bottom, and a brick-built kicker
+# hangs from a 3 axle in the motor output. TDL step N is book step N
+# (12 steps, pages 4 to 15).
+#
+# The hub is placed turned 90 degrees about X so the model stands upright:
+# the hub's speaker end (front, -Z) is down and its yellow bottom faces +Z.
+# The motor is pinned to the yellow bottom; its output points toward the
+# hub's +X side (ports B, D, F).
+
+parts:
+  hub: {part: spike-hub}
+  # step 1
+  foot_pin_1: {part: pin-friction, color: black}
+  foot_pin_2: {part: pin-friction, color: black}
+  foot_pin_3: {part: pin-friction, color: black}
+  foot_pin_4: {part: pin-friction, color: black}
+  # step 2
+  foot_left: {part: beam-bent-3x7, color: black}
+  foot_right: {part: beam-bent-3x7, color: black}
+  # step 3
+  motor_pin_1: {part: pin-friction, color: black}
+  motor_pin_2: {part: pin-friction, color: black}
+  cable_axle_pin: {part: axle-pin, color: tan}
+  # step 4
+  motor_pin_3: {part: pin-friction, color: black}
+  cable_block: {part: cross-block-1x2, color: magenta}
+  # step 5
+  motor: {part: spike-medium-motor}
+  # step 6
+  kicker_axle: {part: axle-3, color: yellow}
+  # steps 7 to 11: the kicker
+  kicker_plate: {part: "ldraw:3034", color: black}
+  kicker_round_brick: {part: brick-2x2-round, color: white}
+  kicker_brick_back: {part: brick-2x4-axle-holes, color: magenta}
+  kicker_slope: {part: brick-curved-6x2, color: black}
+  kicker_brick_hub: {part: brick-2x4-axle-holes, color: magenta}
+  kicker_blade: {part: "ldraw:42918", color: medium-azure}
+  kicker_round_plate: {part: plate-2x2-round-axle, color: medium-azure}
+
+anchor: hub
+
+connect:
+  # The hub is turned so the model stands on its feet: the speaker end down.
+  - {place: hub, pose: {pos: [0, 0, 0], rot: [90, 0, 0]}}
+
+  # step 1 (page 4): four black pins in the speaker end of the hub, in the top
+  # and bottom holes of both columns
+  - {insert: foot_pin_1.a, into: hub.front[1], step: true}
+  - {insert: foot_pin_2.a, into: hub.front[3]}
+  - {insert: foot_pin_3.a, into: hub.front[4]}
+  - {insert: foot_pin_4.a, into: hub.front[6]}
+
+  # step 2 (page 5): a black 3 x 7 bent beam on each column of pins by holes 4
+  # and 6 of its long arm, counted from the axle hole at its end. The short
+  # arms point away from each other and become the feet.
+  - {mount: foot_left.hole[4], on: foot_pin_1.b, step: true}
+  - {mount: foot_left.hole[6], on: foot_pin_2.b}
+  - {mount: foot_right.hole[4], on: foot_pin_3.b}
+  - {mount: foot_right.hole[6], on: foot_pin_4.b}
+
+  # step 3 (page 6), the hub standing on its feet: two black pins in the
+  # bottom face by the back end, in the corner hole on the +X side and the
+  # hole next to it, and a tan axle pin in the corner hole on the -X side
+  - {insert: motor_pin_1.a, into: hub.bottom[12], step: true}
+  - {insert: motor_pin_2.a, into: hub.bottom[11]}
+  - {insert: cable_axle_pin.pin, into: hub.bottom[9]}
+
+  # step 4 (page 7): a black pin lower on the +X edge of the bottom face, and
+  # a magenta cross block on the tan axle pin to hold the motor cable
+  - {insert: motor_pin_3.a, into: hub.bottom[6], step: true}
+  - {mount: cable_block.hole[1], on: cable_axle_pin.axle}
+
+  # step 5 (page 8): the medium motor goes on the three pins by its right
+  # face, output end up and the output facing the hub's +X side
+  - {mount: motor.right[1], on: motor_pin_1.b, step: true}
+  - {mount: motor.right[2], on: motor_pin_2.b}
+  - {mount: motor.right[5], on: motor_pin_3.b}
+
+  # step 6 (page 9): a yellow 3 axle in the motor output
+  - {insert: kicker_axle, into: motor.output, at: 0.5, step: true}
+
+  # steps 7 to 11 (pages 10 to 14): the kicker, built on its own from bricks
+  # on a black 2 x 8 plate. TDL has no stud joints, so the plate and the
+  # bricks are placed at their final pose on the motor axle; the two parts
+  # with axle holes on the 3 axle are mounted on it. The kicker hangs down
+  # from the axle, studs facing away from the motor.
+  # step 7 (page 10): the black 2 x 8 plate
+  - {place: kicker_plate, pose: {pos: [4.9, 1.0, 1.5], rot: [0, 0, 90]}, step: true}
+
+  # step 8 (page 11): a white 2 x 2 round brick on studs 3 and 4 of the plate
+  # and a magenta 2 x 4 brick on studs 5 to 8
+  - {place: kicker_round_brick, pose: {pos: [6.1, 0.0, 1.5], rot: [0, 0, 90]}, step: true}
+  - {place: kicker_brick_back, pose: {pos: [6.1, 3.0, 1.5], rot: [0, 0, 90]}}
+
+  # step 9 (page 12): a black 6 x 2 curved slope over both bricks, high end at
+  # the far end, and a magenta 2 x 4 brick on studs 1 and 2 that hangs 2 studs
+  # past the plate. Its end axle hole sits on the 3 axle.
+  - {place: kicker_slope, pose: {pos: [7.3, 4.0, 1.5], rot: [-90, 90, 0]}, step: true}
+  - {mount: kicker_brick_hub.hole[3], on: kicker_axle, at: 2.1}
+
+  # step 10 (page 13): an azure curved slope on top of the black one
+  - {place: kicker_blade, pose: {pos: [8.5, 3.0, 1.5], rot: [-90, 90, 0]}, step: true}
+
+  # step 11 (page 14): an azure 2 x 2 round plate with axle hole under the
+  # overhanging end of the magenta brick, on the 3 axle
+  - {mount: kicker_round_plate.hole[1], on: kicker_axle, at: 1.2, step: true}
+
+  # step 12 (page 15): the kicker goes on the 3 axle. It is already in place.
+  - {step: true}
+
+electronics:
+  hub: hub
+  ports: {A: motor}

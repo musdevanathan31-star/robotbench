@@ -1,0 +1,212 @@
+tdl: 0.1
+name: Automate It, book 2 (steps 1 to 24)
+
+# Book 2 of Automate It: a medium motor standing on its back end in two
+# stacked black 5 x 7 frames, a swing arm hung on the two motor axles, and
+# cranks with links that drive the arm. TDL step N is book step N.
+#
+# Only steps 1 to 24 (pages 3 to 26) are transcribed. Steps 25 to 58 (yellow
+# L beams, the azure L beams and the magenta 11 beam, the 15 beam tower with
+# the distance sensor, the two clear dishes, the azure curved panels, and
+# joining the assembly to book 1 in steps 56 to 58) are not in this file yet.
+#
+# Coordinates: frame_a lies flat at the origin, turned over (rot 180 about X)
+# so the motor stands above it in LDraw's -Y up. The motor axis runs along X.
+# The pinned short end of the frames is at +Z.
+#
+# The black 2 x 3 cross blocks of steps 1 and 2 are LDraw 32557 (not in the
+# catalog). Their hole choice is a best reading of pages 3 to 5: one pin in
+# the lower hole of the upright pair goes into the motor, the other pin in a
+# twin hole stays free under the frames.
+
+parts:
+  # steps 1 and 2
+  block_a: {part: "ldraw:32557", color: black}
+  block_a_pin_1: {part: pin-friction, color: black}
+  block_a_pin_2: {part: pin-friction, color: black}
+  block_b: {part: "ldraw:32557", color: black}
+  block_b_pin_1: {part: pin-friction, color: black}
+  block_b_pin_2: {part: pin-friction, color: black}
+  # step 3
+  motor: {part: spike-medium-motor}
+  # step 4
+  frame_a: {part: frame-5x7, color: black}
+  # step 5
+  frame_a_bush_1: {part: pin-3-bush, color: light-bluish-gray}
+  frame_a_bush_2: {part: pin-3-bush, color: light-bluish-gray}
+  # step 7
+  frame_b: {part: frame-5x7, color: black}
+  # step 8
+  frame_b_bush_1: {part: pin-3-bush, color: light-bluish-gray}
+  frame_b_bush_2: {part: pin-3-bush, color: light-bluish-gray}
+  frame_b_bush_3: {part: pin-3-bush, color: light-bluish-gray}
+  frame_b_bush_4: {part: pin-3-bush, color: light-bluish-gray}
+  # step 9
+  frame_pin_1: {part: pin-friction, color: black}
+  frame_pin_2: {part: pin-friction, color: black}
+  frame_pin_3: {part: pin-friction, color: black}
+  frame_pin_4: {part: pin-friction, color: black}
+  # step 11
+  out_axle: {part: axle-5, color: light-bluish-gray}
+  back_axle: {part: axle-7, color: yellow}
+  # steps 12 and 13
+  beam_a: {part: beam-5, color: magenta}
+  beam_a_pin_5: {part: pin-friction, color: black}
+  beam_a_pin_1: {part: pin-friction, color: black}
+  beam_a_pin_2: {part: pin-friction, color: black}
+  beam_a_pin_4: {part: pin-friction, color: black}
+  beam_b: {part: beam-5, color: magenta}
+  beam_b_pin_5: {part: pin-friction, color: black}
+  beam_b_pin_1: {part: pin-friction, color: black}
+  beam_b_pin_2: {part: pin-friction, color: black}
+  beam_b_pin_4: {part: pin-friction, color: black}
+  # step 15
+  top_block: {part: beam-3x3-block, color: magenta}
+  side_block: {part: beam-3x3-block, color: magenta}
+  gear: {part: gear-24, color: light-bluish-gray}
+  # steps 16 to 20: the swing arm
+  arm_beam: {part: beam-13, color: medium-azure}
+  arm_pin_1: {part: pin-friction, color: black}
+  arm_pin_2: {part: pin-friction, color: black}
+  arm_block: {part: beam-3x3-block, color: magenta}
+  arm_conn_front: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  arm_conn_back: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  arm_link_front: {part: beam-7, color: medium-azure}
+  arm_link_back: {part: beam-7, color: medium-azure}
+  # steps 21 to 24: cranks and links
+  crank_front: {part: beam-2-axle, color: medium-azure}
+  crank_back: {part: beam-2-axle, color: medium-azure}
+  crank_ball_front: {part: pin-towball, color: black}
+  crank_ball_back: {part: pin-towball, color: black}
+  rod_front: {part: link-6, color: black}
+  rod_back: {part: link-6, color: black}
+
+anchor: frame_a
+
+connect:
+  # steps 1 and 2 (pages 3 and 4): two black 2 x 3 cross blocks, each with a
+  # black pin in a hole of its upright pair and one in a hole of its twin pair
+  - {insert: block_a_pin_1.a, into: block_a.hole[2], step: true}
+  - {insert: block_a_pin_2.a, into: block_a.hole[3]}
+  - {insert: block_b_pin_1.a, into: block_b.hole[2], step: true}
+  - {insert: block_b_pin_2.a, into: block_b.hole[4]}
+
+  # step 3 (page 5): the medium motor goes on the blocks' upright pins by the
+  # two holes at the back end of its left face
+  - {mount: motor.right[5], on: block_a_pin_1.b, step: true}
+  - {mount: motor.right[6], on: block_b_pin_1.b}
+
+  # step 4 (page 6): a black 5 x 7 frame lying flat
+  - {place: frame_a, pose: {pos: [0, 0, 0], rot: [180, 0, 0]}, step: true}
+
+  # step 5 (page 7): two gray long pins with stop bush in side holes 2 and 4
+  # of one short end, bush outside
+  - {insert: frame_a_bush_1.a, into: frame_a.hole[2], side: "-", step: true}
+  - {insert: frame_a_bush_2.a, into: frame_a.hole[4], side: "-"}
+
+  # step 6 (page 8): the motor stands in the frame on its back end, its left
+  # face against the pinned short end, and the bush pins are pushed into the
+  # two holes at the back end of its right face
+  - {mount: motor.left[6], on: frame_a_bush_1.b, step: true}
+  - {mount: motor.left[5], on: frame_a_bush_2.b}
+
+  # step 7 (page 9): a second black 5 x 7 frame
+  # step 8 (page 10): gray bush pins in holes 2 and 4 of a short end and in
+  # side holes 6 and 10 of a long side
+  - {insert: frame_b_bush_1.b, into: frame_b.hole[2], step: true}
+  - {step: true}
+  - {insert: frame_b_bush_2.b, into: frame_b.hole[4]}
+  - {insert: frame_b_bush_3.b, into: frame_b.hole[6]}
+  - {insert: frame_b_bush_4.b, into: frame_b.hole[10]}
+
+  # step 9 (page 11): black pins standing in the four corners of the frame
+  - {insert: frame_pin_1.a, into: frame_b.hole[1], step: true}
+  - {insert: frame_pin_2.a, into: frame_b.hole[5]}
+  - {insert: frame_pin_3.a, into: frame_b.hole[16]}
+  - {insert: frame_pin_4.a, into: frame_b.hole[20]}
+
+  # step 10 (page 12): the second frame goes under the first on these pins
+  - {mount: frame_a.hole[1], on: frame_pin_1.b, step: true}
+  - {mount: frame_a.hole[5], on: frame_pin_2.b}
+  - {mount: frame_a.hole[16], on: frame_pin_3.b}
+  - {mount: frame_a.hole[20], on: frame_pin_4.b}
+
+  # step 11 (page 13): a gray 5 axle in the motor output and a yellow 7 axle
+  # in the axle hole on the other side of the motor
+  - {insert: out_axle, into: motor.output, at: 4.5, step: true}
+  - {insert: back_axle, into: motor.output_back, at: 0.5}
+
+  # step 12 (page 14): two magenta 5 beams, each with a black pin in end hole 5
+  - {insert: beam_a_pin_5.a, into: beam_a.hole[5], side: "-", step: true}
+  - {insert: beam_b_pin_5.a, into: beam_b.hole[5], side: "-"}
+
+  # step 13 (page 15): three black pins in holes 1, 2 and 4 of each beam,
+  # pointing the other way
+  - {insert: beam_a_pin_1.a, into: beam_a.hole[1], step: true}
+  - {insert: beam_a_pin_2.a, into: beam_a.hole[2]}
+  - {insert: beam_a_pin_4.a, into: beam_a.hole[4]}
+  - {insert: beam_b_pin_1.a, into: beam_b.hole[1]}
+  - {insert: beam_b_pin_2.a, into: beam_b.hole[2]}
+  - {insert: beam_b_pin_4.a, into: beam_b.hole[4]}
+
+  # step 14 (page 16): the beams stand against the motor's left face, the
+  # pins in holes 2 and 4 in the two columns of holes at the output end
+  - {insert: beam_a_pin_2.b, into: motor.left[1], step: true}
+  - {insert: beam_a_pin_4.b, into: motor.left[3]}
+  - {insert: beam_b_pin_2.b, into: motor.left[2]}
+  - {insert: beam_b_pin_4.b, into: motor.left[4]}
+
+  # step 15 (page 17): a magenta 3 x 3 block on the top pins, lying over the
+  # motor, a second one on the outward pins at the bottom of the beams, and a
+  # gray 24-tooth gear on the yellow axle next to the motor
+  - {mount: top_block.hole[1], on: beam_a_pin_1.b, step: true}
+  - {mount: top_block.hole[3], on: beam_b_pin_1.b}
+  - {mount: side_block.hole[1], on: beam_a_pin_5.b}
+  - {mount: side_block.hole[3], on: beam_b_pin_5.b}
+  - {mount: gear.center, on: back_axle, at: 1.5}
+
+  # step 16 (page 18): an azure 13 beam with black pins in holes 6 and 8
+  - {insert: arm_pin_1.a, into: arm_beam.hole[6], step: true}
+  - {insert: arm_pin_2.a, into: arm_beam.hole[8]}
+
+  # step 17 (page 19): a magenta 3 x 3 block on the pins, by the two holes on
+  # its center line along the beam
+  - {mount: arm_block.hole[2], on: arm_pin_1.b, step: true}
+  - {mount: arm_block.hole[8], on: arm_pin_2.b}
+
+  # step 18 (page 20): a gray 1 x 3 connector with four pins in the side holes
+  # at each end of the block, its free pins pointing along the beam
+  - {insert: arm_conn_back.pin[1], into: arm_block.hole[1], step: true}
+  - {insert: arm_conn_back.pin[3], into: arm_block.hole[3]}
+  - {insert: arm_conn_front.pin[1], into: arm_block.hole[7]}
+  - {insert: arm_conn_front.pin[3], into: arm_block.hole[9]}
+
+  # step 19 (page 21): an azure 7 beam on the free pins of one connector by
+  # holes 1 and 3
+  - {mount: arm_link_front.hole[1], on: arm_conn_front.pin[2], step: true}
+  - {mount: arm_link_front.hole[3], on: arm_conn_front.pin[4]}
+
+  # step 20 (page 22): the arm goes on the motor: hole 7 of the first 7 beam
+  # on the yellow axle outside the gear, and a second 7 beam on the gray
+  # axle and the other connector's pins. Both 7 beams turn freely on the
+  # axles, so the arm can swing about the motor axis.
+  - {mount: arm_link_front.hole[7], on: back_axle, at: 2.5, angle: 270, step: true}
+  - {mount: arm_link_back.hole[7], on: out_axle, at: 3.5}
+  - {mount: arm_link_back.hole[1], on: arm_conn_back.pin[2], side: "-"}
+  - {mount: arm_link_back.hole[3], on: arm_conn_back.pin[4]}
+
+  # step 21 (page 23): two azure 2-hole beams with an axle hole
+  # step 22 (page 24): a black towball pin in the round hole of each. The
+  # cranks are written in their step 24 position here.
+  # step 23 (page 25): a black link snapped on each towball
+  # step 24 (page 26): the 2-hole beams go on the outer ends of the yellow and
+  # gray axles, outside the 7 beams, as cranks
+  - {insert: crank_ball_front.pin, into: crank_front.hole[2], step: true}
+  - {insert: crank_ball_back.pin, into: crank_back.hole[2], side: "-"}
+  - {step: true}
+  # TDL has no ball joint, so the links are placed: each runs from its
+  # towball toward the swing arm, along the crank.
+  - {place: rod_front, pose: {pos: [-5, -7, 2], rot: [0, 0, -90]}, step: true}
+  - {place: rod_back, pose: {pos: [5, -7, 2], rot: [0, 0, -90]}}
+  - {mount: crank_front.hole[1], on: back_axle, at: 3.5, angle: 90, step: true}
+  - {mount: crank_back.hole[1], on: out_axle, at: 2.5, angle: 90}

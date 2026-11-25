@@ -1,0 +1,348 @@
+tdl: 0.1
+name: Design for Someone, book 1
+
+# Book 1 of the SPIKE Prime lesson model "Design for Someone": the hub stands
+# on its long side on the yellow 11 x 19 base plate, with a medium motor at
+# each end, two handles on the motors, a curved panel and a color sensor in
+# front, and two cable clips. TDL step N is book step N (36 steps, step N on
+# page N + 3). Steps 12, 30 and 36 add no parts.
+#
+# Coordinates are those of the base plate, in LDraw axes with -Y up. The
+# plate's back edge (hole row 1) is at -X and its front edge (row 11) at +X.
+# Plate hole n is in row k = (n - 1) % 11 + 1, counted from the back, and
+# position p = (n - 1) // 11 + 1 along the plate, counted from the -Z end.
+# In the book's front view (step 1) the -Z end is on the left.
+#
+# The hub's ports face up, its battery cover faces the front and its USB end
+# points to -Z. The hub stands one stud past the plate's back edge.
+#
+# The catalog's curved panel (11954) lacks the four pin holes in its bottom
+# face, which sit on the 1 x 3 pin connectors. Both panels are therefore
+# placed with a pose, as one-part subassemblies, because a part placed with
+# `place` loses its pose when another file imports this one. The front panel
+# is checked by the pins and H beams of steps 26 to 29. The magenta and black 3 x 3 blocks are also placed, because the book
+# adds them one step before the pins that hold them.
+
+parts:
+  plate: {part: frame-11x19-base, color: yellow}
+  # step 1: pins for the motors
+  pin_motor_l1: {part: pin-friction, color: black}
+  pin_motor_l3: {part: pin-friction, color: black}
+  pin_motor_r1: {part: pin-friction, color: black}
+  pin_motor_r3: {part: pin-friction, color: black}
+  # step 2
+  hub: {part: spike-hub}
+  pin_hub_l2: {part: pin-friction, color: black}
+  pin_hub_l3: {part: pin-friction, color: black}
+  pin_hub_r2: {part: pin-friction, color: black}
+  pin_hub_r3: {part: pin-friction, color: black}
+  # step 3
+  bent_l: {part: pin-connector-bent-4pins, color: light-bluish-gray}
+  bent_r: {part: pin-connector-bent-4pins, color: light-bluish-gray}
+  # step 5
+  conn_back_l: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  conn_back_r: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  # step 7
+  motor_l: {part: spike-medium-motor}
+  motor_r: {part: spike-medium-motor}
+  # steps 8 and 9
+  lbeam_l: {part: beam-L-2x4, color: yellow}
+  lbeam_r: {part: beam-L-2x4, color: yellow}
+  lpin_l2: {part: pin-friction, color: black}
+  lpin_l4: {part: pin-friction, color: black}
+  lpin_l5: {part: pin-friction, color: black}
+  lpin_r2: {part: pin-friction, color: black}
+  lpin_r4: {part: pin-friction, color: black}
+  lpin_r5: {part: pin-friction, color: black}
+  # step 11: cable clips
+  clip_axle_l: {part: axle-2, color: red}
+  clip_axle_r: {part: axle-2, color: red}
+  clip_l: {part: cross-block-1x2, color: magenta}
+  clip_r: {part: cross-block-1x2, color: yellow}
+  # step 13
+  pin_top_1: {part: pin-friction, color: black}
+  pin_top_2: {part: pin-friction, color: black}
+  pin_top_3: {part: pin-friction, color: black}
+  pin_top_4: {part: pin-friction, color: black}
+  # step 14
+  top_beam: {part: beam-13, color: medium-azure}
+  # steps 15 to 17: right handle
+  handle_r: {part: beam-bent-3x7, color: black}
+  handle_r_pin: {part: pin-friction, color: black}
+  handle_r_axle_pin: {part: axle-pin, color: tan}
+  handle_r_grip: {part: beam-3, color: yellow}
+  handle_r_shaft: {part: axle-pin-3-long-axle, color: black}
+  # steps 18 to 20: left handle
+  handle_l: {part: beam-bent-3x7, color: black}
+  handle_l_pin: {part: pin-friction, color: black}
+  handle_l_axle_pin: {part: axle-pin, color: tan}
+  handle_l_grip: {part: beam-3, color: yellow}
+  handle_l_shaft: {part: axle-pin-3-long-axle, color: black}
+  # step 21
+  block_l: {part: beam-3x3-block, color: magenta}
+  block_r: {part: beam-3x3-block, color: magenta}
+  # step 22
+  block_pin_1: {part: pin-3-friction, color: blue}
+  block_pin_2: {part: pin-3-friction, color: blue}
+  block_pin_3: {part: pin-3-friction, color: blue}
+  block_pin_4: {part: pin-3-friction, color: blue}
+  # step 23
+  top_bar: {part: beam-9, color: black}
+  # step 24
+  conn_front_l: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  conn_front_r: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  # step 26
+  edge_pin_6: {part: pin-friction, color: black}
+  edge_pin_8: {part: pin-friction, color: black}
+  edge_pin_12: {part: pin-friction, color: black}
+  edge_pin_14: {part: pin-friction, color: black}
+  sensor_pin_l: {part: pin-friction, color: black}
+  sensor_pin_r: {part: pin-friction, color: black}
+  # step 27
+  panel_pin_6: {part: pin-friction, color: black}
+  panel_pin_8: {part: pin-friction, color: black}
+  panel_pin_12: {part: pin-friction, color: black}
+  panel_pin_14: {part: pin-friction, color: black}
+  # step 28
+  color_sensor: {part: spike-color-sensor}
+  # step 29
+  hbeam_l: {part: beam-H-3x5, color: light-bluish-gray}
+  hbeam_r: {part: beam-H-3x5, color: light-bluish-gray}
+  # step 31
+  under_clip_l: {part: cross-block-1x2, color: blue}
+  under_clip_r: {part: cross-block-1x2, color: green}
+  under_axle_pin_l: {part: axle-pin, color: tan}
+  under_axle_pin_r: {part: axle-pin, color: tan}
+  # step 33
+  side_block_1: {part: beam-3x3-block, color: black}
+  side_block_2: {part: beam-3x3-block, color: black}
+  # step 34
+  side_pin_1a: {part: pin-friction, color: black}
+  side_pin_1b: {part: pin-friction, color: black}
+  side_pin_2a: {part: pin-friction, color: black}
+  side_pin_2b: {part: pin-friction, color: black}
+
+# The curved panels, placed with a pose (see above)
+subassemblies:
+  curved_panel:
+    parts:
+      panel: {part: panel-curved-3x11, color: medium-azure}
+    anchor: panel
+
+anchor: plate
+
+connect:
+  # step 1 (page 4): four pins in rows 1 and 3, three positions from each end
+  - {insert: pin_motor_l1.a, into: plate.hole[23], step: true}
+  - {insert: pin_motor_l3.a, into: plate.hole[25]}
+  - {insert: pin_motor_r1.a, into: plate.hole[177]}
+  - {insert: pin_motor_r3.a, into: plate.hole[179]}
+
+  # step 2 (page 5): pins in the two lower holes at each end of the hub's
+  # F D B side
+  - {insert: pin_hub_l2.a, into: hub.right[7], step: true}
+  - {insert: pin_hub_l3.a, into: hub.right[8]}
+  - {insert: pin_hub_r2.a, into: hub.right[2]}
+  - {insert: pin_hub_r3.a, into: hub.right[3]}
+
+  # step 3 (page 6): a bent pin connector at each end of the battery side,
+  # its free pins pointing the same way as the step 2 pins
+  - {insert: bent_l.pin[1], into: hub.bottom[11], step: true}
+  - {insert: bent_l.pin[2], into: hub.bottom[12]}
+  - {insert: bent_r.pin[1], into: hub.bottom[3]}
+  - {insert: bent_r.pin[2], into: hub.bottom[4]}
+
+  # step 4 (page 7): the hub goes on the plate, battery side to the front
+  - {insert: pin_hub_l2.b, into: plate.hole[57], step: true}
+  - {insert: pin_hub_l3.b, into: plate.hole[58]}
+  - {insert: pin_hub_r2.b, into: plate.hole[145]}
+  - {insert: pin_hub_r3.b, into: plate.hole[146]}
+  - {insert: bent_l.pin[3], into: plate.hole[48]}
+  - {insert: bent_l.pin[4], into: plate.hole[50]}
+  - {insert: bent_r.pin[3], into: plate.hole[158]}
+  - {insert: bent_r.pin[4], into: plate.hole[160]}
+
+  # step 5 (page 8): two 1 x 3 pin connectors in row 5, next to the bent
+  # connectors
+  - {insert: conn_back_l.pin[1], into: plate.hole[60], step: true}
+  - {insert: conn_back_l.pin[3], into: plate.hole[82]}
+  - {insert: conn_back_r.pin[1], into: plate.hole[126]}
+  - {insert: conn_back_r.pin[3], into: plate.hole[148]}
+
+  # step 6 (page 9): the curved panel sits on the four top pins of the
+  # connectors, front holes facing the front
+  # It is a one-part subassembly with a pose, so that it keeps its place when
+  # book 2 imports this file.
+  - {use: curved_panel, as: panel_back, pose: {pos: [-1, -2, 0], rot: [0, 180, 0]}, step: true}
+
+  # step 7 (page 10): a medium motor stands on each pair of step 1 pins,
+  # output at the top and facing outward
+  - {mount: motor_l.back[1], on: pin_motor_l3.b, step: true}
+  - {mount: motor_l.back[2], on: pin_motor_l1.b}
+  - {mount: motor_r.back[1], on: pin_motor_r1.b}
+  - {mount: motor_r.back[2], on: pin_motor_r3.b}
+
+  # step 8 (page 11): two L beams, pins in the second hole and the corner hole
+  - {insert: lpin_l2.a, into: lbeam_l.hole[2], side: "-", step: true}
+  - {insert: lpin_l4.a, into: lbeam_l.hole[4], side: "-"}
+  - {insert: lpin_r2.a, into: lbeam_r.hole[2]}
+  - {insert: lpin_r4.a, into: lbeam_r.hole[4]}
+
+  # step 9 (page 12): a pin in the end hole of the short arm
+  - {insert: lpin_l5.a, into: lbeam_l.hole[5], side: "-", step: true}
+  - {insert: lpin_r5.a, into: lbeam_r.hole[5]}
+
+  # step 10 (page 13), seen from the back: the L beams go on the plate's back
+  # edge and the back face of each motor, axle hole at the plate end
+  - {insert: lpin_l2.b, into: plate.hole[12], step: true}
+  - {insert: lpin_l4.b, into: plate.hole[34]}
+  - {insert: lpin_l5.b, into: motor_l.right[6]}
+  - {insert: lpin_r2.b, into: plate.hole[188]}
+  - {insert: lpin_r4.b, into: plate.hole[166]}
+  - {insert: lpin_r5.b, into: motor_r.left[6]}
+
+  # step 11 (page 14): a red 2 axle in each L beam's axle hole, with a cross
+  # block on it as a cable clip
+  - {insert: clip_axle_l, into: lbeam_l.hole[1], at: 0.5, step: true}
+  - {mount: clip_l.hole[1], on: clip_axle_l, at: 1.5}
+  - {insert: clip_axle_r, into: lbeam_r.hole[1], at: 0.5, side: "-"}
+  - {mount: clip_r.hole[1], on: clip_axle_r, at: 1.5}
+
+  # step 12 (page 15): the motor cables go into ports A and E
+  - {step: true}
+
+  # step 13 (page 16): pins in the battery side, top row, two at each end
+  - {insert: pin_top_1.a, into: hub.bottom[9], step: true}
+  - {insert: pin_top_2.a, into: hub.bottom[7]}
+  - {insert: pin_top_3.a, into: hub.bottom[5]}
+  - {insert: pin_top_4.a, into: hub.bottom[1]}
+
+  # step 14 (page 17): a 13 beam on those pins
+  - {mount: top_beam.hole[2], on: pin_top_1.b, step: true}
+  - {mount: top_beam.hole[4], on: pin_top_2.b}
+  - {mount: top_beam.hole[10], on: pin_top_3.b}
+  - {mount: top_beam.hole[12], on: pin_top_4.b}
+
+  # step 15 (page 18): right handle. A pin in the bend hole and a tan axle pin
+  # in the end axle hole of the short arm, both sticking out the same face.
+  - {insert: handle_r_pin.a, into: handle_r.hole[7], step: true}
+  - {insert: handle_r_axle_pin.axle, into: handle_r.hole[9]}
+
+  # step 16 (page 19): the yellow grip on those two, and a black axle pin
+  # through the bottom axle hole, its pin end on the grip side
+  - {mount: handle_r_grip.hole[1], on: handle_r_pin.b, step: true}
+  - {mount: handle_r_grip.hole[3], on: handle_r_axle_pin.pin}
+  - {insert: handle_r_shaft.axle, into: handle_r.hole[1], at: 0.5}
+
+  # step 17 (page 20): the axle goes into the inner face of the right motor,
+  # above the hub. It turns freely; the handle is shown standing up.
+  - {insert: handle_r_shaft.pin, into: motor_r.bottom[2], angle: 180, step: true}
+
+  # step 18 (page 21): left handle, the mirror image of the right one
+  - {insert: handle_l_pin.a, into: handle_l.hole[7], side: "-", step: true}
+  - {insert: handle_l_axle_pin.axle, into: handle_l.hole[9], side: "-"}
+
+  # step 19 (page 22)
+  - {mount: handle_l_grip.hole[1], on: handle_l_pin.b, step: true}
+  - {mount: handle_l_grip.hole[3], on: handle_l_axle_pin.pin}
+  - {insert: handle_l_shaft.axle, into: handle_l.hole[1], at: 0.5, side: "-"}
+
+  # step 20 (page 23)
+  - {insert: handle_l_shaft.pin, into: motor_l.bottom[3], angle: 180, step: true}
+
+  # step 21 (page 24): two magenta 3 x 3 blocks on the port side of the hub,
+  # one at each end
+  - {place: block_l, pose: {pos: [-3, -8, -3], rot: [0, 0, 0]}, step: true}
+  - {place: block_r, pose: {pos: [-3, -8, 3], rot: [0, 0, 0]}}
+
+  # step 22 (page 25): blue long pins down through the blocks into the hub
+  - {insert: block_pin_1.a, into: hub.left[8], step: true}
+  - {insert: block_pin_1.b, into: block_l.hole[4]}
+  - {insert: block_pin_2.a, into: hub.left[5]}
+  - {insert: block_pin_2.b, into: block_l.hole[6]}
+  - {insert: block_pin_3.a, into: hub.left[4]}
+  - {insert: block_pin_3.b, into: block_r.hole[4]}
+  - {insert: block_pin_4.a, into: hub.left[3]}
+  - {insert: block_pin_4.b, into: block_r.hole[6]}
+
+  # step 23 (page 26): a black 9 beam on the four pin tops
+  - {mount: top_bar.hole[1], on: block_pin_1.c, step: true}
+  - {mount: top_bar.hole[3], on: block_pin_2.c}
+  - {mount: top_bar.hole[7], on: block_pin_3.c}
+  - {mount: top_bar.hole[9], on: block_pin_4.c}
+
+  # step 24 (page 27): two 1 x 3 pin connectors in row 10
+  - {insert: conn_front_l.pin[1], into: plate.hole[65], step: true}
+  - {insert: conn_front_l.pin[3], into: plate.hole[87]}
+  - {insert: conn_front_r.pin[1], into: plate.hole[131]}
+  - {insert: conn_front_r.pin[3], into: plate.hole[153]}
+
+  # step 25 (page 28): the second curved panel on their top pins
+  - {use: curved_panel, as: panel_front, pose: {pos: [4, -2, 0], rot: [0, 180, 0]}, step: true}
+
+  # step 26 (page 29): pins in four side holes of the front edge and in the
+  # two middle front holes of the panel
+  - {insert: edge_pin_6.a, into: plate.hole[66], step: true}
+  - {insert: edge_pin_8.a, into: plate.hole[88]}
+  - {insert: edge_pin_12.a, into: plate.hole[132]}
+  - {insert: edge_pin_14.a, into: plate.hole[154]}
+  - {insert: sensor_pin_l.a, into: panel_front/panel.hole[8]}
+  - {insert: sensor_pin_r.a, into: panel_front/panel.hole[7]}
+
+  # step 27 (page 30): pins in the outer holes of the panel's two upper groups
+  - {insert: panel_pin_6.a, into: panel_front/panel.hole[12], step: true}
+  - {insert: panel_pin_8.a, into: panel_front/panel.hole[9]}
+  - {insert: panel_pin_12.a, into: panel_front/panel.hole[6]}
+  - {insert: panel_pin_14.a, into: panel_front/panel.hole[3]}
+
+  # step 28 (page 31): the color sensor on the two middle pins, facing front
+  - {mount: color_sensor.back[1], on: sensor_pin_l.b, step: true}
+  - {mount: color_sensor.back[2], on: sensor_pin_r.b}
+
+  # step 29 (page 32): an H beam on each side of the sensor, from the edge
+  # pins up to the panel pins
+  - {mount: hbeam_l.hole[7], on: edge_pin_6.b, step: true}
+  - {mount: hbeam_l.hole[9], on: edge_pin_8.b}
+  - {mount: hbeam_l.hole[1], on: panel_pin_6.b}
+  - {mount: hbeam_l.hole[3], on: panel_pin_8.b}
+  - {mount: hbeam_r.hole[7], on: edge_pin_12.b}
+  - {mount: hbeam_r.hole[9], on: edge_pin_14.b}
+  - {mount: hbeam_r.hole[1], on: panel_pin_12.b}
+  - {mount: hbeam_r.hole[3], on: panel_pin_14.b}
+
+  # step 30 (page 33) turns the model over
+  - {step: true}
+
+  # step 31 (page 34): a tan axle pin in the axle hole of a blue and a green
+  # cross block
+  - {insert: under_axle_pin_l.axle, into: under_clip_l.hole[1], step: true}
+  - {insert: under_axle_pin_r.axle, into: under_clip_r.hole[1]}
+
+  # step 32 (page 35): both go into the underside of the plate in row 6,
+  # the blue one at position 4 and the green one at position 16
+  - {insert: under_axle_pin_l.pin, into: plate.hole[39], side: "-", step: true}
+  - {insert: under_axle_pin_r.pin, into: plate.hole[171], side: "-"}
+
+  # step 33 (page 36): two black 3 x 3 blocks
+  - {place: side_block_1, pose: {pos: [-3, 0, 11], rot: [0, 90, 0]}, step: true}
+  - {place: side_block_2, pose: {pos: [1, 0, 11], rot: [0, 90, 0]}}
+
+  # step 34 (page 37): two pins in the side holes of one edge of each block
+  - {insert: side_pin_1a.a, into: side_block_1.hole[7], step: true}
+  - {insert: side_pin_1b.a, into: side_block_1.hole[9]}
+  - {insert: side_pin_2a.a, into: side_block_2.hole[7]}
+  - {insert: side_pin_2b.a, into: side_block_2.hole[9]}
+
+  # step 35 (page 38): the blocks go on the plate's +Z end, rows 2 to 4 and
+  # 6 to 8
+  - {insert: side_pin_1a.b, into: plate.hole[200], step: true}
+  - {insert: side_pin_1b.b, into: plate.hole[202]}
+  - {insert: side_pin_2a.b, into: plate.hole[204]}
+  - {insert: side_pin_2b.b, into: plate.hole[206]}
+
+  # step 36 (page 39) turns the model back over
+  - {step: true}
+
+electronics:
+  hub: hub
+  ports: {A: motor_l, B: color_sensor, E: motor_r}

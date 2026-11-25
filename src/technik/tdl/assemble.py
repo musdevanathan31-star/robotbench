@@ -55,6 +55,7 @@ class Instance:
     matrix: np.ndarray | None = None  # part frame in model coordinates (LDU, LDraw axes)
     auto: bool = False  # created by join or stack
     step: int = 0
+    place_step: int = 0  # build step of the part's own 'place' statement, if any
     hidden: bool = False
 
     def world(self, c: Connector, station: float | None = None) -> np.ndarray:
@@ -103,6 +104,9 @@ class Assembly:
     catalog: Catalog | None = None
     anchor: str | None = None
     units: dict[str, str] = field(default_factory=dict)  # "<alias>/" prefix -> anchor id
+    # Pose given with 'use ... pose', and the anchor's own 'place' in its file (or None).
+    unit_pose: dict[str, np.ndarray] = field(default_factory=dict)
+    unit_file_pose: dict[str, np.ndarray | None] = field(default_factory=dict)
 
     @property
     def ok(self) -> bool:
@@ -634,6 +638,8 @@ class Builder:
         m[:3, :3] = _euler(rot)
         m[:3, 3] = pos
         inst.matrix = snap(m)
+        if st.step:
+            inst.place_step = st.step
 
     def _st_mesh(self, st: Stmt, prefix: str) -> None:
         pair = st.data.get("mesh")
@@ -683,12 +689,18 @@ class Builder:
             self.ports[prefix + alias][k] = inner + v
         self.expand(sub.statements, inner)
         anchor = sub.anchor or next(iter(sub.parts), None)
-        if not prefix and anchor:
+        if anchor:
+            # Every 'use' is a unit, at any depth; build_units handles nesting.
             self.asm.units[inner] = inner + anchor
         if "pose" in st.data and anchor:
+            a = self.asm.instances.get(inner + anchor)
+            own = a.matrix.copy() if a is not None and a.matrix is not None else None
             self._st_place(
                 Stmt("place", {"place": anchor, "pose": st.data["pose"]}, st.path, st.line), inner
             )
+            if a is not None and a.matrix is not None:
+                self.asm.unit_pose[inner] = a.matrix.copy()
+                self.asm.unit_file_pose[inner] = own
 
 
 def _names(part: PartDef, want: str | None) -> str:
@@ -906,12 +918,23 @@ class Placer:
         from technik.solve.loops import close_loops
 
         inst = self.asm.instances
-        for prefix, anchor in self.asm.units.items():
+        units = self.asm.units
+        # Build only the outermost units here. Units nested in one are built by its own Placer.
+        outer = {
+            p: a for p, a in units.items() if not any(q != p and p.startswith(q) for q in units)
+        }
+        for prefix, anchor in outer.items():
             members = {i for i in inst if i.startswith(prefix)}
             if anchor not in members:
                 continue
-            seeded = {i: inst[i].matrix for i in members if inst[i].matrix is not None}
+            # Build the unit as it validates alone: every part keeps the 'place' its own file
+            # gives it, and a pose from 'use ... pose' is applied to the result afterward.
+            if prefix in self.asm.unit_pose:
+                own = self.asm.unit_file_pose.get(prefix)
+                inst[anchor].matrix = None if own is None else own.copy()
+            seeded = {i for i in members if inst[i].matrix is not None}
             conns = [c for c in self.asm.connections if c.male in members and c.female in members]
+            nested = {q: a for q, a in units.items() if q != prefix and q.startswith(prefix)}
             unit = Assembly(
                 prefix,
                 {i: inst[i] for i in members},
@@ -921,9 +944,10 @@ class Placer:
                 self.asm.document,
                 self.asm.catalog,
                 anchor,
+                nested,
+                {q: m for q, m in self.asm.unit_pose.items() if q in nested},
+                {q: m for q, m in self.asm.unit_file_pose.items() if q in nested},
             )
-            for i in members:
-                inst[i].matrix = None
             p = Placer(unit)
             p.run(anchor)
             if p.failed:
@@ -936,9 +960,14 @@ class Placer:
             for c in conns:
                 c.placed = True
                 c.tree = True
-            # A unit given a pose with 'use ... pose' starts placed.
-            if anchor in seeded and anchor in self.local:
-                t = seeded[anchor] @ np.linalg.inv(self.local[anchor])
+            # A unit given a pose with 'use ... pose', or whose anchor its file places, starts
+            # placed. Other units are placed later through their connections.
+            t = None
+            if prefix in self.asm.unit_pose and anchor in self.local:
+                t = self.asm.unit_pose[prefix] @ np.linalg.inv(self.local[anchor])
+            elif anchor in seeded and anchor in self.local:
+                t = np.eye(4)
+            if t is not None:
                 for i in members:
                     if i in self.local:
                         inst[i].matrix = snap(t @ self.local[i])

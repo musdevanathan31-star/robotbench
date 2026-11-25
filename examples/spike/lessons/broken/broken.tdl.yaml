@@ -1,0 +1,15 @@
+tdl: 0.1
+name: Broken
+
+# The finished model is book 2's model, which already contains the rack arm
+# and the base with the hub from book 1.
+
+imports:
+  book2: book2.tdl.yaml
+
+parts: {}
+
+anchor: model/frame
+
+connect:
+  - {use: book2, as: model}

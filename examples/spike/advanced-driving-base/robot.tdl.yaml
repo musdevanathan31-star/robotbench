@@ -94,8 +94,8 @@ connect:
   - {insert: left/corner_post.b, into: rear/top_frame.hole[29]}
 
   # step 11 (page 14): two red bush pins in a long side of the magenta frame
-  - {insert: front_frame_pin_1.b, into: front_frame.hole[13], step: true}
-  - {insert: front_frame_pin_2.b, into: front_frame.hole[21]}
+  - {insert: front_frame_pin_1.b, into: front_frame.hole[13], side: "-", step: true}
+  - {insert: front_frame_pin_2.b, into: front_frame.hole[21], side: "-"}
 
   # step 12 (page 15): the magenta frame goes on the four pins of the front
   # part's magenta posts and on the back pins of both side motors

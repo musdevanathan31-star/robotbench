@@ -1,0 +1,18 @@
+tdl: 0.1
+name: Place Your Order
+
+# The finished model is book 2, which imports book 1.
+
+imports:
+  full: book2.tdl.yaml
+
+parts: {}
+
+anchor: full/base/frame
+
+connect:
+  - {use: full, as: full}
+
+electronics:
+  hub: full/base/hub
+  ports: {A: full/motor_high, C: full/distance, D: full/base/sensor, F: full/motor_low}

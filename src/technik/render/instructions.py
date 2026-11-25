@@ -52,7 +52,8 @@ def part_steps(asm: Assembly) -> dict[str, int]:
         for iid in (c.male, c.female):
             step.setdefault(iid, k)
     for inst in asm.placed():
-        step.setdefault(inst.id, inst.step)
+        # A part held only by a 'place' statement arrives in that statement's step.
+        step.setdefault(inst.id, inst.place_step or inst.step)
     return step
 
 

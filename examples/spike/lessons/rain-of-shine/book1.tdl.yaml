@@ -1,0 +1,286 @@
+tdl: 0.1
+name: Rain or Shine
+
+# One book, 42 steps (pages 4 to 45). TDL step N is book step N.
+# Two medium motors stand side by side on two brick-built feet. Motor B
+# (port F in the book, x = -4) turns an arm with a clear dish; motor A
+# (port B, x = 0) turns a pair of glasses. The hub sits on top with eyes
+# and eyebrows on its front. Coordinates: motor A's frame turned so the
+# motors stand upright (-Y up); the face is at -Z.
+#
+# Known differences from the book:
+# - Steps 26 to 33, the glasses: the hole choices in the L beam, 7L beam
+#   and magenta block were read from small pictures. With the block on the
+#   output the way the book shows (glasses raised in front of the eyes) the
+#   frames come out 3 studs too high and hit the eyes and the hub, so the
+#   block is written a quarter turn round on motor A's output: the glasses
+#   hang down beside the feet. That is a motor position the model can reach.
+# - Step 25: likewise the arm hangs with the dish down; the book shows it
+#   sideways with the dish up (another output angle).
+# - Steps 5 to 10 and 35 to 37: plates, bricks and tiles have no catalog
+#   connectors, so they are placed with poses. The foot tiles and the eye
+#   jumper plates sit 0.1 stud high, because at their true height the
+#   collision check reports them inside the studs below.
+
+parts:
+  motor_a: {part: spike-medium-motor}
+  link_mid: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  motor_b: {part: spike-medium-motor}
+  link_a: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  link_b: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  top_beam: {part: beam-7, color: medium-azure}
+  # steps 12 to 15: a short lever on the front face of each motor
+  lever_a: {part: beam-thin-3, color: white}
+  lever_b: {part: beam-thin-3, color: white}
+  lever_pin_a: {part: axle-pin, color: tan}
+  lever_pin_b: {part: axle-pin, color: tan}
+  lever_post_a: {part: axle-pin-3, color: black}
+  lever_post_b: {part: axle-pin-3, color: black}
+  lever_tip_a: {part: angle-connector-1, color: light-bluish-gray}
+  lever_tip_b: {part: angle-connector-1, color: light-bluish-gray}
+  # steps 16 to 24: the arm with the clear dish
+  arm_elbow: {part: angle-connector-1, color: light-bluish-gray}
+  arm_axle: {part: axle-2, color: red}
+  arm_bend: {part: angle-connector-4, color: white}
+  arm_pin_1: {part: pin-friction, color: black}
+  arm_pin_2: {part: pin-friction, color: black}
+  arm_beam: {part: beam-7, color: medium-azure}
+  arm_pin_3: {part: pin-friction, color: black}
+  arm_pin_4: {part: pin-friction, color: black}
+  arm_block: {part: beam-3x3-block, color: magenta}
+  arm_pin_5: {part: pin-friction, color: black}
+  arm_pin_6: {part: pin-friction, color: black}
+  arm_axle_long: {part: axle-7, color: yellow}
+  dish_plate_low: {part: plate-2x2-round-axle, color: medium-azure}
+  dish: {part: dish-6x6, color: trans-clear}
+  dish_plate_high: {part: plate-2x2-round-axle, color: medium-azure}
+  # steps 5 to 11: the 3L axle pins that hold each foot to its motor
+  foot_post_a1: {part: axle-pin-3, color: black}
+  foot_post_a2: {part: axle-pin-3, color: black}
+  foot_post_b1: {part: axle-pin-3, color: black}
+  foot_post_b2: {part: axle-pin-3, color: black}
+  # steps 35 to 38: the eyes
+  eye_brick_l: {part: brick-2x2-round, color: white}
+  eye_brick_r: {part: brick-2x2-round, color: white}
+  # steps 26 to 32: the glasses
+  glass_l: {part: beam-L-3x5, color: medium-azure}
+  glass_pin_1: {part: pin-friction, color: black}
+  glass_pin_2: {part: pin-friction, color: black}
+  glass_pin_3: {part: pin-friction, color: black}
+  glass_pin_4: {part: pin-friction, color: black}
+  glass_frame_r: {part: frame-5x7, color: black}
+  glass_beam: {part: beam-7, color: medium-azure}
+  glass_pin_5: {part: pin-friction, color: black}
+  glass_pin_6: {part: pin-friction, color: black}
+  glass_block: {part: beam-3x3-block, color: magenta}
+  glass_pin_7: {part: pin-friction, color: black}
+  glass_pin_8: {part: pin-friction, color: black}
+  glass_link: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  glass_frame_l: {part: frame-5x7, color: black}
+  # steps 34 to 40: the hub with eyes and eyebrows
+  hub: {part: spike-hub}
+  brow_pin_l: {part: pin-friction, color: black}
+  brow_pin_r: {part: pin-friction, color: black}
+  eye_pin_l: {part: axle-pin, color: tan}
+  eye_pin_r: {part: axle-pin, color: tan}
+  brow_l: {part: beam-3, color: yellow}
+  brow_r: {part: beam-3, color: yellow}
+  hub_pin_l: {part: pin-friction, color: black}
+  hub_pin_r: {part: pin-friction, color: black}
+  hub_post_l: {part: axle-pin-3, color: black}
+  hub_post_r: {part: axle-pin-3, color: black}
+
+# Brick-built parts (plates, bricks, tiles) have no catalog connectors on
+# their undersides, so each is a one-part subassembly placed with
+# 'use ... pose' inside the foot, in the foot's own frame. Poses kept this way
+# move with the foot when the foot is placed through its posts.
+subassemblies:
+  one_slope:
+    parts:
+      p: {part: brick-curved-6x2, color: black}
+  one_brick:
+    parts:
+      p: {part: brick-2x4-axle-holes, color: magenta}
+  one_round:
+    parts:
+      p: {part: brick-2x2-round, color: white}
+  one_plate:
+    parts:
+      p: {part: plate-2x8-holes, color: black}
+  one_pad:
+    parts:
+      p: {part: plate-2x2-round-axle, color: medium-azure}
+  one_tile:
+    parts:
+      p: {part: tile-2x2-round-hole, color: black}
+  one_plate_low:
+    parts:
+      p: {part: plate-2x8-holes, color: black}
+  one_jumper:
+    parts:
+      p: {part: plate-2x2-jumper, color: white}
+  one_dot:
+    parts:
+      p: {part: tile-1x1-round, color: black}
+
+
+anchor: motor_a
+
+connect:
+  # the motors stand with their blue ends down and the top beam at the back
+  - {place: motor_a, pose: {pos: [0, 0, 0], rot: [-180, 90, -90]}}
+  - {insert: link_mid.pin[1], into: motor_a.bottom[2], step: true}
+  - {insert: link_mid.pin[3], into: motor_a.bottom[3]}
+  - {mount: motor_b.bottom[3], on: link_mid.pin[2], step: true}
+  - {mount: motor_b.bottom[2], on: link_mid.pin[4]}
+  - {insert: link_a.pin[1], into: motor_a.left[1], step: true}
+  - {insert: link_a.pin[3], into: motor_a.left[2]}
+  - {insert: link_b.pin[1], into: motor_b.right[1]}
+  - {insert: link_b.pin[3], into: motor_b.right[2]}
+  - {mount: top_beam.hole[1], on: link_a.pin[2], step: true}
+  - {mount: top_beam.hole[3], on: link_a.pin[4]}
+  - {mount: top_beam.hole[7], on: link_b.pin[2]}
+  - {mount: top_beam.hole[5], on: link_b.pin[4]}
+  # Steps 5 to 10 (pages 8 to 13) build the two feet. The plates, bricks and
+  # tiles have no catalog connectors on their undersides, so each is a
+  # one-part subassembly placed with a pose in model coordinates. foot A is
+  # under motor A (x = 0), foot B under motor B (x = -4); the noses point -z.
+  # step 5: 2 x 8 plate and white round brick
+  - {use: one_plate_low, as: foot_a_plate_low, pose: {pos: [0, 9.7, 0], rot: [0, -90, 0]}, step: true}
+  - {use: one_round, as: foot_a_round, pose: {pos: [0, 8.5, 3], rot: [0, -90, 0]}}
+  - {use: one_plate_low, as: foot_b_plate_low, pose: {pos: [-4, 9.7, 0], rot: [0, -90, 0]}}
+  - {use: one_round, as: foot_b_round, pose: {pos: [-4, 8.5, 3], rot: [0, -90, 0]}}
+  # step 6: curved slope and magenta 2 x 4 brick
+  - {use: one_slope, as: foot_a_slope, pose: {pos: [0, 8.5, -3], rot: [0, 0, 0]}, step: true}
+  - {use: one_brick, as: foot_a_brick, pose: {pos: [0, 8.5, 0], rot: [0, -90, 0]}}
+  - {use: one_slope, as: foot_b_slope, pose: {pos: [-4, 8.5, -3], rot: [0, 0, 0]}}
+  - {use: one_brick, as: foot_b_brick, pose: {pos: [-4, 8.5, 0], rot: [0, -90, 0]}}
+  # step 7: 2 x 8 plate on top
+  - {use: one_plate, as: foot_a_plate_high, pose: {pos: [0, 8.1, 0], rot: [0, -90, 0]}, step: true}
+  - {use: one_plate, as: foot_b_plate_high, pose: {pos: [-4, 8.1, 0], rot: [0, -90, 0]}}
+  # step 8, turned over: a blue round plate under the nose
+  - {use: one_pad, as: foot_a_pad, pose: {pos: [0, 9.7, -6], rot: [0, -90, 0]}, step: true}
+  - {use: one_pad, as: foot_b_pad, pose: {pos: [-4, 9.7, -6], rot: [0, -90, 0]}}
+  # step 9: two black round tiles on each foot. They sit 0.1 stud high: on
+  # the plate the stud check reports them as overlapping its studs.
+  - {use: one_tile, as: foot_a_tile_1, pose: {pos: [0, 7.6, -1], rot: [0, -90, 0]}, step: true}
+  - {use: one_tile, as: foot_a_tile_2, pose: {pos: [0, 7.6, 1], rot: [0, -90, 0]}}
+  - {use: one_tile, as: foot_b_tile_1, pose: {pos: [-4, 7.6, -1], rot: [0, -90, 0]}}
+  - {use: one_tile, as: foot_b_tile_2, pose: {pos: [-4, 7.6, 1], rot: [0, -90, 0]}}
+  # step 10: 3L axle pins, axle end down through the tiles into the axle
+  # holes of the magenta brick
+  - {insert: foot_post_a1.axle, into: foot_a_brick/p.hole[3], at: 0.5, flip: true, step: true}
+  - {insert: foot_post_a2.axle, into: foot_a_brick/p.hole[9], at: 0.5, flip: true}
+  - {insert: foot_post_b1.axle, into: foot_b_brick/p.hole[3], at: 0.5, flip: true}
+  - {insert: foot_post_b2.axle, into: foot_b_brick/p.hole[9], at: 0.5, flip: true}
+  # step 11 (page 14): the motors go on the feet's 3L axle pins
+  - {insert: foot_post_a1.a, into: motor_a.back[2], step: true}
+  - {insert: foot_post_a2.a, into: motor_a.back[1]}
+  - {insert: foot_post_b1.a, into: motor_b.back[1]}
+  - {insert: foot_post_b2.a, into: motor_b.back[2]}
+
+  # step 12 (page 15): two white 3L thin beams
+  - {insert: lever_pin_a.axle, into: lever_a.hole[3], step: true}
+  # step 13 (page 16): a tan axle pin in one end and a black 3L axle pin in
+  # the other end, pointing the other way
+  - {insert: lever_pin_b.axle, into: lever_b.hole[1], step: true}
+  - {insert: lever_post_a.axle, into: lever_a.hole[1], side: "-"}
+  - {insert: lever_post_b.axle, into: lever_b.hole[3], side: "-"}
+  # step 14 (page 17): a gray angle connector on each black pin
+  - {mount: lever_tip_a.hole[2], on: lever_post_a.b, step: true}
+  - {mount: lever_tip_b.hole[2], on: lever_post_b.b}
+  # step 15 (page 18): the tan pins go into the upper holes of the motors'
+  # front faces, next to the outputs
+  - {insert: lever_pin_a.pin, into: motor_a.right[1], angle: 90, step: true}
+  - {insert: lever_pin_b.pin, into: motor_b.left[1], angle: 90}
+
+  # steps 16 to 24 (pages 19 to 27): the arm
+  - {insert: arm_axle, into: arm_elbow.hole[1], at: 0.5, step: true}
+  - {mount: arm_bend.hole[1], on: arm_axle, at: 1.5, step: true}
+  - {insert: arm_pin_1.a, into: arm_elbow.hole[2], step: true}
+  - {insert: arm_pin_2.a, into: arm_bend.hole[2]}
+  - {mount: arm_beam.hole[1], on: arm_pin_2.b, step: true}
+  - {mount: arm_beam.hole[4], on: arm_pin_1.b}
+  - {insert: arm_pin_3.a, into: arm_beam.hole[6]}
+  - {insert: arm_pin_4.a, into: arm_beam.hole[7]}
+  - {mount: arm_block.hole[5], on: arm_pin_3.b, step: true}
+  - {mount: arm_block.hole[8], on: arm_pin_4.b}
+  - {insert: arm_pin_5.a, into: arm_block.hole[4]}
+  - {insert: arm_pin_6.a, into: arm_block.hole[6]}
+  - {insert: arm_axle_long, into: arm_bend.hole[3], at: 0.5, step: true}
+  # step 22: a blue round plate; step 23: the clear dish and a second plate
+  - {mount: dish_plate_low, on: arm_axle_long, at: 5.4, step: true}
+  - {mount: dish.hole[1], on: arm_axle_long, at: 6.1, step: true}
+  - {mount: dish_plate_high, on: arm_axle_long, at: 6.8}
+  - {step: true}
+  # step 25 (page 28): the arm's magenta block goes on motor B's output
+  - {insert: arm_pin_5.b, into: motor_b.output_pin[2], step: true}
+  - {insert: arm_pin_6.b, into: motor_b.output_pin[4]}
+
+  # steps 26 to 32 (pages 29 to 35): the glasses
+  # step 26: two pins in the short arm of the 3 x 5 L beam (end and corner)
+  - {insert: glass_pin_1.a, into: glass_l.hole[7], step: true}
+  - {insert: glass_pin_2.a, into: glass_l.hole[5]}
+  # step 27: two pins out the other face of the long arm
+  - {insert: glass_pin_3.a, into: glass_l.hole[1], step: true}
+  - {insert: glass_pin_4.a, into: glass_l.hole[4]}
+  # step 28: the 7L beam on those pins, and a 5 x 7 frame whose long side
+  # takes the short-arm pins
+  - {mount: glass_beam.hole[4], on: glass_pin_3.b, step: true}
+  - {mount: glass_beam.hole[7], on: glass_pin_4.b}
+  - {mount: glass_frame_r.hole[15], on: glass_pin_2.b}
+  - {mount: glass_frame_r.hole[11], on: glass_pin_1.b}
+  # step 29: two pins in the top end of the 7L beam
+  - {insert: glass_pin_5.a, into: glass_beam.hole[1], step: true}
+  - {insert: glass_pin_6.a, into: glass_beam.hole[3]}
+  # step 30: the magenta 3 x 3 block goes on by two edge holes; two pins go
+  # into its face
+  - {mount: glass_block.hole[1], on: glass_pin_5.b, step: true}
+  - {mount: glass_block.hole[3], on: glass_pin_6.b}
+  - {insert: glass_pin_7.a, into: glass_block.hole[4]}
+  - {insert: glass_pin_8.a, into: glass_block.hole[6]}
+  # step 31: a gray 1 x 3 connector with four pins on the frame's short side
+  - {insert: glass_link.pin[1], into: glass_frame_r.hole[2], step: true}
+  - {insert: glass_link.pin[3], into: glass_frame_r.hole[4]}
+  # step 32: the second frame
+  - {mount: glass_frame_l.hole[19], on: glass_link.pin[2], step: true}
+  - {mount: glass_frame_l.hole[17], on: glass_link.pin[4]}
+  # step 33 (page 36): the glasses' magenta block goes on motor A's output
+  - {insert: glass_pin_7.b, into: motor_a.output_pin[4], step: true}
+  - {insert: glass_pin_8.b, into: motor_a.output_pin[2]}
+
+  # step 34 (page 37): pins in the hub's side with ports A, C and E
+  - {insert: brow_pin_l.a, into: hub.left[1], step: true}
+  - {insert: brow_pin_r.a, into: hub.left[6]}
+  - {insert: eye_pin_l.pin, into: hub.left[3]}
+  - {insert: eye_pin_r.pin, into: hub.left[8]}
+  # steps 35 to 37 (pages 38 to 40) build the eyes: a white round brick, a
+  # white jumper plate and a black 1 x 1 round tile each. The bricks are
+  # written on the tan pins already; step 38 (page 41) puts them there. The
+  # plate and tile have no catalog connectors, so they are posed.
+  - {mount: eye_brick_l.hole[1], on: eye_pin_l.axle, step: true}
+  - {mount: eye_brick_r.hole[1], on: eye_pin_r.axle}
+  - {use: one_jumper, as: eye_l_jumper, pose: {pos: [2, -3, -6.1], rot: [-90, 180, 0]}, step: true}
+  - {use: one_jumper, as: eye_r_jumper, pose: {pos: [-6, -3, -6.1], rot: [-90, 180, 0]}}
+  - {use: one_dot, as: eye_l_dot, pose: {pos: [2, -3, -6.5], rot: [-90, 180, 0]}, step: true}
+  - {use: one_dot, as: eye_r_dot, pose: {pos: [-6, -3, -6.5], rot: [-90, 180, 0]}}
+  - {step: true}
+  # step 39 (page 42): yellow eyebrows on the black pins
+  - {mount: brow_l.hole[1], on: brow_pin_l.b, angle: 45, step: true}
+  - {mount: brow_r.hole[1], on: brow_pin_r.b, angle: -45}
+  # step 40 (page 43): hub turned over, two pins and two 3L axle pins in its
+  # bottom
+  - {insert: hub_pin_l.a, into: hub.bottom[5], step: true}
+  - {insert: hub_pin_r.a, into: hub.bottom[7]}
+  - {insert: hub_post_l.a, into: hub.bottom[6]}
+  - {insert: hub_post_r.a, into: hub.bottom[8]}
+  # step 41 (page 44): the hub goes on top, its 3L axle pins in the end holes
+  # of the gray connectors behind the motors
+  - {insert: hub_post_l.axle, into: link_a.hole[1], angle: 90, step: true}
+  - {insert: hub_post_r.axle, into: link_b.hole[1]}
+  # step 42 (page 45) turns the model and adds no parts
+  - {step: true}
+
+electronics:
+  hub: hub
+  ports: {B: motor_a, F: motor_b}

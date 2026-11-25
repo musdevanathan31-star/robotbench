@@ -1,0 +1,260 @@
+tdl: 0.1
+name: Coach
+
+# SPIKE Prime lesson model "Coach", one book of 52 steps. TDL step N is book
+# step N; page N + 3 shows step N.
+#
+# Axes: the magenta hip block is the anchor. The two medium motors hang from
+# it with their outputs down (+Y) and facing the front (-Z), the side with
+# the yellow braces and the hub ports. motor_l is at -X, motor_r at +X.
+#
+# Hub ports (page 56): B and F. The page does not say which motor goes to
+# which port; B = motor_l and F = motor_r is a guess.
+#
+# Not modeled: the two white 2 x 2 round tiles with hole and the two small
+# dark round pieces of the eyes (steps 49 and 50); they have no connectors
+# that fit the round bricks. Steps 43 and 44 only route cables.
+
+parts:
+  hip: {part: beam-3x3-block, color: magenta}
+  hip_conn_l: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  hip_conn_r: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  motor_l: {part: spike-medium-motor}
+  motor_r: {part: spike-medium-motor}
+  top_pin_l: {part: pin-friction, color: black}
+  top_pin_r: {part: pin-friction, color: black}
+  top_beam: {part: beam-9, color: black}
+  leg_axle_l: {part: axle-3, color: yellow}
+  leg_axle_r: {part: axle-3, color: yellow}
+  foot_l: {part: frame-7x11, color: magenta}
+  foot_pin_l1: {part: pin-friction, color: black}
+  foot_pin_l2: {part: pin-friction, color: black}
+  ankle_l: {part: beam-3x3-block, color: magenta}
+  heel_l: {part: beam-2-axle, color: medium-azure}
+  heel_axle_pin_l: {part: axle-pin, color: tan}
+  heel_pin_l: {part: pin-friction, color: black}
+  ankle_bush_l: {part: bush, color: light-bluish-gray}
+  foot_r: {part: frame-7x11, color: magenta}
+  foot_pin_r1: {part: pin-friction, color: black}
+  foot_pin_r2: {part: pin-friction, color: black}
+  ankle_r: {part: beam-3x3-block, color: magenta}
+  heel_r: {part: beam-2-axle, color: medium-azure}
+  heel_axle_pin_r: {part: axle-pin, color: tan}
+  heel_pin_r: {part: pin-friction, color: black}
+  ankle_bush_r: {part: bush, color: light-bluish-gray}
+  foot_bush_pin_l: {part: pin-3-bush, color: light-bluish-gray}
+  brace_l: {part: beam-3x3-block, color: magenta}
+  brace_l_l: {part: beam-L-2x4, color: yellow}
+  brace_r_l: {part: beam-L-2x4, color: yellow}
+  brace_pin_l1: {part: pin-friction, color: black}
+  brace_pin_l2: {part: pin-friction, color: black}
+  brace_pin_l3: {part: pin-friction, color: black}
+  brace_pin_l4: {part: pin-friction, color: black}
+  brace_axle_pin_l1: {part: axle-pin, color: tan}
+  brace_axle_pin_l2: {part: axle-pin, color: tan}
+  brace_bush_pin_l: {part: pin-3-bush, color: light-bluish-gray}
+  foot_bush_pin_r: {part: pin-3-bush, color: light-bluish-gray}
+  brace_r: {part: beam-3x3-block, color: magenta}
+  brace_l_r: {part: beam-L-2x4, color: yellow}
+  brace_r_r: {part: beam-L-2x4, color: yellow}
+  brace_pin_r1: {part: pin-friction, color: black}
+  brace_pin_r2: {part: pin-friction, color: black}
+  brace_pin_r3: {part: pin-friction, color: black}
+  brace_pin_r4: {part: pin-friction, color: black}
+  brace_axle_pin_r1: {part: axle-pin, color: tan}
+  brace_axle_pin_r2: {part: axle-pin, color: tan}
+  brace_bush_pin_r: {part: pin-3-bush, color: light-bluish-gray}
+  shoulder_l: {part: beam-L-3x5, color: medium-azure}
+  shoulder_pin_l1: {part: pin-friction, color: black}
+  shoulder_pin_l2: {part: pin-friction, color: black}
+  arm_axle_l: {part: axle-2, color: red}
+  arm_pin_l: {part: pin-3-bush, color: light-bluish-gray}
+  hub_pin_l: {part: pin-3-bush, color: light-bluish-gray}
+  shoulder_r: {part: beam-L-3x5, color: medium-azure}
+  shoulder_pin_r1: {part: pin-friction, color: black}
+  shoulder_pin_r2: {part: pin-friction, color: black}
+  arm_axle_r: {part: axle-2, color: red}
+  arm_pin_r: {part: pin-3-bush, color: light-bluish-gray}
+  hub_pin_r: {part: pin-3-bush, color: light-bluish-gray}
+  hub: {part: spike-hub}
+  hand_l: {part: brick-2x4-axle-holes, color: magenta}
+  hand_r: {part: brick-2x4-axle-holes, color: magenta}
+  hand_slope_l: {part: brick-curved-6x2, color: black}
+  hand_slope_r: {part: brick-curved-6x2, color: black}
+  brow_pin_l: {part: pin-friction, color: black}
+  brow_pin_r: {part: pin-friction, color: black}
+  eye_pin_l: {part: axle-pin, color: tan}
+  eye_pin_r: {part: axle-pin, color: tan}
+  eye_l: {part: brick-2x2-round, color: white}
+  eye_r: {part: brick-2x2-round, color: white}
+  brow_l: {part: beam-3, color: yellow}
+  brow_r: {part: beam-3, color: yellow}
+
+anchor: hip
+
+connect:
+  # step 1 (page 4): a 1 x 3 connector with 4 pins in one side of the magenta
+  # 3 x 3 block
+  - {insert: hip_conn_l.pin[1], into: hip.hole[1], step: true}
+  - {insert: hip_conn_l.pin[3], into: hip.hole[3]}
+
+  # step 2 (page 5): a second connector in the opposite side
+  - {insert: hip_conn_r.pin[1], into: hip.hole[7], step: true}
+  - {insert: hip_conn_r.pin[3], into: hip.hole[9]}
+
+  # step 3 (page 6): two medium motors on the connector pins by the two side
+  # holes at their back ends, outputs down and to the front
+  - {mount: motor_l.right[5], on: hip_conn_l.pin[2], step: true}
+  - {mount: motor_l.right[6], on: hip_conn_l.pin[4]}
+  - {mount: motor_r.left[5], on: hip_conn_r.pin[2]}
+  - {mount: motor_r.left[6], on: hip_conn_r.pin[4]}
+
+  # step 4 (page 7): a black pin in the top end of each motor
+  - {insert: top_pin_l.a, into: motor_l.bottom[4], step: true}
+  - {insert: top_pin_r.a, into: motor_r.bottom[4]}
+
+  # step 5 (page 8): a black 9L beam across the two pins, and a yellow 3L
+  # axle in the back of each motor output
+  - {mount: top_beam.hole[1], on: top_pin_l.b, step: true}
+  - {mount: top_beam.hole[9], on: top_pin_r.b}
+  - {insert: leg_axle_l, into: motor_l.output_back, at: 0.5}
+  - {insert: leg_axle_r, into: motor_r.output_back, at: 0.5}
+
+  # steps 6 to 11 (pages 9 to 14): the left foot. Two black pins in the top
+  # of a magenta 7 x 11 frame, a magenta 3 x 3 block on them, an azure 2L
+  # beam with a tan axle pin and a black pin on the block face, then the
+  # block goes on the yellow axle of the motor, with a bush.
+  - {insert: foot_pin_l1.a, into: foot_l.hole[3], side: "-", step: true}
+  - {insert: foot_pin_l2.a, into: foot_l.hole[5], side: "-"}
+  - {mount: ankle_l.hole[1], on: foot_pin_l1.b, step: true}
+  - {mount: ankle_l.hole[3], on: foot_pin_l2.b}
+  - {insert: heel_axle_pin_l.axle, into: heel_l.hole[1], step: true}
+  - {insert: heel_pin_l.a, into: heel_l.hole[2], step: true}
+  - {insert: heel_pin_l.b, into: ankle_l.hole[2], step: true}
+  - {insert: heel_axle_pin_l.pin, into: ankle_l.hole[5]}
+  - {mount: ankle_l.hole[8], on: leg_axle_l, at: 1.5, step: true}
+  - {mount: ankle_bush_l, on: leg_axle_l, at: 2.5}
+
+  # steps 12 to 17 (pages 15 to 20): the right foot, the same way
+  - {insert: foot_pin_r1.a, into: foot_r.hole[3], side: "-", step: true}
+  - {insert: foot_pin_r2.a, into: foot_r.hole[5], side: "-"}
+  - {mount: ankle_r.hole[1], on: foot_pin_r1.b, step: true}
+  - {mount: ankle_r.hole[3], on: foot_pin_r2.b}
+  - {insert: heel_axle_pin_r.axle, into: heel_r.hole[1], step: true}
+  - {insert: heel_pin_r.a, into: heel_r.hole[2], step: true}
+  - {insert: heel_pin_r.b, into: ankle_r.hole[2], step: true}
+  - {insert: heel_axle_pin_r.pin, into: ankle_r.hole[5]}
+  - {mount: ankle_r.hole[8], on: leg_axle_r, at: 1.5, step: true}
+  - {mount: ankle_bush_r, on: leg_axle_r, at: 2.5}
+
+  # step 18 (page 21), model turned: a gray pin with stop bush in the front
+  # side hole of each foot frame
+  - {insert: foot_bush_pin_l.a, into: foot_l.hole[16], side: "-", step: true}
+  - {insert: foot_bush_pin_r.a, into: foot_r.hole[16], side: "-"}
+
+  # steps 19 to 26 (pages 22 to 29): the left brace, built on its own. A
+  # yellow 2 x 4 L beam with black pins and a tan axle pin, a magenta 3 x 3
+  # block, two pins, a second L beam with a tan axle pin and a gray bush pin.
+  # The brace goes on the front bush pin of the foot (step 25), and its own
+  # bush pin is pushed into the other front side hole of the frame (step 26).
+  # The book shows one black pin in the first L beam in step 19; the second
+  # pin that holds the block (brace_pin_l2) is an assumption.
+  - {insert: brace_pin_l1.a, into: brace_l_l.hole[4], side: "-", step: true}
+  - {insert: brace_axle_pin_l1.axle, into: brace_l_l.hole[1]}
+  - {insert: brace_pin_l2.a, into: brace_l_l.hole[2], side: "-"}
+  - {mount: brace_l.hole[3], on: brace_pin_l1.b, step: true}
+  - {mount: brace_l.hole[1], on: brace_pin_l2.b}
+  - {insert: brace_pin_l3.a, into: brace_l.hole[7], step: true}
+  - {insert: brace_pin_l4.a, into: brace_l.hole[9]}
+  - {insert: brace_axle_pin_l2.axle, into: brace_r_l.hole[1], step: true}
+  - {insert: brace_bush_pin_l.a, into: brace_r_l.hole[5], side: "-", angle: 90, step: true}
+  - {mount: brace_r_l.hole[2], on: brace_pin_l3.b, side: "-", step: true}
+  - {mount: brace_r_l.hole[4], on: brace_pin_l4.b}
+  - {mount: brace_l_l.hole[5], on: foot_bush_pin_l.b, angle: 90, side: "-", step: true}
+  - {insert: brace_bush_pin_l.b, into: foot_l.hole[17], step: true}
+
+  # steps 27 to 33 (pages 30 to 36): the right brace. The book puts the bush
+  # pin in at step 28 and the second L beam on at step 31.
+  - {insert: brace_pin_r1.a, into: brace_l_r.hole[4], side: "-", step: true}
+  - {insert: brace_axle_pin_r1.axle, into: brace_l_r.hole[1]}
+  - {insert: brace_pin_r2.a, into: brace_l_r.hole[2], side: "-"}
+  - {insert: brace_bush_pin_r.a, into: brace_r_r.hole[5], side: "-", angle: 90, step: true}
+  - {mount: brace_r.hole[3], on: brace_pin_r1.b, step: true}
+  - {mount: brace_r.hole[1], on: brace_pin_r2.b}
+  - {insert: brace_pin_r3.a, into: brace_r.hole[7], step: true}
+  - {insert: brace_pin_r4.a, into: brace_r.hole[9]}
+  - {insert: brace_axle_pin_r2.axle, into: brace_r_r.hole[1], step: true}
+  - {mount: brace_r_r.hole[2], on: brace_pin_r3.b, side: "-"}
+  - {mount: brace_r_r.hole[4], on: brace_pin_r4.b}
+  - {mount: brace_l_r.hole[5], on: foot_bush_pin_r.b, angle: 90, side: "-", step: true}
+  - {insert: brace_bush_pin_r.b, into: foot_r.hole[17], step: true}
+
+  # steps 34 to 37 (pages 37 to 40): an azure 3 x 5 L beam on two pins in
+  # the outer side of the top end of the left motor, long arm up. A red 2L
+  # axle in a gray bush pin; that pin and a second bush pin go in the top
+  # two holes of the arm, pointing inward.
+  - {insert: shoulder_pin_l1.a, into: shoulder_l.hole[5], step: true}
+  - {insert: shoulder_pin_l2.a, into: shoulder_l.hole[7]}
+  - {mount: motor_l.left[6], on: shoulder_pin_l1.b, step: true}
+  - {mount: motor_l.left[5], on: shoulder_pin_l2.b}
+  - {insert: arm_axle_l, into: arm_pin_l.hole[1], at: 0.5, step: true}
+  - {insert: arm_pin_l.a, into: shoulder_l.hole[2], step: true}
+  - {insert: hub_pin_l.a, into: shoulder_l.hole[1]}
+
+  # steps 38 to 41 (pages 41 to 44): the same on the right motor
+  - {insert: shoulder_pin_r1.a, into: shoulder_r.hole[5], side: "-", step: true}
+  - {insert: shoulder_pin_r2.a, into: shoulder_r.hole[7], side: "-"}
+  - {mount: motor_r.right[6], on: shoulder_pin_r1.b, step: true}
+  - {mount: motor_r.right[5], on: shoulder_pin_r2.b}
+  - {insert: arm_axle_r, into: arm_pin_r.hole[1], at: 0.5, step: true}
+  - {insert: arm_pin_r.a, into: shoulder_r.hole[2], side: "-", step: true}
+  - {insert: hub_pin_r.a, into: shoulder_r.hole[1], side: "-"}
+
+  # step 42 (page 45): the hub goes between the two arms, its short ends on
+  # the bush pins, ports to the front
+  - {mount: hub.back[4], on: hub_pin_l.b, step: true}
+  - {mount: hub.back[5], on: arm_pin_l.b}
+  - {mount: hub.front[4], on: hub_pin_r.b}
+  - {mount: hub.front[5], on: arm_pin_r.b}
+
+  # steps 43 and 44 (pages 46 and 47): cables, no parts
+  - {step: true}
+  - {step: true}
+
+  # steps 45 and 46 (pages 48 and 49): two magenta 2 x 4 bricks with axle
+  # holes, and a black 6 x 2 curved slope on the end studs of each. The
+  # bricks first show in step 46.
+  - {step: true}
+  - {mount: hand_slope_l.hole[7], on: hand_l.stud[2], step: true}
+  - {mount: hand_slope_l.hole[9], on: hand_l.stud[1]}
+  - {mount: hand_slope_r.hole[7], on: hand_r.stud[2]}
+  - {mount: hand_slope_r.hole[9], on: hand_r.stud[1]}
+
+  # step 47 (page 50): the hands go on the red axles, slopes hanging down
+  - {mount: hand_l.hole[3], on: arm_axle_l, at: 2.0, step: true}
+  - {mount: hand_r.hole[3], on: arm_axle_r, at: 2.0}
+
+  # step 48 (page 51): black pins in the top outer holes of the port face of
+  # the hub, and tan axle pins in the two inner holes of its bottom row
+  - {insert: brow_pin_l.a, into: hub.left[1], step: true}
+  - {insert: brow_pin_r.a, into: hub.left[6]}
+  - {insert: eye_pin_l.pin, into: hub.left[4]}
+  - {insert: eye_pin_r.pin, into: hub.left[5]}
+
+  # steps 49 and 50 (pages 52 and 53): the eyes, white 2 x 2 round bricks
+  # (the tiles on them are not modeled)
+  - {step: true}
+  - {step: true}
+
+  # step 51 (page 54): the eyes go on the tan axle pins
+  - {mount: eye_l.hole[1], on: eye_pin_l.axle, step: true}
+  - {mount: eye_r.hole[1], on: eye_pin_r.axle}
+
+  # step 52 (page 55): yellow 3L beams on the black pins as eyebrows. The
+  # book holds them at an angle; the angle here is approximate.
+  - {mount: brow_l.hole[1], on: brow_pin_l.b, angle: 30, step: true}
+  - {mount: brow_r.hole[1], on: brow_pin_r.b, angle: -30}
+
+electronics:
+  hub: hub
+  ports: {B: motor_l, F: motor_r}

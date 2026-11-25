@@ -1,0 +1,135 @@
+tdl: 0.1
+name: Crates (competition ready)
+
+# Four crates, one on each of a green, blue, red and yellow 2 x 4 brick. Each
+# crate is a square frame of two yellow 3 axles, four yellow 90 degree angle
+# connectors and two red 2 axles, standing on a pin with a perpendicular pin
+# hole in a round 2 x 2 tile on the brick. One book of 8 steps on pages 3 to
+# 10. Page 1 shows the finished crates and page 2 the set boxes. TDL step N
+# is book step N (page N + 2).
+#
+# The tile has no stud connectors in the catalog, so each brick and tile is
+# placed with a pose: the tile sits on the four middle studs of its brick.
+# The four crates are spread out as on page 1.
+
+parts:
+  # green crate
+  green_brick: {part: brick-2x4-axle-holes, color: green}
+  green_tile: {part: tile-2x2-round-hole, color: black}
+  green_pin: {part: ldraw:15100, color: light-bluish-gray}
+  green_axle_low: {part: axle-3, color: yellow}
+  green_corner_1: {part: angle-connector-6, color: yellow}
+  green_corner_2: {part: angle-connector-6, color: yellow}
+  green_post_1: {part: axle-2, color: red}
+  green_post_2: {part: axle-2, color: red}
+  green_axle_top: {part: axle-3, color: yellow}
+  green_corner_3: {part: angle-connector-6, color: yellow}
+  green_corner_4: {part: angle-connector-6, color: yellow}
+  # blue crate
+  blue_brick: {part: brick-2x4-axle-holes, color: blue}
+  blue_tile: {part: tile-2x2-round-hole, color: black}
+  blue_pin: {part: ldraw:15100, color: light-bluish-gray}
+  blue_axle_low: {part: axle-3, color: yellow}
+  blue_corner_1: {part: angle-connector-6, color: yellow}
+  blue_corner_2: {part: angle-connector-6, color: yellow}
+  blue_post_1: {part: axle-2, color: red}
+  blue_post_2: {part: axle-2, color: red}
+  blue_axle_top: {part: axle-3, color: yellow}
+  blue_corner_3: {part: angle-connector-6, color: yellow}
+  blue_corner_4: {part: angle-connector-6, color: yellow}
+  # red crate
+  red_brick: {part: brick-2x4-axle-holes, color: red}
+  red_tile: {part: tile-2x2-round-hole, color: black}
+  red_pin: {part: ldraw:15100, color: light-bluish-gray}
+  red_axle_low: {part: axle-3, color: yellow}
+  red_corner_1: {part: angle-connector-6, color: yellow}
+  red_corner_2: {part: angle-connector-6, color: yellow}
+  red_post_1: {part: axle-2, color: red}
+  red_post_2: {part: axle-2, color: red}
+  red_axle_top: {part: axle-3, color: yellow}
+  red_corner_3: {part: angle-connector-6, color: yellow}
+  red_corner_4: {part: angle-connector-6, color: yellow}
+  # yellow crate
+  yellow_brick: {part: brick-2x4-axle-holes, color: yellow}
+  yellow_tile: {part: tile-2x2-round-hole, color: black}
+  yellow_pin: {part: ldraw:15100, color: light-bluish-gray}
+  yellow_axle_low: {part: axle-3, color: yellow}
+  yellow_corner_1: {part: angle-connector-6, color: yellow}
+  yellow_corner_2: {part: angle-connector-6, color: yellow}
+  yellow_post_1: {part: axle-2, color: red}
+  yellow_post_2: {part: axle-2, color: red}
+  yellow_axle_top: {part: axle-3, color: yellow}
+  yellow_corner_3: {part: angle-connector-6, color: yellow}
+  yellow_corner_4: {part: angle-connector-6, color: yellow}
+
+anchor: green_brick
+
+connect:
+  # step 1 (page 3): a black round 2 x 2 tile with a hole on the middle studs
+  # of each brick
+  - {place: green_brick, pose: {pos: [0, 0, 0], rot: [0, 0, 0]}, step: true}
+  - {place: green_tile, pose: {pos: [0, -0.4, 0], rot: [0, 0, 0]}}
+  - {place: blue_brick, pose: {pos: [6, 0, -8], rot: [0, 0, 0]}}
+  - {place: blue_tile, pose: {pos: [6, -0.4, -8], rot: [0, 0, 0]}}
+  - {place: red_brick, pose: {pos: [14, 0, -4], rot: [0, 0, 0]}}
+  - {place: red_tile, pose: {pos: [14, -0.4, -4], rot: [0, 0, 0]}}
+  - {place: yellow_brick, pose: {pos: [8, 0, 4], rot: [0, 0, 0]}}
+  - {place: yellow_tile, pose: {pos: [8, -0.4, 4], rot: [0, 0, 0]}}
+
+  # step 2 (page 4): a pin with a perpendicular pin hole in each tile, the
+  # hole across the brick
+  - {insert: green_pin.pin, into: green_tile.hole[1], step: true}
+  - {insert: blue_pin.pin, into: blue_tile.hole[1]}
+  - {insert: red_pin.pin, into: red_tile.hole[1]}
+  - {insert: yellow_pin.pin, into: yellow_tile.hole[1]}
+
+  # step 3 (page 5): a yellow 3 axle centered in the pin hole
+  - {insert: green_axle_low, into: green_pin.hole[1], at: 1.5, step: true}
+  - {insert: blue_axle_low, into: blue_pin.hole[1], at: 1.5}
+  - {insert: red_axle_low, into: red_pin.hole[1], at: 1.5}
+  - {insert: yellow_axle_low, into: yellow_pin.hole[1], at: 1.5}
+
+  # step 4 (page 6): angle connectors on both ends of the axle, their other
+  # axle holes pointing up
+  - {mount: green_corner_1.hole[3], on: green_axle_low, at: 0.5, side: "-", spin: 0, step: true}
+  - {mount: green_corner_2.hole[3], on: green_axle_low, at: 2.5, spin: 0}
+  - {mount: blue_corner_1.hole[3], on: blue_axle_low, at: 0.5, side: "-", spin: 0}
+  - {mount: blue_corner_2.hole[3], on: blue_axle_low, at: 2.5, spin: 0}
+  - {mount: red_corner_1.hole[3], on: red_axle_low, at: 0.5, side: "-", spin: 0}
+  - {mount: red_corner_2.hole[3], on: red_axle_low, at: 2.5, spin: 0}
+  - {mount: yellow_corner_1.hole[3], on: yellow_axle_low, at: 0.5, side: "-", spin: 0}
+  - {mount: yellow_corner_2.hole[3], on: yellow_axle_low, at: 2.5, spin: 0}
+
+  # step 5 (page 7): a red 2 axle in the upper hole of each connector
+  - {insert: green_post_1, into: green_corner_1.hole[1], at: 0.5, step: true}
+  - {insert: green_post_2, into: green_corner_2.hole[1], at: 0.5}
+  - {insert: blue_post_1, into: blue_corner_1.hole[1], at: 0.5}
+  - {insert: blue_post_2, into: blue_corner_2.hole[1], at: 0.5}
+  - {insert: red_post_1, into: red_corner_1.hole[1], at: 0.5}
+  - {insert: red_post_2, into: red_corner_2.hole[1], at: 0.5}
+  - {insert: yellow_post_1, into: yellow_corner_1.hole[1], at: 0.5}
+  - {insert: yellow_post_2, into: yellow_corner_2.hole[1], at: 0.5}
+
+  # step 6 (page 8): the top of each frame, a yellow 3 axle with an angle
+  # connector on one end
+  - {mount: green_corner_3.hole[3], on: green_axle_top, at: 0.5, side: "-", step: true}
+  - {mount: blue_corner_3.hole[3], on: blue_axle_top, at: 0.5, side: "-"}
+  - {mount: red_corner_3.hole[3], on: red_axle_top, at: 0.5, side: "-"}
+  - {mount: yellow_corner_3.hole[3], on: yellow_axle_top, at: 0.5, side: "-"}
+
+  # step 7 (page 9): a second angle connector on the other end, both
+  # connectors' free holes pointing the same way
+  - {mount: green_corner_4.hole[3], on: green_axle_top, at: 2.5, step: true}
+  - {mount: blue_corner_4.hole[3], on: blue_axle_top, at: 2.5}
+  - {mount: red_corner_4.hole[3], on: red_axle_top, at: 2.5}
+  - {mount: yellow_corner_4.hole[3], on: yellow_axle_top, at: 2.5}
+
+  # step 8 (page 10): the tops go on the red axles
+  - {mount: green_corner_3.hole[1], on: green_post_1, at: 1.5, step: true}
+  - {mount: green_corner_4.hole[1], on: green_post_2, at: 1.5}
+  - {mount: blue_corner_3.hole[1], on: blue_post_1, at: 1.5}
+  - {mount: blue_corner_4.hole[1], on: blue_post_2, at: 1.5}
+  - {mount: red_corner_3.hole[1], on: red_post_1, at: 1.5}
+  - {mount: red_corner_4.hole[1], on: red_post_2, at: 1.5}
+  - {mount: yellow_corner_3.hole[1], on: yellow_post_1, at: 1.5}
+  - {mount: yellow_corner_4.hole[1], on: yellow_post_2, at: 1.5}

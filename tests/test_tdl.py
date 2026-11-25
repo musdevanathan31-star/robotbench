@@ -199,3 +199,70 @@ connect:
 """,
     )
     assert "E401" in codes(a)
+
+
+def test_import_inside_an_import_builds_each_level_as_a_unit(cat, tmp_path):
+    from technik.tdl.assemble import load
+
+    (tmp_path / "inner.tdl.yaml").write_text(
+        "tdl: 0.1\nparts:\n  beam: {part: beam-5}\n  pin: {part: pin-friction}\n"
+        "connect:\n  - {insert: pin.a, into: beam.hole[1]}\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "middle.tdl.yaml").write_text(
+        "tdl: 0.1\nimports:\n  inner: inner.tdl.yaml\nparts:\n  base: {part: beam-5}\n"
+        "anchor: base\nconnect:\n  - {use: inner, as: i}\n"
+        "  - {insert: i/pin.b, into: base.hole[3]}\n",
+        encoding="utf-8",
+    )
+    top = tmp_path / "top.tdl.yaml"
+    top.write_text(
+        "tdl: 0.1\nimports:\n  middle: middle.tdl.yaml\nparts:\n  extra: {part: pin-friction}\n"
+        "anchor: m/base\nconnect:\n  - {use: middle, as: m}\n"
+        "  - {insert: extra.a, into: m/base.hole[5]}\n",
+        encoding="utf-8",
+    )
+    a = load(top, cat)
+    assert {"m/", "m/i/"} <= set(a.units)
+    assert a.ok, [str(d) for d in a.diagnostics]
+    assert len(a.placed()) == len(a.instances)
+
+
+def test_imported_file_keeps_its_place_statements(cat, tmp_path):
+    from technik.tdl.assemble import load
+
+    (tmp_path / "inner.tdl.yaml").write_text(
+        "tdl: 0.1\nparts:\n  beam: {part: beam-5}\n  loose: {part: beam-3}\n"
+        "connect:\n  - {place: loose, pose: {pos: [0, -3, 0]}}\n",
+        encoding="utf-8",
+    )
+    top = tmp_path / "top.tdl.yaml"
+    top.write_text(
+        "tdl: 0.1\nimports:\n  inner: inner.tdl.yaml\nparts:\n  pin: {part: pin-friction}\n"
+        "anchor: i/beam\nconnect:\n  - {use: inner, as: i, pose: {pos: [10, 0, 0]}}\n"
+        "  - {insert: pin.a, into: i/beam.hole[1]}\n",
+        encoding="utf-8",
+    )
+    a = load(top, cat)
+    beam, loose = a.instances["i/beam"].matrix, a.instances["i/loose"].matrix
+    assert loose is not None, [str(d) for d in a.diagnostics]
+    # The loose part keeps its offset from the beam: 3 studs up, as in its own file.
+    assert np.allclose((loose[:3, 3] - beam[:3, 3]) / 20, [0, -3, 0])
+    assert np.allclose(beam[:3, 3] / 20, [10, 0, 0])
+
+
+def test_file_with_only_imports_needs_no_parts(cat, tmp_path):
+    from technik.tdl.assemble import load
+
+    (tmp_path / "inner.tdl.yaml").write_text(
+        "tdl: 0.1\nparts:\n  beam: {part: beam-5}\n", encoding="utf-8"
+    )
+    top = tmp_path / "top.tdl.yaml"
+    top.write_text(
+        "tdl: 0.1\nimports:\n  inner: inner.tdl.yaml\nanchor: i/beam\n"
+        "connect:\n  - {use: inner, as: i}\n",
+        encoding="utf-8",
+    )
+    a = load(top, cat)
+    assert "E102" not in [d.code for d in a.diagnostics]
+    assert a.instances["i/beam"].matrix is not None
