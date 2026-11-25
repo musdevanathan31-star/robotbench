@@ -17,6 +17,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import threading
 from importlib import resources
 from pathlib import Path
 
@@ -30,6 +31,15 @@ from starlette.websockets import WebSocket, WebSocketDisconnect
 from technik.studio import project as projects
 from technik.studio.meshes import MeshStore
 from technik.studio.session import Client, Session
+
+
+class _WebFiles(StaticFiles):
+    """The page's own files, checked with the server on every load so an update shows."""
+
+    def file_response(self, *args, **kwargs) -> Response:
+        resp = super().file_response(*args, **kwargs)
+        resp.headers["Cache-Control"] = "no-cache"
+        return resp
 
 
 def web_dir() -> Path:
@@ -49,20 +59,46 @@ class Studio:
         self.sessions: dict[str, Session] = {}
         self.roots: dict[str, Path] = {}
         self.library_error: str | None = None
+        # Placements made before a browser asked, keyed by (file path, text).
+        self.prewarmed: dict[tuple[str, str], object] = {}
+        self._lock = threading.Lock()
 
     @property
     def catalog(self):
-        if self._catalog is None:
-            from technik.parts.catalog import default_catalog
+        with self._lock:
+            if self._catalog is None:
+                from technik.parts.catalog import default_catalog
 
-            self._catalog = default_catalog()
-        return self._catalog
+                self._catalog = default_catalog()
+            return self._catalog
 
     @property
     def meshes(self) -> MeshStore:
-        if self._meshes is None:
-            self._meshes = MeshStore(self.catalog)
-        return self._meshes
+        cat = self.catalog
+        with self._lock:
+            if self._meshes is None:
+                self._meshes = MeshStore(cat)
+            return self._meshes
+
+    def prewarm(self, root: Path) -> threading.Thread:
+        """Place the project's robot and write its meshes in a background thread, so the
+        browser's first request finds the work done."""
+
+        def work():
+            from technik.studio.scene import place_text
+
+            try:
+                robot = projects.open_project(root).robot
+                text = robot.read_text(encoding="utf-8")
+                res = place_text(text, robot, self.catalog, self.meshes)
+                self.prewarmed[(str(robot), text)] = res
+                self.meshes.warm({i["mesh"] for i in res.instances})
+            except Exception:  # the session places it again and reports the problem
+                pass
+
+        t = threading.Thread(target=work, name="studio-prewarm", daemon=True)
+        t.start()
+        return t
 
     def library_ok(self) -> bool:
         try:
@@ -83,7 +119,7 @@ class Studio:
             if root is None:
                 raise projects.ProjectError("This project isn't open in this app.")
             proj = projects.open_project(root)
-            self.sessions[token] = Session(proj, self.catalog, self.meshes)
+            self.sessions[token] = Session(proj, self.catalog, self.meshes, self.prewarmed)
         return self.sessions[token]
 
 
@@ -209,7 +245,7 @@ def create_app(studio: Studio | None = None, project_dir: Path | None = None) ->
         Route("/api/open", open_, methods=["POST"]),
         Route("/api/forget", forget, methods=["POST"]),
         WebSocketRoute("/ws", ws),
-        Mount("/web", StaticFiles(directory=str(web_dir())), name="web"),
+        Mount("/web", _WebFiles(directory=str(web_dir())), name="web"),
     ]
     app = Starlette(routes=routes)
     app.state.studio = st

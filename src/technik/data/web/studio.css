@@ -56,6 +56,7 @@ fieldset label { display: flex; gap: 8px; align-items: center; min-height: 32px;
 .menu-list { position: absolute; top: 36px; left: 0; z-index: 20; background: var(--panel);
   border: 1px solid var(--line); border-radius: 6px; display: flex; flex-direction: column;
   min-width: 200px; padding: 4px; }
+.menu-list[hidden] { display: none; }
 .menu-list button { text-align: left; border: 0; }
 .menu-list button:hover { background: var(--sel-bg); }
 
@@ -75,7 +76,8 @@ fieldset label { display: flex; gap: 8px; align-items: center; min-height: 32px;
 .area { height: 100%; }
 .area.empty { padding: 24px; }
 .area[hidden] { display: none; }
-.build { display: grid; grid-template-columns: minmax(360px, 34%) 1fr 320px; height: 100%; }
+.build { display: grid; grid-template-columns: minmax(360px, 34%) 1fr 320px;
+  grid-template-rows: 100%; height: 100%; }
 @media (min-width: 1900px) { .build { grid-template-columns: 520px 1fr 320px; } }
 .textpane { display: flex; flex-direction: column; border-right: 1px solid var(--line); min-width: 0;
   background: var(--panel); }
@@ -88,7 +90,7 @@ fieldset label { display: flex; gap: 8px; align-items: center; min-height: 32px;
 .cm-diag { font: 13px/1.4 Inter, system-ui, sans-serif; color: var(--fail); background: #fdf3f2;
   padding: 2px 8px; border-left: 3px solid var(--fail); white-space: normal; }
 .cm-diag.warn { color: var(--warn); border-color: var(--warn); background: #fff7ef; }
-.viewslot { position: relative; min-width: 0; }
+.viewslot { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
 .rightpanel { border-left: 1px solid var(--line); background: var(--panel); display: flex;
   flex-direction: column; min-width: 0; }
 .ptabs { display: flex; gap: 2px; padding: 4px; border-bottom: 1px solid var(--line); }
@@ -110,7 +112,7 @@ fieldset label { display: flex; gap: 8px; align-items: center; min-height: 32px;
 .row .fix { color: var(--muted); font-size: 13px; }
 
 .view3d { position: absolute; inset: 0; }
-.view3d canvas { display: block; width: 100%; height: 100%; }
+.view3d canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .viewbuttons { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; }
 .viewbuttons button { min-height: 28px; padding: 2px 8px; font-size: 13px; }
 .view-note { position: absolute; left: 8px; bottom: 8px; right: 8px; padding: 6px 10px; border-radius: 6px;

@@ -64,10 +64,11 @@ class Client:
 
 
 class Session:
-    def __init__(self, project: Project, catalog, meshes: MeshStore):
+    def __init__(self, project: Project, catalog, meshes: MeshStore, prewarmed: dict | None = None):
         self.project = project
         self.catalog = catalog
         self.meshes = meshes
+        self.prewarmed = prewarmed if prewarmed is not None else {}
         self.owner: Client | None = None
         self.file = "robot.tdl.yaml"
         self.texts: dict[str, str] = {}
@@ -205,12 +206,13 @@ class Session:
         while self._dirty.is_set():
             self._dirty.clear()
             rel = self.file
-            text = self.read(rel)
             await self._to_owner({"type": "placing", "file": rel})
             try:
-                res = await asyncio.to_thread(
-                    place_text, text, self.project.path(rel), self.catalog, self.meshes
-                )
+                text = self.read(rel)
+                path = self.project.path(rel)
+                res = self.prewarmed.pop((str(path), text), None)
+                if res is None:
+                    res = await asyncio.to_thread(place_text, text, path, self.catalog, self.meshes)
             except Exception as e:  # a bug in placement must not stop the session
                 await self._to_owner({"type": "error", "message": f"Placement failed: {e}"})
                 continue

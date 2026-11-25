@@ -2,7 +2,14 @@
 
 from __future__ import annotations
 
-import socket
+import os
+
+# Placement runs in worker threads and uses small matrices. OpenBLAS's per-thread buffers
+# for all cores failed to allocate in those threads on a busy machine, and one thread is
+# as fast for 4x4 work. This has to be set before numpy loads.
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
+import socket  # noqa: E402
 import threading
 import webbrowser
 from pathlib import Path
@@ -32,6 +39,7 @@ def run(project_dir: Path | None = None, port: int = 8780, open_browser: bool = 
     if project_dir is not None:
         if projects.is_project(project_dir):
             url_path = f"/?p={studio.add_root(project_dir)}"
+            studio.prewarm(project_dir)
         else:
             print(f"{project_dir} isn't a project, so the start screen opens.")
     app = create_app(studio)
@@ -40,4 +48,4 @@ def run(project_dir: Path | None = None, port: int = 8780, open_browser: bool = 
     print(f"technik studio at {url}  (Ctrl+C to stop)")
     if open_browser:
         threading.Timer(1.0, webbrowser.open, args=(url,)).start()
-    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning", ws="websockets")
+    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning", ws="websockets-sansio")
