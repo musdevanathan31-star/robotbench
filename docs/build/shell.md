@@ -145,3 +145,8 @@ The shell doesn't use the physics code yet. Live runs (M14) will need `world.pos
 ## Testing
 
 `tests/test_studio.py` has 10 tests. Three need the LDraw library and skip without it, and the session test is marked `slow`. A TestClient must be used as a context manager when a test opens two WebSockets, so both run on one event loop the way uvicorn runs them (the `clients` fixture does this).
+
+## Open problems
+
+- M13 also asks for the Advanced Driving Base fix. On November 25, 2026, `technik validate --collisions examples/spike/advanced-driving-base/robot.tdl.yaml` reported 234 parts placed with 0 errors and 0 warnings. No test checks that both wheels and both casters touch the floor, so that half of the exit criterion is unverified.
+- The web libraries load from unpkg, so the page needs a network connection on first load. M13 asks for them to be vendored.
