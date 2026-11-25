@@ -1143,7 +1143,7 @@ function setup() {
     if (!d) return "";
     if (d.kind === "motor") return `Angle ${Math.round(d.angle)}°, speed ${d.speed}°/s, position ${d.abs}°`;
     if (d.kind === "color") return `Color ${COLOR_NAMES[d.color] ?? d.color}, reflected light ${d.reflection}%`;
-    if (d.kind === "distance") return d.distance < 0 ? "Distance: nothing in range" : `Distance ${d.distance} mm`;
+    if (d.kind === "distance") return d.distance < 0 ? "No distance, nothing in range" : `Distance ${d.distance} mm`;
     if (d.kind === "force") return `Force ${(d.force / 10).toFixed(1)} N`;
     return "";
   }
