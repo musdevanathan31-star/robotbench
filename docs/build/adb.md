@@ -36,7 +36,28 @@ The wheels are 88 mm across in X and Y and 14 mm wide along Z, so they turn abou
 
 ## BIOGLOW attachments
 
-Each mission's attachments were mounted on the robot with `fit_text` from `examples/fll/bioglow/handouts/make_handouts.py`, the same way the handout pages build them, and then checked with placement and the overlap check. Results are listed under "Attachment fit check" below.
+Each mission's attachments were mounted on the robot with `fit_text` from `examples/fll/bioglow/handouts/make_handouts.py`, the same way the handout pages build them, and then checked with placement and the overlap check (`run_checks`). All 16 attachment sets for the 14 missions place every part with 0 errors and 0 overlaps:
+
+| Mission | Attachment file | Parts with the robot |
+|---|---|---|
+| M01 | m01-drone-survey | 252 |
+| M02 | m02-exploding-seeds | 282 |
+| M03 | m03-flip-the-rock | 283 |
+| M04 | m04-lucky-leaves | 272 |
+| M05 | m05-reaching-roots | 270 |
+| M06 | m06-leafcutter-frenzy | 240 |
+| M07 | m07-humongous-fungus | 267 |
+| M08 | lift-arm | 265 |
+| M09 | m09-research-platform | 262 |
+| M11 | m11-window-to-the-past | 246 |
+| M11 | m02-exploding-seeds | 282 |
+| M12 | m12-forest-elder | 271 |
+| M13 | m13-keystone-species | 263 |
+| M14 | m14-seeds-of-renewal-a | 264 |
+| M14 | m14-seeds-of-renewal-b | 288 |
+| M15 | m15-biocentric-architecture | 281 |
+
+This check isn't in the test suite because it takes about 25 minutes.
 
 ## Other findings
 
