@@ -19,7 +19,7 @@ All milestones from M0 to M11 are built and tested, and the table below gives th
 | Milestone | Result |
 |---|---|
 | M2 | The catalog has 153 parts, with connectors from the LDCad shadow library, hand-written overrides and the gear table, a check sheet for every part, and SPIKE motors split into a housing and a turning output. |
-| M3 | All five books of the LEGO Education Advanced Driving Base instructions are transcribed into TDL, and every connection places without error (234 parts in the assembled robot). The overlap check still finds 25 overlaps in the assembled robot, and its wheels sit about 16 mm above its ball casters, so the transcription needs another pass against the books. `.mpd` export round-trips to the same placement. |
+| M3 | All five books of the LEGO Education Advanced Driving Base instructions are transcribed into TDL, and every connection places without error (234 parts in the assembled robot). The rebuild in commit 5ed073e left the assembled robot and each book file with 0 overlaps, and both wheels and both ball casters within 0.1 mm of the floor plane; `tests/test_adb.py` checks this. `.mpd` export round-trips to the same placement. |
 | M4 | The four-bar closes with 1 degree of freedom, the reduction example gives 15:1 as calculated by hand, and every diagnostic code has its own test. |
 | M5 | The library writes build-step PDFs, four-view sheets and selection-colored renders, and renders Blender Cycles stills on the GPU. |
 | M6 | The LLM toolkit has the part reference, a prompt pack with 10 worked examples, a JSON Schema, an MCP server, 40 eval tasks with a baseline of 35 passed, and LDraw import. |
