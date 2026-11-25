@@ -582,12 +582,41 @@ export class BuildUI {
   }
 
   importFile() {
-    alert("Import adds a model file as a subassembly. Until it's in the app, add it in the model text:\n\n" +
-      "imports:\n  base: library/compact-driving-base.tdl.yaml\nconnect:\n  - {use: base, as: base}");
+    this.send({ op: "library", kind: "import" });
   }
 
   addFromLibrary() {
-    alert("The attachment library isn't in the app yet. Copy a file from examples/fll/bioglow into the project's attachments folder, then reload.");
+    this.send({ op: "library", kind: "attachment" });
+  }
+
+  onLibrary(msg) {
+    const dlg = $("chooser");
+    const attach = msg.kind === "attachment";
+    $("chooser-title").textContent = attach ? "Add an attachment from the library" : "Import a model file";
+    $("chooser-note").textContent = attach
+      ? "The file is copied into the project's attachments folder and opened."
+      : "The model is copied into the project's library folder and added to this file as a subassembly.";
+    const list = $("chooser-list");
+    list.replaceChildren();
+    if (!msg.items.length) {
+      const li = document.createElement("li");
+      li.textContent = "The library has no models of this kind.";
+      list.appendChild(li);
+    }
+    for (const item of msg.items) {
+      const li = document.createElement("li");
+      li.className = "row";
+      const b = document.createElement("button");
+      b.textContent = item.label;
+      b.onclick = () => {
+        dlg.close();
+        this.send({ op: attach ? "add_attachment" : "import", key: item.key });
+      };
+      li.appendChild(b);
+      list.appendChild(li);
+    }
+    $("chooser-cancel").onclick = () => dlg.close();
+    dlg.showModal();
   }
 
   // --- server messages ----------------------------------------------------------------
@@ -631,6 +660,9 @@ export class BuildUI {
         return true;
       case "ghost":
         this.onGhost(msg);
+        return true;
+      case "library":
+        this.onLibrary(msg);
         return true;
     }
     return false;

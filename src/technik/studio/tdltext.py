@@ -171,11 +171,25 @@ def remove_item(text: str, line: int) -> str:
     return "".join(lines)
 
 
+def add_import(text: str, name: str, path: str) -> str:
+    lines = _split(text)
+    start, end = _open_block(lines, "imports", "imports")
+    ind = _indent(lines, start, end, dash=False)
+    lines.insert(end, f"{ind}{name}: {fmt_value(path)}\n")
+    return "".join(lines)
+
+
 def set_anchor(text: str, pid: str | None) -> str:
+    """Set ``anchor:``, adding the line after the parts when there's none. None removes it."""
     lines = _split(text)
     found = blocks(lines).get("anchor")
     if found is None:
-        return text
+        if pid is None:
+            return text
+        parts = blocks(lines).get("parts")
+        at = parts[1] if parts else len(lines)
+        lines.insert(at, f"anchor: {pid}\n")
+        return "".join(lines)
     start, end = found
     if pid is None:
         del lines[start:end]

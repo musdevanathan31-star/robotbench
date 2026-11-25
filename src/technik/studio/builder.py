@@ -683,6 +683,35 @@ class Builder:
             return self._fail(self._explain(bad[0]), _diag(bad[0]))
         return self._done(text, replace=True, part=self.last.part)
 
+    # --- imports ---------------------------------------------------------------------------
+
+    def import_model(self, path: str, name: str) -> Outcome:
+        """Add the TDL file ``path`` (relative to this file) as the subassembly ``name``.
+
+        In a file with no parts of its own, the subassembly's anchor becomes the anchor, so
+        the imported model is the base to build on."""
+        doc = self.document()
+        if not re.match(r"^[A-Za-z_][\w-]*$", name):
+            return self._fail("A subassembly name uses letters, digits, '_' and '-'.")
+        if name in doc.subassemblies or name in doc.parts:
+            return self._fail(f"The model already has something named '{name}'.")
+        try:
+            text = tdltext.add_import(self.text, name, path)
+            text = tdltext.add_statement(text, {"use": name, "as": name})
+        except tdltext.TextError as e:
+            return self._fail(str(e))
+        if not doc.parts and doc.anchor is None:
+            res = self.placed(text).assembly
+            unit = res.units.get(f"{name}/")
+            if unit:
+                text = tdltext.set_anchor(text, unit)
+        res = self.placed(text)
+        bad = _new_errors(_errors(self.placed().assembly), res.assembly)
+        if bad:
+            return self._fail(self._explain(bad[0]), _diag(bad[0]))
+        self.last = None
+        return self._done(text)
+
     # --- deleting --------------------------------------------------------------------------
 
     def held_by(self, pid: str) -> list[str]:

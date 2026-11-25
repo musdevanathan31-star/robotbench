@@ -205,3 +205,7 @@ button[aria-pressed="true"] { background: var(--sel-bg); border-color: var(--pri
 .topbar { overflow: hidden; }
 .toolbar button, .toolbar select { font-size: 13px; }
 .toolbar .tb-with select { max-width: 130px; }
+.chooser { border: 1px solid var(--line); border-radius: 8px; padding: 16px; width: 420px; max-height: 80vh; }
+.chooser::backdrop { background: rgba(0, 0, 0, .25); }
+.chooser .rows { max-height: 50vh; overflow: auto; margin-bottom: 12px; }
+.chooser .row button { text-align: left; border: 0; background: none; padding: 4px; }

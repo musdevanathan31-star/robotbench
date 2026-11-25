@@ -21,7 +21,7 @@ from technik.studio.scene import place_text
 
 ACTIONS = {
     "add_first", "connect", "pin", "rotate", "flip", "spin", "fit", "set_with",
-    "delete_part", "set_port", "undo", "redo",
+    "delete_part", "set_port", "undo", "redo", "import_model",
 }
 ATTACHMENT = """tdl: 0.1
 name: {name}
@@ -137,6 +137,35 @@ class BuildTools:
             await self.new_file(client, str(msg.get("folder", "attachments")), str(msg.get("name", "")))
         elif op == "ghost":
             await self.ghost(client, str(msg.get("file", "robot.tdl.yaml")))
+        elif op == "library":
+            kind = str(msg.get("kind", "import"))
+            await client.send({"type": "library", "kind": kind, "items": library_items(kind)})
+        elif op == "import":
+            await self.import_from_library(client, str(msg.get("key", "")))
+        elif op == "add_attachment":
+            await self.add_attachment(client, str(msg.get("key", "")))
+
+    async def import_from_library(self, client, key: str) -> None:
+        src = library_source(key)
+        if src is None:
+            await client.send({"type": "act_result", "ok": False,
+                               "message": "That model isn't in the library."})
+            return
+        name = re.sub(r"\W", "_", key.split(":", 1)[1]).strip("_")
+        dest = await asyncio.to_thread(copy_model, src, self.s.project.root / "library" / name)
+        here = self.s.project.path(self.s.file).parent
+        rel = os.path.relpath(dest, here).replace("\\", "/")
+        await self.act(client, "import_model", {"path": rel, "name": name})
+
+    async def add_attachment(self, client, key: str) -> None:
+        src = library_source(key)
+        if src is None:
+            await client.send({"type": "act_result", "ok": False,
+                               "message": "That attachment isn't in the library."})
+            return
+        dest = await asyncio.to_thread(copy_model, src, self.s.project.root / "attachments")
+        await client.send(self.s.project_message() | {"file": self.s.file})
+        await self.s.open_file(dest.relative_to(self.s.project.root).as_posix())
 
     def palette(self) -> list[dict]:
         if self._palette is None:
@@ -397,6 +426,68 @@ class BuildTools:
         await client.send({"type": "ghost", "file": rel, "instances": res.instances})
 
 
+def library_items(kind: str) -> list[dict]:
+    """Models the toolbar's Import offers, or attachments "Add from library" offers."""
+    from technik.studio import project as projects
+
+    out = []
+    if kind == "attachment":
+        folder = projects.examples_dir() / "fll" / "bioglow"
+        for p in sorted(folder.glob("*.tdl.yaml")):
+            out.append({"key": f"bioglow:{p.name}", "label": _model_name(p) or p.name})
+        return out
+    for key, (label, folder, main) in projects.STARTERS.items():
+        if folder is not None:
+            out.append({"key": f"starter:{key}", "label": label})
+    return out
+
+
+def library_source(key: str) -> Path | None:
+    from technik.studio import project as projects
+
+    kind, _, name = key.partition(":")
+    if kind == "starter" and name in projects.STARTERS:
+        _label, folder, main = projects.STARTERS[name]
+        if folder is None:
+            return None
+        p = projects.examples_dir() / folder / main
+    elif kind == "bioglow" and re.match(r"^[\w.-]+\.tdl\.yaml$", name):
+        p = projects.examples_dir() / "fll" / "bioglow" / name
+    else:
+        return None
+    return p if p.exists() else None
+
+
+def copy_model(src: Path, dest_dir: Path) -> Path:
+    """Copy a TDL file and every file it imports into ``dest_dir``, keeping their relative
+    paths. Files already there are left as they are. Returns the copy of ``src``."""
+    import shutil
+
+    from technik.studio.project import _imports
+
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    todo = [(src, dest_dir / src.name)]
+    seen = set()
+    while todo:
+        s, d = todo.pop()
+        if s in seen:
+            continue
+        seen.add(s)
+        if not d.exists():
+            d.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(s, d)
+        for rel in _imports(s.read_text(encoding="utf-8")).values():
+            todo.append(((s.parent / rel).resolve(), (d.parent / rel)))
+    return dest_dir / src.name
+
+
+def _model_name(path: Path) -> str:
+    for line in path.read_text(encoding="utf-8").splitlines()[:5]:
+        if line.startswith("name:"):
+            return line[5:].strip()
+    return ""
+
+
 def _args(action: str, args: dict) -> dict:
     allowed = {
         "add_first": ("part", "pid", "color"),
@@ -406,6 +497,7 @@ def _args(action: str, args: dict) -> dict:
         "set_with": ("part",),
         "delete_part": ("pid", "confirm"),
         "set_port": ("letter", "device"),
+        "import_model": ("path", "name"),
     }.get(action, ())
     return {k: v for k, v in args.items() if k in allowed}
 

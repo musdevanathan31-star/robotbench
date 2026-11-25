@@ -377,3 +377,35 @@ def test_free_connectors_list_the_free_half_of_a_long_pin(cat, place):
     assert "a.hole[1]" not in {c["ref"] for c in free}
     rows = buildinfo.checks(asm)
     assert rows == buildinfo.checks(asm)
+
+
+def test_library_import_and_attachment(server):
+    client, tok, proj = server
+    with client.websocket_connect(f"/ws?p={tok}&tab=one") as ws:
+        _until(ws, {"file"})
+        ws.send_json({"type": "build", "op": "library", "kind": "import"})
+        lib = _until(ws, {"library"})
+        keys = [i["key"] for i in lib["items"]]
+        assert "starter:compact-driving-base" in keys and "starter:empty" not in keys
+
+        ws.send_json({"type": "build", "op": "import", "key": "starter:compact-driving-base"})
+        res = _until(ws, {"act_result"})
+        assert res["ok"], res
+        text = proj.robot.read_text()
+        assert "compact_driving_base: library/compact_driving_base/" in text
+        assert "{use: compact_driving_base, as: compact_driving_base}" in text
+        assert "anchor: compact_driving_base/" in text
+        assert (proj.root / "library" / "compact_driving_base" / "driving-base-simple.tdl.yaml").exists()
+        ws.send_json({"type": "build", "op": "import", "key": "starter:compact-driving-base"})
+        assert not _until(ws, {"act_result"})["ok"]
+
+        ws.send_json({"type": "build", "op": "library", "kind": "attachment"})
+        keys = [i["key"] for i in _until(ws, {"library"})["items"]]
+        assert "bioglow:m02-exploding-seeds.tdl.yaml" in keys
+        ws.send_json({"type": "build", "op": "add_attachment",
+                      "key": "bioglow:m02-exploding-seeds.tdl.yaml"})
+        assert "attachments/m02-exploding-seeds.tdl.yaml" in _until(ws, {"project"})["files"]
+        assert _until(ws, {"file"})["file"] == "attachments/m02-exploding-seeds.tdl.yaml"
+        assert (proj.root / "attachments" / "lift-arm.tdl.yaml").exists()
+        ws.send_json({"type": "build", "op": "add_attachment", "key": "bioglow:../x.tdl.yaml"})
+        assert not _until(ws, {"act_result"})["ok"]
