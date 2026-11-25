@@ -6,10 +6,6 @@ name: Place Your Order, book 1
 # end, two yellow bricks with curved slopes, and the hub standing on the
 # L beams' connectors. TDL step N is book step N. Coordinates are the
 # frame's LDraw axes. Hub port D: color sensor (book 2, page 20).
-#
-# The 2 x 2 curved slopes (LDraw 15068) and the 3 x 8 curved slopes sit on
-# studs, which have no usable catalog connectors here, so each is a one-part
-# subassembly placed with 'use ... pose'.
 
 parts:
   frame: {part: frame-5x7, color: black}
@@ -46,28 +42,17 @@ parts:
   # step 9
   brick_far: {part: brick-2x4-axle-holes, color: yellow}
   brick_near: {part: brick-2x4-axle-holes, color: yellow}
+  # steps 11 and 12
+  curve_far: {part: brick-curved-2x2, color: yellow}
+  curve_near: {part: brick-curved-2x2, color: yellow}
+  slope_far: {part: slope-curved-8x3-left, color: medium-azure}
+  slope_near: {part: slope-curved-8x3-right, color: medium-azure}
   bpin_f1: {part: axle-pin, color: tan}
   bpin_f2: {part: axle-pin, color: tan}
   bpin_n1: {part: axle-pin, color: tan}
   bpin_n2: {part: axle-pin, color: tan}
   # step 13
   hub: {part: spike-hub}
-
-# Steps 11 and 12 add two 2 x 2 curved slopes and two 3 x 8 curved slopes on
-# the yellow bricks. The 2 x 2 curved slope (LDraw 15068) has no catalog
-# connectors on its underside, so each of these parts is a one-part
-# subassembly placed with 'use ... pose'. A pose kept this way survives when
-# another file imports this one; a plain 'place' statement does not.
-subassemblies:
-  curve:
-    parts:
-      brick: {part: brick-curved-2x2, color: yellow}
-  slope_left:
-    parts:
-      slope: {part: slope-curved-8x3-left, color: medium-azure}
-  slope_right:
-    parts:
-      slope: {part: slope-curved-8x3-right, color: medium-azure}
 
 anchor: frame
 
@@ -110,10 +95,14 @@ connect:
   - {insert: bpin_n2.pin, into: plate.hole[5]}
   - {insert: bpin_f1.pin, into: plate.hole[69], side: "-"}
   - {insert: bpin_f2.pin, into: plate.hole[71]}
-  - {use: curve, as: curve_far, pose: {pos: [-2, -1.7, -6], rot: [0, 0, 0]}, step: true}
-  - {use: curve, as: curve_near, pose: {pos: [4, -1.7, -6], rot: [0, 0, 0]}}
-  - {use: slope_left, as: slope_far, pose: {pos: [-2.5, -2.9, -8], rot: [0, 0, 0]}, step: true}
-  - {use: slope_right, as: slope_near, pose: {pos: [4.5, -2.9, -8], rot: [0, 0, 0]}}
+  - {mount: curve_far.antistud[1], on: brick_far.stud[2], step: true}
+  - {mount: curve_far.antistud[4], on: brick_far.stud[3]}
+  - {mount: curve_near.antistud[1], on: brick_near.stud[2]}
+  - {mount: curve_near.antistud[4], on: brick_near.stud[3]}
+  - {mount: slope_far.antistud[3], on: brick_far.stud[6], step: true}
+  - {mount: slope_far.antistud[7], on: brick_far.stud[7]}
+  - {mount: slope_near.antistud[4], on: brick_near.stud[6]}
+  - {mount: slope_near.antistud[8], on: brick_near.stud[7]}
   - {mount: hub.front[1], on: block_far.pin[2], step: true}
   - {mount: hub.front[3], on: block_far.pin[4]}
   - {mount: hub.front[4], on: block_near.pin[2]}

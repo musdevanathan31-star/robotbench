@@ -69,32 +69,32 @@ subassemblies:
       upper: {part: brick-2x4, color: magenta}
     anchor: lower
     connect:
-      - {mount: upper.hole[1], on: lower.stud[8]}
-      - {mount: upper.hole[8], on: lower.stud[1]}
+      - {mount: upper.antistud[8], on: lower.stud[8]}
+      - {mount: upper.antistud[1], on: lower.stud[1]}
   pair_red:
     parts:
       lower: {part: brick-2x4, color: red}
       upper: {part: brick-2x4, color: red}
     anchor: lower
     connect:
-      - {mount: upper.hole[1], on: lower.stud[8]}
-      - {mount: upper.hole[8], on: lower.stud[1]}
+      - {mount: upper.antistud[8], on: lower.stud[8]}
+      - {mount: upper.antistud[1], on: lower.stud[1]}
   pair_blue:
     parts:
       lower: {part: brick-2x4, color: blue}
       upper: {part: brick-2x4, color: blue}
     anchor: lower
     connect:
-      - {mount: upper.hole[1], on: lower.stud[8]}
-      - {mount: upper.hole[8], on: lower.stud[1]}
+      - {mount: upper.antistud[8], on: lower.stud[8]}
+      - {mount: upper.antistud[1], on: lower.stud[1]}
   pair_green:
     parts:
       lower: {part: brick-2x4, color: green}
       upper: {part: brick-2x4, color: green}
     anchor: lower
     connect:
-      - {mount: upper.hole[1], on: lower.stud[8]}
-      - {mount: upper.hole[8], on: lower.stud[1]}
+      - {mount: upper.antistud[8], on: lower.stud[8]}
+      - {mount: upper.antistud[1], on: lower.stud[1]}
 
 anchor: base/frame
 
