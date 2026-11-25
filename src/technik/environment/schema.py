@@ -54,16 +54,35 @@ class ModelBox(_Strict):
     size: tuple[float, float, float]
 
 
+class Arc(_Strict):
+    """A pie slice outline, such as a quarter circle home area in a mat corner."""
+
+    center: tuple[float, float]
+    radius: float
+    from_deg: float = 0
+    to_deg: float = 90
+    segments: int = 24
+
+
 class Area(_Strict):
     kind: Literal["home", "launch", "scoring"] = "scoring"
     name: str | None = None
     points: list[tuple[float, float]] | None = None
+    arc: Arc | None = Field(None, description="Pie slice; becomes the points when loaded")
     home: str | None = Field(None, description="For a launch area, the home section it's in")
     model: str | None = Field(None, description="For a box fixed to a model, the model id")
     box: ModelBox | None = None
 
     @model_validator(mode="after")
     def _shape(self):
+        if self.arc is not None:
+            if self.points is not None:
+                raise ValueError("an area has either points or an arc, not both")
+            from technik.environment.geometry import arc_polygon
+
+            a = self.arc
+            self.points = [(round(x, 1), round(y, 1)) for x, y in arc_polygon(
+                a.center[0], a.center[1], a.radius, a.from_deg, a.to_deg, a.segments)]
         if (self.points is None) == (self.box is None):
             raise ValueError("an area needs either points or a box fixed to a model")
         if self.box is not None and not self.model:

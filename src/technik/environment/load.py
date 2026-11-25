@@ -227,6 +227,8 @@ def check(loaded: Loaded, validate_models: bool = False) -> list[Problem]:
         if m.mount == "dock":
             if not m.dock and not env.docks:
                 err("The mount is dock, but the environment has no docks.", where)
+        elif m.at is None and m.mount == "loose":
+            out.append(Problem("info", "No position on the mat. It starts in home.", where))
         elif m.at is None:
             not_placed += 1
             warn("Not placed.", where)

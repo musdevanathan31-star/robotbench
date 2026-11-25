@@ -1,0 +1,358 @@
+# FLL Challenge BIOGLOW 2026-27 robot game.
+#
+# Sources, all in refs/fll-bioglow/ (not in the repository):
+#   Robot Game Rulebook (fll-challenge-bioglow-rgr.pdf), missions on pages 8 to 12, rules
+#     on pages 13 to 18
+#   Field Setup Reference Guide (fll-challenge-bioglow-field-setup-reference-guide.pdf)
+#   Challenge Updates of October 14, 2026 (fll-challenge-bioglow-updates.pdf)
+#   Table Building Instructions (fll-challenge-bioglow-table-building-instructions.pdf)
+#   Wireframe and path diagram (fll-challenge-bioglow-wireframe-grid.pdf)
+#
+# The mission models aren't transcribed yet. Each model entry names the TDL file it will
+# have and is marked transcribed: false. Model positions, area outlines and the scoring
+# boxes fixed to models were measured from the wireframe diagram, which prints a 200 mm
+# grid, and are good to about 10 mm. Place each model with two marks once its file exists.
+#
+# Joint readings are 0 at the model's start position and grow in the direction the mission
+# moves the part, in degrees for a hinge and mm for a slide. The limits below ("above: 80")
+# are first values to check against the real models with "Check scoring".
+#
+# The mat image isn't included, because the mat artwork belongs to FIRST and LEGO. Add a
+# scan or a photo of your own mat with the import screen.
+
+environment: "0.1"
+season: BIOGLOW 2026-27
+version: 1
+update: Update 03, October 14, 2026
+
+# Inside size 93 x 45 in (2362 x 1143 mm), walls 2.5 to 4 in tall and up to 2 in thick.
+# The mat sits against the bottom wall, centered, with about 181 mm free on each side and a
+# 9 mm gap at the top wall, so the mat is about 2000 x 1134 mm.
+table: {inside_mm: [2362, 1143], wall_height_mm: 64, wall_thickness_mm: 38,
+        mat_align: bottom-center}
+mat: {image: null, size_mm: [2000, 1134]}
+
+areas:
+  # Home is a quarter circle in each bottom corner, out to the outer edge of the colored
+  # arc (485 mm). The launch area is the inside of the thin arc under the ruler band
+  # (455 mm).
+  home-left: {kind: home, arc: {center: [0, 0], radius: 485, from_deg: 0, to_deg: 90}}
+  home-right: {kind: home, arc: {center: [2000, 0], radius: 485, from_deg: 90, to_deg: 180}}
+  launch-left: {kind: launch, home: home-left,
+                arc: {center: [0, 0], radius: 455, from_deg: 0, to_deg: 90}}
+  launch-right: {kind: launch, home: home-right,
+                 arc: {center: [2000, 0], radius: 455, from_deg: 90, to_deg: 180}}
+  # M01: the bold square printed next to the drone model.
+  m01-survey-area: {kind: scoring, name: Survey area,
+                    points: [[1020, 233], [1074, 258], [1099, 210], [1043, 180]]}
+  # M04: the marked area around the nest. The leaf habitat is this area plus the nest.
+  m04-habitat-mat: {kind: scoring, name: Leaf habitat (marked area),
+                    points: [[106, 954], [187, 954], [187, 1033], [133, 1033], [106, 1006]]}
+  m04-nest-space: {kind: scoring, name: Leaf habitat (the nest), model: m04.nest,
+                   box: {center: [0, 0, 40], size: [110, 70, 80]}}
+  # Boxes fixed to models. Their sizes are first values to set from the transcribed models.
+  m06-nest-inside: {kind: scoring, name: Inside the leafcutter nest, model: m06.nest,
+                    box: {center: [0, 0, 40], size: [80, 60, 80]}}
+  m12-post-space: {kind: scoring, name: Around the post, model: m12.post,
+                   box: {center: [0, 0, 30], size: [24, 24, 60]}}
+  m13-platform: {kind: scoring, name: Restoration platform, model: m13.platform,
+                 box: {center: [0, 0, 60], size: [120, 60, 80]}}
+  m14-station: {kind: scoring, name: Replantation station, model: m14.station,
+                box: {center: [0, 0, 40], size: [140, 90, 80]}}
+
+models:
+  - {id: m01, name: M01 Drone Survey, mission: M01, file: models/m01-drone-survey.tdl.yaml,
+     at: [1153, 60, 0], transcribed: false,
+     bodies: {base: [], drone: [], lidar-map: [], scan-marker: []}}
+  - {id: m02, name: M02 Exploding Seeds, mission: M02, file: models/m02-exploding-seeds.tdl.yaml,
+     at: [636, 538, 0], transcribed: false,
+     bodies: {base: [], stalk: [], seed-1: [], seed-2: [], seed-3: []},
+     notes: Three seeds hang from the stalk in the field setup guide photo.}
+  - {id: m03, name: M03 Flip the Rock, mission: M03, file: models/m03-flip-the-rock.tdl.yaml,
+     at: [75, 646, 90], transcribed: false, bodies: {base: [], rock: []}, joints: {flag: ""}}
+  - {id: m04, name: M04 Lucky Leaves, mission: M04, file: models/m04-lucky-leaves.tdl.yaml,
+     at: [125, 1020, 45], transcribed: false,
+     bodies: {nest: [], leaf-1: [], leaf-2: [], katydid: []}}
+  - {id: m05, name: M05 Reaching Roots, mission: M05, file: models/m05-reaching-roots.tdl.yaml,
+     at: [404, 1100, 0], transcribed: false, bodies: {base: []}, joints: {root: ""}}
+  - {id: m06, name: M06 Leafcutter Frenzy, mission: M06,
+     file: models/m06-leafcutter-frenzy.tdl.yaml, at: [1517, 1070, 0], transcribed: false,
+     bodies: {nest: [], ant: [], fragment-1: [], fragment-2: [], fragment-3: [],
+              fragment-4: []},
+     notes: The number of leaf fragments is to be checked against bags 8 to 10.}
+  - {id: m07, name: M07 Humongous Fungus, mission: M07,
+     file: models/m07-humongous-fungus.tdl.yaml, at: [1586, 1056, 0], transcribed: false,
+     bodies: {base: []}, joints: {mycelium: ""}}
+  - {id: tree, name: M08 and M09 tree, mission: M08, file: models/m08-m09-tree.tdl.yaml,
+     at: [571, 1070, 0], transcribed: false,
+     bodies: {trunk: [], vine: [], seed: []}, joints: {platform: "", camera-trap: ""},
+     notes: One model from bags 11 to 15 serves missions 8 and 9.}
+  - {id: m10-spider, name: M10 spider habitat, mission: M10,
+     file: models/m10-spider-habitat.tdl.yaml, at: [749, 1050, 0], mount: loose,
+     transcribed: false, bodies: {habitat: []}}
+  - {id: m10-snail, name: M10 snail habitat, mission: M10,
+     file: models/m10-snail-habitat.tdl.yaml, at: [1060, 750, 0], mount: loose,
+     transcribed: false, bodies: {habitat: []}}
+  - {id: m11, name: M11 Window to the Past, mission: M11,
+     file: models/m11-window-to-the-past.tdl.yaml, at: [1405, 597, 45], transcribed: false,
+     bodies: {base: [], root-cover: []}, joints: {root-cover: ""}}
+  - {id: m12, name: M12 Forest Elder, mission: M12, file: models/m12-forest-elder.tdl.yaml,
+     at: [1937, 755, 0], transcribed: false,
+     bodies: {tree: [], cane: [], post: [], support-tie: []}, joints: {cane: ""}}
+  - {id: dock-mine, name: Mine dock, file: models/dock-mine.tdl.yaml, at: [1888, 1030, 30],
+     transcribed: false, bodies: {base: []}}
+  - {id: dock-city, name: City dock, file: models/dock-city.tdl.yaml, at: [1281, 90, 90],
+     transcribed: false, bodies: {base: []}}
+  - {id: dock-farm, name: Farm dock, file: models/dock-farm.tdl.yaml, at: [1005, 627, 90],
+     transcribed: false, bodies: {base: []}}
+  - {id: m13, name: M13 Keystone Species, mission: M13, file: models/m13-keystone-species.tdl.yaml,
+     mount: dock, transcribed: false, bodies: {platform: []}, joints: {young-trees: ""}}
+  - {id: m14, name: M14 Seeds of Renewal, mission: M14, file: models/m14-seeds-of-renewal.tdl.yaml,
+     mount: dock, transcribed: false, bodies: {station: []}}
+  - {id: m14-seeds, name: M14 seeds, mission: M14, file: models/m14-seeds.tdl.yaml,
+     mount: loose, transcribed: false,
+     bodies: {seed-1: [], seed-2: [], seed-3: [], seed-4: []},
+     notes: Loose seeds the team places in home. The number is to be checked against bag 21.}
+  - {id: m15, name: M15 Biocentric Architecture, mission: M15,
+     file: models/m15-biocentric-architecture.tdl.yaml, mount: dock, transcribed: false,
+     bodies: {building: [], hatch: []},
+     joints: {canopy: "", skylight: "", hatch: ""}}
+
+# The three docks hold M13 to M15. The team picks which model goes on which dock before
+# each match (rulebook page 7). Dock names come from the mat art in the field setup guide:
+# the mine dock is top right, the farm dock in the middle and the city dock at the bottom.
+docks:
+  - {id: mine, name: Mine dock, model: dock-mine, accepts: [m13, m14, m15], default: m13}
+  - {id: city, name: City dock, model: dock-city, accepts: [m13, m14, m15], default: m14}
+  - {id: farm, name: Farm dock, model: dock-farm, accepts: [m13, m14, m15], default: m15}
+
+referee_setup:
+  - {body: m04.katydid, anywhere_mm: 40, turn_deg: 180,
+     text: Update 01. The katydid's start in the nest is placed at random and not told.}
+  - {body: m04.leaf-1, anywhere_mm: 40, text: Update 01. The leaves are placed at random in
+       the nest.}
+  - {body: m04.leaf-2, anywhere_mm: 40, text: Update 01. The leaves are placed at random in
+       the nest.}
+  - {body: m02.stalk, turn_deg: 180, text: The green tubes can face either way at events.}
+
+variants:
+  - {id: tree-not-taped, name: Tree not taped, default: true}
+  - {id: tree-taped, name: Tree taped, changes: [{model: tree, mount: taped}],
+     text: Update 03. Events may tape the tree to the mat border behind it.}
+
+rules:
+  match_seconds: 150
+  inspection:
+    height_limit_mm: 305
+    all_in_launch_areas: true
+    one_launch_area_points: 20
+    controllers: 1
+    motors: 4
+    sensor_types: [force, color, distance, gyro]
+  launch: {robot_in_launch_area: true, moved_objects_in_launch_area: true}
+  home:
+    sections: [home-left, home-right]
+    no_handing_between_sections: true
+    interruption_costs_token: true
+    stop_in_place_free: true
+    referee_takes_pieces: true
+  precision_tokens:
+    start: 6
+    points: {0: 0, 1: 10, 2: 15, 3: 25, 4: 35, 5: 50, 6: 50}
+  notes:
+    - Equipment can be stored in the areas left and right of the mat, about 181 by 1143 mm.
+    - Equipment that rests partly in home can be removed by hand for one precision token
+      (rule 16).
+    - Teams may not separate the Dual Lock, take models apart or break a model (rule 18).
+
+team_pieces:
+  - {id: keystone-species, name: Keystone species, mission: M13, equipment: true}
+
+# Missions with the No Equipment Constraint symbol on rulebook pages 9 to 12: M01, M04,
+# M05, M07, M10, M12 and M15.
+missions:
+  - id: M01
+    name: Drone Survey
+    models: [m01]
+    no_equipment: true
+    score:
+      - {id: drone, text: Drone no longer touching the mat, touching: m01.drone, other: mat,
+         value: false, points: 20}
+      - text: LiDAR map completely flipped over, scan marker at least partly in the survey area
+        bonus_for: drone
+        points: 10
+        all:
+          - {orientation: m01.lidar-map, axis: z, facing: down, within_deg: 20}
+          - {in_area: m01.scan-marker, area: m01-survey-area, how: partly}
+
+  - id: M02
+    name: Exploding Seeds
+    models: [m02]
+    score:
+      - {text: Seeds no longer touching the stalk, count: m02.seed-*, points_each: 10,
+         where: {touching: $, other: m02.stalk, value: false}}
+
+  - id: M03
+    name: Flip the Rock
+    models: [m03]
+    score:
+      - {id: flag, text: Research flag down, joint: m03.flag, above: 80, points: 20}
+      - {text: Rock back in its original starting position, at_start: m03.rock,
+         within_mm: 10, within_deg: 15, bonus_for: flag, points: 10}
+
+  - id: M04
+    name: Lucky Leaves
+    models: [m04]
+    no_equipment: true
+    notes: Update 01 replaced the katydid rules. Possible scores are 0, 10 and 30.
+    score:
+      - {id: one-leaf, text: One leaf completely removed and not touching the nest,
+         count: m04.leaf-*, at_least: 1, points: 10,
+         where: {touching: $, other: m04.nest, value: false}}
+      - text: Second leaf also removed, katydid in its original starting position
+        bonus_for: one-leaf
+        points: 20
+        all:
+          - {count: m04.leaf-*, at_least: 2,
+             where: {touching: $, other: m04.nest, value: false}}
+          - {at_start: m04.katydid, within_mm: 10, within_deg: 15}
+        unless:
+          text: Katydid completely outside the leaf habitat at some time
+          at_any_time:
+            all:
+              - {in_area: m04.katydid, area: m04-habitat-mat, how: outside}
+              - {in_area: m04.katydid, area: m04-nest-space, how: outside}
+    zero_if:
+      - text: the katydid is completely outside the leaf habitat at the end of the match
+        all:
+          - {in_area: m04.katydid, area: m04-habitat-mat, how: outside}
+          - {in_area: m04.katydid, area: m04-nest-space, how: outside}
+
+  - id: M05
+    name: Reaching Roots
+    models: [m05]
+    no_equipment: true
+    score:
+      - text: Plant root extended
+        one_of:
+          - {text: Plant root partly extended, joint: m05.root, above: 15, points: 10}
+          - {text: Plant root completely extended, joint: m05.root, above: 85, points: 20}
+
+  - id: M06
+    name: Leafcutter Frenzy
+    models: [m06]
+    score:
+      - {id: ant, text: The ant touching the nest, touching: m06.ant, other: m06.nest}
+      - {text: Leaf fragments contained in the nest, count: m06.fragment-*, points_each: 10,
+         bonus_for: ant, where: {in_area: $, area: m06-nest-inside, how: completely}}
+
+  - id: M07
+    name: Humongous Fungus
+    models: [m07]
+    no_equipment: true
+    score:
+      - {id: mycelium, text: Mycelium completely extended, joint: m07.mycelium, above: 85,
+         points: 20}
+      - {text: Connection with the opposing team's fully extended plant root,
+         opposing_team: true, bonus_for: mycelium, points: 10}
+
+  - id: M08
+    name: Tangled
+    models: [tree]
+    score:
+      - {text: The vine touching the mat, touching: tree.vine, other: mat, points: 30}
+
+  - id: M09
+    name: Research Platform
+    models: [tree]
+    score:
+      - {text: Research platform raised, joint: tree.platform, above: 80, points: 10}
+      - {text: Camera trap deployed, joint: tree.camera-trap, above: 60, points: 10}
+      - {text: Seed no longer touching the tree, touching: tree.seed, other: tree,
+         value: false, points: 10}
+
+  - id: M10
+    name: Fragile Microhabitats
+    models: [m10-spider, m10-snail]
+    no_equipment: true
+    score:
+      - {text: Spider habitat in its original starting position, at_start: m10-spider.habitat,
+         within_mm: 10, within_deg: 15, points: 10}
+      - {text: Snail habitat in its original starting position, at_start: m10-snail.habitat,
+         within_mm: 10, within_deg: 15, points: 10}
+
+  - id: M11
+    name: Window to the Past
+    models: [m11]
+    score:
+      - text: Root cover down, touching the mat
+        points: 20
+        all:
+          - {joint: m11.root-cover, above: 80}
+          - {touching: m11.root-cover, other: mat}
+
+  - id: M12
+    name: Forest Elder
+    models: [m12]
+    no_equipment: true
+    score:
+      - text: Cane completely raised, touching the tree
+        points: 20
+        all:
+          - {joint: m12.cane, above: 85}
+          - {touching: m12.cane, other: m12.tree}
+      - {text: Support tie around the post, in_area: m12.support-tie, area: m12-post-space,
+         how: partly, points: 10}
+
+  - id: M13
+    name: Keystone Species
+    models: [m13]
+    score:
+      - text: Keystone species on the restoration platform, young trees raised
+        points: 30
+        all:
+          - {team_piece: keystone-species,
+             where: {in_area: $, area: m13-platform, how: partly}}
+          - {joint: m13.young-trees, above: 60}
+
+  - id: M14
+    name: Seeds of Renewal
+    models: [m14]
+    score:
+      - {id: contained, text: Seeds contained in the replantation station,
+         count: m14-seeds.seed-*, points_each: 5,
+         where: {in_area: $, area: m14-station, how: completely}}
+      - text: Bonus for each contained seed also touching the mat
+        count: m14-seeds.seed-*
+        points_each: 5
+        bonus_for: contained
+        where:
+          all:
+            - {in_area: $, area: m14-station, how: completely}
+            - {touching: $, other: mat}
+
+  - id: M15
+    name: Biocentric Architecture
+    models: [m15]
+    no_equipment: true
+    score:
+      - {text: Nesting canopy raised, joint: m15.canopy, above: 60, points: 10}
+      - {text: Garden skylight completely in, joint: m15.skylight, above: 28, unit: mm,
+         points: 10}
+      - text: Compost hatch completely opened, touching the mat
+        points: 10
+        all:
+          - {joint: m15.hatch, above: 85}
+          - {touching: m15.hatch, other: mat}
+      - text: Environmental bonus for the need of the dock the model is on
+        model: m15
+        points: 10
+        by_dock:
+          mine: {text: "Mine dock, nesting canopy raised", joint: m15.canopy, above: 60}
+          city: {text: "City dock, garden skylight completely in", joint: m15.skylight,
+                 above: 28, unit: mm}
+          farm:
+            text: Farm dock, compost hatch completely opened and touching the mat
+            all:
+              - {joint: m15.hatch, above: 85}
+              - {touching: m15.hatch, other: mat}
