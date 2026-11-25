@@ -34,9 +34,10 @@ spike-hub: {naming: faces}
 spike-color-sensor: {naming: faces}
 spike-distance-sensor: {naming: faces}
 spike-force-sensor: {naming: faces}
-ball-19:
-  add:
-    - {name: ball, kind: ball, center: [0, 0, 0], axis: [0, -1, 0], length: 48}
+link-6:
+  # The LDCad data runs a slide cylinder along the link's body, which reads as four pins.
+  # The link has a ball cup at each end (socket[1], socket[2]) and no pins.
+  drop: [a, b, c, d]
 wheel-18:
   add:
     - {name: rim, kind: rim, center: [0, 0, 0], axis: [0, 0, -1], length: 18}
@@ -50,7 +51,6 @@ wheel-56:
     - {name: "hole[5]", center: [0, 0, 0], length: 20}
 beam-H-3x5-ball-socket:
   add:
-    - {name: socket, kind: socket, center: [0, 46, 0], axis: [0, 1, 0], length: 48}
     # Vertical holes through the cross bar, drawn with peghole.dat, which has no LDCad data.
     - {name: "bar_hole[1]", kind: pin_hole, center: [0, 0, -20], axis: [0, -1, 0], length: 20}
     - {name: "bar_hole[2]", kind: pin_hole, center: [0, 0, 20], axis: [0, -1, 0], length: 20}

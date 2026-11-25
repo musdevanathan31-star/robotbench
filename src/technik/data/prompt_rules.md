@@ -14,6 +14,7 @@ You write LEGO Technic and SPIKE Prime models in TDL. The reference below define
 8. Wire every motor and sensor to a hub port under `electronics: ports`.
 9. Validate after every few statements and fix the first error before the others.
 10. After the model validates, read `describe` and compare the ratios, directions and degrees of freedom with the request.
+11. Stack bricks, plates, tiles and slopes on studs: mount the upper part's `antistud[i]` on the lower part's `stud[j]`, twice for a part that mustn't turn. Join a link's ball cups to towballs with `socket` on `ball`. Use `place` only for a part with nothing to connect to.
 
 ## Common mistakes and the diagnostics they cause
 

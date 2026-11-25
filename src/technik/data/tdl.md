@@ -63,9 +63,9 @@ Catalog names follow `<kind>-<size>[-<variant>]`. For example, `beam-3` to `beam
 
 A connector is a named point where another part attaches. `uv run technik catalog show beam-15` lists a part's connectors, and `uv run technik catalog sheets beam-15` draws them as labeled arrows on three views of the part.
 
-Female connectors are holes. A `pin_hole` is round, so a pin or axle can turn in it, while an `axle_hole` is cross-shaped and holds an axle so it can't turn.
+Female connectors are holes. A `pin_hole` is round, so a pin or axle can turn in it, while an `axle_hole` is cross-shaped and holds an axle so it can't turn. An `antistud` is a stud receptacle on the underside of a brick, plate, tile or slope, and a `socket` is a ball cup.
 
-Male connectors are pins, which are split into 1-stud halves, and axles, where each axle is one connector along its whole length.
+Male connectors are pins, which are split into 1-stud halves, axles, where each axle is one connector along its whole length, studs on top of bricks and plates, and balls.
 
 Names follow fixed rules:
 
@@ -77,7 +77,27 @@ Names follow fixed rules:
 - A part with several separate pins: `pin[1]`, `pin[2]` and so on.
 - SPIKE hubs, motors and sensors: holes are named by the face they open onto, as `left[i]`, `right[i]`, `top[i]`, `bottom[i]`, `front[i]` and `back[i]`. Faces use the part's LDraw axes, where top is -Y, front is -Z and right is +X. Check the part's sheet for which hole is which.
 - SPIKE motors have two bodies. The turning hub has `output` (its axle hole), `output_pin[1]` to `output_pin[3]` (the three pin holes around it) and `output_back`.
-- Ball caster: the ball has `ball`, and the 3 x 5 beam with a socket has `socket`.
+- Bricks, plates, tiles and slopes: studs on top are `stud[1]` to `stud[n]`, and the receptacles underneath are `antistud[1]` to `antistud[n]`. On a brick or plate, `antistud[i]` lies right under `stud[i]`, so `mount: upper.antistud[3], on: lower.stud[3]` on two identical parts stacks them straight. On a tile, slope or jumper plate, which has no stud over each antistud, the antistuds count left to right, then front to back, in the part's LDraw axes. The stud numbers follow the part file, so check the part's sheet for which stud is which.
+- Balls and ball cups: a part with one ball has `ball` (a towball pin, an axle towball, the 19 mm caster ball), and a part with one cup has `socket` (the 3 x 5 beam with a socket). Parts with more have `ball[i]` or `socket[i]`; the 6L link has `socket[1]` and `socket[2]`, one at each end.
+
+### Studs and ball joints
+
+A stud seats in an antistud only one way: the part with the antistud sits on the stud's side, so `side` and `flip` don't apply. One stud leaves the part free to turn on it, which suits a round plate or tile. A second stud fixes the turn:
+
+```yaml
+- {mount: top.antistud[1], on: base.stud[1]}
+- {mount: top.antistud[2], on: base.stud[2]}
+- {mount: tile.antistud[1], on: top.stud[5]}
+```
+
+A ball in a socket is a ball joint. A link between two towballs closes when you mount both of its cups:
+
+```yaml
+- {mount: rod.socket[1], on: ball_a.ball}
+- {mount: rod.socket[2], on: ball_b.ball}
+```
+
+When the placer fits a part through a ball joint, it turns the part about the ball's axis, which on a towball points out along its stem. A link therefore finds its place when its two balls point the same way, as on a crank and a lever turning in parallel planes.
 
 ### Stations
 

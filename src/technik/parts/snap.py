@@ -4,8 +4,10 @@ The LDCad shadow library (CC BY-SA 4.0, by Roland Melkert) adds ``0 !LDCAD SNAP_
 LDraw parts and primitives. A part's snap information is what it inherits from the
 subfiles it references (transformed by each reference), changed by its own shadow file:
 ``SNAP_CLEAR`` drops inherited items, ``SNAP_INCL`` adds another file's items, and
-``SNAP_CYL`` adds a cylinder. Only cylinders are used here. Clips, fingers and the generic
-shapes cover parts outside Technic mechanisms.
+``SNAP_CYL`` adds a cylinder. ``SNAP_GEN`` with a spherical bounding shape adds a ball
+(male) or ball cup (female); it is stored as a cylinder with one zero-length section of shape
+``SPH`` whose radius is the sphere's. Clips, fingers and the other generic shapes cover parts
+outside Technic mechanisms and are skipped.
 
 A cylinder is stored as a frame and a list of sections. The sections run from the frame
 origin along the frame's -Y axis, as in the LDCad spec.
@@ -145,6 +147,29 @@ def _cylinders(props: dict[str, str]) -> list[Cylinder]:
     return out
 
 
+def _spheres(props: dict[str, str]) -> list[Cylinder]:
+    """Balls and ball cups from a SNAP_GEN meta whose bounding shape is a sphere."""
+    bound = props.get("bounding", "").split()
+    if len(bound) < 2 or bound[0].lower() != "sph":
+        return []
+    pose = _pose(props)
+    out = []
+    for off in _grid(props.get("grid")):
+        m = pose.copy()
+        m[:3, 3] = pose[:3, 3] + pose[:3, :3] @ off
+        out.append(
+            Cylinder(
+                gender="F" if props.get("gender", "M").upper().startswith("F") else "M",
+                sections=(Section("SPH", float(bound[1]), 0.0),),
+                frame=m,
+                caps="none",
+                id=props.get("id", ""),
+                group=props.get("group", ""),
+            )
+        )
+    return out
+
+
 def transform(c: Cylinder, m: np.ndarray) -> Cylinder | None:
     """Move a cylinder into a parent file's coordinates, or drop it if the scale rules say so."""
     a = m[:3, :3] @ c.frame[:3, :3]
@@ -253,5 +278,7 @@ class SnapResolver:
                             items.append(replace(t, id=props.get("id", t.id)))
             elif kind == "SNAP_CYL":
                 items.extend(_cylinders(props))
+            elif kind == "SNAP_GEN":
+                items.extend(_spheres(props))
         self._memo[name] = items
         return items

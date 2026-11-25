@@ -121,3 +121,28 @@ def test_every_catalog_part_builds_with_unique_names(cat):
         assert len(names) == len(set(names)), name
         if name not in no_connectors:
             assert p.connectors, name
+
+
+def test_stud_and_ball_connectors_come_from_ldcad_data(ldraw):
+    from technik.parts.catalog import Catalog
+
+    cat = Catalog(ldraw)
+    if cat.shadow is None:
+        pytest.skip("LDCad shadow library missing")
+    plate = cat.get("plate-2x8-holes")
+    studs = {c.name: c for c in plate.connectors if c.kind == "stud"}
+    anti = {c.name: c for c in plate.connectors if c.kind == "antistud"}
+    assert len(studs) == len(anti) == 16
+    for name, c in anti.items():
+        s = studs[name.replace("anti", "")]
+        assert np.allclose(c.center[[0, 2]], s.center[[0, 2]])  # right under its stud
+        assert np.allclose(c.axis, [0, -1, 0])  # pointing up into the plate
+    tile = cat.get("tile-1x1-round")
+    assert [c.kind for c in tile.connectors] == ["antistud"]
+    towball = cat.get("pin-towball")
+    ball = towball.connector("ball")
+    assert np.allclose(ball.center, [-10, 0, 0]) and np.allclose(ball.axis, [-1, 0, 0])
+    link = cat.get("link-6")
+    assert sorted(c.name for c in link.connectors) == ["socket[1]", "socket[2]"]
+    brick = cat.get("brick-2x4-axle-holes")
+    assert sum(c.kind == "axle_hole" for c in brick.connectors) == 3

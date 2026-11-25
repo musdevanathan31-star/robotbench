@@ -42,6 +42,7 @@ JOINTS = {
     (cn.BALL, cn.SOCKET): "spherical",
     (cn.RIM, cn.TIRE): "fixed",
     (cn.STUD_KIND, cn.PIN_HOLE): "revolute",
+    (cn.STUD_KIND, cn.ANTISTUD): "revolute",
 }
 
 
@@ -306,6 +307,11 @@ class Builder:
         cs = [c for c in part.connectors if c.kind != cn.GEAR]
         if want:
             cs = [c for c in cs if c.gender == want]
+        # Holes come before the antistuds and ball cups a part also has, so `mount: plate`
+        # still means a round plate's axle hole. A tile with one antistud still gets it.
+        holes = [c for c in cs if c.kind not in (cn.ANTISTUD, cn.SOCKET)]
+        if holes:
+            cs = holes
         if len(cs) == 1:
             return cs[0]
         axles = [c for c in cs if c.kind == cn.AXLE]
@@ -396,7 +402,8 @@ class Builder:
                         st.path,
                         f"{m_inst.id}.{m_conn.name} ({m_conn.kind}) can't join "
                         f"{f_inst.id}.{f_conn.name} ({f_conn.kind}).",
-                        "Join a male connector (pin, axle) to a female one (pin_hole, axle_hole).",
+                        "Join a male connector (pin, axle, stud, ball) to a female one "
+                        "(pin_hole, axle_hole, antistud, socket).",
                         st.line,
                     )
                 )
@@ -458,6 +465,10 @@ class Builder:
         sigma = None
         if opts["flip"] is not None:
             sigma = -1 if opts["flip"] else 1
+        side_given = opts.get("side_given", False)
+        if m_conn.kind == cn.STUD_KIND and f_conn.kind == cn.ANTISTUD:
+            # A stud seats one way only: the part with the antistud sits on the stud's side.
+            sigma, side_given = 1, True
         c = Connection(
             m_inst.id,
             m_conn.name,
@@ -477,7 +488,7 @@ class Builder:
             joint="prismatic" if (joint == "revolute" and opts["slide"]) else joint,
             angle=opts["angle"],
             theta_given=opts.get("theta_given", False),
-            side_given=opts.get("side_given", False),
+            side_given=side_given,
         )
         self.asm.connections.append(c)
         return c

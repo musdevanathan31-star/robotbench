@@ -29,6 +29,8 @@ BALL = "ball"
 SOCKET = "socket"
 RIM = "rim"  # the seat on a wheel hub that a tire fits over
 TIRE = "tire"  # the inside of a tire
+ANTISTUD = "antistud"  # a stud receptacle on the underside of a brick, plate, tile or slope
+STUD_DEPTH = 4.0  # LDU a stud reaches into an antistud
 
 FEMALE_KINDS = frozenset({PIN_HOLE, AXLE_HOLE})
 MALE_KINDS = frozenset({PIN, AXLE, STUD_KIND})
@@ -52,7 +54,7 @@ class Connector:
 
     @property
     def gender(self) -> str:
-        if self.kind in FEMALE_KINDS or self.kind in (SOCKET, TIRE):
+        if self.kind in FEMALE_KINDS or self.kind in (SOCKET, TIRE, ANTISTUD):
             return "F"
         if self.kind in MALE_KINDS or self.kind in (BALL, RIM):
             return "M"
@@ -139,6 +141,16 @@ def _snap10(x: float) -> float:
 def male_segments(c: Cylinder) -> list[tuple[str, float, float]]:
     """Split a male cylinder into (kind, t0, t1) pieces: pins in 1-stud chunks, axles whole."""
     runs = _runs(c)
+    tip = runs[-1] if runs else None
+    if (
+        tip is not None
+        and tip[0] == "pin"
+        and tip[2] - tip[1] <= 6.5
+        and c.sections[-1].radius >= 5.5
+        and all(r[0] == "collar" for r in runs[:-1])
+    ):
+        # A stud, alone or standing on a collar (the rim of a round plate or tile).
+        return [(STUD_KIND, tip[1], tip[2])]
     # Give each collar to its neighbors: split it in the middle, or absorb it at an end.
     merged: list[list] = []
     for i, (kind, t0, t1) in enumerate(runs):
@@ -186,6 +198,29 @@ def female_kind(c: Cylinder) -> str | None:
     return PIN_HOLE
 
 
+def antistud_seat(c: Cylinder) -> tuple[np.ndarray, np.ndarray] | None:
+    """Seat center and inward axis if c is a stud receptacle, else None.
+
+    LDCad marks the underside of bricks, plates, tiles and slopes with female cylinders of
+    stud radius (round or square, 6 LDU) closed at one end. A stud enters at the open end and
+    reaches STUD_DEPTH in, so the seat is that first stretch, and its axis points into the
+    part. Technic pin holes are open at both ends and are left alone.
+    """
+    if c.gender != "F" or c.caps not in ("one", "a", "b") or not c.sections:
+        return None
+    if c.length > 24.5 or c.length < 3.5:
+        return None
+    for s in c.sections:
+        if s.shape.upper() not in ("R", "S") or not 5.5 <= s.radius <= 6.5:
+            return None
+    d = c.direction / np.linalg.norm(c.direction)
+    if c.caps == "a":  # closed at the start, open at the far end
+        opening, inward = c.start + d * c.length, -d
+    else:
+        opening, inward = c.start, d
+    return opening + inward * STUD_DEPTH / 2, inward
+
+
 def _perpendicular(axis: np.ndarray, hint: np.ndarray) -> np.ndarray:
     r = hint - axis * float(hint @ axis)
     n = np.linalg.norm(r)
@@ -205,6 +240,21 @@ def from_cylinders(cyls: list[Cylinder], body: str = "main") -> list[Connector]:
     for c in cyls:
         axis = c.direction / np.linalg.norm(c.direction)
         ref = _perpendicular(axis, c.frame[:3, 0])
+        if c.sections and c.sections[0].shape.upper() == "SPH":
+            kind = BALL if c.gender == "M" else SOCKET
+            r = c.sections[0].radius
+            out.append(Connector("", kind, c.start.copy(), axis, ref, 2 * r, False, body))
+            continue
+        seat = antistud_seat(c)
+        if seat is not None:
+            center, inward = seat
+            ref = _perpendicular(inward, c.frame[:3, 0])
+            out.append(Connector("", ANTISTUD, center, inward, ref, STUD_DEPTH, False, body))
+            if female_kind(c) != PIN_HOLE:
+                continue
+            # A brick's deep stud receptacle was read as a pin hole before antistuds existed,
+            # and models name it hole[i]. Keep that hole as well, unchanged, so their hole
+            # numbers and stations still hold.
         if c.gender == "F":
             kind = female_kind(c)
             if kind is None:
@@ -237,7 +287,26 @@ def from_cylinders(cyls: list[Cylinder], body: str = "main") -> list[Connector]:
             for kind, t0, t1 in male_segments(c):
                 center = c.start + axis * (t0 + t1) / 2
                 out.append(Connector("", kind, center, axis, ref, t1 - t0, c.slide, body))
+    _aim_balls(out)
     return split_long(merge(out))
+
+
+def _aim_balls(conns: list[Connector]) -> None:
+    """Point a towball's axis out along its stem, from the part's other connectors to the ball.
+
+    A sphere has no axis of its own, but a ball joint first turns about the ball's axis when
+    a part is placed through it, so this axis decides the plane a link swings in.
+    """
+    balls = [c for c in conns if c.kind == BALL]
+    rest = [c for c in conns if c.kind not in (BALL, SOCKET)]
+    if len(balls) != 1 or not rest:
+        return
+    ball = balls[0]
+    v = ball.center - np.mean([c.center for c in rest], axis=0)
+    n = float(np.linalg.norm(v))
+    if n > 1.0:
+        ball.axis = v / n
+        ball.ref = _perpendicular(ball.axis, ball.ref)
 
 
 def split_long(conns: list[Connector]) -> list[Connector]:
@@ -401,7 +470,37 @@ def assign_names(conns: list[Connector]) -> list[Connector]:
                 c.name = f"{prefix}axle[{k}]"
         for k, c in enumerate(studs, 1):
             c.name = f"{prefix}stud[{k}]"
+        _name_antistuds([c for c in items if c.kind == ANTISTUD], studs, prefix)
+        for kind in (BALL, SOCKET):
+            group = [c for c in items if c.kind == kind and not c.name]
+            if len(group) == 1:
+                group[0].name = prefix + kind
+            else:
+                for k, c in enumerate(group, 1):
+                    c.name = f"{prefix}{kind}[{k}]"
     return conns
+
+
+def _name_antistuds(anti: list[Connector], studs: list[Connector], prefix: str) -> None:
+    """antistud[i] lies right under stud[i] when the part has a stud over every antistud
+    (a brick or plate). Otherwise (tiles, slopes, jumper plates) they count left to right,
+    then front to back, in the part's LDraw axes."""
+    if not anti:
+        return
+
+    def key(c: Connector) -> tuple[int, int]:
+        return round(float(c.center[0]) / 10), round(float(c.center[2]) / 10)
+
+    upright = all(abs(float(c.axis[1])) > 0.99 for c in anti + studs)
+    stud_at = {key(c): c.name for c in studs}
+    keys = [key(c) for c in anti]
+    if studs and upright and len(set(keys)) == len(keys) and all(k in stud_at for k in keys):
+        for c, k in zip(anti, keys, strict=True):
+            c.name = stud_at[k].replace("stud[", "antistud[", 1)
+        return
+    order = sorted(anti, key=lambda c: (round(float(c.center[2]), 1), round(float(c.center[0]), 1)))
+    for k, c in enumerate(order, 1):
+        c.name = f"{prefix}antistud[{k}]"
 
 
 def _collinear(cs: list[Connector]) -> bool:

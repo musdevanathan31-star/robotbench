@@ -266,3 +266,55 @@ def test_file_with_only_imports_needs_no_parts(cat, tmp_path):
     a = load(top, cat)
     assert "E102" not in [d.code for d in a.diagnostics]
     assert a.instances["i/beam"].matrix is not None
+
+
+STACK = """tdl: 0.1
+parts:
+  base: {part: plate-2x8-holes}
+  top: {part: plate-2x8-holes}
+  round: {part: tile-1x1-round}
+  beam: {part: beam-9}
+  ball_a: {part: pin-towball}
+  ball_b: {part: pin-towball}
+  rod: {part: link-6}
+anchor: base
+connect:
+  - {mount: top.antistud[1], on: base.stud[1]}
+  - {mount: top.antistud[2], on: base.stud[2]}
+  - {mount: round.antistud[1], on: top.stud[5]}
+  - {place: beam, pose: {pos: [0, -6, 6]}}
+  - {insert: ball_a.pin, into: beam.hole[2]}
+  - {insert: ball_b.pin, into: beam.hole[7]}
+  - {mount: rod.socket[1], on: ball_a.ball}
+  - {mount: rod.socket[2], on: ball_b.ball}
+"""
+
+
+def test_studs_stack_plates_and_balls_hold_a_link(cat):
+    from technik.tdl.check import run_checks
+
+    a = asm(cat, STACK)
+    run_checks(a)
+    assert [d.code for d in a.diagnostics if d.severity == "error"] == []
+    base, top = a.instances["base"].matrix, a.instances["top"].matrix
+    # antistud[i] lies under stud[i], so matching numbers stack the plate straight on top,
+    # one plate height (8 LDU) up.
+    assert np.allclose(top[:3, 3] - base[:3, 3], [0, -8, 0])
+    assert np.allclose(top[:3, :3], base[:3, :3])
+    tile = a.instances["round"].matrix
+    stud = a.instances["top"].world(a.instances["top"].part.connector("stud[5]"))
+    # The tile's origin is its top face, 8 LDU above its underside, which rests on the plate
+    # top, 2 LDU below the stud's center.
+    assert abs((tile[:3, 3] - stud[:3, 3])[1] + 6) < 0.01
+    joints = {c.joint for c in a.connections}
+    assert {"revolute", "spherical"} <= joints
+
+
+def test_a_stud_only_seats_one_way(cat):
+    text = STACK.replace(
+        "  - {mount: round.antistud[1], on: top.stud[5]}",
+        '  - {mount: round.antistud[1], on: top.stud[5], side: "-"}',
+    )
+    a = asm(cat, text)
+    tile, top = a.instances["round"].matrix, a.instances["top"].matrix
+    assert tile[1, 3] < top[1, 3]  # still above the plate (LDraw -Y is up)
