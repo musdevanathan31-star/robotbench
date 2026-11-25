@@ -249,3 +249,131 @@ def test_ports_move_and_replace(cat, place):
     assert b.document().electronics["ports"] == {"B": "sensor", "D": "motor_left"}
     assert not b.set_port("G", "sensor").ok
     assert not b.set_port("A", "frame").ok
+
+
+# --- server messages -------------------------------------------------------------------------
+
+
+def _until(ws, kinds):
+    while True:
+        m = ws.receive_json()
+        assert m["type"] != "error", m
+        if m["type"] in kinds:
+            return m
+
+
+def _collect(ws, kinds):
+    """Messages until one of each kind has come, in any order. The last of each kind."""
+    got = {}
+    while not kinds <= set(got):
+        m = ws.receive_json()
+        assert m["type"] != "error", m
+        got[m["type"]] = m
+    return got
+
+
+@pytest.fixture
+def server(cat, tmp_path, monkeypatch):
+    from starlette.testclient import TestClient
+
+    from technik.studio import project
+    from technik.studio.app import Studio, create_app
+    from technik.studio.meshes import MeshStore
+
+    monkeypatch.setattr(project, "_recent_file", lambda: tmp_path / "recent.json")
+    st = Studio(cat, MeshStore(cat, tmp_path / "meshes"))
+    proj = project.new_project(tmp_path, "Build", "empty")
+    tok = st.add_root(proj.root)
+    with TestClient(create_app(st)) as client:
+        yield client, tok, proj
+
+
+def test_build_messages(server):
+    client, tok, proj = server
+    with client.websocket_connect(f"/ws?p={tok}&tab=one") as ws:
+        _until(ws, {"file"})
+        info = _until(ws, {"build_info"})
+        assert info["empty"] is True
+        ws.send_json({"type": "build", "op": "palette"})
+        pal = _until(ws, {"palette"})
+        names = [g["name"] for g in pal["groups"]]
+        assert names[0] == "Beams" and "Hub, motors and sensors" in names
+        ws.send_json({"type": "build", "op": "part", "part": "beam-5"})
+        part = _until(ws, {"part_info"})
+        assert len(part["connectors"]) == 5 and part["bodies"][0]["mesh"].startswith("32316")
+
+        ws.send_json({"type": "build", "op": "act", "action": "add_first",
+                      "args": {"part": "frame-11x15", "pid": "frame"}})
+        assert _until(ws, {"text"})["text"].count("frame-11x15") == 1
+        res = _until(ws, {"act_result"})
+        assert res["ok"] and res["history"] == {"undo": True, "redo": False}
+        info = _until(ws, {"build_info"})
+        refs = {c["ref"] for c in info["connectors"]}
+        assert "frame.hole[23]" in refs
+
+        ws.send_json({"type": "build", "op": "act", "action": "connect",
+                      "args": {"part": "spike-large-motor", "conn": "left[3]",
+                               "target": "frame.hole[23]", "pid": "motor"}})
+        res = _until(ws, {"act_result"})
+        assert res["ok"], res
+        got = _collect(ws, {"fits", "build_info", "build_checks"})
+        assert got["fits"]["of"] >= 2
+        info = got["build_info"]
+        assert [d["id"] for d in info["devices"]] == ["motor"]
+        checks = got["build_checks"]
+        while checks["seq"] != info["seq"]:
+            checks = _until(ws, {"build_checks"})
+        assert [c["code"] for c in checks["checks"]] == ["W503"]
+        assert checks["checks"][0]["parts"] == ["motor"]
+        ws.send_json({"type": "build", "op": "describe"})
+        desc = _until(ws, {"build_describe"})["describe"]
+        assert desc["summary"].startswith("1 arm motor"), desc
+        assert any(line.startswith("BOM:") for line in desc["details"])
+
+        ws.send_json({"type": "build", "op": "act", "action": "set_port",
+                      "args": {"letter": "A", "device": "motor"}})
+        assert _until(ws, {"act_result"})["ok"]
+        assert "A: motor" in proj.robot.read_text()
+
+        ws.send_json({"type": "build", "op": "try", "motor": "motor", "cmd": "+90",
+                      "speed": 900})
+        assert _until(ws, {"try_state"})["running"] == "motor"
+        pose = _until(ws, {"pose"})
+        assert "motor.output" in pose["m"]
+        done = _until(ws, {"try_state"})
+        while done["running"] is not None:
+            done = _until(ws, {"try_state"})
+        assert abs(done["angles"]["motor"] - 90) < 1e-6
+
+        ws.send_json({"type": "build", "op": "act", "action": "undo", "args": {}})
+        assert "A: motor" not in _until(ws, {"text"})["text"]
+        assert _until(ws, {"act_result"})["history"]["redo"] is True
+        ws.send_json({"type": "build", "op": "act", "action": "bogus", "args": {}})
+        assert not _until(ws, {"act_result"})["ok"]
+
+
+def test_new_attachment_file(server):
+    client, tok, proj = server
+    with client.websocket_connect(f"/ws?p={tok}&tab=one") as ws:
+        _until(ws, {"file"})
+        ws.send_json({"type": "build", "op": "new_file", "name": "M12 hook"})
+        msg = _until(ws, {"project"})
+        assert "attachments/m12-hook.tdl.yaml" in msg["files"]
+        f = _until(ws, {"file"})
+        assert f["file"] == "attachments/m12-hook.tdl.yaml"
+        assert (proj.root / "attachments" / "m12-hook.tdl.yaml").exists()
+
+
+def test_free_connectors_list_the_free_half_of_a_long_pin(cat, place):
+    from technik.studio import buildinfo
+
+    text = EMPTY.replace("parts: {}", "parts:\n  a: {part: beam-5}\n  b: {part: beam-5}") + (
+        "connect:\n  - {join: [a.hole[1], b.hole[1]], with: pin-3-friction}\n"
+    )
+    asm = place(text).assembly
+    free = buildinfo.free_connectors(asm)
+    ext = [c for c in free if c.get("extend")]
+    assert len(ext) == 1 and ext[0]["ref"] == "b.hole[1]"
+    assert "a.hole[1]" not in {c["ref"] for c in free}
+    rows = buildinfo.checks(asm)
+    assert rows == buildinfo.checks(asm)

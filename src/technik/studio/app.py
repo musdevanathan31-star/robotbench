@@ -29,6 +29,7 @@ from starlette.staticfiles import StaticFiles
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
 from technik.studio import project as projects
+from technik.studio.sheets import sheet_route
 from technik.studio.meshes import MeshStore
 from technik.studio.session import Client, Session
 
@@ -226,6 +227,8 @@ def create_app(studio: Studio | None = None, project_dir: Path | None = None) ->
                     client.released.set()
                 elif kind == "edit":
                     await sess.edit(client, str(msg["file"]), str(msg["text"]), msg.get("id"))
+                elif kind == "build" and client is sess.owner:
+                    await sess.build.handle(client, msg)
                 elif kind == "open_file" and client is sess.owner:
                     await sess.open_file(str(msg["file"]))
                 elif client is not sess.owner and kind in ("open_file",):
@@ -240,6 +243,7 @@ def create_app(studio: Studio | None = None, project_dir: Path | None = None) ->
     routes = [
         Route("/", page),
         Route("/mesh/{key}.glb", mesh),
+        Route("/sheet/{name}.png", sheet_route(st)),
         Route("/api/start", start),
         Route("/api/new", new, methods=["POST"]),
         Route("/api/open", open_, methods=["POST"]),

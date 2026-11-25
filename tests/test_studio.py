@@ -244,11 +244,11 @@ def test_take_over(studio, clients, tmp_path):
         with client.websocket_connect(f"/ws?p={tok}&tab=two") as ws2:
             assert ws2.receive_json()["type"] == "locked"
             ws2.send_json({"type": "take_over"})
-            assert ws1.receive_json()["type"] == "release"
+            _until(ws1, {"release"})
             ws1.send_json({"type": "released"})
-            assert ws1.receive_json()["type"] == "released"
+            _until(ws1, {"released"})
             m, _ = _until(ws2, {"scene"})
             # The old tab can't save any more.
             ws1.send_json({"type": "edit", "file": "robot.tdl.yaml", "text": "x", "id": 1})
-            assert ws1.receive_json()["type"] == "save_failed"
+            _until(ws1, {"save_failed"})
     assert not (proj.root / ".studio-lock.json").exists()

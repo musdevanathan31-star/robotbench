@@ -19,6 +19,7 @@ import os
 import time
 from pathlib import Path
 
+from technik.studio.buildsession import BuildTools
 from technik.studio.meshes import MeshStore
 from technik.studio.project import Project, ProjectError
 from technik.studio.scene import Placement, place_text
@@ -78,6 +79,7 @@ class Session:
         self._dirty = asyncio.Event()
         self._worker: asyncio.Task | None = None
         self._takeover: asyncio.Lock = asyncio.Lock()
+        self.build = BuildTools(self)
 
     # --- lock -------------------------------------------------------------------------
 
@@ -189,6 +191,7 @@ class Session:
             )
             return
         self.texts[rel] = text
+        self.build.typed(rel, text)
         await client.send({"type": "saved", "file": rel, "id": edit_id})
         # Any model file can be imported by the one on screen, so every saved edit places
         # the file on screen again.
@@ -219,6 +222,7 @@ class Session:
             if rel != self.file:
                 continue
             await self._publish(rel, res)
+            self.build.spawn(self.build.after_place(rel, res, self.seq))
 
     async def _publish(self, rel: str, res: Placement) -> None:
         self.seq += 1
