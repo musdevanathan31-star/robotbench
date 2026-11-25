@@ -61,7 +61,7 @@ This check isn't in the test suite because it takes about 25 minutes.
 
 ## Other findings
 
-- `examples/spike/competition/dozer/dozer-on-adb.tdl.yaml` has 10 overlap errors. Nine are inside the dozer (its gear stack and blade, the known differences listed in `examples/spike/README.md`). One is between the dozer's `front_ring` and the robot's `front/left_post_pin_1`, near (9.0, -6.2, 5.2) studs. That's a dozer placement question, not a robot one, so it's left for whoever fixes the dozer.
+- `examples/spike/competition/dozer/dozer-on-adb.tdl.yaml` has 10 overlap errors. Nine are inside the dozer (its gear stack and blade, the known differences listed in `examples/spike/README.md`). One is between the dozer's `front_ring` and the robot's `front/left_post_pin_1`, near (9.0, -6.2, 5.2) studs. The fix belongs in the dozer file, and this package doesn't change it.
 - `validate` on the assembled robot takes about 60 s, most of it in the overlap check. Loading alone takes about 16 s. The studio's "TDL edit re-renders in under 1 s" target will need cached placement or an incremental overlap check.
 
 ## Next
