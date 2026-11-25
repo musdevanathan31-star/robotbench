@@ -40,11 +40,16 @@ Files converted from `place` or posed `use` to connections. Positions were check
 - What Is This: the curved slopes sit on the bricks. They were 16 LDU too high.
 - Wind Speed: the dish sits on the round brick, and the full model places the motor part through its joints.
 
+Tests: `tests/test_catalog_sets.py` checks that no SPIKE example names an `ldraw:` part, that `place` and posed `use` appear only for the parts in its allow list, the new connectors, and that five converted files load with no errors, W504 or W506. The W504 case in `tests/test_checks.py` now uses `ldraw:3002`, since 3001 is in the catalog.
+
+`docs/parts.md` is regenerated with `technik catalog docs -o docs/parts.md --sheets ../out/sheets`, and `examples/spike/README.md` lists the remaining gaps.
+
 ## Next
 
-- Super Clean-Up base unit, Track Your Packages, Veggie Love, the Dozer on the Advanced Driving Base, the Driving Base tools and accessories.
-- A test that every SPIKE example uses only catalog parts and no `place` outside an allowed list.
-- README notes in `examples/spike/README.md`.
+- Super Clean-Up books 1 and 2: the base unit keeps its pose. Without it, the unit is placed through the two connector pins in the hub, and the grabber's own loops break (six E401). No angle or side hint fixed it. The unit placement in `src/technik/tdl/assemble.py` needs a look.
+- Track Your Packages book 2: the slider unit keeps its pose. The book's joint onto the black block's pins doesn't close in the solver.
+- The 45678 and 45681 inventories: parts in the sets that no example uses are not checked yet. Most catalog entries lack `in_set` data for color variants.
+- Stacked bricks in several files still join a brick's bottom tubes (`hole[i]`) to the studs below, which sinks the upper brick 8 LDU. The Place Your Order pairs and the Out of Order bridge now use antistuds; Help, Keep It Safe and Game Module still use tubes.
 
 ## Places that stay
 
@@ -55,6 +60,8 @@ An anchor's own `place` stays. So does a `place` or posed `use` for a part that 
 - Break Dance link: its two towballs sit 0.4 studs apart along their axes, so the link tilts about 5 degrees. The solver turns a part on a ball joint only about the ball's axis, so a two-socket mount leaves a 0.6 LDU gap. This needs a spherical joint with two free angles in `src/technik/tdl/assemble.py`.
 - Going the Distance pupils: a 1 x 1 round tile seated in the hole of a 2 x 2 round tile has no connector pair. It needs a new joint kind, or a male connector under the 1 x 1 tile.
 - Ideas the LEGO Way eye brick: the transcribed head has no free hole for its axle pins.
+- Dozer on the Advanced Driving Base: in the book, two red bush pins in the magenta frame are pushed in one stud into the Dozer's frame. The `examples/spike/advanced-driving-base/` files keep the pins where they are, and this package doesn't edit them, so the Dozer keeps its pose. The adb package can move the pins and then the Dozer can join them.
+- Veggie Love carriage and second rack, Track Your Packages book 1 pieces, Driving Base cube and stand: these rest on other parts or on the table.
 
 ## Notes for other packages
 
