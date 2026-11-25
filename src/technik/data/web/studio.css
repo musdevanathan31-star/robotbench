@@ -38,6 +38,7 @@ label { display: block; margin: 0 0 10px; }
 label > input { display: block; width: 100%; margin-top: 4px; }
 fieldset { border: 1px solid var(--line); border-radius: 6px; margin: 0 0 12px; padding: 8px 12px; }
 fieldset label { display: flex; gap: 8px; align-items: center; min-height: 32px; margin: 0; cursor: pointer; }
+fieldset label > input { display: inline; width: auto; min-height: 0; margin: 0; }
 
 .topbar { height: var(--top); display: flex; align-items: center; gap: 8px; padding: 0 8px;
   background: var(--panel); border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -112,6 +113,7 @@ fieldset label { display: flex; gap: 8px; align-items: center; min-height: 32px;
 .row .fix { color: var(--muted); font-size: 13px; }
 
 .view3d { position: absolute; inset: 0; }
+.view3d[hidden] { display: none; }
 .view3d canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .viewbuttons { position: absolute; top: 8px; right: 8px; display: flex; gap: 4px; }
 .viewbuttons button { min-height: 28px; padding: 2px 8px; font-size: 13px; }

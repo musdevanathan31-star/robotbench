@@ -290,8 +290,9 @@ function projectScreen() {
   let editSentAt = null;
   let diagMarks = [];
 
-  const view = new View($("view3d"));
+  $("view3d").hidden = false;
   $("build-view").appendChild($("view3d"));
+  const view = new View($("view3d"));
 
   const editor = CodeMirror($("editor"), {
     mode: "yaml", lineNumbers: true, indentUnit: 2, tabSize: 2,
