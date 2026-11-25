@@ -219,6 +219,9 @@ def test_cli_spike_test_writes_a_report(ldraw, tmp_path):
     assert len(report["runs"]) == 1
     res = CliRunner().invoke(app, ["spike", "test", str(f), "--replay", "1", "--out", str(out)])
     assert res.exit_code == 0 and "Same end position" in res.output
+    missing = tmp_path / "missing.json"
+    res = CliRunner().invoke(app, ["spike", "test", str(f), "--replay", "1", "--out", str(missing)])
+    assert res.exit_code == 2 and "Run the test first" in res.output
 
 
 def test_worker_count():
