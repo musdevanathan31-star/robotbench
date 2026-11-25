@@ -36,6 +36,10 @@ The local app comes first. Students can test the robots and attachments already 
 
 M19 can run alongside any of M14 to M18, because it's data work on the catalog and touches no app code.
 
+### Milestone notes
+
+M14, measured on November 25, 2026 with `scripts/liveruns_timing.py` while other build agents ran on the same machine. With physics on, the compact driving base takes 0.09 to 0.12 s of wall time per simulated second (8.6x to 10.6x real time) and the Advanced Driving Base takes 0.32 to 0.45 s (2.2x to 3.2x real time), counting the program, the MuJoCo step, the sensor reads and the 30 frames per second sent to the browser. With physics off, the kinematic model takes 3.9 to 6.2 s per simulated second for the compact base and 92 to 245 s for the Advanced Driving Base, so live runs use MuJoCo. The line follower on the Advanced Driving Base played 30 simulated seconds at 1x in 30.4 s in the browser, with the first frame 2.0 s after Run. Details are in `docs/build/liveruns.md`.
+
 ## Architecture
 
 The app stays a Python server with the browser as the view. The solver, the joint graph and MuJoCo are all Python, and porting them to JavaScript would take months and leave two copies to keep in step.

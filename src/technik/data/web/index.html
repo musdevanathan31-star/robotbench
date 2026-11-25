@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[App name]</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="https://unpkg.com/codemirror@5.65.16/lib/codemirror.css">
+<link rel="stylesheet" href="/web/studio.css">
+<script src="https://unpkg.com/codemirror@5.65.16/lib/codemirror.js"></script>
+<script src="https://unpkg.com/codemirror@5.65.16/mode/yaml/yaml.js"></script>
+<script src="https://unpkg.com/codemirror@5.65.16/mode/python/python.js"></script>
+<script src="https://unpkg.com/codemirror@5.65.16/addon/hint/show-hint.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/codemirror@5.65.16/addon/hint/show-hint.css">
+<script src="https://unpkg.com/blockly@10.4.3/blockly_compressed.js"></script>
+<script src="https://unpkg.com/blockly@10.4.3/blocks_compressed.js"></script>
+<script src="https://unpkg.com/blockly@10.4.3/msg/en.js"></script>
+<link rel="stylesheet" href="/web/program.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+
+<!-- Start screen -->
+<main id="start" hidden>
+  <header class="topbar">
+    <span class="appname">[App name]</span>
+    <span class="spacer"></span>
+    <button class="plain" data-help>Help</button>
+  </header>
+  <div id="start-body" class="start">
+    <section class="start-actions" aria-labelledby="h-new">
+      <h1 id="h-new">New project</h1>
+      <form id="new-form">
+        <label>Project name <input name="name" required autocomplete="off" placeholder="Team 4 runs"></label>
+        <label>Folder to put it in <input name="parent" required autocomplete="off"></label>
+        <fieldset>
+          <legend>Starting robot</legend>
+          <div id="starters"></div>
+        </fieldset>
+        <button class="primary" type="submit">New project</button>
+        <p class="error" id="new-error" role="alert"></p>
+      </form>
+      <h2>Open project</h2>
+      <form id="open-form">
+        <label>Project folder <input name="path" required autocomplete="off"></label>
+        <button type="submit">Open project</button>
+        <p class="error" id="open-error" role="alert"></p>
+      </form>
+    </section>
+    <section class="start-lists">
+      <h2>Recent projects</h2>
+      <ul id="recent" class="rows" role="list"></ul>
+      <h2>Environments</h2>
+      <ul class="rows" role="list">
+        <li class="row"><span>Competition Ready training field</span><span class="muted">Built in. Field setup arrives with environment support.</span></li>
+      </ul>
+      <p class="muted">To run on a season field, import the environment folder your coach gives you.</p>
+    </section>
+  </div>
+  <div id="no-library" class="start" hidden>
+    <section class="panel">
+      <h1>Parts library</h1>
+      <p>The parts library isn't on this computer yet. It's a 147 MB download, and after that the app works offline.</p>
+      <p>Run <code>technik ldraw fetch</code> in a terminal, then reload this page.</p>
+    </section>
+  </div>
+</main>
+
+<!-- Project -->
+<main id="project" hidden>
+  <header class="topbar">
+    <span class="appname">[App name]</span>
+    <div class="menu">
+      <button id="project-button" class="plain" aria-haspopup="true" aria-expanded="false"><span id="project-name">Project</span> &#9662;</button>
+      <div id="project-menu" class="menu-list" role="menu" hidden>
+        <button role="menuitem" data-go="new">New project</button>
+        <button role="menuitem" data-go="open">Open project</button>
+        <button role="menuitem" data-go="folder">Show project folder</button>
+        <button role="menuitem" data-go="close">Close project</button>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Areas">
+      <button role="tab" data-tab="build" aria-selected="true">Build<span class="dot" hidden></span></button>
+      <button role="tab" data-tab="field" aria-selected="false">Field</button>
+      <button role="tab" data-tab="program" aria-selected="false">Program</button>
+      <button role="tab" data-tab="match" aria-selected="false">Match</button>
+      <button role="tab" data-tab="tests" aria-selected="false">Tests</button>
+    </nav>
+    <span class="spacer"></span>
+    <span id="status-msg" class="muted"></span>
+    <span id="save-state" class="state">Saved</span>
+    <span id="sim-state" class="state"><span class="filled"></span>Simulator ready</span>
+    <button class="plain" data-help>Help</button>
+    <button class="plain" id="close-project">Close</button>
+  </header>
+  <div id="context" class="context"></div>
+  <div id="offline" class="offline" role="alert" hidden>
+    Not connected to the app's server. Changes you make now are kept in this browser. Start technik studio again, then click Reconnect.
+    <button id="reconnect">Reconnect</button>
+  </div>
+  <div id="locked" class="locked" hidden>
+    <p id="locked-msg">This project is open in another tab.</p>
+    <button class="primary" id="take-over">Open here instead</button>
+  </div>
+  <div id="work" class="work">
+    <section id="area-build" class="area build" aria-labelledby="h-build">
+      <h1 id="h-build" class="sr">Build</h1>
+      <div class="textpane">
+        <div class="pane-head">
+          <label>Editing <select id="file-picker"></select></label>
+        </div>
+        <div id="editor" class="editor"></div>
+      </div>
+      <div class="viewslot" id="build-view"></div>
+      <aside class="rightpanel">
+        <div class="ptabs" role="tablist" aria-label="Build panels">
+          <button role="tab" data-ptab="checks" aria-selected="true"><span id="checks-label">Checks</span> <span id="placing" class="placing" hidden><span class="spinner"></span>Placing</span></button>
+          <button role="tab" data-ptab="describe" aria-selected="false">Describe</button>
+          <button role="tab" data-ptab="ports" aria-selected="false">Ports</button>
+        </div>
+        <div class="pbody" data-pbody="checks"><ul id="checks" class="rows" role="list"></ul></div>
+        <div class="pbody" data-pbody="describe" hidden><p class="muted">The plain-words summary of motors, gears and play arrives with the builder. Run <code>technik describe robot.tdl.yaml</code> for it now.</p></div>
+        <div class="pbody" data-pbody="ports" hidden><p class="muted">Port assignment arrives with the builder. Ports are set in the model text under <code>electronics: ports:</code>.</p></div>
+      </aside>
+    </section>
+    <section id="area-field" class="area empty" hidden><h1>Field</h1><p>Field setup arrives with environment support. Until then, drag the robot in the Program tab.</p></section>
+    <section id="area-program" class="area program" hidden aria-labelledby="h-program">
+      <h1 id="h-program" class="sr">Program</h1>
+      <div class="pg-editor" id="pg-editor">
+        <div class="pg-head">
+          <div class="pg-row">
+            <span id="pg-kind" class="pg-kind">Blocks</span>
+            <span id="pg-name" class="pg-name"></span>
+            <span class="spacer"></span>
+            <button id="pg-show-python" aria-pressed="false">Show as Python</button>
+            <button id="pg-export">Export for SPIKE app (.llsp3)</button>
+          </div>
+          <div class="pg-row">
+            <button id="pg-undo">Undo</button>
+            <button id="pg-redo">Redo</button>
+            <button id="pg-goto" hidden>Go to running block</button>
+            <span class="spacer"></span>
+            <span id="pg-save-state" class="muted"></span>
+          </div>
+        </div>
+        <div id="pg-empty" class="pg-empty" hidden>
+          <p>No program yet.</p>
+          <div class="pg-buttons">
+            <button data-new="blocks">New block program</button>
+            <button data-new="python">New Python program</button>
+            <button data-import>Import .llsp3</button>
+          </div>
+          <p class="muted">Or start from an example program:</p>
+          <ul id="pg-examples" class="rows" role="list"></ul>
+        </div>
+        <div id="pg-blockly" class="pg-blockly" hidden></div>
+        <div id="pg-running-label" class="pg-running-label" hidden>Running</div>
+        <div id="pg-python" class="pg-python" hidden></div>
+        <div id="pg-python-view" class="pg-python" hidden></div>
+        <p id="pg-check" class="pg-check" role="alert" hidden></p>
+      </div>
+      <div class="pg-divider" id="pg-divider" role="separator" aria-orientation="vertical" title="Drag to resize. Double-click to give the field the whole width."></div>
+      <div class="pg-right">
+        <div class="runbar" role="toolbar" aria-label="Run controls">
+          <span id="run-state" class="run-state"><span class="filled"></span><span id="run-state-text">Ready</span></span>
+          <button id="run-go" class="primary" title="Ctrl+Enter">Run</button>
+          <button id="run-pause" class="primary" title="Ctrl+Shift+Enter" hidden>Pause</button>
+          <span class="menu">
+            <button id="run-step" title="One 10 ms hub tick">Step</button><button id="run-step-menu" aria-haspopup="true" aria-expanded="false" aria-label="More step choices">&#9662;</button>
+            <span id="run-step-list" class="menu-list" role="menu" hidden>
+              <button role="menuitem" id="run-step-block">Step to next block</button>
+            </span>
+          </span>
+          <button id="run-stop" class="danger" title="Esc">Stop</button>
+          <button id="run-reset">Reset</button>
+          <label class="inline">Speed
+            <select id="run-speed">
+              <option value="0.25">0.25x</option>
+              <option value="0.5">0.5x</option>
+              <option value="1" selected>1x</option>
+              <option value="2">2x</option>
+              <option value="4">4x</option>
+              <option value="0">As fast as possible</option>
+            </select>
+          </label>
+          <span id="run-real" class="muted"></span>
+          <span class="spacer"></span>
+          <span class="menu">
+            <button id="run-settings-button" aria-haspopup="true" aria-expanded="false">Run settings</button>
+            <div id="run-settings" class="popover" hidden>
+              <label class="check"><input type="checkbox" id="set-physics" checked> Physics</label>
+              <label>Time limit (s) <input type="number" id="set-seconds" min="1" max="600" step="1" value="30"></label>
+              <label>Mat
+                <select id="set-mat">
+                  <option value="plain">Plain floor</option>
+                  <option value="line-oval">Line oval, 1200 x 900 mm</option>
+                </select>
+              </label>
+              <label class="check"><input type="checkbox" id="set-random"> Random changes (gear play and tire slip)</label>
+              <p class="muted">Referee setup and environment variants arrive with environment support.</p>
+            </div>
+          </span>
+          <span class="menu">
+            <button id="run-save" disabled>Save run</button><button id="runs-button" aria-haspopup="true" aria-expanded="false" aria-label="Saved runs" title="Saved runs">&#9662;</button>
+            <div id="runs-list" class="popover runs" hidden></div>
+          </span>
+        </div>
+        <div class="field" id="program-view">
+          <div class="score" id="score-panel">
+            <div id="score-total" class="score-total" hidden></div>
+            <ul id="score-missions" class="score-missions"></ul>
+            <div id="score-none">No environment, so there's no score.</div>
+            <div id="score-conditions" class="muted">Perfect conditions</div>
+          </div>
+          <div class="start-box" id="start-box">
+            <span class="muted">Start position, where you left it</span>
+            <label class="inline">x (mm) <input type="number" id="start-x" step="1"></label>
+            <label class="inline">y (mm) <input type="number" id="start-y" step="1"></label>
+            <label class="inline">Heading <input type="number" id="start-h" step="1"></label>
+            <button id="start-line" hidden>Place on the line</button>
+          </div>
+          <div id="field-msg" class="field-msg" hidden></div>
+          <div id="wait-note" class="wait-note" hidden>Waiting for the simulation</div>
+        </div>
+        <div class="timeline" id="timeline">
+          <div class="tl-track"><div class="tl-sim" id="tl-sim"></div><div class="tl-played" id="tl-played"></div></div>
+          <input type="range" id="tl-range" min="0" max="30" step="0.01" value="0" aria-label="Time in the run">
+          <span class="tl-legend"><span class="key played"></span><span id="tl-played-text">Played 0.0 s</span> <span class="key sim"></span><span id="tl-sim-text">Simulated 0.0 s</span></span>
+        </div>
+        <div class="hubpanel" id="hubpanel">
+          <div class="ptabs" role="tablist" aria-label="Hub panel">
+            <button role="tab" data-htab="hub" aria-selected="false">Hub</button>
+            <button role="tab" data-htab="ports" aria-selected="true">Ports</button>
+            <button role="tab" data-htab="output" aria-selected="false">Output</button>
+            <button role="tab" data-htab="plots" aria-selected="false">Plots</button>
+            <span class="spacer"></span>
+            <button id="hub-more" class="plain" aria-expanded="false">Show more</button>
+          </div>
+          <div class="hbody" data-hbody="hub" hidden>
+            <div class="hub-face">
+              <div id="hub-matrix" class="hub-matrix" aria-label="Light matrix"></div>
+              <div>
+                <div id="hub-write" class="muted"></div>
+                <div class="pg-buttons">
+                  <button data-button="left">Left</button>
+                  <button data-button="center">Center</button>
+                  <button data-button="right">Right</button>
+                </div>
+                <p class="muted">Hold a button to press it. The center button stops the program, the same as on a real hub.</p>
+              </div>
+            </div>
+          </div>
+          <div class="hbody" data-hbody="ports"><div id="ports" class="ports"></div></div>
+          <div class="hbody" data-hbody="output" hidden><div id="output" class="output" role="log"></div></div>
+          <div class="hbody" data-hbody="plots" hidden>
+            <div class="plot-pick" id="plot-pick"></div>
+            <canvas id="plot" class="plot" height="160"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="area-match" class="area empty" hidden><h1>Match</h1><p>Field setup arrives with environment support. Until then, drag the robot in the Program tab.</p></section>
+    <section id="area-tests" class="area empty" hidden><h1>Tests</h1><p>Tests aren't available yet. Run your program several times from the Program tab.</p></section>
+  </div>
+</main>
+
+<!-- 3D view, moved into the area that shows it -->
+<div id="view3d" class="view3d" hidden>
+  <div class="viewbuttons">
+    <button data-view="top">Top</button>
+    <button data-view="front">Front</button>
+    <button data-view="side">Side</button>
+    <button data-view="robot">Robot</button>
+  </div>
+  <div id="view-note" class="view-note" hidden></div>
+  <div id="view-loading" class="view-loading" hidden></div>
+</div>
+
+<aside id="help" class="help" hidden aria-labelledby="h-help">
+  <h2 id="h-help">Help</h2>
+  <table>
+    <tr><th>Left-drag</th><td>Orbit</td></tr>
+    <tr><th>Right-drag, or Shift and left-drag</th><td>Pan</td></tr>
+    <tr><th>Mouse wheel</th><td>Zoom toward the cursor</td></tr>
+    <tr><th>Double-click a part</th><td>Center the view on that part</td></tr>
+    <tr><th>Ctrl+Enter</th><td>Run the program, in the Program tab</td></tr>
+    <tr><th>Ctrl+Shift+Enter</th><td>Pause or continue the run</td></tr>
+    <tr><th>Esc</th><td>Stop the run</td></tr>
+    <tr><th>Drag the robot</th><td>Move its start position on the mat, in the Program tab before a run</td></tr>
+  </table>
+  <p>The model text places the model again half a second after you stop typing. Every change is saved to the project folder, and there's no Save button.</p>
+  <button id="help-close">Close help</button>
+</aside>
+
+<script type="module" src="/web/studio.js"></script>
+<script type="module" src="/web/program.js"></script>
+</body>
+</html>
