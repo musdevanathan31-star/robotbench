@@ -73,8 +73,9 @@ def _fits(env: Environment, items: list[Item], areas: list[str], limit: float):
                 where = "the launch area" if len(areas) == 1 else "the launch areas"
                 return False, f"{it.name} outside {where} by {d:.0f} mm ({b.name})"
             if b.top() > limit + 1e-6:
-                return False, (f"{it.name} over {limit:.0f} mm by {b.top() - limit:.0f} mm "
-                               f"({b.name})")
+                return False, (
+                    f"{it.name} over {limit:.0f} mm by {b.top() - limit:.0f} mm ({b.name})"
+                )
     return True, "OK"
 
 
@@ -85,33 +86,61 @@ def inspection(env: Environment, items: list[Item]) -> list[Check]:
     out = []
     if r.all_in_launch_areas and launch:
         ok, text = _fits(env, items, launch, r.height_limit_mm)
-        out.append(Check(f"All equipment in the {len(launch)} launch areas, under "
-                         f"{r.height_limit_mm:.0f} mm", ok, text, checked_at="inspection"))
+        out.append(
+            Check(
+                f"All equipment in the {len(launch)} launch areas, under "
+                f"{r.height_limit_mm:.0f} mm",
+                ok,
+                text,
+                checked_at="inspection",
+            )
+        )
     if r.one_launch_area_points and launch:
         one = next((a for a in launch if _fits(env, items, [a], r.height_limit_mm)[0]), None)
-        out.append(Check(
-            f"All equipment in one launch area, under {r.height_limit_mm:.0f} mm", True,
-            f"Fits in one launch area, {r.one_launch_area_points} points" if one
-            else "Needs both launch areas, 0 points",
-            r.one_launch_area_points if one else 0, "inspection"))
+        out.append(
+            Check(
+                f"All equipment in one launch area, under {r.height_limit_mm:.0f} mm",
+                True,
+                f"Fits in one launch area, {r.one_launch_area_points} points"
+                if one
+                else "Needs both launch areas, 0 points",
+                r.one_launch_area_points if one else 0,
+                "inspection",
+            )
+        )
     total = Electronics(sensors=None)
     for it in items:
         total = total + it.electronics
     hubs = total.controllers
-    out.append(Check("One controller" if r.controllers == 1 else f"Up to {r.controllers} "
-                     "controllers", hubs <= r.controllers,
-                     "OK" if hubs <= r.controllers else
-                     f"{hubs} hubs. A match allows {r.controllers}", checked_at="inspection"))
+    out.append(
+        Check(
+            "One controller" if r.controllers == 1 else f"Up to {r.controllers} controllers",
+            hubs <= r.controllers,
+            "OK" if hubs <= r.controllers else f"{hubs} hubs. A match allows {r.controllers}",
+            checked_at="inspection",
+        )
+    )
     if r.motors is not None:
-        out.append(Check(f"Up to {r.motors} motors", total.motors <= r.motors,
-                         "OK" if total.motors <= r.motors else
-                         f"{total.motors} motors. A match allows {r.motors}",
-                         checked_at="inspection"))
+        out.append(
+            Check(
+                f"Up to {r.motors} motors",
+                total.motors <= r.motors,
+                "OK"
+                if total.motors <= r.motors
+                else f"{total.motors} motors. A match allows {r.motors}",
+                checked_at="inspection",
+            )
+        )
     if r.sensor_types is not None:
         bad = sorted(t for t in (total.sensors or {}) if t not in r.sensor_types)
-        out.append(Check("Allowed sensor types", not bad,
-                         "OK" if not bad else f"{', '.join(bad)} sensor isn't allowed",
-                         checked_at="inspection"))
+        out.append(
+            Check(
+                "Allowed sensor types",
+                not bad,
+                "OK" if not bad else f"{', '.join(bad)} sensor isn't allowed",
+                checked_at="inspection",
+            )
+        )
     return out
 
 
@@ -122,9 +151,13 @@ def inspection_points(checks: list[Check]) -> int:
 # --- launch -------------------------------------------------------------------------------
 
 
-def launch_checks(env: Environment, area: str, robot: list[geo.Box],
-                  moved: list[geo.Box] | None = None,
-                  models: list[geo.Box] | None = None) -> list[Check]:
+def launch_checks(
+    env: Environment,
+    area: str,
+    robot: list[geo.Box],
+    moved: list[geo.Box] | None = None,
+    models: list[geo.Box] | None = None,
+) -> list[Check]:
     """Rule 13: the robot and anything it will move completely in the launch area.
 
     ``moved`` are the loose pieces or equipment the robot will push or carry, and ``models``
@@ -134,20 +167,36 @@ def launch_checks(env: Environment, area: str, robot: list[geo.Box],
     out = []
     if env.rules.launch.robot_in_launch_area:
         d, name = _worst(robot, shape)
-        out.append(Check("Robot and attachments completely in the launch area (rule 13)",
-                         d <= 0, "OK" if d <= 0 else
-                         f"Outside the launch area by {max(d, 1):.0f} mm ({name})",
-                         checked_at="launch"))
+        out.append(
+            Check(
+                "Robot and attachments completely in the launch area (rule 13)",
+                d <= 0,
+                "OK" if d <= 0 else f"Outside the launch area by {max(d, 1):.0f} mm ({name})",
+                checked_at="launch",
+            )
+        )
     if env.rules.launch.moved_objects_in_launch_area and moved:
         d, name = _worst(moved, shape)
-        out.append(Check("Anything the robot will move completely in the launch area "
-                         "(rule 13)", d <= 0, "OK" if d <= 0 else
-                         f"{name or 'Loose piece'} outside the launch area by "
-                         f"{max(d, 1):.0f} mm", checked_at="launch"))
+        out.append(
+            Check(
+                "Anything the robot will move completely in the launch area (rule 13)",
+                d <= 0,
+                "OK"
+                if d <= 0
+                else f"{name or 'Loose piece'} outside the launch area by {max(d, 1):.0f} mm",
+                checked_at="launch",
+            )
+        )
     if models is not None:
         hit = _touching(robot, models)
-        out.append(Check("Not touching mission models", hit is None,
-                         "OK" if hit is None else f"Touching {hit}", checked_at="launch"))
+        out.append(
+            Check(
+                "Not touching mission models",
+                hit is None,
+                "OK" if hit is None else f"Touching {hit}",
+                checked_at="launch",
+            )
+        )
     return out
 
 
@@ -177,8 +226,7 @@ def home_status(env: Environment, boxes: list[geo.Box]) -> HomeStatus:
     homes = env.rules.home.sections or env.homes()
     shapes = {h: _shape(env, h) for h in homes}
     rel = {h: [geo.relation(b.footprint(), s) for b in boxes] for h, s in shapes.items()}
-    full = next((h for h, rs in rel.items() if rs and all(r == "completely" for r in rs)),
-                None)
+    full = next((h for h, rs in rel.items() if rs and all(r == "completely" for r in rs)), None)
     partly = [h for h, rs in rel.items() if any(r != "outside" for r in rs)]
     return HomeStatus(full, partly, not partly)
 
@@ -202,8 +250,9 @@ class Interruption:
     text: str
 
 
-def interrupt(env: Environment, boxes: list[geo.Box], time_s: float = 0.0,
-              last_launch_stop: bool = False) -> Interruption:
+def interrupt(
+    env: Environment, boxes: list[geo.Box], time_s: float = 0.0, last_launch_stop: bool = False
+) -> Interruption:
     """What happens when the technicians touch the robot (rule 15).
 
     ``boxes`` are the robot and every object it touches at that moment.
@@ -211,20 +260,31 @@ def interrupt(env: Environment, boxes: list[geo.Box], time_s: float = 0.0,
     st = home_status(env, boxes)
     homes = env.rules.home.sections or env.homes()
     if st.completely_in is not None:
-        return Interruption(time_s, False, [st.completely_in],
-                            f"Robot picked up in {_section_word(st.completely_in)}")
+        return Interruption(
+            time_s,
+            False,
+            [st.completely_in],
+            f"Robot picked up in {_section_word(st.completely_in)}",
+        )
     if last_launch_stop and env.rules.home.stop_in_place_free:
-        return Interruption(time_s, False, [],
-                            "Robot stopped in place with no more launches. No token lost")
+        return Interruption(
+            time_s, False, [], "Robot stopped in place with no more launches. No token lost"
+        )
     lost = env.rules.home.interruption_costs_token
     if st.completely_outside:
-        return Interruption(time_s, lost, list(homes),
-                            f"Interrupted completely outside home at {time_s:.1f} s. "
-                            "Back to either home section")
+        return Interruption(
+            time_s,
+            lost,
+            list(homes),
+            f"Interrupted completely outside home at {time_s:.1f} s. Back to either home section",
+        )
     sec = st.partly_in[0]
-    return Interruption(time_s, lost, [sec],
-                        f"Interrupted partly outside home at {time_s:.1f} s. Back to "
-                        f"{_section_word(sec)}")
+    return Interruption(
+        time_s,
+        lost,
+        [sec],
+        f"Interrupted partly outside home at {time_s:.1f} s. Back to {_section_word(sec)}",
+    )
 
 
 @dataclass
@@ -289,29 +349,36 @@ def plan_problems(env: Environment, plan: Plan) -> list[str]:
             continue
         home = a.home
         if robot_at is not None and home != robot_at:
-            prev = "stops in place" if robot_at == "stop" else \
-                f"comes back to {_section_word(robot_at)}"
-            out.append(f"Launch {i} starts in the {_section_word(ln.area)}, and launch {i - 1}"
-                       f" {prev}.")
+            prev = (
+                "stops in place"
+                if robot_at == "stop"
+                else f"comes back to {_section_word(robot_at)}"
+            )
+            out.append(
+                f"Launch {i} starts in the {_section_word(ln.area)}, and launch {i - 1} {prev}."
+            )
         if env.rules.home.no_handing_between_sections:
             for att in ln.attachments:
                 h = where.get(att)
                 if h is not None and h != home:
-                    out.append(f"Launch {i} starts in the {_section_word(ln.area)}, and the "
-                               f"{att} is in {_section_word(h)}.")
+                    out.append(
+                        f"Launch {i} starts in the {_section_word(ln.area)}, and the "
+                        f"{att} is in {_section_word(h)}."
+                    )
         if ln.comes_back_to == "stop":
             if i != n:
                 out.append(f"Launch {i} stops in place, which only the last launch can do.")
         elif ln.comes_back_to not in (env.rules.home.sections or env.homes()):
-            out.append(f"Launch {i} comes back to {ln.comes_back_to}, which isn't a home "
-                       "section.")
+            out.append(f"Launch {i} comes back to {ln.comes_back_to}, which isn't a home section.")
         for att in ln.attachments:
             where[att] = ln.comes_back_to if ln.comes_back_to != "stop" else "field"
         robot_at = ln.comes_back_to
     total = plan_seconds(plan)
     if total > env.rules.match_seconds:
-        out.append(f"The plan is {total:.0f} s, {total - env.rules.match_seconds:.0f} s over "
-                   "the match length.")
+        out.append(
+            f"The plan is {total:.0f} s, {total - env.rules.match_seconds:.0f} s over "
+            "the match length."
+        )
     return out
 
 
@@ -334,29 +401,47 @@ def rule_list(env: Environment) -> list[tuple[str, str, str]]:
     out = [("Match length (s)", "match", f"{r.match_seconds:g}")]
     i = r.inspection
     if i.all_in_launch_areas:
-        out.append(("All equipment fits in the launch areas, under the height limit",
-                    "inspection", f"Required, {i.height_limit_mm:g} mm"))
+        out.append(
+            (
+                "All equipment fits in the launch areas, under the height limit",
+                "inspection",
+                f"Required, {i.height_limit_mm:g} mm",
+            )
+        )
     if i.one_launch_area_points:
-        out.append(("All equipment fits in one launch area, under the height limit",
-                    "inspection", f"{i.one_launch_area_points} points"))
+        out.append(
+            (
+                "All equipment fits in one launch area, under the height limit",
+                "inspection",
+                f"{i.one_launch_area_points} points",
+            )
+        )
     sens = ", ".join(i.sensor_types) if i.sensor_types else "any"
-    out.append(("Controllers, motors and allowed sensor types", "inspection",
-                f"{i.controllers} controller, {i.motors if i.motors is not None else 'any'} "
-                f"motors, {sens} sensors"))
+    out.append(
+        (
+            "Controllers, motors and allowed sensor types",
+            "inspection",
+            f"{i.controllers} controller, {i.motors if i.motors is not None else 'any'} "
+            f"motors, {sens} sensors",
+        )
+    )
     if r.launch.robot_in_launch_area:
-        out.append(("Robot and anything it will move fit completely in the launch area",
-                    "launch", "Required"))
+        out.append(
+            (
+                "Robot and anything it will move fit completely in the launch area",
+                "launch",
+                "Required",
+            )
+        )
     if r.home.no_handing_between_sections:
         out.append(("Nothing handed between the home sections", "match", "Required"))
     if r.home.interruption_costs_token:
         out.append(("Interrupting the robot outside home", "match", "Lose one token"))
     if r.home.stop_in_place_free:
-        out.append(("Stopping the robot in place with no more launches", "match",
-                    "No token lost"))
+        out.append(("Stopping the robot in place with no more launches", "match", "No token lost"))
     if r.precision_tokens:
         pts = ", ".join(f"{k} left is {v}" for k, v in sorted(r.precision_tokens.points.items()))
-        out.append(("Precision tokens", "end",
-                    f"{r.precision_tokens.start} at the start; {pts}"))
+        out.append(("Precision tokens", "end", f"{r.precision_tokens.start} at the start; {pts}"))
     marked = [m.id for m in env.missions if m.no_equipment]
     if marked:
         out.append(("No Equipment Constraint", "end", ", ".join(marked)))

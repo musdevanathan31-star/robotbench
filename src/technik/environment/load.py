@@ -171,9 +171,12 @@ def check(loaded: Loaded, validate_models: bool = False) -> list[Problem]:
                     ratio = im.width / im.height
                 want = env.mat.size_mm[0] / env.mat.size_mm[1]
                 if abs(ratio / want - 1) > 0.02:
-                    warn(f"This image is {ratio:.2f} wide for every 1 tall, and the mat is "
-                         f"{want:.2f}. Check that the image shows the whole mat and nothing "
-                         "else.", "mat")
+                    warn(
+                        f"This image is {ratio:.2f} wide for every 1 tall, and the mat is "
+                        f"{want:.2f}. Check that the image shows the whole mat and nothing "
+                        "else.",
+                        "mat",
+                    )
             except OSError as e:
                 err(f"{env.mat.image} can't be read as an image ({e}).", "mat")
     else:
@@ -204,8 +207,7 @@ def check(loaded: Loaded, validate_models: bool = False) -> list[Problem]:
                 hp = [tuple(p) for p in env.areas[a.home].points]
                 by = geo.outside_by([tuple(p) for p in a.points], hp)
                 if by > 0.5:
-                    err(f"Launch area {name} reaches {by:.0f} mm outside {a.home}.",
-                        f"area {name}")
+                    err(f"Launch area {name} reaches {by:.0f} mm outside {a.home}.", f"area {name}")
     if not env.launch_areas():
         warn("This environment has no launch areas.", "areas")
     for s in env.rules.home.sections:
@@ -284,19 +286,21 @@ def check(loaded: Loaded, validate_models: bool = False) -> list[Problem]:
         allc = mi.score + mi.zero_if
         for c in _walk(allc):
             if isinstance(c, UnknownCond):
-                err(f"{mi.id} uses a condition kind this app doesn't have. That mission won't "
-                    "be scored. Update the app.", where)
+                err(
+                    f"{mi.id} uses a condition kind this app doesn't have. That mission won't "
+                    "be scored. Update the app.",
+                    where,
+                )
         cids = [c.id for c in mi.score if c.id]
         for c in mi.score:
             if c.bonus_for and c.bonus_for not in cids:
-                err(f"A bonus needs condition {c.bonus_for}, which this mission doesn't have.",
-                    where)
+                err(
+                    f"A bonus needs condition {c.bonus_for}, which this mission doesn't have.",
+                    where,
+                )
         for c in _walk(allc):
-            if isinstance(c, AnyTimeCond) and any(
-                r[1] == "$" for r in _refs(c.at_any_time)
-            ):
-                warn("An at-any-time condition inside a count is watched without its body.",
-                     where)
+            if isinstance(c, AnyTimeCond) and any(r[1] == "$" for r in _refs(c.at_any_time)):
+                warn("An at-any-time condition inside a count is watched without its body.", where)
         for kind, name in {r for c in allc for r in _refs(c)}:
             out += _check_ref(env, kind, name, ids, bodies, joints, slots, where)
     if not env.missions:
@@ -308,14 +312,15 @@ def check(loaded: Loaded, validate_models: bool = False) -> list[Problem]:
 
 def _check_ref(env, kind, name, ids, bodies, joints, slots, where) -> list[Problem]:
     if kind == "area":
-        return [] if name in env.areas else [Problem("error", f"Area {name} isn't defined.",
-                                                     where)]
+        return [] if name in env.areas else [Problem("error", f"Area {name} isn't defined.", where)]
     if kind == "slot":
-        return [] if name in slots else [Problem("error", f"Team piece slot {name} isn't "
-                                                 "defined.", where)]
+        return (
+            []
+            if name in slots
+            else [Problem("error", f"Team piece slot {name} isn't defined.", where)]
+        )
     if kind == "model":
-        return [] if name in ids else [Problem("error", f"Model {name} isn't in models.",
-                                               where)]
+        return [] if name in ids else [Problem("error", f"Model {name} isn't in models.", where)]
     if name in SPECIAL_BODIES or name.startswith("piece:") or name.startswith("robot"):
         return []
     model = name.split(".", 1)[0]
@@ -350,6 +355,9 @@ def _validate_model(path: Path, where: str, m) -> list[Problem]:
     named += [(f"joint {j}", p) for j, p in m.joints.items() if p]
     for what, part in named:
         if part not in asm.instances:
-            out.append(Problem("error", f"The {what} names part {part}, which isn't in "
-                               f"{path.name}.", where))
+            out.append(
+                Problem(
+                    "error", f"The {what} names part {part}, which isn't in {path.name}.", where
+                )
+            )
     return out

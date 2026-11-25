@@ -81,8 +81,12 @@ class Area(_Strict):
             from technik.environment.geometry import arc_polygon
 
             a = self.arc
-            self.points = [(round(x, 1), round(y, 1)) for x, y in arc_polygon(
-                a.center[0], a.center[1], a.radius, a.from_deg, a.to_deg, a.segments)]
+            self.points = [
+                (round(x, 1), round(y, 1))
+                for x, y in arc_polygon(
+                    a.center[0], a.center[1], a.radius, a.from_deg, a.to_deg, a.segments
+                )
+            ]
         if (self.points is None) == (self.box is None):
             raise ValueError("an area needs either points or a box fixed to a model")
         if self.box is not None and not self.model:
@@ -255,9 +259,7 @@ class OrientationCond(_Cond):
 
 class TouchingCond(_Cond):
     touching: str = Field(description="Body")
-    other: str = Field(
-        description="Body, pattern, 'mat', 'equipment', 'robot' or 'anything'"
-    )
+    other: str = Field(description="Body, pattern, 'mat', 'equipment', 'robot' or 'anything'")
     value: bool = True
 
 
@@ -318,8 +320,18 @@ class UnknownCond(BaseModel):
 
 
 KIND_KEYS = (
-    "joint", "orientation", "touching", "in_area", "at_start", "count", "at_any_time",
-    "one_of", "all", "by_dock", "team_piece", "opposing_team",
+    "joint",
+    "orientation",
+    "touching",
+    "in_area",
+    "at_start",
+    "count",
+    "at_any_time",
+    "one_of",
+    "all",
+    "by_dock",
+    "team_piece",
+    "opposing_team",
 )
 
 
@@ -351,14 +363,35 @@ Condition = Annotated[
 ]
 
 _TAGS = {
-    JointCond: "joint", OrientationCond: "orientation", TouchingCond: "touching",
-    InAreaCond: "in_area", AtStartCond: "at_start", CountCond: "count",
-    AnyTimeCond: "at_any_time", OneOfCond: "one_of", AllCond: "all", ByDockCond: "by_dock",
-    TeamPieceCond: "team_piece", OpposingTeamCond: "opposing_team",
+    JointCond: "joint",
+    OrientationCond: "orientation",
+    TouchingCond: "touching",
+    InAreaCond: "in_area",
+    AtStartCond: "at_start",
+    CountCond: "count",
+    AnyTimeCond: "at_any_time",
+    OneOfCond: "one_of",
+    AllCond: "all",
+    ByDockCond: "by_dock",
+    TeamPieceCond: "team_piece",
+    OpposingTeamCond: "opposing_team",
 }
 
-for _m in (_Cond, JointCond, OrientationCond, TouchingCond, InAreaCond, AtStartCond, CountCond,
-           AnyTimeCond, OneOfCond, AllCond, ByDockCond, TeamPieceCond, OpposingTeamCond):
+for _m in (
+    _Cond,
+    JointCond,
+    OrientationCond,
+    TouchingCond,
+    InAreaCond,
+    AtStartCond,
+    CountCond,
+    AnyTimeCond,
+    OneOfCond,
+    AllCond,
+    ByDockCond,
+    TeamPieceCond,
+    OpposingTeamCond,
+):
     _m.model_rebuild()
 
 
@@ -405,8 +438,11 @@ class Environment(_Strict):
         out = {}
         for name, a in v.items():
             if isinstance(a, list):
-                kind = "home" if name.startswith("home") else (
-                    "launch" if name.startswith("launch") else "scoring")
+                kind = (
+                    "home"
+                    if name.startswith("home")
+                    else ("launch" if name.startswith("launch") else "scoring")
+                )
                 a = {"kind": kind, "points": a}
             out[name] = a
         return out

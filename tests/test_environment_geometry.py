@@ -100,12 +100,27 @@ def test_schema_newer_format_message():
 
 
 def test_schema_conditions_by_key():
-    env = Environment.model_validate({**MINI, "missions": [{
-        "id": "M1", "name": "One", "score": [
-            {"all": [{"joint": "m1.arm", "above": 30}, {"touching": "m1.a", "other": "mat"}],
-             "points": 10},
-            {"glow": "m1.a", "points": 5},
-        ]}]})
+    env = Environment.model_validate(
+        {
+            **MINI,
+            "missions": [
+                {
+                    "id": "M1",
+                    "name": "One",
+                    "score": [
+                        {
+                            "all": [
+                                {"joint": "m1.arm", "above": 30},
+                                {"touching": "m1.a", "other": "mat"},
+                            ],
+                            "points": 10,
+                        },
+                        {"glow": "m1.a", "points": 5},
+                    ],
+                }
+            ],
+        }
+    )
     c = env.missions[0].score
     assert isinstance(c[0], AllCond) and isinstance(c[0].all[0], JointCond)
     assert isinstance(c[1], UnknownCond)

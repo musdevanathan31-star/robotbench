@@ -29,21 +29,28 @@ def test_problems_are_reported_not_raised(tmp_path):
     folder = tmp_path / "env"
     shutil.copytree(CAMP, folder)
     text = (folder / "environment.yaml").read_text(encoding="utf-8")
-    text = text.replace("file: ../../spike/competition/crates/book1.tdl.yaml",
-                        "file: models/crates.tdl.yaml")
+    text = text.replace(
+        "file: ../../spike/competition/crates/book1.tdl.yaml", "file: models/crates.tdl.yaml"
+    )
     text = text.replace("area: crate-zone,", "area: crate-yard,")
     text = text.replace("in_area: robot, area: parking,", "glow: robot, area: parking,")
-    text = text.replace("[[20, 0], [360, 0], [360, 300], [20, 300]]",
-                        "[[20, 0], [392, 0], [392, 300], [20, 300]]")
+    text = text.replace(
+        "[[20, 0], [360, 0], [360, 300], [20, 300]]", "[[20, 0], [392, 0], [392, 300], [20, 300]]"
+    )
     (folder / "environment.yaml").write_text(text, encoding="utf-8")
     msgs = [str(p) for p in load(folder).problems]
-    assert ("error: model crates: models/crates.tdl.yaml is listed in environment.yaml but "
-            "isn't in the folder.") in msgs
+    assert (
+        "error: model crates: models/crates.tdl.yaml is listed in environment.yaml but "
+        "isn't in the folder."
+    ) in msgs
     assert "error: mission T1: Area crate-yard isn't defined." in msgs
-    assert ("error: mission T4: T4 uses a condition kind this app doesn't have. That mission "
-            "won't be scored. Update the app.") in msgs
-    assert ("error: area launch-left: Launch area launch-left reaches 12 mm outside "
-            "home-left.") in msgs
+    assert (
+        "error: mission T4: T4 uses a condition kind this app doesn't have. That mission "
+        "won't be scored. Update the app."
+    ) in msgs
+    assert (
+        "error: area launch-left: Launch area launch-left reaches 12 mm outside home-left."
+    ) in msgs
 
 
 def test_unknown_kind_mission_not_scored():
@@ -66,8 +73,10 @@ def test_mat_ratio_warning(tmp_path):
     shutil.copytree(CAMP, folder)
     Image.new("RGB", (2200, 1000)).save(folder / "mat.png")
     msgs = [str(p) for p in check(load(folder))]
-    assert ("warning: mat: This image is 2.20 wide for every 1 tall, and the mat is 1.76. "
-            "Check that the image shows the whole mat and nothing else.") in msgs
+    assert (
+        "warning: mat: This image is 2.20 wide for every 1 tall, and the mat is 1.76. "
+        "Check that the image shows the whole mat and nothing else."
+    ) in msgs
 
 
 def test_generated_mat_matches_the_file():
@@ -110,8 +119,9 @@ def test_bioglow_placeholder_start_field():
     assert st.bodies["m04.katydid"].start_position == st.bodies["m04.katydid"].position
     # Dock models sit at their dock.
     assert st.bodies["m13.platform"].position[:2] == pytest.approx((1888, 1030))
-    other = start_state(loaded, MatchSetup(docks={"mine": "m15", "city": "m13", "farm": "m14"}),
-                        measure=False)
+    other = start_state(
+        loaded, MatchSetup(docks={"mine": "m15", "city": "m13", "farm": "m14"}), measure=False
+    )
     assert other.bodies["m13.platform"].position[:2] == pytest.approx((1281, 90))
     by = {m.id: m.points for m in score(loaded.env, st).missions}
     assert by["M10"] == 20
@@ -145,5 +155,4 @@ def test_training_camp_measured_start(ldraw):
     st.add(BodyState("robot", (1000, 120, 50), half=(90, 70, 50), kind="robot"))
     st.touch("robot", "markers.a")
     result = score(loaded.env, st)
-    assert {m.id: m.points for m in result.missions} == {"T1": 40, "T2": 20, "T3": 0,
-                                                         "T4": 20}
+    assert {m.id: m.points for m in result.missions} == {"T1": 40, "T2": 20, "T3": 0, "T4": 20}

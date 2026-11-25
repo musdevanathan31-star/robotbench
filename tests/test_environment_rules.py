@@ -29,8 +29,10 @@ SPIKE = Electronics(1, 3, Counter({"color": 2, "distance": 1}))
 
 
 def test_inspection_fits_one_launch_area(env):
-    items = [rules.Item("Robot", robot(), SPIKE),
-             rules.Item("Pusher", [Box.flat(80, 330, 60, 60, 50, name="pusher frame")])]
+    items = [
+        rules.Item("Robot", robot(), SPIKE),
+        rules.Item("Pusher", [Box.flat(80, 330, 60, 60, 50, name="pusher frame")]),
+    ]
     checks = {c.name: c for c in rules.inspection(env, items)}
     assert all(c.ok for c in checks.values())
     one = checks["All equipment in one launch area, under 305 mm"]
@@ -39,12 +41,15 @@ def test_inspection_fits_one_launch_area(env):
 
 
 def test_inspection_two_launch_areas_and_height(env):
-    items = [rules.Item("Robot", robot(), SPIKE),
-             rules.Item("Arm", [Box.flat(1850, 150, 80, 80, 100, name="arm beam")])]
+    items = [
+        rules.Item("Robot", robot(), SPIKE),
+        rules.Item("Arm", [Box.flat(1850, 150, 80, 80, 100, name="arm beam")]),
+    ]
     checks = {c.name: c for c in rules.inspection(env, items)}
     assert checks["All equipment in the 2 launch areas, under 305 mm"].ok
     assert checks["All equipment in one launch area, under 305 mm"].text == (
-        "Needs both launch areas, 0 points")
+        "Needs both launch areas, 0 points"
+    )
     tall = [rules.Item("Lift arm", robot(height=317, name="arm beam"), SPIKE)]
     c = rules.inspection(env, tall)[0]
     assert not c.ok and c.text == "Lift arm over 305 mm by 12 mm (arm beam)"
@@ -52,8 +57,7 @@ def test_inspection_two_launch_areas_and_height(env):
 
 def test_inspection_electronics(env):
     two_hubs = Electronics(2, 5, Counter({"color": 1, "light": 1}))
-    checks = {c.name: c for c in rules.inspection(env, [rules.Item("Robot", robot(),
-                                                                    two_hubs)])}
+    checks = {c.name: c for c in rules.inspection(env, [rules.Item("Robot", robot(), two_hubs)])}
     assert checks["One controller"].text == "2 hubs. A match allows 1"
     assert checks["Up to 4 motors"].text == "5 motors. A match allows 4"
     assert checks["Allowed sensor types"].text == "light sensor isn't allowed"
@@ -131,19 +135,19 @@ def test_plan_problems(env):
 
 
 def test_plan_stop_in_place_only_last(env):
-    plan = rules.Plan([rules.Launch("launch-left", [], "stop"),
-                       rules.Launch("launch-left", [], "home-left")])
+    plan = rules.Plan(
+        [rules.Launch("launch-left", [], "stop"), rules.Launch("launch-left", [], "home-left")]
+    )
     assert "Launch 1 stops in place, which only the last launch can do." in (
-        rules.plan_problems(env, plan))
+        rules.plan_problems(env, plan)
+    )
 
 
 def test_rule_list_has_times(env):
     rows = rules.rule_list(env)
     times = {name: at for name, at, _ in rows}
-    assert times["All equipment fits in one launch area, under the height limit"] == (
-        "inspection")
-    assert times["Robot and anything it will move fit completely in the launch area"] == (
-        "launch")
+    assert times["All equipment fits in one launch area, under the height limit"] == ("inspection")
+    assert times["Robot and anything it will move fit completely in the launch area"] == ("launch")
     assert times["Interrupting the robot outside home"] == "match"
     assert times["Precision tokens"] == "end"
     assert times["No Equipment Constraint"] == "end"
@@ -154,8 +158,13 @@ def test_boxes_from_the_advanced_driving_base(ldraw):
     from technik.environment import boxes
     from technik.tdl import assemble
 
-    path = Path(__file__).parents[1] / "examples" / "spike" / "advanced-driving-base" / (
-        "robot.tdl.yaml")
+    path = (
+        Path(__file__).parents[1]
+        / "examples"
+        / "spike"
+        / "advanced-driving-base"
+        / ("robot.tdl.yaml")
+    )
     if not path.exists():
         pytest.skip("no Advanced Driving Base file")
     asm = assemble.load(path)

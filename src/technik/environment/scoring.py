@@ -43,8 +43,12 @@ NOT_SCORED = "Not scored in the app"
 
 _AXES = {"x": (0, 1), "y": (1, 1), "z": (2, 1), "-x": (0, -1), "-y": (1, -1), "-z": (2, -1)}
 _FACING = {
-    "up": (0, 0, 1), "down": (0, 0, -1), "north": (0, 1, 0), "south": (0, -1, 0),
-    "east": (1, 0, 0), "west": (-1, 0, 0),
+    "up": (0, 0, 1),
+    "down": (0, 0, -1),
+    "north": (0, 1, 0),
+    "south": (0, -1, 0),
+    "east": (1, 0, 0),
+    "west": (-1, 0, 0),
 }
 
 
@@ -181,8 +185,11 @@ class Scorer:
         if isinstance(c, TouchingCond):
             return f"{c.touching} {'touching' if c.value else 'not touching'} {c.other}"
         if isinstance(c, InAreaCond):
-            how = {"completely": "completely in", "partly": "at least partly in",
-                   "outside": "completely outside"}[c.how]
+            how = {
+                "completely": "completely in",
+                "partly": "at least partly in",
+                "outside": "completely outside",
+            }[c.how]
             return f"{c.in_area} {how} {c.area}"
         if isinstance(c, AtStartCond):
             return f"{c.at_start} in its starting position"
@@ -202,8 +209,9 @@ class Scorer:
             return "needs an opposing team"
         return "condition kind this app doesn't have"
 
-    def check(self, c, state: FieldState, events: list[FieldEvent], key: str,
-              subst: str | None = None) -> CondResult:
+    def check(
+        self, c, state: FieldState, events: list[FieldEvent], key: str, subst: str | None = None
+    ) -> CondResult:
         """Evaluate one condition. ``points`` is what it earns on its own if it passes."""
         r = self._check(c, state, events, key, subst)
         r.id = getattr(c, "id", None)
@@ -211,8 +219,11 @@ class Scorer:
             u = self.check(c.unless, state, events, key + ".unless", subst)
             if u.passed:
                 r.passed, r.points = False, 0
-                r.measured = (r.measured + "; " if r.measured else "") + "but " + (
-                    u.text if not u.measured else f"{u.text} ({u.measured})")
+                r.measured = (
+                    (r.measured + "; " if r.measured else "")
+                    + "but "
+                    + (u.text if not u.measured else f"{u.text} ({u.measured})")
+                )
         if not r.passed:
             r.points = 0
         return r
@@ -228,7 +239,7 @@ class Scorer:
             if name not in state.joints:
                 return CondResult(text, False, 0, f"No reading for {name}")
             v = state.joints[name]
-            lo, hi = (c.between if c.between else (c.above, c.below))
+            lo, hi = c.between if c.between else (c.above, c.below)
             ok = (lo is None or v > lo) and (hi is None or v < hi)
             return CondResult(text, ok, c.points, f"{name} at {v:.0f} {c.unit}")
         if isinstance(c, OrientationCond):
@@ -238,8 +249,12 @@ class Scorer:
             i, s = _AXES[c.axis]
             v = np.asarray(b.rotation, float)[:, i] * s
             ang = math.degrees(math.acos(max(-1.0, min(1.0, float(v @ _FACING[c.facing])))))
-            return CondResult(text, ang <= c.within_deg, c.points,
-                              f"{ang:.0f} degrees off {c.facing}, needs within {c.within_deg:g}")
+            return CondResult(
+                text,
+                ang <= c.within_deg,
+                c.points,
+                f"{ang:.0f} degrees off {c.facing}, needs within {c.within_deg:g}",
+            )
         if isinstance(c, TouchingCond):
             body = self._sub(c.touching, subst)
             if not self._bodies(state, body):
@@ -252,10 +267,12 @@ class Scorer:
             rel = self.relation(state, body, c.area)
             if rel is None:
                 return CondResult(text, False, 0, f"{body} or {c.area} isn't on the field")
-            ok = {"completely": rel == "completely", "partly": rel != "outside",
-                  "outside": rel == "outside"}[c.how]
-            word = {"completely": "completely in", "partly": "partly in",
-                    "outside": "outside"}[rel]
+            ok = {
+                "completely": rel == "completely",
+                "partly": rel != "outside",
+                "outside": rel == "outside",
+            }[c.how]
+            word = {"completely": "completely in", "partly": "partly in", "outside": "outside"}[rel]
             return CondResult(text, ok, c.points, f"{body} {word} {c.area}")
         if isinstance(c, AtStartCond):
             name = self._sub(c.at_start, subst)
@@ -269,15 +286,20 @@ class Scorer:
             tr = float(np.trace(r0.T @ np.asarray(b.rotation, float)))
             ang = math.degrees(math.acos(max(-1.0, min(1.0, (tr - 1) / 2))))
             ok = d <= c.within_mm and ang <= c.within_deg
-            return CondResult(text, ok, c.points,
-                              f"{name} {d:.0f} mm and {ang:.0f} degrees from its start "
-                              f"position, needs within {c.within_mm:g} mm and "
-                              f"{c.within_deg:g} degrees")
+            return CondResult(
+                text,
+                ok,
+                c.points,
+                f"{name} {d:.0f} mm and {ang:.0f} degrees from its start "
+                f"position, needs within {c.within_mm:g} mm and "
+                f"{c.within_deg:g} degrees",
+            )
         if isinstance(c, CountCond):
             pats = [c.count] if isinstance(c.count, str) else c.count
             names = sorted({n for p in pats for n in self._bodies(state, p)})
-            hits = [n for n in names
-                    if self.check(c.where, state, events, key + ".where", n).passed]
+            hits = [
+                n for n in names if self.check(c.where, state, events, key + ".where", n).passed
+            ]
             n = len(hits) if c.max is None else min(len(hits), c.max)
             need = c.at_least if c.at_least is not None else 1
             ok = n >= need
@@ -287,21 +309,26 @@ class Scorer:
             happened = any(e.kind == "condition" and e.key == key and e.value for e in events)
             now = self.check(c.at_any_time, state, events, key + ".inner", subst).passed
             ok = happened or now
-            when = next((e.time_s for e in events
-                         if e.kind == "condition" and e.key == key and e.value), None)
-            meas = f"happened at {when:.1f} s" if when is not None else (
-                "true at the end" if now else "never happened")
+            when = next(
+                (e.time_s for e in events if e.kind == "condition" and e.key == key and e.value),
+                None,
+            )
+            meas = (
+                f"happened at {when:.1f} s"
+                if when is not None
+                else ("true at the end" if now else "never happened")
+            )
             return CondResult(text, ok, c.points, meas)
         if isinstance(c, AllCond):
-            parts = [self.check(x, state, events, f"{key}.{i}", subst)
-                     for i, x in enumerate(c.all)]
+            parts = [self.check(x, state, events, f"{key}.{i}", subst) for i, x in enumerate(c.all)]
             ok = all(p.passed for p in parts)
             scored = all(p.scored for p in parts)
             meas = "; ".join(p.measured for p in parts if p.measured)
             return CondResult(text, ok, c.points, meas, scored=scored)
         if isinstance(c, OneOfCond):
-            parts = [self.check(x, state, events, f"{key}.{i}", subst)
-                     for i, x in enumerate(c.one_of)]
+            parts = [
+                self.check(x, state, events, f"{key}.{i}", subst) for i, x in enumerate(c.one_of)
+            ]
             best = max((p for p in parts if p.passed), key=lambda p: p.points, default=None)
             if best is None:
                 return CondResult(text, False, 0, "; ".join(p.measured for p in parts))
@@ -314,8 +341,13 @@ class Scorer:
             if inner is None:
                 return CondResult(text, False, 0, f"No condition for the {dock} dock")
             r = self.check(inner, state, events, f"{key}.{dock}", subst)
-            return CondResult(f"{text} ({dock}): {r.text}", r.passed, c.points or r.points,
-                              r.measured, scored=r.scored)
+            return CondResult(
+                f"{text} ({dock}): {r.text}",
+                r.passed,
+                c.points or r.points,
+                r.measured,
+                scored=r.scored,
+            )
         if isinstance(c, TeamPieceCond):
             body = f"piece:{c.team_piece}"
             if body not in state.bodies:
@@ -330,13 +362,15 @@ class Scorer:
         out = MissionResult(m.id, m.name, 0)
         unknown = [c for c in _walk(m.score + m.zero_if) if isinstance(c, UnknownCond)]
         if unknown:
-            out.not_scored = (f"{m.id} uses a condition kind this app doesn't have. "
-                              "That mission won't be scored. Update the app.")
-            out.conditions = [CondResult(self.describe(c), False, 0, NOT_SCORED, False)
-                              for c in m.score]
+            out.not_scored = (
+                f"{m.id} uses a condition kind this app doesn't have. "
+                "That mission won't be scored. Update the app."
+            )
+            out.conditions = [
+                CondResult(self.describe(c), False, 0, NOT_SCORED, False) for c in m.score
+            ]
             return out
-        results = [self.check(c, state, events, f"{m.id}.score.{i}")
-                   for i, c in enumerate(m.score)]
+        results = [self.check(c, state, events, f"{m.id}.score.{i}") for i, c in enumerate(m.score)]
         by_id = {c.id: r for c, r in zip(m.score, results, strict=True) if c.id}
         for c, r in zip(m.score, results, strict=True):
             if c.bonus_for:
@@ -357,9 +391,11 @@ class Scorer:
             for model in m.models:
                 hit, names = self._touching(state, model, "equipment")
                 if hit:
-                    out.zeroed = (f"{m.id} scores 0, because a mission model that touches "
-                                  "your equipment when the match ends can't score for this "
-                                  f"mission ({model} touches {names}).")
+                    out.zeroed = (
+                        f"{m.id} scores 0, because a mission model that touches "
+                        "your equipment when the match ends can't score for this "
+                        f"mission ({model} touches {names})."
+                    )
                     out.points = 0
                     break
         return out
@@ -380,9 +416,14 @@ def _walk(conds: Iterable) -> Iterable:
             yield from _walk(c.by_dock.values())
 
 
-def score(env: Environment, state: FieldState, events: list[FieldEvent] | None = None,
-          setup: MatchSetup | None = None, tokens_left: int | None = None,
-          inspection_points: int = 0) -> MatchScore:
+def score(
+    env: Environment,
+    state: FieldState,
+    events: list[FieldEvent] | None = None,
+    setup: MatchSetup | None = None,
+    tokens_left: int | None = None,
+    inspection_points: int = 0,
+) -> MatchScore:
     """Score every mission, then add the inspection points and the precision tokens."""
     s = Scorer(env, setup)
     events = events or []

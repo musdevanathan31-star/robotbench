@@ -27,12 +27,14 @@ from technik.environment.state import BodyState, FieldEvent, FieldState, MatchSe
 PLACEHOLDER_HALF = (10.0, 10.0, 10.0)  # box for a body of a model not transcribed yet
 
 
-def model_pose(loaded: Loaded, m: ModelEntry, setup: MatchSetup) -> tuple[float, float,
-                                                                         float] | None:
+def model_pose(
+    loaded: Loaded, m: ModelEntry, setup: MatchSetup
+) -> tuple[float, float, float] | None:
     """Where a model sits: its own position, or its dock's for a model on a dock."""
     env = loaded.env
-    variant = next((v for v in env.variants if v.id == (setup.variant or
-                                                         env.default_variant())), None)
+    variant = next(
+        (v for v in env.variants if v.id == (setup.variant or env.default_variant())), None
+    )
     if variant:
         for ch in variant.changes:
             if ch.model == m.id and ch.at is not None:
@@ -69,7 +71,8 @@ def body_boxes(loaded: Loaded, m: ModelEntry) -> dict[str, geo.Box]:
     claimed = set().union(*groups.values()) if groups else set()
     if "base" in m.bodies:
         groups.setdefault("base", set()).update(
-            g for g in range(len(mech.bodies)) if g not in claimed)
+            g for g in range(len(mech.bodies)) if g not in claimed
+        )
     all_boxes = [b for b in by_inst.values() if b is not None]
     dz = -min(b.bottom() for b in all_boxes) if all_boxes else 0.0
     out = {}
@@ -83,8 +86,9 @@ def body_boxes(loaded: Loaded, m: ModelEntry) -> dict[str, geo.Box]:
     return out
 
 
-def start_state(loaded: Loaded, setup: MatchSetup | None = None,
-                measure: bool = True) -> FieldState:
+def start_state(
+    loaded: Loaded, setup: MatchSetup | None = None, measure: bool = True
+) -> FieldState:
     """The field before the first launch, with every placed model's bodies.
 
     With ``measure`` False, or for a model not transcribed yet, each body gets a small
@@ -122,9 +126,14 @@ def start_state(loaded: Loaded, setup: MatchSetup | None = None,
 class FieldWorld(Protocol):
     """What the app needs from a world on a field (SIM-38). Names may change."""
 
-    def reset(self, seed: int | None = None, referee_setup: int | None = None,
-              docks: dict[str, str] | None = None, variant: str | None = None,
-              random_changes: dict | None = None) -> None: ...
+    def reset(
+        self,
+        seed: int | None = None,
+        referee_setup: int | None = None,
+        docks: dict[str, str] | None = None,
+        variant: str | None = None,
+        random_changes: dict | None = None,
+    ) -> None: ...
 
     def step(self, dt: float, refs: dict[str, tuple[float, float]]) -> None: ...
 
@@ -132,8 +141,7 @@ class FieldWorld(Protocol):
 
     def events(self) -> list[FieldEvent]: ...
 
-    def place_robot(self, pose: tuple[float, float, float], attachments: list[str]) -> None:
-        ...
+    def place_robot(self, pose: tuple[float, float, float], attachments: list[str]) -> None: ...
 
 
 @dataclass
@@ -151,13 +159,17 @@ class StaticField:
     def __post_init__(self):
         self.reset()
 
-    def reset(self, seed=None, referee_setup=None, docks=None, variant=None,
-              random_changes=None) -> None:
+    def reset(
+        self, seed=None, referee_setup=None, docks=None, variant=None, random_changes=None
+    ) -> None:
         env = self.loaded.env
-        base = self.setup or MatchSetup(docks=env.default_docks(),
-                                        variant=env.default_variant())
-        self.setup = MatchSetup(docks=docks or base.docks, variant=variant or base.variant,
-                                referee_setup=referee_setup, team_pieces=base.team_pieces)
+        base = self.setup or MatchSetup(docks=env.default_docks(), variant=env.default_variant())
+        self.setup = MatchSetup(
+            docks=docks or base.docks,
+            variant=variant or base.variant,
+            referee_setup=referee_setup,
+            team_pieces=base.team_pieces,
+        )
         self._state = start_state(self.loaded, self.setup, self.measure)
         self._watch = Watcher(env, self.setup)
         self._events = []
@@ -175,8 +187,9 @@ class StaticField:
             del self._state.bodies[n]
         if placed:
             whole = bx.overall(placed, "robot")
-            self._state.add(BodyState("robot", whole.center, np.asarray(whole.rotation),
-                                      whole.half, "robot"))
+            self._state.add(
+                BodyState("robot", whole.center, np.asarray(whole.rotation), whole.half, "robot")
+            )
 
     def state(self) -> FieldState:
         return self._state

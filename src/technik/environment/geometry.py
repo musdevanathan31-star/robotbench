@@ -41,8 +41,16 @@ class Box:
     name: str = ""
 
     @staticmethod
-    def flat(x: float, y: float, w: float, d: float, h: float, heading: float = 0.0,
-             z0: float = 0.0, name: str = "") -> Box:
+    def flat(
+        x: float,
+        y: float,
+        w: float,
+        d: float,
+        h: float,
+        heading: float = 0.0,
+        z0: float = 0.0,
+        name: str = "",
+    ) -> Box:
         """A box standing on height z0, w long along its heading, d wide and h tall."""
         return Box((x, y, z0 + h / 2), (w / 2, d / 2, h / 2), rotation_z(heading), name)
 
@@ -66,15 +74,20 @@ class Box:
         """This box carried by a pose (x, y, heading, z) of the frame it was given in."""
         r = rotation_z(heading)
         c = r @ np.asarray(self.center, float) + np.array([x, y, z])
-        return Box(tuple(float(v) for v in c), self.half, r @ np.asarray(self.rotation, float),
-                   self.name)
+        return Box(
+            tuple(float(v) for v in c), self.half, r @ np.asarray(self.rotation, float), self.name
+        )
 
 
 def points_box(points: np.ndarray, name: str = "") -> Box:
     """The axis-aligned box around an (n, 3) array of points."""
     lo, hi = points.min(0), points.max(0)
-    return Box(tuple(float(v) for v in (lo + hi) / 2), tuple(float(v) for v in (hi - lo) / 2),
-               np.eye(3), name)
+    return Box(
+        tuple(float(v) for v in (lo + hi) / 2),
+        tuple(float(v) for v in (hi - lo) / 2),
+        np.eye(3),
+        name,
+    )
 
 
 def convex_hull(points: list[Point]) -> list[Point]:
@@ -147,8 +160,9 @@ def _proper_cross(a: Point, b: Point, c: Point, d: Point) -> bool:
 def _touch(a: Point, b: Point, c: Point, d: Point) -> bool:
     if _proper_cross(a, b, c, d):
         return True
-    return min(_seg_dist(c, a, b), _seg_dist(d, a, b), _seg_dist(a, c, d),
-               _seg_dist(b, c, d)) <= 1e-6
+    return (
+        min(_seg_dist(c, a, b), _seg_dist(d, a, b), _seg_dist(a, c, d), _seg_dist(b, c, d)) <= 1e-6
+    )
 
 
 def relation(shape: list[Point], area: list[Point]) -> Relation:
@@ -161,8 +175,10 @@ def relation(shape: list[Point], area: list[Point]) -> Relation:
     poke = any(strictly_inside(shape, q) for q in area) if len(shape) >= 3 else False
     if all(inside) and not crossing and not poke:
         return "completely"
-    if any(inside) or poke or any(
-        _touch(a, b, c, d) for a, b in _edges(shape) for c, d in _edges(area)
+    if (
+        any(inside)
+        or poke
+        or any(_touch(a, b, c, d) for a, b in _edges(shape) for c, d in _edges(area))
     ):
         return "partly"
     if len(shape) >= 3 and any(contains(shape, q) for q in area):
@@ -179,8 +195,9 @@ def outside_by(shape: list[Point], area: list[Point]) -> float:
     return worst
 
 
-def arc_polygon(cx: float, cy: float, r: float, start_deg: float, end_deg: float,
-                segments: int = 24) -> list[Point]:
+def arc_polygon(
+    cx: float, cy: float, r: float, start_deg: float, end_deg: float, segments: int = 24
+) -> list[Point]:
     """A pie slice: the center, then points along the arc from start to end."""
     pts: list[Point] = [(cx, cy)]
     for i in range(segments + 1):

@@ -54,8 +54,7 @@ def local_boxes(asm) -> list[Box]:
     return out
 
 
-def place(boxes: list[Box], x: float, y: float, heading: float,
-          on_mat: bool = True) -> list[Box]:
+def place(boxes: list[Box], x: float, y: float, heading: float, on_mat: bool = True) -> list[Box]:
     """Carry robot-frame boxes to a pose on the mat. With on_mat, the lowest part sits at 0."""
     if not boxes:
         return []
@@ -82,8 +81,11 @@ class Electronics:
     sensors: Counter | None = None
 
     def __add__(self, other: Electronics) -> Electronics:
-        return Electronics(self.controllers + other.controllers, self.motors + other.motors,
-                           (self.sensors or Counter()) + (other.sensors or Counter()))
+        return Electronics(
+            self.controllers + other.controllers,
+            self.motors + other.motors,
+            (self.sensors or Counter()) + (other.sensors or Counter()),
+        )
 
 
 def electronics(asm) -> Electronics:

@@ -63,7 +63,14 @@ def test_loads_without_errors(env):
     assert not [p for p in problems if p.severity == "error"], problems
     assert len(env.missions) == 15
     assert {m.id for m in env.missions if m.no_equipment} == {
-        "M01", "M04", "M05", "M07", "M10", "M12", "M15"}
+        "M01",
+        "M04",
+        "M05",
+        "M07",
+        "M10",
+        "M12",
+        "M15",
+    }
 
 
 def test_untouched_field_scores_the_start_position_missions(env):
@@ -194,8 +201,7 @@ def test_m04_update_01_completely_outside_at_any_time_loses_the_bonus(env):
         move(st, leaf, x, 900)
     # The katydid left the habitat at 40 s and was put back by the robot by the end.
     key = "M04.score.1.unless"
-    events = [FieldEvent(40.0, "condition", key, True), FieldEvent(41.0, "condition", key,
-                                                                   False)]
+    events = [FieldEvent(40.0, "condition", key, True), FieldEvent(41.0, "condition", key, False)]
     assert points(env, st, "M04", events) == 10
     # Partly outside at some time doesn't count as completely outside.
     assert points(env, st, "M04", []) == 30
@@ -228,7 +234,9 @@ def test_m04_watcher_records_the_katydid_leaving(env):
     move(st, "m04.katydid", 150, 990)
     events += w.observe(st)
     assert [(e.time_s, e.value) for e in events if e.key == "M04.score.1.unless"] == [
-        (40.0, True), (41.0, False)]
+        (40.0, True),
+        (41.0, False),
+    ]
 
 
 # --- M05 to M09 ---------------------------------------------------------------------------
@@ -354,11 +362,14 @@ def test_m14_station_box_moves_with_the_dock(env):
     assert points(env, st, "M14") == 5
 
 
-@pytest.mark.parametrize("dock, joint, value, touch", [
-    ("mine", "m15.canopy", 70, False),
-    ("city", "m15.skylight", 30, False),
-    ("farm", "m15.hatch", 90, True),
-])
+@pytest.mark.parametrize(
+    "dock, joint, value, touch",
+    [
+        ("mine", "m15.canopy", 70, False),
+        ("city", "m15.skylight", 30, False),
+        ("farm", "m15.hatch", 90, True),
+    ],
+)
 def test_m15_environmental_bonus_by_dock(env, dock, joint, value, touch):
     others = [d for d in ("mine", "city", "farm") if d != dock]
     st = field(env, {dock: "m15", others[0]: "m13", others[1]: "m14"})
@@ -381,8 +392,9 @@ def test_m15_bonus_only_for_the_dock_need(env):
 # --- precision tokens and the match total -------------------------------------------------
 
 
-@pytest.mark.parametrize("left, pts", [(6, 50), (5, 50), (4, 35), (3, 25), (2, 15), (1, 10),
-                                       (0, 0)])
+@pytest.mark.parametrize(
+    "left, pts", [(6, 50), (5, 50), (4, 35), (3, 25), (2, 15), (1, 10), (0, 0)]
+)
 def test_precision_tokens(env, left, pts):
     assert score(env, FieldState(), tokens_left=left).token_points == pts
 
@@ -395,12 +407,28 @@ def test_full_field_total(env):
     k.position = k.start_position = (150.0, 990.0, 10.0)
     move(st, "m01.lidar-map", 900, 300, rot=FLIPPED)
     move(st, "m01.scan-marker", 1059, 220)
-    st.joints.update({"m03.flag": 90, "m05.root": 90, "m07.mycelium": 90,
-                      "tree.platform": 90, "tree.camera-trap": 90, "m11.root-cover": 90,
-                      "m12.cane": 90, "m13.young-trees": 90, "m15.canopy": 90,
-                      "m15.skylight": 30, "m15.hatch": 90})
-    for a, b in (("tree.vine", "mat"), ("m11.root-cover", "mat"), ("m12.cane", "m12.tree"),
-                 ("m06.ant", "m06.nest"), ("m15.hatch", "mat")):
+    st.joints.update(
+        {
+            "m03.flag": 90,
+            "m05.root": 90,
+            "m07.mycelium": 90,
+            "tree.platform": 90,
+            "tree.camera-trap": 90,
+            "m11.root-cover": 90,
+            "m12.cane": 90,
+            "m13.young-trees": 90,
+            "m15.canopy": 90,
+            "m15.skylight": 30,
+            "m15.hatch": 90,
+        }
+    )
+    for a, b in (
+        ("tree.vine", "mat"),
+        ("m11.root-cover", "mat"),
+        ("m12.cane", "m12.tree"),
+        ("m06.ant", "m06.nest"),
+        ("m15.hatch", "mat"),
+    ):
         st.touch(a, b)
     nest = st.bodies["m06.nest"].position
     for i in range(1, 5):
@@ -415,8 +443,22 @@ def test_full_field_total(env):
         st.touch(f"m14-seeds.seed-{i}", "mat")
     result = score(env, st, tokens_left=5, inspection_points=20)
     by = {m.id: m.points for m in result.missions}
-    assert by == {"M01": 30, "M02": 30, "M03": 30, "M04": 30, "M05": 20, "M06": 40,
-                  "M07": 20, "M08": 30, "M09": 30, "M10": 20, "M11": 20, "M12": 30,
-                  "M13": 30, "M14": 40, "M15": 40}
+    assert by == {
+        "M01": 30,
+        "M02": 30,
+        "M03": 30,
+        "M04": 30,
+        "M05": 20,
+        "M06": 40,
+        "M07": 20,
+        "M08": 30,
+        "M09": 30,
+        "M10": 20,
+        "M11": 20,
+        "M12": 30,
+        "M13": 30,
+        "M14": 40,
+        "M15": 40,
+    }
     assert result.mission_points == 440
     assert result.total == 440 + 20 + 50
