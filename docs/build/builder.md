@@ -16,7 +16,7 @@ Done:
 
 Next:
 
-1. Check the page in a browser against docs/ux/studio-ux.md: keyboard access to the palette and the chooser, the connector markers near the cursor, and the Try panel.
+1. Check the page in a browser against docs/ux/studio-ux.md: keyboard access to the palette and the chooser, the connector markers near the cursor, and the Try panel. Import and "Add from library" were checked in a browser on November 25 and work.
 2. The library lists only the starting robots and examples/fll/bioglow. A wider library needs a folder layout decided with the shell package.
 
 ## Messages
