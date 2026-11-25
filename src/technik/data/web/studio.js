@@ -340,6 +340,7 @@ function projectScreen() {
       savePending();
     },
   });
+  window.studioBuild = build; // for scripts that drive the page in tests
 
   // Project menu.
   const menu = $("project-menu");

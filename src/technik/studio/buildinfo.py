@@ -220,6 +220,9 @@ def _row(asm, d) -> dict:
 def part_name(inst) -> str:
     """The name the app uses for a part: the catalog title shortened, or the catalog name."""
     name = inst.part.name
+    if name.startswith("spike-"):
+        words = name[6:].replace("-", " ")
+        return words[:1].upper() + words[1:]
     m = re.match(r"^beam-(\d+)$", name)
     if m:
         return f"Beam {m.group(1)}"

@@ -162,6 +162,7 @@ fieldset label > input { display: inline; width: auto; min-height: 0; margin: 0;
 .toolbar button { padding: 2px 8px; }
 .toolbar label { margin: 0; display: flex; gap: 4px; align-items: center; font-size: 13px; }
 .toolbar .tb-label { font-size: 13px; color: var(--muted); }
+.toolbar [hidden] { display: none; }
 .tb-fit { font-size: 13px; min-width: 64px; text-align: center; }
 button.danger { color: var(--fail); border-color: var(--fail); }
 button[aria-pressed="true"] { background: var(--sel-bg); border-color: var(--primary); color: var(--sel-text); }
@@ -200,4 +201,7 @@ button[aria-pressed="true"] { background: var(--sel-bg); border-color: var(--pri
 .hub-ports button .muted { font-size: 12px; }
 .try-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .try-row input { width: 72px; min-height: 28px; }
-.try-row button { padding: 2px 8px; min-height: 28px; }
+.try-row button { padding: 2px 8px; min-height: 28px; }#status-msg { min-width: 0; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; }
+.topbar { overflow: hidden; }
+.toolbar button, .toolbar select { font-size: 13px; }
+.toolbar .tb-with select { max-width: 130px; }
