@@ -1,0 +1,97 @@
+# FIRST LEGO League Challenge BIOGLOW 2026-27 robot game field, in the environment format of
+# docs/virtual-environment.md (FLL environments). make_field.py turns it into field.tdl.yaml and
+# field-top.png.
+#
+# Mat frame: millimeters, origin at the mat's south-west corner (the corner inside the red launch
+# area), x east along the south wall, y north, z up. The mat surface is z = 0.
+#
+# Model poses: at: [x, y, heading] puts the model's own TDL origin at (x, y) on the mat. At
+# heading 0 the model's LDraw +X points east, +Z points north and -Y points up. Heading turns
+# counterclockwise seen from above, in degrees. Every model file has its lowest point at LDraw
+# Y = 0, so it stands on the mat.
+#
+# The poses were fitted to FIRST's wireframe sheet (fll-challenge-bioglow-wireframe-grid.pdf,
+# page 2) by matching each model's floor outline to the printed outlines (fit_poses.py). fit_mm is
+# the mean distance in mm between the outline and the nearest printed line.
+
+environment: 0.1
+season: BIOGLOW 2026-27
+update: 03  # FIRST Challenge Updates, October 14, 2026
+sources:
+  table: fll-challenge-bioglow-table-building-instructions.pdf
+  wireframe: fll-challenge-bioglow-wireframe-grid.pdf
+  rules: fll-challenge-bioglow-rgr.pdf
+  updates: fll-challenge-bioglow-updates.pdf
+  setup: fll-challenge-bioglow-field-setup-reference-guide.pdf
+  models: github.com/martijas/fll-sim, apps/desktop/resources/missions
+
+table:
+  inside_mm: [2362, 1143]      # wall to wall, plus or minus 3 mm
+  surface_mm: [2438, 1219]     # plywood, at least 10 mm thick
+  wall: {height_mm: 64, thickness_mm: 38}  # 2x3 lumber; the rules allow 64 to 102 mm high
+  mat_align: bottom-center     # against the south wall, centered between the east and west walls
+  mat_offset_mm: [181, 0]      # mat south-west corner, from the inside south-west corner
+
+mat:
+  image: ../handouts/img/mat.jpg   # cropped from page 2 of the field setup guide
+  size_mm: [2000, 1143]            # the wireframe sheet's 20 cm grid gives 2000 x 1143
+
+areas:
+  launch-left: {quarter_circle: {center: [0, 0], radius_mm: 483}}
+  launch-right: {quarter_circle: {center: [2000, 0], radius_mm: 483}}
+  # Home is the launch area plus the table strip beside the mat, wall to wall north to south.
+  home-left:
+    union:
+      - {quarter_circle: {center: [0, 0], radius_mm: 483}}
+      - {rect: [[-181, 0], [0, 1143]]}
+  home-right:
+    union:
+      - {quarter_circle: {center: [2000, 0], radius_mm: 483}}
+      - {rect: [[2000, 0], [2181, 1143]]}
+
+models:
+  - {id: m01, file: models/m01.tdl.yaml, missions: [1], at: [892.7, 143.1, 0], mount: dual-lock, fit_mm: 2.85}
+  - {id: m01-stand, file: models/m01-stand.tdl.yaml, missions: [1], at: [931.9, 105.6, 18], mount: dual-lock, fit_mm: 4.41}
+  - {id: m02, file: models/m02.tdl.yaml, missions: [2], at: [635.6, 540.6, 315], mount: dual-lock, fit_mm: 0.19}
+  - {id: m03, file: models/m03.tdl.yaml, missions: [3], at: [74.5, 661.9, 190.5], mount: dual-lock, fit_mm: 5.0}
+  - {id: m04, file: models/m04.tdl.yaml, missions: [4], at: [101.3, 1041.6, 225], mount: dual-lock, fit_mm: 0.65}
+  - {id: m05, file: models/m05.tdl.yaml, missions: [5], at: [402.7, 1080.7, 180], mount: dual-lock, fit_mm: 2.56}
+  - {id: m06-07, file: models/m06-07.tdl.yaml, missions: [6, 7], at: [1559.8, 1025.0, 45], mount: dual-lock, fit_mm: 2.91}
+  - {id: m08-09, file: models/m08-09.tdl.yaml, missions: [8, 9], at: [577.1, 1069.7, 0], mount: dual-lock, fit_mm: 0.81}
+  - {id: m10a, file: models/m10a.tdl.yaml, missions: [10], at: [769.1, 1085.7, 240.25], mount: dual-lock, fit_mm: 0.45}
+  - {id: m10b, file: models/m10b.tdl.yaml, missions: [10], at: [1110.1, 787.0, 45], mount: dual-lock, fit_mm: 0.11}
+  # M11's base is a square at 45 degrees, which fits the wireframe equally well at headings 45, 135,
+  # 225 and 315. 315 matches FIRST's setup photo, which looks north at the model.
+  - {id: m11, file: models/m11.tdl.yaml, missions: [11], at: [1390.4, 579.2, 315], mount: dual-lock, fit_mm: 1.67}
+  - {id: m12, file: models/m12.tdl.yaml, missions: [12], at: [1939.1, 758.8, 266.75], mount: dual-lock, fit_mm: 3.94}
+  - {id: m12-post, file: models/m12-post.tdl.yaml, missions: [12], at: [1851.1, 492.7, 90], mount: dual-lock, fit_mm: 0.3}
+
+# Missions 13 to 15 use interchangeable models. Each one sits on any of the three docks, and the
+# team picks which model goes on which dock before the match. A dock's pose is the pose its
+# model's own frame takes when on_dock is [0, 0, 0].
+docks:
+  farm: {at: [1000.2, 628.2, 90], mount: dual-lock}
+  city: {at: [1280.1, 90.8, 90], mount: dual-lock}
+  mine: {at: [1888.5, 1036.2, 45], mount: dual-lock}
+
+interchangeable:
+  # on_dock: [x, y, heading] of the model in its dock's frame, in mm and degrees.
+  - {id: m13, file: models/m13.tdl.yaml, missions: [13], on_dock: [0, 0, 0], fit_mm: 0.99}
+  - {id: m14, file: models/m14.tdl.yaml, missions: [14], on_dock: [0, 0, 0], fit_mm: 0.63}
+  - {id: m15, file: models/m15.tdl.yaml, missions: [15], on_dock: [13.3, 6.7, 180], fit_mm: 2.3}
+
+# The dock layout make_field.py draws, which is the one in the team videos that ../handouts follows.
+# Any one-to-one choice is legal.
+dock_setup: {farm: m14, city: m15, mine: m13}
+
+start_variations:
+  - {model: m02, what: "The green tubes may face either way."}
+  - {model: m04, what: "The referee places the leaves in the nest at random, and teams aren't told where the katydid starts (Update 01)."}
+  - {model: m12, what: "Events may tape the mat border behind the tree with a thin strip of black tape (Update 03)."}
+  - {what: "The team chooses which of M13, M14 and M15 goes on each dock."}
+
+rules:
+  match_seconds: 150
+  inspection: {height_limit_mm: 305, one_launch_area_points: 20}
+  precision_tokens: {6: 50, 5: 50, 4: 35, 3: 25, 2: 15, 1: 10}
+  storage_beside_mat_mm: [171, 1143]  # rulebook figure; the table plans and the mat give 181

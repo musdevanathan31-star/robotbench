@@ -1,0 +1,34 @@
+# Mission 12 Forest Elder: post, BIOGLOW 2026-27 field.
+# Source: m12-post.ldr from github.com/martijas/fll-sim (apps/desktop/resources/missions), which
+# rebuilds the mission models from FIRST's BIOGLOW building instructions. That repository
+# states no license, and the models are FIRST and LEGO designs, so keep this folder private.
+# Imported as examples/library/github-martijas--fll-sim/apps-desktop-resources-missions-m12-post.tdl.yaml.
+# Model coordinates are LDraw (LDU, -Y up). environment.yaml gives the pose on the mat.
+tdl: 0.1
+name: m12-post
+
+parts:
+  beam_bent_double_1: {part: beam-bent-double, color: light-bluish-gray}
+  axle_pin_friction_1: {part: axle-pin-friction, color: blue}
+  p42924_1: {part: ldraw:42924, color: blue}
+  pin_friction_2_1: {part: pin-friction-2, color: black}
+  beam_3_1: {part: beam-3, color: dark-bluish-gray}
+  beam_3_2: {part: beam-3, color: dark-bluish-gray}
+  axle_3_1: {part: axle-3, color: yellow}
+  beam_2_axle_1: {part: beam-2-axle, color: red}
+  beam_2_axle_2: {part: beam-2-axle, color: red}
+
+anchor: beam_bent_double_1
+
+connect:
+  - {insert: axle_pin_friction_1.axle, into: beam_bent_double_1.hole[1], at: 0.5, flip: true, spin: 270}
+  - {insert: p42924_1.b, into: beam_bent_double_1.hole[3], at: 0.5, flip: false}
+  - {insert: pin_friction_2_1.b, into: beam_bent_double_1.hole[5], at: 0.5, flip: false}
+  - {insert: axle_3_1.axle, into: beam_bent_double_1.hole[10], at: 1.5, flip: false}
+  - {insert: axle_pin_friction_1.pin, into: beam_3_2.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: p42924_1.a, into: beam_3_1.hole[1], at: 0.5, flip: false}
+  - {insert: p42924_1.c, into: beam_3_2.hole[3], at: 0.5, flip: false}
+  - {insert: pin_friction_2_1.a, into: beam_3_1.hole[3], at: 0.5, flip: false}
+  - {insert: axle_3_1.axle, into: beam_2_axle_1.hole[1], at: 2.5, flip: true, spin: 180}
+  - {insert: axle_3_1.axle, into: beam_2_axle_2.hole[1], at: 0.5, flip: true, spin: 180}
+  - {place: beam_bent_double_1, pose: {pos: [11.5, -0.45, -11], rot: [-90, -0, -90]}}

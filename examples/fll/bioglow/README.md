@@ -64,3 +64,7 @@ The routes, distances and turn angles are estimates read from the videos. Measur
 ```
 uv run --with pypdfium2 python examples/fll/bioglow/handouts/make_handouts.py --check
 ```
+
+## Field
+
+`field/` holds the BIOGLOW robot game field: table and wall sizes, the mat, the launch and home areas, and the 16 mission models placed on the mat from FIRST's wireframe sheet. `field/README.md` describes the coordinates and what the library still needs before a robot can run on it.
