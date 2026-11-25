@@ -13,7 +13,7 @@ Facts about the current code were checked on November 25, 2026.
 | Programs | `spike serve` has a Blockly editor, and `spike run` runs Python, `.llsp3` and the text form. | Blocks, Python and TDL in one app, with the current block shown while it runs. |
 | Running | The server runs the whole program, then sends back one `.glb`. | A live view with run, pause, stop, step and speed controls, and a hub panel with port values. |
 | Field | There's a floor mat image, and colliders exist only for wheels, tires, casters and the floor (`_colliders` in `physics/world.py`). The distance sensor casts a single ray, and the force sensor always reads 0. | Field models that the robot pushes and lifts, attachment colliders, a ray cone for the distance sensor and a working force sensor. |
-| Testing | You get one run at a time, with `--ideal` to turn backlash and slip off. | Test files with checks, repeated runs with random start error and part variation, and a report of pass rate and spread. |
+| Testing | You get one run at a time, with `--ideal` to turn backlash and slip off. | Test files with checks, repeated runs with random changes named after things students see at the table, and a report of pass rate, spread and which change causes failures. |
 | Reference robot | The Advanced Driving Base has 25 overlaps, and its wheels sit about 16 mm above its ball casters. | A corrected Advanced Driving Base, because it's the robot most students will start from. |
 
 ## Milestones
@@ -106,7 +106,32 @@ Friction between plastic parts and the mat, and between the robot and field mode
 
 ## Testing
 
-A test file names the model, the program, the field, the start pose, the run time and the checks:
+Students place the robot a few millimeters off at the table, tires pick up dust, mats have waves, and tournament tables differ. The app tests a robot and its program against these with random changes, and each change is named after something a student sees at a practice table.
+
+### Random changes
+
+| Name in the app | What the simulation changes | A little | A lot |
+|---|---|---|---|
+| Start position a bit off | The robot's start position and direction | 3 mm, 1 degree | 10 mm, 3 degrees |
+| Mission models moved a bit | Each mission model's position and direction on the mat | 2 mm, 1 degree | 6 mm, 3 degrees |
+| Dusty wheels | Grip of both tires | 90% of normal | 70% of normal |
+| One wheel slips more | Grip of one tire, left or right at random | 10% less than the other | 25% less than the other |
+| Dusty mat | Grip of the mat, in random patches | 90% of normal | 70% of normal |
+| Bumpy mat | Waves in the mat surface | 1 mm high | 3 mm high |
+| Table not level | Tilt of the whole table | 0.5 degrees | 1.5 degrees |
+| Low battery | Motor top speed and strength | 95% | 85% |
+| Wobbly gears | Play in every gear mesh | Low end of the measured range | High end of the measured range |
+| Worn tires | Wheel diameter | 0.5% smaller | 1.5% smaller |
+| Different room light | Color sensor readings | 3 points either way | 10 points either way |
+| Bendy beams | Flex in long beams and axles, after M12 | Low end of the estimate | High end of the estimate |
+
+The numbers are starting values to tune against real robots. Each change is off, a little, or a lot. The app has two presets: "Perfect conditions" turns every change off, and "Practice table" sets every change to a little. Coaches can see and edit the numbers behind each setting in the test file.
+
+A single run in the Program tab uses perfect conditions unless you turn on "Random changes" in the run settings. A test runs the same program many times with new random changes each time.
+
+### Test files
+
+A test file names the model, the program, the field, the start position, the run time, the checks and the random changes:
 
 ```yaml
 test: 0.1
@@ -119,13 +144,18 @@ checks:
   - {score: crates, at_least: 20}
   - {robot_end: {x: 600, y: 300, within_mm: 40}}
   - {no_tip: true}
-vary:
-  runs: 20
-  start: {xy_mm: 5, heading_deg: 2}
-  realism: sample
+runs: 20
+random_changes:
+  preset: practice-table
+  start_position: a-lot
+  bendy_beams: off
 ```
 
-With `vary`, the runner repeats the test with a random start error and with backlash, tire grip and mat friction drawn from the ranges in the research document. The report gives the pass rate, the score spread and a plot of where the robot ended on the mat for each run. The default start error of 5 mm and 2 degrees is about what a student gets placing the robot by hand. If the test passes with `--ideal` and fails with variation, the design or the program depends on conditions the real field won't give it.
+### Test report
+
+The report first runs the test once in perfect conditions, then runs it the set number of times with random changes. It gives the pass rate for both, the score spread, and a plot of where the robot ended on the mat for each run. If the robot passes in perfect conditions and fails with random changes, the build or the program depends on conditions the real table won't give it.
+
+A "Find what breaks it" button runs the test five times with each random change on its own, set to a lot, and lists the changes in order of how many runs failed. A line such as "One wheel slips more, 4 of 5 failed" shows the student which change the robot or program can't handle.
 
 The same runner works as `technik spike test FILE` for batch use and as a Run 20 times button in the app. Runs go to worker processes, one per CPU core.
 
@@ -142,11 +172,14 @@ The seasons in scope are the SPIKE Prime seasons from RePLAY (2020-21) through B
 | Table | Inside size of the border walls, wall height and thickness, and where the mat sits | The mat lines up with the bottom wall and is centered between the left and right walls |
 | Mat | An image file and its printed size in mm | The season mat, supplied by you |
 | Mission models | One TDL file per model, its pose on the mat, and how it's mounted | Fourteen mission models, with M13 to M15 on the interchangeable model dock |
-| Mounts | `dual-lock` is held to the mat and comes loose above a set force, `loose` is a free body, and `dock` sits on another model | Most models are held with Dual Lock squares aligned to the mat wireframe |
+| Mounts | `dual-lock` is held to the mat and comes loose above a set force, `loose` is a free body, and `dock` sits on another model with a latch the robot can release | Most models are held with Dual Lock squares aligned to the mat wireframe. The team chooses which of M13 to M15 goes on each dock, so that choice belongs to the match setup and not to the environment |
 | Start variations | Positions or orientations the referee can change before a match | The M04 katydid and leaves are placed at random, and the M02 green tubes can face either way |
 | Home and launch areas | Outlines in mat coordinates | Home has a left and a right section, and each has its own launch area |
-| Rules | The checks the app applies at launch and at the end of a match | 12 in (305 mm) height limit, the robot and anything it will move inside the launch area at launch, a 2.5 minute match, six precision tokens, and the No Equipment Constraint on marked missions |
-| Scoring | For each mission, the model states that earn points | Read from the rulebook and written as conditions on joint angles, body poses and areas |
+| Rules | Each rule with the time it applies: at the equipment inspection, at each launch, during the match or at the end | At inspection, all equipment under 12 in (305 mm) and within the launch areas, with 20 points if it fits in one launch area, and one controller. At launch, the robot and anything it will move inside the launch area. During the match, nothing handed between the two home sections. At the end, the No Equipment Constraint on marked missions. A match lasts 2.5 minutes |
+| Precision tokens | Points for the number of tokens left at the end | Six tokens. 6 or 5 left is 50 points, 4 is 35, 3 is 25, 2 is 15 and 1 is 10 |
+| Scoring | For each mission, the conditions that earn points | Read from the rulebook and its updates. The conditions need these kinds: a state at the end of the match, an event at any time during the match, a count of pieces with points each, a group where only one choice scores, a model still in its starting position within a tolerance, a body completely or partly inside an area, and contact with equipment at the end |
+| Team pieces | Slots for scoring pieces the team builds and brings | The M13 keystone species is team-built equipment that scores on the restoration platform |
+| Version and variants | The season update the environment matches, and setup variants the tests can switch between | Update 01 changed M04 scoring, and Update 03 adds optional tape. The rulebook says tournament tables can differ in construction and surface smoothness |
 
 A short version of the file:
 
@@ -164,13 +197,17 @@ models:
      vary: {xy_mm: 60, heading_deg: 180}}
 rules:
   match_seconds: 150
-  height_limit_mm: 305
-  precision_tokens: [10, 15, 25, 35, 50, 50]
+  inspection: {height_limit_mm: 305, one_launch_area_points: 20, controllers: 1}
+  precision_tokens: {6: 50, 5: 50, 4: 35, 3: 25, 2: 15, 1: 10}
 missions:
   - id: M03
     name: Flip the Rock
     score:
-      - {when: {joint: m03-rock.hinge, above_deg: 150}, points: 20}
+      - {at: end, joint: m03-rock.hinge, above_deg: 150, points: 20}
+  - id: M02
+    name: Exploding Seeds
+    score:
+      - {at: end, count: {bodies: seed, inside: m02-area}, points_each: 10}
 ```
 
 The table size, wall height, area outlines, model poses and point values in this example are placeholders. The real values come from each season's rulebook, field setup guide and table building instructions when the environment is made.
@@ -193,20 +230,25 @@ You pick a launch area and drag the robot into it. The app draws the launch area
 
 ### Simulating a match
 
-A run is one launch that ends when the robot is back in home. A match is a list of runs in 150 seconds. Between runs the app shows home, and you change the attachment and set the next start pose. You enter how long that change takes at the table, and the app adds it to the match clock. The field state carries over from one run to the next, so a model moved in run 1 stays moved in run 2. If a run ends with the robot outside home, the app counts it as an interruption and removes a precision token. At the end of the match the app scores every mission and lists which conditions passed and which failed. Tests on a match sample the start variations, so a katydid that the referee places somewhere else doesn't break a run that only works from one spot.
+A run is one launch. It ends when the robot and everything it touches are completely inside home, or when you stop it outside home, which is an interruption. A match is a list of runs in 150 seconds. Each run names its home section, its launch area, the attachments on the robot, and how the program starts: at once, after a number of hub button presses, or when the force sensor is pressed, because many teams pick the run from one program with the hub buttons. Between runs you change attachments and set the next start pose. You enter how long that change takes at the table, and the app adds it to the match clock.
+
+The app follows the home rules. Each attachment and jig waits in one home section, and the app flags a run that needs an attachment stored in the other section, because technicians can't hand anything between sections. A robot that comes back partly outside home relaunches from the same section. An interruption outside home removes a precision token, except that a robot stopped where it is for the last time in the match loses no token. Equipment the robot drops on the field becomes a loose body and still counts for the No Equipment Constraint.
+
+The field state carries over from one run to the next, so a model moved in run 1 stays moved in run 2. Before the first run, the app runs the inspection check on all the project's equipment. At the end of the match the app scores every mission and lists which conditions passed and which failed. Tests on a match sample the start variations, so a katydid that the referee places somewhere else doesn't break a run that only works from one spot.
 
 ### Simulation requirement for fixture contact
 
-The contact and movement between the robot and the mission models is a physics change that belongs to the session that built the MuJoCo world in `physics/world.py`. The environment work needs these behaviors from it:
+The contact and movement between the robot and the mission models is a physics change that belongs to the session that built the MuJoCo world in `physics/world.py`. The full list, with requirement IDs, the random changes, the interface the app calls and the pass checks, is in `docs/simulator-requirements.md`. The environment work needs these behaviors from it:
 
 1. Collision geometry for attachments, every mission model body, loose game pieces and the border walls. Contact between parts of one rigid body stays off.
 2. Mission model joints that move the way the real models do. That covers hinges, sliders, levers that latch at a detent, and parts that fall back under gravity. Mission models that use rubber bands need a spring in place of the band, because rubber bands are out of scope in `PLAN.md`.
 3. A Dual Lock mount that holds a model to the mat and lets go above a set force and torque, so a robot that rams a model can pull it loose the way it does on a real table.
-4. Loose game pieces with mass from their parts, which an attachment can push, lift and carry, and which can rest in a basket.
+4. Loose game pieces with mass from their parts, which an attachment can push, lift and carry, and which can rest in a basket. Equipment the robot releases on the field becomes a loose body too.
 5. Friction between plastic and the mat and between plastic parts, stored as ranges, so the test runner can sample them.
-6. A readout of the state the scoring needs: each joint angle, each body pose, whether a body is inside an area, and whether a model is touching the robot or its equipment, which the No Equipment Constraint needs.
+6. A readout of the state the scoring needs at every hub tick, not only at the end, because some missions score an event that happened during the match: each joint angle, each body pose, whether a body is completely or partly inside an area, and whether a model is touching the robot or its equipment, which the No Equipment Constraint needs.
 7. A reset that puts the field back to its start state with a chosen start variation, and the same result for the same random seed.
-8. Speed: a full field with about 20 mission models and a robot with an attachment runs a 150 second match in no more than 150 seconds on this machine, or the app has to play it back after running ahead.
+8. Settings for the random changes in the Testing section: grip for each tire on its own, mat grip that varies in patches, a mat surface with waves, a table tilt, a scale on motor top speed and strength, a scale on wheel diameter, an offset on color sensor readings, and small shifts in mission model positions at reset.
+9. Speed: a full field with about 20 mission models and a robot with an attachment runs a 150 second match in no more than 150 seconds on this machine, or the app has to play it back after running ahead.
 
 The checks for that work are a hinged model that turns when the robot pushes it, a Dual Lock model that stays put under a 5 N push and comes loose above its set force, and a loose piece that the robot carries in an attachment and drops inside an area.
 
