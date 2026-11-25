@@ -166,8 +166,8 @@ connect:
   # free end of the 5L axle, the other on its studs; the book has the
   # second brick on top of the body, which this file does not match.
   - {mount: side_brick_2.hole[6], on: body_axle, at: 4.0, step: true}
-  - {mount: side_brick_1.hole[1], on: side_brick_2.stud[1]}
-  - {mount: side_brick_1.hole[11], on: side_brick_2.stud[8]}
+  - {mount: side_brick_1.antistud[1], on: side_brick_2.stud[1]}
+  - {mount: side_brick_1.antistud[8], on: side_brick_2.stud[8]}
   # step 18 (page 20): the magenta 3 x 3 head on the blue pins, a gray 1 x 3
   # connector with 4 pins in its top
   - {mount: head.hole[4], on: neck_pin_1.a, angle: 0, step: true}

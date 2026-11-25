@@ -130,8 +130,8 @@ connect:
   - {insert: brick_a_axle_pin.axle, into: brick_a.hole[9], side: "-", at: 0.8}
 
   # step 9 (page 12): second brick on the first one's studs, two studs along
-  - {mount: brick_b.hole[1], on: brick_a.stud[5], step: true}
-  - {mount: brick_b.hole[2], on: brick_a.stud[7]}
+  - {mount: brick_b.antistud[1], on: brick_a.stud[5], step: true}
+  - {mount: brick_b.antistud[3], on: brick_a.stud[7]}
 
   # step 10 (page 13): white tooth on a yellow 3L axle in the second brick
   - {mount: tooth, on: tooth_axle, at: 0.5, step: true}

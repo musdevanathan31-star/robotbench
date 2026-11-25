@@ -22,20 +22,20 @@ anchor: blue_1
 
 connect:
   # step 1 (book step 30, page 31): two blue bricks stacked
-  - {mount: blue_2.hole[1], on: blue_1.stud[1], step: true}
-  - {mount: blue_2.hole[11], on: blue_1.stud[8]}
+  - {mount: blue_2.antistud[1], on: blue_1.stud[1], step: true}
+  - {mount: blue_2.antistud[8], on: blue_1.stud[8]}
 
   # step 2 (book step 31, page 32): two yellow bricks stacked beside the blue
   # ones, then the green and red layers across both stacks
-  - {mount: red_1.hole[1], on: blue_2.stud[3], step: true}
-  - {mount: red_1.hole[2], on: blue_2.stud[4]}
-  - {insert: yellow_2.stud[1], into: red_1.hole[10], side: "-"}
-  - {insert: yellow_2.stud[2], into: red_1.hole[11]}
-  - {mount: yellow_2.hole[1], on: yellow_1.stud[1]}
-  - {mount: yellow_2.hole[11], on: yellow_1.stud[8]}
-  - {mount: green_1.hole[1], on: blue_2.stud[7]}
-  - {mount: green_1.hole[10], on: yellow_2.stud[5]}
-  - {mount: red_2.hole[1], on: red_1.stud[1]}
-  - {mount: red_2.hole[11], on: red_1.stud[8]}
-  - {mount: green_2.hole[1], on: green_1.stud[1]}
-  - {mount: green_2.hole[11], on: green_1.stud[8]}
+  - {mount: red_1.antistud[1], on: blue_2.stud[3], step: true}
+  - {mount: red_1.antistud[3], on: blue_2.stud[4]}
+  - {insert: yellow_2.stud[1], into: red_1.antistud[6], side: "-"}
+  - {insert: yellow_2.stud[2], into: red_1.antistud[8]}
+  - {mount: yellow_2.antistud[1], on: yellow_1.stud[1]}
+  - {mount: yellow_2.antistud[8], on: yellow_1.stud[8]}
+  - {mount: green_1.antistud[1], on: blue_2.stud[7]}
+  - {mount: green_1.antistud[6], on: yellow_2.stud[5]}
+  - {mount: red_2.antistud[1], on: red_1.stud[1]}
+  - {mount: red_2.antistud[8], on: red_1.stud[8]}
+  - {mount: green_2.antistud[1], on: green_1.stud[1]}
+  - {mount: green_2.antistud[8], on: green_1.stud[8]}

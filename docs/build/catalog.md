@@ -39,17 +39,20 @@ Files converted from `place` or posed `use` to connections. Positions were check
 - Repeat 5 Times: the end cap slopes and the eyes are joined on studs.
 - What Is This: the curved slopes sit on the bricks. They were 16 LDU too high.
 - Wind Speed: the dish sits on the round brick, and the full model places the motor part through its joints.
+- Stacked bricks and slopes in the Driving Base cube, Coach, Help, Ideas the LEGO Way, Keep It Safe book 2 and Track Your Packages book 1 now join the antistuds. They joined a brick's bottom tube, `hole[i]`, which sits 8 LDU above the antistud and sank each upper part 8 LDU. No other part moved, and no file gained a diagnostic.
 
 Tests: `tests/test_catalog_sets.py` checks that no SPIKE example names an `ldraw:` part, that `place` and posed `use` appear only for the parts in its allow list, the new connectors, and that five converted files load with no errors, W504 or W506. The W504 case in `tests/test_checks.py` now uses `ldraw:3002`, since 3001 is in the catalog.
 
 `docs/parts.md` is regenerated with `technik catalog docs -o docs/parts.md --sheets ../out/sheets`, and `examples/spike/README.md` lists the remaining gaps.
 
-## Next
+## Open problems
 
-- Super Clean-Up books 1 and 2: the base unit keeps its pose. Without it, the unit is placed through the two connector pins in the hub, and the grabber's own loops break (six E401). No angle or side hint fixed it. The unit placement in `src/technik/tdl/assemble.py` needs a look.
-- Track Your Packages book 2: the slider unit keeps its pose. The book's joint onto the black block's pins doesn't close in the solver.
+These keep M19 from meeting its exit criterion in full.
+
+- Super Clean-Up books 1 and 2: the base unit keeps its pose. When the unit is placed through the two connector pins in the hub instead, six loops in the grabber fail with E401, and no angle or side hint fixed them, so the unit placement in `src/technik/tdl/assemble.py` needs work.
+- Track Your Packages book 2: the slider unit keeps its pose, because the book's joint onto the black block's pins doesn't close in the solver.
 - The 45678 and 45681 inventories: parts in the sets that no example uses are not checked yet. Most catalog entries lack `in_set` data for color variants.
-- Stacked bricks in several files still join a brick's bottom tubes (`hole[i]`) to the studs below, which sinks the upper brick 8 LDU. The Place Your Order pairs and the Out of Order bridge now use antistuds. The Driving Base cube, Coach, Help, Ideas the LEGO Way, Keep It Safe and Track Your Packages still use tubes.
+- Solver state carries over between loads in one process, even when each file gets its own `Catalog`. Loading the Driving Base cube before Coach gives Coach two E401 errors and moves two of its pins one stud; loading Coach alone gives none. The Dozer on the Advanced Driving Base shows the same thing with ten E401 errors. Compare results with each file loaded in a fresh process.
 
 ## Places that stay
 

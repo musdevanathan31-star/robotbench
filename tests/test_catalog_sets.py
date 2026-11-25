@@ -168,3 +168,24 @@ def test_converted_builds_have_no_errors_or_loose_parts(cat, path):
     asm = load(SPIKE / path, Catalog(cat.library, cat.shadow))
     bad = [str(d) for d in asm.diagnostics if d.severity == "error" or d.code in ("W504", "W506")]
     assert not bad
+
+
+@pytest.mark.library
+@pytest.mark.parametrize(
+    ("path", "lower", "upper"),
+    [
+        ("lessons/help/book1.tdl.yaml", "green_1", "green_2"),
+        ("competition/driving-base-tools-accessories/cube.tdl.yaml", "blue_1", "blue_2"),
+        ("lessons/keep-ti-safe/book2.tdl.yaml", "valuable_brick_1", "valuable_brick_2"),
+    ],
+)
+def test_stacked_bricks_sit_one_brick_height_apart(cat, path, lower, upper):
+    # A brick's bottom tube is also listed as hole[i], 8 LDU above its antistud. A stud in
+    # hole[i] sinks the upper brick 8 LDU, so the files join the antistuds.
+    from technik.parts.catalog import Catalog
+    from technik.tdl.assemble import load
+
+    asm = load(SPIKE / path, Catalog(cat.library, cat.shadow))
+    a, b = asm.instances[lower].matrix, asm.instances[upper].matrix
+    offset = np.linalg.inv(a) @ b
+    assert np.allclose(offset[:3, 3], [0, -24, 0])
