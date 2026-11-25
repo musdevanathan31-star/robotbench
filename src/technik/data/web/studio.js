@@ -1,0 +1,596 @@
+// Browser side of technik studio. The server places the model; this page draws it and edits
+// the model text. Message format: docs/build/shell.md.
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+const $ = (id) => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const token = params.get("p");
+
+// Timing marks for the load and edit measurements (scripts/studio_timing.py reads them).
+window.studioTiming = { sceneShownMs: null, partsLoaded: 0, edits: [] };
+
+// --- browser storage ------------------------------------------------------------------
+
+let storageOk = true;
+function storeGet(key, fallback) {
+  try {
+    const v = localStorage.getItem(key);
+    return v === null ? fallback : JSON.parse(v);
+  } catch (e) {
+    storageOk = false;
+    return fallback;
+  }
+}
+function storeSet(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (e) {
+    storageOk = false;
+  }
+}
+function tabId() {
+  try {
+    let id = sessionStorage.getItem("studio:tab");
+    if (!id) {
+      id = Math.random().toString(36).slice(2, 10);
+      sessionStorage.setItem("studio:tab", id);
+    }
+    return id;
+  } catch (e) {
+    return "tab-" + Math.random().toString(36).slice(2, 10);
+  }
+}
+
+// --- help panel -----------------------------------------------------------------------
+
+document.querySelectorAll("[data-help]").forEach((b) => (b.onclick = () => ($("help").hidden = !$("help").hidden)));
+$("help-close").onclick = () => ($("help").hidden = true);
+
+// --- start screen ---------------------------------------------------------------------
+
+async function startScreen() {
+  $("start").hidden = false;
+  document.title = "[App name]";
+  const info = await (await fetch("/api/start")).json();
+  if (!info.library) {
+    $("start-body").hidden = true;
+    $("no-library").hidden = false;
+    return;
+  }
+  const form = $("new-form");
+  form.parent.value = storeGet("studio:parent", info.default_parent);
+  $("starters").innerHTML = "";
+  info.starters.forEach((s, i) => {
+    const l = document.createElement("label");
+    l.innerHTML = `<input type="radio" name="robot" value="${s.key}" ${i === 0 ? "checked" : ""}> ${s.label}`;
+    $("starters").appendChild(l);
+  });
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    $("new-error").textContent = "";
+    storeSet("studio:parent", form.parent.value);
+    const res = await post("/api/new", {
+      name: form.name.value, parent: form.parent.value, robot: form.robot.value, make_parent: true,
+    });
+    if (res.error) $("new-error").textContent = res.error;
+    else location.href = "/?p=" + res.token;
+  };
+  const open = $("open-form");
+  open.onsubmit = async (e) => {
+    e.preventDefault();
+    $("open-error").textContent = "";
+    const res = await post("/api/open", { path: open.path.value });
+    if (res.error) $("open-error").textContent = res.error;
+    else location.href = "/?p=" + res.token;
+  };
+  const list = $("recent");
+  list.innerHTML = "";
+  if (!info.recent.length) {
+    list.innerHTML = `<li class="row"><span class="muted">No projects yet. Click New project and pick the Advanced Driving Base to start with a robot that's already built.</span></li>`;
+  }
+  for (const r of info.recent) {
+    const li = document.createElement("li");
+    li.className = "row" + (r.found ? " click" : "");
+    const when = new Date(r.opened * 1000).toLocaleString();
+    li.innerHTML = `<span><b></b><br><span class="muted"></span></span>`;
+    li.querySelector("b").textContent = r.name;
+    li.querySelector(".muted").textContent = r.found ? `${r.path}, last opened ${when}` : `${r.path}. Folder not found`;
+    const rm = document.createElement("button");
+    rm.textContent = "Remove from list";
+    rm.onclick = async (e) => {
+      e.stopPropagation();
+      await post("/api/forget", { path: r.path });
+      startScreen();
+    };
+    li.appendChild(rm);
+    if (r.found) li.onclick = () => (location.href = "/?p=" + r.token);
+    list.appendChild(li);
+  }
+}
+
+async function post(url, body) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return r.json();
+}
+
+// --- 3D view --------------------------------------------------------------------------
+
+class View {
+  constructor(el) {
+    this.el = el;
+    this.renderer = new THREE.WebGLRenderer({ antialias: true });
+    this.renderer.setPixelRatio(window.devicePixelRatio);
+    el.prepend(this.renderer.domElement);
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0xf4f5f7);
+    this.camera = new THREE.PerspectiveCamera(30, 1, 0.001, 100);
+    this.camera.position.set(0.4, 0.3, 0.5);
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x888888, 1.6));
+    const key = new THREE.DirectionalLight(0xffffff, 2.2);
+    key.position.set(-1, 2, 1.5);
+    this.scene.add(key);
+    this.grid = new THREE.GridHelper(1, 20, 0xc4c9cf, 0xdde1e5);
+    this.scene.add(this.grid);
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.zoomToCursor = true;
+    this.controls.mouseButtons = { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+    this.loader = new GLTFLoader();
+    this.templates = new Map(); // mesh key -> Promise<Object3D>
+    this.model = null; // THREE.Group of instances
+    this.objects = new Map(); // instance id -> Object3D
+    this.framed = false;
+    this.renderer.domElement.addEventListener("dblclick", (e) => this.centerOn(e));
+    new ResizeObserver(() => this.resize()).observe(el);
+    document.querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => this.preset(b.dataset.view)));
+    this.renderer.setAnimationLoop(() => {
+      this.controls.update();
+      this.renderer.render(this.scene, this.camera);
+    });
+  }
+
+  resize() {
+    const w = this.el.clientWidth, h = this.el.clientHeight;
+    if (!w || !h) return;
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+  }
+
+  template(key) {
+    if (!this.templates.has(key)) {
+      const p = this.loader.loadAsync(`/mesh/${key}.glb`).then((g) => g.scene, () => new THREE.Group());
+      this.templates.set(key, p);
+    }
+    return this.templates.get(key);
+  }
+
+  // Load every mesh the scene needs, then swap the whole model in one step, so the old
+  // model stays on screen until the new one is ready.
+  async setScene(instances) {
+    const keys = [...new Set(instances.map((i) => i.mesh))];
+    const missing = keys.filter((k) => !this.templates.has(k)).length;
+    let done = 0;
+    const note = $("view-loading");
+    if (missing) {
+      note.hidden = false;
+      note.textContent = `Loading parts, 0 of ${keys.length}`;
+    }
+    const loaded = new Map();
+    await Promise.all(keys.map(async (k) => {
+      loaded.set(k, await this.template(k));
+      done += 1;
+      if (missing) note.textContent = `Loading parts, ${done} of ${keys.length}`;
+    }));
+    note.hidden = true;
+    window.studioTiming.partsLoaded = this.templates.size;
+    const group = new THREE.Group();
+    const objects = new Map();
+    for (const inst of instances) {
+      const o = loaded.get(inst.mesh).clone();
+      o.matrixAutoUpdate = false;
+      o.matrix.fromArray(inst.m);
+      o.userData = { id: inst.id, part: inst.part };
+      group.add(o);
+      objects.set(inst.id, o);
+    }
+    if (this.model) this.scene.remove(this.model);
+    this.scene.add(group);
+    this.model = group;
+    this.objects = objects;
+    this.fitGrid();
+    if (!this.framed && instances.length) {
+      this.preset("robot");
+      this.framed = true;
+    }
+  }
+
+  setTransforms(map) {
+    for (const [id, m] of Object.entries(map)) {
+      const o = this.objects.get(id);
+      if (o) o.matrix.fromArray(m);
+    }
+    this.fitGrid();
+  }
+
+  box() {
+    const box = new THREE.Box3();
+    if (this.model) {
+      this.model.updateMatrixWorld(true);
+      box.setFromObject(this.model);
+    }
+    return box;
+  }
+
+  fitGrid() {
+    const box = this.box();
+    if (box.isEmpty()) return;
+    const size = box.getSize(new THREE.Vector3());
+    const c = box.getCenter(new THREE.Vector3());
+    const span = Math.max(0.2, Math.ceil(Math.max(size.x, size.z) * 3 * 10) / 10);
+    this.grid.scale.setScalar(span);
+    this.grid.position.set(c.x, box.min.y - 0.0004, c.z);
+  }
+
+  preset(name) {
+    const box = this.box();
+    if (box.isEmpty()) return;
+    const c = box.getCenter(new THREE.Vector3());
+    const r = box.getSize(new THREE.Vector3()).length() * 1.6;
+    // The robot drives toward glTF +X, with its left on -Z (LDraw +Z left, flipped).
+    const dirs = {
+      top: new THREE.Vector3(0, 1, 0.0001),
+      front: new THREE.Vector3(1, 0.15, 0),
+      side: new THREE.Vector3(0, 0.15, -1),
+      robot: new THREE.Vector3(-1, 0.8, -0.35),
+    };
+    const d = (dirs[name] || dirs.robot).clone().normalize();
+    this.controls.target.copy(c);
+    this.camera.position.copy(c).addScaledVector(d, r);
+    this.camera.near = r / 200;
+    this.camera.far = r * 50;
+    this.camera.updateProjectionMatrix();
+  }
+
+  centerOn(e) {
+    if (!this.model) return;
+    const rect = this.renderer.domElement.getBoundingClientRect();
+    const p = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(p, this.camera);
+    const hit = ray.intersectObject(this.model, true)[0];
+    if (!hit) return;
+    let o = hit.object;
+    while (o.parent && o.parent !== this.model) o = o.parent;
+    const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());
+    this.camera.position.add(c.clone().sub(this.controls.target));
+    this.controls.target.copy(c);
+  }
+}
+
+// --- project screen -------------------------------------------------------------------
+
+const CONTEXT = {
+  build: null,
+  field: [["Environment", "None"]],
+  program: [["Start position", "Where you left it"], ["Program", "None"], ["Environment", "None"]],
+  match: [["Match plan", "None"], ["Environment", "None"]],
+  tests: [["Environment", "None"]],
+};
+
+function projectScreen() {
+  $("project").hidden = false;
+  const tab = tabId();
+  const pendingKey = `studio:pending:${token}`;
+  let pending = storeGet(pendingKey, {}); // file -> {id, text, ids: [unconfirmed ids]}
+  if (!storageOk) setStatus("This browser can't keep unsaved changes. Changes made while the server is stopped will be lost.");
+  let ws = null, connected = false, owner = false, file = null, lastId = 0;
+  let placingTimer = null, debounce = null, programmatic = false;
+  let editSentAt = null;
+  let diagMarks = [];
+
+  $("view3d").hidden = false;
+  $("build-view").appendChild($("view3d"));
+  const view = new View($("view3d"));
+
+  const editor = CodeMirror($("editor"), {
+    mode: "yaml", lineNumbers: true, indentUnit: 2, tabSize: 2,
+    extraKeys: { Tab: (cm) => cm.replaceSelection("  ") },
+    gutters: ["CodeMirror-linenumbers", "diag-gutter"],
+  });
+
+  // Tabs and context bar.
+  function showTab(name) {
+    document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+    for (const n of Object.keys(CONTEXT)) $("area-" + n).hidden = n !== name;
+    const ctx = $("context");
+    const items = CONTEXT[name];
+    ctx.hidden = !items;
+    $("work").classList.toggle("noctx", !items);
+    ctx.innerHTML = "";
+    for (const [label, value] of items || []) {
+      const l = document.createElement("label");
+      l.innerHTML = `<span></span><select disabled><option></option></select>`;
+      l.querySelector("span").textContent = label;
+      l.querySelector("option").textContent = value;
+      ctx.appendChild(l);
+    }
+    if (name === "build") {
+      view.resize();
+      editor.refresh();
+      document.querySelector('[data-tab="build"] .dot').hidden = true;
+    }
+    storeSet("studio:tab:" + token, name);
+  }
+  document.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => showTab(b.dataset.tab)));
+  document.querySelectorAll("[data-ptab]").forEach((b) => (b.onclick = () => {
+    document.querySelectorAll("[data-ptab]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    document.querySelectorAll("[data-pbody]").forEach((x) => (x.hidden = x.dataset.pbody !== b.dataset.ptab));
+  }));
+  showTab(storeGet("studio:tab:" + token, "build"));
+
+  // Project menu.
+  const menu = $("project-menu");
+  $("project-button").onclick = () => {
+    menu.hidden = !menu.hidden;
+    $("project-button").setAttribute("aria-expanded", String(!menu.hidden));
+  };
+  menu.onclick = (e) => {
+    const go = e.target.dataset.go;
+    menu.hidden = true;
+    if (go === "folder") setStatus($("project-name").title);
+    else if (go) location.href = "/";
+  };
+  $("close-project").onclick = () => (location.href = "/");
+
+  // Save state.
+  function unsavedCount() {
+    return Object.values(pending).reduce((n, p) => n + Math.max(p.ids.length, 1), 0);
+  }
+  function showSaveState() {
+    const n = unsavedCount();
+    const el = $("save-state");
+    el.classList.toggle("unsaved", n > 0 && !connected);
+    if (n === 0) el.textContent = "Saved";
+    else if (connected) el.textContent = "Saving";
+    else el.textContent = n === 1 ? "1 change not saved" : `${n} changes not saved`;
+  }
+  function setStatus(text) {
+    $("status-msg").textContent = text;
+  }
+  function savePending() {
+    storeSet(pendingKey, pending);
+    showSaveState();
+  }
+
+  function send(msg) {
+    if (ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify(msg));
+      return true;
+    }
+    return false;
+  }
+  function nextId() {
+    lastId = Math.max(Date.now(), lastId + 1);
+    return lastId;
+  }
+  function sendPending() {
+    for (const [f, p] of Object.entries(pending)) {
+      if (p.dirty || !p.id) {
+        p.id = nextId();
+        p.ids.push(p.id);
+        p.dirty = false;
+      }
+      if (!p.ids.length) p.ids.push(p.id);
+      send({ type: "edit", file: f, text: p.text, id: p.id });
+    }
+    savePending();
+  }
+
+  // Model text edits: kept in browser storage from the first keystroke, sent 500 ms after
+  // typing stops.
+  editor.on("change", () => {
+    if (programmatic || !file) return;
+    const p = pending[file] || { id: 0, text: "", ids: [] };
+    p.text = editor.getValue();
+    p.dirty = true; // typed since the last send
+    pending[file] = p;
+    savePending();
+    clearTimeout(debounce);
+    debounce = setTimeout(() => {
+      const q = pending[file];
+      if (!q) return;
+      q.id = nextId();
+      q.ids.push(q.id);
+      q.dirty = false;
+      savePending();
+      if (owner && send({ type: "edit", file, text: q.text, id: q.id })) editSentAt = performance.now();
+    }, 500);
+  });
+
+  function setText(text) {
+    programmatic = true;
+    const cursor = editor.getCursor();
+    editor.setValue(text);
+    editor.setCursor(cursor);
+    editor.clearHistory();
+    programmatic = false;
+  }
+
+  // Diagnostics in the Checks tab and in the model text.
+  function showDiagnostics(msg) {
+    for (const m of diagMarks) m.clear ? m.clear() : editor.removeLineClass(m, "background", "cm-errline");
+    diagMarks = [];
+    editor.clearGutter("diag-gutter");
+    const list = $("checks");
+    list.innerHTML = "";
+    const diags = msg.diagnostics || [];
+    $("checks-label").textContent = diags.length ? `Checks (${diags.length})` : "Checks";
+    if (!diags.length) {
+      list.innerHTML = `<li class="row"><span class="muted">The model placed with no problems. ${msg.parts} parts.</span></li>`;
+    }
+    for (const d of diags) {
+      const li = document.createElement("li");
+      li.className = "row" + (d.line ? " click" : "");
+      const word = d.severity === "error" ? "Error" : "Warning";
+      li.innerHTML = `<span class="${d.severity === "error" ? "fail" : "warn"}"></span><span></span><span class="fix"></span>`;
+      li.children[0].textContent = `${word}${d.line ? ", line " + d.line : ""} (${d.code})`;
+      li.children[1].textContent = d.message;
+      li.children[2].textContent = d.fix ? "Fix: " + d.fix : "";
+      if (d.line) li.onclick = () => {
+        editor.setCursor({ line: d.line - 1, ch: 0 });
+        editor.scrollIntoView({ line: d.line - 1, ch: 0 }, 80);
+        editor.focus();
+      };
+      list.appendChild(li);
+      if (d.line && d.path && !d.path.includes(":")) {
+        const ln = d.line - 1;
+        if (d.severity === "error") diagMarks.push(editor.addLineClass(ln, "background", "cm-errline"));
+        const g = document.createElement("span");
+        g.className = "cm-errgutter";
+        g.textContent = d.severity === "error" ? "x" : "!";
+        g.title = d.message;
+        editor.setGutterMarker(ln, "diag-gutter", g);
+        const w = document.createElement("div");
+        w.className = "cm-diag" + (d.severity === "error" ? "" : " warn");
+        w.textContent = d.message + (d.fix ? " Fix: " + d.fix : "");
+        diagMarks.push(editor.addLineWidget(ln, w));
+      }
+    }
+    const note = $("view-note");
+    note.hidden = !msg.kept_last;
+    note.textContent = msg.message || "";
+    if (msg.errors && document.querySelector('[data-tab="build"]').getAttribute("aria-selected") !== "true") {
+      document.querySelector('[data-tab="build"] .dot').hidden = false;
+    }
+  }
+
+  function markEdit() {
+    if (editSentAt !== null) {
+      window.studioTiming.edits.push(performance.now() - editSentAt);
+      editSentAt = null;
+    }
+  }
+
+  async function onMessage(msg) {
+    switch (msg.type) {
+      case "project": {
+        owner = true;
+        $("locked").hidden = true;
+        $("work").hidden = false;
+        $("project-name").textContent = msg.name;
+        $("project-name").title = msg.root;
+        document.title = `${msg.name} - [App name]`;
+        const pick = $("file-picker");
+        pick.innerHTML = "";
+        for (const f of msg.files) {
+          const o = document.createElement("option");
+          o.value = f;
+          o.textContent = f === "robot.tdl.yaml" ? "Robot" : f;
+          pick.appendChild(o);
+        }
+        pick.value = msg.file;
+        pick.onchange = () => send({ type: "open_file", file: pick.value });
+        pick.disabled = false;
+        break;
+      }
+      case "file": {
+        file = msg.file;
+        $("file-picker").value = file;
+        const p = pending[file];
+        // Unsaved edits from before take the place of the file on disk.
+        setText(p ? p.text : msg.text);
+        if (p) sendPending();
+        break;
+      }
+      case "saved": {
+        const p = pending[msg.file];
+        if (p) {
+          p.ids = p.ids.filter((i) => i > msg.id);
+          if (p.id === msg.id && !p.dirty) delete pending[msg.file];
+        }
+        savePending();
+        break;
+      }
+      case "save_failed":
+        setStatus(`Not saved: ${msg.message}`);
+        break;
+      case "placing":
+        clearTimeout(placingTimer);
+        placingTimer = setTimeout(() => ($("placing").hidden = false), 300);
+        break;
+      case "scene":
+        await view.setScene(msg.instances);
+        placed(msg);
+        break;
+      case "transforms":
+        view.setTransforms(msg.m);
+        placed(msg);
+        break;
+      case "diagnostics":
+        placed(msg);
+        break;
+      case "locked":
+        owner = false;
+        $("locked-msg").textContent = msg.message;
+        $("locked").hidden = false;
+        $("work").hidden = true;
+        break;
+      case "release":
+        sendPending();
+        send({ type: "released" });
+        break;
+      case "released":
+        owner = false;
+        $("locked-msg").textContent = msg.message;
+        $("locked").hidden = false;
+        $("work").hidden = true;
+        break;
+      case "error":
+        setStatus(msg.message);
+        break;
+    }
+  }
+
+  function placed(msg) {
+    clearTimeout(placingTimer);
+    $("placing").hidden = true;
+    showDiagnostics(msg);
+    requestAnimationFrame(() => {
+      if (window.studioTiming.sceneShownMs === null) window.studioTiming.sceneShownMs = performance.now();
+      markEdit();
+    });
+  }
+
+  $("take-over").onclick = () => send({ type: "take_over" });
+
+  // Connection, with automatic retries every 3 s.
+  let retry = null;
+  function connect() {
+    clearTimeout(retry);
+    const proto = location.protocol === "https:" ? "wss" : "ws";
+    ws = new WebSocket(`${proto}://${location.host}/ws?p=${encodeURIComponent(token)}&tab=${tab}`);
+    ws.onopen = () => {
+      connected = true;
+      $("offline").hidden = true;
+      $("sim-state").innerHTML = `<span class="filled"></span>Simulator ready`;
+      showSaveState();
+    };
+    ws.onmessage = (e) => onMessage(JSON.parse(e.data));
+    ws.onclose = () => {
+      connected = false;
+      owner = false;
+      $("offline").hidden = false;
+      $("file-picker").disabled = true;
+      $("sim-state").innerHTML = `<span class="filled"></span>Simulator stopped`;
+      showSaveState();
+      retry = setTimeout(connect, 3000);
+    };
+  }
+  $("reconnect").onclick = connect;
+  connect();
+}
+
+if (token) projectScreen();
+else startScreen();

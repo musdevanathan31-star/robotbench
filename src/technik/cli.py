@@ -504,6 +504,18 @@ def eval_run(
     eval_score(out, tasks, out / "report.json")
 
 
+@app.command()
+def studio(
+    project: Annotated[Path | None, typer.Argument(help="Project folder to open")] = None,
+    port: Annotated[int, typer.Option(help="Port on 127.0.0.1")] = 8780,
+    no_browser: Annotated[bool, typer.Option("--no-browser", help="Don't open a browser")] = False,
+) -> None:
+    """Start the studio app in the browser."""
+    from technik.studio.server import run
+
+    run(project, port, not no_browser)
+
+
 @spike_app.command("serve")
 def spike_serve(
     model: Annotated[Path | None, typer.Option(help="TDL model the hub drives")] = None,
