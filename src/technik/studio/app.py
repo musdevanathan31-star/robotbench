@@ -28,6 +28,7 @@ from starlette.routing import Mount, Route, WebSocketRoute
 from starlette.staticfiles import StaticFiles
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
+from technik.studio import program_tab
 from technik.studio import project as projects
 from technik.studio.meshes import MeshStore
 from technik.studio.session import Client, Session
@@ -226,6 +227,8 @@ def create_app(studio: Studio | None = None, project_dir: Path | None = None) ->
                     client.released.set()
                 elif kind == "edit":
                     await sess.edit(client, str(msg["file"]), str(msg["text"]), msg.get("id"))
+                elif kind in program_tab.MESSAGES:
+                    await program_tab.handle(sess, client, msg)
                 elif kind == "open_file" and client is sess.owner:
                     await sess.open_file(str(msg["file"]))
                 elif client is not sess.owner and kind in ("open_file",):
@@ -245,6 +248,7 @@ def create_app(studio: Studio | None = None, project_dir: Path | None = None) ->
         Route("/api/open", open_, methods=["POST"]),
         Route("/api/forget", forget, methods=["POST"]),
         WebSocketRoute("/ws", ws),
+        *program_tab.routes(),
         Mount("/web", _WebFiles(directory=str(web_dir())), name="web"),
     ]
     app = Starlette(routes=routes)

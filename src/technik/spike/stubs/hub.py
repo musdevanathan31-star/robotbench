@@ -41,7 +41,9 @@ class _Button:
     LEFT, RIGHT = 1, 2
 
     def pressed(self, button):
-        return 0
+        # The studio's hub panel sets hub.buttons while a button is held.
+        name = {1: "left", 2: "right"}.get(button)
+        return 100 if name in getattr(current(), "buttons", ()) else 0
 
 
 class _Motion:

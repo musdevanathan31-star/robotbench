@@ -164,7 +164,7 @@ def _from_value(inp: dict | None, variables: dict):
 def _from_block(b: dict, variables: dict) -> Block:
     op = b["type"]
     spec = BLOCK_BY_OP.get(op)
-    blk = Block(op, {})
+    blk = Block(op, {}, str(b.get("id") or ""))
     fields = b.get("fields", {})
     inputs = b.get("inputs", {})
     if spec is None:
@@ -225,6 +225,8 @@ def _to_value(v, variables: dict) -> dict:
 def _to_block(b: Block, variables: dict) -> dict:
     spec = b.spec
     d: dict = {"type": b.op, "fields": {}, "inputs": {}}
+    if b.id:
+        d["id"] = b.id
     if spec is None:
         return d
     for a in spec.args:

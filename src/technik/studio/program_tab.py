@@ -1,0 +1,461 @@
+"""The Program tab on the server: program files, live runs and saved runs for one session.
+
+``handle`` takes the WebSocket messages whose type is in ``MESSAGES``. ``routes`` adds the
+HTTP routes for .llsp3 import and export, the Blockly setup and the mat image. The
+message format is in docs/build/liveruns.md.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+from collections import deque
+from datetime import datetime
+from pathlib import Path
+
+from starlette.requests import Request
+from starlette.responses import FileResponse, JSONResponse, Response
+from starlette.routing import Route
+
+from technik.studio import live, programs
+
+MESSAGES = {
+    "programs_list",
+    "program_open",
+    "program_new",
+    "program_copy_example",
+    "program_save",
+    "program_rename",
+    "program_python",
+    "run_start",
+    "run_pause",
+    "run_continue",
+    "run_step",
+    "run_stop",
+    "run_played",
+    "run_speed",
+    "run_button",
+    "run_force",
+    "run_save",
+    "runs_list",
+    "run_replay",
+    "start_get",
+    "start_set",
+    "start_line",
+}
+KEEP_RUNS = 10
+PUMP_S = 1 / 30
+
+
+class ProgramTab:
+    def __init__(self, sess):
+        self.sess = sess
+        self.run: live.LiveRun | None = None
+        self.runs: deque[live.LiveRun] = deque(maxlen=KEEP_RUNS)
+        self.next_run = 1
+        self.start = live.Start()
+        self.mat = "plain"
+        self._robot: tuple[tuple, live.Robot] | None = None
+        self._pump: asyncio.Task | None = None
+        self._robot_lock = asyncio.Lock()
+        self._preload: asyncio.Task | None = None
+
+    @property
+    def root(self) -> Path:
+        return self.sess.project.root
+
+    async def send(self, msg: dict) -> None:
+        if self.sess.owner is not None:
+            await self.sess.owner.send(msg)
+
+    # robot ---------------------------------------------------------------------------
+
+    def _robot_key(self) -> tuple:
+        files = []
+        for p in sorted(self.root.rglob("*.tdl.yaml")):
+            with contextlib.suppress(OSError):
+                files.append((str(p), p.stat().st_mtime_ns))
+        return tuple(files)
+
+    async def robot(self) -> live.Robot:
+        async with self._robot_lock:
+            key = self._robot_key()
+            if self._robot is None or self._robot[0] != key:
+                rob = await asyncio.to_thread(
+                    live.load_robot, self.sess.project.robot, self.sess.catalog, self.sess.meshes
+                )
+                self._robot = (key, rob)
+            return self._robot[1]
+
+    async def _send_robot_info(self) -> None:
+        """Load the robot ahead of the first run and tell the page what's on each port."""
+        try:
+            rob = await self.robot()
+        except Exception as e:  # the run reports it again when the student clicks Run
+            await self.send({"type": "robot_info", "error": str(e), "devices": {}})
+            return
+        await self.send(
+            {
+                "type": "robot_info",
+                "devices": live.devices(rob),
+                "floor_y": rob.floor_y,
+                "problems": rob.problems,
+            }
+        )
+
+    # messages ------------------------------------------------------------------------
+
+    async def handle(self, msg: dict) -> None:
+        kind = msg.get("type")
+        fn = getattr(self, "on_" + str(kind), None)
+        if fn is None:
+            return
+        try:
+            await fn(msg)
+        except programs.ProgramError as e:
+            await self.send({"type": "program_error", "message": str(e)})
+        except Exception as e:  # report every failure instead of dropping the message
+            await self.send({"type": "program_error", "message": f"{kind} failed: {e}"})
+
+    async def on_programs_list(self, msg: dict) -> None:
+        await self.send(
+            {
+                "type": "programs",
+                "files": programs.list_programs(self.root),
+                "examples": programs.list_examples(),
+            }
+        )
+
+    async def on_program_open(self, msg: dict) -> None:
+        data = programs.read_program(self.root, str(msg.get("name")))
+        if data["kind"] == "python":
+            data["check"] = programs.check_python(data["text"], data["name"])
+        await self.send({"type": "program", **data})
+
+    async def on_program_new(self, msg: dict) -> None:
+        kind = "python" if msg.get("kind") == "python" else "blocks"
+        suffix = ".py" if kind == "python" else ".llsp3"
+        name = programs.free_name(self.root, str(msg.get("name") or "Program"), suffix)
+        if kind == "python":
+            programs.write_program(self.root, name, text=programs.NEW_PYTHON)
+        else:
+            programs.write_program(self.root, name, workspace=_new_workspace())
+        await self.on_programs_list({})
+        await self.on_program_open({"name": name})
+
+    async def on_program_copy_example(self, msg: dict) -> None:
+        src = programs.examples_dir() / Path(str(msg.get("name"))).name
+        if not src.exists() or not programs.kind_of(src.name):
+            raise programs.ProgramError(f"There's no example called {src.name}.")
+        name = programs.free_name(self.root, src.stem, src.suffix)
+        dest = programs.program_path(self.root, name)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(src.read_bytes())
+        await self.on_programs_list({})
+        await self.on_program_open({"name": name})
+
+    async def on_program_save(self, msg: dict) -> None:
+        name = str(msg.get("name"))
+        kind = programs.kind_of(name)
+        try:
+            if kind == "python":
+                programs.write_program(self.root, name, text=str(msg.get("text") or ""))
+            else:
+                programs.write_program(self.root, name, workspace=msg.get("workspace") or {})
+        except (OSError, programs.ProgramError) as e:
+            await self.send(
+                {
+                    "type": "program_save_failed",
+                    "name": name,
+                    "id": msg.get("id"),
+                    "message": str(e),
+                }
+            )
+            return
+        out = {"type": "program_saved", "name": name, "id": msg.get("id")}
+        if kind == "python":
+            out["check"] = programs.check_python(str(msg.get("text") or ""), name)
+        await self.send(out)
+
+    async def on_program_rename(self, msg: dict) -> None:
+        old = programs.program_path(self.root, str(msg.get("name")))
+        stem = Path(str(msg.get("to") or "")).stem
+        new_name = programs.free_name(self.root, stem, old.suffix)
+        old.rename(programs.program_path(self.root, new_name))
+        await self.on_programs_list({})
+        await self.on_program_open({"name": new_name})
+
+    async def on_program_python(self, msg: dict) -> None:
+        from technik.spike.editor import from_blockly
+
+        text = programs.to_python(from_blockly(msg.get("workspace") or {}))
+        await self.send({"type": "program_python", "text": text})
+
+    # start position ------------------------------------------------------------------
+
+    async def on_start_get(self, msg: dict) -> None:
+        await self.send({"type": "start_pose", "start": self.start.__dict__, "mat": self.mat})
+        if msg.get("robot") and (self._preload is None or self._preload.done()):
+            self._preload = asyncio.create_task(self._send_robot_info())
+
+    async def on_start_set(self, msg: dict) -> None:
+        self.start = live.Start.from_dict(msg.get("start"))
+        if msg.get("mat") in ("plain", "line-oval"):
+            self.mat = msg["mat"]
+        await self.on_start_get({})
+
+    async def on_start_line(self, msg: dict) -> None:
+        rob = await self.robot()
+        self.start = await asyncio.to_thread(live.line_start, rob)
+        self.mat = "line-oval"
+        await self.on_start_get({})
+
+    # runs ----------------------------------------------------------------------------
+
+    async def on_run_start(self, msg: dict) -> None:
+        await self.stop_run()
+        name = str(msg.get("name") or "program.py")
+        kind = "python" if msg.get("kind") == "python" else "blocks"
+        prog = live.Program(name, kind, str(msg.get("text") or ""), msg.get("workspace"))
+        if kind == "python":
+            bad = programs.check_python(prog.text, name)
+            if bad:
+                await self.send(
+                    {"type": "run_refused", "message": bad["message"], "line": bad["line"]}
+                )
+                return
+        settings = live.Settings.from_dict(msg.get("settings"))
+        if msg.get("start") is not None:
+            self.start = live.Start.from_dict(msg.get("start"))
+        self.mat = settings.mat
+        run_id = self.next_run
+        self.next_run += 1
+        await self.send({"type": "run_preparing", "run": run_id})
+        try:
+            rob = await self.robot()
+        except Exception as e:
+            await self.send({"type": "run_refused", "message": f"The robot can't be loaded: {e}"})
+            return
+        run = live.LiveRun(rob, prog, settings, self.start, run_id=run_id)
+        self.run = run
+        self.runs.append(run)
+        run.begin()
+        self._pump = asyncio.create_task(self._pump_frames(run))
+
+    async def _pump_frames(self, run: live.LiveRun) -> None:
+        sent = 0
+        announced = False
+        while True:
+            await asyncio.sleep(PUMP_S)
+            if run.state == "preparing":
+                continue
+            if not announced and (run.frames or run.state == "done"):
+                await self.send(run.started_message())
+                announced = True
+            done = run.state == "done"
+            frames = run.take_frames(sent)
+            if frames or done:
+                sent += len(frames)
+                await self.send(
+                    {
+                        "type": "run_frames",
+                        "run": run.run_id,
+                        "frames": frames,
+                        "sim_t": round(run.sim_time, 3),
+                        "rate": round(run.rate(), 3),
+                        "throttled": run.ctl.take_throttled(),
+                        "lead": run.ctl.lead,
+                    }
+                )
+            if done:
+                await self.send(run.done_message())
+                return
+
+    async def stop_run(self) -> None:
+        run = self.run
+        if run is not None and run.state != "done":
+            run.stop()
+            for _ in range(100):
+                if run.state == "done":
+                    break
+                await asyncio.sleep(0.05)
+        if self._pump is not None:
+            with contextlib.suppress(Exception):
+                await asyncio.wait_for(self._pump, 2.0)
+
+    def _current(self, msg: dict) -> live.LiveRun | None:
+        run = self.run
+        if run is None or (msg.get("run") is not None and msg.get("run") != run.run_id):
+            return None
+        return run
+
+    async def on_run_pause(self, msg: dict) -> None:
+        if run := self._current(msg):
+            run.pause()
+
+    async def on_run_continue(self, msg: dict) -> None:
+        if run := self._current(msg):
+            run.resume()
+
+    async def on_run_step(self, msg: dict) -> None:
+        if run := self._current(msg):
+            run.step(until_block=bool(msg.get("until_block")))
+
+    async def on_run_stop(self, msg: dict) -> None:
+        if run := self._current(msg):
+            t = msg.get("t")
+            run.stop(float(t) if t is not None else None)
+
+    async def on_run_played(self, msg: dict) -> None:
+        if run := self._current(msg):
+            run.played(float(msg.get("t") or 0))
+
+    async def on_run_speed(self, msg: dict) -> None:
+        if run := self._current(msg):
+            run.set_speed(float(msg.get("speed") or 0))
+
+    async def on_run_button(self, msg: dict) -> None:
+        if run := self._current(msg):
+            run.press_button(str(msg.get("button")), bool(msg.get("down")))
+
+    async def on_run_force(self, msg: dict) -> None:
+        if run := self._current(msg):
+            run.press_force(str(msg.get("port")), bool(msg.get("down")))
+
+    async def on_run_save(self, msg: dict) -> None:
+        run = next((r for r in self.runs if r.run_id == msg.get("run")), None)
+        if run is None or run.state != "done":
+            await self.send({"type": "program_error", "message": "That run isn't finished yet."})
+            return
+        stamp = datetime.now().strftime("%Y-%m-%d-%H%M%S")
+        stem = Path(run.program.name).stem
+        folder = self.root / "runs" / f"{stamp}-{stem}"
+        n = 2
+        while folder.exists():
+            folder = self.root / "runs" / f"{stamp}-{stem}-{n}"
+            n += 1
+        await asyncio.to_thread(run.save, folder)
+        await self.send({"type": "run_saved", "run": run.run_id, "folder": folder.name})
+        await self.on_runs_list({})
+
+    async def on_runs_list(self, msg: dict) -> None:
+        rows = []
+        folder = self.root / "runs"
+        if folder.is_dir():
+            for d in sorted(folder.iterdir(), reverse=True):
+                if (d / "trace.json").exists():
+                    rows.append({"folder": d.name, "glb": (d / "run.glb").exists()})
+        await self.send({"type": "runs", "saved": rows})
+
+    async def on_run_replay(self, msg: dict) -> None:
+        name = Path(str(msg.get("folder"))).name
+        path = self.root / "runs" / name / "trace.json"
+        if not path.exists():
+            raise programs.ProgramError(f"The saved run {name} isn't in the runs folder.")
+        await self.stop_run()
+        started, frames, done = await asyncio.to_thread(live.replay, path)
+        run_id = self.next_run
+        self.next_run += 1
+        started.update(run=run_id, replay=name)
+        done.update(run=run_id)
+        await self.send(started)
+        for i in range(0, len(frames), 120):
+            await self.send(
+                {
+                    "type": "run_frames",
+                    "run": run_id,
+                    "frames": frames[i : i + 120],
+                    "sim_t": frames[-1]["t"] if frames else 0,
+                    "rate": 0,
+                    "throttled": False,
+                }
+            )
+        await self.send(done)
+
+
+def tab_for(sess) -> ProgramTab:
+    tab = getattr(sess, "program_tab", None)
+    if tab is None:
+        tab = ProgramTab(sess)
+        sess.program_tab = tab
+    return tab
+
+
+async def handle(sess, client, msg: dict) -> None:
+    if client is not sess.owner:
+        await client.send({"type": "locked", "message": "This project is open in another tab."})
+        return
+    await tab_for(sess).handle(msg)
+
+
+def _new_workspace() -> dict:
+    return {
+        "blocks": {
+            "languageVersion": 0,
+            "blocks": [{"type": "flipperevents_whenProgramStarts", "x": 40, "y": 40}],
+        }
+    }
+
+
+# --- HTTP routes ---------------------------------------------------------------------------
+
+
+def _root(request: Request) -> Path | None:
+    st = request.app.state.studio
+    return st.roots.get(request.query_params.get("p", ""))
+
+
+async def export_program(request: Request) -> Response:
+    root = _root(request)
+    if root is None:
+        return Response("This project isn't open in this app.", status_code=404)
+    try:
+        data, filename = await asyncio.to_thread(
+            programs.export_llsp3, root, request.query_params.get("name", "")
+        )
+    except (OSError, programs.ProgramError) as e:
+        return Response(str(e), status_code=404)
+    return Response(
+        data,
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+async def import_program(request: Request) -> Response:
+    root = _root(request)
+    if root is None:
+        return JSONResponse({"error": "This project isn't open in this app."})
+    data = await request.body()
+    try:
+        name = await asyncio.to_thread(
+            programs.import_llsp3, root, request.query_params.get("name", "Imported.llsp3"), data
+        )
+    except programs.ProgramError as e:
+        return JSONResponse({"error": str(e)})
+    return JSONResponse({"name": name})
+
+
+async def blockly_setup(request: Request) -> Response:
+    from technik.spike.editor import blockly_definitions
+
+    return JSONResponse(
+        {"definitions": blockly_definitions(), "toolbox": programs.toolbox()},
+        headers={"Cache-Control": "no-cache"},
+    )
+
+
+async def mat_image(request: Request) -> Response:
+    if request.path_params["name"] != "line-oval":
+        return Response("No such mat.", status_code=404)
+    path = await asyncio.to_thread(live.line_mat_path)
+    return FileResponse(path, media_type="image/png")
+
+
+def routes() -> list[Route]:
+    return [
+        Route("/api/program-export", export_program),
+        Route("/api/program-import", import_program, methods=["POST"]),
+        Route("/api/blockly", blockly_setup),
+        Route("/mat/{name}.png", mat_image),
+    ]
