@@ -243,7 +243,7 @@ def check(loaded: Loaded, validate_models: bool = False) -> list[Problem]:
         elif not m.transcribed:
             warn(f"{m.file} exists but the model is marked as not transcribed.", where)
         elif validate_models:
-            out += _validate_model(f, where)
+            out += _validate_model(f, where, m)
     for d in env.docks:
         for a in d.accepts:
             if a not in ids:
@@ -335,7 +335,7 @@ def _check_ref(env, kind, name, ids, bodies, joints, slots, where) -> list[Probl
     return []
 
 
-def _validate_model(path: Path, where: str) -> list[Problem]:
+def _validate_model(path: Path, where: str, m) -> list[Problem]:
     try:
         from technik.tdl import assemble
 
@@ -343,6 +343,13 @@ def _validate_model(path: Path, where: str) -> list[Problem]:
     except Exception as e:  # a broken file must not stop the other checks
         return [Problem("error", f"Can't read the model: {e}", where)]
     errs = [d for d in asm.diagnostics if d.severity == "error"]
+    out = []
     if errs:
-        return [Problem("error", f"{len(errs)} errors. First: {errs[0].message}", where)]
-    return []
+        out.append(Problem("error", f"{len(errs)} errors. First: {errs[0].message}", where))
+    named = [(f"body {b}", p) for b, ps in m.bodies.items() for p in ps]
+    named += [(f"joint {j}", p) for j, p in m.joints.items() if p]
+    for what, part in named:
+        if part not in asm.instances:
+            out.append(Problem("error", f"The {what} names part {part}, which isn't in "
+                               f"{path.name}.", where))
+    return out

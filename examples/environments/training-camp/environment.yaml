@@ -1,0 +1,101 @@
+# Training camp: a practice field for the SPIKE Prime Competition Ready models.
+#
+# The models come with the SPIKE Prime set and are transcribed in examples/spike/competition/.
+# The mat (mat.png) and the missions are this repository's own. Regenerate the mat with
+#   uv run python -m technik.environment.matgen examples/environments/training-camp
+#
+# A model's frame on the mat: its TDL +X points along the heading, TDL +Z is to its left and
+# TDL -Y is up, the same as a robot file.
+
+environment: "0.1"
+season: Training camp
+version: 1
+
+table: {inside_mm: [2362, 1143], wall_height_mm: 64, wall_thickness_mm: 38,
+        mat_align: bottom-center}
+mat: {image: mat.png, size_mm: [2000, 1134]}
+
+areas:
+  home-left: [[0, 0], [380, 0], [380, 330], [0, 330]]
+  launch-left: {kind: launch, home: home-left,
+                points: [[20, 0], [360, 0], [360, 300], [20, 300]]}
+  home-right: [[1620, 0], [2000, 0], [2000, 330], [1620, 330]]
+  launch-right: {kind: launch, home: home-right,
+                 points: [[1640, 0], [1980, 0], [1980, 300], [1640, 300]]}
+  crate-zone: {kind: scoring, name: Crate zone,
+               points: [[850, 850], [1150, 850], [1150, 1100], [850, 1100]]}
+  parking: {kind: scoring, name: Parking,
+            points: [[900, 0], [1100, 0], [1100, 250], [900, 250]]}
+
+models:
+  - id: crates
+    name: Crates
+    file: ../../spike/competition/crates/book1.tdl.yaml
+    at: [500, 450, 0]
+    mount: loose
+    # Each crate turns on its pin, so a crate body is the brick and the frame together.
+    bodies: {green: [green_brick, green_axle_low], blue: [blue_brick, blue_axle_low],
+             red: [red_brick, red_axle_low], yellow: [yellow_brick, yellow_axle_low]}
+  - id: game-module
+    name: Game Module
+    file: ../../spike/competition/game-module/game-module.tdl.yaml
+    at: [1300, 850, 0]
+    mount: dual-lock
+    release_n: 20
+    bodies: {base: [book1/base], rack: [book1/rack], flipper: [book1/flip_axle]}
+    joints: {rack: book1/rack, flipper: book1/flip_axle}
+  - id: line-module
+    name: Line Module
+    file: ../../spike/competition/line-module/line-module.tdl.yaml
+    at: [1750, 850, 0]
+    mount: dual-lock
+    bodies: {base: [book1/triangle_low]}
+  - id: markers
+    name: Markers
+    file: ../../spike/competition/markers/book1.tdl.yaml
+    at: [964, 380, 0]
+    mount: loose
+    bodies: {a: [a_wheel], b: [b_wheel]}
+
+variants:
+  - {id: standard, name: Standard, default: true}
+
+rules:
+  match_seconds: 150
+  inspection: {height_limit_mm: 305, one_launch_area_points: 20, controllers: 1, motors: 4,
+               sensor_types: [force, color, distance, gyro]}
+  home: {sections: [home-left, home-right]}
+  precision_tokens:
+    start: 6
+    points: {0: 0, 1: 10, 2: 15, 3: 25, 4: 35, 5: 50, 6: 50}
+
+missions:
+  - id: T1
+    name: Crates to the crate zone
+    models: [crates]
+    score:
+      - {text: Crates completely in the crate zone, count: crates.*, points_each: 10,
+         where: {in_area: $, area: crate-zone, how: completely}}
+
+  - id: T2
+    name: Game Module
+    models: [game-module]
+    score:
+      - {id: rack, text: Rack pushed in at least 30 mm, joint: game-module.rack, above: 30,
+         unit: mm, points: 20}
+      - {text: Flipper turned at least 45 degrees, joint: game-module.flipper, above: 45,
+         points: 10}
+
+  - id: T3
+    name: Markers standing
+    models: [markers]
+    no_equipment: true
+    score:
+      - {text: Markers in their starting position, count: markers.*, points_each: 5,
+         where: {at_start: $, within_mm: 15, within_deg: 15}}
+
+  - id: T4
+    name: Park
+    score:
+      - {text: Robot completely in the parking area, in_area: robot, area: parking,
+         how: completely, points: 20}
