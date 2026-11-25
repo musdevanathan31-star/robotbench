@@ -3617,6 +3617,8 @@ connect:
   - {insert: pin_3_friction_29.a, into: beam_bent_double_7.hole[2], at: 0.5, flip: false, angle: 270}
   - {insert: axle_3_17.axle, into: beam_bent_double_8.hole[1], at: 2.5, flip: false, spin: 180}
   - {insert: pin_3_friction_29.c, into: beam_bent_double_8.hole[2], at: 0.5, flip: false, angle: 270}
+  - {insert: p2736_1.ball, into: p32293_1.socket[1], at: 0.4, flip: false, angle: 190.785}
+  - {insert: p2736_2.ball, into: p32293_2.socket[1], at: 0.4, flip: false, angle: 349.215}
   - {insert: axle_3_8.axle, into: cross_block_1x3_pins_12.hole[1], at: 1.5, flip: true}
   - {insert: pin_friction_6.a, into: p99455_1.hole[9], at: 0.5, flip: true}
   - {insert: pin_friction_7.a, into: p99455_1.hole[3], at: 0.5, flip: true}
@@ -3631,6 +3633,8 @@ connect:
   - {insert: pin_3_friction_30.a, into: beam_bent_double_9.hole[2], at: 0.5, flip: false, angle: 270}
   - {insert: axle_3_19.axle, into: beam_bent_double_10.hole[1], at: 2.5, flip: false, spin: 180}
   - {insert: pin_3_friction_30.c, into: beam_bent_double_10.hole[2], at: 0.5, flip: false, angle: 270}
+  - {insert: p2736_3.ball, into: p32293_3.socket[1], at: 0.4, flip: false, angle: 193.412}
+  - {insert: p2736_4.ball, into: p32293_4.socket[1], at: 0.4, flip: false, angle: 349.745}
   - {insert: axle_3_9.axle, into: cross_block_1x3_pins_10.hole[1], at: 1.5, flip: false, spin: 180}
   - {insert: pin_3_friction_11.a, into: beam_L_2x4_1.hole[3], at: 0.5, flip: false}
   - {insert: pin_3_friction_12.a, into: beam_L_2x4_1.hole[2], at: 0.5, flip: false}
@@ -3714,6 +3718,8 @@ connect:
   - {insert: pin_3_friction_16.c, into: beam_bent_double_4.hole[2], at: 0.5, flip: true, angle: 126.87}
   - {insert: axle_3_5.axle, into: beam_bent_double_3.hole[3], at: 0.5, flip: true, angle: 180}
   - {insert: axle_3_5.axle, into: beam_bent_double_4.hole[3], at: 2.5, flip: true, angle: 180}
+  - {insert: p2736_5.ball, into: p2739a_1.socket[1], at: 0.4, flip: false, angle: 90}
+  - {insert: p2736_6.ball, into: p2739a_2.socket[1], at: 0.4, flip: false, angle: 270}
   - {insert: pin_3_friction_17.a, into: beam_bent_3x7_1.hole[4], at: 0.5, flip: true}
   - {insert: axle_3_11.axle, into: beam_bent_3x7_1.hole[9], at: 0.5, flip: true, spin: 126.855}
   - {insert: pin_3_hole_3.a, into: beam_bent_3x7_1.hole[7], at: 0.5, flip: false, angle: 126.855}
@@ -3740,6 +3746,8 @@ connect:
   - {insert: pin_3_hole_2.a, into: beam_bent_double_3.hole[8], at: 0.5, flip: false, angle: 270}
   - {insert: axle_3_6.axle, into: beam_bent_double_4.hole[10], at: 2.5, flip: true, spin: 180}
   - {insert: pin_3_hole_2.b, into: beam_bent_double_4.hole[8], at: 0.5, flip: true, angle: 270}
+  - {insert: p6628_7.ball, into: p2739a_1.socket[2], at: 0.4, flip: false, angle: 180}
+  - {insert: p6628_6.ball, into: p2739a_2.socket[2], at: 0.4, flip: false, angle: 180}
   - {insert: axle_3_11.axle, into: angle_connector_4_1.hole[2], at: 1.5, flip: true, angle: 180}
   - {insert: axle_pin_friction_6.pin, into: pin_3_hole_3.hole[1], at: 0.5, flip: false, angle: 270.004}
   - {insert: pin_friction_49.b, into: cross_block_1x3_pins_13.hole[3], at: 0.5, flip: false, angle: 90}
@@ -3750,6 +3758,8 @@ connect:
   - {insert: axle_pin_friction_4.pin, into: pin_3_hole_1.hole[1], at: 0.5, flip: true, angle: 180}
   - {insert: axle_3_6.axle, into: angle_connector_2_2.hole[2], at: 1.5, flip: false, angle: 270}
   - {insert: axle_pin_friction_5.pin, into: pin_3_hole_2.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: p6628_7.pin, into: pin_connector_3_4pins_10.hole[1], at: 0.5, flip: false, angle: 90}
+  - {insert: p6628_6.pin, into: pin_connector_3_4pins_9.hole[1], at: 0.5, flip: false, angle: 90}
   - {insert: axle_pin_friction_6.axle, into: angle_connector_4_1.hole[1], at: 0.5, flip: true, spin: 180}
   - {insert: p98568p02_3.axle, into: angle_connector_4_1.hole[3], at: 0.5, flip: true, spin: 180}
   - {insert: axle_3_21.axle, into: cross_block_1x3_pins_13.hole[1], at: 1.5, flip: true}
@@ -3760,6 +3770,10 @@ connect:
   - {insert: p98568p02_1.axle, into: angle_connector_2_1.hole[1], at: 0.5, flip: true, spin: 90}
   - {insert: p98568p02_2.axle, into: angle_connector_2_2.hole[1], at: 0.5, flip: true, spin: 90}
   - {insert: axle_pin_friction_5.axle, into: angle_connector_2_2.hole[3], at: 0.5, flip: false}
+  - {insert: pin_connector_3_4pins_10.pin[4], into: p42610_4.hole[1], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_connector_3_4pins_10.pin[3], into: p42610_3.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_connector_3_4pins_9.pin[4], into: p42610_2.hole[1], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_connector_3_4pins_9.pin[3], into: p42610_1.hole[1], at: 0.5, flip: true, angle: 270}
   - {insert: axle_3_21.axle, into: p41669_7.hole[1], at: 0.5, flip: true, spin: 270}
   - {insert: axle_3_21.axle, into: p41669_8.hole[1], at: 2.5, flip: false, spin: 90}
   - {insert: axle_3_22.axle, into: p41669_9.hole[1], at: 0.5, flip: true, spin: 270}
@@ -4514,10 +4528,6 @@ connect:
   - {place: pin_friction_20, pose: {pos: [-9, -3.4, 9], rot: [180, -0, 90]}}
   - {place: pulley_tire_2, pose: {pos: [4.75, -1.9, 0], rot: [90, -0, -90]}}
   - {place: pulley_tire_3, pose: {pos: [-4.75, -1.9, 0], rot: [-90, -0, -90]}}
-  - {place: p32293_1, pose: {pos: [6.5, -4, -1], rot: [178.833, -10.7778, -173.866]}}
-  - {place: p32293_2, pose: {pos: [6.5, -4, 1], rot: [1.1668, -10.7778, -6.1341]}}
-  - {place: p32293_3, pose: {pos: [-6.5, -2, 1], rot: [13.5941, 13.0617, -6.1907]}}
-  - {place: p32293_4, pose: {pos: [-6.5, -2, -1], rot: [-163.975, 9.9041, -173.885]}}
   - {place: p6628_5, pose: {pos: [-4.834, -3.559, -8.549], rot: [180, -0, 90]}}
   - {place: p933c01_3, pose: {pos: [0, -4.8, 11.4], rot: [0, -0, 180]}}
   - {place: p933c01_4, pose: {pos: [-1.45, -12.338, 3.517], rot: [-22.4612, -0, 180]}}
@@ -5930,16 +5940,6 @@ connect:
   - {place: p932_2104, pose: {pos: [1.35, -12.6, 4.152], rot: [90.107, -21.3081, 89.868]}}
   - {place: p54821_2, pose: {pos: [0, -22.261, -0.668], rot: [114.958, -63.1998, -54.936]}}
   - {place: p54821_3, pose: {pos: [0, -24.284, -0.747], rot: [4.4611, -0, 0]}}
-  - {place: pin_connector_3_4pins_9, pose: {pos: [5.094, -1.9, -12.496], rot: [90, 83.7204, 180]}}
-  - {place: p6628_6, pose: {pos: [6.031, -1.9, -13.106], rot: [90, -83.7204, 0]}}
-  - {place: p42610_1, pose: {pos: [4.1, -2.9, -12.383], rot: [90, -83.7204, 0]}}
-  - {place: p42610_2, pose: {pos: [4.1, -0.9, -12.383], rot: [90, -83.7204, 0]}}
-  - {place: pin_connector_3_4pins_10, pose: {pos: [-5.094, -1.9, -12.496], rot: [90, 83.7204, 0]}}
-  - {place: p6628_7, pose: {pos: [-6.031, -1.9, -13.106], rot: [90, -83.7204, 180]}}
-  - {place: p42610_3, pose: {pos: [-4.1, -0.9, -12.383], rot: [90, -83.7204, 180]}}
-  - {place: p42610_4, pose: {pos: [-4.1, -2.9, -12.383], rot: [90, -83.7204, 180]}}
-  - {place: p2739a_1, pose: {pos: [-1, -1.9, -14.1], rot: [84.3179, -0, -90]}}
-  - {place: p2739a_2, pose: {pos: [1, -1.9, -14.1], rot: [84.3179, -0, 90]}}
   - {place: p933c01_7, pose: {pos: [0, -7.15, -11.1], rot: [0, -0, 180]}}
   - {place: p933c01_8, pose: {pos: [2.85, -7.447, -8.311], rot: [-157.539, -0, 0]}}
   - {place: p932_2105, pose: {pos: [-0.002, -7.15, -10.363], rot: [-87.6405, 0.2748, -89.9887]}}

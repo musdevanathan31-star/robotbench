@@ -1,0 +1,41 @@
+tdl: 0.1
+name: spike_transporter_linemon
+
+parts:
+  beam_H_3x5_1: {part: beam-H-3x5, color: light-bluish-gray}
+  pin_3_friction_1: {part: pin-3-friction, color: blue}
+  pin_3_friction_2: {part: pin-3-friction, color: blue}
+  pin_friction_1: {part: pin-friction, color: black}
+  pin_friction_2: {part: pin-friction, color: black}
+  beam_11_1: {part: beam-11, color: magenta}
+  beam_11_2: {part: beam-11, color: magenta}
+  pin_3_friction_3: {part: pin-3-friction, color: blue}
+  pin_3_friction_4: {part: pin-3-friction, color: blue}
+  beam_3_1: {part: beam-3, color: yellow}
+  spike_color_sensor_1: {part: spike-color-sensor, color: black}
+  axle_pin_1: {part: axle-pin, color: tan}
+  cable_clip_1: {part: cable-clip, color: medium-azure}
+  axle_pin_2: {part: axle-pin, color: tan}
+  cable_clip_2: {part: cable-clip, color: medium-azure}
+
+anchor: beam_H_3x5_1
+
+connect:
+  - {insert: pin_3_friction_1.b, into: beam_H_3x5_1.hole[7], at: 0.5, flip: true}
+  - {insert: pin_3_friction_2.b, into: beam_H_3x5_1.hole[9], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_1.a, into: beam_H_3x5_1.hole[1], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_friction_2.a, into: beam_H_3x5_1.hole[3], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_3_friction_1.a, into: beam_11_2.hole[11], at: 0.5, flip: true}
+  - {insert: pin_3_friction_2.a, into: beam_11_1.hole[11], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_1.b, into: beam_11_2.hole[7], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_friction_2.b, into: beam_11_1.hole[7], at: 0.5, flip: false, angle: 270}
+  - {insert: axle_pin_1.pin, into: beam_11_2.hole[5], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_3_friction_4.c, into: beam_11_2.hole[1], at: 0.5, flip: false}
+  - {insert: axle_pin_2.pin, into: beam_11_1.hole[9], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_3_friction_3.c, into: beam_11_1.hole[1], at: 0.5, flip: false}
+  - {insert: axle_pin_1.axle, into: cable_clip_1.hole[1], at: 0.5, flip: true}
+  - {insert: pin_3_friction_4.b, into: beam_3_1.hole[1], at: 0.5, flip: false, angle: 90}
+  - {insert: axle_pin_2.axle, into: cable_clip_2.hole[1], at: 0.5, flip: true}
+  - {insert: pin_3_friction_3.b, into: beam_3_1.hole[3], at: 0.5, flip: false, angle: 90}
+  - {place: spike_color_sensor_1, pose: {pos: [-1.5, 0.5, -1.5], rot: [90, -0, 0]}}
+  - {place: beam_H_3x5_1, pose: {pos: [-1.5, -0.5, 6.5], rot: [0, -0, 0]}}

@@ -127,6 +127,7 @@ connect:
   - {insert: axle_16_1.axle, into: axle_joiner_1.hole[1], at: 1.5, flip: true}
   - {insert: axle_16_1.axle, into: axle_joiner_1.hole[2], at: 2.5, flip: true}
   - {insert: axle_3_1.axle, into: gear_12_bevel_7.hole[1], at: 0.85, flip: true}
+  - {insert: p65414_1.ball, into: p65413_1.socket, at: 1.25, flip: false}
   - {place: gear_12_bevel_2, pose: {pos: [0.7, -5, 0], rot: [-0, -90, 0]}}
   - {place: gear_12_bevel_3, pose: {pos: [-1, -5, 0], rot: [-0, 90, 0]}}
   - {place: gear_12_bevel_4, pose: {pos: [-0.15, -5.85, 0], rot: [90, -75.0009, 180]}}

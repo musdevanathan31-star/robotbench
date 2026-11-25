@@ -10,7 +10,10 @@ parts:
 anchor: p87081_1
 
 connect:
-  - {place: p2654_1, pose: {pos: [0, -0.4, 0], rot: [0, -0, 0]}}
+  - {insert: p2654_1.stud[1], into: p87081_1.antistud[9], at: 0.1, flip: false}
+  - {insert: p2654_1.stud[2], into: p87081_1.antistud[4], at: 0.1, flip: false}
+  - {insert: p2654_1.stud[3], into: p87081_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p2654_1.stud[4], into: p87081_1.antistud[7], at: 0.1, flip: false}
   - {place: p3957b_1, pose: {pos: [0, -2, 0], rot: [0, -0, 0]}}
   - {place: p80326_1, pose: {pos: [0, -6.2, 0], rot: [0, -0, 0]}}
   - {place: p87081_1, pose: {pos: [0, -1.6, 0], rot: [0, -0, 0]}}

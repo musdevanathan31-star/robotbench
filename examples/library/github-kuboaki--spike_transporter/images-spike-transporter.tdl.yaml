@@ -207,7 +207,7 @@ connect:
   - {insert: pin_friction_16.a, into: beam_H_3x5_ball_socket_1.hole[5], at: 0.5, flip: true}
   - {insert: pin_friction_18.a, into: beam_H_3x5_ball_socket_1.hole[3], at: 0.5, flip: true}
   - {insert: pin_friction_17.a, into: beam_H_3x5_ball_socket_1.hole[1], at: 0.5, flip: true}
-  - {insert: ball_19_1.ball, into: beam_H_3x5_ball_socket_1.socket, at: 1.2, flip: true}
+  - {insert: ball_19_1.ball, into: beam_H_3x5_ball_socket_1.socket, at: 1.2, flip: false}
   - {insert: pin_friction_18.b, into: beam_H_3x5_1.hole[3], at: 0.5, flip: false}
   - {insert: pin_friction_17.b, into: beam_H_3x5_1.hole[1], at: 0.5, flip: false}
   - {insert: pin_friction_15.b, into: beam_H_3x5_1.hole[9], at: 0.5, flip: false}

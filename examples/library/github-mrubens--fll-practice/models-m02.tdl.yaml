@@ -220,7 +220,7 @@ connect:
   - {insert: p89678_3.pin, into: beam_7_2.hole[3], at: 0.5, flip: false, angle: 180}
   - {insert: axle_2_1.axle, into: angle_connector_3_1.hole[1], at: 1.5, flip: true, spin: 270}
   - {insert: axle_2_2.axle, into: angle_connector_3_1.hole[3], at: 0.5, flip: true, spin: 270}
-  - {insert: p89678_3.stud[1], into: p80674_1.hole[1], at: 0.244, flip: false, angle: 216.87}
+  - {insert: p89678_3.stud[1], into: p80674_1.antistud[1], at: 0.1, flip: false, angle: 216.87}
   - {insert: axle_2_2.axle, into: angle_connector_3_2.hole[3], at: 1.5, flip: false, spin: 270}
   - {insert: p89678_1.pin, into: angle_connector_3_2.hole[2], at: 0.5, flip: false, angle: 180}
   - {insert: axle_3_1.axle, into: angle_connector_3_2.hole[1], at: 0.5, flip: false, spin: 90}

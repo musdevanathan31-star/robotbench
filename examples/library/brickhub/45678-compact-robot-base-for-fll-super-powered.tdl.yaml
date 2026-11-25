@@ -169,7 +169,7 @@ connect:
   - {insert: pin_friction_15.b, into: beam_H_3x5_ball_socket_1.hole[3], at: 0.5, flip: true}
   - {insert: pin_friction_16.b, into: beam_H_3x5_ball_socket_1.hole[6], at: 0.5, flip: true}
   - {insert: pin_friction_17.b, into: beam_H_3x5_ball_socket_1.hole[4], at: 0.5, flip: true}
-  - {insert: ball_19_1.ball, into: beam_H_3x5_ball_socket_1.socket, at: 1.2, flip: true, angle: 90}
+  - {insert: ball_19_1.ball, into: beam_H_3x5_ball_socket_1.socket, at: 1.2, flip: false, angle: 270}
   - {insert: pin_friction_18.a, into: beam_H_3x5_ball_socket_1.hole[1], at: 0.5, flip: true}
   - {insert: pin_3_bush_3.b, into: p54696_2.hole[19], at: 0.5, flip: true, angle: 270}
   - {insert: pin_3_bush_4.b, into: p54696_2.hole[20], at: 0.5, flip: true, angle: 270}
@@ -181,6 +181,10 @@ connect:
   - {insert: axle_pin_6.axle, into: beam_bent_double_2.hole[10], at: 0.5, flip: true, spin: 180}
   - {insert: pin_friction_43.a, into: beam_bent_double_2.hole[8], at: 0.5, flip: false, angle: 270}
   - {insert: axle_pin_8.pin, into: beam_bent_double_2.hole[9], at: 0.5, flip: true, angle: 180}
+  - {insert: plate_2x2_round_axle_1.stud[1], into: dish_6x6_1.antistud[4], at: 0.1, flip: false}
+  - {insert: plate_2x2_round_axle_1.stud[2], into: dish_6x6_1.antistud[3], at: 0.1, flip: false}
+  - {insert: plate_2x2_round_axle_1.stud[3], into: dish_6x6_1.antistud[2], at: 0.1, flip: false}
+  - {insert: plate_2x2_round_axle_1.stud[4], into: dish_6x6_1.antistud[1], at: 0.1, flip: false}
   - {insert: pin_friction_15.a, into: beam_L_3x5_1.hole[7], at: 0.5, flip: true, angle: 270}
   - {insert: pin_friction_16.a, into: p54675_1.hole[35], at: 0.5, flip: false, angle: 90}
   - {insert: pin_friction_17.a, into: p54675_1.hole[37], at: 0.5, flip: false, angle: 90}
@@ -210,6 +214,10 @@ connect:
   - {insert: p6628_1.pin, into: frame_11x19_base_1.hole[116], at: 0.5, flip: false}
   - {insert: pin_friction_42.a, into: beam_L_2x4_1.hole[4], at: 0.5, flip: false, angle: 270}
   - {insert: pin_friction_44.b, into: beam_L_2x4_2.hole[4], at: 0.5, flip: false, angle: 270}
+  - {insert: brick_2x2_round_1.stud[1], into: plate_2x2_jumper_1.antistud[4], at: 0.1, flip: false}
+  - {insert: brick_2x2_round_1.stud[2], into: plate_2x2_jumper_1.antistud[3], at: 0.1, flip: false}
+  - {insert: brick_2x2_round_1.stud[3], into: plate_2x2_jumper_1.antistud[2], at: 0.1, flip: false}
+  - {insert: brick_2x2_round_1.stud[4], into: plate_2x2_jumper_1.antistud[1], at: 0.1, flip: false}
   - {insert: axle_5_1.axle, into: beam_L_3x5_3.hole[2], at: 2.454, flip: false}
   - {insert: axle_5_1.axle, into: bush_1.hole[1], at: 3.469, flip: false, spin: 270}
   - {insert: axle_5_1.axle, into: bush_2.hole[1], at: 1.425, flip: false, spin: 270}
@@ -227,6 +235,7 @@ connect:
   - {insert: pin_friction_38.a, into: beam_3_2.hole[3], at: 0.5, flip: false, angle: 90}
   - {insert: pin_friction_39.b, into: beam_3x3_block_1.hole[7], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_40.b, into: beam_3x3_block_1.hole[9], at: 0.5, flip: true, angle: 180}
+  - {insert: plate_2x2_jumper_1.stud[1], into: tile_2x2_round_hole_1.hole[1], at: 0.2, flip: false}
   - {insert: pin_friction_25.a, into: beam_L_3x5_3.hole[6], at: 0.5, flip: true, angle: 90}
   - {insert: pin_friction_26.a, into: beam_L_3x5_3.hole[7], at: 0.5, flip: true, angle: 90}
   - {insert: axle_pin_5.axle, into: beam_bent_double_3.hole[10], at: 0.5, flip: true, spin: 180}
@@ -243,7 +252,4 @@ connect:
   - {insert: pin_friction_24.b, into: beam_9_2.hole[6], at: 0.5, flip: false}
   - {insert: pin_friction_19.b, into: beam_9_1.hole[2], at: 0.5, flip: false}
   - {insert: pin_friction_20.b, into: beam_9_1.hole[6], at: 0.5, flip: false}
-  - {place: plate_2x2_round_axle_1, pose: {pos: [-4.5, -2.5, 7.682], rot: [-90, -0, 0]}}
-  - {place: plate_2x2_jumper_1, pose: {pos: [4.5, -8.5, 7.604], rot: [-90, -0, 0]}}
-  - {place: tile_2x2_round_hole_1, pose: {pos: [4.5, -8.5, 8.004], rot: [-90, -0, 0]}}
   - {place: p54696_1, pose: {pos: [-4.5, -2.5, 3.5], rot: [-90, -0, -90]}}

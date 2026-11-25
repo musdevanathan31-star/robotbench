@@ -192,6 +192,8 @@ connect:
   - {insert: pin_12.b, into: beam_15_2.hole[13], at: 0.5, flip: true, angle: 270}
   - {insert: axle_5_stop_16.axle, into: beam_3_14.hole[3], at: 4.4, flip: true}
   - {insert: axle_5_stop_18.axle, into: beam_3_16.hole[3], at: 4.4, flip: true}
+  - {insert: p53540_1.stud[1], into: p3069b_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p53540_1.stud[2], into: p3069b_1.antistud[2], at: 0.1, flip: false}
   - {insert: pin_friction_2_7.b, into: beam_9_1.hole[8], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_2_8.b, into: beam_9_1.hole[9], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_2_19.a, into: beam_9_2.hole[8], at: 0.5, flip: true, angle: 180}
@@ -281,8 +283,8 @@ connect:
   - {insert: axle_5_stop_17.axle, into: beam_3_15.hole[3], at: 4.4, flip: false}
   - {insert: axle_5_stop_15.axle, into: axle_joiner_3.hole[1], at: 0.4, flip: false}
   - {insert: axle_5_stop_17.axle, into: axle_joiner_4.hole[1], at: 0.4, flip: false}
-  - {place: p3069b_1, pose: {pos: [8, -9.5, 2.5], rot: [-0, 90, 0]}}
-  - {place: p3069b_2, pose: {pos: [-8, -9.5, 2.5], rot: [-0, -90, 0]}}
+  - {insert: p53540_2.stud[1], into: p3069b_2.antistud[1], at: 0.1, flip: false}
+  - {insert: p53540_2.stud[2], into: p3069b_2.antistud[2], at: 0.1, flip: false}
   - {place: frame_11x15_1, pose: {pos: [0, -0.5, 0], rot: [-0, -90, 0]}}
   - {place: pin_friction_2_29, pose: {pos: [-7.5, -0.5, 4], rot: [0, -0, 0]}}
   - {place: pin_friction_2_30, pose: {pos: [-7.5, -0.5, 0], rot: [0, -0, 0]}}

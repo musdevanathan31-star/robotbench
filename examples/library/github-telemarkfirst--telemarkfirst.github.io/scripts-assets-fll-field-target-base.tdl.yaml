@@ -18,21 +18,43 @@ parts:
   bush_1: {part: bush, color: black}
   bush_2: {part: bush, color: black}
 
-anchor: axle_6_1
+anchor: p3001_1
 
 connect:
+  - {insert: p3958_1.stud[8], into: p3001_1.antistud[5], at: 0.1, flip: false, angle: 90}
+  - {insert: p3958_1.stud[9], into: p3001_1.antistud[6], at: 0.1, flip: false, angle: 90}
+  - {insert: p3958_1.stud[16], into: p3001_1.antistud[7], at: 0.1, flip: false, angle: 90}
+  - {insert: p3958_1.stud[17], into: p3001_1.antistud[8], at: 0.1, flip: false, angle: 90}
+  - {insert: p3958_1.stud[19], into: p3001_1.antistud[3], at: 0.1, flip: false, angle: 90}
+  - {insert: p3958_1.stud[20], into: p3001_1.antistud[4], at: 0.1, flip: false, angle: 90}
+  - {insert: p3958_1.stud[29], into: p3001_1.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p3958_1.stud[30], into: p3001_1.antistud[2], at: 0.1, flip: false, angle: 90}
+  - {insert: p3001_1.stud[1], into: p3004_1.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_1.stud[4], into: p3004_2.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_1.stud[5], into: p3004_1.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_1.stud[8], into: p3004_2.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: p3004_1.stud[1], into: p3001_2.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p3004_1.stud[2], into: p3001_2.antistud[5], at: 0.1, flip: false, angle: 90}
+  - {insert: p3004_2.stud[1], into: p3001_2.antistud[4], at: 0.1, flip: false, angle: 90}
+  - {insert: p3004_2.stud[2], into: p3001_2.antistud[8], at: 0.1, flip: false, angle: 90}
+  - {insert: p3001_2.stud[1], into: p3004_3.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_2.stud[4], into: p3004_4.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_2.stud[5], into: p3004_3.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_2.stud[8], into: p3004_4.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: p3004_3.stud[1], into: p3001_3.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p3004_3.stud[2], into: p3001_3.antistud[5], at: 0.1, flip: false, angle: 90}
+  - {insert: p3004_4.stud[1], into: p3001_3.antistud[4], at: 0.1, flip: false, angle: 90}
+  - {insert: p3004_4.stud[2], into: p3001_3.antistud[8], at: 0.1, flip: false, angle: 90}
+  - {insert: p3001_3.stud[1], into: p3004_5.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_3.stud[4], into: p3004_6.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_3.stud[5], into: p3004_5.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_3.stud[8], into: p3004_6.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: p3004_5.stud[1], into: p3700_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p3004_5.stud[2], into: p3700_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p3004_6.stud[1], into: p3700_2.antistud[1], at: 0.1, flip: false}
+  - {insert: p3004_6.stud[2], into: p3700_2.antistud[2], at: 0.1, flip: false}
   - {insert: axle_6_1.axle, into: p3700_1.hole[1], at: 1.5, flip: true, angle: 270}
   - {insert: axle_6_1.axle, into: p3700_2.hole[1], at: 4.5, flip: true, angle: 270}
   - {insert: axle_6_1.axle, into: bush_1.hole[1], at: 0.5, flip: true, spin: 270}
   - {insert: axle_6_1.axle, into: bush_2.hole[1], at: 5.5, flip: true, spin: 270}
-  - {place: p3958_1, pose: {pos: [0, -0.4, 0], rot: [0, -0, 0]}}
   - {place: p3001_1, pose: {pos: [0, -1.6, 0], rot: [-0, 90, 0]}}
-  - {place: p3004_1, pose: {pos: [0, -2.8, -1.5], rot: [0, -0, 0]}}
-  - {place: p3004_2, pose: {pos: [0, -2.8, 1.5], rot: [0, -0, 0]}}
-  - {place: p3001_2, pose: {pos: [0, -4, 0], rot: [-0, 90, 0]}}
-  - {place: p3004_3, pose: {pos: [0, -5.2, -1.5], rot: [0, -0, 0]}}
-  - {place: p3004_4, pose: {pos: [0, -5.2, 1.5], rot: [0, -0, 0]}}
-  - {place: p3001_3, pose: {pos: [0, -6.4, 0], rot: [-0, 90, 0]}}
-  - {place: p3004_5, pose: {pos: [0, -7.6, -1.5], rot: [0, -0, 0]}}
-  - {place: p3004_6, pose: {pos: [0, -7.6, 1.5], rot: [0, -0, 0]}}
-  - {place: axle_6_1, pose: {pos: [0, -8.3, 0], rot: [-0, -90, 0]}}

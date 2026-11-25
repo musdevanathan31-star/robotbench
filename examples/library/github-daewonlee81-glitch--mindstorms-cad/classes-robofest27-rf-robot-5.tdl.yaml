@@ -360,7 +360,7 @@ connect:
   - {insert: pin_friction_2_38.b, into: beam_3x3_block_1.hole[9], at: 0.5, flip: true, angle: 90}
   - {insert: pin_friction_2_41.a, into: beam_3x3_block_2.hole[6], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_2_42.a, into: beam_3x3_block_2.hole[4], at: 0.5, flip: true, angle: 180}
-  - {insert: ball_19_1.ball, into: beam_H_3x5_ball_socket_1.socket, at: 1.2, flip: true, angle: 90}
+  - {insert: ball_19_1.ball, into: beam_H_3x5_ball_socket_1.socket, at: 1.2, flip: false, angle: 270}
   - {insert: pin_friction_2_43.b, into: beam_3x3_block_1.hole[6], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_2_44.b, into: beam_3x3_block_1.hole[4], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_2_41.b, into: p37308_2.hole[4], at: 0.5, flip: true, angle: 180}

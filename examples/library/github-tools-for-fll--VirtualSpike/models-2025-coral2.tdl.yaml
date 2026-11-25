@@ -7,10 +7,13 @@ parts:
   plate_2x2_jumper_1: {part: plate-2x2-jumper, color: dark-tan}
   p49577_1: {part: ldraw:49577, color: coral}
 
-anchor: p2654_1
+anchor: p6233_1
 
 connect:
-  - {place: p6233_1, pose: {pos: [0, -2.8, 0], rot: [0, -0, -0.0001]}}
-  - {place: plate_2x2_jumper_1, pose: {pos: [-0, -3.2, 0], rot: [0, -0, -0.0001]}}
-  - {place: p49577_1, pose: {pos: [-0, -7.4, -0], rot: [0, -0, 0]}}
+  - {insert: p6233_1.stud[1], into: plate_2x2_jumper_1.antistud[4], at: 0.1, flip: false}
+  - {insert: p6233_1.stud[2], into: plate_2x2_jumper_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p6233_1.stud[3], into: plate_2x2_jumper_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p6233_1.stud[4], into: plate_2x2_jumper_1.antistud[1], at: 0.1, flip: false}
   - {place: p2654_1, pose: {pos: [0, -0.4, 0], rot: [0, -0, -0.0001]}}
+  - {place: p49577_1, pose: {pos: [-0, -7.4, -0], rot: [0, -0, 0]}}
+  - {place: p6233_1, pose: {pos: [0, -2.8, 0], rot: [0, -0, -0.0001]}}

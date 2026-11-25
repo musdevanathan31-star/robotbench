@@ -142,6 +142,7 @@ connect:
   - {insert: pin_friction_6.b, into: p73507_1.hole[7], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_7.b, into: p73507_2.hole[9], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_8.b, into: p73507_2.hole[7], at: 0.5, flip: true, angle: 180}
+  - {insert: p65414_1.ball, into: p65413_1.socket, at: 1.25, flip: false}
   - {insert: axle_4_1.axle, into: p73507_1.hole[3], at: 1, flip: true, angle: 270}
   - {insert: pin_3_friction_9.c, into: p73507_1.hole[4], at: 0.5, flip: true}
   - {insert: pin_3_friction_10.c, into: p73507_1.hole[2], at: 0.5, flip: true}

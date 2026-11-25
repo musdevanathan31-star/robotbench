@@ -64,15 +64,19 @@ parts:
   p79851_1: {part: ldraw:79851, color: black}
   bush_1: {part: bush, color: black}
 
-anchor: axle_7_1
+anchor: p6233_1
 
 connect:
-  - {insert: axle_7_1.axle, into: bush_1.hole[1], at: 1, flip: true, spin: 270}
-  - {insert: axle_7_1.axle, into: plate_2x2_round_axle_1.hole[1], at: 2.688, flip: false, spin: 90}
-  - {insert: axle_7_1.axle, into: p79851_1.hole[2], at: 2, flip: true, spin: 270}
+  - {insert: p6233_1.stud[1], into: p3942c_1.antistud[3], at: 0.104, flip: false, angle: 90}
+  - {insert: p6233_1.stud[3], into: p3942c_1.antistud[4], at: 0.104, flip: false, angle: 90}
+  - {insert: p6233_1.stud[2], into: p3942c_1.antistud[1], at: 0.104, flip: false, angle: 90}
+  - {insert: p6233_1.stud[4], into: p3942c_1.antistud[2], at: 0.104, flip: false, angle: 90}
   - {insert: axle_7_1.axle, into: p6233_1.hole[3], at: 3.386, flip: false}
   - {insert: axle_7_1.axle, into: p6233_1.hole[2], at: 4.386, flip: false}
   - {insert: axle_7_1.axle, into: p6233_1.hole[1], at: 5.386, flip: false}
+  - {insert: axle_7_1.axle, into: bush_1.hole[1], at: 1, flip: true, spin: 270}
+  - {insert: axle_7_1.axle, into: plate_2x2_round_axle_1.hole[1], at: 2.688, flip: false, spin: 90}
+  - {insert: axle_7_1.axle, into: p79851_1.hole[2], at: 2, flip: true, spin: 270}
   - {place: cross_block_1x3_1, pose: {pos: [0, -0.5, 3], rot: [0, -0, -90]}}
   - {place: pin_friction_1, pose: {pos: [0, -0.5, 2.5], rot: [-0, -90, 0]}}
   - {place: axle_pin_3_1, pose: {pos: [-1, -1.5, 3], rot: [90, -0, 90]}}
@@ -128,5 +132,4 @@ connect:
   - {place: p1747_5, pose: {pos: [2, -5.2, 0], rot: [0, 80.0001, 180]}}
   - {place: p1747_6, pose: {pos: [2, -7.2, 0], rot: [0, 80.0001, 180]}}
   - {place: p78258_1, pose: {pos: [-0, -2.435, 2.777], rot: [-90.7999, -0, 0]}}
-  - {place: p3942c_1, pose: {pos: [-0, -2.44, 2.377], rot: [-90.8, -0, 0]}}
-  - {place: axle_7_1, pose: {pos: [-0, -2.5, -1.812], rot: [-0, -90, 0]}}
+  - {place: p6233_1, pose: {pos: [-0, -2.474, -0.027], rot: [-90, 0.8, 90]}}

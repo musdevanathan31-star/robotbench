@@ -158,7 +158,7 @@ connect:
   - {insert: pin_friction_2_5.b, into: p54696p01_1.hole[12], at: 0.5, flip: true, angle: 90}
   - {insert: pin_friction_2_12.a, into: p54696p01_2.hole[12], at: 0.5, flip: false, angle: 270}
   - {insert: axle_3_2.axle, into: p54696p01_2.hole[7], at: 0.5, flip: false, spin: 180}
-  - {insert: ball_19_1.ball, into: beam_H_3x5_ball_socket_1.socket, at: 1.2, flip: true, angle: 90}
+  - {insert: ball_19_1.ball, into: beam_H_3x5_ball_socket_1.socket, at: 1.2, flip: false, angle: 270}
   - {insert: pin_friction_2_27.b, into: beam_15_1.hole[7], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_2_28.b, into: beam_15_1.hole[9], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_2_29.b, into: beam_15_2.hole[7], at: 0.5, flip: true, angle: 180}

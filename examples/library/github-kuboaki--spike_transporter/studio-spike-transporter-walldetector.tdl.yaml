@@ -1,0 +1,16 @@
+tdl: 0.1
+name: spike_transporter_walldetector
+
+parts:
+  pin_friction_1: {part: pin-friction, color: black}
+  pin_friction_2: {part: pin-friction, color: black}
+  spike_distance_sensor_1: {part: spike-distance-sensor, color: black}
+  pin_connector_3_4pins_1: {part: pin-connector-3-4pins, color: light-bluish-gray}
+
+anchor: pin_connector_3_4pins_1
+
+connect:
+  - {insert: pin_friction_2.a, into: pin_connector_3_4pins_1.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_1.a, into: pin_connector_3_4pins_1.hole[3], at: 0.5, flip: true, angle: 270}
+  - {place: spike_distance_sensor_1, pose: {pos: [-1.5, -0.9, -2.5], rot: [0, -0, 90]}}
+  - {place: pin_connector_3_4pins_1, pose: {pos: [-1.5, 3.1, -2.5], rot: [180, -0, -90]}}

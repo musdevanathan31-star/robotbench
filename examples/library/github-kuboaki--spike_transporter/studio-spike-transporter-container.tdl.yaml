@@ -1,0 +1,65 @@
+tdl: 0.1
+name: spike_transporter_container
+
+parts:
+  brick_2x4_axle_holes_1: {part: brick-2x4-axle-holes, color: blue}
+  brick_2x4_axle_holes_2: {part: brick-2x4-axle-holes, color: yellow}
+  brick_2x4_axle_holes_3: {part: brick-2x4-axle-holes, color: green}
+  brick_2x4_axle_holes_4: {part: brick-2x4-axle-holes, color: red}
+  brick_2x4_axle_holes_5: {part: brick-2x4-axle-holes, color: magenta}
+  brick_2x4_axle_holes_6: {part: brick-2x4-axle-holes, color: blue}
+  brick_2x4_axle_holes_7: {part: brick-2x4-axle-holes, color: blue}
+  brick_2x4_axle_holes_8: {part: brick-2x4-axle-holes, color: magenta}
+
+anchor: brick_2x4_axle_holes_3
+
+connect:
+  - {insert: brick_2x4_axle_holes_2.stud[5], into: brick_2x4_axle_holes_3.antistud[2], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_2.stud[6], into: brick_2x4_axle_holes_3.antistud[4], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_2.stud[7], into: brick_2x4_axle_holes_3.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_2.stud[8], into: brick_2x4_axle_holes_3.antistud[3], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_3.stud[5], into: brick_2x4_axle_holes_6.antistud[7], at: 0.1, flip: false, angle: 270}
+  - {insert: brick_2x4_axle_holes_3.stud[6], into: brick_2x4_axle_holes_6.antistud[5], at: 0.1, flip: false, angle: 270}
+  - {insert: brick_2x4_axle_holes_3.stud[7], into: brick_2x4_axle_holes_6.antistud[8], at: 0.1, flip: false, angle: 270}
+  - {insert: brick_2x4_axle_holes_3.stud[8], into: brick_2x4_axle_holes_6.antistud[6], at: 0.1, flip: false, angle: 270}
+  - {insert: brick_2x4_axle_holes_3.stud[1], into: brick_2x4_axle_holes_5.antistud[7], at: 0.1, flip: false, angle: 270}
+  - {insert: brick_2x4_axle_holes_3.stud[2], into: brick_2x4_axle_holes_5.antistud[5], at: 0.1, flip: false, angle: 270}
+  - {insert: brick_2x4_axle_holes_3.stud[3], into: brick_2x4_axle_holes_5.antistud[8], at: 0.1, flip: false, angle: 270}
+  - {insert: brick_2x4_axle_holes_3.stud[4], into: brick_2x4_axle_holes_5.antistud[6], at: 0.1, flip: false, angle: 270}
+  - {insert: brick_2x4_axle_holes_1.stud[5], into: brick_2x4_axle_holes_3.antistud[6], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_1.stud[6], into: brick_2x4_axle_holes_3.antistud[8], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_1.stud[7], into: brick_2x4_axle_holes_3.antistud[5], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_1.stud[8], into: brick_2x4_axle_holes_3.antistud[7], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_2.stud[1], into: brick_2x4_axle_holes_4.antistud[2], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_2.stud[2], into: brick_2x4_axle_holes_4.antistud[4], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_2.stud[3], into: brick_2x4_axle_holes_4.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_2.stud[4], into: brick_2x4_axle_holes_4.antistud[3], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_6.stud[1], into: brick_2x4_axle_holes_7.antistud[6], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_6.stud[2], into: brick_2x4_axle_holes_7.antistud[8], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_6.stud[3], into: brick_2x4_axle_holes_7.antistud[5], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_6.stud[4], into: brick_2x4_axle_holes_7.antistud[7], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_4.stud[7], into: brick_2x4_axle_holes_6.antistud[4], at: 0.1, flip: false, angle: 270}
+  - {insert: brick_2x4_axle_holes_4.stud[8], into: brick_2x4_axle_holes_6.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: brick_2x4_axle_holes_4.stud[5], into: brick_2x4_axle_holes_6.antistud[3], at: 0.1, flip: false, angle: 270}
+  - {insert: brick_2x4_axle_holes_4.stud[6], into: brick_2x4_axle_holes_6.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: brick_2x4_axle_holes_6.stud[7], into: brick_2x4_axle_holes_8.antistud[5], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_6.stud[8], into: brick_2x4_axle_holes_8.antistud[7], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_6.stud[5], into: brick_2x4_axle_holes_8.antistud[6], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_6.stud[6], into: brick_2x4_axle_holes_8.antistud[8], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_4.stud[1], into: brick_2x4_axle_holes_5.antistud[3], at: 0.1, flip: false, angle: 270}
+  - {insert: brick_2x4_axle_holes_4.stud[2], into: brick_2x4_axle_holes_5.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: brick_2x4_axle_holes_4.stud[3], into: brick_2x4_axle_holes_5.antistud[4], at: 0.1, flip: false, angle: 270}
+  - {insert: brick_2x4_axle_holes_4.stud[4], into: brick_2x4_axle_holes_5.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: brick_2x4_axle_holes_5.stud[2], into: brick_2x4_axle_holes_7.antistud[4], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_5.stud[4], into: brick_2x4_axle_holes_7.antistud[3], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_5.stud[5], into: brick_2x4_axle_holes_8.antistud[2], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_5.stud[6], into: brick_2x4_axle_holes_8.antistud[4], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_5.stud[7], into: brick_2x4_axle_holes_8.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_5.stud[8], into: brick_2x4_axle_holes_8.antistud[3], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_5.stud[1], into: brick_2x4_axle_holes_7.antistud[2], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_5.stud[3], into: brick_2x4_axle_holes_7.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_1.stud[2], into: brick_2x4_axle_holes_4.antistud[8], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_1.stud[4], into: brick_2x4_axle_holes_4.antistud[7], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_1.stud[1], into: brick_2x4_axle_holes_4.antistud[6], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x4_axle_holes_1.stud[3], into: brick_2x4_axle_holes_4.antistud[5], at: 0.1, flip: false, angle: 90}
+  - {place: brick_2x4_axle_holes_3, pose: {pos: [-1, -2.4, -2], rot: [-0, 90, 0]}}

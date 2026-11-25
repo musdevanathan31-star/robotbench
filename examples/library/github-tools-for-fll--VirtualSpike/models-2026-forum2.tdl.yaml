@@ -31,28 +31,54 @@ parts:
 anchor: p2419_1
 
 connect:
-  - {place: p70681_1, pose: {pos: [3.5, -1.2, 0.5], rot: [-0, -90, 0]}}
-  - {place: p3070b_1, pose: {pos: [1.5, -0.8, 0.5], rot: [0, -0, 0]}}
-  - {place: p54384_1, pose: {pos: [-3, 0, -0.5], rot: [-0, 90, 0]}}
-  - {place: p54383_1, pose: {pos: [3, 0, -0.5], rot: [-0, -90, 0]}}
-  - {place: p2420_1, pose: {pos: [-3.5, -0.4, 1.5], rot: [-0, 90, 0]}}
-  - {place: p3710_1, pose: {pos: [-2, 0, 1.5], rot: [0, -0, 0]}}
-  - {place: p6141_1, pose: {pos: [-0.5, -0.4, 1.5], rot: [0, -0, 0]}}
-  - {place: p54200_1, pose: {pos: [-4.5, 0, 0.5], rot: [-0, 90, 0]}}
-  - {place: p3004_1, pose: {pos: [1.5, -1.6, -1], rot: [-0, -90, 0]}}
-  - {place: p3040b_1, pose: {pos: [0.5, -1.6, -0.5], rot: [180, -0, 180]}}
-  - {place: p6141_2, pose: {pos: [-0.5, -0.8, -0.5], rot: [0, -0, 0]}}
-  - {place: p70681_2, pose: {pos: [-0.5, -1.6, 0.5], rot: [180, -0, 180]}}
-  - {place: p3004_2, pose: {pos: [-1.5, -1.6, -1], rot: [-0, -90, 0]}}
-  - {place: p11211_1, pose: {pos: [0, -1.6, -1.5], rot: [0, -0, 0]}}
-  - {place: p3023b_1, pose: {pos: [-1, -2, -0.5], rot: [0, -0, 0]}}
-  - {place: p54200_2, pose: {pos: [1.5, -1.6, -0.5], rot: [180, -0, 180]}}
-  - {place: p3023b_2, pose: {pos: [0, -1.1, -2.4], rot: [90, -0, 0]}}
-  - {place: p3020_1, pose: {pos: [-0, -2, -2], rot: [0, -0, 0]}}
-  - {place: p3040b_2, pose: {pos: [-0.5, -3.2, -2.5], rot: [-0, 90, 0]}}
-  - {place: p3040b_3, pose: {pos: [0.5, -3.2, -2.5], rot: [-0, -90, 0]}}
-  - {place: p3023b_3, pose: {pos: [-0, -3.6, -2.5], rot: [0, -0, 0]}}
-  - {place: p78666_1, pose: {pos: [-0.5, -3.2, -1.5], rot: [-0, -90, 0]}}
-  - {place: p92947_1, pose: {pos: [-3, -1.6, 1], rot: [0, -0, 0]}}
-  - {place: p92947_2, pose: {pos: [-3, -2.8, 1], rot: [0, -0, 0]}}
+  - {insert: p2419_1.stud[2], into: p6141_2.antistud[1], at: 0.1, flip: false}
+  - {insert: p2419_1.stud[4], into: p3004_2.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p2419_1.stud[6], into: p3004_1.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p2419_1.stud[7], into: p3070b_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p2419_1.stud[8], into: p3040b_1.antistud[2], at: 0.1, flip: false, angle: 90}
+  - {insert: p2419_1.stud[9], into: p3040b_1.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p2419_1.stud[11], into: p11211_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p2419_1.stud[12], into: p11211_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p2419_1.stud[1], into: p92947_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p54384_1.stud[4], into: p2419_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p54384_1.stud[5], into: p2419_1.antistud[5], at: 0.1, flip: false}
+  - {insert: p54384_1.stud[6], into: p2419_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p54384_1.stud[8], into: p2419_1.antistud[4], at: 0.1, flip: false}
+  - {insert: p54384_1.stud[9], into: p2419_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p54383_1.stud[4], into: p2419_1.antistud[10], at: 0.1, flip: false, angle: 180}
+  - {insert: p54383_1.stud[5], into: p2419_1.antistud[7], at: 0.1, flip: false, angle: 180}
+  - {insert: p54383_1.stud[6], into: p2419_1.antistud[9], at: 0.1, flip: false, angle: 180}
+  - {insert: p54383_1.stud[8], into: p2419_1.antistud[6], at: 0.1, flip: false, angle: 180}
+  - {insert: p54383_1.stud[9], into: p2419_1.antistud[8], at: 0.1, flip: false, angle: 180}
+  - {insert: p3004_2.stud[1], into: p3023b_1.antistud[2], at: 0.1, flip: false, angle: 90}
+  - {insert: p3004_2.stud[2], into: p3020_1.antistud[4], at: 0.1, flip: false, angle: 90}
+  - {insert: p3004_1.stud[1], into: p54200_2.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p3004_1.stud[2], into: p3020_1.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p11211_1.stud[1], into: p3023b_2.antistud[2], at: 0.1, flip: false}
+  - {insert: p11211_1.stud[2], into: p3023b_2.antistud[3], at: 0.1, flip: false}
+  - {insert: p11211_1.stud[3], into: p3020_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p11211_1.stud[4], into: p3020_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p2420_1.stud[3], into: p92947_1.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: p2420_1.stud[4], into: p92947_1.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p2420_1.stud[5], into: p92947_1.antistud[4], at: 0.1, flip: false, angle: 270}
+  - {insert: p92947_1.stud[1], into: p92947_2.antistud[1], at: 0.1, flip: false}
+  - {insert: p92947_1.stud[2], into: p92947_2.antistud[2], at: 0.1, flip: false}
+  - {insert: p92947_1.stud[3], into: p92947_2.antistud[3], at: 0.1, flip: false}
+  - {insert: p92947_1.stud[4], into: p92947_2.antistud[4], at: 0.1, flip: false}
+  - {insert: p54384_1.stud[3], into: p2420_1.antistud[4], at: 0.1, flip: false, angle: 90}
+  - {insert: p54384_1.stud[2], into: p54200_1.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p54383_1.stud[1], into: p70681_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p54383_1.stud[2], into: p70681_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p3023b_1.stud[3], into: p78666_1.antistud[3], at: 0.1, flip: false, angle: 270}
+  - {insert: p3020_1.stud[3], into: p78666_1.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p3020_1.stud[5], into: p3040b_3.antistud[1], at: 0.1, flip: false, angle: 180}
+  - {insert: p3020_1.stud[6], into: p3040b_3.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: p3020_1.stud[7], into: p3040b_2.antistud[2], at: 0.1, flip: false}
+  - {insert: p3020_1.stud[8], into: p3040b_2.antistud[1], at: 0.1, flip: false}
+  - {insert: p3710_1.stud[4], into: p2420_1.antistud[3], at: 0.1, flip: false, angle: 90}
+  - {insert: p3710_1.stud[5], into: p2420_1.antistud[5], at: 0.1, flip: false, angle: 90}
+  - {insert: p3040b_3.stud[1], into: p3023b_3.antistud[3], at: 0.1, flip: false, angle: 180}
+  - {insert: p3040b_2.stud[1], into: p3023b_3.antistud[2], at: 0.1, flip: false}
+  - {insert: p3710_1.stud[7], into: p6141_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p6141_1.stud[1], into: p70681_2.antistud[3], at: 0.1, flip: false, angle: 90}
   - {place: p2419_1, pose: {pos: [0, -0.4, -0.5], rot: [0, -0, 0]}}

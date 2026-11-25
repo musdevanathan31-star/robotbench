@@ -182,13 +182,197 @@ parts:
   tile_1x1_round_5: {part: tile-1x1-round, color: tan}
   p6141_10: {part: ldraw:6141, color: white}
 
-anchor: frame_7x11_1
+anchor: p3456_1
 
 connect:
+  - {insert: p3021_1.stud[4], into: p3456_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p3021_1.stud[5], into: p3456_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p3021_1.stud[6], into: p3456_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p3021_2.stud[1], into: p3456_1.antistud[71], at: 0.1, flip: false}
+  - {insert: p3021_2.stud[2], into: p3456_1.antistud[72], at: 0.1, flip: false}
+  - {insert: p3021_2.stud[3], into: p3456_1.antistud[73], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[3], into: brick_2x2_round_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[17], into: brick_2x2_round_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[4], into: brick_2x2_round_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[18], into: brick_2x2_round_1.antistud[4], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[27], into: p38583_1.antistud[1], at: 0.1, flip: false, angle: 45}
+  - {insert: p3456_1.stud[59], into: p11833_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[73], into: p11833_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[46], into: p11833_1.antistud[4], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[47], into: p11833_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[60], into: plate_2x2_jumper_1.antistud[4], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[61], into: plate_2x2_jumper_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[62], into: p11833_1.antistud[7], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[74], into: plate_2x2_jumper_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[75], into: plate_2x2_jumper_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[76], into: p11833_1.antistud[8], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[11], into: tile_1x1_round_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[6], into: p3002_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[20], into: p3002_1.antistud[4], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[7], into: p3002_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[8], into: p3002_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[21], into: p3002_1.antistud[5], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[22], into: p3002_1.antistud[6], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[83], into: plate_2x2_round_axle_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[84], into: plate_2x2_round_axle_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p3710_2.stud[4], into: p3456_1.antistud[57], at: 0.1, flip: false, angle: 90}
+  - {insert: p3710_2.stud[5], into: p3456_1.antistud[43], at: 0.1, flip: false, angle: 90}
+  - {insert: p3710_2.stud[6], into: p3456_1.antistud[29], at: 0.1, flip: false, angle: 90}
+  - {insert: p3710_2.stud[7], into: p3456_1.antistud[15], at: 0.1, flip: false, angle: 90}
+  - {insert: p3456_1.stud[10], into: p6141_2.antistud[1], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[24], into: tile_1x1_round_2.antistud[1], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[13], into: p3456_1.antistud[4], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[16], into: p3456_1.antistud[7], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[17], into: p3456_1.antistud[8], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[18], into: p3456_1.antistud[9], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[19], into: p3456_1.antistud[10], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[22], into: p3456_1.antistud[13], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[23], into: p3456_1.antistud[14], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[1], into: p3456_1.antistud[74], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[4], into: p3456_1.antistud[77], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[5], into: p3456_1.antistud[78], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[6], into: p3456_1.antistud[79], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[7], into: p3456_1.antistud[80], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[10], into: p3456_1.antistud[83], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[11], into: p3456_1.antistud[84], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[15], into: p3456_1.antistud[6], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[20], into: p3456_1.antistud[11], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[3], into: p3456_1.antistud[76], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[8], into: p3456_1.antistud[81], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[14], into: p3456_1.antistud[5], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[21], into: p3456_1.antistud[12], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[2], into: p3456_1.antistud[75], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[9], into: p3456_1.antistud[82], at: 0.1, flip: false}
+  - {insert: p3456_1.stud[51], into: p3020_1.antistud[5], at: 0.1, flip: false, angle: 270}
+  - {insert: p3456_1.stud[52], into: p3020_1.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p3456_1.stud[65], into: p3020_1.antistud[6], at: 0.1, flip: false, angle: 270}
+  - {insert: p3456_1.stud[66], into: p3020_1.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: p3456_1.stud[79], into: p3020_1.antistud[7], at: 0.1, flip: false, angle: 270}
+  - {insert: p3456_1.stud[80], into: p3020_1.antistud[3], at: 0.1, flip: false, angle: 270}
+  - {insert: p3021_1.stud[3], into: p60479_1.antistud[14], at: 0.1, flip: false}
+  - {insert: p3021_1.stud[1], into: p60479_1.antistud[12], at: 0.1, flip: false}
+  - {insert: p3021_1.stud[2], into: p60479_1.antistud[13], at: 0.1, flip: false}
+  - {insert: p89678_6.stud[1], into: p3021_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p3021_2.stud[6], into: p2445_3.antistud[3], at: 0.1, flip: false}
+  - {insert: p3021_2.stud[4], into: p2445_3.antistud[1], at: 0.1, flip: false}
+  - {insert: p3021_2.stud[5], into: p2445_3.antistud[2], at: 0.1, flip: false}
+  - {insert: p89678_9.stud[1], into: p3021_2.antistud[1], at: 0.1, flip: false}
+  - {insert: brick_2x2_round_1.stud[3], into: p15571_1.antistud[3], at: 0.1, flip: false}
+  - {insert: brick_2x2_round_1.stud[4], into: p15571_1.antistud[1], at: 0.1, flip: false}
+  - {insert: brick_2x2_round_1.stud[1], into: p3005_1.antistud[1], at: 0.1, flip: false}
+  - {insert: brick_2x2_round_1.stud[2], into: p6541_1.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p38583_1.stud[1], into: p63864_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p11833_1.stud[1], into: p6141_5.antistud[1], at: 0.1, flip: false}
+  - {insert: p11833_1.stud[2], into: tile_1x1_round_3.antistud[1], at: 0.1, flip: false}
+  - {insert: p11833_1.stud[6], into: p6141_4.antistud[1], at: 0.1, flip: false}
+  - {insert: p2445_3.stud[5], into: p11833_1.antistud[5], at: 0.1, flip: false}
+  - {insert: p11833_1.stud[3], into: p6141_3.antistud[1], at: 0.1, flip: false}
+  - {insert: p11833_1.stud[5], into: tile_1x1_round_4.antistud[1], at: 0.1, flip: false}
+  - {insert: p11833_1.stud[7], into: p3024_2.antistud[1], at: 0.1, flip: false, angle: 315}
+  - {insert: p2445_3.stud[4], into: p11833_1.antistud[6], at: 0.1, flip: false}
+  - {insert: plate_2x2_jumper_1.stud[1], into: p3024_1.antistud[1], at: 0.1, flip: false, angle: 315}
+  - {insert: p3002_1.stud[4], into: p4490_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p3002_1.stud[6], into: p4490_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p3002_1.stud[5], into: p49307_1.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p3002_1.stud[2], into: p3040b_1.antistud[2], at: 0.1, flip: false, angle: 90}
+  - {insert: p3002_1.stud[3], into: p54200_4.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p3002_1.stud[1], into: p54200_3.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: plate_2x2_round_axle_1.stud[1], into: plate_2x2_round_axle_2.antistud[1], at: 0.1, flip: false}
+  - {insert: plate_2x2_round_axle_1.stud[2], into: plate_2x2_round_axle_2.antistud[2], at: 0.1, flip: false}
+  - {insert: plate_2x2_round_axle_1.stud[3], into: plate_2x2_round_axle_2.antistud[3], at: 0.1, flip: false}
+  - {insert: plate_2x2_round_axle_1.stud[4], into: plate_2x2_round_axle_2.antistud[4], at: 0.1, flip: false}
+  - {insert: p3021_3.stud[2], into: plate_2x2_round_axle_1.antistud[4], at: 0.1, flip: false}
+  - {insert: p3021_3.stud[1], into: plate_2x2_round_axle_1.antistud[3], at: 0.1, flip: false}
+  - {insert: axle_3_stud_1.axle, into: plate_2x2_round_axle_1.hole[1], at: 0.389, flip: false, spin: 180}
+  - {insert: p89678_7.stud[1], into: p3710_2.antistud[7], at: 0.1, flip: false, angle: 270}
+  - {insert: p89678_8.stud[1], into: p3710_2.antistud[5], at: 0.1, flip: false, angle: 270}
+  - {insert: p2445_1.stud[10], into: p3623_1.antistud[5], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[11], into: p3623_1.antistud[4], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[12], into: p3623_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[4], into: p60479_1.antistud[18], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[5], into: p60479_1.antistud[19], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[6], into: p60479_1.antistud[20], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[1], into: p60479_1.antistud[15], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[2], into: p60479_1.antistud[16], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[3], into: p60479_1.antistud[17], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[7], into: p60479_1.antistud[21], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[8], into: p60479_1.antistud[22], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[9], into: p60479_1.antistud[23], at: 0.1, flip: false}
+  - {insert: p2445_1.stud[24], into: p3666_1.antistud[11], at: 0.1, flip: false, angle: 270}
+  - {insert: p89678_1.stud[1], into: p2445_1.antistud[12], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[22], into: p3021_3.antistud[1], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[23], into: p3021_3.antistud[2], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[24], into: p3021_3.antistud[3], at: 0.1, flip: false}
+  - {insert: p89678_4.stud[1], into: p2445_2.antistud[12], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[16], into: p2445_3.antistud[7], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[17], into: p2445_3.antistud[8], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[18], into: p2445_3.antistud[9], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[13], into: p2445_3.antistud[4], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[14], into: p2445_3.antistud[5], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[15], into: p2445_3.antistud[6], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[19], into: p2445_3.antistud[10], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[20], into: p2445_3.antistud[11], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[21], into: p2445_3.antistud[12], at: 0.1, flip: false}
+  - {insert: p2445_2.stud[12], into: p3666_1.antistud[6], at: 0.1, flip: false, angle: 270}
+  - {insert: p3020_1.stud[1], into: p87079_1.antistud[8], at: 0.1, flip: false}
+  - {insert: p3020_1.stud[2], into: p87079_1.antistud[7], at: 0.1, flip: false}
+  - {insert: p3020_1.stud[3], into: p87079_1.antistud[6], at: 0.1, flip: false}
+  - {insert: p3020_1.stud[4], into: p87079_1.antistud[5], at: 0.1, flip: false}
+  - {insert: p3020_1.stud[5], into: p87079_1.antistud[4], at: 0.1, flip: false}
+  - {insert: p3020_1.stud[6], into: p87079_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p3020_1.stud[7], into: p87079_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p3020_1.stud[8], into: p87079_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p2445_3.stud[9], into: p3020_1.antistud[8], at: 0.1, flip: false, angle: 270}
+  - {insert: p2445_3.stud[10], into: p3020_1.antistud[4], at: 0.1, flip: false, angle: 270}
+  - {insert: p60479_1.stud[20], into: p6141_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p89678_6.pin, into: frame_7x11_2.hole[9], at: 0.5, flip: true, angle: 90}
+  - {insert: p3623_2.stud[3], into: p2445_3.antistud[15], at: 0.1, flip: false}
+  - {insert: p3623_2.stud[4], into: p2445_3.antistud[14], at: 0.1, flip: false}
+  - {insert: p3623_2.stud[5], into: p2445_3.antistud[13], at: 0.1, flip: false}
+  - {insert: p60479_2.stud[15], into: p2445_3.antistud[19], at: 0.1, flip: false}
+  - {insert: p60479_2.stud[16], into: p2445_3.antistud[20], at: 0.1, flip: false}
+  - {insert: p60479_2.stud[17], into: p2445_3.antistud[21], at: 0.1, flip: false}
+  - {insert: p60479_2.stud[12], into: p2445_3.antistud[16], at: 0.1, flip: false}
+  - {insert: p60479_2.stud[13], into: p2445_3.antistud[17], at: 0.1, flip: false}
+  - {insert: p60479_2.stud[14], into: p2445_3.antistud[18], at: 0.1, flip: false}
+  - {insert: p60479_2.stud[18], into: p2445_3.antistud[22], at: 0.1, flip: false}
+  - {insert: p60479_2.stud[19], into: p2445_3.antistud[23], at: 0.1, flip: false}
+  - {insert: p60479_2.stud[20], into: p2445_3.antistud[24], at: 0.1, flip: false}
+  - {insert: p89678_9.pin, into: frame_7x11_2.hole[21], at: 0.5, flip: true, angle: 90}
+  - {insert: p3005_1.stud[1], into: p54200_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p6541_1.stud[1], into: p54200_2.antistud[1], at: 0.1, flip: false}
+  - {insert: p4490_1.stud[2], into: p3023b_1.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: p3040b_1.stud[1], into: p3023b_1.antistud[3], at: 0.1, flip: false, angle: 180}
+  - {insert: p60479_2.stud[21], into: p3021_3.antistud[4], at: 0.1, flip: false}
+  - {insert: p60479_2.stud[22], into: p3021_3.antistud[5], at: 0.1, flip: false}
+  - {insert: p60479_2.stud[23], into: p3021_3.antistud[6], at: 0.1, flip: false}
+  - {insert: axle_3_stud_1.axle, into: angle_connector_3_1.hole[2], at: 1.5, flip: true, angle: 270}
+  - {insert: axle_3_stud_1.axle, into: p15460_1.hole[1], at: 2.5, flip: true, angle: 180}
+  - {insert: p89678_7.pin, into: frame_7x11_2.hole[13], at: 0.5, flip: true, angle: 90}
+  - {insert: p89678_8.pin, into: frame_7x11_2.hole[17], at: 0.5, flip: true, angle: 90}
+  - {insert: p3710_1.stud[4], into: p3666_1.antistud[7], at: 0.1, flip: false}
+  - {insert: p3710_1.stud[5], into: p3666_1.antistud[8], at: 0.1, flip: false}
+  - {insert: p3710_1.stud[6], into: p3666_1.antistud[9], at: 0.1, flip: false}
+  - {insert: p3710_1.stud[7], into: p3666_1.antistud[10], at: 0.1, flip: false}
+  - {insert: p89678_1.pin, into: frame_7x11_1.hole[9], at: 0.5, flip: true, angle: 90}
+  - {insert: p89678_4.pin, into: frame_7x11_1.hole[21], at: 0.5, flip: true, angle: 90}
+  - {insert: p89678_12.pin, into: frame_7x11_2.hole[16], at: 0.5, flip: true, angle: 180}
+  - {insert: p89678_13.pin, into: frame_7x11_2.hole[12], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_2.c, into: frame_7x11_2.hole[1], at: 0.5, flip: false}
+  - {insert: p89678_11.pin, into: frame_7x11_2.hole[20], at: 0.5, flip: true, angle: 180}
+  - {insert: p89678_10.pin, into: frame_7x11_2.hole[25], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_6.b, into: frame_7x11_2.hole[31], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_3_friction_3.c, into: frame_7x11_2.hole[7], at: 0.5, flip: false}
+  - {insert: pin_friction_8.a, into: frame_7x11_2.hole[2], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_friction_7.a, into: frame_7x11_2.hole[6], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_friction_5.b, into: frame_7x11_2.hole[27], at: 0.5, flip: false, angle: 90}
+  - {insert: p89678_10.stud[1], into: p3623_2.antistud[5], at: 0.1, flip: false}
+  - {insert: p89678_5.stud[1], into: p60479_2.antistud[23], at: 0.1, flip: false}
+  - {insert: p89678_2.stud[1], into: p3710_1.antistud[7], at: 0.1, flip: false, angle: 270}
+  - {insert: p89678_3.stud[1], into: p3710_1.antistud[5], at: 0.1, flip: false, angle: 270}
   - {insert: p89678_15.pin, into: frame_7x11_1.hole[16], at: 0.5, flip: true, angle: 180}
   - {insert: p89678_16.pin, into: frame_7x11_1.hole[12], at: 0.5, flip: true, angle: 180}
   - {insert: p89678_3.pin, into: frame_7x11_1.hole[17], at: 0.5, flip: true, angle: 90}
-  - {insert: p89678_4.pin, into: frame_7x11_1.hole[21], at: 0.5, flip: true, angle: 90}
   - {insert: p89678_14.pin, into: frame_7x11_1.hole[20], at: 0.5, flip: true, angle: 180}
   - {insert: p89678_2.pin, into: frame_7x11_1.hole[13], at: 0.5, flip: true, angle: 90}
   - {insert: p89678_5.pin, into: frame_7x11_1.hole[25], at: 0.5, flip: true, angle: 90}
@@ -198,7 +382,20 @@ connect:
   - {insert: pin_friction_4.a, into: frame_7x11_1.hole[2], at: 0.5, flip: false, angle: 90}
   - {insert: pin_friction_2.b, into: frame_7x11_1.hole[31], at: 0.5, flip: false, angle: 90}
   - {insert: pin_3_friction_5.c, into: frame_7x11_1.hole[1], at: 0.5, flip: true, angle: 180}
-  - {insert: p89678_1.pin, into: frame_7x11_1.hole[9], at: 0.5, flip: true, angle: 90}
+  - {insert: p89678_12.stud[1], into: p3001_3.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p89678_13.stud[1], into: p3001_4.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: pin_3_friction_2.b, into: p6541_3.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_2.a, into: p6541_2.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: p89678_11.stud[1], into: p3001_1.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: pin_friction_6.a, into: frame_11x15_1.hole[38], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_3_friction_3.a, into: p6541_4.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_3.b, into: p6541_5.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_8.b, into: beam_15_2.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_7.b, into: beam_15_1.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_5.a, into: frame_11x15_1.hole[42], at: 0.5, flip: false, angle: 180}
+  - {insert: p89678_15.stud[1], into: p3001_7.antistud[5], at: 0.1, flip: false, angle: 90}
+  - {insert: p89678_16.stud[1], into: p3001_5.antistud[5], at: 0.1, flip: false, angle: 90}
+  - {insert: p89678_14.stud[1], into: p3001_8.antistud[5], at: 0.1, flip: false, angle: 90}
   - {insert: pin_3_friction_4.a, into: p6541_6.hole[1], at: 0.5, flip: false, angle: 90}
   - {insert: pin_3_friction_4.b, into: p6541_7.hole[1], at: 0.5, flip: false, angle: 90}
   - {insert: pin_friction_1.a, into: frame_11x15_1.hole[5], at: 0.5, flip: false, angle: 180}
@@ -207,41 +404,135 @@ connect:
   - {insert: pin_friction_2.a, into: frame_11x15_1.hole[1], at: 0.5, flip: false, angle: 180}
   - {insert: pin_3_friction_5.a, into: p6541_8.hole[1], at: 0.5, flip: false, angle: 90}
   - {insert: pin_3_friction_5.b, into: p6541_9.hole[1], at: 0.5, flip: false, angle: 90}
+  - {insert: p3001_3.stud[1], into: p3001_2.antistud[6], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_3.stud[2], into: p3001_2.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_3.stud[5], into: p3001_2.antistud[7], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_3.stud[6], into: p3001_2.antistud[3], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_3.stud[7], into: p13548_1.antistud[2], at: 0.1, flip: false, angle: 90}
+  - {insert: p3001_3.stud[8], into: p13548_1.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p3001_3.stud[3], into: p3039_1.antistud[4], at: 0.1, flip: false, angle: 90}
+  - {insert: p3001_3.stud[4], into: p3039_1.antistud[2], at: 0.1, flip: false, angle: 90}
+  - {insert: p6082_1.stud[24], into: p3001_3.antistud[4], at: 0.1, flip: false, angle: 270}
+  - {insert: p3795_1.stud[4], into: p3001_3.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: p3795_1.stud[10], into: p3001_3.antistud[3], at: 0.1, flip: false, angle: 270}
+  - {insert: p6082_1.stud[23], into: p3001_3.antistud[8], at: 0.1, flip: false, angle: 270}
+  - {insert: p3795_1.stud[3], into: p3001_3.antistud[6], at: 0.1, flip: false, angle: 270}
+  - {insert: p3795_1.stud[9], into: p3001_3.antistud[7], at: 0.1, flip: false, angle: 270}
+  - {insert: p6082_1.stud[22], into: p3001_4.antistud[4], at: 0.1, flip: false, angle: 270}
+  - {insert: p3795_1.stud[8], into: p3001_4.antistud[3], at: 0.1, flip: false, angle: 270}
+  - {insert: p6082_1.stud[21], into: p3001_4.antistud[8], at: 0.1, flip: false, angle: 270}
+  - {insert: p3795_1.stud[7], into: p3001_4.antistud[7], at: 0.1, flip: false, angle: 270}
+  - {insert: p3795_1.stud[2], into: p3001_4.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: p3795_1.stud[1], into: p3001_4.antistud[6], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_4.stud[3], into: p13548_1.antistud[3], at: 0.1, flip: false, angle: 90}
+  - {insert: p3001_4.stud[1], into: p3001_2.antistud[8], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_4.stud[2], into: p3001_2.antistud[4], at: 0.1, flip: false, angle: 270}
+  - {insert: p6541_3.stud[1], into: p3022_1.antistud[2], at: 0.1, flip: false, angle: 90}
+  - {insert: p6082_1.stud[35], into: p6541_3.antistud[1], at: 0.1, flip: false}
+  - {insert: p6541_2.stud[1], into: p3022_1.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p6082_1.stud[29], into: p6541_2.antistud[1], at: 0.1, flip: false}
+  - {insert: p3001_1.stud[7], into: p3039_1.antistud[3], at: 0.1, flip: false, angle: 90}
+  - {insert: p3001_1.stud[8], into: p3039_1.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p3001_1.stud[2], into: slope_1x2_1.antistud[1], at: 0.1, flip: false, angle: 180}
+  - {insert: p3001_1.stud[3], into: slope_1x2_1.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: p6082_1.stud[26], into: p3001_1.antistud[4], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_1.stud[5], into: p3001_2.antistud[5], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_1.stud[6], into: p3001_2.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p3795_1.stud[6], into: p3001_1.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: p3795_1.stud[12], into: p3001_1.antistud[3], at: 0.1, flip: false, angle: 270}
+  - {insert: p6082_1.stud[25], into: p3001_1.antistud[8], at: 0.1, flip: false, angle: 270}
+  - {insert: p3795_1.stud[5], into: p3001_1.antistud[6], at: 0.1, flip: false, angle: 270}
+  - {insert: p3795_1.stud[11], into: p3001_1.antistud[7], at: 0.1, flip: false, angle: 270}
   - {insert: pin_friction_13.b, into: frame_11x15_1.hole[7], at: 0.5, flip: false, angle: 270}
   - {insert: pin_friction_9.a, into: frame_11x15_1.hole[22], at: 0.5, flip: false, angle: 180}
   - {insert: pin_friction_10.a, into: frame_11x15_1.hole[9], at: 0.5, flip: false}
   - {insert: pin_friction_12.a, into: frame_11x15_1.hole[23], at: 0.5, flip: false, angle: 270}
-  - {insert: pin_friction_6.a, into: frame_11x15_1.hole[38], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_friction_5.a, into: frame_11x15_1.hole[42], at: 0.5, flip: false, angle: 180}
   - {insert: pin_3_friction_1.b, into: frame_11x15_1.hole[26], at: 0.5, flip: false}
   - {insert: pin_friction_11.a, into: frame_11x15_1.hole[46], at: 0.5, flip: false}
-  - {insert: pin_friction_7.b, into: beam_15_1.hole[1], at: 0.5, flip: true}
-  - {insert: pin_friction_8.b, into: beam_15_2.hole[1], at: 0.5, flip: true}
+  - {insert: p6541_4.stud[1], into: p6082_1.antistud[29], at: 0.1, flip: false}
+  - {insert: p6541_5.stud[1], into: p6082_1.antistud[35], at: 0.1, flip: false}
+  - {insert: p3001_7.stud[1], into: p3001_6.antistud[6], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_7.stud[2], into: p3001_6.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_7.stud[5], into: p3001_6.antistud[7], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_7.stud[6], into: p3001_6.antistud[3], at: 0.1, flip: false, angle: 270}
+  - {insert: p6082_2.stud[23], into: p3001_7.antistud[8], at: 0.1, flip: false, angle: 270}
+  - {insert: p6082_2.stud[24], into: p3001_7.antistud[4], at: 0.1, flip: false, angle: 270}
+  - {insert: p3795_2.stud[3], into: p3001_7.antistud[3], at: 0.1, flip: false, angle: 90}
+  - {insert: p3795_2.stud[4], into: p3001_7.antistud[7], at: 0.1, flip: false, angle: 90}
+  - {insert: p3795_2.stud[9], into: p3001_7.antistud[2], at: 0.1, flip: false, angle: 90}
+  - {insert: p3795_2.stud[10], into: p3001_7.antistud[6], at: 0.1, flip: false, angle: 90}
+  - {insert: p3001_7.stud[3], into: p3039_2.antistud[4], at: 0.1, flip: false, angle: 90}
+  - {insert: p3001_7.stud[4], into: p3039_2.antistud[2], at: 0.1, flip: false, angle: 90}
+  - {insert: p3001_7.stud[7], into: p13548_2.antistud[2], at: 0.1, flip: false, angle: 90}
+  - {insert: p3001_7.stud[8], into: p13548_2.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p6082_2.stud[25], into: p3001_5.antistud[8], at: 0.1, flip: false, angle: 270}
+  - {insert: p6082_2.stud[26], into: p3001_5.antistud[4], at: 0.1, flip: false, angle: 270}
+  - {insert: p3795_2.stud[1], into: p3001_5.antistud[3], at: 0.1, flip: false, angle: 90}
+  - {insert: p3795_2.stud[2], into: p3001_5.antistud[7], at: 0.1, flip: false, angle: 90}
+  - {insert: p3795_2.stud[7], into: p3001_5.antistud[2], at: 0.1, flip: false, angle: 90}
+  - {insert: p3795_2.stud[8], into: p3001_5.antistud[6], at: 0.1, flip: false, angle: 90}
+  - {insert: p3001_5.stud[2], into: slope_1x2_2.antistud[1], at: 0.1, flip: false, angle: 180}
+  - {insert: p3001_5.stud[3], into: slope_1x2_2.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: p3001_5.stud[7], into: p3039_2.antistud[3], at: 0.1, flip: false, angle: 90}
+  - {insert: p3001_5.stud[8], into: p3039_2.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p3001_5.stud[5], into: p3001_6.antistud[5], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_5.stud[6], into: p3001_6.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_8.stud[1], into: p3001_6.antistud[8], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_8.stud[2], into: p3001_6.antistud[4], at: 0.1, flip: false, angle: 270}
+  - {insert: p6082_2.stud[21], into: p3001_8.antistud[8], at: 0.1, flip: false, angle: 270}
+  - {insert: p6082_2.stud[22], into: p3001_8.antistud[4], at: 0.1, flip: false, angle: 270}
+  - {insert: p3795_2.stud[5], into: p3001_8.antistud[3], at: 0.1, flip: false, angle: 90}
+  - {insert: p3795_2.stud[6], into: p3001_8.antistud[7], at: 0.1, flip: false, angle: 90}
+  - {insert: p3795_2.stud[11], into: p3001_8.antistud[2], at: 0.1, flip: false, angle: 90}
+  - {insert: p3795_2.stud[12], into: p3001_8.antistud[6], at: 0.1, flip: false, angle: 90}
+  - {insert: p3001_8.stud[3], into: p13548_2.antistud[3], at: 0.1, flip: false, angle: 90}
+  - {insert: p6541_6.stud[1], into: p6082_2.antistud[34], at: 0.1, flip: false, angle: 180}
+  - {insert: p6541_7.stud[1], into: p6082_2.antistud[40], at: 0.1, flip: false, angle: 180}
+  - {insert: p6541_8.stud[1], into: p3022_2.antistud[2], at: 0.1, flip: false, angle: 90}
+  - {insert: p6082_2.stud[34], into: p6541_8.antistud[1], at: 0.1, flip: false, angle: 180}
+  - {insert: p6541_9.stud[1], into: p3022_2.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p6082_2.stud[40], into: p6541_9.antistud[1], at: 0.1, flip: false, angle: 180}
+  - {insert: p3001_2.stud[2], into: p3069b_1.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p3001_2.stud[6], into: p3069b_1.antistud[2], at: 0.1, flip: false, angle: 90}
+  - {insert: p6082_1.stud[32], into: p3795_1.antistud[12], at: 0.1, flip: false}
+  - {insert: p6082_1.stud[38], into: p3795_1.antistud[6], at: 0.1, flip: false}
+  - {insert: p6082_1.stud[31], into: p3795_1.antistud[7], at: 0.1, flip: false}
+  - {insert: p6082_1.stud[37], into: p3795_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p6082_1.stud[16], into: p54200_5.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p6082_1.stud[13], into: p3024_4.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p6082_1.stud[11], into: p3024_5.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p6082_1.stud[14], into: p3023b_2.antistud[3], at: 0.1, flip: false}
+  - {insert: p6082_1.stud[15], into: p3023b_2.antistud[2], at: 0.1, flip: false}
+  - {insert: p6082_1.stud[27], into: p3024_3.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p6082_1.stud[20], into: p54200_6.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p6082_1.stud[30], into: p3022_1.antistud[3], at: 0.1, flip: false, angle: 90}
+  - {insert: p6082_1.stud[36], into: p3022_1.antistud[4], at: 0.1, flip: false, angle: 90}
   - {insert: pin_friction_13.a, into: beam_13_1.hole[12], at: 0.5, flip: true, angle: 306.87}
   - {insert: pin_friction_9.b, into: beam_11_2.hole[1], at: 0.5, flip: false, angle: 306.87}
   - {insert: pin_friction_10.b, into: beam_11_2.hole[11], at: 0.5, flip: false, angle: 126.87}
   - {insert: pin_friction_12.b, into: beam_11_3.hole[1], at: 0.5, flip: false, angle: 185.6}
-  - {insert: pin_friction_6.b, into: frame_7x11_2.hole[31], at: 0.5, flip: false, angle: 90}
-  - {insert: pin_friction_5.b, into: frame_7x11_2.hole[27], at: 0.5, flip: false, angle: 90}
   - {insert: pin_3_friction_1.a, into: beam_13_1.hole[2], at: 0.5, flip: true, angle: 216.87}
   - {insert: pin_3_friction_1.c, into: beam_11_1.hole[1], at: 0.5, flip: false, angle: 53.13}
   - {insert: pin_friction_11.b, into: beam_11_1.hole[11], at: 0.5, flip: false, angle: 53.13}
-  - {insert: pin_friction_7.a, into: frame_7x11_2.hole[6], at: 0.5, flip: false, angle: 90}
-  - {insert: pin_friction_8.a, into: frame_7x11_2.hole[2], at: 0.5, flip: false, angle: 90}
+  - {insert: p3001_6.stud[2], into: p3069b_2.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p3001_6.stud[6], into: p3069b_2.antistud[2], at: 0.1, flip: false, angle: 90}
+  - {insert: p6082_2.stud[31], into: p3795_2.antistud[6], at: 0.1, flip: false, angle: 180}
+  - {insert: p6082_2.stud[32], into: p3795_2.antistud[1], at: 0.1, flip: false, angle: 180}
+  - {insert: p6082_2.stud[37], into: p3795_2.antistud[12], at: 0.1, flip: false, angle: 180}
+  - {insert: p6082_2.stud[38], into: p3795_2.antistud[7], at: 0.1, flip: false, angle: 180}
+  - {insert: p6082_2.stud[27], into: p3024_6.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p6082_2.stud[20], into: p54200_7.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p6082_2.stud[33], into: p3022_2.antistud[4], at: 0.1, flip: false, angle: 270}
+  - {insert: p6082_2.stud[39], into: p3022_2.antistud[3], at: 0.1, flip: false, angle: 270}
+  - {insert: p6082_2.stud[13], into: p3024_7.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p6082_2.stud[14], into: p3023b_3.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: p6082_2.stud[15], into: p3023b_3.antistud[3], at: 0.1, flip: false, angle: 180}
+  - {insert: p6082_2.stud[16], into: p54200_8.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p6082_2.stud[11], into: p3024_8.antistud[1], at: 0.1, flip: false, angle: 270}
   - {insert: pin_friction_15.b, into: beam_13_1.hole[5], at: 0.5, flip: true, angle: 306.87}
   - {insert: pin_friction_16.b, into: beam_13_1.hole[6], at: 0.5, flip: true, angle: 306.87}
   - {insert: pin_friction_14.b, into: beam_13_1.hole[11], at: 0.5, flip: true, angle: 306.87}
   - {insert: axle_8_stop_1.axle, into: beam_13_1.hole[1], at: 0.5, flip: false, angle: 345.522}
-  - {insert: p89678_12.pin, into: frame_7x11_2.hole[16], at: 0.5, flip: true, angle: 180}
-  - {insert: p89678_13.pin, into: frame_7x11_2.hole[12], at: 0.5, flip: true, angle: 180}
-  - {insert: pin_3_friction_2.c, into: frame_7x11_2.hole[1], at: 0.5, flip: false}
-  - {insert: p89678_11.pin, into: frame_7x11_2.hole[20], at: 0.5, flip: true, angle: 180}
-  - {insert: p89678_10.pin, into: frame_7x11_2.hole[25], at: 0.5, flip: true, angle: 90}
-  - {insert: p89678_8.pin, into: frame_7x11_2.hole[17], at: 0.5, flip: true, angle: 90}
-  - {insert: p89678_9.pin, into: frame_7x11_2.hole[21], at: 0.5, flip: true, angle: 90}
-  - {insert: p89678_6.pin, into: frame_7x11_2.hole[9], at: 0.5, flip: true, angle: 90}
-  - {insert: p89678_7.pin, into: frame_7x11_2.hole[13], at: 0.5, flip: true, angle: 90}
-  - {insert: pin_3_friction_3.c, into: frame_7x11_2.hole[7], at: 0.5, flip: false}
   - {insert: pin_friction_15.a, into: panel_3x11_1.hole[34], at: 0.5, flip: true, angle: 126.87}
   - {insert: pin_friction_16.a, into: panel_3x11_1.hole[30], at: 0.5, flip: true, angle: 126.87}
   - {insert: pin_friction_14.a, into: panel_3x11_1.hole[10], at: 0.5, flip: true, angle: 126.87}
@@ -251,10 +542,6 @@ connect:
   - {insert: axle_8_stop_1.axle, into: p80286_1.hole[6], at: 5.5, flip: false, angle: 180}
   - {insert: axle_8_stop_1.axle, into: cross_block_1x3_1.hole[1], at: 6.5, flip: true}
   - {insert: axle_8_stop_1.axle, into: beam_1_1.hole[1], at: 7.5, flip: false, angle: 165.522}
-  - {insert: pin_3_friction_2.b, into: p6541_3.hole[1], at: 0.5, flip: true, angle: 270}
-  - {insert: pin_3_friction_2.a, into: p6541_2.hole[1], at: 0.5, flip: true, angle: 270}
-  - {insert: pin_3_friction_3.a, into: p6541_4.hole[1], at: 0.5, flip: true, angle: 270}
-  - {insert: pin_3_friction_3.b, into: p6541_5.hole[1], at: 0.5, flip: true, angle: 270}
   - {insert: pin_friction_18.b, into: panel_3x11_1.hole[27], at: 0.5, flip: true, angle: 126.87}
   - {insert: pin_friction_17.b, into: panel_3x11_1.hole[31], at: 0.5, flip: true, angle: 126.87}
   - {insert: pin_friction_19.b, into: panel_3x11_1.hole[7], at: 0.5, flip: true, angle: 126.87}
@@ -264,6 +551,18 @@ connect:
   - {insert: pin_friction_18.a, into: p3895_1.hole[6], at: 0.5, flip: false, angle: 53.13}
   - {insert: p32556_1.c, into: p3895_1.hole[8], at: 0.5, flip: false, angle: 323.13}
   - {insert: pin_friction_19.a, into: p3895_1.hole[11], at: 0.5, flip: false, angle: 53.13}
+  - {insert: p3895_1.stud[8], into: p3010_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p3895_1.stud[7], into: p3010_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p3895_1.stud[6], into: p3010_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p3895_1.stud[1], into: p3010_1.antistud[4], at: 0.1, flip: false}
+  - {insert: p3895_1.stud[12], into: p60477_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p3895_1.stud[11], into: p60477_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p3895_1.stud[10], into: p60477_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p3895_1.stud[9], into: p60477_1.antistud[4], at: 0.1, flip: false}
+  - {insert: p3895_1.stud[2], into: p60477_2.antistud[4], at: 0.1, flip: false, angle: 180}
+  - {insert: p3895_1.stud[3], into: p60477_2.antistud[3], at: 0.1, flip: false, angle: 180}
+  - {insert: p3895_1.stud[4], into: p60477_2.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: p3895_1.stud[5], into: p60477_2.antistud[1], at: 0.1, flip: false, angle: 180}
   - {insert: p2736_1.axle, into: p80286_1.hole[2], at: 0.6, flip: true, spin: 270}
   - {insert: p32556_2.a, into: p80286_1.hole[1], at: 0.5, flip: false, angle: 51.348}
   - {insert: axle_pin_friction_1.pin, into: p80286_1.hole[4], at: 0.5, flip: false, angle: 270}
@@ -275,93 +574,7 @@ connect:
   - {insert: p32556_2.c, into: p55981_1.hole[2], at: 0.5, flip: false}
   - {insert: pin_1.a, into: beam_3_1.hole[3], at: 0.5, flip: false, angle: 199.771}
   - {insert: pin_1.b, into: beam_9_1.hole[5], at: 0.5, flip: false, angle: 155.3}
-  - {place: p3021_1, pose: {pos: [6.5, -1.4, 4], rot: [0, -0, 0]}}
-  - {place: p60479_1, pose: {pos: [2, -1.8, 4.5], rot: [0, -0, 0]}}
-  - {place: p3623_1, pose: {pos: [-5.5, -1.8, 4.5], rot: [0, -0, 0]}}
-  - {place: p2445_1, pose: {pos: [-1, -1.4, 4], rot: [0, -0, 0]}}
-  - {place: p3456_1, pose: {pos: [1, -1.8, 1], rot: [0, -0, 0]}}
-  - {place: p2445_2, pose: {pos: [-1, -1.4, -2], rot: [0, -0, 0]}}
-  - {place: p3021_2, pose: {pos: [6.5, -1.4, -2], rot: [0, -0, 0]}}
-  - {place: p3666_1, pose: {pos: [-6.5, -1.8, 1], rot: [-0, -90, 0]}}
-  - {place: p2445_3, pose: {pos: [2, -1.8, -3], rot: [0, -0, 0]}}
-  - {place: p3021_3, pose: {pos: [-5.5, -1.8, -3], rot: [0, -0, 0]}}
-  - {place: p60479_2, pose: {pos: [-1, -1.4, -3.5], rot: [0, -0, 0]}}
-  - {place: p3623_2, pose: {pos: [6.5, -1.4, -3.5], rot: [0, -0, 0]}}
-  - {place: p3710_1, pose: {pos: [-6.5, -1.4, 1], rot: [-0, -90, 0]}}
-  - {place: p3710_2, pose: {pos: [7.5, -1.4, 1], rot: [-0, -90, 0]}}
-  - {place: brick_2x2_round_1, pose: {pos: [5, -3, 3], rot: [0, -0, 0]}}
-  - {place: p6541_1, pose: {pos: [4.5, -4.2, 3.5], rot: [-0, 90, 0]}}
-  - {place: p3005_1, pose: {pos: [5.5, -4.2, 3.5], rot: [0, -0, 0]}}
-  - {place: p15571_1, pose: {pos: [5, -4.2, 2.5], rot: [0, -0, 0]}}
-  - {place: p54200_1, pose: {pos: [5.5, -4.2, 3.5], rot: [0, -0, 0]}}
-  - {place: p54200_2, pose: {pos: [4.5, -4.2, 3.5], rot: [-0, 90, 0]}}
-  - {place: p3002_1, pose: {pos: [1.5, -3, 3], rot: [0, -0, 0]}}
-  - {place: p54200_3, pose: {pos: [2.5, -3, 3.5], rot: [-0, -90, 0]}}
-  - {place: p54200_4, pose: {pos: [0.5, -3, 3.5], rot: [-0, 90, 0]}}
-  - {place: p3040b_1, pose: {pos: [1.5, -4.2, 3.5], rot: [180, -0, 180]}}
-  - {place: p49307_1, pose: {pos: [1.5, -3, 2.5], rot: [-0, -90, 0]}}
-  - {place: p4490_1, pose: {pos: [1.5, -4.2, 2.5], rot: [0, -0, 0]}}
-  - {place: p3023b_1, pose: {pos: [1.5, -4.6, 3], rot: [-0, -90, 0]}}
-  - {place: p6141_1, pose: {pos: [-0.5, -2.2, 4.5], rot: [0, -0, 0]}}
-  - {place: p6141_2, pose: {pos: [-1.5, -2.2, 3.5], rot: [0, -0, 0]}}
-  - {place: tile_1x1_round_1, pose: {pos: [-2.5, -2.2, 3.5], rot: [0, -0, 0]}}
-  - {place: tile_1x1_round_2, pose: {pos: [-1.5, -2.2, 2.5], rot: [0, -0, 0]}}
-  - {place: p38583_1, pose: {pos: [-4.5, -3, 2.5], rot: [0, 45, 0]}}
-  - {place: p63864_1, pose: {pos: [-4.5, -3.4, 2.5], rot: [0, 45, 0]}}
-  - {place: plate_2x2_round_axle_1, pose: {pos: [-5, -2.2, -2], rot: [0, -0, 0]}}
-  - {place: p3020_1, pose: {pos: [-1, -2.2, -1], rot: [-0, -90, 0]}}
-  - {place: plate_2x2_jumper_1, pose: {pos: [4, -2.2, -1], rot: [0, -0, 0]}}
-  - {place: p87079_1, pose: {pos: [-1, -2.6, -1], rot: [-0, -90, 0]}}
-  - {place: p3024_1, pose: {pos: [4, -2.6, -1], rot: [0, -45, 0]}}
-  - {place: p11833_1, pose: {pos: [4, -2.2, -1], rot: [0, -0, 0]}}
-  - {place: p6141_3, pose: {pos: [3.5, -2.6, 0.5], rot: [0, -0, 0]}}
-  - {place: p6141_4, pose: {pos: [4.5, -2.6, -2.5], rot: [0, -0, 0]}}
-  - {place: p3024_2, pose: {pos: [2.5, -2.6, -0.5], rot: [0, -45, 0]}}
-  - {place: tile_1x1_round_3, pose: {pos: [5.5, -2.6, -1.5], rot: [0, -0, 0]}}
-  - {place: tile_1x1_round_4, pose: {pos: [3.5, -2.6, -2.5], rot: [0, -0, 0]}}
-  - {place: p6141_5, pose: {pos: [5.5, -2.6, -0.5], rot: [0, -0, 0]}}
-  - {place: plate_2x2_round_axle_2, pose: {pos: [-5, -2.6, -2], rot: [0, -0, 0]}}
-  - {place: angle_connector_3_1, pose: {pos: [-5, -3.1, -2], rot: [0, -0, -90]}}
-  - {place: axle_3_stud_1, pose: {pos: [-5, -3.111, -2], rot: [180, -0, -90]}}
-  - {place: p15460_1, pose: {pos: [-5, -4.111, -2], rot: [0, -0, -90]}}
-  - {place: p60477_1, pose: {pos: [1.32, -3.76, -10.5], rot: [36.8699, -90, 0]}}
-  - {place: p60477_2, pose: {pos: [-2.68, -6.76, -10.5], rot: [-36.8699, 90, 0]}}
-  - {place: p3010_1, pose: {pos: [-0.68, -5.26, -10.5], rot: [180, -0, -143.13]}}
   - {place: p58090_1, pose: {pos: [-0.979, -3.399, -14], rot: [0, -0, 0]}}
-  - {place: p6082_1, pose: {pos: [10, -7, 1], rot: [-0, -90, 0]}}
-  - {place: p3795_1, pose: {pos: [9, -7, 1], rot: [-0, -90, 0]}}
-  - {place: p3024_3, pose: {pos: [10.5, -6.2, -2.5], rot: [0, -0, 0]}}
-  - {place: p3024_4, pose: {pos: [11.5, -7.4, 1.5], rot: [0, -0, 0]}}
-  - {place: p54200_5, pose: {pos: [11.5, -1, -1.5], rot: [0, -0, 0]}}
-  - {place: p54200_6, pose: {pos: [10.5, -5.8, 4.5], rot: [180, -0, 180]}}
-  - {place: p3024_5, pose: {pos: [11.5, -5, 4.5], rot: [0, -0, 0]}}
-  - {place: p3023b_2, pose: {pos: [11.5, -2.6, 0], rot: [-0, -90, 0]}}
-  - {place: p3022_1, pose: {pos: [9, -7.4, 5], rot: [0, -0, 0]}}
-  - {place: p6082_2, pose: {pos: [-9, -7, 1], rot: [-0, 90, 0]}}
-  - {place: p3795_2, pose: {pos: [-8, -7, 1], rot: [-0, -90, 0]}}
-  - {place: p3024_6, pose: {pos: [-9.5, -6.2, 4.5], rot: [0, -0, 0]}}
-  - {place: p3024_7, pose: {pos: [-10.5, -7.4, 0.5], rot: [0, -0, 0]}}
-  - {place: p54200_7, pose: {pos: [-9.5, -5.8, -2.5], rot: [0, -0, 0]}}
-  - {place: p54200_8, pose: {pos: [-10.5, -1, 3.5], rot: [180, -0, 180]}}
-  - {place: p3024_8, pose: {pos: [-10.5, -5, -2.5], rot: [0, -0, 0]}}
-  - {place: p3023b_3, pose: {pos: [-10.5, -2.6, 2], rot: [-0, -90, 0]}}
-  - {place: p3022_2, pose: {pos: [-8, -7.4, 5], rot: [0, -0, 0]}}
-  - {place: p3001_1, pose: {pos: [9, -8.2, -1], rot: [180, -0, 180]}}
-  - {place: slope_1x2_1, pose: {pos: [9, -8.2, -1.5], rot: [0, -0, 0]}}
-  - {place: p3001_2, pose: {pos: [8, -9.4, 1], rot: [-0, 90, 0]}}
-  - {place: p3001_3, pose: {pos: [9, -8.2, 1], rot: [180, -0, 180]}}
-  - {place: p3001_4, pose: {pos: [9, -8.2, 3], rot: [180, -0, 180]}}
-  - {place: p3039_1, pose: {pos: [9.5, -9.4, 0], rot: [-0, -90, 0]}}
-  - {place: p13548_1, pose: {pos: [9.5, -9.4, 1.5], rot: [-0, -90, 0]}}
-  - {place: p3069b_1, pose: {pos: [8, -9.8, 0.5], rot: [180, -0, 180]}}
-  - {place: p3001_5, pose: {pos: [-8, -8.2, 3], rot: [0, -0, 0]}}
-  - {place: slope_1x2_2, pose: {pos: [-8, -8.2, 3.5], rot: [180, -0, 180]}}
-  - {place: p3001_6, pose: {pos: [-7, -9.4, 1], rot: [-0, -90, 0]}}
-  - {place: p3001_7, pose: {pos: [-8, -8.2, 1], rot: [0, -0, 0]}}
-  - {place: p3001_8, pose: {pos: [-8, -8.2, -1], rot: [0, -0, 0]}}
-  - {place: p3039_2, pose: {pos: [-8.5, -9.4, 2], rot: [-0, 90, 0]}}
-  - {place: p13548_2, pose: {pos: [-8.5, -9.4, 0.5], rot: [-0, 90, 0]}}
-  - {place: p3069b_2, pose: {pos: [-7, -9.8, 1.5], rot: [0, -0, 0]}}
   - {place: p42291_1, pose: {pos: [-5.16, -7.62, -8], rot: [0, -0, 36.8699]}}
   - {place: p42284_1, pose: {pos: [-3.24, -10.18, -8], rot: [0, -0, 36.8699]}}
   - {place: p42291_2, pose: {pos: [-1.96, -5.22, -8], rot: [0, -0, 36.8699]}}
@@ -377,4 +590,4 @@ connect:
   - {place: p6141_9, pose: {pos: [2.36, -3.48, -8.5], rot: [0, -0, 36.8699]}}
   - {place: tile_1x1_round_5, pose: {pos: [1.56, -4.08, -8.5], rot: [0, -0, 36.8699]}}
   - {place: p6141_10, pose: {pos: [2.36, -3.48, -7.5], rot: [0, -0, 36.8699]}}
-  - {place: frame_7x11_1, pose: {pos: [-6.5, -3.5, 0.5], rot: [180, -0, 90]}}
+  - {place: p3456_1, pose: {pos: [1, -1.8, 1], rot: [0, -0, 0]}}

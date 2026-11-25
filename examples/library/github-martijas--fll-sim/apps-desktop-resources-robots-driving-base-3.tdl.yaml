@@ -151,7 +151,7 @@ connect:
   - {insert: axle_2_1.axle, into: gear_12_double_bevel_1.hole[1], at: 1.5, flip: false, spin: 180}
   - {insert: pin_friction_25.b, into: pin_connector_3_4pins_4.hole[1], at: 0.5, flip: true}
   - {insert: pin_friction_26.b, into: pin_connector_3_4pins_4.hole[3], at: 0.5, flip: true}
-  - {insert: ball_19_1.ball, into: beam_H_3x5_ball_socket_1.socket, at: 1.2, flip: true, angle: 90}
+  - {insert: ball_19_1.ball, into: beam_H_3x5_ball_socket_1.socket, at: 1.2, flip: false, angle: 270}
   - {insert: axle_pin_1.pin, into: beam_H_3x5_ball_socket_1.hole[5], at: 0, flip: true, angle: 180}
   - {insert: pin_friction_25.a, into: beam_3_4.hole[1], at: 0.5, flip: true, angle: 270}
   - {insert: pin_friction_26.a, into: beam_3_4.hole[3], at: 0.5, flip: true, angle: 270}

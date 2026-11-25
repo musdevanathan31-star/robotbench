@@ -352,7 +352,7 @@ connect:
   - {insert: axle_pin_friction_3.pin, into: p54696_1.hole[2], at: 0.5, flip: false, angle: 90}
   - {insert: axle_pin_friction_4.pin, into: p54696_1.hole[1], at: 0.5, flip: false, angle: 270}
   - {insert: axle_pin_friction_6.pin, into: p54696_1.hole[18], at: 0.5, flip: false, angle: 90}
-  - {insert: ball_19_2.ball, into: beam_H_3x5_ball_socket_2.socket, at: 1.2, flip: true, angle: 180}
+  - {insert: ball_19_2.ball, into: beam_H_3x5_ball_socket_2.socket, at: 1.2, flip: false, angle: 180}
   - {insert: pin_19.b, into: beam_H_3x5_ball_socket_2.hole[6], at: 0.5, flip: false, angle: 90}
   - {insert: pin_16.b, into: beam_H_3x5_ball_socket_2.hole[2], at: 0.5, flip: false, angle: 90}
   - {insert: pin_44.b, into: beam_11_4.hole[7], at: 0.5, flip: false, angle: 180}
@@ -467,7 +467,7 @@ connect:
   - {insert: p32556_6.a, into: beam_H_3x5_3.hole[9], at: 0.5, flip: false}
   - {insert: pin_friction_30.a, into: beam_H_3x5_3.hole[5], at: 0.5, flip: true, angle: 270}
   - {insert: p32556_5.a, into: beam_H_3x5_3.hole[3], at: 0.5, flip: false}
-  - {insert: ball_19_1.ball, into: beam_H_3x5_ball_socket_1.socket, at: 1.2, flip: false, angle: 180}
+  - {insert: ball_19_1.ball, into: beam_H_3x5_ball_socket_1.socket, at: 1.2, flip: true, angle: 180}
   - {insert: p32556_6.b, into: beam_H_3x5_ball_socket_1.hole[1], at: 0.5, flip: true, angle: 180}
   - {insert: p32556_5.b, into: beam_H_3x5_ball_socket_1.hole[5], at: 0.5, flip: true, angle: 180}
   - {insert: p32556_11.a, into: beam_H_3x5_5.hole[4], at: 0.5, flip: true, angle: 180}

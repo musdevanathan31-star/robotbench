@@ -1154,17 +1154,17 @@ parts:
   p3811_3: {part: ldraw:3811, color: white}
   p3811_4: {part: ldraw:3811, color: white}
 
-anchor: pin_connector_bent_4pins_1
+anchor: p2894_1
 
 connect:
-  - {insert: pin_connector_bent_4pins_1.pin[2], into: beam_15_2.hole[1], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_connector_bent_4pins_1.pin[1], into: beam_15_2.hole[3], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_connector_bent_4pins_1.pin[3], into: beam_15_1.hole[1], at: 0.5, flip: true}
-  - {insert: pin_connector_bent_4pins_1.pin[4], into: beam_15_1.hole[3], at: 0.5, flip: true}
-  - {insert: pin_connector_bent_4pins_2.pin[3], into: pin_connector_bent_4pins_1.hole[2], at: 0.5, flip: false, angle: 270}
-  - {insert: pin_connector_bent_4pins_2.pin[4], into: pin_connector_bent_4pins_1.hole[3], at: 0.5, flip: false, angle: 270}
-  - {insert: pin_connector_bent_4pins_2.pin[2], into: beam_15_3.hole[1], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_connector_bent_4pins_2.pin[1], into: beam_15_3.hole[3], at: 0.5, flip: false, angle: 180}
+  - {insert: p2894_1.stud[5], into: p2871b_2.antistud[2], at: 0.1, flip: false}
+  - {insert: p2894_1.stud[6], into: p2871b_1.antistud[4], at: 0.1, flip: false, angle: 180}
+  - {insert: p2894_1.stud[7], into: p2871b_1.antistud[5], at: 0.1, flip: false, angle: 180}
+  - {insert: p2894_1.stud[8], into: p2871b_2.antistud[1], at: 0.1, flip: false}
+  - {insert: p2894_1.stud[9], into: p2871b_2.antistud[5], at: 0.1, flip: false}
+  - {insert: p2894_1.stud[10], into: p2871b_2.antistud[4], at: 0.1, flip: false}
+  - {insert: p2894_1.stud[13], into: p2871b_1.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: p2894_1.stud[14], into: p2871b_1.antistud[1], at: 0.1, flip: false, angle: 180}
   - {place: p45601_1, pose: {pos: [-35, 22.5, 91], rot: [0, -0, 0]}}
   - {place: p45610_1, pose: {pos: [-35, 22.5, 91], rot: [0, -0, 0]}}
   - {place: spike_large_motor_1, pose: {pos: [-46, 19, 103], rot: [180, -0, 180]}}
@@ -2237,9 +2237,6 @@ connect:
   - {place: pu9241_3, pose: {pos: [65.5, 3.4, 34], rot: [180, -0, 180]}}
   - {place: pu9241_4, pose: {pos: [59.5, 3.4, 34], rot: [180, -0, 180]}}
   - {place: axle_6_2, pose: {pos: [65.5, 3.4, 32], rot: [-0, 90, 0]}}
-  - {place: p2871b_1, pose: {pos: [62.5, 1.8, 30.5], rot: [-0, 90, 0]}}
-  - {place: p2894_1, pose: {pos: [62.5, 1.4, 32], rot: [-0, -90, 0]}}
-  - {place: p2871b_2, pose: {pos: [62.5, 1.8, 33.5], rot: [-0, -90, 0]}}
   - {place: p21980c01_1, pose: {pos: [51.5, 0.2, 34.5], rot: [0, -0, 0]}}
   - {place: p53793_1, pose: {pos: [-26.5, 19, 34], rot: [0, -0, 0]}}
   - {place: p55969_1, pose: {pos: [-20.5, 19, 30], rot: [0, -0, 0]}}
@@ -2307,8 +2304,13 @@ connect:
   - {place: wheel_56_12, pose: {pos: [-5.5, 20, 56], rot: [0, -0, 0]}}
   - {place: wheel_56_13, pose: {pos: [2.5, 20, 65], rot: [0, -0, 0]}}
   - {place: wheel_56_14, pose: {pos: [-5.5, 20, 65], rot: [0, -0, 0]}}
+  - {place: pin_connector_bent_4pins_1, pose: {pos: [-47.5, 22, 53], rot: [-90, -0, -90]}}
+  - {place: beam_15_1, pose: {pos: [-40.5, 22, 52], rot: [-90, -0, -90]}}
+  - {place: beam_15_2, pose: {pos: [-48.5, 22, 60], rot: [0, -0, -90]}}
+  - {place: pin_connector_bent_4pins_2, pose: {pos: [-47.5, 21, 53], rot: [-0, 90, 0]}}
+  - {place: beam_15_3, pose: {pos: [-48.5, 14, 53], rot: [90, 90, 0]}}
   - {place: p3811_1, pose: {pos: [-37, 23.5, 63.5], rot: [-180, 90, 0]}}
   - {place: p3811_2, pose: {pos: [0, 23.5, 63.5], rot: [-180, 90, 0]}}
   - {place: p3811_3, pose: {pos: [-37.5, 23.5, 101.5], rot: [-180, 90, 0]}}
   - {place: p3811_4, pose: {pos: [0, 23.5, 101.5], rot: [-180, 90, 0]}}
-  - {place: pin_connector_bent_4pins_1, pose: {pos: [-47.5, 22, 53], rot: [-90, -0, -90]}}
+  - {place: p2894_1, pose: {pos: [62.5, 1.4, 32], rot: [-0, -90, 0]}}

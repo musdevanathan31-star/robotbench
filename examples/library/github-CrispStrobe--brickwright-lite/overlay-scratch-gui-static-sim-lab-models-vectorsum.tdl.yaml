@@ -205,6 +205,7 @@ connect:
   - {insert: pin_friction_19.a, into: p15100_4.hole[1], at: 0.5, flip: true, angle: 270}
   - {insert: pin_friction_22.a, into: p15100_7.hole[1], at: 0.5, flip: true, angle: 270}
   - {insert: pin_friction_14.a, into: beam_15_6.hole[15], at: 0.5, flip: true, angle: 270}
+  - {insert: p65414_1.ball, into: p65413_1.socket, at: 1.25, flip: false}
   - {insert: pin_friction_20.b, into: p15100_5.hole[1], at: 0.5, flip: true, angle: 270}
   - {insert: pin_friction_21.b, into: p15100_6.hole[1], at: 0.5, flip: true, angle: 270}
   - {insert: pin_friction_1.b, into: beam_15_1.hole[14], at: 0.5, flip: true, angle: 270}

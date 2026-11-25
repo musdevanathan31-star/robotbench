@@ -550,6 +550,7 @@ connect:
   - {insert: pin_friction_33.b, into: beam_7_5.hole[6], at: 0.5, flip: true, angle: 90}
   - {insert: pin_friction_32.b, into: beam_7_7.hole[6], at: 0.5, flip: true, angle: 90}
   - {insert: pin_friction_34.b, into: beam_7_7.hole[4], at: 0.5, flip: true, angle: 90}
+  - {insert: p99948_1.ball, into: p92911_1.socket, at: 1.125, flip: false}
   - {insert: pin_friction_93.a, into: beam_L_2x4_5.hole[2], at: 0.5, flip: false}
   - {insert: pin_friction_94.b, into: beam_L_2x4_5.hole[3], at: 0.5, flip: false}
   - {insert: pin_friction_95.b, into: beam_L_2x4_5.hole[4], at: 0.5, flip: false}
@@ -747,7 +748,6 @@ connect:
   - {place: pin_friction_23, pose: {pos: [5, -3.713, -1.504], rot: [0, -0, -90]}}
   - {place: pin_friction_24, pose: {pos: [5, -3.713, -3.504], rot: [0, -0, -90]}}
   - {place: beam_9_3, pose: {pos: [5, -3.213, 0.496], rot: [180, -0.0001, 180]}}
-  - {place: p99948_1, pose: {pos: [6, -1.213, 0.496], rot: [0, -0, 0]}}
   - {place: cross_block_1x2_7, pose: {pos: [10, -2.181, 4.496], rot: [-180, -90, 0]}}
   - {place: cross_block_1x2_8, pose: {pos: [10, -2.181, -3.504], rot: [-180, -90, 0]}}
   - {place: p32019_1, pose: {pos: [-6, -4.212, 7.459], rot: [0, -0, 135]}}

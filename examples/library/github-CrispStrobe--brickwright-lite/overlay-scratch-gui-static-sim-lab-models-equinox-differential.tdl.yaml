@@ -170,6 +170,7 @@ connect:
   - {insert: axle_10_2.axle, into: bush_6.hole[1], at: 8.3, flip: true, spin: 270}
   - {insert: axle_10_2.axle, into: beam_2_axle_2.hole[1], at: 9.3, flip: true, spin: 90}
   - {insert: pin_friction_9.b, into: beam_7_1.hole[4], at: 0.5, flip: true, angle: 270}
+  - {insert: p65414_1.ball, into: p65413_1.socket, at: 1.25, flip: false}
   - {insert: pin_friction_21.b, into: beam_2_axle_1.hole[2], at: 0.5, flip: true}
   - {insert: pin_friction_5.b, into: beam_15_3.hole[1], at: 0.5, flip: true, angle: 270}
   - {insert: pin_friction_7.b, into: beam_15_4.hole[1], at: 0.5, flip: true, angle: 270}

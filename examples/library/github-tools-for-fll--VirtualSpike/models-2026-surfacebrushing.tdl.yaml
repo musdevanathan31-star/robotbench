@@ -150,52 +150,72 @@ parts:
   bush_4: {part: bush, color: light-bluish-gray}
   p32474_1: {part: ldraw:32474, color: red}
 
-anchor: frame_7x11_1
+anchor: p32018_1
 
 connect:
-  - {insert: axle_pin_3_1.b, into: frame_7x11_1.hole[21], at: 0.5, flip: true, angle: 90}
-  - {insert: axle_pin_3_2.b, into: frame_7x11_1.hole[13], at: 0.5, flip: true, angle: 90}
-  - {insert: pin_3_friction_3.b, into: frame_7x11_1.hole[25], at: 0.5, flip: false, angle: 180}
-  - {insert: axle_pin_3_3.b, into: frame_7x11_1.hole[12], at: 0.5, flip: false, angle: 90}
-  - {insert: axle_pin_3_4.b, into: frame_7x11_1.hole[20], at: 0.5, flip: false, angle: 90}
-  - {insert: pin_3_friction_2.b, into: frame_7x11_1.hole[24], at: 0.5, flip: true}
-  - {insert: pin_3_friction_4.b, into: frame_7x11_1.hole[9], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_3_friction_1.b, into: frame_7x11_1.hole[8], at: 0.5, flip: true}
-  - {insert: axle_pin_3_1.a, into: p7229_3.hole[1], at: 0.5, flip: true, angle: 90}
-  - {insert: axle_pin_3_1.axle, into: p32018_1.hole[9], at: 0.5, flip: false, angle: 270}
-  - {insert: axle_pin_3_2.a, into: p7229_4.hole[3], at: 0.5, flip: true, angle: 90}
-  - {insert: axle_pin_3_2.axle, into: p32018_1.hole[5], at: 0.5, flip: false, angle: 270}
   - {insert: pin_3_friction_3.a, into: p32018_1.hole[11], at: 0.5, flip: true, angle: 180}
-  - {insert: pin_3_friction_3.c, into: p7229_3.hole[3], at: 0.5, flip: false, angle: 180}
-  - {insert: axle_pin_3_3.a, into: p7229_1.hole[3], at: 0.5, flip: false, angle: 90}
-  - {insert: axle_pin_3_3.axle, into: p32018_2.hole[5], at: 0.5, flip: true, angle: 270}
-  - {insert: axle_pin_3_4.a, into: p7229_2.hole[1], at: 0.5, flip: false, angle: 90}
-  - {insert: axle_pin_3_4.axle, into: p32018_2.hole[9], at: 0.5, flip: true, angle: 270}
-  - {insert: pin_3_friction_2.a, into: p32018_2.hole[11], at: 0.5, flip: false}
-  - {insert: pin_3_friction_2.c, into: p7229_2.hole[3], at: 0.5, flip: true}
+  - {insert: p32018_1.stud[2], into: p3010_1.antistud[4], at: 0.1, flip: false}
   - {insert: pin_3_friction_4.a, into: p32018_1.hole[3], at: 0.5, flip: true, angle: 180}
-  - {insert: pin_3_friction_4.c, into: p7229_4.hole[1], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_3_friction_1.a, into: p32018_2.hole[3], at: 0.5, flip: false}
-  - {insert: pin_3_friction_1.c, into: p7229_1.hole[1], at: 0.5, flip: true}
-  - {insert: axle_pin_3_6.axle, into: p7229_3.hole[2], at: 0.5, flip: true, spin: 90}
+  - {insert: axle_pin_3_1.axle, into: p32018_1.hole[9], at: 0.5, flip: false, angle: 270}
+  - {insert: axle_pin_3_2.axle, into: p32018_1.hole[5], at: 0.5, flip: false, angle: 270}
+  - {insert: p32018_1.stud[1], into: p3010_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p32018_1.stud[7], into: p3010_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p32018_1.stud[8], into: p3010_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p32018_1.stud[3], into: p60481_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p32018_1.stud[4], into: p60481_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p32018_1.stud[9], into: p4460a_1.antistud[1], at: 0.1, flip: false, angle: 180}
   - {insert: p32556_1.a, into: p32018_1.hole[13], at: 0.5, flip: true, angle: 180}
   - {insert: p32556_2.a, into: p32018_1.hole[1], at: 0.5, flip: true, angle: 180}
-  - {insert: axle_pin_3_5.axle, into: p7229_4.hole[2], at: 0.5, flip: true, spin: 90}
-  - {insert: p77765_1.c, into: p32018_2.hole[13], at: 0.5, flip: true, angle: 270}
-  - {insert: p77765_2.c, into: p32018_2.hole[1], at: 0.5, flip: true, angle: 270}
-  - {insert: axle_pin_3_6.a, into: p2391_1.hole[7], at: 0.5, flip: true, angle: 90}
-  - {insert: axle_pin_3_6.b, into: beam_1_1.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: p32018_1.stud[5], into: p3023b_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p32018_1.stud[6], into: p3023b_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p32018_1.stud[11], into: p3040b_1.antistud[1], at: 0.1, flip: false, angle: 180}
+  - {insert: p32018_1.stud[12], into: p3040b_1.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: p32018_1.stud[13], into: p3023b_2.antistud[3], at: 0.1, flip: false}
+  - {insert: p32018_1.stud[14], into: p3023b_2.antistud[2], at: 0.1, flip: false}
+  - {insert: pin_3_friction_3.c, into: p7229_3.hole[3], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_3_friction_3.b, into: frame_7x11_1.hole[25], at: 0.5, flip: false, angle: 180}
+  - {insert: p3010_1.stud[1], into: p3010_2.antistud[1], at: 0.1, flip: false}
+  - {insert: p3010_1.stud[2], into: p3010_2.antistud[2], at: 0.1, flip: false}
+  - {insert: p3010_1.stud[3], into: p3010_2.antistud[3], at: 0.1, flip: false}
+  - {insert: p3010_1.stud[4], into: p3010_2.antistud[4], at: 0.1, flip: false}
+  - {insert: pin_3_friction_4.b, into: frame_7x11_1.hole[9], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_3_friction_4.c, into: p7229_4.hole[1], at: 0.5, flip: false, angle: 180}
+  - {insert: axle_pin_3_1.b, into: frame_7x11_1.hole[21], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_pin_3_1.a, into: p7229_3.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_pin_3_2.a, into: p7229_4.hole[3], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_pin_3_2.b, into: frame_7x11_1.hole[13], at: 0.5, flip: true, angle: 90}
+  - {insert: p60481_1.stud[1], into: p3700_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p4460a_1.stud[1], into: p3666_1.antistud[8], at: 0.1, flip: false, angle: 180}
   - {insert: p32556_1.c, into: beam_7_2.hole[1], at: 0.5, flip: false, angle: 275}
   - {insert: p32556_1.b, into: beam_7_1.hole[1], at: 0.5, flip: false, angle: 275}
   - {insert: p32556_2.c, into: beam_7_11.hole[1], at: 0.5, flip: true, angle: 95}
   - {insert: p32556_2.b, into: beam_7_12.hole[1], at: 0.5, flip: true, angle: 95}
-  - {insert: axle_pin_3_5.b, into: beam_1_2.hole[1], at: 0.5, flip: true, angle: 180}
-  - {insert: axle_pin_3_5.a, into: p2391_1.hole[1], at: 0.5, flip: true, angle: 90}
-  - {insert: p77765_1.a, into: beam_7_5.hole[1], at: 0.5, flip: false, angle: 185}
-  - {insert: p77765_1.b, into: beam_7_6.hole[1], at: 0.5, flip: false, angle: 185}
-  - {insert: p77765_2.b, into: beam_7_7.hole[1], at: 0.5, flip: true, angle: 185}
-  - {insert: p77765_2.a, into: beam_7_8.hole[1], at: 0.5, flip: true, angle: 185}
-  - {insert: axle_pin_friction_1.pin, into: p2391_1.hole[4], at: 0.5, flip: true, angle: 90}
+  - {insert: p3023b_1.stud[3], into: p4460a_2.antistud[1], at: 0.1, flip: false, angle: 180}
+  - {insert: p3040b_1.stud[1], into: p3665_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p3023b_2.stud[2], into: p4460a_3.antistud[1], at: 0.1, flip: false}
+  - {insert: axle_pin_3_6.axle, into: p7229_3.hole[2], at: 0.5, flip: true, spin: 90}
+  - {insert: axle_pin_3_3.b, into: frame_7x11_1.hole[12], at: 0.5, flip: false, angle: 90}
+  - {insert: axle_pin_3_4.b, into: frame_7x11_1.hole[20], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_3_friction_2.b, into: frame_7x11_1.hole[24], at: 0.5, flip: true}
+  - {insert: pin_3_friction_1.b, into: frame_7x11_1.hole[8], at: 0.5, flip: true}
+  - {insert: p3010_2.stud[4], into: p3010_3.antistud[4], at: 0.1, flip: false}
+  - {insert: p3010_2.stud[1], into: p3010_3.antistud[1], at: 0.1, flip: false}
+  - {insert: p3010_2.stud[2], into: p3010_3.antistud[2], at: 0.1, flip: false}
+  - {insert: p3010_2.stud[3], into: p3010_3.antistud[3], at: 0.1, flip: false}
+  - {insert: axle_pin_3_5.axle, into: p7229_4.hole[2], at: 0.5, flip: true, spin: 90}
+  - {insert: axle_pin_3.pin, into: p3700_1.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: p3700_1.stud[1], into: p3710_1.antistud[7], at: 0.1, flip: false}
+  - {insert: p3700_1.stud[2], into: p3710_1.antistud[6], at: 0.1, flip: false}
+  - {insert: p3010_3.stud[1], into: p3666_1.antistud[10], at: 0.1, flip: false}
+  - {insert: p3010_3.stud[2], into: p3666_1.antistud[11], at: 0.1, flip: false}
+  - {insert: p3666_1.stud[6], into: p3894_2.antistud[5], at: 0.1, flip: false}
+  - {insert: p3666_1.stud[7], into: p3894_2.antistud[4], at: 0.1, flip: false}
+  - {insert: p3666_1.stud[8], into: p3894_2.antistud[3], at: 0.1, flip: false}
+  - {insert: p3666_1.stud[9], into: p3894_2.antistud[1], at: 0.1, flip: false}
+  - {insert: p3666_1.stud[10], into: p3894_2.antistud[2], at: 0.1, flip: false}
+  - {insert: p3700_2.stud[1], into: p3666_1.antistud[7], at: 0.1, flip: false}
+  - {insert: p3700_2.stud[2], into: p3666_1.antistud[6], at: 0.1, flip: false}
+  - {insert: p3666_1.stud[11], into: p3894_1.antistud[6], at: 0.1, flip: false}
   - {insert: pin_3_friction_6.b, into: beam_7_2.hole[2], at: 0.5, flip: false, angle: 180}
   - {insert: pin_3_friction_5.b, into: beam_7_2.hole[6], at: 0.5, flip: false, angle: 180}
   - {insert: pin_3_friction_6.a, into: beam_7_1.hole[2], at: 0.5, flip: false, angle: 180}
@@ -204,6 +224,121 @@ connect:
   - {insert: pin_3_friction_13.b, into: beam_7_11.hole[6], at: 0.5, flip: false, angle: 180}
   - {insert: pin_3_friction_14.c, into: beam_7_12.hole[2], at: 0.5, flip: false, angle: 180}
   - {insert: pin_3_friction_13.c, into: beam_7_12.hole[6], at: 0.5, flip: false, angle: 180}
+  - {insert: p4460a_2.stud[1], into: p3894_1.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: p3665_1.stud[1], into: p3700_2.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: p3665_1.stud[2], into: p3700_2.antistud[1], at: 0.1, flip: false, angle: 180}
+  - {insert: p4460a_3.stud[1], into: p3894_2.antistud[6], at: 0.1, flip: false}
+  - {insert: axle_pin_3_6.a, into: p2391_1.hole[7], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_pin_3_6.b, into: beam_1_1.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: axle_pin_3_3.a, into: p7229_1.hole[3], at: 0.5, flip: false, angle: 90}
+  - {insert: axle_pin_3_3.axle, into: p32018_2.hole[5], at: 0.5, flip: true, angle: 270}
+  - {insert: axle_pin_3_4.a, into: p7229_2.hole[1], at: 0.5, flip: false, angle: 90}
+  - {insert: axle_pin_3_4.axle, into: p32018_2.hole[9], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_2.a, into: p32018_2.hole[11], at: 0.5, flip: false}
+  - {insert: pin_3_friction_2.c, into: p7229_2.hole[3], at: 0.5, flip: true}
+  - {insert: pin_3_friction_1.a, into: p32018_2.hole[3], at: 0.5, flip: false}
+  - {insert: pin_3_friction_1.c, into: p7229_1.hole[1], at: 0.5, flip: true}
+  - {insert: p3010_3.stud[3], into: p3710_1.antistud[4], at: 0.1, flip: false}
+  - {insert: p3010_3.stud[4], into: p3710_1.antistud[5], at: 0.1, flip: false}
+  - {insert: axle_pin_3_5.b, into: beam_1_2.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: axle_pin_3_5.a, into: p2391_1.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_pin_3.axle, into: axle_joiner_1.hole[1], at: 0.5, flip: true}
+  - {insert: p3710_1.stud[6], into: p3894_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p3710_1.stud[7], into: p3894_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p3710_1.stud[4], into: p3894_1.antistud[5], at: 0.1, flip: false}
+  - {insert: p3710_1.stud[5], into: p3894_1.antistud[4], at: 0.1, flip: false}
+  - {insert: axle_pin_2.pin, into: p3894_2.hole[3], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_2.b, into: p3894_2.hole[4], at: 0.5, flip: false}
+  - {insert: p3894_2.stud[5], into: p3023b_4.antistud[3], at: 0.1, flip: false}
+  - {insert: p3894_2.stud[6], into: p3023b_4.antistud[2], at: 0.1, flip: false}
+  - {insert: p3894_2.stud[3], into: p3460_1.antistud[9], at: 0.1, flip: false}
+  - {insert: p3894_2.stud[2], into: p3460_1.antistud[11], at: 0.1, flip: false}
+  - {insert: p3894_2.stud[1], into: p3460_1.antistud[10], at: 0.1, flip: false}
+  - {insert: p3894_2.stud[4], into: p3460_1.antistud[8], at: 0.1, flip: false}
+  - {insert: axle_pin_4.pin, into: p3700_2.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_1.b, into: p3894_1.hole[2], at: 0.5, flip: false}
+  - {insert: axle_pin_1.pin, into: p3894_1.hole[3], at: 0.5, flip: true, angle: 270}
+  - {insert: p3894_1.stud[4], into: p3460_1.antistud[14], at: 0.1, flip: false}
+  - {insert: p3894_1.stud[6], into: p3460_1.antistud[12], at: 0.1, flip: false}
+  - {insert: p3894_1.stud[5], into: p3460_1.antistud[13], at: 0.1, flip: false}
+  - {insert: p3894_1.stud[3], into: p3460_1.antistud[15], at: 0.1, flip: false}
+  - {insert: p3894_1.stud[1], into: p3023b_3.antistud[2], at: 0.1, flip: false}
+  - {insert: p3894_1.stud[2], into: p3023b_3.antistud[3], at: 0.1, flip: false}
+  - {insert: pin_3_friction_6.c, into: beam_7_3.hole[2], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_3_friction_5.c, into: beam_7_3.hole[6], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_3_friction_14.a, into: beam_7_10.hole[2], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_3_friction_13.a, into: beam_7_10.hole[6], at: 0.5, flip: false, angle: 180}
+  - {insert: axle_pin_friction_1.pin, into: p2391_1.hole[4], at: 0.5, flip: true, angle: 90}
+  - {insert: p32018_2.stud[1], into: p4460a_4.antistud[1], at: 0.1, flip: false}
+  - {insert: p32018_2.stud[7], into: p3010_4.antistud[4], at: 0.1, flip: false}
+  - {insert: p32018_2.stud[8], into: p3010_4.antistud[3], at: 0.1, flip: false}
+  - {insert: p32018_2.stud[9], into: p3010_4.antistud[2], at: 0.1, flip: false}
+  - {insert: p32018_2.stud[10], into: p3010_4.antistud[1], at: 0.1, flip: false}
+  - {insert: p32018_2.stud[11], into: p60481_2.antistud[1], at: 0.1, flip: false, angle: 180}
+  - {insert: p32018_2.stud[12], into: p60481_2.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: p77765_1.c, into: p32018_2.hole[13], at: 0.5, flip: true, angle: 270}
+  - {insert: p77765_2.c, into: p32018_2.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: p32018_2.stud[3], into: p3040b_2.antistud[1], at: 0.1, flip: false}
+  - {insert: p32018_2.stud[4], into: p3040b_2.antistud[2], at: 0.1, flip: false}
+  - {insert: p32018_2.stud[5], into: p3023b_5.antistud[2], at: 0.1, flip: false}
+  - {insert: p32018_2.stud[6], into: p3023b_5.antistud[3], at: 0.1, flip: false}
+  - {insert: p32018_2.stud[13], into: p3023b_6.antistud[3], at: 0.1, flip: false}
+  - {insert: p32018_2.stud[14], into: p3023b_6.antistud[2], at: 0.1, flip: false}
+  - {insert: axle_5_1.axle, into: axle_joiner_1.hole[2], at: 4.5, flip: false}
+  - {insert: axle_pin_2.axle, into: pin_3_bush_2.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_2.a, into: p67139_1.hole[2], at: 1, flip: true}
+  - {insert: axle_pin_4.axle, into: axle_joiner_2.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_1.a, into: p67139_1.hole[7], at: 1, flip: true}
+  - {insert: axle_pin_1.axle, into: pin_3_bush_1.hole[1], at: 0.5, flip: true}
+  - {insert: pin_3_friction_7.a, into: beam_7_3.hole[1], at: 0.5, flip: false, angle: 275}
+  - {insert: p32556_3.a, into: beam_7_3.hole[7], at: 0.5, flip: false, angle: 180}
+  - {insert: p32556_4.c, into: beam_7_10.hole[7], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_3_friction_12.c, into: beam_7_10.hole[1], at: 0.5, flip: false, angle: 275}
+  - {insert: axle_pin_friction_1.axle, into: p32064c_1.hole[1], at: 0.5, flip: true, spin: 90}
+  - {insert: p4460a_4.stud[1], into: p3666_2.antistud[9], at: 0.1, flip: false}
+  - {insert: p3010_4.stud[1], into: p3010_5.antistud[1], at: 0.1, flip: false}
+  - {insert: p3010_4.stud[2], into: p3010_5.antistud[2], at: 0.1, flip: false}
+  - {insert: p3010_4.stud[3], into: p3010_5.antistud[3], at: 0.1, flip: false}
+  - {insert: p3010_4.stud[4], into: p3010_5.antistud[4], at: 0.1, flip: false}
+  - {insert: p60481_2.stud[1], into: p3700_4.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: p77765_1.a, into: beam_7_5.hole[1], at: 0.5, flip: false, angle: 185}
+  - {insert: p77765_1.b, into: beam_7_6.hole[1], at: 0.5, flip: false, angle: 185}
+  - {insert: p77765_2.b, into: beam_7_7.hole[1], at: 0.5, flip: true, angle: 185}
+  - {insert: p77765_2.a, into: beam_7_8.hole[1], at: 0.5, flip: true, angle: 185}
+  - {insert: p3040b_2.stud[1], into: p3665_2.antistud[1], at: 0.1, flip: false}
+  - {insert: p3023b_5.stud[3], into: p4460a_6.antistud[1], at: 0.1, flip: false, angle: 180}
+  - {insert: p3023b_6.stud[2], into: p4460a_5.antistud[1], at: 0.1, flip: false}
+  - {insert: axle_5_1.axle, into: axle_joiner_4.hole[1], at: 0.5, flip: false}
+  - {insert: pin_3_bush_2.a, into: beam_1_3.hole[1], at: 0.5, flip: false, angle: 180}
+  - {insert: axle_5_2.axle, into: axle_joiner_2.hole[2], at: 4.5, flip: false}
+  - {insert: pin_3_bush_1.a, into: beam_1_4.hole[1], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_3_friction_7.b, into: beam_1_5.hole[1], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_3_friction_7.c, into: beam_7_4.hole[1], at: 0.5, flip: false, angle: 275}
+  - {insert: p32556_3.b, into: p24116_1.hole[2], at: 0.5, flip: false, angle: 88}
+  - {insert: p32556_3.c, into: beam_7_4.hole[7], at: 0.5, flip: false, angle: 180}
+  - {insert: p32556_4.b, into: p24116_2.hole[2], at: 0.5, flip: false, angle: 88}
+  - {insert: p32556_4.a, into: beam_7_9.hole[7], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_3_friction_12.b, into: beam_1_6.hole[1], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_3_friction_12.a, into: beam_7_9.hole[1], at: 0.5, flip: false, angle: 275}
+  - {insert: p32064c_1.stud[1], into: p4081b_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p32064c_1.stud[2], into: p60897_1.antistud[1], at: 0.1, flip: false, angle: 180}
+  - {insert: p3700_3.stud[1], into: p3666_2.antistud[11], at: 0.1, flip: false}
+  - {insert: p3700_3.stud[2], into: p3666_2.antistud[10], at: 0.1, flip: false}
+  - {insert: p3666_2.stud[7], into: p3894_4.antistud[6], at: 0.1, flip: false}
+  - {insert: p3666_2.stud[8], into: p3894_4.antistud[5], at: 0.1, flip: false}
+  - {insert: p3666_2.stud[9], into: p3894_4.antistud[4], at: 0.1, flip: false}
+  - {insert: p3666_2.stud[10], into: p3894_4.antistud[3], at: 0.1, flip: false}
+  - {insert: p3666_2.stud[11], into: p3894_4.antistud[1], at: 0.1, flip: false}
+  - {insert: p3010_6.stud[3], into: p3666_2.antistud[6], at: 0.1, flip: false}
+  - {insert: p3010_6.stud[4], into: p3666_2.antistud[7], at: 0.1, flip: false}
+  - {insert: p3666_2.stud[6], into: p3894_3.antistud[2], at: 0.1, flip: false}
+  - {insert: p3010_5.stud[1], into: p3010_6.antistud[1], at: 0.1, flip: false}
+  - {insert: p3010_5.stud[2], into: p3010_6.antistud[2], at: 0.1, flip: false}
+  - {insert: p3010_5.stud[3], into: p3010_6.antistud[3], at: 0.1, flip: false}
+  - {insert: p3010_5.stud[4], into: p3010_6.antistud[4], at: 0.1, flip: false}
+  - {insert: p3700_4.stud[1], into: p3710_2.antistud[5], at: 0.1, flip: false}
+  - {insert: p3700_4.stud[2], into: p3710_2.antistud[4], at: 0.1, flip: false}
+  - {insert: axle_3_stop_2.axle, into: p3700_4.hole[1], at: 1.609, flip: false, angle: 270}
   - {insert: pin_3_friction_8.b, into: beam_7_5.hole[6], at: 0.5, flip: false, angle: 180}
   - {insert: pin_3_friction_9.b, into: beam_7_5.hole[2], at: 0.5, flip: false, angle: 180}
   - {insert: pin_3_friction_8.c, into: beam_7_6.hole[6], at: 0.5, flip: false, angle: 180}
@@ -212,105 +347,55 @@ connect:
   - {insert: pin_3_friction_11.a, into: beam_7_7.hole[2], at: 0.5, flip: false, angle: 180}
   - {insert: pin_3_friction_10.b, into: beam_7_8.hole[6], at: 0.5, flip: false, angle: 180}
   - {insert: pin_3_friction_11.b, into: beam_7_8.hole[2], at: 0.5, flip: false, angle: 180}
-  - {insert: axle_pin_friction_1.axle, into: p32064c_1.hole[1], at: 0.5, flip: true, spin: 90}
-  - {insert: pin_3_friction_6.c, into: beam_7_3.hole[2], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_3_friction_5.c, into: beam_7_3.hole[6], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_3_friction_14.a, into: beam_7_10.hole[2], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_3_friction_13.a, into: beam_7_10.hole[6], at: 0.5, flip: false, angle: 180}
+  - {insert: p3665_2.stud[1], into: p3700_3.antistud[1], at: 0.1, flip: false}
+  - {insert: p3665_2.stud[2], into: p3700_3.antistud[2], at: 0.1, flip: false}
+  - {insert: p4460a_6.stud[1], into: p3894_4.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: p4460a_5.stud[1], into: p3894_3.antistud[6], at: 0.1, flip: false}
+  - {insert: axle_3_stop_1.axle, into: axle_joiner_4.hole[2], at: 2.607, flip: false}
+  - {insert: axle_5_2.axle, into: axle_joiner_3.hole[1], at: 0.5, flip: false}
   - {insert: pin_3_friction_8.a, into: beam_7_4.hole[6], at: 0.5, flip: false, angle: 180}
   - {insert: pin_3_friction_9.a, into: beam_7_4.hole[2], at: 0.5, flip: false, angle: 180}
   - {insert: pin_3_friction_10.c, into: beam_7_9.hole[6], at: 0.5, flip: false, angle: 180}
   - {insert: pin_3_friction_11.c, into: beam_7_9.hole[2], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_3_friction_7.a, into: beam_7_3.hole[1], at: 0.5, flip: false, angle: 275}
-  - {insert: p32556_3.a, into: beam_7_3.hole[7], at: 0.5, flip: false, angle: 180}
-  - {insert: p32556_4.c, into: beam_7_10.hole[7], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_3_friction_12.c, into: beam_7_10.hole[1], at: 0.5, flip: false, angle: 275}
-  - {insert: pin_3_friction_7.c, into: beam_7_4.hole[1], at: 0.5, flip: false, angle: 275}
-  - {insert: p32556_3.c, into: beam_7_4.hole[7], at: 0.5, flip: false, angle: 180}
-  - {insert: p32556_4.a, into: beam_7_9.hole[7], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_3_friction_12.a, into: beam_7_9.hole[1], at: 0.5, flip: false, angle: 275}
-  - {insert: pin_3_friction_7.b, into: beam_1_5.hole[1], at: 0.5, flip: false, angle: 270}
-  - {insert: p32556_3.b, into: p24116_1.hole[2], at: 0.5, flip: false, angle: 88}
-  - {insert: p32556_4.b, into: p24116_2.hole[2], at: 0.5, flip: false, angle: 88}
-  - {insert: pin_3_friction_12.b, into: beam_1_6.hole[1], at: 0.5, flip: false, angle: 270}
-  - {place: p60897_1, pose: {pos: [0.9, -1.45, 0.5], rot: [180, -0, -90]}}
-  - {place: p4081b_1, pose: {pos: [0.9, -1.45, -0.5], rot: [0, -0, 90]}}
-  - {place: p3069b_1, pose: {pos: [1.3, -1.45, 0], rot: [90, -90, 0]}}
+  - {insert: p4081b_1.stud[1], into: p3069b_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p60897_1.stud[1], into: p3069b_1.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: axle_3_stop_1.axle, into: p3700_3.hole[1], at: 1.607, flip: false, angle: 270}
+  - {insert: axle_pin_5.pin, into: p3894_4.hole[3], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_friction_4.a, into: p3894_4.hole[2], at: 0.5, flip: false}
+  - {insert: p3894_4.stud[3], into: p3460_2.antistud[15], at: 0.1, flip: false}
+  - {insert: p3894_4.stud[5], into: p3460_2.antistud[13], at: 0.1, flip: false}
+  - {insert: p3894_4.stud[6], into: p3460_2.antistud[12], at: 0.1, flip: false}
+  - {insert: p3894_4.stud[4], into: p3460_2.antistud[14], at: 0.1, flip: false}
+  - {insert: p3894_4.stud[1], into: p3023b_8.antistud[2], at: 0.1, flip: false}
+  - {insert: p3894_4.stud[2], into: p3023b_8.antistud[3], at: 0.1, flip: false}
+  - {insert: p3010_6.stud[1], into: p3710_2.antistud[6], at: 0.1, flip: false}
+  - {insert: p3010_6.stud[2], into: p3710_2.antistud[7], at: 0.1, flip: false}
+  - {insert: axle_pin_6.pin, into: p3894_3.hole[3], at: 0.5, flip: false, angle: 270}
+  - {insert: p3710_2.stud[4], into: p3894_3.antistud[5], at: 0.1, flip: false}
+  - {insert: p3710_2.stud[5], into: p3894_3.antistud[4], at: 0.1, flip: false}
+  - {insert: p3710_2.stud[6], into: p3894_3.antistud[3], at: 0.1, flip: false}
+  - {insert: p3710_2.stud[7], into: p3894_3.antistud[1], at: 0.1, flip: false}
+  - {insert: p3894_3.stud[5], into: p3023b_7.antistud[3], at: 0.1, flip: false}
+  - {insert: p3894_3.stud[6], into: p3023b_7.antistud[2], at: 0.1, flip: false}
+  - {insert: pin_friction_3.a, into: p3894_3.hole[4], at: 0.5, flip: false}
+  - {insert: p3894_3.stud[4], into: p3460_2.antistud[8], at: 0.1, flip: false}
+  - {insert: p3894_3.stud[1], into: p3460_2.antistud[10], at: 0.1, flip: false}
+  - {insert: p3894_3.stud[2], into: p3460_2.antistud[11], at: 0.1, flip: false}
+  - {insert: p3894_3.stud[3], into: p3460_2.antistud[9], at: 0.1, flip: false}
+  - {insert: axle_3_stop_2.axle, into: bush_2.hole[1], at: 0.6, flip: false, spin: 270}
+  - {insert: axle_3_stop_2.axle, into: axle_joiner_3.hole[2], at: 2.61, flip: false}
+  - {insert: axle_3_stop_1.axle, into: bush_1.hole[1], at: 0.6, flip: false, spin: 270}
+  - {insert: axle_pin_5.axle, into: pin_3_bush_3.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_4.a, into: p67139_2.hole[2], at: 1, flip: false, angle: 180}
+  - {insert: axle_pin_6.axle, into: pin_3_bush_4.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_3.a, into: p67139_2.hole[7], at: 1, flip: false, angle: 180}
+  - {insert: pin_3_bush_3.a, into: beam_1_8.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_bush_4.a, into: beam_1_7.hole[1], at: 0.5, flip: true, angle: 180}
   - {place: p64567b_1, pose: {pos: [1.525, -1.45, 1.5], rot: [0, -0, 90]}}
   - {place: p4697b_1, pose: {pos: [1.9, -1.45, 1.5], rot: [0, -0, 90]}}
-  - {place: p3023b_1, pose: {pos: [4, -1.35, 6], rot: [-0, -90, 0]}}
-  - {place: p3023b_2, pose: {pos: [4, -1.35, -6], rot: [-0, -90, 0]}}
-  - {place: p3010_1, pose: {pos: [4, -2.15, 1], rot: [-0, -90, 0]}}
-  - {place: p60481_1, pose: {pos: [4, -3.35, 4.5], rot: [0, -0, 0]}}
-  - {place: p3040b_1, pose: {pos: [4, -2.15, -4.5], rot: [180, -0, 180]}}
-  - {place: p4460a_1, pose: {pos: [4, -4.55, -2.5], rot: [180, -0, 180]}}
-  - {place: p3665_1, pose: {pos: [4, -3.35, -4.5], rot: [180, -0, 180]}}
-  - {place: p3010_2, pose: {pos: [4, -3.35, 1], rot: [-0, -90, 0]}}
-  - {place: p3010_3, pose: {pos: [4, -4.55, 1], rot: [-0, -90, 0]}}
-  - {place: p3700_1, pose: {pos: [4, -4.55, 4], rot: [-0, -90, 0]}}
-  - {place: p3700_2, pose: {pos: [4, -4.55, -4], rot: [-0, -90, 0]}}
-  - {place: p4460a_2, pose: {pos: [4, -4.95, 5.5], rot: [180, -0, 180]}}
-  - {place: p4460a_3, pose: {pos: [4, -4.95, -5.5], rot: [0, -0, 0]}}
-  - {place: p3710_1, pose: {pos: [4, -4.95, 3], rot: [-0, -90, 0]}}
-  - {place: p3666_1, pose: {pos: [4, -4.95, -2], rot: [-0, -90, 0]}}
-  - {place: p3894_1, pose: {pos: [4, -6.15, 3], rot: [-0, -90, 0]}}
-  - {place: p3894_2, pose: {pos: [4, -6.15, -3], rot: [-0, -90, 0]}}
-  - {place: p3023b_3, pose: {pos: [4, -6.55, 5], rot: [-0, -90, 0]}}
-  - {place: p3023b_4, pose: {pos: [4, -6.55, -5], rot: [-0, -90, 0]}}
-  - {place: p3460_1, pose: {pos: [4, -6.55, 0], rot: [-0, -90, 0]}}
   - {place: p24866_1, pose: {pos: [4, -6.95, -2.5], rot: [0, -0, 0]}}
-  - {place: pin_friction_1, pose: {pos: [3.5, -5.65, 2], rot: [0, -0, 0]}}
-  - {place: pin_friction_2, pose: {pos: [3.5, -5.65, -2], rot: [0, -0, 0]}}
-  - {place: p67139_1, pose: {pos: [3.5, -5.65, 0], rot: [-90, -90, 0]}}
-  - {place: axle_pin_1, pose: {pos: [3.5, -5.65, 3], rot: [180, -0, 180]}}
-  - {place: axle_pin_2, pose: {pos: [3.5, -5.65, -3], rot: [180, -0, 180]}}
-  - {place: pin_3_bush_1, pose: {pos: [2, -5.65, 3], rot: [180, -0, 180]}}
-  - {place: pin_3_bush_2, pose: {pos: [2, -5.65, -3], rot: [180, -0, 180]}}
-  - {place: beam_1_3, pose: {pos: [2, -5.65, -3], rot: [0, -0, -90]}}
-  - {place: beam_1_4, pose: {pos: [2, -5.65, 3], rot: [0, -0, -90]}}
-  - {place: axle_pin_3, pose: {pos: [3.5, -4.05, 4], rot: [180, -0, 180]}}
-  - {place: axle_pin_4, pose: {pos: [3.5, -4.05, -4], rot: [180, -0, 180]}}
-  - {place: axle_joiner_1, pose: {pos: [2.5, -4.05, 4], rot: [-0, -90, 0]}}
-  - {place: axle_joiner_2, pose: {pos: [2.5, -4.05, -4], rot: [-0, -90, 0]}}
-  - {place: axle_5_1, pose: {pos: [0, -4.05, 4], rot: [0, -0, 0]}}
-  - {place: axle_5_2, pose: {pos: [-0, -4.05, -4], rot: [0, -0, 0]}}
-  - {place: axle_joiner_3, pose: {pos: [-2.5, -4.05, -4], rot: [-0, -90, 0]}}
-  - {place: axle_joiner_4, pose: {pos: [-2.5, -4.05, 4], rot: [-0, -90, 0]}}
-  - {place: p3023b_5, pose: {pos: [-4, -1.35, 6], rot: [-0, -90, 0]}}
-  - {place: p3023b_6, pose: {pos: [-4, -1.35, -6], rot: [-0, -90, 0]}}
-  - {place: p60481_2, pose: {pos: [-4, -3.35, -4.5], rot: [180, -0, 180]}}
-  - {place: p3010_4, pose: {pos: [-4, -2.15, -1], rot: [-0, -90, 0]}}
-  - {place: p3010_5, pose: {pos: [-4, -3.35, -1], rot: [-0, -90, 0]}}
-  - {place: p4460a_4, pose: {pos: [-4, -4.55, 2.5], rot: [0, -0, 0]}}
-  - {place: p3040b_2, pose: {pos: [-4, -2.15, 4.5], rot: [0, -0, 0]}}
-  - {place: p3665_2, pose: {pos: [-4, -3.35, 4.5], rot: [0, -0, 0]}}
-  - {place: p3010_6, pose: {pos: [-4, -4.55, -1], rot: [-0, -90, 0]}}
-  - {place: p3700_3, pose: {pos: [-4, -4.55, 4], rot: [-0, -90, 0]}}
-  - {place: p3700_4, pose: {pos: [-4, -4.55, -4], rot: [-0, -90, 0]}}
-  - {place: p4460a_5, pose: {pos: [-4, -4.95, -5.5], rot: [0, -0, 0]}}
-  - {place: p4460a_6, pose: {pos: [-4, -4.95, 5.5], rot: [180, -0, 180]}}
-  - {place: p3710_2, pose: {pos: [-4, -4.95, -3], rot: [-0, -90, 0]}}
-  - {place: p3666_2, pose: {pos: [-4, -4.95, 2], rot: [-0, -90, 0]}}
-  - {place: p3894_3, pose: {pos: [-4, -6.15, -3], rot: [-0, -90, 0]}}
-  - {place: p3894_4, pose: {pos: [-4, -6.15, 3], rot: [-0, -90, 0]}}
-  - {place: p3023b_7, pose: {pos: [-4, -6.55, -5], rot: [-0, -90, 0]}}
-  - {place: p3023b_8, pose: {pos: [-4, -6.55, 5], rot: [-0, -90, 0]}}
-  - {place: p3460_2, pose: {pos: [-4, -6.55, 0], rot: [-0, -90, 0]}}
   - {place: p32607_1, pose: {pos: [-4, -6.95, 2.5], rot: [180, 45, 180]}}
-  - {place: pin_friction_3, pose: {pos: [-3.5, -5.65, -2], rot: [0, -0, 0]}}
-  - {place: pin_friction_4, pose: {pos: [-3.5, -5.65, 2], rot: [0, -0, 0]}}
   - {place: p24866_2, pose: {pos: [-4, -7.35, 2.5], rot: [0, -45, 0]}}
-  - {place: p67139_2, pose: {pos: [-3.5, -5.65, 0], rot: [-90, 90, 0]}}
-  - {place: axle_pin_5, pose: {pos: [-3.5, -5.65, 3], rot: [0, -0, 0]}}
-  - {place: axle_pin_6, pose: {pos: [-3.5, -5.65, -3], rot: [0, -0, 0]}}
-  - {place: pin_3_bush_3, pose: {pos: [-2, -5.65, 3], rot: [0, -0, 0]}}
-  - {place: pin_3_bush_4, pose: {pos: [-2, -5.65, -3], rot: [0, -0, 0]}}
-  - {place: beam_1_7, pose: {pos: [-2, -5.65, -3], rot: [0, -0, -90]}}
-  - {place: beam_1_8, pose: {pos: [-2, -5.65, 3], rot: [0, -0, -90]}}
-  - {place: bush_1, pose: {pos: [-5.006, -4.05, 4], rot: [-0, -90, 0]}}
-  - {place: axle_3_stop_1, pose: {pos: [-4.107, -4.05, 4], rot: [180, -0, 180]}}
-  - {place: bush_2, pose: {pos: [-5.01, -4.05, -4], rot: [-0, -90, 0]}}
-  - {place: axle_3_stop_2, pose: {pos: [-4.11, -4.05, -4], rot: [180, -0, 180]}}
   - {place: beam_3_1, pose: {pos: [0, -4.65, 0], rot: [-0, -90, 0]}}
   - {place: pin_friction_5, pose: {pos: [-1, -4.15, 0], rot: [-90, -0, 90]}}
   - {place: pin_friction_6, pose: {pos: [1, -4.15, 0], rot: [-90, -0, 90]}}
@@ -326,4 +411,4 @@ connect:
   - {place: bush_3, pose: {pos: [1.494, -5.653, 0], rot: [-180, 90, 0]}}
   - {place: bush_4, pose: {pos: [-1.447, -5.653, 0], rot: [-180, -90, 0]}}
   - {place: p32474_1, pose: {pos: [0, -10.678, 0], rot: [0, -0, 0]}}
-  - {place: frame_7x11_1, pose: {pos: [-0, -0.45, 0], rot: [0, -0, 0]}}
+  - {place: p32018_1, pose: {pos: [4, -0.95, 0], rot: [-0, -90, 0]}}

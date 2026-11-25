@@ -13,16 +13,28 @@ parts:
   p4073_1: {part: ldraw:4073, color: black}
   p4073_2: {part: ldraw:4073, color: black}
 
-anchor: p3022_1
+anchor: brick_2x2_1
 
 connect:
-  - {place: brick_2x2_1, pose: {pos: [0, -1.6, 0], rot: [0, -0, 0]}}
-  - {place: p3021_1, pose: {pos: [0.5, -2, 0], rot: [0, -0, 0]}}
-  - {place: brick_2x2_2, pose: {pos: [0, -3.2, 0], rot: [0, -0, 0]}}
-  - {place: brick_2x2_3, pose: {pos: [0, -4.4, 0], rot: [0, -0, 0]}}
+  - {insert: p3022_1.stud[1], into: brick_2x2_1.antistud[4], at: 0.1, flip: false}
+  - {insert: p3022_1.stud[2], into: brick_2x2_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p3022_1.stud[3], into: brick_2x2_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p3022_1.stud[4], into: brick_2x2_1.antistud[1], at: 0.1, flip: false}
+  - {insert: brick_2x2_1.stud[1], into: p3021_1.antistud[6], at: 0.1, flip: false}
+  - {insert: brick_2x2_1.stud[2], into: p3021_1.antistud[5], at: 0.1, flip: false}
+  - {insert: brick_2x2_1.stud[3], into: p3021_1.antistud[3], at: 0.1, flip: false}
+  - {insert: brick_2x2_1.stud[4], into: p3021_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p3021_1.stud[2], into: brick_2x2_2.antistud[4], at: 0.1, flip: false}
+  - {insert: p3021_1.stud[3], into: brick_2x2_2.antistud[3], at: 0.1, flip: false}
+  - {insert: p3021_1.stud[5], into: brick_2x2_2.antistud[2], at: 0.1, flip: false}
+  - {insert: p3021_1.stud[6], into: brick_2x2_2.antistud[1], at: 0.1, flip: false}
+  - {insert: brick_2x2_2.stud[1], into: brick_2x2_3.antistud[1], at: 0.1, flip: false}
+  - {insert: brick_2x2_2.stud[2], into: brick_2x2_3.antistud[2], at: 0.1, flip: false}
+  - {insert: brick_2x2_2.stud[3], into: brick_2x2_3.antistud[3], at: 0.1, flip: false}
+  - {insert: brick_2x2_2.stud[4], into: brick_2x2_3.antistud[4], at: 0.1, flip: false}
+  - {insert: brick_2x2_3.stud[2], into: p6141_1.antistud[1], at: 0.1, flip: false}
+  - {insert: brick_2x2_3.stud[4], into: p6141_2.antistud[1], at: 0.1, flip: false}
+  - {insert: p6141_1.stud[1], into: p4073_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p6141_2.stud[1], into: p4073_2.antistud[1], at: 0.1, flip: false}
   - {place: p3040b_1, pose: {pos: [-0.5, -5.6, 0], rot: [-0, 90, 0]}}
-  - {place: p6141_1, pose: {pos: [0.5, -4.8, -0.5], rot: [0, -0, 0]}}
-  - {place: p6141_2, pose: {pos: [0.5, -4.8, 0.5], rot: [0, -0, 0]}}
-  - {place: p4073_1, pose: {pos: [0.5, -5.2, -0.5], rot: [0, -0, 0]}}
-  - {place: p4073_2, pose: {pos: [0.5, -5.2, 0.5], rot: [0, -0, 0]}}
-  - {place: p3022_1, pose: {pos: [0, -0.4, 0], rot: [0, -0, 0]}}
+  - {place: brick_2x2_1, pose: {pos: [0, -1.6, 0], rot: [0, -0, 0]}}

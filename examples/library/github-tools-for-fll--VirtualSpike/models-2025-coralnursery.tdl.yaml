@@ -269,6 +269,8 @@ connect:
   - {insert: pin_3_friction_9.a, into: cross_block_1x3_pins_1.hole[2], at: 0.5, flip: false}
   - {insert: pin_3_friction_9.c, into: cross_block_1x3_pins_2.hole[2], at: 0.5, flip: false}
   - {insert: axle_7_1.axle, into: axle_joiner_1.hole[1], at: 6.555, flip: true}
+  - {insert: p41811_1.stud[3], into: p32064c_1.antistud[1], at: 0.069, flip: false, angle: 90}
+  - {insert: p41811_1.stud[1], into: p32064c_1.antistud[2], at: 0.069, flip: false, angle: 90}
   - {insert: axle_pin_friction_4.pin, into: beam_T_3x3_3.hole[5], at: 0.5, flip: true, angle: 26.5}
   - {insert: p32556_2.a, into: beam_T_3x3_3.hole[1], at: 0.5, flip: false}
   - {insert: p32556_2.c, into: beam_T_3x3_2.hole[1], at: 0.5, flip: false}
@@ -332,6 +334,5 @@ connect:
   - {place: p3818_1, pose: {pos: [1.603, -13.148, 8.22], rot: [-134.999, -80.2294, 90]}}
   - {place: p3820_1, pose: {pos: [2.103, -12.256, 10.18], rot: [-157.798, -82.5102, -157.798]}}
   - {place: p3820_2, pose: {pos: [2.611, -12.859, 7.916], rot: [-89.9988, -84.328, 89.9994]}}
-  - {place: p41811_1, pose: {pos: [1.569, -13.61, 8.988], rot: [-0, -90, 0]}}
   - {place: p3626cp79_1, pose: {pos: [1.585, -14.872, 8.988], rot: [-0, -90, 0]}}
   - {place: axle_11_1, pose: {pos: [0, -4.184, -14.332], rot: [-135, -75.0003, 90]}}

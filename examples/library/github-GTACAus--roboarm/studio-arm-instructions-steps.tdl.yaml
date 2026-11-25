@@ -1,0 +1,18 @@
+tdl: 0.1
+name: arm-instructions-steps
+
+parts:
+  frame_11x19_base_1: {part: frame-11x19-base, color: yellow}
+  pin_friction_1: {part: pin-friction, color: black}
+  pin_friction_2: {part: pin-friction, color: black}
+  pin_friction_3: {part: pin-friction, color: black}
+  pin_friction_4: {part: pin-friction, color: black}
+
+anchor: frame_11x19_base_1
+
+connect:
+  - {insert: pin_friction_3.b, into: frame_11x19_base_1.hole[70], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_2.b, into: frame_11x19_base_1.hole[74], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_4.b, into: frame_11x19_base_1.hole[92], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_1.b, into: frame_11x19_base_1.hole[96], at: 0.5, flip: true, angle: 90}
+  - {place: frame_11x19_base_1, pose: {pos: [1.5, -0.5, -5.5], rot: [0, -0, 0]}}

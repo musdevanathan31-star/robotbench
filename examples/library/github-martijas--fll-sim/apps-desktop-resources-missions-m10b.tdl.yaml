@@ -83,5 +83,5 @@ connect:
   - {insert: pin_6.a, into: beam_9_3.hole[9], at: 0.5, flip: true, angle: 270}
   - {insert: pin_8.a, into: beam_9_4.hole[5], at: 0.5, flip: true, angle: 270}
   - {insert: pin_9.a, into: beam_9_4.hole[9], at: 0.5, flip: true, angle: 270}
-  - {place: p29111_1, pose: {pos: [-5.737, -5.45, -0.75], rot: [-90, -0, 180]}}
+  - {insert: p89678_1.stud[1], into: p29111_1.antistud[1], at: 0.15, flip: true}
   - {place: beam_L_3x5_1, pose: {pos: [-11.737, -4.45, 1], rot: [90, -0, 180]}}
