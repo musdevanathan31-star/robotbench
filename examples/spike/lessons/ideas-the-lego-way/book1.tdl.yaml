@@ -7,10 +7,8 @@ name: Ideas the LEGO Way
 # A yellow 11 x 19 base with a bird on a turning 36-tooth gear and a crane of
 # three beams on a magenta block. The base is the anchor.
 #
-# Placed by pose (System parts with no matching connectors in the catalog):
-# the two black 2 x 8 plates, the two yellow slopes, the four round tiles and
-# the eye brick. The tiles sit 0.2 stud high so their underside does not
-# overlap the plate studs in the collision check.
+# The eye brick is placed by pose, because the head in this file has no free
+# hole where its two axle pins go.
 #
 # Known differences from the book:
 # - The bird stands on one of the two plates, its four stand pins in a row,
@@ -168,8 +166,8 @@ connect:
   # free end of the 5L axle, the other on its studs; the book has the
   # second brick on top of the body, which this file does not match.
   - {mount: side_brick_2.hole[6], on: body_axle, at: 4.0, step: true}
-  - {mount: side_brick_1.hole[1], on: side_brick_2.stud[1]}
-  - {mount: side_brick_1.hole[11], on: side_brick_2.stud[8]}
+  - {mount: side_brick_1.antistud[1], on: side_brick_2.stud[1]}
+  - {mount: side_brick_1.antistud[8], on: side_brick_2.stud[8]}
   # step 18 (page 20): the magenta 3 x 3 head on the blue pins, a gray 1 x 3
   # connector with 4 pins in its top
   - {mount: head.hole[4], on: neck_pin_1.a, angle: 0, step: true}

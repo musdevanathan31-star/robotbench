@@ -225,10 +225,10 @@ connect:
   # holes, and a black 6 x 2 curved slope on the end studs of each. The
   # bricks first show in step 46.
   - {step: true}
-  - {mount: hand_slope_l.hole[7], on: hand_l.stud[2], step: true}
-  - {mount: hand_slope_l.hole[9], on: hand_l.stud[1]}
-  - {mount: hand_slope_r.hole[7], on: hand_r.stud[2]}
-  - {mount: hand_slope_r.hole[9], on: hand_r.stud[1]}
+  - {mount: hand_slope_l.antistud[9], on: hand_l.stud[2], step: true}
+  - {mount: hand_slope_l.antistud[11], on: hand_l.stud[1]}
+  - {mount: hand_slope_r.antistud[9], on: hand_r.stud[2]}
+  - {mount: hand_slope_r.antistud[11], on: hand_r.stud[1]}
 
   # step 47 (page 50): the hands go on the red axles, slopes hanging down
   - {mount: hand_l.hole[3], on: arm_axle_l, at: 2.0, step: true}

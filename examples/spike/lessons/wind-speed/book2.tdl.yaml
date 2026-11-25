@@ -175,13 +175,10 @@ connect:
 
   # steps 19 to 21 (pages 21 to 23): the white round brick, the clear dish
   # on its studs and the black round tile on the dish. Turned over, the
-  # round brick goes on the end of the 7L axle. Studs and plates have no
-  # connectors the solver can join, so the dish and the tile are placed by
-  # pose on the round brick's final place (1 LDU above a true seat, the tile
-  # 4 LDU, since the collision check reads a stud in a plate bottom as an
-  # overlap).
+  # round brick goes on the end of the 7L axle.
   - {mount: hub_brick.hole[1], on: shaft, at: 6.4, step: true}
-  - {place: dish, pose: {pos: [7.85, -17.3286, 4.0], rot: [-30.0, 90.0, 0.0]}, step: true}
+  - {mount: dish.antistud[1], on: hub_brick.stud[4], step: true}
+  - {mount: dish.antistud[4], on: hub_brick.stud[1]}
   - {mount: dish_tile.antistud[1], on: dish.stud[1]}
   - {mount: dish_tile.antistud[4], on: dish.stud[4]}
   - {step: true}
@@ -192,8 +189,7 @@ connect:
 
   # steps 23 to 25 (pages 25 to 27): the face. Two round plates with one
   # stud on the magenta brick, black round tiles on them, and tan axle pins
-  # in the brick's end axle holes. The plates and tiles are placed by pose
-  # on the brick's final place (step 26).
+  # in the brick's end axle holes.
   - {mount: eye_left.antistud[1], on: face_brick.stud[1], step: true}
   - {mount: eye_left.antistud[4], on: face_brick.stud[4]}
   - {mount: eye_right.antistud[1], on: face_brick.stud[5]}

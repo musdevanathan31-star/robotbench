@@ -33,12 +33,12 @@ parts:
   # step 6
   kicker_axle: {part: axle-3, color: yellow}
   # steps 7 to 11: the kicker
-  kicker_plate: {part: "ldraw:3034", color: black}
+  kicker_plate: {part: plate-2x8, color: black}
   kicker_round_brick: {part: brick-2x2-round, color: white}
   kicker_brick_back: {part: brick-2x4-axle-holes, color: magenta}
   kicker_slope: {part: brick-curved-6x2, color: black}
   kicker_brick_hub: {part: brick-2x4-axle-holes, color: magenta}
-  kicker_blade: {part: "ldraw:42918", color: medium-azure}
+  kicker_blade: {part: brick-curved-8x2, color: medium-azure}
   kicker_round_plate: {part: plate-2x2-round-axle, color: medium-azure}
 
 anchor: hub
@@ -84,12 +84,12 @@ connect:
   - {insert: kicker_axle, into: motor.output, at: 0.5, step: true}
 
   # steps 7 to 11 (pages 10 to 14): the kicker, built on its own from bricks
-  # on a black 2 x 8 plate. TDL has no stud joints, so the plate and the
-  # bricks are placed at their final pose on the motor axle; the two parts
-  # with axle holes on the 3 axle are mounted on it. The kicker hangs down
-  # from the axle, studs facing away from the motor.
+  # on a black 2 x 8 plate. The kicker hangs down from the axle, studs facing
+  # away from the motor. The plate is written on the magenta brick that
+  # holds the 3 axle (step 9), so the kicker is placed through that brick.
   # step 7 (page 10): the black 2 x 8 plate
-  - {place: kicker_plate, pose: {pos: [4.9, 1.0, 1.5], rot: [0, 0, 90]}, step: true}
+  - {insert: kicker_plate.stud[15], into: kicker_brick_hub.antistud[6], step: true}
+  - {insert: kicker_plate.stud[16], into: kicker_brick_hub.antistud[5]}
 
   # step 8 (page 11): a white 2 x 2 round brick on studs 3 and 4 of the plate
   # and a magenta 2 x 4 brick on studs 5 to 8

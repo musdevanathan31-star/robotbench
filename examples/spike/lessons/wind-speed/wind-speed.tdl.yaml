@@ -5,10 +5,8 @@ name: Wind Speed
 # steps 1 to 20, and TDL step 20 + N is book 2 step N. The comments keep the
 # book step numbers.
 #
-# The books are copied here, not imported, because place statements inside
-# an imported file are dropped when the import is placed as a unit, and the
-# round bricks, the dish, the eyes and the pupils are held only by studs, so
-# they need place statements.
+# The books are copied here, not imported, because book 2 is anchored on its
+# own motor and joins book 1 only in book 2 steps 27 to 29.
 #
 # Book 2 steps 27 to 29 join the motor part to book 1: the gray connector
 # under the leg goes into the plate, a 3L yellow axle runs through the center
@@ -207,10 +205,7 @@ connect:
   # step 8 (page 11): a round brick on the far end of a yellow brick. The
   # brick is written in its final place on the frame (step 10), so the tan
   # axle pin that holds it there shows in this step instead of step 9.
-  # The catalog's axle holes in the 2 x 4 brick and the round brick are
-  # longer than the bricks, so the checker reads a round brick on the same
-  # axle as the brick under it as an overlap (E302). The round bricks are
-  # placed by pose on the bricks' far ends instead (W506).
+  # The round brick sits on the studs at the brick's far end.
   - {insert: brick_1_pin.axle, into: brick_1.hole[9], at: 0.7, step: true}
   - {mount: round_1.antistud[4], on: brick_1.stud[1]}
   - {mount: round_1.antistud[1], on: brick_1.stud[4]}
@@ -261,8 +256,7 @@ connect:
   - {insert: post_conn.pin[4], into: plate.hole[171]}
 
   # ---- book 2 ----
-  # The motor part is written in its final place on book 1 (book 2 step 27).
-  - {place: motor, pose: {pos: [-18, -3.5, 3], rot: [90, 90, 0]}}
+  # The motor part is placed through its joints to book 1 (book 2 step 27).
 
   # step 1 (page 3): pins in two opposite pin holes of the output
   - {insert: out_pin_1.a, into: motor.output_pin[1], step: true}
@@ -348,13 +342,10 @@ connect:
 
   # steps 19 to 21 (pages 21 to 23): the white round brick, the clear dish
   # on its studs and the black round tile on the dish. Turned over, the
-  # round brick goes on the end of the 7L axle. Studs and plates have no
-  # connectors the solver can join, so the dish and the tile are placed by
-  # pose on the round brick's final place (1 LDU above a true seat, the tile
-  # 4 LDU, since the collision check reads a stud in a plate bottom as an
-  # overlap).
+  # round brick goes on the end of the 7L axle.
   - {mount: hub_brick.hole[1], on: shaft, at: 6.4, step: true}
-  - {place: dish, pose: {pos: [-14.0, -20.8286, -4.85], rot: [150.0, 0.0, 180.0]}, step: true}
+  - {mount: dish.antistud[1], on: hub_brick.stud[4], step: true}
+  - {mount: dish.antistud[4], on: hub_brick.stud[1]}
   - {mount: dish_tile.antistud[1], on: dish.stud[1]}
   - {mount: dish_tile.antistud[4], on: dish.stud[4]}
   - {step: true}
@@ -365,8 +356,7 @@ connect:
 
   # steps 23 to 25 (pages 25 to 27): the face. Two round plates with one
   # stud on the magenta brick, black round tiles on them, and tan axle pins
-  # in the brick's end axle holes. The plates and tiles are placed by pose
-  # on the brick's final place (step 26).
+  # in the brick's end axle holes.
   - {mount: eye_left.antistud[1], on: face_brick.stud[1], step: true}
   - {mount: eye_left.antistud[4], on: face_brick.stud[4]}
   - {mount: eye_right.antistud[1], on: face_brick.stud[5]}
@@ -387,7 +377,7 @@ connect:
 
   # book 2 step 28 (page 30): a 3L axle through the post's center hole into
   # the side block's top cross hole
-  - {insert: link_axle, into: [post_block.hole[5], side_block.hole[2]], at: [1.5, 2.5], step: true}
+  - {insert: link_axle, into: [post_block.hole[5], side_block.hole[2]], at: [1.5, 2.5], side: "-", step: true}
 
   # book 2 step 29 (page 31): the magenta 5L beam on the axle end and the
   # post's pin

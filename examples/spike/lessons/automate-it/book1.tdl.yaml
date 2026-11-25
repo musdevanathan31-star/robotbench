@@ -140,12 +140,9 @@ connect:
 
   # step 8 (page 11): the medium motor, built on its own, with a gray 1 x 3
   # connector on the bottom row of holes of each side face. The book builds
-  # the motor off the model and sets it on the base in step 13; the solver
-  # can't close the two-connector loop when the motor arrives through the
-  # base pins, so the motor is placed at its final pose here: output up,
+  # the motor off the model and sets it on the base in step 13: output up,
   # output end toward the azure frame, centered across the base.
-  - {place: motor, pose: {pos: [14, -2.5, 0], rot: [0, -90, 0]}, step: true}
-  - {insert: motor_conn_r.pin[1], into: motor.right[2]}
+  - {insert: motor_conn_r.pin[1], into: motor.right[2], step: true}
   - {insert: motor_conn_r.pin[3], into: motor.right[4]}
   - {insert: motor_conn_l.pin[1], into: motor.left[2]}
   - {insert: motor_conn_l.pin[3], into: motor.left[4]}
@@ -174,9 +171,11 @@ connect:
 
   # step 13 (page 16): the motor goes on the base. The back vertical holes of
   # the two connectors go on the black pins nearer the hub. The two pins
-  # nearer the azure frame stay free in front of the motor.
-  - {insert: motor_pin_1.b, into: motor_conn_r.hole[3], step: true}
-  - {insert: motor_pin_2.b, into: motor_conn_l.hole[3]}
+  # nearer the azure frame stay free in front of the motor. The angles tell
+  # the solver which way the connectors turn on the pins, so the loop through
+  # the motor closes.
+  - {insert: motor_pin_1.b, into: motor_conn_r.hole[3], side: "-", angle: 270, step: true}
+  - {insert: motor_pin_2.b, into: motor_conn_l.hole[3], angle: 270}
 
   # two towers, built on their own. Step 14 (page 17): a blue long pin
   # through each end hole of a magenta 5 beam

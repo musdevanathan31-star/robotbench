@@ -22,9 +22,8 @@ name: Help, book 1
 #   by about 0.4 stud (E301). The hub is held by the bush pins in its bottom
 #   row of side holes and rests on the stacked 3 x 3 blocks; the other rows
 #   collide with the blocks or the connectors.
-# - Four parts are placed with a pose: the color sensor (no pin joins it to
-#   the hub), the yellow brick stack (it rests loose on the plate), and the
-#   round eye plates and tiles (no connectors in the catalog).
+# - Two parts are placed with a pose: the color sensor (no pin joins it to
+#   the hub) and the yellow brick stack (it rests loose on the plate).
 
 parts:
   # step 1
@@ -228,12 +227,12 @@ connect:
   - {insert: head_foot_2.pin, into: hub.top[4], angle: 270}
 
   # steps 26 to 28 (pages 29 to 31): two eyes, each a white round brick, a
-  # round plate with one stud and a black round tile. The plate and the tile
-  # have no connectors in the catalog, so they are placed with a pose, in
-  # their final positions on the eyes of step 29.
+  # round plate with one stud and a black round tile.
   - {step: true}
-  - {place: eye_1_plate, pose: {pos: [-3, -8, -1.2], rot: [90, 180, 90]}, step: true}
-  - {place: eye_2_plate, pose: {pos: [3, -8, -1.2], rot: [90, 180, 90]}}
+  - {mount: eye_1_plate.antistud[1], on: eye_1.stud[4], step: true}
+  - {mount: eye_1_plate.antistud[4], on: eye_1.stud[1]}
+  - {mount: eye_2_plate.antistud[1], on: eye_2.stud[4]}
+  - {mount: eye_2_plate.antistud[4], on: eye_2.stud[1]}
   - {mount: eye_1_pupil.antistud[1], on: eye_1_plate.stud[1], step: true}
   - {mount: eye_2_pupil.antistud[1], on: eye_2_plate.stud[1]}
 
@@ -245,10 +244,10 @@ connect:
   # One slope sits on the upper studs of the outer magenta brick. The other
   # goes the other way round, its studs in the upper anti-stud holes of the
   # inner brick. Both curve back over the hub, with the bricks between them.
-  - {mount: hood_1.hole[8], on: head_brick_2.stud[7], step: true}
-  - {mount: hood_1.hole[10], on: head_brick_2.stud[5]}
-  - {insert: hood_2.stud[2], into: head_brick_1.hole[8], side: "-"}
-  - {insert: hood_2.stud[1], into: head_brick_1.hole[7]}
+  - {mount: hood_1.antistud[10], on: head_brick_2.stud[7], step: true}
+  - {mount: hood_1.antistud[12], on: head_brick_2.stud[5]}
+  - {insert: hood_2.stud[2], into: head_brick_1.antistud[7], side: "-"}
+  - {insert: hood_2.stud[1], into: head_brick_1.antistud[5]}
 
   # steps 31 to 33 (pages 34 to 36): a black bent beam with a yellow 3 axle
   # standing in one end and a black axle pin pointing down from the other.
@@ -269,12 +268,12 @@ connect:
   # brick on each. The yellow stack stands on the plate and is not
   # held by a stud or an axle, so it is placed with a pose.
   - {place: yellow_1, pose: {pos: [-3, -1.7, 3], rot: [0, 0, 0]}, step: true}
-  - {mount: green_2.hole[1], on: green_1.stud[1], step: true}
-  - {mount: green_2.hole[2], on: green_1.stud[3]}
-  - {mount: yellow_2.hole[1], on: yellow_1.stud[1]}
-  - {mount: yellow_2.hole[2], on: yellow_1.stud[3]}
-  - {mount: blue_2.hole[1], on: blue_1.stud[1]}
-  - {mount: blue_2.hole[2], on: blue_1.stud[3]}
+  - {mount: green_2.antistud[1], on: green_1.stud[1], step: true}
+  - {mount: green_2.antistud[3], on: green_1.stud[3]}
+  - {mount: yellow_2.antistud[1], on: yellow_1.stud[1]}
+  - {mount: yellow_2.antistud[3], on: yellow_1.stud[3]}
+  - {mount: blue_2.antistud[1], on: blue_1.stud[1]}
+  - {mount: blue_2.antistud[3], on: blue_1.stud[3]}
 
   # step 39 (page 42): the stacks go on the yellow axles of the bent beams
   - {mount: green_1.hole[3], on: arm_1_axle, at: 1.7, spin: 90, step: true}

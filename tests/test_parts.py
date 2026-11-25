@@ -112,7 +112,6 @@ def test_every_catalog_part_builds_with_unique_names(cat):
         "slope-1x2",
         "tile-2x2-round",
         "tile-1x1-round",
-        "chicken",
         "pulley-tire",
     }
     for name in cat.names():

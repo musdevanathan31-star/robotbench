@@ -345,7 +345,9 @@ Facts: thickness thick.
 | `hole[6]` | pin_hole | 0, 0, 2 | -1, 0, 0 | 1 |
 | `hole[5]` | pin_hole | 0, -1, 2 | -1, 0, 0 | 1 |
 | `hole[7]` | pin_hole | 0, 1, 2 | -1, 0, 0 | 1 |
-| `socket` | socket | 0, 2.3, 0 | 0, 1, 0 | 2.4 |
+| `socket` | socket | 0, 2.3, 0 | 0, -1, 0 | 2.4 |
+| `bar_hole[1]` | pin_hole | 0, 0, -1 | 0, -1, 0 | 1 |
+| `bar_hole[2]` | pin_hole | 0, 0, 1 | 0, -1, 0 | 1 |
 
 ![beam-H-3x5-ball-socket](../out/sheets/beam-H-3x5-ball-socket.png)
 
@@ -362,9 +364,9 @@ Facts: thickness thick.
 | `hole[6]` | pin_hole | 0, 0, 1 | 0, -1, 0 | 1 |
 | `hole[4]` | pin_hole | 0, 0, -1 | 0, -1, 0 | 1 |
 | `hole[2]` | pin_hole | -1, 0, 0 | 0, -1, 0 | 1 |
-| `hole[9]` | pin_hole | 1, 0, 1 | -1, -0, -0 | 1 |
+| `hole[9]` | pin_hole | 1, 0, 1 | 1, 0, 0 | 1 |
 | `hole[3]` | pin_hole | -1, 0, 1 | -1, 0, 0 | 1 |
-| `hole[7]` | pin_hole | 1, 0, -1 | -1, -0, -0 | 1 |
+| `hole[7]` | pin_hole | 1, 0, -1 | 1, 0, 0 | 1 |
 | `hole[1]` | pin_hole | -1, 0, -1 | -1, 0, 0 | 1 |
 
 ![beam-3x3-block](../out/sheets/beam-3x3-block.png)
@@ -482,10 +484,8 @@ Facts: thickness thin.
 
 | Connector | Kind | Center (studs) | Axis | Length (studs) |
 |---|---|---|---|---|
-| `a` | pin | 0, 0, 1 | 0, 0, 1 | 1 |
-| `b` | pin | 0, 0, 2 | 0, 0, 1 | 1 |
-| `c` | pin | 0, 0, 3 | 0, 0, 1 | 1 |
-| `d` | pin | 0, 0, 4 | 0, 0, 1 | 1 |
+| `socket[1]` | socket | 0, 0, 0 | 0, -1, 0 | 0.8 |
+| `socket[2]` | socket | 0, 0, 5 | 0, -1, 0 | 0.8 |
 
 ![link-6](../out/sheets/link-6.png)
 
@@ -529,36 +529,38 @@ Usual color: magenta.
 
 | Connector | Kind | Center (studs) | Axis | Length (studs) |
 |---|---|---|---|---|
-| `hole[18]` | pin_hole | 3, 0, 1 | 0, -1, 0 | 1 |
-| `hole[20]` | pin_hole | 3, 0, 2 | -1, -0, -0 | 1 |
-| `hole[22]` | pin_hole | 3, 0, 3 | 0, -1, 0 | 1 |
-| `hole[24]` | pin_hole | 3, 0, 4 | -1, -0, -0 | 1 |
-| `hole[14]` | pin_hole | 3, 0, -1 | 0, -1, 0 | 1 |
-| `hole[12]` | pin_hole | 3, 0, -2 | -1, -0, -0 | 1 |
-| `hole[10]` | pin_hole | 3, 0, -3 | 0, -1, 0 | 1 |
-| `hole[8]` | pin_hole | 3, 0, -4 | -1, -0, -0 | 1 |
-| `hole[4]` | pin_hole | 1, 0, -5 | 0, -1, 0 | 1 |
-| `hole[5]` | pin_hole | 2, 0, -5 | 0, 0, -1 | 1 |
+| `hole[19]` | pin_hole | 3, 0, 1 | 0, -1, 0 | 1 |
+| `hole[21]` | pin_hole | 3, 0, 2 | -1, -0, -0 | 1 |
+| `hole[23]` | pin_hole | 3, 0, 3 | 0, -1, 0 | 1 |
+| `hole[25]` | pin_hole | 3, 0, 4 | -1, -0, -0 | 1 |
+| `hole[15]` | pin_hole | 3, 0, -1 | 0, -1, 0 | 1 |
+| `hole[13]` | pin_hole | 3, 0, -2 | -1, -0, -0 | 1 |
+| `hole[11]` | pin_hole | 3, 0, -3 | 0, -1, 0 | 1 |
+| `hole[9]` | pin_hole | 3, 0, -4 | -1, -0, -0 | 1 |
+| `hole[5]` | pin_hole | 1, 0, -5 | 0, -1, 0 | 1 |
+| `hole[6]` | pin_hole | 2, 0, -5 | 0, 0, -1 | 1 |
 | `hole[3]` | pin_hole | -1, 0, -5 | 0, -1, 0 | 1 |
 | `hole[2]` | pin_hole | -2, 0, -5 | 0, 0, -1 | 1 |
-| `hole[13]` | pin_hole | -3, 0, -1 | 0, -1, 0 | 1 |
-| `hole[11]` | pin_hole | -3, 0, -2 | -1, 0, 0 | 1 |
-| `hole[9]` | pin_hole | -3, 0, -3 | 0, -1, 0 | 1 |
-| `hole[7]` | pin_hole | -3, 0, -4 | -1, 0, 0 | 1 |
-| `hole[17]` | pin_hole | -3, 0, 1 | 0, -1, 0 | 1 |
-| `hole[19]` | pin_hole | -3, 0, 2 | -1, 0, 0 | 1 |
-| `hole[21]` | pin_hole | -3, 0, 3 | 0, -1, 0 | 1 |
-| `hole[23]` | pin_hole | -3, 0, 4 | -1, 0, 0 | 1 |
-| `hole[27]` | pin_hole | -1, 0, 5 | 0, -1, 0 | 1 |
-| `hole[26]` | pin_hole | -2, 0, 5 | -0, -0, -1 | 1 |
-| `hole[28]` | pin_hole | 1, 0, 5 | 0, -1, 0 | 1 |
-| `hole[29]` | pin_hole | 2, 0, 5 | -0, -0, -1 | 1 |
-| `hole[30]` | pin_hole | 3, 0, 5 | 0, -1, 0 | 1 |
-| `hole[6]` | pin_hole | 3, 0, -5 | 0, -1, 0 | 1 |
-| `hole[25]` | pin_hole | -3, 0, 5 | 0, -1, 0 | 1 |
+| `hole[14]` | pin_hole | -3, 0, -1 | 0, -1, 0 | 1 |
+| `hole[12]` | pin_hole | -3, 0, -2 | -1, 0, 0 | 1 |
+| `hole[10]` | pin_hole | -3, 0, -3 | 0, -1, 0 | 1 |
+| `hole[8]` | pin_hole | -3, 0, -4 | -1, 0, 0 | 1 |
+| `hole[18]` | pin_hole | -3, 0, 1 | 0, -1, 0 | 1 |
+| `hole[20]` | pin_hole | -3, 0, 2 | -1, 0, 0 | 1 |
+| `hole[22]` | pin_hole | -3, 0, 3 | 0, -1, 0 | 1 |
+| `hole[24]` | pin_hole | -3, 0, 4 | -1, 0, 0 | 1 |
+| `hole[28]` | pin_hole | -1, 0, 5 | 0, -1, 0 | 1 |
+| `hole[27]` | pin_hole | -2, 0, 5 | -0, -0, -1 | 1 |
+| `hole[30]` | pin_hole | 1, 0, 5 | 0, -1, 0 | 1 |
+| `hole[31]` | pin_hole | 2, 0, 5 | -0, -0, -1 | 1 |
+| `hole[32]` | pin_hole | 3, 0, 5 | 0, -1, 0 | 1 |
+| `hole[7]` | pin_hole | 3, 0, -5 | 0, -1, 0 | 1 |
+| `hole[26]` | pin_hole | -3, 0, 5 | 0, -1, 0 | 1 |
 | `hole[1]` | pin_hole | -3, 0, -5 | 0, -1, 0 | 1 |
-| `hole[15]` | pin_hole | 0, 0, 0 | -1, -0, -0 | 1 |
-| `hole[16]` | pin_hole | 0, 0, 0 | -0, -0, -1 | 1 |
+| `hole[17]` | pin_hole | 3, 0, 0 | -1, -0, -0 | 1 |
+| `hole[16]` | pin_hole | -3, 0, 0 | -1, -0, -0 | 1 |
+| `hole[29]` | pin_hole | 0, 0, 5 | -0, -0, -1 | 1 |
+| `hole[4]` | pin_hole | 0, 0, -5 | -0, -0, -1 | 1 |
 
 ![frame-7x11](../out/sheets/frame-7x11.png)
 
@@ -569,52 +571,54 @@ Usual color: medium-azure.
 
 | Connector | Kind | Center (studs) | Axis | Length (studs) |
 |---|---|---|---|---|
-| `hole[30]` | pin_hole | 5, 0, 3 | 0, -1, 0 | 1 |
-| `hole[32]` | pin_hole | 5, 0, 4 | -1, -0, -0 | 1 |
-| `hole[34]` | pin_hole | 5, 0, 5 | 0, -1, 0 | 1 |
-| `hole[36]` | pin_hole | 5, 0, 6 | -1, -0, -0 | 1 |
-| `hole[44]` | pin_hole | 3, 0, 7 | 0, -1, 0 | 1 |
-| `hole[45]` | pin_hole | 4, 0, 7 | -0, -0, -1 | 1 |
-| `hole[46]` | pin_hole | 5, 0, 7 | 0, -1, 0 | 1 |
-| `hole[42]` | pin_hole | 1, 0, 7 | 0, -1, 0 | 1 |
-| `hole[43]` | pin_hole | 2, 0, 7 | -0, -0, -1 | 1 |
-| `hole[26]` | pin_hole | 5, 0, 1 | 0, -1, 0 | 1 |
-| `hole[28]` | pin_hole | 5, 0, 2 | -1, -0, -0 | 1 |
-| `hole[18]` | pin_hole | 5, 0, -3 | 0, -1, 0 | 1 |
-| `hole[16]` | pin_hole | 5, 0, -4 | -1, -0, -0 | 1 |
-| `hole[14]` | pin_hole | 5, 0, -5 | 0, -1, 0 | 1 |
-| `hole[12]` | pin_hole | 5, 0, -6 | -1, -0, -0 | 1 |
-| `hole[8]` | pin_hole | 3, 0, -7 | 0, -1, 0 | 1 |
-| `hole[9]` | pin_hole | 4, 0, -7 | 0, 0, -1 | 1 |
-| `hole[10]` | pin_hole | 5, 0, -7 | 0, -1, 0 | 1 |
-| `hole[6]` | pin_hole | 1, 0, -7 | 0, -1, 0 | 1 |
-| `hole[7]` | pin_hole | 2, 0, -7 | 0, 0, -1 | 1 |
-| `hole[22]` | pin_hole | 5, 0, -1 | 0, -1, 0 | 1 |
-| `hole[20]` | pin_hole | 5, 0, -2 | -1, -0, -0 | 1 |
-| `hole[29]` | pin_hole | -5, 0, 3 | 0, -1, 0 | 1 |
-| `hole[31]` | pin_hole | -5, 0, 4 | -1, 0, 0 | 1 |
-| `hole[33]` | pin_hole | -5, 0, 5 | 0, -1, 0 | 1 |
-| `hole[35]` | pin_hole | -5, 0, 6 | -1, 0, 0 | 1 |
-| `hole[39]` | pin_hole | -3, 0, 7 | 0, -1, 0 | 1 |
-| `hole[38]` | pin_hole | -4, 0, 7 | -0, -0, -1 | 1 |
-| `hole[37]` | pin_hole | -5, 0, 7 | 0, -1, 0 | 1 |
-| `hole[41]` | pin_hole | -1, 0, 7 | 0, -1, 0 | 1 |
-| `hole[40]` | pin_hole | -2, 0, 7 | -0, -0, -1 | 1 |
-| `hole[25]` | pin_hole | -5, 0, 1 | 0, -1, 0 | 1 |
-| `hole[27]` | pin_hole | -5, 0, 2 | -1, 0, 0 | 1 |
-| `hole[17]` | pin_hole | -5, 0, -3 | 0, -1, 0 | 1 |
-| `hole[15]` | pin_hole | -5, 0, -4 | -1, 0, 0 | 1 |
-| `hole[13]` | pin_hole | -5, 0, -5 | 0, -1, 0 | 1 |
-| `hole[11]` | pin_hole | -5, 0, -6 | -1, 0, 0 | 1 |
+| `hole[31]` | pin_hole | 5, 0, 3 | 0, -1, 0 | 1 |
+| `hole[33]` | pin_hole | 5, 0, 4 | -1, -0, -0 | 1 |
+| `hole[35]` | pin_hole | 5, 0, 5 | 0, -1, 0 | 1 |
+| `hole[37]` | pin_hole | 5, 0, 6 | -1, -0, -0 | 1 |
+| `hole[46]` | pin_hole | 3, 0, 7 | 0, -1, 0 | 1 |
+| `hole[47]` | pin_hole | 4, 0, 7 | -0, -0, -1 | 1 |
+| `hole[48]` | pin_hole | 5, 0, 7 | 0, -1, 0 | 1 |
+| `hole[44]` | pin_hole | 1, 0, 7 | 0, -1, 0 | 1 |
+| `hole[45]` | pin_hole | 2, 0, 7 | -0, -0, -1 | 1 |
+| `hole[27]` | pin_hole | 5, 0, 1 | 0, -1, 0 | 1 |
+| `hole[29]` | pin_hole | 5, 0, 2 | -1, -0, -0 | 1 |
+| `hole[19]` | pin_hole | 5, 0, -3 | 0, -1, 0 | 1 |
+| `hole[17]` | pin_hole | 5, 0, -4 | -1, -0, -0 | 1 |
+| `hole[15]` | pin_hole | 5, 0, -5 | 0, -1, 0 | 1 |
+| `hole[13]` | pin_hole | 5, 0, -6 | -1, -0, -0 | 1 |
+| `hole[9]` | pin_hole | 3, 0, -7 | 0, -1, 0 | 1 |
+| `hole[10]` | pin_hole | 4, 0, -7 | 0, 0, -1 | 1 |
+| `hole[11]` | pin_hole | 5, 0, -7 | 0, -1, 0 | 1 |
+| `hole[7]` | pin_hole | 1, 0, -7 | 0, -1, 0 | 1 |
+| `hole[8]` | pin_hole | 2, 0, -7 | 0, 0, -1 | 1 |
+| `hole[23]` | pin_hole | 5, 0, -1 | 0, -1, 0 | 1 |
+| `hole[21]` | pin_hole | 5, 0, -2 | -1, -0, -0 | 1 |
+| `hole[30]` | pin_hole | -5, 0, 3 | 0, -1, 0 | 1 |
+| `hole[32]` | pin_hole | -5, 0, 4 | -1, 0, 0 | 1 |
+| `hole[34]` | pin_hole | -5, 0, 5 | 0, -1, 0 | 1 |
+| `hole[36]` | pin_hole | -5, 0, 6 | -1, 0, 0 | 1 |
+| `hole[40]` | pin_hole | -3, 0, 7 | 0, -1, 0 | 1 |
+| `hole[39]` | pin_hole | -4, 0, 7 | -0, -0, -1 | 1 |
+| `hole[38]` | pin_hole | -5, 0, 7 | 0, -1, 0 | 1 |
+| `hole[42]` | pin_hole | -1, 0, 7 | 0, -1, 0 | 1 |
+| `hole[41]` | pin_hole | -2, 0, 7 | -0, -0, -1 | 1 |
+| `hole[26]` | pin_hole | -5, 0, 1 | 0, -1, 0 | 1 |
+| `hole[28]` | pin_hole | -5, 0, 2 | -1, 0, 0 | 1 |
+| `hole[18]` | pin_hole | -5, 0, -3 | 0, -1, 0 | 1 |
+| `hole[16]` | pin_hole | -5, 0, -4 | -1, 0, 0 | 1 |
+| `hole[14]` | pin_hole | -5, 0, -5 | 0, -1, 0 | 1 |
+| `hole[12]` | pin_hole | -5, 0, -6 | -1, 0, 0 | 1 |
 | `hole[3]` | pin_hole | -3, 0, -7 | 0, -1, 0 | 1 |
 | `hole[2]` | pin_hole | -4, 0, -7 | 0, 0, -1 | 1 |
 | `hole[1]` | pin_hole | -5, 0, -7 | 0, -1, 0 | 1 |
 | `hole[5]` | pin_hole | -1, 0, -7 | 0, -1, 0 | 1 |
 | `hole[4]` | pin_hole | -2, 0, -7 | 0, 0, -1 | 1 |
-| `hole[21]` | pin_hole | -5, 0, -1 | 0, -1, 0 | 1 |
-| `hole[19]` | pin_hole | -5, 0, -2 | -1, 0, 0 | 1 |
-| `hole[23]` | pin_hole | 0, 0, 0 | -1, -0, -0 | 1 |
-| `hole[24]` | pin_hole | 0, 0, 0 | -0, -0, -1 | 1 |
+| `hole[22]` | pin_hole | -5, 0, -1 | 0, -1, 0 | 1 |
+| `hole[20]` | pin_hole | -5, 0, -2 | -1, 0, 0 | 1 |
+| `hole[25]` | pin_hole | 5, 0, 0 | -1, -0, -0 | 1 |
+| `hole[24]` | pin_hole | -5, 0, 0 | -1, -0, -0 | 1 |
+| `hole[43]` | pin_hole | 0, 0, 7 | -0, -0, -1 | 1 |
+| `hole[6]` | pin_hole | 0, 0, -7 | -0, -0, -1 | 1 |
 
 ![frame-11x15](../out/sheets/frame-11x15.png)
 
@@ -813,61 +817,61 @@ Usual color: yellow.
 | `hole[101]` | pin_hole | -4, 0, 0 | 0, -1, 0 | 1 |
 | `hole[105]` | pin_hole | 0, 0, 0 | 0, -1, 0 | 1 |
 | `hole[7]` | pin_hole | 1, 0, -9 | -0, -1, -0 | 1 |
-| `hole[6]` | pin_hole | 0, 0, -9 | -0, -0, -1 | 1 |
+| `hole[6]` | pin_hole | 0, 0, -9 | 0, 0, -1 | 1 |
 | `hole[9]` | pin_hole | 3, 0, -9 | -0, -1, -0 | 1 |
-| `hole[8]` | pin_hole | 2, 0, -9 | -0, -0, -1 | 1 |
+| `hole[8]` | pin_hole | 2, 0, -9 | 0, 0, -1 | 1 |
 | `hole[3]` | pin_hole | -3, 0, -9 | -0, -1, -0 | 1 |
-| `hole[4]` | pin_hole | -2, 0, -9 | -0, -0, -1 | 1 |
+| `hole[4]` | pin_hole | -2, 0, -9 | 0, 0, -1 | 1 |
 | `hole[5]` | pin_hole | -1, 0, -9 | 0, -1, 0 | 1 |
 | `hole[121]` | pin_hole | 5, 0, 1 | -0, -1, -0 | 1 |
-| `hole[110]` | pin_hole | 5, 0, 0 | -1, 0, 0 | 1 |
+| `hole[110]` | pin_hole | 5, 0, 0 | 1, 0, 0 | 1 |
 | `hole[143]` | pin_hole | 5, 0, 3 | -0, -1, -0 | 1 |
-| `hole[132]` | pin_hole | 5, 0, 2 | -1, 0, 0 | 1 |
+| `hole[132]` | pin_hole | 5, 0, 2 | 1, 0, 0 | 1 |
 | `hole[77]` | pin_hole | 5, 0, -3 | -0, -1, -0 | 1 |
-| `hole[88]` | pin_hole | 5, 0, -2 | -1, 0, 0 | 1 |
+| `hole[88]` | pin_hole | 5, 0, -2 | 1, 0, 0 | 1 |
 | `hole[99]` | pin_hole | 5, 0, -1 | 0, -1, 0 | 1 |
 | `hole[55]` | pin_hole | 5, 0, -5 | -0, -1, -0 | 1 |
-| `hole[66]` | pin_hole | 5, 0, -4 | -1, 0, 0 | 1 |
+| `hole[66]` | pin_hole | 5, 0, -4 | 1, 0, 0 | 1 |
 | `hole[33]` | pin_hole | 5, 0, -7 | -0, -1, -0 | 1 |
-| `hole[44]` | pin_hole | 5, 0, -6 | -1, 0, 0 | 1 |
+| `hole[44]` | pin_hole | 5, 0, -6 | 1, 0, 0 | 1 |
 | `hole[165]` | pin_hole | 5, 0, 5 | -0, -1, -0 | 1 |
-| `hole[154]` | pin_hole | 5, 0, 4 | -1, 0, 0 | 1 |
+| `hole[154]` | pin_hole | 5, 0, 4 | 1, 0, 0 | 1 |
 | `hole[187]` | pin_hole | 5, 0, 7 | -0, -1, -0 | 1 |
-| `hole[176]` | pin_hole | 5, 0, 6 | -1, 0, 0 | 1 |
+| `hole[176]` | pin_hole | 5, 0, 6 | 1, 0, 0 | 1 |
 | `hole[11]` | pin_hole | 5, 0, -9 | -0, -1, -0 | 1 |
-| `hole[22]` | pin_hole | 5, 0, -8 | -1, 0, 0 | 1 |
-| `hole[10]` | pin_hole | 4, 0, -9 | -0, -0, -1 | 1 |
+| `hole[22]` | pin_hole | 5, 0, -8 | 1, 0, 0 | 1 |
+| `hole[10]` | pin_hole | 4, 0, -9 | 0, 0, -1 | 1 |
 | `hole[209]` | pin_hole | 5, 0, 9 | -0, -1, -0 | 1 |
-| `hole[198]` | pin_hole | 5, 0, 8 | -1, 0, 0 | 1 |
-| `hole[208]` | pin_hole | 4, 0, 9 | 0, 0, -1 | 1 |
+| `hole[198]` | pin_hole | 5, 0, 8 | 1, 0, 0 | 1 |
+| `hole[208]` | pin_hole | 4, 0, 9 | 0, 0, 1 | 1 |
 | `hole[203]` | pin_hole | -1, 0, 9 | -0, -1, -0 | 1 |
-| `hole[204]` | pin_hole | 0, 0, 9 | 0, 0, -1 | 1 |
+| `hole[204]` | pin_hole | 0, 0, 9 | 0, 0, 1 | 1 |
 | `hole[201]` | pin_hole | -3, 0, 9 | -0, -1, -0 | 1 |
-| `hole[202]` | pin_hole | -2, 0, 9 | 0, 0, -1 | 1 |
+| `hole[202]` | pin_hole | -2, 0, 9 | 0, 0, 1 | 1 |
 | `hole[207]` | pin_hole | 3, 0, 9 | -0, -1, -0 | 1 |
-| `hole[206]` | pin_hole | 2, 0, 9 | 0, 0, -1 | 1 |
+| `hole[206]` | pin_hole | 2, 0, 9 | 0, 0, 1 | 1 |
 | `hole[205]` | pin_hole | 1, 0, 9 | 0, -1, 0 | 1 |
 | `hole[89]` | pin_hole | -5, 0, -1 | -0, -1, -0 | 1 |
-| `hole[100]` | pin_hole | -5, 0, 0 | -1, -0, -0 | 1 |
+| `hole[100]` | pin_hole | -5, 0, 0 | -1, 0, 0 | 1 |
 | `hole[67]` | pin_hole | -5, 0, -3 | -0, -1, -0 | 1 |
-| `hole[78]` | pin_hole | -5, 0, -2 | -1, -0, -0 | 1 |
+| `hole[78]` | pin_hole | -5, 0, -2 | -1, 0, 0 | 1 |
 | `hole[133]` | pin_hole | -5, 0, 3 | -0, -1, -0 | 1 |
-| `hole[122]` | pin_hole | -5, 0, 2 | -1, -0, -0 | 1 |
+| `hole[122]` | pin_hole | -5, 0, 2 | -1, 0, 0 | 1 |
 | `hole[111]` | pin_hole | -5, 0, 1 | 0, -1, 0 | 1 |
 | `hole[155]` | pin_hole | -5, 0, 5 | -0, -1, -0 | 1 |
-| `hole[144]` | pin_hole | -5, 0, 4 | -1, -0, -0 | 1 |
+| `hole[144]` | pin_hole | -5, 0, 4 | -1, 0, 0 | 1 |
 | `hole[177]` | pin_hole | -5, 0, 7 | -0, -1, -0 | 1 |
-| `hole[166]` | pin_hole | -5, 0, 6 | -1, -0, -0 | 1 |
+| `hole[166]` | pin_hole | -5, 0, 6 | -1, 0, 0 | 1 |
 | `hole[45]` | pin_hole | -5, 0, -5 | -0, -1, -0 | 1 |
-| `hole[56]` | pin_hole | -5, 0, -4 | -1, -0, -0 | 1 |
+| `hole[56]` | pin_hole | -5, 0, -4 | -1, 0, 0 | 1 |
 | `hole[23]` | pin_hole | -5, 0, -7 | -0, -1, -0 | 1 |
-| `hole[34]` | pin_hole | -5, 0, -6 | -1, -0, -0 | 1 |
+| `hole[34]` | pin_hole | -5, 0, -6 | -1, 0, 0 | 1 |
 | `hole[199]` | pin_hole | -5, 0, 9 | -0, -1, -0 | 1 |
-| `hole[188]` | pin_hole | -5, 0, 8 | -1, -0, -0 | 1 |
-| `hole[200]` | pin_hole | -4, 0, 9 | 0, 0, -1 | 1 |
+| `hole[188]` | pin_hole | -5, 0, 8 | -1, 0, 0 | 1 |
+| `hole[200]` | pin_hole | -4, 0, 9 | 0, 0, 1 | 1 |
 | `hole[1]` | pin_hole | -5, 0, -9 | -0, -1, -0 | 1 |
-| `hole[12]` | pin_hole | -5, 0, -8 | -1, -0, -0 | 1 |
-| `hole[2]` | pin_hole | -4, 0, -9 | -0, -0, -1 | 1 |
+| `hole[12]` | pin_hole | -5, 0, -8 | -1, 0, 0 | 1 |
+| `hole[2]` | pin_hole | -4, 0, -9 | 0, 0, -1 | 1 |
 
 ![frame-11x19-base](../out/sheets/frame-11x19-base.png)
 
@@ -1119,6 +1123,7 @@ Facts: length 2, friction False.
 ### pin-friction
 
 Technic Pin with Friction and Slots. LDraw 2780, kind pin, about 2 x 0.8 x 0.8 studs.
+Usual color: black.
 Facts: length 2, friction True.
 
 | Connector | Kind | Center (studs) | Axis | Length (studs) |
@@ -1223,6 +1228,19 @@ Facts: length 3, friction True.
 
 ![pin-3-hole](../out/sheets/pin-3-hole.png)
 
+### pin-with-hole
+
+Technic Pin with Friction with Perpendicular Pin Hole Type 1. LDraw 15100, kind pin, about 1.9 x 1 x 0.9 studs.
+Usual color: light-bluish-gray.
+Facts: length 1, friction True.
+
+| Connector | Kind | Center (studs) | Axis | Length (studs) |
+|---|---|---|---|---|
+| `pin` | pin | 1, 0, 0 | 1, 0, 0 | 1 |
+| `hole[1]` (hole) | pin_hole | 0, 0, 0 | 0, -1, 0 | 1 |
+
+![pin-with-hole](../out/sheets/pin-with-hole.png)
+
 ### pin-towball
 
 =Technic Pin Towball with Friction. LDraw 66906, kind pin, about 1.9 x 0.8 x 0.8 studs.
@@ -1232,6 +1250,7 @@ Facts: length 1, friction True.
 | Connector | Kind | Center (studs) | Axis | Length (studs) |
 |---|---|---|---|---|
 | `pin` | pin | 0.5, 0, 0 | 1, 0, 0 | 1 |
+| `ball` | ball | -0.5, 0, 0 | -1, 0, 0 | 0.8 |
 
 ![pin-towball](../out/sheets/pin-towball.png)
 
@@ -1336,7 +1355,8 @@ Usual color: white.
 
 | Connector | Kind | Center (studs) | Axis | Length (studs) |
 |---|---|---|---|---|
-| `hole[1]` (axle_hole, hole) | axle_hole | 0, 0, 0 | -0, -0, -1 | 2 |
+| `hole[1]` | axle_hole | 0, 0, -0.5 | -0, -0, -1 | 1 |
+| `hole[2]` | axle_hole | 0, 0, 0.5 | -0, -0, -1 | 1 |
 
 ![axle-joiner](../out/sheets/axle-joiner.png)
 
@@ -1347,7 +1367,8 @@ Technic Axle Joiner. LDraw 6538a, kind connector, about 2 x 1 x 1 studs.
 | Connector | Kind | Center (studs) | Axis | Length (studs) |
 |---|---|---|---|---|
 | `axle` | axle | 0, 0, 0 | 0, 0, -1 | 2 |
-| `hole[1]` (axle_hole, hole) | axle_hole | 0, 0, 0 | -0, -0, -1 | 2 |
+| `hole[1]` | axle_hole | 0, 0, -0.5 | -0, -0, -1 | 1 |
+| `hole[2]` | axle_hole | 0, 0, 0.5 | -0, -0, -1 | 1 |
 
 ![axle-joiner-ridged](../out/sheets/axle-joiner-ridged.png)
 
@@ -1382,7 +1403,8 @@ Usual color: yellow.
 
 | Connector | Kind | Center (studs) | Axis | Length (studs) |
 |---|---|---|---|---|
-| `hole[1]` (hole) | pin_hole | 0, 0, 0 | -1, -0, -0 | 2 |
+| `hole[1]` | pin_hole | -0.5, 0, 0 | -1, -0, -0 | 1 |
+| `hole[2]` | pin_hole | 0.5, 0, 0 | -1, -0, -0 | 1 |
 
 ![pin-joiner-round](../out/sheets/pin-joiner-round.png)
 
@@ -1462,6 +1484,20 @@ Usual color: red.
 | `hole[3]` | pin_hole | 0.5, 0, -1 | 0, -1, 0 | 1 |
 
 ![cross-block-2x2-split](../out/sheets/cross-block-2x2-split.png)
+
+### cross-block-2x3
+
+Technic Cross Block 2 x 3 (Pin/Pin/Twin Pin). LDraw 32557, kind connector, about 2.9 x 1.9 x 1 studs.
+Usual color: black.
+
+| Connector | Kind | Center (studs) | Axis | Length (studs) |
+|---|---|---|---|---|
+| `hole[1]` | pin_hole | 0, -1, 0 | -1, -0, -0 | 1 |
+| `hole[2]` | pin_hole | 0, 0, 0 | -1, -0, -0 | 1 |
+| `hole[3]` | pin_hole | -0.5, 1, 0 | -0, -0, -1 | 1 |
+| `hole[4]` | pin_hole | 0.5, 1, 0 | -0, -0, -1 | 1 |
+
+![cross-block-2x3](../out/sheets/cross-block-2x3.png)
 
 ### cross-block-3x2
 
@@ -1551,7 +1587,7 @@ Usual color: light-bluish-gray.
 | `pin[4]` | pin | 0, 1, 2 | 0, 1, 0 | 1 |
 | `pin[3]` | pin | 0, 1, 0 | 0, 1, 0 | 1 |
 | `hole[5]` | pin_hole | 0, 0, 2 | -1, 0, 0 | 1 |
-| `hole[4]` | pin_hole | 0, 0, 1 | -0, -1, -0 | 1 |
+| `hole[4]` | pin_hole | 0, 0, 1 | 0, 1, 0 | 1 |
 | `hole[1]` | pin_hole | 0, -2, 0 | -1, 0, 0 | 1 |
 | `hole[2]` | pin_hole | 0, -1, 0 | 0, 0, -1 | 1 |
 | `hole[3]` | pin_hole | 0, 0, 0 | -1, 0, 0 | 1 |
@@ -1868,8 +1904,9 @@ Facts: teeth 1.
 
 | Connector | Kind | Center (studs) | Axis | Length (studs) |
 |---|---|---|---|---|
-| `hole[1]` (axle_hole, hole, center) | axle_hole | 0, 0, 0 | 0, 0, -1 | 2 |
-| `teeth` | gear | 0, 0, 0 | 0, 0, -1 | 0.4 |
+| `hole[2]` (center) | axle_hole | 0, 0, 0.5 | 0, 0, -1 | 1 |
+| `hole[1]` | axle_hole | 0, 0, -0.5 | 0, 0, -1 | 1 |
+| `teeth` | gear | 0, 0, 0.5 | 0, 0, -1 | 0.4 |
 
 ![worm](../out/sheets/worm.png)
 
@@ -1946,11 +1983,11 @@ Facts: teeth 60.
 
 | Connector | Kind | Center (studs) | Axis | Length (studs) |
 |---|---|---|---|---|
-| `hole[5]` (center) | pin_hole | 2, -1, 0 | -1, -0, -0 | 1 |
+| `hole[5]` (center) | pin_hole | 2, -1, 0 | 1, 0, 0 | 1 |
 | `hole[2]` | pin_hole | -2, -1, 0 | -1, 0, 0 | 1 |
-| `hole[6]` | pin_hole | 2, -1, 1 | -1, -0, -0 | 1 |
+| `hole[6]` | pin_hole | 2, -1, 1 | 1, 0, 0 | 1 |
 | `hole[3]` | pin_hole | -2, -1, 1 | -1, 0, 0 | 1 |
-| `hole[4]` | pin_hole | 2, -1, -1 | -1, -0, -0 | 1 |
+| `hole[4]` | pin_hole | 2, -1, -1 | 1, 0, 0 | 1 |
 | `hole[1]` | pin_hole | -2, -1, -1 | -1, 0, 0 | 1 |
 | `teeth` | gear | 2, -1, 0 | 1, 0, 0 | 0.4 |
 
@@ -1978,11 +2015,11 @@ Usual color: light-bluish-gray.
 
 | Connector | Kind | Center (studs) | Axis | Length (studs) |
 |---|---|---|---|---|
-| `hole[6]` | pin_hole | 2, 1, 0 | -1, -0, -0 | 1 |
+| `hole[6]` | pin_hole | 2, 1, 0 | 1, 0, 0 | 1 |
 | `hole[2]` | pin_hole | -2, 1, 0 | -1, 0, 0 | 1 |
-| `hole[7]` | pin_hole | 2, 1, 1 | -1, -0, -0 | 1 |
+| `hole[7]` | pin_hole | 2, 1, 1 | 1, 0, 0 | 1 |
 | `hole[3]` | pin_hole | -2, 1, 1 | -1, 0, 0 | 1 |
-| `hole[5]` | pin_hole | 2, 1, -1 | -1, -0, -0 | 1 |
+| `hole[5]` | pin_hole | 2, 1, -1 | 1, 0, 0 | 1 |
 | `hole[1]` | pin_hole | -2, 1, -1 | -1, 0, 0 | 1 |
 | `hole[4]` | pin_hole | 0, 0.1, 0 | -0, -1, -0 | 0.8 |
 
@@ -2007,7 +2044,7 @@ Facts: diameter_mm 56.
 | `hole[3]` | pin_hole | 0, -2, 0 | -0, -0, -1 | 1 |
 | `hole[8]` | pin_hole | 1, 0, 0 | -0, -0, -1 | 1 |
 | `hole[9]` | pin_hole | 2, 0, 0 | -0, -0, -1 | 1 |
-| `hole[5]` (axle_hole, center) | axle_hole | 0, 0, -0.05 | 0, 0, -1 | 0.9 |
+| `hole[5]` (axle_hole, center) | axle_hole | 0, 0, 0 | 0, 0, -1 | 1 |
 
 ![wheel-56](../out/sheets/wheel-56.png)
 
@@ -2125,7 +2162,7 @@ Usual color: white.
 ### spike-hub
 
 Electric Powered Up 6 Port Hub with Yellow Bottom. LDraw 45601c01, kind hub, about 11 x 7 x 4 studs.
-Usual color: yellow.
+Usual color: white.
 
 | Connector | Kind | Center (studs) | Axis | Length (studs) |
 |---|---|---|---|---|
@@ -2133,46 +2170,46 @@ Usual color: yellow.
 | `top[3]` | pin_hole | -3, -3.5, 5 | 0, -1, 0 | 1 |
 | `top[2]` | pin_hole | 3, -3.5, -5 | 0, -1, 0 | 1 |
 | `top[4]` | pin_hole | 3, -3.5, 5 | 0, -1, 0 | 1 |
-| `bottom[12]` | pin_hole | 3, -0.5, 5 | -0, -1, -0 | 1 |
-| `right[8]` | pin_hole | 3, -0.5, 4 | -1, -0, -0 | 1 |
-| `right[7]` | pin_hole | 3, -1.5, 4 | -1, -0, -0 | 1 |
-| `right[6]` | pin_hole | 3, -2.5, 4 | -1, -0, -0 | 1 |
-| `right[5]` | pin_hole | 3, -0.5, 2 | -1, -0, -0 | 1 |
-| `bottom[8]` | pin_hole | 3, -0.5, 3 | -0, -1, -0 | 1 |
-| `back[6]` | pin_hole | 2, -0.5, 5 | -0, -0, -1 | 1 |
-| `back[5]` | pin_hole | 2, -1.5, 5 | -0, -0, -1 | 1 |
-| `back[4]` | pin_hole | 2, -2.5, 5 | -0, -0, -1 | 1 |
-| `bottom[11]` | pin_hole | 1, -0.5, 5 | -0, -1, -0 | 1 |
-| `bottom[4]` | pin_hole | 3, -0.5, -5 | -0, -1, -0 | 1 |
-| `right[3]` | pin_hole | 3, -0.5, -4 | -1, -0, -0 | 1 |
-| `right[2]` | pin_hole | 3, -1.5, -4 | -1, -0, -0 | 1 |
-| `right[1]` | pin_hole | 3, -2.5, -4 | -1, -0, -0 | 1 |
-| `right[4]` | pin_hole | 3, -0.5, -2 | -1, -0, -0 | 1 |
-| `bottom[6]` | pin_hole | 3, -0.5, -3 | -0, -1, -0 | 1 |
+| `bottom[12]` | pin_hole | 3, -0.5, 5 | 0, 1, 0 | 1 |
+| `right[8]` | pin_hole | 3, -0.5, 4 | 1, 0, 0 | 1 |
+| `right[7]` | pin_hole | 3, -1.5, 4 | 1, 0, 0 | 1 |
+| `right[6]` | pin_hole | 3, -2.5, 4 | 1, 0, 0 | 1 |
+| `right[5]` | pin_hole | 3, -0.5, 2 | 1, 0, 0 | 1 |
+| `bottom[8]` | pin_hole | 3, -0.5, 3 | 0, 1, 0 | 1 |
+| `back[6]` | pin_hole | 2, -0.5, 5 | 0, 0, 1 | 1 |
+| `back[5]` | pin_hole | 2, -1.5, 5 | 0, 0, 1 | 1 |
+| `back[4]` | pin_hole | 2, -2.5, 5 | 0, 0, 1 | 1 |
+| `bottom[11]` | pin_hole | 1, -0.5, 5 | 0, 1, 0 | 1 |
+| `bottom[4]` | pin_hole | 3, -0.5, -5 | 0, 1, 0 | 1 |
+| `right[3]` | pin_hole | 3, -0.5, -4 | 1, 0, 0 | 1 |
+| `right[2]` | pin_hole | 3, -1.5, -4 | 1, 0, 0 | 1 |
+| `right[1]` | pin_hole | 3, -2.5, -4 | 1, 0, 0 | 1 |
+| `right[4]` | pin_hole | 3, -0.5, -2 | 1, 0, 0 | 1 |
+| `bottom[6]` | pin_hole | 3, -0.5, -3 | 0, 1, 0 | 1 |
 | `front[6]` | pin_hole | 2, -0.5, -5 | 0, 0, -1 | 1 |
 | `front[5]` | pin_hole | 2, -1.5, -5 | 0, 0, -1 | 1 |
 | `front[4]` | pin_hole | 2, -2.5, -5 | 0, 0, -1 | 1 |
-| `bottom[3]` | pin_hole | 1, -0.5, -5 | -0, -1, -0 | 1 |
-| `bottom[9]` | pin_hole | -3, -0.5, 5 | -0, -1, -0 | 1 |
+| `bottom[3]` | pin_hole | 1, -0.5, -5 | 0, 1, 0 | 1 |
+| `bottom[9]` | pin_hole | -3, -0.5, 5 | 0, 1, 0 | 1 |
 | `left[8]` | pin_hole | -3, -0.5, 4 | -1, 0, 0 | 1 |
 | `left[7]` | pin_hole | -3, -1.5, 4 | -1, 0, 0 | 1 |
 | `left[6]` | pin_hole | -3, -2.5, 4 | -1, 0, 0 | 1 |
 | `left[5]` | pin_hole | -3, -0.5, 2 | -1, 0, 0 | 1 |
-| `bottom[7]` | pin_hole | -3, -0.5, 3 | -0, -1, -0 | 1 |
-| `back[3]` | pin_hole | -2, -0.5, 5 | -0, -0, -1 | 1 |
-| `back[2]` | pin_hole | -2, -1.5, 5 | -0, -0, -1 | 1 |
-| `back[1]` | pin_hole | -2, -2.5, 5 | -0, -0, -1 | 1 |
-| `bottom[10]` | pin_hole | -1, -0.5, 5 | -0, -1, -0 | 1 |
-| `bottom[1]` | pin_hole | -3, -0.5, -5 | -0, -1, -0 | 1 |
+| `bottom[7]` | pin_hole | -3, -0.5, 3 | 0, 1, 0 | 1 |
+| `back[3]` | pin_hole | -2, -0.5, 5 | 0, 0, 1 | 1 |
+| `back[2]` | pin_hole | -2, -1.5, 5 | 0, 0, 1 | 1 |
+| `back[1]` | pin_hole | -2, -2.5, 5 | 0, 0, 1 | 1 |
+| `bottom[10]` | pin_hole | -1, -0.5, 5 | 0, 1, 0 | 1 |
+| `bottom[1]` | pin_hole | -3, -0.5, -5 | 0, 1, 0 | 1 |
 | `left[3]` | pin_hole | -3, -0.5, -4 | -1, 0, 0 | 1 |
 | `left[2]` | pin_hole | -3, -1.5, -4 | -1, 0, 0 | 1 |
 | `left[1]` | pin_hole | -3, -2.5, -4 | -1, 0, 0 | 1 |
 | `left[4]` | pin_hole | -3, -0.5, -2 | -1, 0, 0 | 1 |
-| `bottom[5]` | pin_hole | -3, -0.5, -3 | -0, -1, -0 | 1 |
+| `bottom[5]` | pin_hole | -3, -0.5, -3 | 0, 1, 0 | 1 |
 | `front[3]` | pin_hole | -2, -0.5, -5 | 0, 0, -1 | 1 |
 | `front[2]` | pin_hole | -2, -1.5, -5 | 0, 0, -1 | 1 |
 | `front[1]` | pin_hole | -2, -2.5, -5 | 0, 0, -1 | 1 |
-| `bottom[2]` | pin_hole | -1, -0.5, -5 | -0, -1, -0 | 1 |
+| `bottom[2]` | pin_hole | -1, -0.5, -5 | 0, 1, 0 | 1 |
 
 ![spike-hub](../out/sheets/spike-hub.png)
 
@@ -2182,84 +2219,86 @@ Usual color: yellow.
 ### spike-large-motor
 
 Electric Powered Up Large Angular Motor with Medium Azure Back with Coiled Cable. LDraw 54675c01, kind motor, about 9 x 5 x 3.3 studs.
-Usual color: medium-azure.
+Usual color: white.
 Facts: max_speed_dps 1050.
 
 | Connector | Kind | Center (studs) | Axis | Length (studs) |
 |---|---|---|---|---|
-| `right[1]` | pin_hole | 2, -1, -1 | -1, -0, -0 | 1 |
-| `right[3]` | pin_hole | 2, -1, 1 | -1, -0, -0 | 1 |
+| `right[1]` | pin_hole | 2, -1, -1 | 1, 0, 0 | 1 |
+| `right[3]` | pin_hole | 2, -1, 1 | 1, 0, 0 | 1 |
 | `front[2]` | pin_hole | 2, 0, -1 | 0, 0, -1 | 1 |
 | `top[2]` | pin_hole | 2, -1, 0 | 0, -1, 0 | 1 |
 | `left[1]` | pin_hole | -2, -1, -1 | -1, 0, 0 | 1 |
 | `left[3]` | pin_hole | -2, -1, 1 | -1, 0, 0 | 1 |
 | `front[1]` | pin_hole | -2, 0, -1 | 0, 0, -1 | 1 |
 | `top[1]` | pin_hole | -2, -1, 0 | 0, -1, 0 | 1 |
-| `right[2]` | pin_hole | 2, 1, -1 | -1, -0, -0 | 1 |
-| `bottom[2]` | pin_hole | 2, 1, 0 | -0, -1, -0 | 1 |
-| `right[4]` | pin_hole | 2, 1, 1 | -1, -0, -0 | 1 |
+| `right[2]` | pin_hole | 2, 1, -1 | 1, 0, 0 | 1 |
+| `bottom[2]` | pin_hole | 2, 1, 0 | 0, 1, 0 | 1 |
+| `right[4]` | pin_hole | 2, 1, 1 | 1, 0, 0 | 1 |
 | `left[2]` | pin_hole | -2, 1, -1 | -1, 0, 0 | 1 |
-| `bottom[1]` | pin_hole | -2, 1, 0 | -0, -1, -0 | 1 |
+| `bottom[1]` | pin_hole | -2, 1, 0 | 0, 1, 0 | 1 |
 | `left[4]` | pin_hole | -2, 1, 1 | -1, 0, 0 | 1 |
-| `back[2]` | pin_hole | 2, 0, 7 | -0, -0, -1 | 1 |
-| `right[7]` | pin_hole | 2, -1, 7 | -1, -0, -0 | 1 |
-| `right[5]` | pin_hole | 2, -1, 5 | -1, -0, -0 | 1 |
+| `back[2]` | pin_hole | 2, 0, 7 | 0, 0, 1 | 1 |
+| `right[7]` | pin_hole | 2, -1, 7 | 1, 0, 0 | 1 |
+| `right[5]` | pin_hole | 2, -1, 5 | 1, 0, 0 | 1 |
 | `top[6]` | pin_hole | 2, -1, 6 | 0, -1, 0 | 1 |
 | `top[4]` | pin_hole | 2, -1, 4 | 0, -1, 0 | 1 |
-| `right[8]` | pin_hole | 2, 1, 7 | -1, -0, -0 | 1 |
-| `right[6]` | pin_hole | 2, 1, 5 | -1, -0, -0 | 1 |
-| `bottom[6]` | pin_hole | 2, 1, 6 | -0, -1, -0 | 1 |
-| `bottom[4]` | pin_hole | 2, 1, 4 | -0, -1, -0 | 1 |
-| `back[1]` | pin_hole | -2, 0, 7 | -0, -0, -1 | 1 |
+| `right[8]` | pin_hole | 2, 1, 7 | 1, 0, 0 | 1 |
+| `right[6]` | pin_hole | 2, 1, 5 | 1, 0, 0 | 1 |
+| `bottom[6]` | pin_hole | 2, 1, 6 | 0, 1, 0 | 1 |
+| `bottom[4]` | pin_hole | 2, 1, 4 | 0, 1, 0 | 1 |
+| `back[1]` | pin_hole | -2, 0, 7 | 0, 0, 1 | 1 |
 | `left[7]` | pin_hole | -2, -1, 7 | -1, 0, 0 | 1 |
 | `left[5]` | pin_hole | -2, -1, 5 | -1, 0, 0 | 1 |
 | `top[5]` | pin_hole | -2, -1, 6 | 0, -1, 0 | 1 |
 | `top[3]` | pin_hole | -2, -1, 4 | 0, -1, 0 | 1 |
 | `left[8]` | pin_hole | -2, 1, 7 | -1, 0, 0 | 1 |
 | `left[6]` | pin_hole | -2, 1, 5 | -1, 0, 0 | 1 |
-| `bottom[5]` | pin_hole | -2, 1, 6 | -0, -1, -0 | 1 |
-| `bottom[3]` | pin_hole | -2, 1, 4 | -0, -1, -0 | 1 |
+| `bottom[5]` | pin_hole | -2, 1, 6 | 0, 1, 0 | 1 |
+| `bottom[3]` | pin_hole | -2, 1, 4 | 0, 1, 0 | 1 |
 | `output` | axle_hole, on output | 0, -2, 0 | 0, -1, 0 | 1 |
-| `output_back` | axle_hole, on output | 0, 1, 0 | -0, -1, -0 | 1 |
+| `output_back` | axle_hole, on output | 0, 1, 0 | 0, 1, 0 | 1 |
 | `output_pin[1]` | pin_hole, on output | -1, -2, 0 | 0, -1, 0 | 1 |
 | `output_pin[2]` | pin_hole, on output | 0, -2, 1 | 0, -1, 0 | 1 |
 | `output_pin[3]` | pin_hole, on output | 1, -2, 0 | 0, -1, 0 | 1 |
 | `output_pin[4]` | pin_hole, on output | 0, -2, -1 | 0, -1, 0 | 1 |
+| `output_back_pin` | pin_hole, on output | 0, 1, 0 | 0, 1, 0 | 1 |
 
 ![spike-large-motor](../out/sheets/spike-large-motor.png)
 
 ### spike-medium-motor
 
 Electric Powered Up Medium Angular Motor with Medium Azure Back and Hub with Coiled Cable. LDraw 54696p01c01, kind motor, about 8.9 x 3.3 x 3 studs.
-Usual color: medium-azure.
+Usual color: white.
 Facts: max_speed_dps 1110.
 
 | Connector | Kind | Center (studs) | Axis | Length (studs) |
 |---|---|---|---|---|
-| `right[1]` | pin_hole | 1, -1, -1 | -1, -0, -0 | 1 |
-| `right[3]` | pin_hole | 1, -1, 1 | -1, -0, -0 | 1 |
+| `right[1]` | pin_hole | 1, -1, -1 | 1, 0, 0 | 1 |
+| `right[3]` | pin_hole | 1, -1, 1 | 1, 0, 0 | 1 |
 | `left[1]` | pin_hole | -1, -1, -1 | -1, 0, 0 | 1 |
 | `left[3]` | pin_hole | -1, -1, 1 | -1, 0, 0 | 1 |
-| `right[2]` | pin_hole | 1, 1, -1 | -1, -0, -0 | 1 |
-| `bottom[3]` | pin_hole | 1, 1, 0 | -0, -1, -0 | 1 |
-| `right[4]` | pin_hole | 1, 1, 1 | -1, -0, -0 | 1 |
+| `right[2]` | pin_hole | 1, 1, -1 | 1, 0, 0 | 1 |
+| `bottom[3]` | pin_hole | 1, 1, 0 | 0, 1, 0 | 1 |
+| `right[4]` | pin_hole | 1, 1, 1 | 1, 0, 0 | 1 |
 | `left[2]` | pin_hole | -1, 1, -1 | -1, 0, 0 | 1 |
-| `bottom[2]` | pin_hole | -1, 1, 0 | -0, -1, -0 | 1 |
+| `bottom[2]` | pin_hole | -1, 1, 0 | 0, 1, 0 | 1 |
 | `left[4]` | pin_hole | -1, 1, 1 | -1, 0, 0 | 1 |
-| `bottom[1]` | pin_hole | 0, 1, -1 | -0, -1, -0 | 1 |
-| `right[6]` | pin_hole | 1, 1, 7 | -1, -0, -0 | 1 |
-| `right[5]` | pin_hole | 1, -1, 7 | -1, -0, -0 | 1 |
-| `back[2]` | pin_hole | 1, 0, 7 | -0, -0, -1 | 1 |
+| `bottom[1]` | pin_hole | 0, 1, -1 | 0, 1, 0 | 1 |
+| `right[6]` | pin_hole | 1, 1, 7 | 1, 0, 0 | 1 |
+| `right[5]` | pin_hole | 1, -1, 7 | 1, 0, 0 | 1 |
+| `back[2]` | pin_hole | 1, 0, 7 | 0, 0, 1 | 1 |
 | `left[6]` | pin_hole | -1, 1, 7 | -1, 0, 0 | 1 |
 | `left[5]` | pin_hole | -1, -1, 7 | -1, 0, 0 | 1 |
-| `back[1]` | pin_hole | -1, 0, 7 | -0, -0, -1 | 1 |
-| `bottom[4]` | pin_hole | 0, 1, 7 | -0, -1, -0 | 1 |
+| `back[1]` | pin_hole | -1, 0, 7 | 0, 0, 1 | 1 |
+| `bottom[4]` | pin_hole | 0, 1, 7 | 0, 1, 0 | 1 |
 | `output` | axle_hole, on output | 0, -2, 0 | 0, -1, 0 | 1 |
-| `output_back` | axle_hole, on output | 0, 1, 0 | -0, -1, -0 | 1 |
+| `output_back` | axle_hole, on output | 0, 1, 0 | 0, 1, 0 | 1 |
 | `output_pin[1]` | pin_hole, on output | -1, -2, 0 | 0, -1, 0 | 1 |
 | `output_pin[2]` | pin_hole, on output | 0, -2, 1 | 0, -1, 0 | 1 |
 | `output_pin[3]` | pin_hole, on output | 1, -2, 0 | 0, -1, 0 | 1 |
 | `output_pin[4]` | pin_hole, on output | 0, -2, -1 | 0, -1, 0 | 1 |
+| `output_back_pin` | pin_hole, on output | 0, 1, 0 | 0, 1, 0 | 1 |
 
 ![spike-medium-motor](../out/sheets/spike-medium-motor.png)
 
@@ -2273,12 +2312,12 @@ Usual color: white.
 
 | Connector | Kind | Center (studs) | Axis | Length (studs) |
 |---|---|---|---|---|
-| `right[2]` | pin_hole | 1, 1, -2.45 | -1, -0, -0 | 1 |
-| `right[1]` | pin_hole | 1, -1, -2.45 | -1, -0, -0 | 1 |
-| `back[2]` | pin_hole | 1, 0, -2.45 | -0, -0, -1 | 1 |
+| `right[2]` | pin_hole | 1, 1, -2.45 | 1, 0, 0 | 1 |
+| `right[1]` | pin_hole | 1, -1, -2.45 | 1, 0, 0 | 1 |
+| `back[2]` | pin_hole | 1, 0, -2.45 | 0, 0, 1 | 1 |
 | `left[1]` | pin_hole | -1, -1, -2.45 | -1, 0, 0 | 1 |
 | `left[2]` | pin_hole | -1, 1, -2.45 | -1, 0, 0 | 1 |
-| `back[1]` | pin_hole | -1, 0, -2.45 | -0, -0, -1 | 1 |
+| `back[1]` | pin_hole | -1, 0, -2.45 | 0, 0, 1 | 1 |
 
 ![spike-color-sensor](../out/sheets/spike-color-sensor.png)
 
@@ -2289,12 +2328,12 @@ Usual color: white.
 
 | Connector | Kind | Center (studs) | Axis | Length (studs) |
 |---|---|---|---|---|
-| `right[2]` | pin_hole | 3, 1, -3 | -1, -0, -0 | 1 |
-| `right[1]` | pin_hole | 3, -1, -3 | -1, -0, -0 | 1 |
-| `back[2]` | pin_hole | 3, 0, -3 | -0, -0, -1 | 1 |
+| `right[2]` | pin_hole | 3, 1, -3 | 1, 0, 0 | 1 |
+| `right[1]` | pin_hole | 3, -1, -3 | 1, 0, 0 | 1 |
+| `back[2]` | pin_hole | 3, 0, -3 | 0, 0, 1 | 1 |
 | `left[2]` | pin_hole | -3, 1, -3 | -1, 0, 0 | 1 |
 | `left[1]` | pin_hole | -3, -1, -3 | -1, 0, 0 | 1 |
-| `back[1]` | pin_hole | -3, 0, -3 | -0, -0, -1 | 1 |
+| `back[1]` | pin_hole | -3, 0, -3 | 0, 0, 1 | 1 |
 
 ![spike-distance-sensor](../out/sheets/spike-distance-sensor.png)
 
@@ -2305,20 +2344,20 @@ Usual color: white.
 
 | Connector | Kind | Center (studs) | Axis | Length (studs) |
 |---|---|---|---|---|
-| `right[1]` | pin_hole | 1, -1, -2 | -1, -0, -0 | 1 |
-| `right[2]` | pin_hole | 1, 1, -2 | -1, -0, -0 | 1 |
-| `bottom[3]` | pin_hole | 1, 1, -1 | -0, -1, -0 | 1 |
+| `right[1]` | pin_hole | 1, -1, -2 | 1, 0, 0 | 1 |
+| `right[2]` | pin_hole | 1, 1, -2 | 1, 0, 0 | 1 |
+| `bottom[3]` | pin_hole | 1, 1, -1 | 0, 1, 0 | 1 |
 | `left[1]` | pin_hole | -1, -1, -2 | -1, 0, 0 | 1 |
 | `left[2]` | pin_hole | -1, 1, -2 | -1, 0, 0 | 1 |
-| `bottom[1]` | pin_hole | -1, 1, -1 | -0, -1, -0 | 1 |
-| `right[4]` | pin_hole | 1, 1, 2 | -1, -0, -0 | 1 |
-| `right[3]` | pin_hole | 1, -1, 2 | -1, -0, -0 | 1 |
-| `back[2]` | pin_hole | 1, 0, 2 | -0, -0, -1 | 1 |
-| `bottom[4]` | pin_hole | 1, 1, 1 | -0, -1, -0 | 1 |
+| `bottom[1]` | pin_hole | -1, 1, -1 | 0, 1, 0 | 1 |
+| `right[4]` | pin_hole | 1, 1, 2 | 1, 0, 0 | 1 |
+| `right[3]` | pin_hole | 1, -1, 2 | 1, 0, 0 | 1 |
+| `back[2]` | pin_hole | 1, 0, 2 | 0, 0, 1 | 1 |
+| `bottom[4]` | pin_hole | 1, 1, 1 | 0, 1, 0 | 1 |
 | `left[4]` | pin_hole | -1, 1, 2 | -1, 0, 0 | 1 |
 | `left[3]` | pin_hole | -1, -1, 2 | -1, 0, 0 | 1 |
-| `back[1]` | pin_hole | -1, 0, 2 | -0, -0, -1 | 1 |
-| `bottom[2]` | pin_hole | -1, 1, 1 | -0, -1, -0 | 1 |
+| `back[1]` | pin_hole | -1, 0, 2 | 0, 0, 1 | 1 |
+| `bottom[2]` | pin_hole | -1, 1, 1 | 0, 1, 0 | 1 |
 | `front[1]` (axle_hole) | axle_hole | 0, 0, -3 | -0, -0, -1 | 1 |
 
 ![spike-force-sensor](../out/sheets/spike-force-sensor.png)
@@ -2333,22 +2372,46 @@ Usual color: black.
 
 | Connector | Kind | Center (studs) | Axis | Length (studs) |
 |---|---|---|---|---|
-| `hole[3]` | pin_hole | -4, 0, -1 | 0, -1, 0 | 1 |
-| `hole[4]` | pin_hole | -4, 0, 1 | 0, -1, 0 | 1 |
-| `hole[14]` | pin_hole | 4, 0, 1 | 0, -1, 0 | 1 |
-| `hole[13]` | pin_hole | 4, 0, -1 | 0, -1, 0 | 1 |
-| `hole[5]` | pin_hole | -3, 0, 0 | -0, -0, -1 | 3 |
-| `hole[6]` | pin_hole | -2, 0, 0 | -0, -0, -1 | 3 |
-| `hole[7]` | pin_hole | -1, 0, 0 | -0, -0, -1 | 3 |
-| `hole[8]` | pin_hole | 0, 0, 0 | -0, -0, -1 | 3 |
-| `hole[10]` | pin_hole | 1, 0, 0 | -0, -0, -1 | 3 |
-| `hole[11]` | pin_hole | 2, 0, 0 | -0, -0, -1 | 3 |
-| `hole[12]` | pin_hole | 3, 0, 0 | -0, -0, -1 | 3 |
+| `hole[4]` | pin_hole | -4, 0, -1 | 0, -1, 0 | 1 |
+| `hole[6]` | pin_hole | -4, 0, 1 | 0, -1, 0 | 1 |
+| `hole[37]` | pin_hole | 4, 0, 1 | 0, -1, 0 | 1 |
+| `hole[35]` | pin_hole | 4, 0, -1 | 0, -1, 0 | 1 |
+| `hole[7]` | pin_hole | -3, 0, -1 | -0, -0, -1 | 1 |
+| `hole[8]` | pin_hole | -3, 0, 0 | -0, -0, -1 | 1 |
+| `hole[10]` | pin_hole | -3, 0, 1 | -0, -0, -1 | 1 |
+| `hole[11]` | pin_hole | -2, 0, -1 | -0, -0, -1 | 1 |
+| `hole[12]` | pin_hole | -2, 0, 0 | -0, -0, -1 | 1 |
+| `hole[14]` | pin_hole | -2, 0, 1 | -0, -0, -1 | 1 |
+| `hole[15]` | pin_hole | -1, 0, -1 | -0, -0, -1 | 1 |
+| `hole[16]` | pin_hole | -1, 0, 0 | -0, -0, -1 | 1 |
+| `hole[18]` | pin_hole | -1, 0, 1 | -0, -0, -1 | 1 |
+| `hole[19]` | pin_hole | 0, 0, -1 | -0, -0, -1 | 1 |
+| `hole[20]` | pin_hole | 0, 0, 0 | -0, -0, -1 | 1 |
+| `hole[22]` | pin_hole | 0, 0, 1 | -0, -0, -1 | 1 |
+| `hole[23]` | pin_hole | 1, 0, -1 | -0, -0, -1 | 1 |
+| `hole[24]` | pin_hole | 1, 0, 0 | -0, -0, -1 | 1 |
+| `hole[26]` | pin_hole | 1, 0, 1 | -0, -0, -1 | 1 |
+| `hole[27]` | pin_hole | 2, 0, -1 | -0, -0, -1 | 1 |
+| `hole[28]` | pin_hole | 2, 0, 0 | -0, -0, -1 | 1 |
+| `hole[30]` | pin_hole | 2, 0, 1 | -0, -0, -1 | 1 |
+| `hole[31]` | pin_hole | 3, 0, -1 | -0, -0, -1 | 1 |
+| `hole[32]` | pin_hole | 3, 0, 0 | -0, -0, -1 | 1 |
+| `hole[34]` | pin_hole | 3, 0, 1 | -0, -0, -1 | 1 |
 | `hole[1]` | pin_hole | -5, 0, -1 | -1, -0, -0 | 1 |
-| `hole[2]` | pin_hole | -5, 0, 1 | -1, -0, -0 | 1 |
-| `hole[9]` | pin_hole | 0, 0, 0 | -1, -0, -0 | 11 |
-| `hole[15]` | pin_hole | 5, 0, -1 | -1, 0, 0 | 1 |
-| `hole[16]` | pin_hole | 5, 0, 1 | -1, 0, 0 | 1 |
+| `hole[3]` | pin_hole | -5, 0, 1 | -1, -0, -0 | 1 |
+| `hole[2]` | pin_hole | -5, 0, 0 | -1, -0, -0 | 1 |
+| `hole[5]` | pin_hole | -4, 0, 0 | -1, -0, -0 | 1 |
+| `hole[9]` | pin_hole | -3, 0, 0 | -1, -0, -0 | 1 |
+| `hole[13]` | pin_hole | -2, 0, 0 | -1, -0, -0 | 1 |
+| `hole[17]` | pin_hole | -1, 0, 0 | -1, -0, -0 | 1 |
+| `hole[21]` | pin_hole | 0, 0, 0 | -1, -0, -0 | 1 |
+| `hole[25]` | pin_hole | 1, 0, 0 | -1, -0, -0 | 1 |
+| `hole[29]` | pin_hole | 2, 0, 0 | -1, -0, -0 | 1 |
+| `hole[33]` | pin_hole | 3, 0, 0 | -1, -0, -0 | 1 |
+| `hole[36]` | pin_hole | 4, 0, 0 | -1, -0, -0 | 1 |
+| `hole[39]` | pin_hole | 5, 0, 0 | -1, -0, -0 | 1 |
+| `hole[38]` | pin_hole | 5, 0, -1 | -1, 0, 0 | 1 |
+| `hole[40]` | pin_hole | 5, 0, 1 | -1, 0, 0 | 1 |
 
 ![panel-3x11](../out/sheets/panel-3x11.png)
 
@@ -2389,6 +2452,11 @@ Usual color: medium-azure.
 | `hole[1]` | pin_hole | -1, -2, -4.975 | -0, -0, -1 | 1.05 |
 | `hole[14]` | pin_hole | 0, 0, 4.975 | 0, 0, -1 | 1.05 |
 | `hole[13]` | pin_hole | -1, -2, 4.975 | 0, 0, -1 | 1.05 |
+| `bottom[1]` | pin_hole | 0, 0, -4 | 0, 1, 0 | 1 |
+| `bottom[2]` | pin_hole | 0, 0, -2 | 0, 1, 0 | 1 |
+| `bottom[3]` | pin_hole | 0, 0, 0 | 0, 1, 0 | 1 |
+| `bottom[4]` | pin_hole | 0, 0, 2 | 0, 1, 0 | 1 |
+| `bottom[5]` | pin_hole | 0, 0, 4 | 0, 1, 0 | 1 |
 
 ![panel-curved-3x11](../out/sheets/panel-curved-3x11.png)
 
@@ -2406,12 +2474,50 @@ Usual color: white.
 | `stud[2]` | stud | 0.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
 | `stud[3]` | stud | -0.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
 | `stud[4]` | stud | 0.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[1]` | antistud | -0.5, 1.1, -0.5 | 0, -1, 0 | 0.2 |
 | `hole[1]` | pin_hole | -0.5, 0.7, -0.5 | 0, -1, 0 | 1 |
+| `antistud[3]` | antistud | -0.5, 1.1, 0.5 | 0, -1, 0 | 0.2 |
 | `hole[2]` | pin_hole | -0.5, 0.7, 0.5 | 0, -1, 0 | 1 |
+| `antistud[2]` | antistud | 0.5, 1.1, -0.5 | 0, -1, 0 | 0.2 |
 | `hole[3]` | pin_hole | 0.5, 0.7, -0.5 | 0, -1, 0 | 1 |
+| `antistud[4]` | antistud | 0.5, 1.1, 0.5 | 0, -1, 0 | 0.2 |
 | `hole[4]` | pin_hole | 0.5, 0.7, 0.5 | 0, -1, 0 | 1 |
 
 ![brick-2x2](../out/sheets/brick-2x2.png)
+
+### brick-2x4
+
+Brick 2 x 4. LDraw 3001, kind brick, about 4 x 2 x 1.4 studs.
+Usual color: magenta.
+
+| Connector | Kind | Center (studs) | Axis | Length (studs) |
+|---|---|---|---|---|
+| `stud[1]` | stud | 1.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
+| `stud[2]` | stud | 0.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
+| `stud[3]` | stud | -0.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
+| `stud[4]` | stud | -1.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
+| `stud[5]` | stud | 1.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `stud[6]` | stud | 0.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `stud[7]` | stud | -0.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `stud[8]` | stud | -1.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[8]` | antistud | -1.5, 1.1, -0.5 | 0, -1, 0 | 0.2 |
+| `hole[1]` | pin_hole | -1.5, 0.7, -0.5 | 0, -1, 0 | 1 |
+| `antistud[4]` | antistud | -1.5, 1.1, 0.5 | 0, -1, 0 | 0.2 |
+| `hole[2]` | pin_hole | -1.5, 0.7, 0.5 | 0, -1, 0 | 1 |
+| `antistud[7]` | antistud | -0.5, 1.1, -0.5 | 0, -1, 0 | 0.2 |
+| `hole[3]` | pin_hole | -0.5, 0.7, -0.5 | 0, -1, 0 | 1 |
+| `antistud[3]` | antistud | -0.5, 1.1, 0.5 | 0, -1, 0 | 0.2 |
+| `hole[4]` | pin_hole | -0.5, 0.7, 0.5 | 0, -1, 0 | 1 |
+| `antistud[6]` | antistud | 0.5, 1.1, -0.5 | 0, -1, 0 | 0.2 |
+| `hole[5]` | pin_hole | 0.5, 0.7, -0.5 | 0, -1, 0 | 1 |
+| `antistud[2]` | antistud | 0.5, 1.1, 0.5 | 0, -1, 0 | 0.2 |
+| `hole[6]` | pin_hole | 0.5, 0.7, 0.5 | 0, -1, 0 | 1 |
+| `antistud[5]` | antistud | 1.5, 1.1, -0.5 | 0, -1, 0 | 0.2 |
+| `hole[7]` | pin_hole | 1.5, 0.7, -0.5 | 0, -1, 0 | 1 |
+| `antistud[1]` | antistud | 1.5, 1.1, 0.5 | 0, -1, 0 | 0.2 |
+| `hole[8]` | pin_hole | 1.5, 0.7, 0.5 | 0, -1, 0 | 1 |
+
+![brick-2x4](../out/sheets/brick-2x4.png)
 
 ### brick-2x2-round
 
@@ -2424,6 +2530,10 @@ Usual color: white.
 | `stud[2]` | stud | -0.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
 | `stud[3]` | stud | 0.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
 | `stud[4]` | stud | -0.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[4]` | antistud | -0.5, 1.1, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[2]` | antistud | -0.5, 1.1, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[3]` | antistud | 0.5, 1.1, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[1]` | antistud | 0.5, 1.1, 0.5 | 0, -1, 0 | 0.2 |
 | `hole[1]` (axle_hole) | axle_hole | 0, 0.6, 0 | 0, -1, 0 | 1.2 |
 | `hole[2]` | pin_hole | 0, 0.7, 0 | 0, -1, 0 | 1 |
 
@@ -2444,13 +2554,21 @@ Usual color: magenta.
 | `stud[6]` | stud | 1.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
 | `stud[7]` | stud | 0.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
 | `stud[8]` | stud | 1.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[1]` | antistud | -1.5, 1.1, -0.5 | 0, -1, 0 | 0.2 |
 | `hole[1]` | pin_hole | -1.5, 0.7, -0.5 | 0, -1, 0 | 1 |
+| `antistud[3]` | antistud | -1.5, 1.1, 0.5 | 0, -1, 0 | 0.2 |
 | `hole[2]` | pin_hole | -1.5, 0.7, 0.5 | 0, -1, 0 | 1 |
+| `antistud[2]` | antistud | -0.5, 1.1, -0.5 | 0, -1, 0 | 0.2 |
 | `hole[4]` | pin_hole | -0.5, 0.7, -0.5 | 0, -1, 0 | 1 |
+| `antistud[4]` | antistud | -0.5, 1.1, 0.5 | 0, -1, 0 | 0.2 |
 | `hole[5]` | pin_hole | -0.5, 0.7, 0.5 | 0, -1, 0 | 1 |
+| `antistud[5]` | antistud | 0.5, 1.1, -0.5 | 0, -1, 0 | 0.2 |
 | `hole[7]` | pin_hole | 0.5, 0.7, -0.5 | 0, -1, 0 | 1 |
+| `antistud[7]` | antistud | 0.5, 1.1, 0.5 | 0, -1, 0 | 0.2 |
 | `hole[8]` | pin_hole | 0.5, 0.7, 0.5 | 0, -1, 0 | 1 |
+| `antistud[6]` | antistud | 1.5, 1.1, -0.5 | 0, -1, 0 | 0.2 |
 | `hole[10]` | pin_hole | 1.5, 0.7, -0.5 | 0, -1, 0 | 1 |
+| `antistud[8]` | antistud | 1.5, 1.1, 0.5 | 0, -1, 0 | 0.2 |
 | `hole[11]` | pin_hole | 1.5, 0.7, 0.5 | 0, -1, 0 | 1 |
 | `hole[3]` | axle_hole | -1, 0.5, 0 | -0, -1, -0 | 1.4 |
 | `hole[6]` | axle_hole | 0, 0.5, 0 | -0, -1, -0 | 1.4 |
@@ -2463,9 +2581,30 @@ Usual color: magenta.
 Slope Brick Curved 3 x 2. LDraw 24309, kind brick, about 3 x 2 x 1.2 studs.
 Usual color: yellow.
 
-No connectors.
+| Connector | Kind | Center (studs) | Axis | Length (studs) |
+|---|---|---|---|---|
+| `antistud[1]` | antistud | -0.5, 1.1, -1 | 0, -1, 0 | 0.2 |
+| `antistud[3]` | antistud | -0.5, 1.1, 0 | 0, -1, 0 | 0.2 |
+| `antistud[2]` | antistud | 0.5, 1.1, -1 | 0, -1, 0 | 0.2 |
+| `antistud[4]` | antistud | 0.5, 1.1, 0 | 0, -1, 0 | 0.2 |
+| `antistud[5]` | antistud | -0.5, 0.7, 1 | 0, -1, 0 | 0.2 |
+| `antistud[6]` | antistud | 0.5, 0.7, 1 | 0, -1, 0 | 0.2 |
 
 ![brick-curved-3x2](../out/sheets/brick-curved-3x2.png)
+
+### brick-curved-2x2
+
+Slope Brick Curved 2 x 2 x 0.667. LDraw 15068, kind brick, about 2 x 2 x 0.8 studs.
+Usual color: yellow.
+
+| Connector | Kind | Center (studs) | Axis | Length (studs) |
+|---|---|---|---|---|
+| `antistud[1]` | antistud | -0.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[2]` | antistud | 0.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[3]` | antistud | -0.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[4]` | antistud | 0.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
+
+![brick-curved-2x2](../out/sheets/brick-curved-2x2.png)
 
 ### brick-curved-6x1
 
@@ -2476,6 +2615,12 @@ Usual color: yellow.
 |---|---|---|---|---|
 | `stud[1]` | stud | 0, -0.1, -0.5 | 0, -1, 0 | 0.2 |
 | `stud[2]` | stud | 0, -0.1, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[5]` | antistud | 0, 1.1, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[6]` | antistud | 0, 1.1, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[4]` | antistud | 0, 1.1, -1.5 | 0, -1, 0 | 0.2 |
+| `antistud[3]` | antistud | 0, 1.1, -2.5 | 0, -1, 0 | 0.2 |
+| `antistud[2]` | antistud | 0, 1.1, -3.5 | 0, -1, 0 | 0.2 |
+| `antistud[1]` | antistud | 0, 1.1, -4.5 | 0, -1, 0 | 0.2 |
 
 ![brick-curved-6x1](../out/sheets/brick-curved-6x1.png)
 
@@ -2490,18 +2635,56 @@ Usual color: black.
 | `stud[2]` | stud | 0.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
 | `stud[3]` | stud | -0.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
 | `stud[4]` | stud | -0.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[9]` | antistud | -0.5, 1.1, -0.5 | 0, -1, 0 | 0.2 |
 | `hole[7]` | pin_hole | -0.5, 0.7, -0.5 | 0, -1, 0 | 1 |
+| `antistud[11]` | antistud | -0.5, 1.1, 0.5 | 0, -1, 0 | 0.2 |
 | `hole[9]` | pin_hole | -0.5, 0.7, 0.5 | 0, -1, 0 | 1 |
+| `antistud[10]` | antistud | 0.5, 1.1, -0.5 | 0, -1, 0 | 0.2 |
 | `hole[8]` | pin_hole | 0.5, 0.7, -0.5 | 0, -1, 0 | 1 |
+| `antistud[12]` | antistud | 0.5, 1.1, 0.5 | 0, -1, 0 | 0.2 |
 | `hole[10]` | pin_hole | 0.5, 0.7, 0.5 | 0, -1, 0 | 1 |
+| `antistud[7]` | antistud | -0.5, 1.1, -1.5 | 0, -1, 0 | 0.2 |
 | `hole[5]` | pin_hole | -0.5, 0.775, -1.5 | 0, -1, 0 | 0.85 |
+| `antistud[8]` | antistud | 0.5, 1.1, -1.5 | 0, -1, 0 | 0.2 |
 | `hole[6]` | pin_hole | 0.5, 0.775, -1.5 | 0, -1, 0 | 0.85 |
+| `antistud[5]` | antistud | -0.5, 1.1, -2.5 | 0, -1, 0 | 0.2 |
 | `hole[3]` | pin_hole | -0.5, 0.85, -2.5 | 0, -1, 0 | 0.7 |
+| `antistud[6]` | antistud | 0.5, 1.1, -2.5 | 0, -1, 0 | 0.2 |
 | `hole[4]` | pin_hole | 0.5, 0.85, -2.5 | 0, -1, 0 | 0.7 |
+| `antistud[3]` | antistud | -0.5, 1.1, -3.5 | 0, -1, 0 | 0.2 |
 | `hole[1]` | pin_hole | -0.5, 1, -3.5 | 0, -1, 0 | 0.4 |
+| `antistud[4]` | antistud | 0.5, 1.1, -3.5 | 0, -1, 0 | 0.2 |
 | `hole[2]` | pin_hole | 0.5, 1, -3.5 | 0, -1, 0 | 0.4 |
+| `antistud[1]` | antistud | -0.5, 1.1, -4.5 | 0, -1, 0 | 0.2 |
+| `antistud[2]` | antistud | 0.5, 1.1, -4.5 | 0, -1, 0 | 0.2 |
 
 ![brick-curved-6x2](../out/sheets/brick-curved-6x2.png)
+
+### brick-curved-8x2
+
+Slope Brick Curved 8 x 2. LDraw 42918, kind brick, about 8 x 2 x 1.2 studs.
+Usual color: medium-azure.
+
+| Connector | Kind | Center (studs) | Axis | Length (studs) |
+|---|---|---|---|---|
+| `antistud[1]` | antistud | -0.5, 1.1, -5.5 | 0, -1, 0 | 0.2 |
+| `antistud[3]` | antistud | -0.5, 1.1, -4.5 | 0, -1, 0 | 0.2 |
+| `antistud[5]` | antistud | -0.5, 1.1, -3.5 | 0, -1, 0 | 0.2 |
+| `antistud[7]` | antistud | -0.5, 1.1, -2.5 | 0, -1, 0 | 0.2 |
+| `antistud[9]` | antistud | -0.5, 1.1, -1.5 | 0, -1, 0 | 0.2 |
+| `antistud[11]` | antistud | -0.5, 1.1, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[2]` | antistud | 0.5, 1.1, -5.5 | 0, -1, 0 | 0.2 |
+| `antistud[4]` | antistud | 0.5, 1.1, -4.5 | 0, -1, 0 | 0.2 |
+| `antistud[6]` | antistud | 0.5, 1.1, -3.5 | 0, -1, 0 | 0.2 |
+| `antistud[8]` | antistud | 0.5, 1.1, -2.5 | 0, -1, 0 | 0.2 |
+| `antistud[10]` | antistud | 0.5, 1.1, -1.5 | 0, -1, 0 | 0.2 |
+| `antistud[12]` | antistud | 0.5, 1.1, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[13]` | antistud | -0.5, 0.7, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[14]` | antistud | 0.5, 0.7, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[15]` | antistud | -0.5, 0.3, 1.5 | 0, -1, 0 | 0.2 |
+| `antistud[16]` | antistud | 0.5, 0.3, 1.5 | 0, -1, 0 | 0.2 |
+
+![brick-curved-8x2](../out/sheets/brick-curved-8x2.png)
 
 ### slope-curved-8x3-right
 
@@ -2512,10 +2695,18 @@ Usual color: medium-azure.
 |---|---|---|---|---|
 | `stud[1]` | stud | 0, -0.1, 0.5 | 0, -1, 0 | 0.2 |
 | `stud[2]` | stud | 0, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[2]` | antistud | 0, 2.3, -5.5 | 0, -1, 0 | 0.2 |
+| `antistud[1]` | antistud | 0, 2.3, -6.5 | 0, -1, 0 | 0.2 |
+| `antistud[5]` | antistud | 0, 1.1, -0.5 | 0, -1, 0 | 0.2 |
 | `hole[3]` | pin_hole | 0, 0.775, -0.5 | 0, -1, 0 | 0.85 |
+| `antistud[8]` | antistud | 0, 1.1, 0.5 | 0, -1, 0 | 0.2 |
 | `hole[4]` | pin_hole | 0, 0.775, 0.5 | 0, -1, 0 | 0.85 |
+| `antistud[4]` | antistud | -1, 1.1, -0.5 | 0, -1, 0 | 0.2 |
 | `hole[1]` | pin_hole | -1, 0.9, -0.5 | 0, -1, 0 | 0.6 |
+| `antistud[7]` | antistud | -1, 1.1, 0.5 | 0, -1, 0 | 0.2 |
 | `hole[2]` | pin_hole | -1, 0.9, 0.5 | 0, -1, 0 | 0.6 |
+| `antistud[3]` | antistud | -2, 1.1, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[6]` | antistud | -2, 1.1, 0.5 | 0, -1, 0 | 0.2 |
 
 ![slope-curved-8x3-right](../out/sheets/slope-curved-8x3-right.png)
 
@@ -2528,10 +2719,18 @@ Usual color: medium-azure.
 |---|---|---|---|---|
 | `stud[1]` | stud | 0, -0.1, 0.5 | 0, -1, 0 | 0.2 |
 | `stud[2]` | stud | 0, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[2]` | antistud | 0, 2.3, -5.5 | 0, -1, 0 | 0.2 |
+| `antistud[1]` | antistud | 0, 2.3, -6.5 | 0, -1, 0 | 0.2 |
+| `antistud[3]` | antistud | 0, 1.1, -0.5 | 0, -1, 0 | 0.2 |
 | `hole[1]` | pin_hole | 0, 0.775, -0.5 | 0, -1, 0 | 0.85 |
+| `antistud[6]` | antistud | 0, 1.1, 0.5 | 0, -1, 0 | 0.2 |
 | `hole[2]` | pin_hole | 0, 0.775, 0.5 | 0, -1, 0 | 0.85 |
+| `antistud[4]` | antistud | 1, 1.1, -0.5 | 0, -1, 0 | 0.2 |
 | `hole[3]` | pin_hole | 1, 0.9, -0.5 | 0, -1, 0 | 0.6 |
+| `antistud[7]` | antistud | 1, 1.1, 0.5 | 0, -1, 0 | 0.2 |
 | `hole[4]` | pin_hole | 1, 0.9, 0.5 | 0, -1, 0 | 0.6 |
+| `antistud[5]` | antistud | 2, 1.1, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[8]` | antistud | 2, 1.1, 0.5 | 0, -1, 0 | 0.2 |
 
 ![slope-curved-8x3-left](../out/sheets/slope-curved-8x3-left.png)
 
@@ -2540,7 +2739,10 @@ Usual color: medium-azure.
 Slope Brick 31 1 x 2 x 0.667. LDraw 85984, kind brick, about 2 x 1 x 0.8 studs.
 Usual color: yellow.
 
-No connectors.
+| Connector | Kind | Center (studs) | Axis | Length (studs) |
+|---|---|---|---|---|
+| `antistud[1]` | antistud | -0.5, -0.1, 0 | 0, -1, 0 | 0.2 |
+| `antistud[2]` | antistud | 0.5, -0.1, 0 | 0, -1, 0 | 0.2 |
 
 ![slope-1x2](../out/sheets/slope-1x2.png)
 
@@ -2555,6 +2757,18 @@ Usual color: medium-azure.
 | `stud[2]` | stud | -0.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
 | `stud[3]` | stud | 0.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
 | `stud[4]` | stud | -0.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[1]` | antistud | -0.5, 2.3, -6.5 | 0, -1, 0 | 0.2 |
+| `antistud[3]` | antistud | -0.5, 2.3, -5.5 | 0, -1, 0 | 0.2 |
+| `antistud[2]` | antistud | 0.5, 2.3, -6.5 | 0, -1, 0 | 0.2 |
+| `antistud[4]` | antistud | 0.5, 2.3, -5.5 | 0, -1, 0 | 0.2 |
+| `antistud[7]` | antistud | -2.5, 1.1, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[8]` | antistud | -1.5, 1.1, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[9]` | antistud | -0.5, 1.1, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[10]` | antistud | 0.5, 1.1, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[11]` | antistud | 1.5, 1.1, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[12]` | antistud | 2.5, 1.1, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[5]` | antistud | -2.5, 1.1, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[6]` | antistud | 2.5, 1.1, -0.5 | 0, -1, 0 | 0.2 |
 | `hole[1]` | pin_hole | -1, 0.5, 0.5 | 0, 0, -1 | 1 |
 | `hole[2]` | pin_hole | 0, 0.5, 0.5 | 0, 0, -1 | 1 |
 | `hole[3]` | pin_hole | 1, 0.5, 0.5 | 0, 0, -1 | 1 |
@@ -2575,6 +2789,10 @@ Usual color: medium-azure.
 | `stud[2]` | stud | -0.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
 | `stud[3]` | stud | 0.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
 | `stud[4]` | stud | -0.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[4]` | antistud | -0.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[2]` | antistud | -0.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[3]` | antistud | 0.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[1]` | antistud | 0.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
 | `hole[1]` (axle_hole, hole) | axle_hole | 0, 0.2, 0 | 0, -1, 0 | 0.4 |
 
 ![plate-2x2-round-axle](../out/sheets/plate-2x2-round-axle.png)
@@ -2587,6 +2805,10 @@ Usual color: medium-azure.
 | Connector | Kind | Center (studs) | Axis | Length (studs) |
 |---|---|---|---|---|
 | `stud[1]` | stud | 0, -0.1, 0 | 0, -1, 0 | 0.2 |
+| `antistud[1]` | antistud | -0.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[3]` | antistud | -0.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[2]` | antistud | 0.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[4]` | antistud | 0.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
 
 ![plate-2x2-jumper](../out/sheets/plate-2x2-jumper.png)
 
@@ -2613,6 +2835,22 @@ Usual color: black.
 | `stud[14]` | stud | -1.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
 | `stud[15]` | stud | -2.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
 | `stud[16]` | stud | -3.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[16]` | antistud | -3.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[8]` | antistud | -3.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[15]` | antistud | -2.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[7]` | antistud | -2.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[14]` | antistud | -1.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[6]` | antistud | -1.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[13]` | antistud | -0.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[5]` | antistud | -0.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[12]` | antistud | 0.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[4]` | antistud | 0.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[11]` | antistud | 1.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[3]` | antistud | 1.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[10]` | antistud | 2.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[2]` | antistud | 2.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[9]` | antistud | 3.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[1]` | antistud | 3.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
 | `hole[1]` | pin_hole | -3, 0.3, 0 | 0, -1, 0 | 1 |
 | `hole[2]` | pin_hole | -2, 0.3, 0 | 0, -1, 0 | 1 |
 | `hole[3]` | pin_hole | -1, 0.3, 0 | 0, -1, 0 | 1 |
@@ -2622,6 +2860,48 @@ Usual color: black.
 | `hole[7]` | pin_hole | 3, 0.3, 0 | 0, -1, 0 | 1 |
 
 ![plate-2x8-holes](../out/sheets/plate-2x8-holes.png)
+
+### plate-2x8
+
+Plate 2 x 8. LDraw 3034, kind plate, about 8 x 2 x 0.6 studs.
+Usual color: black.
+
+| Connector | Kind | Center (studs) | Axis | Length (studs) |
+|---|---|---|---|---|
+| `stud[1]` | stud | 3.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
+| `stud[2]` | stud | 2.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
+| `stud[3]` | stud | 1.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
+| `stud[4]` | stud | 0.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
+| `stud[5]` | stud | -0.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
+| `stud[6]` | stud | -1.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
+| `stud[7]` | stud | -2.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
+| `stud[8]` | stud | -3.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
+| `stud[9]` | stud | 3.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `stud[10]` | stud | 2.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `stud[11]` | stud | 1.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `stud[12]` | stud | 0.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `stud[13]` | stud | -0.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `stud[14]` | stud | -1.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `stud[15]` | stud | -2.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `stud[16]` | stud | -3.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[16]` | antistud | -3.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[8]` | antistud | -3.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[15]` | antistud | -2.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[7]` | antistud | -2.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[14]` | antistud | -1.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[6]` | antistud | -1.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[13]` | antistud | -0.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[5]` | antistud | -0.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[12]` | antistud | 0.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[4]` | antistud | 0.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[11]` | antistud | 1.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[3]` | antistud | 1.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[10]` | antistud | 2.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[2]` | antistud | 2.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[9]` | antistud | 3.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[1]` | antistud | 3.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+
+![plate-2x8](../out/sheets/plate-2x8.png)
 
 ### plate-2x16
 
@@ -2662,6 +2942,38 @@ Usual color: magenta.
 | `stud[30]` | stud | -5.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
 | `stud[31]` | stud | -6.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
 | `stud[32]` | stud | -7.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[32]` | antistud | -7.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[16]` | antistud | -7.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[31]` | antistud | -6.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[15]` | antistud | -6.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[30]` | antistud | -5.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[14]` | antistud | -5.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[29]` | antistud | -4.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[13]` | antistud | -4.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[28]` | antistud | -3.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[12]` | antistud | -3.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[27]` | antistud | -2.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[11]` | antistud | -2.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[26]` | antistud | -1.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[10]` | antistud | -1.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[25]` | antistud | -0.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[9]` | antistud | -0.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[24]` | antistud | 0.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[8]` | antistud | 0.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[23]` | antistud | 1.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[7]` | antistud | 1.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[22]` | antistud | 2.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[6]` | antistud | 2.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[21]` | antistud | 3.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[5]` | antistud | 3.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[20]` | antistud | 4.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[4]` | antistud | 4.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[19]` | antistud | 5.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[3]` | antistud | 5.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[18]` | antistud | 6.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[2]` | antistud | 6.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[17]` | antistud | 7.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[1]` | antistud | 7.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
 
 ![plate-2x16](../out/sheets/plate-2x16.png)
 
@@ -2683,7 +2995,15 @@ Usual color: white.
 | `stud[8]` | stud | 0.5, 1.1, -1 | 0, -1, 0 | 0.2 |
 | `stud[9]` | stud | -0.5, 1.1, -2 | 0, -1, 0 | 0.2 |
 | `stud[10]` | stud | -0.5, 1.1, -1 | 0, -1, 0 | 0.2 |
+| `antistud[3]` | antistud | -0.5, 0.3, 1 | 0, -1, 0 | 0.2 |
+| `antistud[4]` | antistud | -0.5, 0.3, 2 | 0, -1, 0 | 0.2 |
+| `antistud[1]` | antistud | 0.5, 0.3, 1 | 0, -1, 0 | 0.2 |
+| `antistud[2]` | antistud | 0.5, 0.3, 2 | 0, -1, 0 | 0.2 |
 | `hole[2]` | pin_hole | 0, 0.3, 1.5 | 0, -1, 0 | 1 |
+| `antistud[9]` | antistud | -0.5, 1.5, -2 | 0, -1, 0 | 0.2 |
+| `antistud[10]` | antistud | -0.5, 1.5, -1 | 0, -1, 0 | 0.2 |
+| `antistud[7]` | antistud | 0.5, 1.5, -2 | 0, -1, 0 | 0.2 |
+| `antistud[8]` | antistud | 0.5, 1.5, -1 | 0, -1, 0 | 0.2 |
 | `hole[1]` | pin_hole | 0, 1.5, -1.5 | 0, -1, 0 | 1 |
 
 ![bracket-5x2](../out/sheets/bracket-5x2.png)
@@ -2693,7 +3013,13 @@ Usual color: white.
 Tile 2 x 2 Round with Round Underside Stud. LDraw 14769, kind plate, about 2 x 2 x 0.4 studs.
 Usual color: white.
 
-No connectors.
+| Connector | Kind | Center (studs) | Axis | Length (studs) |
+|---|---|---|---|---|
+| `antistud[1]` | antistud | -0.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[4]` | antistud | -0.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[2]` | antistud | 0.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[5]` | antistud | 0.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[3]` | antistud | 0, 0.3, 0 | 0, -1, 0 | 0.2 |
 
 ![tile-2x2-round](../out/sheets/tile-2x2-round.png)
 
@@ -2704,6 +3030,10 @@ Usual color: black.
 
 | Connector | Kind | Center (studs) | Axis | Length (studs) |
 |---|---|---|---|---|
+| `antistud[1]` | antistud | -0.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[3]` | antistud | -0.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[2]` | antistud | 0.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[4]` | antistud | 0.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
 | `hole[1]` (hole) | pin_hole | 0, 0.2, 0 | 0, -1, 0 | 0.4 |
 
 ![tile-2x2-round-hole](../out/sheets/tile-2x2-round-hole.png)
@@ -2713,9 +3043,22 @@ Usual color: black.
 Tile 1 x 1 Round with Groove. LDraw 98138, kind plate, about 1 x 1 x 0.4 studs.
 Usual color: black.
 
-No connectors.
+| Connector | Kind | Center (studs) | Axis | Length (studs) |
+|---|---|---|---|---|
+| `antistud[1]` | antistud | 0, 0.3, 0 | 0, -1, 0 | 0.2 |
 
 ![tile-1x1-round](../out/sheets/tile-1x1-round.png)
+
+### tile-1x1-round-eye
+
+Tile 1 x 1 Round with Eye Pattern. LDraw 98138p07, kind plate, about 1 x 1 x 0.4 studs.
+Usual color: black.
+
+| Connector | Kind | Center (studs) | Axis | Length (studs) |
+|---|---|---|---|---|
+| `antistud[1]` | antistud | 0, 0.3, 0 | 0, -1, 0 | 0.2 |
+
+![tile-1x1-round-eye](../out/sheets/tile-1x1-round-eye.png)
 
 ### dish-6x6
 
@@ -2728,6 +3071,10 @@ Usual color: trans-clear.
 | `stud[2]` | stud | 0.5, -0.1, -0.5 | 0, -1, 0 | 0.2 |
 | `stud[3]` | stud | -0.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
 | `stud[4]` | stud | 0.5, -0.1, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[1]` | antistud | -0.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[3]` | antistud | -0.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
+| `antistud[2]` | antistud | 0.5, 0.3, -0.5 | 0, -1, 0 | 0.2 |
+| `antistud[4]` | antistud | 0.5, 0.3, 0.5 | 0, -1, 0 | 0.2 |
 | `hole[1]` (hole) | pin_hole | 0, 0.3, 0 | 0, -1, 0 | 1 |
 
 ![dish-6x6](../out/sheets/dish-6x6.png)
@@ -2762,7 +3109,9 @@ Usual color: red.
 Animal Chicken. LDraw 95342, kind misc, about 2.3 x 2 x 1 studs.
 Usual color: white.
 
-No connectors.
+| Connector | Kind | Center (studs) | Axis | Length (studs) |
+|---|---|---|---|---|
+| `antistud[1]` | antistud | 0, -0.1, 0 | 0, -1, 0 | 0.2 |
 
 ![chicken](../out/sheets/chicken.png)
 

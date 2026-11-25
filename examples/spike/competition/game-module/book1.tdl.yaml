@@ -15,10 +15,9 @@ name: Game Module
 # frame in front to two yellow uprights behind the base that carry a black
 # panel at the top.
 #
-# Parts without connectors the solver can join (round tiles, plates,
-# slopes, brackets, the chicken) are placed with `place`, 1 LDU above the
-# studs they sit on. The rack, the middle L-beam of the stack and the
-# azure beams of the arms only rest on other parts, so they are placed too.
+# Tiles, plates, slopes, brackets and the chicken sit on studs. The rack
+# and the azure beams of the arms only rest on other parts, so they are
+# placed with `place`.
 # The 12-tooth gear meshes with the rack; the collision check reports that
 # mesh as an overlap (E301), since it doesn't treat the rack as a gear.
 
@@ -312,8 +311,7 @@ connect:
   # axle ends, two blue 3L pins through the corner, and two more L-beams
   # hang from the pins, one on each side, with a 3L axle through their
   # lower axle holes
-  - {place: stack_mid, pose: {pos: [2, -4, 0], rot: [90, 0, 90]}, step: true}
-  - {insert: stack_top_axle, into: stack_mid.hole[1], at: 1.5}
+  - {insert: stack_top_axle, into: stack_mid.hole[1], at: 1.5, step: true}
   - {mount: stack_block_a.hole[1], on: stack_top_axle, at: 0.5, step: true}
   - {mount: stack_block_b.hole[1], on: stack_top_axle, at: 2.5}
   - {insert: stack_pin_4.b, into: stack_mid.hole[4], side: "-", step: true}
@@ -322,17 +320,16 @@ connect:
   - {mount: stack_l.hole[3], on: stack_pin_5.a}
   - {mount: stack_r.hole[4], on: stack_pin_4.c}
   - {mount: stack_r.hole[3], on: stack_pin_5.c}
-  - {insert: stack_low_axle, into: [stack_l.hole[1], stack_r.hole[1]], at: [0.5, 2.5], step: true}
+  - {insert: stack_low_axle, into: [stack_l.hole[1], stack_r.hole[1]], at: [0.5, 2.5], spin: 270, step: true}
   # step 38 (page 39): the lower axle goes through the axle hole at the
-  # front end of the rack, so the stack moves with the rack. The middle
-  # L-beam is placed so the solver keeps the stack upright.
+  # front end of the rack, so the stack moves with the rack. The spin on the
+  # lower axle keeps the stack upright.
   - {insert: stack_low_axle, into: rack.hole[2], at: 1.5, step: true}
 
   # steps 39 to 42 (pages 40 to 43): a white bracket on a magenta 2x4 brick
   # with a red round tile, on two tan axle pins in the base. The brick lies
   # along X; the bracket covers its front half and steps down toward the
-  # middle of the base. Bracket and tile have no connector the solver can
-  # join to studs, so they are placed (1 LDU up).
+  # middle of the base.
   - {mount: brk_r_bracket.antistud[3], on: brk_r_brick.stud[5], step: true}
   - {mount: brk_r_bracket.antistud[2], on: brk_r_brick.stud[8]}
   - {insert: brk_r_pin_1.axle, into: brk_r_brick.hole[3], at: 0.7, side: "-"}
@@ -446,7 +443,7 @@ connect:
   # steps 70 to 74 (pages 71 to 75): chicken tower, two magenta 2x4 bricks
   # side by side with an azure round plate, four yellow slopes and the
   # chicken on top, and a tan axle pin under the middle of each brick.
-  # Plate, slopes and chicken sit on studs and are placed.
+  # The chicken stands on the center stud of the round plate.
   # The tan axle pins are written at step 70 with the bricks.
   - {insert: tower_pin_a.axle, into: tower_a.hole[6], at: 0.7, side: "-", step: true}
   - {insert: tower_pin_b.axle, into: tower_b.hole[6], at: 0.7, side: "-"}
@@ -455,19 +452,21 @@ connect:
   - {mount: tower_plate.antistud[4], on: tower_a.stud[5]}
   - {mount: tower_slope_1.antistud[1], on: tower_b.stud[2], step: true}
   - {mount: tower_slope_1.antistud[2], on: tower_b.stud[5]}
-  - {place: tower_slope_2, pose: {pos: [4.5, -5.75, 0], rot: [0, 90, 0]}}
+  - {mount: tower_slope_2.antistud[1], on: tower_a.stud[6]}
+  - {mount: tower_slope_2.antistud[2], on: tower_b.stud[8]}
   - {mount: tower_slope_3.antistud[1], on: tower_a.stud[7]}
   - {mount: tower_slope_3.antistud[2], on: tower_a.stud[4]}
-  - {place: tower_slope_4, pose: {pos: [1.5, -5.75, 0], rot: [0, 270, 0]}}
+  - {mount: tower_slope_4.antistud[2], on: tower_a.stud[1]}
+  - {mount: tower_slope_4.antistud[1], on: tower_b.stud[3]}
   - {step: true}
-  - {place: chicken, pose: {pos: [3, -6.2, 0], rot: [0, 90, 0]}, step: true}
+  - {mount: chicken.antistud[1], on: tower_plate.stud[1], step: true}
   # step 75 (page 76): the tower goes on the cross blocks of the stack
   - {insert: tower_pin_a.pin, into: stack_block_a.hole[2], step: true}
   - {insert: tower_pin_b.pin, into: stack_block_b.hole[2]}
 
   # steps 76 to 78 (pages 77 to 79): a yellow curved 6x1 brick under an
   # azure curved 8x3 slope, on the back half of the right magenta brick,
-  # sloping down toward the back of the base. All placed on studs.
+  # sloping down toward the back of the base, on studs.
   - {mount: cover_r_base.antistud[5], on: brk_r_brick.stud[1], step: true}
   - {mount: cover_r_base.antistud[6], on: brk_r_brick.stud[2]}
   - {mount: cover_r.antistud[5], on: cover_r_base.stud[1], step: true}

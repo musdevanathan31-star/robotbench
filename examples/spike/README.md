@@ -31,9 +31,9 @@ means the overall layout is right but many hole choices are estimates.
 | Break Dance | lessons/break-dance | Close | 0 | Leg link placed by pose; left arm hangs on one pin |
 | Broken | lessons/broken | Close | 2 overlaps | Base L-beam hits the side arm block; rubber band not modeled |
 | Coach | lessons/coach | Close | 0 | Eye tiles not modeled; eyebrow angles approximate |
-| Design for Someone | lessons/design-for-someone | Matches | 0 | Curved panels placed by pose |
+| Design for Someone | lessons/design-for-someone | Matches | 0 | None known |
 | Goal | lessons/goal | Matches | 0 | Book 2 bricks placed by pose |
-| Going the Distance | lessons/going-the-distance | Matches | 0 | Tiles and pupils placed by pose |
+| Going the Distance | lessons/going-the-distance | Matches | 0 | Pupils placed by pose |
 | Help | lessons/help | Close | 2 overlaps | Hub edges cut 0.4 studs into the curved panels |
 | Ideas, the LEGO Way | lessons/ideas-the-lego-way | Close | 0 | Bird stands on one plate; one brick stacked instead of lying on the body; eye tiles not modeled |
 | Keep It Really Safe | lessons/keep-it-really-safe | Incomplete | 0 | Book 2 stops at step 37 of 52; roof sits 1 stud high |
@@ -46,7 +46,7 @@ means the overall layout is right but many hole choices are estimates.
 | Super Clean-Up | lessons/supercleaup | Matches | 0 | Ribbed hoses left out |
 | Track Your Packages | lessons/track-your-packages | Close | 0 | Slider placed by pose; hub ports uncertain |
 | Veggie Love | lessons/veggie-love | Close | 0 | Book 2 carriage and rack placed by pose; finished model doesn't line up with the book picture |
-| What Is This? | lessons/what-is-this | Matches | 0 | Curved slopes placed by pose |
+| What Is This? | lessons/what-is-this | Matches | 0 | None known |
 | Wind Speed | lessons/wind-speed | Close | 0 | Book 2 hole choices unchecked; a stand-in joiner leaves the propeller shaft tilted about 30 degrees |
 
 LEGO's folder names keep their spelling: `keep-ti-safe`, `rain-of-shine` and `supercleaup`.
@@ -62,5 +62,9 @@ LEGO's folder names keep their spelling: `keep-ti-safe`, `rain-of-shine` and `su
   the brick is tall.
 - E402 checks each motor alone, so two motors that drive one part together are reported as
   locked.
-- The curved 3x11 panel (11954) has no holes in its back edge or underside, and the belt
-  wheel tire has no rim joint.
+- The belt wheel tire has no rim joint.
+- The solver turns a part on a ball joint only about the ball's axis, so a link between two
+  towballs that sit at different heights along their axes can't close. The Break Dance link
+  is placed by pose for this reason.
+- A 1 x 1 round tile seated in the hole of a 2 x 2 round tile has no connector pair, so the
+  Going the Distance pupils are placed by pose.
