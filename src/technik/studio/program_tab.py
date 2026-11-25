@@ -57,6 +57,8 @@ class ProgramTab:
         self.mat = "plain"
         self._robot: tuple[tuple, live.Robot] | None = None
         self._pump: asyncio.Task | None = None
+        self._robot_lock = asyncio.Lock()
+        self._preload: asyncio.Task | None = None
 
     @property
     def root(self) -> Path:
@@ -76,13 +78,30 @@ class ProgramTab:
         return tuple(files)
 
     async def robot(self) -> live.Robot:
-        key = self._robot_key()
-        if self._robot is None or self._robot[0] != key:
-            rob = await asyncio.to_thread(
-                live.load_robot, self.sess.project.robot, self.sess.catalog, self.sess.meshes
-            )
-            self._robot = (key, rob)
-        return self._robot[1]
+        async with self._robot_lock:
+            key = self._robot_key()
+            if self._robot is None or self._robot[0] != key:
+                rob = await asyncio.to_thread(
+                    live.load_robot, self.sess.project.robot, self.sess.catalog, self.sess.meshes
+                )
+                self._robot = (key, rob)
+            return self._robot[1]
+
+    async def _send_robot_info(self) -> None:
+        """Load the robot ahead of the first run and tell the page what's on each port."""
+        try:
+            rob = await self.robot()
+        except Exception as e:  # the run reports it again when the student clicks Run
+            await self.send({"type": "robot_info", "error": str(e), "devices": {}})
+            return
+        await self.send(
+            {
+                "type": "robot_info",
+                "devices": live.devices(rob),
+                "floor_y": rob.floor_y,
+                "problems": rob.problems,
+            }
+        )
 
     # messages ------------------------------------------------------------------------
 
@@ -145,7 +164,12 @@ class ProgramTab:
                 programs.write_program(self.root, name, workspace=msg.get("workspace") or {})
         except (OSError, programs.ProgramError) as e:
             await self.send(
-                {"type": "program_save_failed", "name": name, "id": msg.get("id"), "message": str(e)}
+                {
+                    "type": "program_save_failed",
+                    "name": name,
+                    "id": msg.get("id"),
+                    "message": str(e),
+                }
             )
             return
         out = {"type": "program_saved", "name": name, "id": msg.get("id")}
@@ -171,6 +195,8 @@ class ProgramTab:
 
     async def on_start_get(self, msg: dict) -> None:
         await self.send({"type": "start_pose", "start": self.start.__dict__, "mat": self.mat})
+        if msg.get("robot") and (self._preload is None or self._preload.done()):
+            self._preload = asyncio.create_task(self._send_robot_info())
 
     async def on_start_set(self, msg: dict) -> None:
         self.start = live.Start.from_dict(msg.get("start"))
@@ -194,7 +220,9 @@ class ProgramTab:
         if kind == "python":
             bad = programs.check_python(prog.text, name)
             if bad:
-                await self.send({"type": "run_refused", "message": bad["message"], "line": bad["line"]})
+                await self.send(
+                    {"type": "run_refused", "message": bad["message"], "line": bad["line"]}
+                )
                 return
         settings = live.Settings.from_dict(msg.get("settings"))
         if msg.get("start") is not None:
@@ -235,7 +263,8 @@ class ProgramTab:
                         "frames": frames,
                         "sim_t": round(run.sim_time, 3),
                         "rate": round(run.rate(), 3),
-                        "throttled": run.ctl.throttled,
+                        "throttled": run.ctl.take_throttled(),
+                        "lead": run.ctl.lead,
                     }
                 )
             if done:
@@ -331,8 +360,16 @@ class ProgramTab:
         done.update(run=run_id)
         await self.send(started)
         for i in range(0, len(frames), 120):
-            await self.send({"type": "run_frames", "run": run_id, "frames": frames[i : i + 120],
-                             "sim_t": frames[-1]["t"] if frames else 0, "rate": 0, "throttled": False})
+            await self.send(
+                {
+                    "type": "run_frames",
+                    "run": run_id,
+                    "frames": frames[i : i + 120],
+                    "sim_t": frames[-1]["t"] if frames else 0,
+                    "rate": 0,
+                    "throttled": False,
+                }
+            )
         await self.send(done)
 
 
@@ -422,4 +459,3 @@ def routes() -> list[Route]:
         Route("/api/blockly", blockly_setup),
         Route("/mat/{name}.png", mat_image),
     ]
-

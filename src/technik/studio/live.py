@@ -7,10 +7,10 @@ playback, and record a frame. Frames are kept 30 times per simulated second, and
 tick while stepping. Each frame holds one pose per rigid body in glTF axes, the hub's port
 values, the running blocks or Python line, and new output lines.
 
-The run never waits for real time. It runs ahead of the browser by at most ``LEAD``
-seconds times the playback speed, or with no limit at "As fast as possible", so the
-browser can play at the chosen speed when the simulation is fast and play back what was
-simulated when it is slow.
+The run never waits for real time. It runs ahead of the browser's playback by at most
+``LEAD_FAST`` seconds times the playback speed, or ``LEAD_SLOW`` when it runs slower than
+the playback, and with no limit at "As fast as possible". So the browser plays at the
+chosen speed when the simulation is fast, and plays back what was simulated when it's slow.
 
 A wall-clock watchdog stops a program whose simulated time hasn't moved for
 ``WATCHDOG_S`` seconds: a Python loop with no wait in it never lets the hub tick. It
@@ -40,7 +40,8 @@ from technik.export.gltf import C4, C4_INV, gltf_matrix
 
 TICK = 0.01
 FRAME_EVERY = 1 / 30
-LEAD = 0.5  # simulated seconds the run may get ahead of playback, at 1x
+LEAD_FAST = 0.5  # simulated seconds ahead of playback, at 1x, when the run keeps up
+LEAD_SLOW = 2.5  # the same when it doesn't, so the browser can hold 2 s of frames
 WATCHDOG_S = 3.0
 STOP_GRACE_S = 0.5
 TIP_DEG = 60.0
@@ -101,7 +102,9 @@ class Start:
     @staticmethod
     def from_dict(d: dict | None) -> Start:
         d = d or {}
-        return Start(float(d.get("x", 0) or 0), float(d.get("y", 0) or 0), float(d.get("heading", 0) or 0))
+        return Start(
+            float(d.get("x", 0) or 0), float(d.get("y", 0) or 0), float(d.get("heading", 0) or 0)
+        )
 
     def mj(self) -> np.ndarray:
         """The move as a 4x4 in MuJoCo axes (meters, z up)."""
@@ -169,7 +172,9 @@ def load_robot(path: Path, catalog, meshes) -> Robot:
                 bb = np.array(catalog.meshes.get(body.ldraw).bbox, float)
             except Exception:  # a part with no mesh adds nothing to the floor height
                 continue
-            corners = np.array([[x, y, z, 1.0] for x in bb[:, 0] for y in bb[:, 1] for z in bb[:, 2]])
+            corners = np.array(
+                [[x, y, z, 1.0] for x in bb[:, 0] for y in bb[:, 1] for z in bb[:, 2]]
+            )
             lowest = min(lowest, float((m @ corners.T)[1].min()))
     problems = sum(d.severity == "error" for d in asm.diagnostics)
     return Robot(asm, mech, instances, 0.0 if not math.isfinite(lowest) else lowest, problems)
@@ -201,17 +206,17 @@ class RunWorld:
         self.environment = None
         self.dynamic = settings.physics
         if settings.physics:
-            from technik.physics.world import MujocoWorld
             from technik.studio.scene import PLACE_LOCK
 
             mat = Mat.load(line_mat_path(), LINE_MAT_MM) if settings.mat == "line-oval" else None
             self.environment = Environment(mat)
             realism = Realism() if settings.random_changes else IDEAL
             with PLACE_LOCK:
-                self.hub_world = MujocoWorld(
+                self.hub_world = _fast_world_class()(
                     robot.mech, free=True, environment=self.environment, realism=realism
                 )
             self._move_mujoco(start)
+            self.hub_world.forget_poses()
             self._extra = np.eye(4)
         else:
             from technik.solve.kinematics import KinematicWorld
@@ -234,15 +239,74 @@ class RunWorld:
         d.qpos[3:7] = _quat_mul(qh, q)
         mujoco.mj_forward(m, d)
 
-    def poses(self) -> np.ndarray:
-        p = np.array(self.hub_world.poses)
-        return np.einsum("ij,gjk->gik", self._extra, p) if self._extra is not None else p
+    def raw_poses(self) -> np.ndarray:
+        """Body poses as the hub world gives them, for the .glb."""
+        return np.array(self.hub_world.poses)
 
-    def tilt_deg(self, hub) -> float:
-        if not self.dynamic:
+    def poses(self, raw: np.ndarray | None = None) -> np.ndarray:
+        p = self.raw_poses() if raw is None else raw
+        return self._extra @ p
+
+    def tilt_deg(self, poses: np.ndarray) -> float:
+        """How far the hub's up direction has turned from vertical, in degrees."""
+        if not self.dynamic or self._hub_group is None:
             return 0.0
-        _, pitch, roll = hub.tilt_angles()
-        return max(abs(pitch), abs(roll)) / 10.0
+        up = poses[self._hub_group][:3, :3] @ np.array([0.0, -1.0, 0.0])
+        return math.degrees(math.acos(max(-1.0, min(1.0, -float(up[1])))))
+
+    @property
+    def _hub_group(self) -> int | None:
+        mech = self.robot.mech
+        for iid, inst in mech.asm.instances.items():
+            if inst.part.kind == "hub" and (iid, "main") in mech.group_of:
+                return mech.group_of[(iid, "main")]
+        return None
+
+
+_FAST_WORLD = None
+
+
+def _fast_world_class():
+    """``MujocoWorld`` with its body poses computed once per physics step and with numpy
+    on all bodies at once. The hub, the sensors and the frame recording each ask for the
+    poses, and ``MujocoWorld.poses`` inverts one matrix per body on every call."""
+    global _FAST_WORLD
+    if _FAST_WORLD is not None:
+        return _FAST_WORLD
+    from technik.physics.world import LDU, TO_MJ, MujocoWorld
+
+    class FastPosesWorld(MujocoWorld):
+        def forget_poses(self) -> None:
+            self._pose_key = None
+            ids = [self.model.body(f"b{g}").id for g in range(self.n)]
+            self._ids = np.array(ids)
+            c = np.eye(4)
+            c[:3, :3] = TO_MJ * LDU
+            self._c, self._ci = c, np.linalg.inv(c)
+            self._x0_inv = np.linalg.inv(self._x0)
+
+        def _poses_mj(self) -> np.ndarray:
+            ids = getattr(self, "_ids", None)
+            if ids is None:
+                return super()._poses_mj()
+            out = np.zeros((self.n, 4, 4))
+            out[:, :3, :3] = self.data.xmat[ids].reshape(-1, 3, 3)
+            out[:, :3, 3] = self.data.xpos[ids]
+            out[:, 3, 3] = 1.0
+            return out
+
+        @property
+        def poses(self) -> np.ndarray:
+            if getattr(self, "_ids", None) is None:
+                return MujocoWorld.poses.fget(self)
+            key = float(self.data.time)
+            if self._pose_key != key:
+                self._pose_cache = self._ci @ self._poses_mj() @ self._x0_inv @ self._c
+                self._pose_key = key
+            return self._pose_cache
+
+    _FAST_WORLD = FastPosesWorld
+    return FastPosesWorld
 
 
 def _quat_mul(a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -292,7 +356,9 @@ def line_start(robot: Robot, port: str | None = None) -> Start:
     r = np.array([[math.cos(a), -math.sin(a)], [math.sin(a), math.cos(a)]])
     inner = -(LINE_MAT_MM[0] / 2 - 150 - LINE_MM) / 1000
     t = np.array([inner, 0.15]) - r @ point
-    return Start(round(t[0] * 1000, 1), round(t[1] * 1000, 1), round(heading, 2))
+    return Start(
+        float(round(t[0] * 1000, 1)), float(round(t[1] * 1000, 1)), float(round(heading, 2))
+    )
 
 
 # --- controls shared between the server and the run's thread --------------------------------
@@ -310,7 +376,13 @@ class Control:
         self.played = 0.0
         self.speed = speed
         self.waiting = False  # the run's thread is blocked between ticks
-        self.throttled = False
+        self.throttled = False  # the run reached its lead since the server last looked
+        self.rate = 0.0  # simulated seconds per wall second, set by the run
+
+    @property
+    def lead(self) -> float:
+        fast = self.rate >= 1.1 * max(self.speed, 1e-9)
+        return (LEAD_FAST if fast else LEAD_SLOW) * max(1.0, self.speed)
 
     def allowed(self, t: float) -> bool:
         if self.step_ticks > 0 or self.step_block:
@@ -319,8 +391,15 @@ class Control:
             return False
         if self.speed <= 0:
             return True
-        self.throttled = t >= self.played + LEAD * max(1.0, self.speed)
-        return not self.throttled
+        if t >= self.played + self.lead:
+            self.throttled = True
+            return False
+        return True
+
+    def take_throttled(self) -> bool:
+        with self.cond:
+            was, self.throttled = self.throttled, False
+            return was or self.waiting
 
     def before_tick(self, t: float) -> None:
         with self.cond:
@@ -375,7 +454,7 @@ class LiveRun:
     poses: list[np.ndarray] = field(default_factory=list)  # LDraw, per frame, for the .glb
     result: Result | None = None
     started_wall: float = 0.0
-    sim_wall: float = 0.0  # wall seconds spent ticking, for the speed
+    sim_wall: float = 0.0  # wall seconds spent running, not waiting, for the speed
     state: str = "preparing"  # preparing, running, done
 
     def __post_init__(self):
@@ -399,7 +478,9 @@ class LiveRun:
 
     def begin(self) -> None:
         self.started_wall = time.perf_counter()
-        self.thread = threading.Thread(target=self._main, name=f"live-run-{self.run_id}", daemon=True)
+        self.thread = threading.Thread(
+            target=self._main, name=f"live-run-{self.run_id}", daemon=True
+        )
         self.thread.start()
         threading.Thread(target=self._watchdog, name="live-run-watchdog", daemon=True).start()
 
@@ -450,7 +531,8 @@ class LiveRun:
         return self.hub.time if self.hub is not None else 0.0
 
     def rate(self) -> float:
-        """Simulated seconds per wall second while ticking."""
+        """Simulated seconds per wall second, not counting time spent waiting for the
+        browser. It includes the program, the world step and the frame recording."""
         return self.sim_time / self.sim_wall if self.sim_wall > 0 else 0.0
 
     # the run's thread --------------------------------------------------------------------
@@ -507,13 +589,16 @@ class LiveRun:
         self.hub = hub
         original = hub.tick
 
+        released = [time.perf_counter()]
+
         def tick():
+            self.sim_wall += time.perf_counter() - released[0]
+            if self.sim_wall > 0:
+                self.ctl.rate = hub.time / self.sim_wall
             self.ctl.before_tick(hub.time)
-            t0 = time.perf_counter()
+            released[0] = time.perf_counter()
             original()
-            now = time.perf_counter()
-            self.sim_wall += now - t0
-            self._last_tick_wall = now
+            self._last_tick_wall = time.perf_counter()
             self._after_tick()
 
         hub.tick = tick
@@ -523,11 +608,12 @@ class LiveRun:
         stepping = self.ctl.step_ticks > 0 or self.ctl.step_block or self.ctl.paused
         if self.interp is not None:
             self._blocks = self._running_blocks()
-            if self.ctl.step_block and self._step_from is not None and self._blocks != self._step_from:
+            if (
+                self.ctl.step_block
+                and self._step_from is not None
+                and self._blocks != self._step_from
+            ):
                 self.ctl.update(step_block=False)
-        if self.tipped_at is None and self.world.tilt_deg(hub) > TIP_DEG:
-            self.tipped_at = hub.time
-            self._app_line(f"Robot tipped over at {hub.time:.1f} s")
         if hub.time >= self._next_frame - 1e-9 or stepping:
             self._frame()
 
@@ -654,8 +740,12 @@ class LiveRun:
             return
         if self.frames and force and not final and abs(self.frames[-1]["t"] - hub.time) < 1e-9:
             return
-        poses = world.poses()
-        g = [_flat(C4 @ p @ C4_INV, 5) for p in poses]
+        raw = world.raw_poses()
+        poses = world.poses(raw)
+        if self.tipped_at is None and world.tilt_deg(poses) > TIP_DEG:
+            self.tipped_at = hub.time
+            self._app_line(f"Robot tipped over at {hub.time:.1f} s")
+        g = np.round((C4 @ poses @ C4_INV).transpose(0, 2, 1).reshape(len(poses), 16), 5).tolist()
         frame = {"t": round(hub.time, 4), "g": g, "ports": self._ports()}
         if self.interp is not None:
             frame["blocks"] = list(self._blocks)
@@ -675,7 +765,7 @@ class LiveRun:
             self._out = []
         with self.lock:
             self.frames.append(frame)
-            self.poses.append(np.array(world.hub_world.poses) if world.dynamic else poses)
+            self.poses.append(raw if world.dynamic else poses)
         self._next_frame = (math.floor(hub.time / FRAME_EVERY + 1e-6) + 1) * FRAME_EVERY
 
     def _ports(self) -> dict:
@@ -683,7 +773,12 @@ class LiveRun:
         out = {}
         for p, m in hub.motors.items():
             speed = m.measured_speed if m.measured_speed is not None else m.velocity
-            out[p] = {"kind": "motor", "angle": round(m.encoder, 1), "speed": round(speed), "abs": m.absolute}
+            out[p] = {
+                "kind": "motor",
+                "angle": round(m.encoder, 1),
+                "speed": round(speed),
+                "abs": m.absolute,
+            }
         for p, s in hub.sensors.items():
             d = {"kind": s.kind}
             try:
@@ -770,13 +865,17 @@ class LiveRun:
         if poses:
             try:
                 export_glb(
-                    self.robot.asm, folder / "run.glb", Frames(times, np.array(poses), self.robot.mech)
+                    self.robot.asm,
+                    folder / "run.glb",
+                    Frames(times, np.array(poses), self.robot.mech),
                 )
             except Exception as e:  # the trace still replays without the .glb
                 (folder / "glb-error.txt").write_text(str(e), encoding="utf-8")
         start = self.started_message()
         trace = {"trace": 1, "started": start, "frames": frames, "done": self.done_message()}
-        (folder / "trace.json").write_text(json.dumps(trace, separators=(",", ":")), encoding="utf-8")
+        (folder / "trace.json").write_text(
+            json.dumps(trace, separators=(",", ":")), encoding="utf-8"
+        )
         r = self.result or Result()
         result = {
             "program": self.program.name,
@@ -840,10 +939,7 @@ def _python_error(e: BaseException, filename: str) -> tuple[str, int | None, str
     frames = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == filename]
     line = frames[-1].lineno if frames else None
     head = _friendly(f"{type(e).__name__}: {e}")
-    if _PORT_RE.search(str(e)):
-        msg = head
-    else:
-        msg = f"Line {line}, {head}" if line else head
+    msg = f"Line {line}, {head}" if line and not _PORT_RE.search(str(e)) else head
     tb = "Traceback (most recent call last):\n"
     for f in frames:
         tb += f'  File "{f.filename}", line {f.lineno}\n'

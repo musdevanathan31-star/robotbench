@@ -205,9 +205,8 @@
               <p class="muted">Referee setup and environment variants arrive with environment support.</p>
             </div>
           </span>
-          <button id="run-save" disabled>Save run</button>
           <span class="menu">
-            <button id="runs-button" aria-haspopup="true" aria-expanded="false">Saved runs</button>
+            <button id="run-save" disabled>Save run</button><button id="runs-button" aria-haspopup="true" aria-expanded="false" aria-label="Saved runs" title="Saved runs">&#9662;</button>
             <div id="runs-list" class="popover runs" hidden></div>
           </span>
         </div>
@@ -226,6 +225,7 @@
             <button id="start-line" hidden>Place on the line</button>
           </div>
           <div id="field-msg" class="field-msg" hidden></div>
+          <div id="wait-note" class="wait-note" hidden>Waiting for the simulation</div>
         </div>
         <div class="timeline" id="timeline">
           <div class="tl-track"><div class="tl-sim" id="tl-sim"></div><div class="tl-played" id="tl-played"></div></div>

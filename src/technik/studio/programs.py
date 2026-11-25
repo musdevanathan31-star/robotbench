@@ -469,7 +469,10 @@ class _Py:
             if timed:
                 e(d, f"await motor_pair.move_for_time({pair}, {amount}, {steer}, velocity={vel})")
             else:
-                e(d, f"await motor_pair.move_for_degrees({pair}, {amount}, {steer}, velocity={vel})")
+                e(
+                    d,
+                    f"await motor_pair.move_for_degrees({pair}, {amount}, {steer}, velocity={vel})",
+                )
         elif op in ("flippermove_startMove", "flippermove_startSteer"):
             steer = "0" if op == "flippermove_startMove" else ex(a.get("STEERING"))
             sign = "-" if str(a.get("DIRECTION", "forward")) == "back" else ""
