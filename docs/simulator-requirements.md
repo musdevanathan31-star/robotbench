@@ -34,6 +34,24 @@ SIM-5 (must). Keep contact off between parts of the same rigid body and between 
 
 SIM-6 (must). Store friction for plastic on mat, plastic on plastic, rubber on mat and rubber on plastic as ranges, with a default value inside each range. The values are unmeasured, so record them with a measurement method in `docs/research/backlash-slip-flex.md`.
 
+## Unplanned contact
+
+A robot that goes off course, or runs a program with a mistake in it, hits things it wasn't meant to touch. It drives into a mission model on the way to another one, catches an attachment on a model, climbs onto a model's base and tips, or wedges itself between a model and a wall. The random changes push many test runs off course, so these collisions happen often in tests, and the simulation has to keep behaving like a real table when they do.
+
+SIM-42 (must). Give every mission model, piece, wall and attachment its collision geometry all the time, not only near the mission a run is aiming for, so a robot that hits the wrong model is stopped, pushed off line or turned by it.
+
+SIM-43 (must). Stay stable in a hard collision. A robot driving at its motors' top speed into a mission model, a wall or a corner between the two must not pass through it, launch into the air, or make the simulation fail, and parts in contact must not overlap by more than 1 mm.
+
+SIM-44 (must). Let a collision change the field the way it would on a real table. A model hit hard enough comes loose from its Dual Lock, a hinged part swings, a latch can trip, and loose pieces scatter. The scoring then counts the field as it ends up, so a bumped model that is no longer in its starting position loses the points that depend on it.
+
+SIM-45 (must). Let the robot tip, climb, get stuck and wedge. A wheel can ride up onto a model's base and lift off the mat, the robot can tip over, and a robot pushing against a model or a wall with its wheels still turning stays where it is while its tires slip and its motors reach their torque limit.
+
+SIM-46 (must). Let attachments snag. An arm or fork can catch on a model, hold the robot back, or bend the robot's heading, and a motor driving that attachment stalls at its torque limit when it can't move.
+
+SIM-47 (must). Report each unplanned contact as an event with the time, the mission model or wall that was hit, the part of the robot that hit it, and the peak force. Report a robot as stuck when its drive motors turn for more than 1 second while the hub moves less than 5 mm, and report a tip when the hub tilts past 45 degrees. The app shows these on the run timeline and the match result, for example "Hit M07 Humongous Fungus at 12.4 s" or "Stuck against the wall from 18.0 s".
+
+SIM-48 (should). Keep the cost of contact low enough that a run full of collisions doesn't fall far below the speed in SIM-41. If it has to, the world can use finer time steps only while a hard contact is happening.
+
 ## Mission models
 
 SIM-7 (must). Simulate mission model joints the way the real models move: hinges, slides, levers that stop at a limit, parts that fall back under gravity, and latches that hold at a detent until pushed past a set torque.
@@ -142,6 +160,10 @@ SIM-41 (must). Run a full field with about 20 mission models and a robot with at
 | Table not level | With a 1.5 degree tilt, a robot parked with its motors off drifts downhill or stays put according to the friction, and the hub tilt reads 15 decidegrees |
 | Replay | Two runs with the same seed and inputs give the same final poses to within 0.01 mm |
 | Reset | A full field resets in under 1 second |
+| Wrong model | The Advanced Driving Base driven at its top speed into the side of a Dual Lock mission model stops or turns without passing through it, with no overlap over 1 mm, and the model comes loose if the force passes its set limit |
+| Stuck | A robot driving into a wall for 3 s is reported as stuck within 1.5 s of hitting it, and its tires slip instead of the robot moving |
+| Climb and tip | A robot driven onto a model base at an angle lifts a wheel, and a tip past 45 degrees is reported |
+| Snag | An attachment arm driven into a mission model stalls at the motor's torque limit and the event names the model |
 
 ## Out of scope
 
