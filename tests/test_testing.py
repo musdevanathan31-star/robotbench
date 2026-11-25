@@ -203,6 +203,32 @@ def test_report_replay_and_find_what_breaks(ldraw, tmp_path):
     assert "Bendy beams" in names and "Dusty mat" in names
 
 
+def test_cli_spike_test_writes_a_report(ldraw, tmp_path):
+    pytest.importorskip("mujoco")
+    from typer.testing import CliRunner
+
+    from technik.cli import app
+
+    f = _small(tmp_path, 1)
+    out = tmp_path / "report.json"
+    res = CliRunner().invoke(app, ["spike", "test", str(f), "--workers", "1", "--out", str(out)])
+    assert res.exit_code == 0, res.output
+    assert "Perfect conditions  Passed" in res.output
+    assert "1 of 1 passed" in res.output
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert len(report["runs"]) == 1
+    res = CliRunner().invoke(app, ["spike", "test", str(f), "--replay", "1", "--out", str(out)])
+    assert res.exit_code == 0 and "Same end position" in res.output
+
+
+def test_worker_count():
+    from technik.testing.run import pick_workers
+
+    assert pick_workers(3, 8) == 3
+    assert pick_workers(10, 2) == 2
+    assert 1 <= pick_workers(500) <= 500
+
+
 def test_checks_without_scoring_are_skipped():
     from technik.testing.checks import evaluate
     from technik.testing.testfile import _check

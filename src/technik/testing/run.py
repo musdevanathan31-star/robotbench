@@ -16,6 +16,7 @@ import time
 import traceback
 from collections.abc import Callable
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures.process import BrokenProcessPool
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -121,35 +122,101 @@ def _pool(
     should_stop: Callable[[], bool] | None,
 ) -> tuple[list[dict], bool]:
     """Run jobs in worker processes. Returns the records in job order and whether it
-    stopped early."""
-    workers = max(1, min(workers or os.cpu_count() or 1, len(jobs)))
+    stopped early.
+
+    If a worker process dies (most often from running out of memory), the jobs it had
+    not finished run again with half as many workers, down to one job at a time in this
+    process.
+    """
+    workers = pick_workers(len(jobs), workers)
     results: dict[int, dict] = {}
     stopped = False
-    if workers == 1:
-        for k, job in enumerate(jobs):
-            if should_stop and should_stop():
-                stopped = True
-                break
-            results[k] = _job(job)
-            if on_result:
-                on_result(results[k])
-        return [results[k] for k in sorted(results)], stopped
-    with ProcessPoolExecutor(max_workers=workers) as ex:
-        futs = {ex.submit(_job, job): k for k, job in enumerate(jobs)}
-        try:
-            for f in as_completed(futs):
-                results[futs[f]] = f.result()
-                if on_result:
-                    on_result(results[futs[f]])
+    while len(results) < len(jobs) and not stopped:
+        todo = [k for k in range(len(jobs)) if k not in results]
+        if workers == 1:
+            for k in todo:
                 if should_stop and should_stop():
                     stopped = True
                     break
-        except KeyboardInterrupt:
-            stopped = True
-        if stopped:
-            for f in futs:
-                f.cancel()
+                results[k] = _job(jobs[k])
+                if on_result:
+                    on_result(results[k])
+            break
+        try:
+            stopped = _pool_once(jobs, todo, workers, results, on_result, should_stop)
+        except BrokenProcessPool:
+            workers = max(1, workers // 2)
     return [results[k] for k in sorted(results)], stopped
+
+
+def _pool_once(jobs, todo, workers, results, on_result, should_stop) -> bool:
+    stopped = False
+    saved = {v: os.environ.get(v) for v in THREAD_VARS}
+    # One math-library thread per worker: the workers already fill the cores, and each
+    # OpenBLAS thread reserves its own buffers.
+    os.environ.update({v: "1" for v in THREAD_VARS})
+    try:
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            futs = {ex.submit(_job, jobs[k]): k for k in todo}
+            try:
+                for f in as_completed(futs):
+                    results[futs[f]] = f.result()
+                    if on_result:
+                        on_result(results[futs[f]])
+                    if should_stop and should_stop():
+                        stopped = True
+                        break
+            except KeyboardInterrupt:
+                stopped = True
+            if stopped:
+                for f in futs:
+                    f.cancel()
+    finally:
+        for v, old in saved.items():
+            if old is None:
+                os.environ.pop(v, None)
+            else:
+                os.environ[v] = old
+    return stopped
+
+
+THREAD_VARS = ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS")
+WORKER_MB = 700  # memory one worker needs for the compact driving base, with headroom
+
+
+def pick_workers(jobs: int, asked: int | None = None) -> int:
+    """Worker processes for a number of jobs: the number asked for, or one per CPU core,
+    no more than the jobs and no more than the free memory holds."""
+    if asked:
+        return max(1, min(asked, jobs))
+    n = min(os.cpu_count() or 1, jobs)
+    free = _free_memory_mb()
+    if free is not None:
+        n = min(n, max(1, int(free // WORKER_MB)))
+    return max(1, n)
+
+
+def _free_memory_mb() -> float | None:
+    """Memory that new processes can still commit, in MB, or None if unknown."""
+    try:
+        if os.name == "nt":
+            import ctypes
+
+            class Status(ctypes.Structure):
+                _fields_ = [("length", ctypes.c_ulong), ("load", ctypes.c_ulong)] + [
+                    (n, ctypes.c_ulonglong)
+                    for n in ("phys", "avail_phys", "page", "avail_page", "virt", "avail_virt", "x")
+                ]
+
+            s = Status()
+            s.length = ctypes.sizeof(Status)
+            if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(s)):
+                return None
+            return min(s.avail_phys, s.avail_page) / 2**20
+        pages = os.sysconf("SC_AVPHYS_PAGES") * os.sysconf("SC_PAGE_SIZE")
+        return pages / 2**20
+    except (OSError, ValueError, AttributeError):
+        return None
 
 
 def run_test(
@@ -165,7 +232,8 @@ def run_test(
     perfect = Settings.preset_only("perfect-conditions")
     jobs = [(spec, perfect, run_seed(spec, 0), 0, "perfect")]
     jobs += [(spec, spec.settings, run_seed(spec, i), i, "random") for i in range(1, runs + 1)]
-    records, stopped = _pool(jobs, workers, on_result, should_stop)
+    n_workers = pick_workers(len(jobs), workers)
+    records, stopped = _pool(jobs, n_workers, on_result, should_stop)
     perfect_rec = next((r for r in records if r["label"] == "perfect"), None)
     random_recs = [r for r in records if r["label"] == "random"]
     report = {
@@ -183,7 +251,7 @@ def run_test(
         "stopped_text": f"Stopped after {len(random_recs)} of {runs} runs" if stopped else None,
         "summary": summarize(perfect_rec, random_recs, spec),
         "elapsed_seconds": round(time.perf_counter() - t0, 1),
-        "workers": max(1, min(workers or os.cpu_count() or 1, len(jobs))),
+        "workers": n_workers,
     }
     return report
 

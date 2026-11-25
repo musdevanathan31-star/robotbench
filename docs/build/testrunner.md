@@ -69,7 +69,30 @@ The score hook calls `technik.environment.scoring.score_run(field, world, hub)` 
 - Copying input files into a report folder, as the UX spec asks. The report stores each input's hash for now.
 - Attachments, arm angles at the start, start areas, referee setup, variants and match tests. These need the environment work (M16) and are recorded in the report's `notes`.
 - The HTML report export and the Tests screen.
-- Measuring the M17 exit criterion: a 20-run report in under 2 minutes.
+- The M17 exit criterion asks for a 20-run report for one mission. Without scoring there is no mission yet, so it was measured on the line follower instead (next section).
+
+## Measured on November 25, 2026
+
+`technik spike test examples/tests/line-follow.test.yaml --find-what-breaks` on the 24-core development machine, with other sessions running:
+
+| What | Result |
+|---|---|
+| Workers | 10, limited by free memory |
+| 21 runs of 8 simulated seconds | 44 s |
+| Perfect conditions | Passed |
+| Practice table | 20 of 20 passed, end positions within 19 mm of each other |
+| Find what breaks it, 15 runs | 23 s |
+| Start position a bit off | 2 of 5 failed |
+| Dusty wheels | 0 of 5 failed |
+| Wobbly gears | 0 of 5 failed |
+
+## Workers and memory
+
+The default is one worker per CPU core, but no more than the free memory holds at 700 MB per worker (`WORKER_MB` in `run.py`). The first try with 21 workers ran out of memory, because each worker's OpenBLAS started 24 threads with their own buffers. The pool now sets `OPENBLAS_NUM_THREADS`, `OMP_NUM_THREADS` and `MKL_NUM_THREADS` to 1 for its workers. If a worker dies anyway, the runs it hadn't finished run again with half as many workers.
+
+## Git
+
+`.gitignore` ignores `build/`, which includes `docs/build/`, so this file is added with `git add -f`.
 
 ## Dependencies
 
