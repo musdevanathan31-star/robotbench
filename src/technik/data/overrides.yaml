@@ -62,6 +62,15 @@ brick-curved-2x2:
   set:
     - {name: "antistud[3]", center: [-10, -2, 10]}
     - {name: "antistud[4]", center: [10, -2, 10]}
+panel-curved-3x11:
+  # Five pin holes in the bottom face, drawn with peghole.dat, which has no LDCad data.
+  # They open downward, so their axes point out of the part. bottom[1] is at the -Z end.
+  add:
+    - {name: "bottom[1]", kind: pin_hole, center: [0, 0, -80], axis: [0, 1, 0], length: 20, outward: true}
+    - {name: "bottom[2]", kind: pin_hole, center: [0, 0, -40], axis: [0, 1, 0], length: 20, outward: true}
+    - {name: "bottom[3]", kind: pin_hole, center: [0, 0, 0], axis: [0, 1, 0], length: 20, outward: true}
+    - {name: "bottom[4]", kind: pin_hole, center: [0, 0, 40], axis: [0, 1, 0], length: 20, outward: true}
+    - {name: "bottom[5]", kind: pin_hole, center: [0, 0, 80], axis: [0, 1, 0], length: 20, outward: true}
 chicken:
   # The chicken has one stud hole under its feet, which the LDCad data leaves out.
   add:

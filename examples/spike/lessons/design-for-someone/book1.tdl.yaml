@@ -16,12 +16,8 @@ name: Design for Someone, book 1
 # The hub's ports face up, its battery cover faces the front and its USB end
 # points to -Z. The hub stands one stud past the plate's back edge.
 #
-# The catalog's curved panel (11954) lacks the four pin holes in its bottom
-# face, which sit on the 1 x 3 pin connectors. Both panels are therefore
-# placed with a pose, as one-part subassemblies, because a part placed with
-# `place` loses its pose when another file imports this one. The front panel
-# is checked by the pins and H beams of steps 26 to 29. The magenta and black 3 x 3 blocks are also placed, because the book
-# adds them one step before the pins that hold them.
+# Each curved panel sits on the top pins of two 1 x 3 pin connectors by the
+# pin holes in its bottom face.
 
 parts:
   plate: {part: frame-11x19-base, color: yellow}
@@ -42,6 +38,8 @@ parts:
   # step 5
   conn_back_l: {part: pin-connector-3-4pins, color: light-bluish-gray}
   conn_back_r: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  # step 6
+  panel_back: {part: panel-curved-3x11, color: medium-azure}
   # step 7
   motor_l: {part: spike-medium-motor}
   motor_r: {part: spike-medium-motor}
@@ -91,6 +89,8 @@ parts:
   # step 24
   conn_front_l: {part: pin-connector-3-4pins, color: light-bluish-gray}
   conn_front_r: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  # step 25
+  panel_front: {part: panel-curved-3x11, color: medium-azure}
   # step 26
   edge_pin_6: {part: pin-friction, color: black}
   edge_pin_8: {part: pin-friction, color: black}
@@ -121,13 +121,6 @@ parts:
   side_pin_1b: {part: pin-friction, color: black}
   side_pin_2a: {part: pin-friction, color: black}
   side_pin_2b: {part: pin-friction, color: black}
-
-# The curved panels, placed with a pose (see above)
-subassemblies:
-  curved_panel:
-    parts:
-      panel: {part: panel-curved-3x11, color: medium-azure}
-    anchor: panel
 
 anchor: plate
 
@@ -171,9 +164,10 @@ connect:
 
   # step 6 (page 9): the curved panel sits on the four top pins of the
   # connectors, front holes facing the front
-  # It is a one-part subassembly with a pose, so that it keeps its place when
-  # book 2 imports this file.
-  - {use: curved_panel, as: panel_back, pose: {pos: [-1, -2, 0], rot: [0, 180, 0]}, step: true}
+  - {mount: panel_back.bottom[1], on: conn_back_r.pin[4], step: true}
+  - {mount: panel_back.bottom[2], on: conn_back_r.pin[2]}
+  - {mount: panel_back.bottom[4], on: conn_back_l.pin[4]}
+  - {mount: panel_back.bottom[5], on: conn_back_l.pin[2]}
 
   # step 7 (page 10): a medium motor stands on each pair of step 1 pins,
   # output at the top and facing outward
@@ -252,8 +246,8 @@ connect:
 
   # step 21 (page 24): two magenta 3 x 3 blocks on the port side of the hub,
   # one at each end
-  - {place: block_l, pose: {pos: [-3, -8, -3], rot: [0, 0, 0]}, step: true}
-  - {place: block_r, pose: {pos: [-3, -8, 3], rot: [0, 0, 0]}}
+  # The blocks are held by the pins of step 22.
+  - {step: true}
 
   # step 22 (page 25): blue long pins down through the blocks into the hub
   - {insert: block_pin_1.a, into: hub.left[8], step: true}
@@ -278,7 +272,10 @@ connect:
   - {insert: conn_front_r.pin[3], into: plate.hole[153]}
 
   # step 25 (page 28): the second curved panel on their top pins
-  - {use: curved_panel, as: panel_front, pose: {pos: [4, -2, 0], rot: [0, 180, 0]}, step: true}
+  - {mount: panel_front.bottom[1], on: conn_front_r.pin[4], step: true}
+  - {mount: panel_front.bottom[2], on: conn_front_r.pin[2]}
+  - {mount: panel_front.bottom[4], on: conn_front_l.pin[4]}
+  - {mount: panel_front.bottom[5], on: conn_front_l.pin[2]}
 
   # step 26 (page 29): pins in four side holes of the front edge and in the
   # two middle front holes of the panel
@@ -286,14 +283,14 @@ connect:
   - {insert: edge_pin_8.a, into: plate.hole[88]}
   - {insert: edge_pin_12.a, into: plate.hole[132]}
   - {insert: edge_pin_14.a, into: plate.hole[154]}
-  - {insert: sensor_pin_l.a, into: panel_front/panel.hole[8]}
-  - {insert: sensor_pin_r.a, into: panel_front/panel.hole[7]}
+  - {insert: sensor_pin_l.a, into: panel_front.hole[8]}
+  - {insert: sensor_pin_r.a, into: panel_front.hole[7]}
 
   # step 27 (page 30): pins in the outer holes of the panel's two upper groups
-  - {insert: panel_pin_6.a, into: panel_front/panel.hole[12], step: true}
-  - {insert: panel_pin_8.a, into: panel_front/panel.hole[9]}
-  - {insert: panel_pin_12.a, into: panel_front/panel.hole[6]}
-  - {insert: panel_pin_14.a, into: panel_front/panel.hole[3]}
+  - {insert: panel_pin_6.a, into: panel_front.hole[12], step: true}
+  - {insert: panel_pin_8.a, into: panel_front.hole[9]}
+  - {insert: panel_pin_12.a, into: panel_front.hole[6]}
+  - {insert: panel_pin_14.a, into: panel_front.hole[3]}
 
   # step 28 (page 31): the color sensor on the two middle pins, facing front
   - {mount: color_sensor.back[1], on: sensor_pin_l.b, step: true}
@@ -301,11 +298,11 @@ connect:
 
   # step 29 (page 32): an H beam on each side of the sensor, from the edge
   # pins up to the panel pins
-  - {mount: hbeam_l.hole[7], on: edge_pin_6.b, step: true}
+  - {mount: hbeam_l.hole[7], on: edge_pin_6.b, side: "-", step: true}
   - {mount: hbeam_l.hole[9], on: edge_pin_8.b}
   - {mount: hbeam_l.hole[1], on: panel_pin_6.b}
   - {mount: hbeam_l.hole[3], on: panel_pin_8.b}
-  - {mount: hbeam_r.hole[7], on: edge_pin_12.b}
+  - {mount: hbeam_r.hole[7], on: edge_pin_12.b, side: "-"}
   - {mount: hbeam_r.hole[9], on: edge_pin_14.b}
   - {mount: hbeam_r.hole[1], on: panel_pin_12.b}
   - {mount: hbeam_r.hole[3], on: panel_pin_14.b}
@@ -324,8 +321,8 @@ connect:
   - {insert: under_axle_pin_r.pin, into: plate.hole[171], side: "-"}
 
   # step 33 (page 36): two black 3 x 3 blocks
-  - {place: side_block_1, pose: {pos: [-3, 0, 11], rot: [0, 90, 0]}, step: true}
-  - {place: side_block_2, pose: {pos: [1, 0, 11], rot: [0, 90, 0]}}
+  # The blocks are held by the pins of steps 34 and 35.
+  - {step: true}
 
   # step 34 (page 37): two pins in the side holes of one edge of each block
   - {insert: side_pin_1a.a, into: side_block_1.hole[7], step: true}
