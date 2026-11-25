@@ -49,7 +49,7 @@ Tests: `tests/test_catalog_sets.py` checks that no SPIKE example names an `ldraw
 - Super Clean-Up books 1 and 2: the base unit keeps its pose. Without it, the unit is placed through the two connector pins in the hub, and the grabber's own loops break (six E401). No angle or side hint fixed it. The unit placement in `src/technik/tdl/assemble.py` needs a look.
 - Track Your Packages book 2: the slider unit keeps its pose. The book's joint onto the black block's pins doesn't close in the solver.
 - The 45678 and 45681 inventories: parts in the sets that no example uses are not checked yet. Most catalog entries lack `in_set` data for color variants.
-- Stacked bricks in several files still join a brick's bottom tubes (`hole[i]`) to the studs below, which sinks the upper brick 8 LDU. The Place Your Order pairs and the Out of Order bridge now use antistuds; Help, Keep It Safe and Game Module still use tubes.
+- Stacked bricks in several files still join a brick's bottom tubes (`hole[i]`) to the studs below, which sinks the upper brick 8 LDU. The Place Your Order pairs and the Out of Order bridge now use antistuds. The Driving Base cube, Coach, Help, Ideas the LEGO Way, Keep It Safe and Track Your Packages still use tubes.
 
 ## Places that stay
 
