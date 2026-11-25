@@ -39,6 +39,9 @@ def spike_test(
     out = out or file.with_name(stem + ".report.json")
 
     if replay is not None:
+        if not out.is_file():
+            typer.echo(f"No report at {out}. Run the test first.", err=True)
+            raise typer.Exit(2)
         report = json.loads(out.read_text(encoding="utf-8"))
         recs = ([report["perfect"]] if report.get("perfect") else []) + report["runs"]
         rec = next((r for r in recs if r["index"] == replay), None)
