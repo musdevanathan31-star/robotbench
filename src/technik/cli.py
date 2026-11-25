@@ -17,6 +17,9 @@ eval_app = typer.Typer(no_args_is_help=True, help="Run and score the LLM eval se
 app.add_typer(eval_app, name="eval")
 spike_app = typer.Typer(no_args_is_help=True, help="Run SPIKE programs on a virtual hub.")
 app.add_typer(spike_app, name="spike")
+from technik.environment.cli import environment_app  # noqa: E402
+
+app.add_typer(environment_app, name="environment")
 
 
 @ldraw_app.command("fetch")
