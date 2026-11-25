@@ -8,6 +8,7 @@ plays the mechanism without knowing anything about joints.
 
 from __future__ import annotations
 
+import os
 import struct
 from pathlib import Path
 
@@ -62,19 +63,21 @@ class _Blob:
         return len(self.accessors) - 1
 
 
-def export_glb(asm: Assembly, path: str | Path, frames=None, name: str = "simulation") -> Path:
-    """Write a .glb. ``frames`` is a ``kinematics.Frames`` result, or None for a still."""
-    cat = asm.catalog
-    table = ColorTable(cat.library.ldconfig)
-    blob = _Blob()
-    materials: list[dict] = []
-    mat_index: dict[tuple, int] = {}
-    meshes: list[dict] = []
-    mesh_index: dict[tuple[str, int], int] = {}
+class _Meshes:
+    """glTF meshes and materials for LDraw parts, one mesh per part and main color."""
 
-    def material(rgba, two: bool, finish: str) -> int:
+    def __init__(self, cat, blob: _Blob):
+        self.cat = cat
+        self.table = ColorTable(cat.library.ldconfig)
+        self.blob = blob
+        self.materials: list[dict] = []
+        self._mat_index: dict[tuple, int] = {}
+        self.meshes: list[dict] = []
+        self._mesh_index: dict[tuple[str, int], int] = {}
+
+    def material(self, rgba, two: bool, finish: str) -> int:
         key = (tuple(round(c, 4) for c in rgba), two, finish)
-        if key not in mat_index:
+        if key not in self._mat_index:
             lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in rgba[:3]]
             m = {
                 "pbrMetallicRoughness": {
@@ -86,15 +89,16 @@ def export_glb(asm: Assembly, path: str | Path, frames=None, name: str = "simula
             }
             if rgba[3] < 0.999:
                 m["alphaMode"] = "BLEND"
-            materials.append(m)
-            mat_index[key] = len(materials) - 1
-        return mat_index[key]
+            self.materials.append(m)
+            self._mat_index[key] = len(self.materials) - 1
+        return self._mat_index[key]
 
-    def mesh(ldraw: str, main: int) -> int:
+    def mesh(self, ldraw: str, main: int) -> int:
         key = (ldraw, main)
-        if key in mesh_index:
-            return mesh_index[key]
-        pm = cat.meshes.get(ldraw)
+        if key in self._mesh_index:
+            return self._mesh_index[key]
+        blob, table = self.blob, self.table
+        pm = self.cat.meshes.get(ldraw)
         pos = (pm.positions.astype(np.float64) * [SCALE, -SCALE, -SCALE]).astype(np.float32)
         nrm = (pm.normals.astype(np.float64) * [1, -1, -1]).astype(np.float32)
         a_pos = blob.add(pos, "VEC3", 5126, 34962, minmax=True)
@@ -109,12 +113,70 @@ def export_glb(asm: Assembly, path: str | Path, frames=None, name: str = "simula
                 {
                     "attributes": {"POSITION": a_pos, "NORMAL": a_nrm},
                     "indices": a_idx,
-                    "material": material(table.resolve(code, main), two, finish),
+                    "material": self.material(table.resolve(code, main), two, finish),
                 }
             )
-        meshes.append({"name": ldraw, "primitives": prims})
-        mesh_index[key] = len(meshes) - 1
-        return mesh_index[key]
+        self.meshes.append({"name": ldraw, "primitives": prims})
+        self._mesh_index[key] = len(self.meshes) - 1
+        return self._mesh_index[key]
+
+
+def _write_glb(path: str | Path, gltf: dict, blob: _Blob) -> Path:
+    import json
+
+    while len(blob.data) % 4:
+        blob.data.append(0)
+    gltf["accessors"] = blob.accessors
+    gltf["bufferViews"] = blob.views
+    gltf["buffers"] = [{"byteLength": len(blob.data)}]
+    js = json.dumps(gltf, separators=(",", ":")).encode()
+    while len(js) % 4:
+        js += b" "
+    out = Path(path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    total = 12 + 8 + len(js) + 8 + len(blob.data)
+    # Write to a temporary name first, so a reader never sees half a file.
+    tmp = out.with_name(out.name + f".{os.getpid()}.tmp")
+    with open(tmp, "wb") as f:
+        f.write(struct.pack("<III", 0x46546C67, 2, total))
+        f.write(struct.pack("<II", len(js), 0x4E4F534A))
+        f.write(js)
+        f.write(struct.pack("<II", len(blob.data), 0x004E4942))
+        f.write(bytes(blob.data))
+    os.replace(tmp, out)
+    return out
+
+
+def export_part_glb(catalog, ldraw: str, color: int, path: str | Path) -> Path:
+    """Write one LDraw part in one main color as a .glb with a single node at the origin.
+
+    The node has no transform, so a viewer places the part with the matrix
+    ``C4 @ placement @ C4_INV`` from ``gltf_matrix``."""
+    blob = _Blob()
+    ms = _Meshes(catalog, blob)
+    mi = ms.mesh(ldraw, color)
+    gltf = {
+        "asset": {"version": "2.0", "generator": "technik"},
+        "scene": 0,
+        "scenes": [{"nodes": [0]}],
+        "nodes": [{"name": ldraw, "mesh": mi}],
+        "meshes": ms.meshes,
+        "materials": ms.materials,
+    }
+    return _write_glb(path, gltf, blob)
+
+
+def gltf_matrix(m: np.ndarray) -> np.ndarray:
+    """An LDraw placement matrix (LDU, -Y up) in glTF axes and meters."""
+    return _to_gltf(m)
+
+
+def export_glb(asm: Assembly, path: str | Path, frames=None, name: str = "simulation") -> Path:
+    """Write a .glb. ``frames`` is a ``kinematics.Frames`` result, or None for a still."""
+    blob = _Blob()
+    ms = _Meshes(asm.catalog, blob)
+    table = ms.table
+    mesh = ms.mesh
 
     nodes: list[dict] = []
     body_nodes: list[int] = []
@@ -177,36 +239,17 @@ def export_glb(asm: Assembly, path: str | Path, frames=None, name: str = "simula
         if channels:
             animations.append({"name": name, "samplers": samplers, "channels": channels})
 
-    while len(blob.data) % 4:
-        blob.data.append(0)
     gltf = {
         "asset": {"version": "2.0", "generator": "technik"},
         "scene": 0,
         "scenes": [{"nodes": [root]}],
         "nodes": nodes,
-        "meshes": meshes,
-        "materials": materials,
-        "accessors": blob.accessors,
-        "bufferViews": blob.views,
-        "buffers": [{"byteLength": len(blob.data)}],
+        "meshes": ms.meshes,
+        "materials": ms.materials,
     }
     if animations:
         gltf["animations"] = animations
-    import json
-
-    js = json.dumps(gltf, separators=(",", ":")).encode()
-    while len(js) % 4:
-        js += b" "
-    out = Path(path)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    total = 12 + 8 + len(js) + 8 + len(blob.data)
-    with open(out, "wb") as f:
-        f.write(struct.pack("<III", 0x46546C67, 2, total))
-        f.write(struct.pack("<II", len(js), 0x4E4F534A))
-        f.write(js)
-        f.write(struct.pack("<II", len(blob.data), 0x004E4942))
-        f.write(bytes(blob.data))
-    return out
+    return _write_glb(path, gltf, blob)
 
 
 def write_viewer(glb: str | Path, html: str | Path, title: str = "Model") -> Path:

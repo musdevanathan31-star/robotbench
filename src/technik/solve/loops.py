@@ -17,6 +17,34 @@ from technik.tdl.assemble import Assembly, Connection, Placer
 TOL = 0.05  # LDU
 BUDGET = 6.0  # seconds a failing loop may take before the best result so far is reported
 
+# Solutions of loops that closed, keyed by the connections on the loop. An app that places
+# the same model again after a small edit reuses the angles, after checking that they still
+# close every loop. A miss or a failed check runs the full solve.
+_SOLVED: dict[tuple, tuple[np.ndarray, tuple[int, ...]]] = {}
+_SOLVED_MAX = 64
+
+
+def _signature(asm: Assembly, conns: list[Connection]) -> tuple:
+    inst = asm.instances
+    return tuple(
+        (
+            c.male,
+            inst[c.male].part.name,
+            c.male_conn,
+            c.female,
+            inst[c.female].part.name,
+            c.female_conn,
+            round(c.station, 6),
+            round(c.theta, 6),
+            c.sigma,
+            c.side,
+            c.joint,
+            c.theta_given,
+            c.side_given,
+        )
+        for c in conns
+    )
+
 
 def _path(parent: dict[str, tuple[Connection, str]], a: str, b: str) -> list[Connection]:
     def up(x):
@@ -87,8 +115,10 @@ def close_loops(asm: Assembly, placer: Placer) -> None:
     var: list[Connection] = []
     slides: list[Connection] = []
     flips: list[Connection] = []
+    on_path: list[Connection] = []
     for c in failing:
         for e in _path(parent, c.male, c.female):
+            on_path.append(e)
             if e.joint in ("revolute",) and not e.theta_given and e not in var:
                 var.append(e)
             if e.joint == "prismatic" and e not in slides:
@@ -131,6 +161,40 @@ def close_loops(asm: Assembly, placer: Placer) -> None:
                 break
         return best.x, best.fun
 
+    key = _signature(asm, failing + on_path + checks)
+
+    def finish(worst: float, flip, x) -> None:
+        if worst >= TOL:
+            # Leave the placement as it was rather than tilting parts that were right.
+            fun(x0)
+        else:
+            for e in flip:
+                e.sigma = -e.sigma
+            fun(x)
+        if worst < TOL:
+            for e in var:
+                e.angle = e.theta
+            drop = {id(d) for _, d in placer.failed if d is not None}
+            asm.diagnostics[:] = [d for d in asm.diagnostics if id(d) not in drop]
+            placer.failed.clear()
+            if len(_SOLVED) >= _SOLVED_MAX:
+                _SOLVED.pop(next(iter(_SOLVED)))
+            _SOLVED[key] = (np.array(x, float), tuple(flips.index(e) for e in flip))
+
+    hit = _SOLVED.get(key)
+    if hit is not None and len(hit[0]) == len(x0):
+        x, idx = hit
+        flip = tuple(flips[i] for i in idx if i < len(flips))
+        for e in flip:
+            e.sigma = -e.sigma
+        r = fun(x)
+        for e in flip:
+            e.sigma = -e.sigma
+        worst_r = float(np.max(np.abs(r))) if r.size else 0.0
+        if worst_r < TOL:
+            finish(worst_r, flip, x)
+            return
+
     # Try the directions as placed, then each single flip of a direction the author left
     # open, then each pair of flips.
     import itertools
@@ -152,20 +216,8 @@ def close_loops(asm: Assembly, placer: Placer) -> None:
         if worst_r < TOL or time.perf_counter() - t0 > BUDGET:
             break
     worst, flip, x = best
+    finish(worst, flip, x)
     if worst >= TOL:
-        # Leave the placement as it was rather than tilting parts that were right.
-        fun(x0)
-    else:
-        for e in flip:
-            e.sigma = -e.sigma
-        fun(x)
-    if worst < TOL:
-        for e in var:
-            e.angle = e.theta
-        drop = {id(d) for _, d in placer.failed if d is not None}
-        asm.diagnostics[:] = [d for d in asm.diagnostics if id(d) not in drop]
-        placer.failed.clear()
-    else:
         for c, d in placer.failed:
             if d is not None:
                 gap = float(np.linalg.norm(_residual(asm, placer, c)[:3]))
