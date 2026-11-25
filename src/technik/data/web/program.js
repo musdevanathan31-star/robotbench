@@ -285,6 +285,7 @@ function setup() {
       $("pg-blockly").hidden = false;
       ws = Blockly.inject("pg-blockly", {
         toolbox: setup.toolbox, trashcan: true, zoom: { controls: true, startScale: 0.8 },
+        media: "https://unpkg.com/blockly@10.4.3/media/",
         move: { scrollbars: true, drag: true, wheel: true },
       });
       ws.addChangeListener((e) => {
