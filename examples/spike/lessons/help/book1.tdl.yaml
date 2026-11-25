@@ -22,9 +22,8 @@ name: Help, book 1
 #   by about 0.4 stud (E301). The hub is held by the bush pins in its bottom
 #   row of side holes and rests on the stacked 3 x 3 blocks; the other rows
 #   collide with the blocks or the connectors.
-# - Four parts are placed with a pose: the color sensor (no pin joins it to
-#   the hub), the yellow brick stack (it rests loose on the plate), and the
-#   round eye plates and tiles (no connectors in the catalog).
+# - Two parts are placed with a pose: the color sensor (no pin joins it to
+#   the hub) and the yellow brick stack (it rests loose on the plate).
 
 parts:
   # step 1
@@ -228,12 +227,12 @@ connect:
   - {insert: head_foot_2.pin, into: hub.top[4], angle: 270}
 
   # steps 26 to 28 (pages 29 to 31): two eyes, each a white round brick, a
-  # round plate with one stud and a black round tile. The plate and the tile
-  # have no connectors in the catalog, so they are placed with a pose, in
-  # their final positions on the eyes of step 29.
+  # round plate with one stud and a black round tile.
   - {step: true}
-  - {place: eye_1_plate, pose: {pos: [-3, -8, -1.2], rot: [90, 180, 90]}, step: true}
-  - {place: eye_2_plate, pose: {pos: [3, -8, -1.2], rot: [90, 180, 90]}}
+  - {mount: eye_1_plate.antistud[1], on: eye_1.stud[4], step: true}
+  - {mount: eye_1_plate.antistud[4], on: eye_1.stud[1]}
+  - {mount: eye_2_plate.antistud[1], on: eye_2.stud[4]}
+  - {mount: eye_2_plate.antistud[4], on: eye_2.stud[1]}
   - {mount: eye_1_pupil.antistud[1], on: eye_1_plate.stud[1], step: true}
   - {mount: eye_2_pupil.antistud[1], on: eye_2_plate.stud[1]}
 
