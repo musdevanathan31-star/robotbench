@@ -1,0 +1,151 @@
+# Build notes: live runs (M14)
+
+Branch `build/liveruns`, built on `build/shell`. This file records what's done, what's left, and what the environment, test runner and physics work need to know to build on live runs.
+
+## Status
+
+### Done
+
+- The Program tab from the UX spec: the Blockly word-block editor with the app's category names, the Python editor (CodeMirror 5.65.16 with SPIKE 3 completion on Ctrl+Space and while typing), "Show as Python", "Export for SPIKE app (.llsp3)" and "Import from SPIKE app (.llsp3)". Block programs are saved as `.llsp3` and Python programs as `.py` in `programs/`, 700 ms after the last change.
+- Run, Pause and Continue, Step (one 10 ms tick) and "Step to next block", Stop, Reset, and the speeds 0.25x, 0.5x, 1x, 2x, 4x and "As fast as possible". Ctrl+Enter runs, Ctrl+Shift+Enter pauses and Esc stops, from anywhere in the Program tab.
+- Poses go to the browser 30 times per simulated second. The browser plays them at the chosen speed. When the simulation is slower than the playback, the browser holds 2 s of frames before it plays, shows "Waiting for the simulation" when it catches up, and the run bar says "running at 0.8x". The timeline shows simulated time in a light bar and played time in a dark bar, and dragging it after a run replays any moment.
+- The running block in each running stack is colored in Blockly, with a "Running" label and "Go to running block". A Python run marks the line it's on.
+- The hub panel: the light matrix and the text being written, the left, center and right buttons (the center button stops the program), the six ports with each device's values, a "Press" button on a force sensor, the program's `print` output with the simulated time of each line, and up to four plots from the run's port values with a marker at the played time.
+- The score panel on the field view says "No environment, so there's no score." and shows "Perfect conditions" or "Random changes on". `window.studio.score.set(total, missions)` fills it.
+- The watchdog stops a program whose simulated time hasn't moved for 3 s and says "Add a wait of 10 ms inside the loop", with the line of the loop.
+- Python errors stop the run, open the Output tab with the traceback, and mark the line. A syntax error marks the line before the run and turns Run off. A program that uses an empty port gets "The program uses a motor on port C, and nothing is on port C. Assign it in Build, Ports." A robot that tips over gets "Robot tipped over at 12.4 s" in Output.
+- Until environments land, the student drags the robot on the mat to set where it starts, or types x, y and heading. The mouse wheel turns the robot while it's dragged. The start position is kept for the session. Run settings has "Mat" with "Plain floor" and "Line oval, 1200 x 900 mm", and "Place on the line" puts the color sensor on the oval the way `physics.linefollow.run` does.
+- "Save run" writes `runs/<date>-<time>-<program>/` with `run.glb`, `trace.json` and `result.json`. The ▾ next to it lists saved runs, and picking one replays it from `trace.json`. The server keeps the last 10 runs in memory.
+- "Follow robot" and "Show path" in the 3D view.
+
+### Left for later packages or a later pass
+
+- "Compare with run" (a saved run as a transparent copy of the robot) isn't done.
+- Clicking the force sensor in the 3D view isn't done. The Ports tab's "Press" button presses it at 5 N.
+- "My blocks" (custom blocks) has no category, because the block interpreter has no procedures.
+- Block programs lose their workspace layout when saved, because `.llsp3` stacks are written at fixed positions by `to_project`.
+- Undo and Redo in the editor header use Blockly's and CodeMirror's own histories.
+- The "Program starts" setting (button presses or a force sensor press before the program runs) belongs to start positions in M16.
+- "Referee setup" and environment variants in Run settings wait for M16. The "Random changes" switch turns on the `Realism()` defaults (gear play and tire slip). The Random changes panel is M17.
+- The context bar's "Start position" shows "Where you left it" only, as the UX spec says for before M16.
+- Blockly 10.4.3 loads from unpkg like the shell's libraries, so the page needs a network connection on first load.
+
+## Measurements
+
+Measured on November 25, 2026 on this machine, with about ten other build agents running at the same time, so the numbers are slower than on an idle laptop.
+
+The time per simulated second comes from `uv run python scripts/liveruns_timing.py`. It runs each driving base's line follower on the line oval at "As fast as possible" and counts the program, the world step, the sensor reads and the frame recording, without building the world.
+
+| Robot | Rigid bodies | Physics on (MuJoCo) | Physics off (kinematic) |
+|---|---|---|---|
+| Compact driving base | 20 | 0.09 to 0.12 s per simulated second, 8.6x to 10.6x real time | 3.9 to 6.2 s per simulated second |
+| Advanced Driving Base | 122 | 0.32 to 0.45 s per simulated second, 2.2x to 3.2x real time | 92 to 245 s per simulated second |
+
+The ranges are two runs of the script about 20 minutes apart. Before the pose change in "Notes for the physics session", the Advanced Driving Base ran at 0.8x real time with physics on.
+
+Physics off uses `KinematicWorld`, which is much slower than MuJoCo on a driving base, because it splits each 10 ms tick into steps of at most 2 degrees of wheel turn and solves the joint graph in each one. Physics is on by default in Run settings.
+
+Building the MuJoCo world takes 1 to 5 s per run, most of it in `to_mjcf` computing part inertias (`_part_inertia` calls `_mj` about 600,000 times for the Advanced Driving Base). The first Run in a session also loads the robot and its mechanism, which the page starts when the Program tab opens.
+
+`uv run --with playwright python scripts/liveruns_timing.py --browser` runs the Advanced Driving Base line follower at 1x in headless Edge.
+
+On November 25, 2026 the first frame appeared 2.0 s after Run, the 30.3 simulated seconds played in 30.4 s, and the simulation ran at 3.9x real time, so the run stayed ahead of the playback the whole time.
+
+## Server module layout
+
+| Module | What it holds |
+|---|---|
+| `studio/live.py` | `LiveRun`: one run in a thread, with `Control` for pause, step, stop and pacing, frame recording, the watchdog and `save`. `RunWorld` wraps the world. `load_robot`, `line_start`, `devices`, `replay` |
+| `studio/programs.py` | Program files in `programs/`, `.llsp3` import and export, `check_python`, the Blockly toolbox with the app's category names, and `to_python` for "Show as Python" |
+| `studio/program_tab.py` | `ProgramTab`, one per session: the Program tab's WebSocket messages, the frame pump, the robot cache, and the HTTP routes |
+
+These changes are outside the three modules.
+
+- `studio/app.py`: two lines send the messages in `program_tab.MESSAGES` to `program_tab.handle` and add `program_tab.routes()`.
+- `data/web/studio.js`: `window.studio` holds the view, `send`, the token, `handlers` (called with every message after the shell handles it) and `onTab` (called with the tab name). `showTab` moves the 3D view into `#program-view` for the Program tab.
+- `data/web/index.html`: the Program tab's markup, Blockly and the CodeMirror Python mode and hint addon from unpkg, `program.css` and `program.js`.
+- `spike/editor.py`: `from_blockly` keeps Blockly's block ids in `Block.id`, and `to_blockly` writes them back, so the running block can be found.
+- `spike/stubs/hub.py` and `spike/blocks/interp.py`: `button.pressed`, the "is button pressed" block and the "when button" hat read `hub.buttons`, which the hub panel sets.
+
+## HTTP routes
+
+| Route | Use |
+|---|---|
+| `GET /api/blockly` | `{definitions, toolbox}` for Blockly |
+| `GET /api/program-export?p=<token>&name=<file>` | The program as a `.llsp3` download. A `.py` program is wrapped in a SPIKE App Python project |
+| `POST /api/program-import?p=<token>&name=<file>` | The body is a `.llsp3`. Returns `{name}` or `{error}`. A SPIKE Python project becomes a `.py` file |
+| `GET /mat/line-oval.png` | The line oval mat image, made once in the cache |
+
+## WebSocket messages
+
+### From the page to the server
+
+| Type | Fields | Meaning |
+|---|---|---|
+| `programs_list` | | Answered with `programs` |
+| `program_open` | `name` | Answered with `program` |
+| `program_new` | `kind` (`blocks` or `python`), `name` | Makes a new program and opens it |
+| `program_copy_example` | `name` | Copies a program from `examples/programs/` and opens it |
+| `program_save` | `name`, `text` or `workspace`, `id` | Answered with `program_saved` or `program_save_failed` |
+| `program_rename` | `name`, `to` | Renames and opens the program |
+| `program_python` | `workspace` | Answered with `program_python` |
+| `start_get` | `robot` | Answered with `start_pose`. With `robot: true` the server also loads the robot and sends `robot_info` |
+| `start_set` | `start` `{x, y, heading}`, `mat` | Sets the start position (mm and degrees) and the mat |
+| `start_line` | | Puts the color sensor on the line oval |
+| `run_start` | `name`, `kind`, `text` or `workspace`, `settings`, `start` | Starts a run. `settings` is `{physics, seconds, mat, random_changes, speed}`, and `speed` 0 is "As fast as possible" |
+| `run_played` | `run`, `t` | The simulated time on screen, every 200 ms. The run stays at most its lead ahead of it |
+| `run_pause`, `run_continue` | `run` | |
+| `run_step` | `run`, `until_block` | One tick, or ticks until the running blocks change |
+| `run_stop` | `run`, `t` | Stop, and drop frames after `t`, the time on screen |
+| `run_speed` | `run`, `speed` | |
+| `run_button` | `run`, `button` (`left`, `center`, `right`), `down` | |
+| `run_force` | `run`, `port`, `down` | Press or release a force sensor |
+| `run_save` | `run` | Answered with `run_saved {folder}` and `runs` |
+| `runs_list` | | Answered with `runs {saved: [{folder, glb}]}` |
+| `run_replay` | `folder` | Sends the saved run as `run_started`, `run_frames` and `run_done` |
+
+### From the server to the page
+
+| Type | Fields | Meaning |
+|---|---|---|
+| `programs` | `files`, `examples` | Each is `{name, kind}` |
+| `program` | `name`, `kind`, `text` or `workspace`, `check` | `check` is `{line, message}` for a Python syntax error |
+| `program_saved` | `name`, `id`, `check` | |
+| `program_python` | `text` | The Python version of a block program |
+| `program_error` | `message` | Shown over the field view |
+| `start_pose` | `start`, `mat` | |
+| `robot_info` | `devices`, `floor_y`, `problems` | `devices` maps a port to `{name, id}` |
+| `run_preparing` | `run` | The server is building the world |
+| `run_refused` | `message`, `line` | The run didn't start |
+| `run_started` | `run`, `program`, `kind`, `settings`, `start`, `conditions`, `instances`, `floor_y`, `problems`, `devices`, `replay` | `instances` are `{id, part, mesh, group, m}`: the placed matrix and the rigid body it belongs to |
+| `run_frames` | `run`, `frames`, `sim_t`, `rate`, `throttled`, `lead` | New frames since the last message, about every 33 ms |
+| `run_done` | `run`, `reason`, `message`, `line`, `block`, `t`, `wall`, `rate` | `reason` is `finished`, `time-limit`, `stopped`, `error` or `no-wait` |
+
+A frame is `{t, g, ports, blocks | line, light, write, out}`. `g` holds one 4x4 matrix per rigid body in glTF axes, column-major, 5 decimals, and the page draws each instance at `g[group] * m`. `ports` maps a port to `{kind: motor, angle, speed, abs}` or `{kind: color, color, reflection}`, `{kind: distance, distance}` or `{kind: force, force}`. `light` is the 5x5 matrix when it changed, `write` the text sent to `light_matrix.write`, and `out` a list of `[t, text, kind]` with kind `print`, `app` or `error`. The Advanced Driving Base has 122 rigid bodies, so a frame is about 14 KB as JSON.
+
+## Pacing
+
+The run's thread never waits for real time. Before each tick it waits while the run is paused, or while it's more than its lead ahead of the time on screen: 0.5 s times the speed when it runs faster than the playback, and 2.5 s times the speed when it doesn't, so the page can hold 2 s of frames. At "As fast as possible" it doesn't wait. `rate` is simulated seconds per wall second, not counting the waits.
+
+## Notes for the environment package (M16)
+
+- The score panel is `window.studio.score.set(total, [{name, points}])` and `window.studio.score.clear()`. Missions at 0 are left out.
+- `RunWorld` in `live.py` is where `FieldWorld` goes. A frame needs one pose per rigid body, so the field models' bodies can be added to `instances` and `g` the same way.
+- `result.json` has `environment` and `score` set to `null` for now.
+- Start positions are `live.Start(x, y, heading)` in mm and degrees, applied to the robot as placed in its model file. M16's start positions can replace the session start and the "Where you left it" context bar entry.
+
+## Notes for the physics session
+
+- `MujocoWorld.poses` inverts one 4x4 per body on every call, and `body_pose` calls it for one body, so every sensor read and `tilt_angles` computed all 122 body poses of the Advanced Driving Base. `live.py` subclasses `MujocoWorld` as `FastPosesWorld`, which computes the poses once per physics step with numpy on all bodies. That took the Advanced Driving Base line follower from 0.8x to above 2x real time. The same change in `world.py` would help every caller.
+- Live runs use `step(0.01, refs)`, `poses`, `motor_angle`, `sensor_ray`, `ray` and `Environment.read` as they are now, and move the free joint in `qpos` for the start position. SIM-38's `reset`, `place_robot`, `press_force_sensor` and `state` would replace that code and the forced sensor value used for "Press".
+- `KinematicWorld` takes 90 to 245 s per simulated second on the Advanced Driving Base, so physics off isn't usable on it.
+
+## Dependencies
+
+None added. Blockly 10.4.3 and the CodeMirror 5.65.16 Python mode and hint addon load from pinned unpkg URLs.
+
+## Testing
+
+`tests/test_liveruns.py` has 16 tests. Program files, `.llsp3` import and export, the syntax check, the toolbox and "Show as Python" (a program with every block in the table compiles) need no LDraw library. The run engine tests use the compact driving base and need the library: frames and output, pacing with step and stop, the watchdog, Python errors with the line and the port message, the running block, the running Python line, saving a run, and the start position. `test_adb_line_follower_plays_live` and `test_program_tab_messages` are marked `slow`. The first checks that the Advanced Driving Base's color sensor stays within 3 cm of the line, and the second runs the WebSocket messages through Starlette's TestClient.
+
+The browser was checked with Playwright in headless Edge at 1280x600: the Python and block editors, Run, Pause, Step, Stop, Save run and replay, the watchdog, the syntax check, Show as Python, plots and Show path.
