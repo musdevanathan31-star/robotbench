@@ -102,24 +102,25 @@ class Studio:
         t = threading.Thread(target=work, name="studio-prewarm", daemon=True)
         t.start()
         with contextlib.suppress(Exception):
-            env = projects.open_project(root).environment()
+            proj = projects.open_project(root)
+            env = proj.environment()
             if env is not None:
                 threading.Thread(
                     target=self._quiet_field,
-                    args=(env,),
+                    args=(env, proj.docks()),
                     name="studio-prewarm-field",
                     daemon=True,
                 ).start()
         return t
 
-    def _quiet_field(self, folder: Path) -> None:
+    def _quiet_field(self, folder: Path, docks: dict | None = None) -> None:
         with contextlib.suppress(Exception):
-            self.field_scene(folder)
+            self.field_scene(folder, docks)
 
-    def field_scene(self, folder: Path) -> dict:
+    def field_scene(self, folder: Path, docks: dict | None = None) -> dict:
         from technik.studio import field
 
-        return field.studio_scene(folder, self.meshes)
+        return field.studio_scene(folder, self.meshes, docks)
 
     def library_ok(self) -> bool:
         try:

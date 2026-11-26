@@ -54,12 +54,31 @@ def test_area_outlines():
     left = areas["launch-left"]["lines"][0]
     assert left[0] == [0.0, 0.0]
     radii = [math.hypot(x, y) for x, y in left[1:]]
-    assert max(radii) == pytest.approx(455, abs=0.2)
+    from ruamel.yaml import YAML
+
+    env = YAML(typ="safe").load((FIELD / "environment.yaml").read_text(encoding="utf-8"))
+    radius = env["areas"]["launch-left"]["arc"]["radius"]
+    assert max(radii) == pytest.approx(radius, abs=0.2)
     assert all(x >= -1e-9 and y >= -1e-9 for x, y in left)  # the quarter on the mat
     right = areas["launch-right"]["lines"][0]
     assert all(x <= 2000 + 1e-9 for x, _ in right)
     assert len(areas["home-left"]["lines"]) == 1
     assert set(areas) == {"launch-left", "launch-right", "home-left", "home-right"}
+
+
+def test_read_field_docks():
+    """The project's dock choice moves the dock models; docks it leaves out keep the
+    environment's default."""
+    from technik.studio import field, project
+
+    default = {m[0]: m[2] for m in field.read_field(FIELD).models}
+    chosen = {m[0]: m[2] for m in field.read_field(FIELD, project.BIOGLOW_DOCKS).models}
+    assert chosen["m13"] == pytest.approx(default["m13"])  # mine stays m13
+    # The handouts have M14 on the farm dock and M15 on the city dock.
+    assert chosen["m14"][:2] == pytest.approx([1000.2, 628.2], abs=0.1)
+    assert chosen["m14"][:2] != pytest.approx(default["m14"][:2], abs=1)
+    legacy = {m[0]: m[2] for m in field.read_field(LEGACY, project.BIOGLOW_DOCKS).models}
+    assert legacy["m14"][:2] == pytest.approx([1000.2, 628.2], abs=0.1)
 
 
 def test_read_field_legacy():
@@ -231,8 +250,9 @@ def test_bioglow_project(tmp_path):
     for r in rows:
         for a in r["attachments"]:
             assert (p.root / a["file"]).exists()
-    settings = project.open_project(p.root).settings
-    assert settings["last"]["start_position"] == "M01 push bar"
+    opened = project.open_project(p.root)
+    assert opened.settings["last"]["start_position"] == "M01 push bar"
+    assert opened.docks() == {"mine": "m13", "farm": "m14", "city": "m15"}
     # The robot is the Advanced Driving Base with its imports in the project's library.
     assert (p.root / "library" / "advanced-driving-base").is_dir()
 

@@ -267,7 +267,7 @@ class ProgramTab:
         folder = self.environment_path()
         if folder is None:
             return None
-        info = field.read_field(folder)
+        info = field.read_field(folder, self.sess.project.docks())
         key = str(info.mat_image)
         if self._field_mat is None or self._field_mat[0] != key:
             self._field_mat = (key, field.physics_mat(info))
@@ -283,7 +283,9 @@ class ProgramTab:
             return
         await self.send({"type": "field_loading"})
         try:
-            scene = await asyncio.to_thread(field.studio_scene, folder, self.sess.meshes)
+            scene = await asyncio.to_thread(
+                field.studio_scene, folder, self.sess.meshes, self.sess.project.docks()
+            )
         except Exception as e:
             await self.send({"type": "field_error", "message": f"The field can't be loaded: {e}"})
             return

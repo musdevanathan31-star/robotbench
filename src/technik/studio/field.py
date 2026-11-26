@@ -54,6 +54,7 @@ class FieldInfo:
     mat_image: Path | None
     areas: dict = field(default_factory=dict)  # name -> area spec from environment.yaml
     models: list = field(default_factory=list)  # (id, file, [x, y, heading])
+    docks: dict = field(default_factory=dict)  # dock id -> model id, as the project chose
 
     @property
     def walls_mm(self) -> tuple[float, float, float, float]:
@@ -76,23 +77,29 @@ def _compose(dock: list[float], local: list[float]) -> list[float]:
     return [x + c * lx - s * ly, y + s * lx + c * ly, (h + lh) % 360]
 
 
-def read_field(path: str | Path) -> FieldInfo:
+def read_field(path: str | Path, docks: dict | None = None) -> FieldInfo:
     """Read an environment folder or its environment.yaml.
 
     The folder is read with the shared loader (``technik.physics.field_env``), which checks
     it against the environment format. A folder in the older format of
     ``examples/fll/bioglow/field`` fails that check and is read by ``_read_field_legacy``.
+    ``docks`` maps a dock id to the model the team puts on it (the project's ``docks``
+    setting). Docks it doesn't name keep the environment's default.
     """
-    from technik.environment.load import EnvironmentError_
-    from technik.physics.field_env import load_field_environment
+    from technik.environment.load import EnvironmentError_, load
+    from technik.environment.state import MatchSetup
+    from technik.physics.field_env import from_loaded
 
     f = environment_file(path)
     if f is None:
         raise FileNotFoundError(f"There's no environment.yaml in {path}.")
+    docks = {str(k): str(v) for k, v in (docks or {}).items()}
     try:
-        loaded = load_field_environment(f.parent)
+        raw = load(f.parent)
     except EnvironmentError_:
-        return _read_field_legacy(f)
+        return _read_field_legacy(f, docks)
+    chosen = {**raw.env.default_docks(), **docks}
+    loaded = from_loaded(raw, MatchSetup(docks=chosen, variant=raw.env.default_variant()))
     env = loaded.env
     inside = tuple(float(v) for v in env.table.inside_mm)
     t = float(env.table.wall_thickness_mm)
@@ -113,10 +120,11 @@ def read_field(path: str | Path) -> FieldInfo:
         mat_image=loaded.mat_image,
         areas=areas,
         models=[(p.name, p.file, [float(v) for v in p.at]) for p in loaded.models],
+        docks=docks,
     )
 
 
-def _read_field_legacy(f: Path) -> FieldInfo:
+def _read_field_legacy(f: Path, docks: dict | None = None) -> FieldInfo:
     """Read an environment.yaml in the format of ``examples/fll/bioglow/field``."""
     from ruamel.yaml import YAML
 
@@ -144,12 +152,12 @@ def _read_field_legacy(f: Path) -> FieldInfo:
         at = [float(v) for v in m["at"]] + [0.0] * (3 - len(m["at"]))
         models.append((mid, folder / m["file"], at[:3]))
     inter = {str(m["id"]): m for m in data.get("interchangeable") or []}
-    docks = data.get("docks") or {}
-    for site, mid in (data.get("dock_setup") or {}).items():
+    sites = data.get("docks") or {}
+    for site, mid in {**(data.get("dock_setup") or {}), **(docks or {})}.items():
         m = inter.get(str(mid))
-        if m is None or site not in docks:
+        if m is None or site not in sites:
             continue
-        pose = _compose([float(v) for v in docks[site]["at"]], [float(v) for v in m["on_dock"]])
+        pose = _compose([float(v) for v in sites[site]["at"]], [float(v) for v in m["on_dock"]])
         models.append((str(mid), folder / m["file"], pose))
     return FieldInfo(
         folder=folder,
@@ -163,6 +171,7 @@ def _read_field_legacy(f: Path) -> FieldInfo:
         mat_image=image,
         areas=dict(data.get("areas") or {}),
         models=models,
+        docks=dict(docks or {}),
     )
 
 
@@ -291,11 +300,18 @@ def model_instances(info: FieldInfo, catalog=None) -> tuple[list[dict], list[dic
     return instances, report
 
 
-def _build_in_subprocess(folder: Path, out: Path) -> None:
+def _build_in_subprocess(folder: Path, out: Path, docks: dict | None = None) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".part")
     proc = subprocess.run(
-        [sys.executable, "-m", "technik.studio.field", str(folder), str(tmp)],
+        [
+            sys.executable,
+            "-m",
+            "technik.studio.field",
+            str(folder),
+            str(tmp),
+            json.dumps(docks or {}),
+        ],
         capture_output=True,
         text=True,
     )
@@ -313,7 +329,7 @@ def load_instances(info: FieldInfo, subprocess_ok: bool = True, catalog=None) ->
     cached = path.exists()
     if not cached:
         if subprocess_ok:
-            _build_in_subprocess(info.folder, path)
+            _build_in_subprocess(info.folder, path, info.docks)
         else:
             instances, report = model_instances(info, catalog)
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -324,9 +340,15 @@ def load_instances(info: FieldInfo, subprocess_ok: bool = True, catalog=None) ->
     return data
 
 
-def scene(folder: str | Path, meshes=None, subprocess_ok: bool = True, catalog=None) -> dict:
+def scene(
+    folder: str | Path,
+    meshes=None,
+    subprocess_ok: bool = True,
+    catalog=None,
+    docks: dict | None = None,
+) -> dict:
     """The ``field`` message for the page, without its type. See docs/build/shell.md."""
-    info = read_field(folder)
+    info = read_field(folder, docks)
     data = load_instances(info, subprocess_ok=subprocess_ok, catalog=catalog)
     instances = []
     for i in data["instances"]:
@@ -355,11 +377,11 @@ def scene(folder: str | Path, meshes=None, subprocess_ok: bool = True, catalog=N
 _BUILD_LOCK = threading.Lock()
 
 
-def studio_scene(folder: str | Path, meshes) -> dict:
+def studio_scene(folder: str | Path, meshes, docks: dict | None = None) -> dict:
     """``scene`` for the studio server: one build at a time in the process, then the part
     meshes are written in a background thread so the browser's requests find them."""
     with _BUILD_LOCK:
-        msg = scene(folder, meshes)
+        msg = scene(folder, meshes, docks=docks)
     keys = {i["mesh"] for i in msg["instances"]}
     threading.Thread(target=meshes.warm, args=(keys,), name="field-meshes", daemon=True).start()
     return msg
@@ -443,7 +465,8 @@ def mat_from_start(start, ref: Reference) -> dict:
 
 def _main() -> None:
     folder, out = Path(sys.argv[1]), Path(sys.argv[2])
-    info = read_field(folder)
+    docks = json.loads(sys.argv[3]) if len(sys.argv) > 3 else None
+    info = read_field(folder, docks)
     instances, report = model_instances(info)
     out.write_text(json.dumps({"instances": instances, "models": report}), encoding="utf-8")
 
