@@ -892,6 +892,7 @@ function setup() {
   function resetRun() {
     run = null;
     endRunUi();
+    if (fv) fv.setRun(null); // the mission models go back where they're drawn
     play.t = 0;
     lastShown = -1;
     pathLine.geometry.dispose();
