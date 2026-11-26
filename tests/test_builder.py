@@ -62,18 +62,23 @@ def test_mount_block_and_place_pose():
     from robotbench.studio import tdltext
     from robotbench.tdl.parse import parse_text
 
-    text = "tdl: 0.1\nname: Hook\n\nparts:\n  hook: {part: beam-9}\n\nconnect:\n  - {insert: a.b, into: c.d}\n"
-    out = tdltext.set_mount(text, ["{insert: ATT/hook.hole[1], into: left/rear_beam.hole[6]}"])
-    assert tdltext.mount_statements(out) == ["{insert: ATT/hook.hole[1], into: left/rear_beam.hole[6]}"]
+    text = ("tdl: 0.1\nname: Hook\n\nparts:\n  hook: {part: beam-9}\n\n"
+            "connect:\n  - {insert: a.b, into: c.d}\n")
+    hook = "{insert: ATT/hook.hole[1], into: left/rear_beam.hole[6]}"
+    out = tdltext.set_mount(text, [hook])
+    assert tdltext.mount_statements(out) == [hook]
     # The parser accepts the block and ignores it for placement.
     doc, diags = parse_text(out)
     assert not [d for d in diags if d.severity == "error"] and len(doc.statements) == 1
-    out2 = tdltext.set_mount(out, ["{insert: x, into: y}", {"join": ["r.hole[1]", "ATT/hook.hole[2]"]}])
-    assert tdltext.mount_statements(out2) == ["{insert: x, into: y}", "{join: [r.hole[1], ATT/hook.hole[2]]}"]
+    two = ["{insert: x, into: y}", {"join": ["r.hole[1]", "ATT/hook.hole[2]"]}]
+    out2 = tdltext.set_mount(out, two)
+    assert tdltext.mount_statements(out2) == [
+        "{insert: x, into: y}", "{join: [r.hole[1], ATT/hook.hole[2]]}"]
     assert out2.count("mount:") == 1
     assert tdltext.set_mount(out2, []).strip() == text.strip()
-    placed = tdltext.set_place(text, "hook", {"pos": [5, -4, -11], "rot": [0, 90, 0]})
-    assert parse_text(placed)[0].statements[0].data == {"place": "hook", "pose": {"pos": [5, -4, -11], "rot": [0, 90, 0]}}
+    pose = {"pos": [5, -4, -11], "rot": [0, 90, 0]}
+    placed = tdltext.set_place(text, "hook", pose)
+    assert parse_text(placed)[0].statements[0].data == {"place": "hook", "pose": pose}
     again = tdltext.set_place(placed, "hook", {"pos": [1, 2, 3], "rot": [0, 0, 0]})
     assert again.count("place: hook") == 1 and "pos: [1, 2, 3]" in again
 
@@ -244,7 +249,7 @@ def test_connect_reports_a_bad_connector(cat, place):
     b = Builder(EMPTY, place, cat)
     assert b.add_first("beam-5", pid="beam").ok
     out = b.connect("pin-friction", "a", "beam.nothing[9]")
-    assert not out.ok and "no connector" in out.message
+    assert not out.ok and "isn't on the model" in out.message
     out = b.connect("axle-3", "axle", "beam.hole[1]", at=1)
     assert out.ok
     out = b.connect("pin-friction", "a", "beam.hole[1]")
@@ -292,7 +297,7 @@ def test_ports_move_and_replace(cat, place):
     ports = b.document().electronics["ports"]
     assert ports == {"B": "motor_right", "C": "sensor", "D": "motor_left"}
     out = b.set_port("B", "sensor")
-    assert out.ok and "motor_right" in out.message
+    assert out.ok and "isn't plugged in now" in out.message
     assert b.document().electronics["ports"] == {"B": "sensor", "D": "motor_left"}
     assert not b.set_port("G", "sensor").ok
     assert not b.set_port("A", "frame").ok
@@ -382,7 +387,8 @@ def test_put_an_attachment_on_the_robot(cat, tmp_path):
     both = place_text(text, s.project.robot, cat, s.meshes).assembly
     alone = place_text(out.text, s.project.path(rel), cat, s.meshes).assembly
     assert not [d for d in both.diagnostics if d.severity == "error"]
-    assert np.allclose(both.instances["att1/beam_5"].matrix, alone.instances["beam_5"].matrix, atol=1e-3)
+    m_both, m_alone = both.instances["att1/beam_5"].matrix, alone.instances["beam_5"].matrix
+    assert np.allclose(m_both, m_alone, atol=1e-3)
     # A position's own mount wins.
     own = live.fit_text(s.project.robot, ((rel, ("{insert: x, into: y}",)),), s.project.root)
     assert "att1/beam_5.hole[1]" not in own
@@ -402,7 +408,8 @@ def test_try_on_field_picks_a_start_position(cat, tmp_path):
         {"name": "A", "area": "launch-left", "x": 0, "y": 0, "heading": 0, "program": "a.py",
          "attachments": [{"file": "attachments/one.tdl.yaml"}]},
         {"name": "B", "area": "launch-left", "x": 0, "y": 0, "heading": 0,
-         "attachments": [{"file": "attachments/two.tdl.yaml", "mount": ["{insert: ATT.p, into: q}"]}]},
+         "attachments": [{"file": "attachments/two.tdl.yaml",
+                          "mount": ["{insert: ATT.p, into: q}"]}]},
         {"name": "C", "area": "launch-left", "x": 0, "y": 0, "heading": 0,
          "attachments": [{"file": "attachments/one.tdl.yaml"}]},
     ])
@@ -412,6 +419,10 @@ def test_try_on_field_picks_a_start_position(cat, tmp_path):
     # An attachment: the first position that uses it, or the Program tab's when it does.
     plan = tools.field_plan("attachments/one.tdl.yaml")
     assert plan["position"] == "A" and plan["program"] == "a.py"
+    # More > Use it at a start position lists every position.
+    chosen = tools.field_plan("attachments/one.tdl.yaml", choose=True)
+    assert chosen["position"] is None
+    assert [c["has"] for c in chosen["choices"]] == [True, False, True]
     s.program_tab = type("T", (), {"position": "C"})()
     assert tools.field_plan("attachments/one.tdl.yaml")["position"] == "C"
     # No position uses it: the student picks one, and it replaces that position's attachments.

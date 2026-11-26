@@ -147,7 +147,8 @@ class BuildTools:
         elif op == "add_attachment":
             await self.add_attachment(client, str(msg.get("key", "")))
         elif op == "field_plan":
-            await client.send(self.field_plan(str(msg.get("file") or self.s.file)))
+            plan = self.field_plan(str(msg.get("file") or self.s.file), bool(msg.get("choose")))
+            await client.send(plan)
         elif op == "use_at_position":
             from robotbench.studio import project as projects
 
@@ -495,13 +496,14 @@ class BuildTools:
 
     # --- trying an attachment on the field --------------------------------------------------
 
-    def field_plan(self, rel: str) -> dict:
+    def field_plan(self, rel: str, choose: bool = False) -> dict:
         """The start position "Try it on the field" runs from, for the file ``rel``.
 
         For the robot, the Program tab's start position. For an attachment, that position
-        when it uses the attachment, else the first position that does. When none does,
-        ``position`` is None and ``choices`` lists the positions the student can pick, each
-        with the attachments it uses now."""
+        when it uses the attachment, else the first position that does. When none does, or
+        with ``choose`` (More > Use at a start position), ``position`` is None and
+        ``choices`` lists the positions the student can pick, each with the attachments it
+        uses now."""
         from robotbench.studio import project as projects
 
         rows = projects.read_positions(self.s.project.root)
@@ -520,7 +522,8 @@ class BuildTools:
         using = [p for p in rows if rel in _files_of(p)]
         pick = by.get(current) if current in by and by[current] in using else None
         pick = pick or (using[0] if using else None)
-        if pick is not None:
+        out["choose"] = choose
+        if pick is not None and not choose:
             out["position"] = pick["name"]
             out["program"] = pick.get("program")
             return out
@@ -528,7 +531,8 @@ class BuildTools:
         for p in rows:
             names = [_attachment_label(f, root) for f in _files_of(p)]
             out["choices"].append({"name": p["name"], "uses": names,
-                                   "current": p["name"] == current})
+                                   "current": p["name"] == current,
+                                   "has": rel in _files_of(p)})
         return out
 
     def use_at_position(self, rel: str, name: str) -> str | None:

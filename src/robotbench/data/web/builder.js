@@ -624,6 +624,10 @@ export class BuildUI {
     $("tb-import").onclick = () => this.importFile();
     $("tb-text").onclick = () => this.setCoachText(!this.coachText());
     $("tb-try").onclick = () => this.tryOnField();
+    $("tb-useat").onclick = () => {
+      this.runAfterPlan = false;
+      this.send({ op: "field_plan", file: this.ctx.file(), choose: true });
+    };
     $("pick-cancel").onclick = () => this.cancel();
     // A pick in the More menu closes it.
     $("tb-more-list").addEventListener("click", (e) => {
@@ -709,7 +713,7 @@ export class BuildUI {
     this.usedParts = [];
     this.renderPalette();
     const attach = this.isAttachment();
-    for (const id of ["tb-robot", "tb-mount", "tb-unmount"]) $(id).hidden = !attach;
+    for (const id of ["tb-robot", "tb-mount", "tb-unmount", "tb-useat"]) $(id).hidden = !attach;
     // An attachment opens on the robot, drawn lighter, unless the student turned that off.
     if (attach && !this.robotOff) this.toggleRobot(true);
     else if (this.robotGhost || $("tb-robot").getAttribute("aria-pressed") === "true") this.toggleRobot(false);
@@ -858,6 +862,7 @@ export class BuildUI {
   tryOnField() {
     this.cancel();
     this.ctx.flush();
+    this.runAfterPlan = true;
     this.send({ op: "field_plan", file: this.ctx.file() });
   }
 
@@ -875,13 +880,18 @@ export class BuildUI {
       this.choosePosition(msg);
       return;
     }
+    if (!this.runAfterPlan) {
+      this.hint(`The start position ${msg.position} uses this attachment now.`);
+      return;
+    }
     this.runOnField(msg.position, msg.program);
   }
 
   choosePosition(msg) {
     const dlg = $("chooser");
-    $("chooser-title").textContent = "Try it from which start position?";
-    $("chooser-note").textContent = "No start position uses this attachment yet. The one you pick uses it from now on, in place of the attachment it had.";
+    $("chooser-title").textContent = this.runAfterPlan ? "Try it from which start position?" : "Use it at which start position?";
+    $("chooser-note").textContent = (msg.choose ? "" : "No start position uses this attachment yet. ") +
+      "The one you pick uses it from now on, in place of the attachment it had.";
     const list = $("chooser-list");
     list.replaceChildren();
     for (const c of msg.choices) {
@@ -891,7 +901,7 @@ export class BuildUI {
       b.textContent = c.name;
       const uses = document.createElement("span");
       uses.className = "muted";
-      uses.textContent = c.uses.length ? `Has ${c.uses.join(", ")} now` : "No attachment now";
+      uses.textContent = c.has ? "Uses this one now" : c.uses.length ? `Has ${c.uses.join(", ")} now` : "No attachment now";
       b.onclick = () => {
         dlg.close();
         this.send({ op: "use_at_position", file: this.ctx.file(), name: c.name });

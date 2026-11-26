@@ -32,10 +32,29 @@ The page sends `{"type": "build", "op": ...}`. The server answers with the messa
 | `describe` | | `build_describe` |
 | `try` | `motor`, `cmd`, `speed` | `try_state` and `pose` messages until the motor stops |
 | `new_file` | `folder`, `name` | `project`, then `file` for the new file |
-| `ghost` | `file` | `ghost` with the robot's instances |
+| `ghost` | `file` | `ghost` with the robot's instances and `connectors`, the robot's free holes and pegs, imported files' parts included |
 | `library` | `kind`: `import` or `attachment` | `library` with `items` (`key`, `label`) |
 | `import` | `key` | as `act` with the action `import_model` |
 | `add_attachment` | `key` | `project`, then `file` for the copied file |
+| `field_plan` | `file`, `choose` | `field_plan` with `position`, `program` and `choices` (`name`, `uses`, `has`, `current`) |
+| `use_at_position` | `file`, `name` | `positions` (as the Program tab's), then `field_plan` |
+
+`build_info` also carries `mounted` (the file has a `mount:` block) and a `label` on each device: where it is and what it does ("left wheel motor", "back arm motor", "right color sensor", from `buildinfo.device_names`).
+
+## Attachments on the robot
+
+An attachment file opens with the robot drawn behind it in its own colors made lighter (`ghost`). Only the attachment can be edited. Show robot, at the top right of the 3D view, turns the robot off for the session.
+
+The action `put_on_robot` (`conn`, `target`, and `part` and `color` for the first part of an empty file) joins a connector of the attachment to a connector of the robot, with the same statement kinds as `connect`, written with `ATT` for the attachment (`ATT/beam_9.hole[1]`, or `ATT.port` when the connector is one of the file's `ports`). The server places the robot with the attachment mounted (`BuildTools.mounted_placer`, through `live.fit_text`) to try it:
+
+1. The anchor's `place` statement is left out while hookups are tried, so the hookups alone place the attachment.
+2. When the file has hookups already and the new connector sits on the robot connector's axis where they put the attachment, the new statement is tried with them. Otherwise it replaces them. A loop that can't close takes the solver seconds, so the axis check comes first.
+3. Of the sides and angles with no new errors, the first that keeps the attachment out of the robot is used (`buildinfo.overlapping`).
+4. The anchor's `place` pose is set to where the attachment ends up (`builder.matrix_pose`), so the file stays in the robot's coordinates and its `place` and `mount` agree.
+
+`take_off_robot` removes the `mount:` block. `live.fit_text` uses the file's `mount:` for a start position whose attachment entry has no `mount`.
+
+"Try it on the field" asks `field_plan`. For the robot it's the Program tab's start position; for an attachment, that position when it uses the attachment, else the first that does, else the student picks one in a dialog and `use_at_position` makes that position use only this attachment. The page then shows the Program tab, picks the position in the Start list, waits until the robot is there with the position's program open, and presses Run.
 
 `build_info`, `build_checks` and `build_describe` carry `file` and `seq`. The page drops any with a `seq` older than the newest `build_info`.
 ## How the actions write TDL
@@ -57,6 +76,8 @@ The page sends `{"type": "build", "op": ...}`. The server answers with the messa
 ### Fits
 
 The options that apply depend on the joint: `angle` and `side` for a pin or axle in a round hole and for a join, `spin` and `side` for an axle in an axle hole, `angle` only for a stud. The fit list is every combination that places with no new errors, with duplicates of the new part's pose removed. It's worked out the first time Rotate, Flip, Spin or the fit arrows are used, or when the server asks for the "Fit N of M" count. A connection whose plain statement fails takes the first option set that fits.
+
+When the plain statement puts the new part through another part (`buildinfo.overlapping`, only the pairs with the new part), `connect` starts on the first fit that goes through nothing, and the hint says "Press ▶ to try another way it fits." `Builder(avoid_overlaps=False)` turns this off; the M18 replay uses it, since its steps are the clicks a student made with the plain first fit.
 
 Rotate, Flip and Spin step to the next fit that changes only that option. If none does, they step to the next fit that changes it at all. Option changes replace the last undo step, so they don't add steps.
 
