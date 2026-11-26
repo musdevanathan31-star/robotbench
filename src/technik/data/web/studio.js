@@ -306,7 +306,7 @@ function projectScreen() {
 
   // Tabs and context bar.
   function showTab(name) {
-    const slot = name === "program" ? $("program-view") : $("build-view");
+    const slot = { program: $("program-view"), field: $("field-view") }[name] || $("build-view");
     if (slot && $("view3d").parentElement !== slot) slot.appendChild($("view3d"));
     document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
     for (const n of Object.keys(CONTEXT)) $("area-" + n).hidden = n !== name;

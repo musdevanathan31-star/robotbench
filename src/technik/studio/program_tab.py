@@ -405,7 +405,9 @@ class ProgramTab:
         try:
             run.score = score_run(path, run.world, run.hub)
         except Exception as e:
-            run.score = {"error": f"Scoring failed: {e}"}
+            # The first line only: a schema error lists every field and fills the panel.
+            first = (str(e).strip().splitlines() or [type(e).__name__])[0][:160]
+            run.score = {"error": f"Scoring failed: {first}"}
             return
         if run.score:
             run.environment = run.score.get("environment")
