@@ -384,15 +384,19 @@
           </div>
           <aside class="mt-setup" aria-labelledby="h-mt-setup">
             <h2 id="h-mt-setup">Match setup</h2>
-            <h3>Equipment in home</h3>
-            <ul id="mt-equipment" class="mt-equipment"></ul>
-            <h3>Docks</h3>
-            <div id="mt-docks"></div>
-            <label class="mt-row">Referee setup
-              <select id="mt-referee"><option value="standard">Standard</option><option value="random">Random</option></select>
+            <details id="mt-eq-box" class="mt-fold" open>
+              <summary>Attachments waiting in home <span id="mt-eq-sum" class="muted"></span></summary>
+              <ul id="mt-equipment" class="mt-equipment"></ul>
+            </details>
+            <details id="mt-docks-box" class="mt-fold" open>
+              <summary>Docks <span id="mt-docks-sum" class="muted"></span></summary>
+              <div id="mt-docks"></div>
+            </details>
+            <label class="mt-row">Mission models
+              <select id="mt-referee"><option value="standard">Set up exactly</option><option value="random">Set up a little off</option></select>
             </label>
-            <label id="mt-variant-label" class="mt-row">Variant <select id="mt-variant"></select></label>
-            <label class="check"><input type="checkbox" id="mt-one-area"> <span id="mt-one-area-text">Equipment fits in one launch area</span></label>
+            <label id="mt-variant-label" class="mt-row">Field <select id="mt-variant"></select></label>
+            <label class="check"><input type="checkbox" id="mt-one-area"> <span id="mt-one-area-text">All attachments fit in one launch area</span></label>
             <button id="mt-rc-open" class="mt-rc-open">Random changes: Off</button>
           </aside>
         </div>
@@ -412,7 +416,7 @@
         <div class="mt-runbody">
           <ol id="mt-launch-list" class="mt-launches" aria-label="Launches"></ol>
           <div class="field" id="match-view">
-            <div id="mt-wait" class="wait-note" hidden>Waiting for the simulation</div>
+            <div id="mt-wait" class="wait-note" hidden>Getting the run ready</div>
           </div>
         </div>
       </div>

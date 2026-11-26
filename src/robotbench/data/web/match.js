@@ -125,6 +125,10 @@ function setup() {
   }
   S.onTab.push(onTab);
 
+  // On a short screen the setup panel starts with its two lists folded, so every setting
+  // shows without scrolling.
+  if (window.innerHeight < 600) for (const id of ["mt-eq-box", "mt-docks-box"]) $(id).open = false;
+
   // --- plans ---------------------------------------------------------------------------------
 
   function renderPicker() {
@@ -288,11 +292,17 @@ function setup() {
         row.position = pick.value;
         row.seconds = null;
         row.measured = false;
+        row.ends_away = row.starts_outside = false;
         changed();
       };
       const pos = position(row.position);
-      const sub = pos ? [pos.program || "No program", ...pos.attachments.map((a) => a.name)].join(", ") : "";
-      tr.append(el("td", { class: cells.has("pos") ? "bad-cell" : "" }, pick, sub ? el("div", { class: "mt-sub", text: sub, title: sub }) : null));
+      const sub = pos ? [pos.program_name || "No program", ...pos.attachments.map((a) => a.name)].join(", ") : "";
+      const posCell = el("td", { class: cells.has("pos") ? "bad-cell" : "" }, pick, sub ? el("div", { class: "mt-sub", text: sub, title: sub }) : null);
+      // What the last match showed about this launch.
+      if (row.starts_outside) posCell.append(el("div", { class: "mt-warn" }, el("span", { class: "icon-x", "aria-hidden": "true" }), "This start is outside the launch area."));
+      if (row.ends_away && backOf(row, i) !== "stop")
+        posCell.append(el("div", { class: "mt-warn" }, el("span", { class: "icon-x", "aria-hidden": "true" }), "This program doesn't drive back home."));
+      tr.append(posCell);
       // Comes back to
       const back = el("select", { id: `mt-back-${i}`, "aria-label": `Launch ${n} comes back to` });
       for (const h of info?.homes || []) back.append(el("option", { value: h.id, text: h.name }));
@@ -536,8 +546,12 @@ function setup() {
           })
         );
       }
-      eq.append(el("li", {}, el("span", { text: it.name, title: it.file }), seg));
+      eq.append(el("li", {}, el("span", { text: it.name, title: it.name }), seg));
     }
+    const homesUsed = (info?.homes || [])
+      .map((h) => [h.name.replace(" home", "").toLowerCase(), (info?.equipment || []).filter((it) => it.home === h.id).length])
+      .filter(([, n]) => n);
+    $("mt-eq-sum").textContent = homesUsed.length ? `(${homesUsed.map(([h, n]) => `${n} ${h}`).join(", ")})` : "";
     if (!(info?.equipment || []).length) eq.append(el("li", { class: "muted", text: "No attachments in the plan." }));
     const docks = $("mt-docks");
     docks.innerHTML = "";
@@ -554,8 +568,11 @@ function setup() {
         plan.docks = now;
         changed();
       };
-      docks.append(el("label", { class: "mt-dock", for: s.id }, el("span", { text: d.name }), s));
+      docks.append(el("label", { class: "mt-dock", for: s.id }, el("span", { text: d.name.replace(/ dock$/, "") }), s));
     }
+    $("mt-docks-sum").textContent = (info?.docks || []).length
+      ? `(${info.docks.map((d) => (d.accepts.find((a) => a.id === d.model)?.name || d.model || "").split(" ")[0]).join(", ")})`
+      : "";
     $("mt-referee").value = plan?.referee || "standard";
     const vs = $("mt-variant");
     vs.innerHTML = "";
@@ -563,7 +580,7 @@ function setup() {
     vs.value = plan?.variant || info?.variant || "";
     $("mt-variant-label").hidden = !(info?.variants || []).length;
     $("mt-one-area").checked = !!plan?.one_launch_area;
-    $("mt-one-area-text").textContent = `Equipment fits in one launch area (${info?.one_launch_area_points ?? 20} points)`;
+    $("mt-one-area-text").textContent = `All attachments fit in one launch area (${info?.one_launch_area_points ?? 20} points)`;
     $("mt-rc-open").textContent = `Random changes: ${rcSummary()}`;
     for (const id of ["mt-referee", "mt-variant", "mt-one-area", "mt-rc-open"]) $(id).disabled = !plan;
     if (focus && $(focus)) $(focus).focus();
@@ -902,7 +919,7 @@ function setup() {
       for (const c of conds) {
         const cls = c.scored === false ? "na" : c.passed ? "pass" : "fail";
         const word = c.scored === false ? "Not scored in the app" : c.passed ? "Passed" : "Failed";
-        ul.append(el("li", { class: cls }, el("span", { class: c.scored === false ? "" : c.passed ? "icon-check" : "icon-x" }), `${word}. ${c.text}${c.measured ? `. ${c.measured}` : ""}`));
+        ul.append(el("li", { class: cls }, el("span", { class: c.scored === false ? "" : c.passed ? "icon-check" : "icon-x" }), `${word}. ${c.text}.${c.said ? ` ${c.said}` : ""}`));
       }
       if (ms.zeroed) ul.append(el("li", { class: "fail" }, el("span", { class: "icon-x" }), ms.zeroed));
       if (ms.not_scored) ul.append(el("li", { class: "na", text: ms.not_scored }));

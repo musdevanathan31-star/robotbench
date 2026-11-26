@@ -18,6 +18,8 @@ The file:
         change_s: 8
         seconds: 12.3                 # program time, or null for not run yet
         measured: true                # false when seconds is an estimate
+        ends_away: true               # the last match ended this launch outside home
+        starts_outside: true          # the last match started it partly outside the launch area
     equipment_home: {attachments/m01-drone-survey.tdl.yaml: home-left}
     docks: {mine: m13, farm: m14, city: m15}
     variant: tree-not-taped
@@ -58,6 +60,10 @@ class LaunchRow:
     change_s: float = DEFAULT_CHANGE_S
     seconds: float | None = None
     measured: bool = False
+    # From the last match: the robot didn't come back home, or started partly outside the
+    # launch area.
+    ends_away: bool = False
+    starts_outside: bool = False
 
     @staticmethod
     def from_dict(d: dict) -> LaunchRow:
@@ -73,6 +79,8 @@ class LaunchRow:
             change_s=max(0.0, float(d.get("change_s", DEFAULT_CHANGE_S) or 0.0)),
             seconds=None if secs in (None, "") else max(0.0, float(secs)),
             measured=bool(d.get("measured", False)),
+            ends_away=bool(d.get("ends_away", False)),
+            starts_outside=bool(d.get("starts_outside", False)),
         )
 
 
@@ -113,6 +121,9 @@ class MatchPlan:
             row = asdict(ln)
             if ln.starts != "buttons":
                 row.pop("buttons")
+            for k in ("ends_away", "starts_outside"):
+                if not row[k]:
+                    row.pop(k)
             out["launches"].append(row)
         out["equipment_home"] = dict(self.equipment_home)
         out["docks"] = dict(self.docks)
@@ -383,3 +394,238 @@ def seed_starter(root: Path, missions: dict, docks: dict | None = None) -> str |
         return f
     write_plan(root, f, plan)
     return f
+
+
+# --- names a student reads -------------------------------------------------------------------
+
+
+def program_label(file: str | None) -> str:
+    """'m01.llsp3' -> 'Program M01', 'm11_run2.llsp3' -> 'Program M11 run 2'."""
+    if not file:
+        return "No program"
+    stem = Path(str(file)).stem.replace("_", " ").replace("-", " ")
+    stem = re.sub(r"(?<=[a-z])(?=\d)", " ", stem)
+    stem = re.sub(r"\bm ?(\d+)\b", lambda m: "M" + m.group(1), stem)
+    return f"Program {stem}"
+
+
+def attachment_label(file: str) -> str:
+    """'attachments/m01-drone-survey.tdl.yaml' -> 'M01 drone survey attachment'."""
+    words = attachment_name(file).replace("_", " ").replace("-", " ")
+    words = re.sub(r"\bm(\d+)\b", lambda m: "M" + m.group(1), words)
+    words = words[:1].upper() + words[1:]
+    return words if words.lower().endswith("attachment") else f"{words} attachment"
+
+
+# --- the match result in plain words ---------------------------------------------------------
+# The scoring engine reports each condition with a measured value in model and body ids
+# ("m10-spider.habitat 0 mm and 0 degrees from its start position"). The result page shows
+# one plain sentence per condition instead, made from the condition, the field state at the
+# end of the match and the environment's model and area names.
+
+_PREPOSITION = r"(around|inside|in|on|under|over|next to)\b"
+
+
+def _strip_code(name: str) -> str:
+    """'M10 spider habitat' -> 'spider habitat', 'M08 and M09 tree' -> 'tree'."""
+    return re.sub(r"^(M\d+\s+(and\s+)?)+", "", name.strip())
+
+
+def body_words(env, name: str) -> str:
+    """A body as a student says it: 'm10-spider.habitat' -> 'spider habitat',
+    'm12.support-tie' -> 'support tie', 'm02.seed-*' -> 'seed'."""
+    if name.startswith("piece:"):
+        return "team piece"
+    model, _, part = name.partition(".")
+    m = env.model(model) if env is not None else None
+    mname = _strip_code(m.name).lower() if m is not None and m.name else ""
+    if not part:
+        return mname or model.replace("-", " ")
+    words = re.sub(r"[-_*?\[\]]+", " ", part).strip()
+    words = re.sub(r"\s*\d+$", "", words).strip() or words
+    # A model with its own name, such as "M10 spider habitat", names its body better than
+    # the body's id does. A mission's main model is named after the mission.
+    mission = next((x for x in env.missions if x.id == m.mission), None) if mname else None
+    if mname.endswith(words) and not (mission and mission.name.lower() == mname):
+        return mname
+    return words
+
+
+def _other_words(env, other: str) -> str:
+    return {
+        "mat": "the mat",
+        "equipment": "your robot or an attachment",
+        "robot": "the robot",
+        "anything": "anything",
+    }.get(other, "the " + body_words(env, other))
+
+
+def area_in_words(env, area: str) -> str:
+    """'m12-post-space' (named 'Around the post') -> 'around the post',
+    'm01-survey-area' (named 'Survey area') -> 'in the survey area'."""
+    a = env.areas.get(area) if env is not None else None
+    name = (getattr(a, "name", None) or area.split("-", 1)[-1].replace("-", " ")).strip()
+    name = name[:1].lower() + name[1:]
+    return name if re.match(_PREPOSITION, name) else "in the " + name
+
+
+def _plural(word: str) -> str:
+    if word.endswith("leaf"):
+        return word[:-1] + "ves"
+    return word if word.endswith("s") else word + "s"
+
+
+def _num(text: str, pattern: str) -> float | None:
+    m = re.search(pattern, text or "")
+    return float(m.group(1)) if m else None
+
+
+def explain(scorer, c, state, events, key: str, subst: str | None = None) -> str:
+    """One plain sentence about how condition ``c`` ended in the field ``state``, such as
+    'The spider habitat didn't move.' or 'The cane didn't move far enough.'"""
+    from robotbench.environment import schema as sc
+
+    env = scorer.env
+    r = scorer.check(c, state, events, key, subst)
+    meas = r.measured or ""
+
+    def name_of(ref: str) -> str:
+        return body_words(env, scorer._sub(ref, subst))
+
+    if isinstance(c, sc.OpposingTeamCond):
+        return "This needs the other team's robot, so the app can't score it."
+    if not r.scored:
+        return "The app can't score this one yet."
+    missing = "isn't on the field" in meas
+    if isinstance(c, sc.JointCond):
+        thing = name_of(c.joint)
+        if meas.startswith("No reading"):
+            return f"The app can't tell where the {thing} is yet."
+        if r.passed:
+            return f"The {thing} moved far enough."
+        v = _num(meas, r" at (-?[\d.]+)")
+        hi = c.between[1] if c.between else c.below
+        if hi is not None and v is not None and v >= hi:
+            return f"The {thing} moved too far."
+        return f"The {thing} didn't move far enough."
+    if isinstance(c, sc.OrientationCond):
+        thing = name_of(c.orientation)
+        if missing:
+            return f"The {thing} isn't on this field."
+        if c.facing == "down":
+            return f"The {thing} flipped over." if r.passed else f"The {thing} didn't flip over."
+        if c.facing == "up":
+            return f"The {thing} is standing up." if r.passed else f"The {thing} isn't standing up."
+        if r.passed:
+            return f"The {thing} faces the right way."
+        return f"The {thing} isn't turned the right way."
+    if isinstance(c, sc.TouchingCond):
+        thing = name_of(c.touching)
+        if missing:
+            return f"The {thing} isn't on this field."
+        other = _other_words(env, scorer._sub(c.other, subst))
+        if r.passed == c.value:
+            return f"The {thing} is touching {other}."
+        if c.value:
+            return f"The {thing} isn't touching {other}."
+        return f"The {thing} is still touching {other}."
+    if isinstance(c, sc.InAreaCond):
+        thing = name_of(c.in_area)
+        if missing:
+            return f"The app can't find the {thing} on this field."
+        where = area_in_words(env, c.area)
+        if c.how == "outside":
+            if r.passed:
+                noun = re.sub(_PREPOSITION + r"\s*", "", where, count=1)
+                return f"The {thing} is all the way out of {noun}."
+            return f"The {thing} is still {where}."
+        if c.how == "completely":
+            if r.passed:
+                return f"The {thing} is all the way {where}."
+            return f"The {thing} isn't all the way {where}."
+        return f"The {thing} is {where}." if r.passed else f"The {thing} isn't {where}."
+    if isinstance(c, sc.AtStartCond):
+        thing = name_of(c.at_start)
+        if missing:
+            return f"The {thing} isn't on this field."
+        if meas.startswith("No start position"):
+            return f"The app can't tell where the {thing} started."
+        if r.passed:
+            return f"The {thing} didn't move."
+        d = _num(meas, r" (\d+) mm and") or 0.0
+        ang = _num(meas, r"and (\d+) degrees") or 0.0
+        if d > c.within_mm:
+            return f"The {thing} moved {max(1, round(d / 10))} cm from where it started."
+        return f"The {thing} turned {round(ang)} degrees from where it started."
+    if isinstance(c, sc.CountCond):
+        pats = [c.count] if isinstance(c.count, str) else c.count
+        noun = _plural(body_words(env, pats[0]))
+        hits = int(_num(meas, r"^(\d+) of") or 0)
+        total = int(_num(meas, r"of (\d+)") or 0)
+        if total == 0:
+            return f"No {noun} found."
+        return f"{hits} of {total} {noun} count."
+    if isinstance(c, sc.AnyTimeCond):
+        when = _num(meas, r"happened at ([\d.]+)")
+        if when is not None:
+            return f"This happened at {when:.1f} s."
+        if r.passed:
+            return "This was true at the end."
+        return "This didn't happen during the match."
+    if isinstance(c, sc.AllCond):
+        parts = [
+            (scorer.check(x, state, events, f"{key}.{i}", subst).passed, x, i)
+            for i, x in enumerate(c.all)
+        ]
+        pick = [p for p in parts if not p[0]] or parts
+        return " ".join(explain(scorer, x, state, events, f"{key}.{i}", subst) for _, x, i in pick)
+    if isinstance(c, sc.OneOfCond):
+        for i, x in enumerate(c.one_of):
+            if scorer.check(x, state, events, f"{key}.{i}", subst).passed:
+                return explain(scorer, x, state, events, f"{key}.{i}", subst)
+        return explain(scorer, c.one_of[0], state, events, f"{key}.0", subst)
+    if isinstance(c, sc.ByDockCond):
+        dock = scorer.dock_of(state, c.model)
+        if dock is None:
+            return f"The {body_words(env, c.model)} isn't on a dock."
+        inner = c.by_dock.get(dock)
+        if inner is None:
+            return "The app has no rule for this dock."
+        return explain(scorer, inner, state, events, f"{key}.{dock}", subst)
+    if isinstance(c, sc.TeamPieceCond):
+        body = f"piece:{c.team_piece}"
+        if body not in state.bodies:
+            return "You have no team piece for this."
+        return explain(scorer, c.where, state, events, key + ".where", body)
+    return ""
+
+
+def explain_missions(env, setup, state, events, missions: list[dict]) -> None:
+    """Add ``said``, one plain sentence, to every condition of a result's missions, and put
+    the zero reason of a mission that touches equipment in plain words."""
+    from robotbench.environment import scoring
+
+    scorer = scoring.Scorer(env, setup)
+    by = {m.id: m for m in env.missions}
+    for res in missions:
+        m = by.get(res["id"])
+        if m is None:
+            continue
+        for i, (c, cr) in enumerate(zip(m.score, res.get("conditions") or [], strict=False)):
+            try:
+                cr["said"] = explain(scorer, c, state, events, f"{m.id}.score.{i}")
+            except Exception:  # a sentence is a convenience; the points stand
+                cr["said"] = ""
+            if c.bonus_for and "to pass first" in (cr.get("measured") or ""):
+                cr["said"] = (cr["said"] + " This only counts with the first part done.").strip()
+        if "touches your equipment" in (res.get("zeroed") or ""):
+            res["zeroed"] = (
+                f"{m.id} scores 0, because your robot or an attachment is touching it "
+                "at the end of the match."
+            )
+
+
+def event_words(text: str) -> str:
+    """'Hit the wall at 0.0 s' -> 'Started touching the wall.'"""
+    m = re.match(r"^Hit (.+) at 0\.0 s$", text or "")
+    return f"Started touching {m.group(1)}." if m else text
