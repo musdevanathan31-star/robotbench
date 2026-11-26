@@ -55,6 +55,9 @@
 .tp-dot:focus circle { stroke: var(--primary); stroke-width: 8; }
 .tp-legend { font-size: 13px; margin: 4px 0 0; }
 .tp-key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #1e7b34; margin-right: 4px; vertical-align: -1px; }
+.tp-start { fill: none; stroke: var(--primary); stroke-width: 5; }
+.tp-key.start { border-radius: 2px; background: none; border: 2px solid var(--primary); margin-left: 0; }
+.tp-key.pass { margin-left: 8px; }
 .tp-key.fail { background: none; color: var(--fail); width: auto; height: auto; font-weight: 700; margin-left: 8px; }
 .tf-rows { list-style: none; margin: 0; padding: 0; }
 .tf-rows li { padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 13px; }

@@ -501,6 +501,19 @@ function setup() {
     img.setAttribute("opacity", "0.55");
     svg.append(img);
     const r = Math.max(W, H) / 110;
+    const st = report?.test?.start;
+    if (st) {
+      const sq = document.createElementNS(ns, "rect");
+      sq.setAttribute("x", st.x - r * 1.2);
+      sq.setAttribute("y", H - st.y - r * 1.2);
+      sq.setAttribute("width", r * 2.4);
+      sq.setAttribute("height", r * 2.4);
+      sq.setAttribute("class", "tp-start");
+      const t = document.createElementNS(ns, "title");
+      t.textContent = "Start";
+      sq.append(t);
+      svg.append(sq);
+    }
     for (const rec of recs) {
       const x = rec.end.x_mm;
       const y = H - rec.end.y_mm;
@@ -533,7 +546,14 @@ function setup() {
     }
     box.append(el("h3", { text: "Where the robot ended" }), svg);
     const legend = el("p", { class: "muted tp-legend" });
-    legend.append(el("span", { class: "tp-key pass" }), "Passed  ", el("span", { class: "tp-key fail" }, "✕"), " Failed. The big dot is the perfect run. Click a dot to see that run.");
+    legend.append(
+      el("span", { class: "tp-key start" }),
+      "Start ",
+      el("span", { class: "tp-key pass" }),
+      "Passed ",
+      el("span", { class: "tp-key fail" }, "✕"),
+      " Failed. The big mark is the perfect run. Click a mark to see that run."
+    );
     box.append(legend);
   }
 

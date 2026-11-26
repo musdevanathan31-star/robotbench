@@ -543,6 +543,8 @@ class MatchRun:
 
     def body_label(self, name: str) -> str:
         """ "M04 katydid" for the body m04.katydid, the model's name for a whole model."""
+        if name.startswith("piece:"):
+            return "team piece " + name.split(":", 1)[1].replace("-", " ")
         m = self._model(name)
         if m is None:
             return name

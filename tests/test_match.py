@@ -296,16 +296,16 @@ def test_referee_takes_held_pieces(tmp_path):
     plan = _plan({"position": "M01 push bar", "comes_back_to": "home-left"})
     mr = _match(tmp_path, plan)
     rec = mr._records()[0]
-    w = FakeField(whole={"m14-seeds.seed-1"})
-    # A loose seed and a model whose Dual Lock let go go to the referee. A model still held
-    # to the mat stays, and a seed that is part of a larger model can't be taken off.
+    w = FakeField()
+    # A team piece and a model whose Dual Lock let go go to the referee. A model still held
+    # to the mat stays, and a body that is part of a larger model can't be taken off.
     mr.events = [{"kind": "release", "time_s": 2.0, "model": "m03"}]
-    mr._referee_takes(rec, w, ["m14-seeds.seed-1", "m03", "m07", "m14-seeds.seed-2"])
-    assert w.removed == ["m14-seeds.seed-1", "m03"]
+    mr._referee_takes(rec, w, ["piece:jig", "m03", "m07", "m03.rock"])
+    assert w.removed == ["piece:jig", "m03"]
     assert mr.notes[0] == (
-        "Launch 1: the referee took the M14 seed-1 and M03 Flip the Rock off the field."
+        "Launch 1: the referee took the team piece jig and M03 Flip the Rock off the field."
     )
-    assert mr.notes[1].startswith("Launch 1: the robot held the M14 seed-2 when it was")
+    assert mr.notes[1].startswith("Launch 1: the robot held the M03 rock when it was")
 
 
 def test_result_is_saved_in_results(tmp_path):
@@ -484,6 +484,11 @@ def test_conditions_in_plain_words(env):
     said = _said(env, st)
     assert said["M10"] == ["The spider habitat didn't move.", "The snail habitat didn't move."]
     assert said["M12"][1] == "The support tie isn't around the post."
+    # Nothing touches in this field, so the drone is off the mat and the vine isn't on it.
+    assert said["M01"][0] == "The drone isn't touching the mat."
+    assert said["M08"] == ["The vine isn't touching the mat."]
+    st.touch("m01.drone", "mat")
+    assert _said(env, st)["M01"][0] == "The drone is still touching the mat."
     st.joints.pop("m03.flag")
     said = _said(env, st)
     assert said["M03"][0] == "The app can't tell where the flag is yet."

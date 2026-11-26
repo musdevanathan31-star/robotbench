@@ -500,7 +500,8 @@ def explain(scorer, c, state, events, key: str, subst: str | None = None) -> str
     if isinstance(c, sc.JointCond):
         thing = name_of(c.joint)
         if meas.startswith("No reading"):
-            return f"The app can't tell where the {thing} is yet."
+            verb = "are" if thing.endswith("s") and not thing.endswith("ss") else "is"
+            return f"The app can't tell where the {thing} {verb} yet."
         if r.passed:
             return f"The {thing} moved far enough."
         v = _num(meas, r" at (-?[\d.]+)")
@@ -524,10 +525,11 @@ def explain(scorer, c, state, events, key: str, subst: str | None = None) -> str
         if missing:
             return f"The {thing} isn't on this field."
         other = _other_words(env, scorer._sub(c.other, subst))
-        if r.passed == c.value:
-            return f"The {thing} is touching {other}."
-        if c.value:
+        touching_now = r.passed == c.value
+        if not touching_now:
             return f"The {thing} isn't touching {other}."
+        if c.value:
+            return f"The {thing} is touching {other}."
         return f"The {thing} is still touching {other}."
     if isinstance(c, sc.InAreaCond):
         thing = name_of(c.in_area)
