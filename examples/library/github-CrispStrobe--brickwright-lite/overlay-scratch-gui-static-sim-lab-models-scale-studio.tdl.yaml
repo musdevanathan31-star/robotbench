@@ -79,7 +79,7 @@ parts:
   pin_friction_49: {part: pin-friction, color: black}
   pin_friction_50: {part: pin-friction, color: black}
   pin_friction_51: {part: pin-friction, color: black}
-  p54696p01_1: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_1: {part: spike-medium-motor, color: white}
   p45601_1: {part: ldraw:45601, color: white}
   pin_friction_52: {part: pin-friction, color: black}
   pin_friction_53: {part: pin-friction, color: black}
@@ -210,13 +210,13 @@ connect:
   - {insert: pin_friction_51.b, into: beam_5_9.hole[3], at: 0.5, flip: true, angle: 270}
   - {insert: pin_friction_41.a, into: beam_5_6.hole[1], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_42.a, into: beam_5_6.hole[5], at: 0.5, flip: true, angle: 180}
-  - {insert: pin_friction_49.a, into: p54696p01_1.hole[9], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_friction_50.a, into: p54696p01_1.hole[11], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_friction_51.a, into: p54696p01_1.hole[22], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_49.a, into: spike_medium_motor_1.bottom[2], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_50.a, into: spike_medium_motor_1.bottom[3], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_51.a, into: spike_medium_motor_1.bottom[4], at: 0.5, flip: false, angle: 180}
   - {insert: pin_3_friction_3.c, into: beam_5_6.hole[2], at: 0.5, flip: true, angle: 180}
   - {insert: pin_3_friction_4.c, into: beam_5_6.hole[4], at: 0.5, flip: true, angle: 180}
-  - {insert: pin_friction_56.b, into: p54696p01_1.hole[6], at: 0.5, flip: true, angle: 180}
-  - {insert: pin_friction_57.b, into: p54696p01_1.hole[8], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_56.b, into: spike_medium_motor_1.output_pin[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_57.b, into: spike_medium_motor_1.output_pin[3], at: 0.5, flip: true, angle: 180}
   - {insert: pin_3_friction_3.a, into: beam_5_4.hole[2], at: 0.5, flip: true, angle: 180}
   - {insert: pin_3_friction_3.b, into: beam_5_5.hole[2], at: 0.5, flip: true, angle: 180}
   - {insert: pin_3_friction_4.a, into: beam_5_4.hole[4], at: 0.5, flip: true, angle: 180}

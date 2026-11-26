@@ -5,12 +5,12 @@ parts:
   spike_hub_1: {part: spike-hub, color: yellow}
   pin_friction_2_1: {part: pin-friction-2, color: black}
   pin_friction_2_2: {part: pin-friction-2, color: black}
-  p54696p01_1: {part: ldraw:54696p01, color: light-bluish-gray}
+  spike_medium_motor_1: {part: spike-medium-motor, color: light-bluish-gray}
   axle_3_1: {part: axle-3, color: light-bluish-gray}
   wheel_56_1: {part: wheel-56, color: black}
   pin_friction_2_3: {part: pin-friction-2, color: black}
   pin_friction_2_4: {part: pin-friction-2, color: black}
-  p54696p01_2: {part: ldraw:54696p01, color: light-bluish-gray}
+  spike_medium_motor_2: {part: spike-medium-motor, color: light-bluish-gray}
   axle_3_2: {part: axle-3, color: light-bluish-gray}
   wheel_56_2: {part: wheel-56, color: black}
   pin_towball_1: {part: pin-towball, color: black}
@@ -19,17 +19,17 @@ parts:
 anchor: spike_hub_1
 
 connect:
-  - {insert: pin_friction_2_1.a, into: spike_hub_1.right[8], at: -0.05, flip: false, angle: 180}
-  - {insert: pin_friction_2_2.a, into: spike_hub_1.right[3], at: -0.05, flip: false}
-  - {insert: pin_friction_2_3.a, into: spike_hub_1.left[8], at: -0.05, flip: false, angle: 180}
-  - {insert: pin_friction_2_4.a, into: spike_hub_1.left[3], at: -0.05, flip: false}
-  - {insert: pin_towball_1.pin, into: spike_hub_1.bottom[3], at: 1.05, flip: true, angle: 270}
-  - {insert: pin_towball_2.pin, into: spike_hub_1.bottom[11], at: 1.05, flip: true, angle: 270}
-  - {insert: pin_friction_2_1.b, into: p54696p01_1.hole[4], at: 1.05, flip: true}
-  - {insert: pin_friction_2_2.b, into: p54696p01_1.hole[22], at: 1.05, flip: true, angle: 180}
-  - {insert: pin_friction_2_3.b, into: p54696p01_2.hole[4], at: 1.05, flip: true}
-  - {insert: pin_friction_2_4.b, into: p54696p01_2.hole[22], at: 1.05, flip: true, angle: 180}
-  - {insert: axle_3_1.axle, into: p54696p01_1.hole[7], at: 0, flip: false, spin: 270}
-  - {insert: axle_3_2.axle, into: p54696p01_2.hole[7], at: 0, flip: false, spin: 90}
+  - {insert: pin_friction_2_1.a, into: spike_hub_1.right[8], at: 0, flip: false, angle: 180}
+  - {insert: pin_friction_2_2.a, into: spike_hub_1.right[3], at: 0, flip: false}
+  - {insert: pin_friction_2_3.a, into: spike_hub_1.left[8], at: 0, flip: false, angle: 180}
+  - {insert: pin_friction_2_4.a, into: spike_hub_1.left[3], at: 0, flip: false}
+  - {insert: pin_towball_1.pin, into: spike_hub_1.bottom[3], at: 1, flip: true, angle: 270}
+  - {insert: pin_towball_2.pin, into: spike_hub_1.bottom[11], at: 1, flip: true, angle: 270}
+  - {insert: pin_friction_2_1.b, into: spike_medium_motor_1.bottom[1], at: 1, flip: true}
+  - {insert: pin_friction_2_2.b, into: spike_medium_motor_1.bottom[4], at: 1, flip: true, angle: 180}
+  - {insert: pin_friction_2_3.b, into: spike_medium_motor_2.bottom[1], at: 1, flip: true}
+  - {insert: pin_friction_2_4.b, into: spike_medium_motor_2.bottom[4], at: 1, flip: true, angle: 180}
+  - {insert: axle_3_1.axle, into: spike_medium_motor_1.output, at: 0, flip: false, spin: 270}
+  - {insert: axle_3_2.axle, into: spike_medium_motor_2.output, at: 0, flip: false, spin: 90}
   - {insert: axle_3_1.axle, into: wheel_56_1.hole[5], at: 2.4, flip: false, spin: 90}
   - {insert: axle_3_2.axle, into: wheel_56_2.hole[5], at: 2.4, flip: false, spin: 270}

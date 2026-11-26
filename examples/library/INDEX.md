@@ -1,10 +1,10 @@
 # Assembly library index
 
-Generated from `import-report.json` on November 25, 2026. 439 distinct models after removing 3 byte-identical copies. Five CrispStrobe files timed out and aren't listed. The Status column gives how far each import got.
+Generated from `import-report.json` on November 26, 2026. 444 distinct models after removing 3 byte-identical copies, and 0 files failed to import. The Status column gives how far each import got.
 
-- connected (237): no errors, and at least 70% of the parts join by connectors, so `technik describe` gives a mechanism report.
+- connected (248): no errors, and at least 70% of the parts join by connectors, so `technik describe` gives a mechanism report.
 - mostly placed (67): no errors, but more than 30% of the parts sit at fixed positions. These are usually brick-built models or parts missing from the catalog.
-- has errors (135): `technik validate` reports at least one error, usually a part the catalog doesn't know or a connection that doesn't fit.
+- has errors (129): `technik validate` reports at least one error, usually a part the catalog doesn't know or a connection that doesn't fit.
 
 | Model | Parts | Connected | Errors | Status |
 |---|---:|---:|---:|---|
@@ -13,7 +13,7 @@ Generated from `import-report.json` on November 25, 2026. 439 distinct models af
 | [fll-solving-robot-prototype-1](brickhub/fll-solving-robot-prototype-1.tdl.yaml) | 172 | 87% | 0 | connected |
 | [fll-solving-robot-prototype-2](brickhub/fll-solving-robot-prototype-2.tdl.yaml) | 197 | 98% | 1 | has errors |
 | [kevin-5-fll-robot-by-mindstorms-man-swarm-io](brickhub/kevin-5-fll-robot-by-mindstorms-man-swarm-io.tdl.yaml) | 315 | 84% | 0 | connected |
-| [spike-prime-rodent](brickhub/spike-prime-rodent.tdl.yaml) | 237 | 73% | 0 | connected |
+| [spike-prime-rodent](brickhub/spike-prime-rodent.tdl.yaml) | 180 | 97% | 0 | connected |
 | Philippe Hurbain, Bricksafe | | | | |
 | [sorter](bricksafe-philo/sorter.tdl.yaml) | 159 | 91% | 0 | connected |
 | [spikeman-1](bricksafe-philo/spikeman-1.tdl.yaml) | 168 | 75% | 1 | has errors |
@@ -131,6 +131,7 @@ Generated from `import-report.json` on November 25, 2026. 439 distinct models af
 | [overlay-scratch-gui-static-sim-lab-models-looprelay](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-looprelay.tdl.yaml) | 54 | 52% | 0 | mostly placed |
 | [overlay-scratch-gui-static-sim-lab-models-lumen-iris](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-lumen-iris.tdl.yaml) | 146 | 99% | 1 | has errors |
 | [overlay-scratch-gui-static-sim-lab-models-lumen-iris](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-lumen-iris.tdl.yaml) | 146 | 99% | 1 | has errors |
+| [overlay-scratch-gui-static-sim-lab-models-magnetic-chess](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-magnetic-chess.tdl.yaml) | 1203 | 58% | 10 | has errors |
 | [overlay-scratch-gui-static-sim-lab-models-maze-runner](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-maze-runner.tdl.yaml) | 30 | 100% | 0 | connected |
 | [overlay-scratch-gui-static-sim-lab-models-mean-machine](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-mean-machine.tdl.yaml) | 212 | 99% | 0 | connected |
 | [overlay-scratch-gui-static-sim-lab-models-meridian-linkage](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-meridian-linkage.tdl.yaml) | 91 | 99% | 0 | connected |
@@ -141,7 +142,7 @@ Generated from `import-report.json` on November 25, 2026. 439 distinct models af
 | [overlay-scratch-gui-static-sim-lab-models-oblique](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-oblique.tdl.yaml) | 291 | 100% | 1 | has errors |
 | [overlay-scratch-gui-static-sim-lab-models-obliquity-orrery-turned-axis](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-obliquity-orrery-turned-axis.tdl.yaml) | 50 | 96% | 9 | has errors |
 | [overlay-scratch-gui-static-sim-lab-models-obliquity-orrery-turned-axis](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-obliquity-orrery-turned-axis.tdl.yaml) | 50 | 96% | 9 | has errors |
-| [overlay-scratch-gui-static-sim-lab-models-obliquity-orrery](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-obliquity-orrery.tdl.yaml) | 59 | 97% | 5 | has errors |
+| [overlay-scratch-gui-static-sim-lab-models-obliquity-orrery](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-obliquity-orrery.tdl.yaml) | 59 | 98% | 5 | has errors |
 | [overlay-scratch-gui-static-sim-lab-models-obliquity-orrery](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-obliquity-orrery.tdl.yaml) | 52 | 96% | 9 | has errors |
 | [overlay-scratch-gui-static-sim-lab-models-offset-orbit](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-offset-orbit.tdl.yaml) | 191 | 99% | 0 | connected |
 | [overlay-scratch-gui-static-sim-lab-models-offset-relay](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-offset-relay.tdl.yaml) | 456 | 100% | 0 | connected |
@@ -197,6 +198,10 @@ Generated from `import-report.json` on November 25, 2026. 439 distinct models af
 | [overlay-scratch-gui-static-sim-lab-models-remote-pivot](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-remote-pivot.tdl.yaml) | 153 | 99% | 0 | connected |
 | [overlay-scratch-gui-static-sim-lab-models-resonance-lab](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-resonance-lab.tdl.yaml) | 142 | 99% | 0 | connected |
 | [overlay-scratch-gui-static-sim-lab-models-resonance-lab](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-resonance-lab.tdl.yaml) | 142 | 99% | 0 | connected |
+| [overlay-scratch-gui-static-sim-lab-models-rimrun-swapped](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-rimrun-swapped.tdl.yaml) | 510 | 80% | 0 | connected |
+| [overlay-scratch-gui-static-sim-lab-models-rimrun-swapped](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-rimrun-swapped.tdl.yaml) | 510 | 80% | 0 | connected |
+| [overlay-scratch-gui-static-sim-lab-models-rimrun](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-rimrun.tdl.yaml) | 510 | 80% | 0 | connected |
+| [overlay-scratch-gui-static-sim-lab-models-rimrun](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-rimrun.tdl.yaml) | 510 | 80% | 0 | connected |
 | [overlay-scratch-gui-static-sim-lab-models-ripple-relay](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-ripple-relay.tdl.yaml) | 191 | 99% | 0 | connected |
 | [overlay-scratch-gui-static-sim-lab-models-rise-ratio-control](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-rise-ratio-control.tdl.yaml) | 181 | 99% | 0 | connected |
 | [overlay-scratch-gui-static-sim-lab-models-rise-ratio](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-rise-ratio.tdl.yaml) | 182 | 99% | 0 | connected |
@@ -226,14 +231,14 @@ Generated from `import-report.json` on November 25, 2026. 439 distinct models af
 | [overlay-scratch-gui-static-sim-lab-models-stepworks](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-stepworks.tdl.yaml) | 240 | 90% | 0 | connected |
 | [overlay-scratch-gui-static-sim-lab-models-straight-eight](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-straight-eight.tdl.yaml) | 113 | 99% | 0 | connected |
 | [overlay-scratch-gui-static-sim-lab-models-stride-lab](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-stride-lab.tdl.yaml) | 75 | 99% | 0 | connected |
-| [overlay-scratch-gui-static-sim-lab-models-stroke-shift](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-stroke-shift.tdl.yaml) | 295 | 100% | 2 | has errors |
-| [overlay-scratch-gui-static-sim-lab-models-stroke-shift](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-stroke-shift.tdl.yaml) | 295 | 100% | 2 | has errors |
+| [overlay-scratch-gui-static-sim-lab-models-stroke-shift](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-stroke-shift.tdl.yaml) | 295 | 100% | 1 | has errors |
+| [overlay-scratch-gui-static-sim-lab-models-stroke-shift](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-stroke-shift.tdl.yaml) | 295 | 100% | 1 | has errors |
 | [overlay-scratch-gui-static-sim-lab-models-survey-rover](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-survey-rover.tdl.yaml) | 28 | 100% | 0 | connected |
 | [overlay-scratch-gui-static-sim-lab-models-swayshift](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-swayshift.tdl.yaml) | 204 | 100% | 0 | connected |
 | [overlay-scratch-gui-static-sim-lab-models-swayshift](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-swayshift.tdl.yaml) | 204 | 100% | 0 | connected |
 | [overlay-scratch-gui-static-sim-lab-models-switchback-lift](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-switchback-lift.tdl.yaml) | 341 | 85% | 1 | has errors |
-| [overlay-scratch-gui-static-sim-lab-models-tangent-table](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-tangent-table.tdl.yaml) | 297 | 100% | 1 | has errors |
-| [overlay-scratch-gui-static-sim-lab-models-tangent-table](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-tangent-table.tdl.yaml) | 297 | 100% | 1 | has errors |
+| [overlay-scratch-gui-static-sim-lab-models-tangent-table](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-tangent-table.tdl.yaml) | 297 | 100% | 0 | connected |
+| [overlay-scratch-gui-static-sim-lab-models-tangent-table](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-tangent-table.tdl.yaml) | 297 | 100% | 0 | connected |
 | [overlay-scratch-gui-static-sim-lab-models-technic-hub-bench](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-technic-hub-bench.tdl.yaml) | 9 | 89% | 0 | connected |
 | [overlay-scratch-gui-static-sim-lab-models-tempest-pendulum](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-tempest-pendulum.tdl.yaml) | 69 | 42% | 0 | mostly placed |
 | [overlay-scratch-gui-static-sim-lab-models-tempest-pendulum](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-tempest-pendulum.tdl.yaml) | 69 | 42% | 0 | mostly placed |
@@ -256,8 +261,8 @@ Generated from `import-report.json` on November 25, 2026. 439 distinct models af
 | [overlay-scratch-gui-static-sim-lab-models-travel-dial-wheel-raised](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-travel-dial-wheel-raised.tdl.yaml) | 197 | 99% | 0 | connected |
 | [overlay-scratch-gui-static-sim-lab-models-travel-dial](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-travel-dial.tdl.yaml) | 194 | 99% | 0 | connected |
 | [overlay-scratch-gui-static-sim-lab-models-travel-dial](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-travel-dial.tdl.yaml) | 194 | 99% | 0 | connected |
-| [overlay-scratch-gui-static-sim-lab-models-triad-table](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-triad-table.tdl.yaml) | 258 | 83% | 3 | has errors |
-| [overlay-scratch-gui-static-sim-lab-models-triad-table](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-triad-table.tdl.yaml) | 258 | 83% | 3 | has errors |
+| [overlay-scratch-gui-static-sim-lab-models-triad-table](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-triad-table.tdl.yaml) | 258 | 83% | 0 | connected |
+| [overlay-scratch-gui-static-sim-lab-models-triad-table](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-triad-table.tdl.yaml) | 258 | 83% | 0 | connected |
 | [overlay-scratch-gui-static-sim-lab-models-turnwise](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-turnwise.tdl.yaml) | 127 | 78% | 0 | connected |
 | [overlay-scratch-gui-static-sim-lab-models-twin-tempo](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-twin-tempo.tdl.yaml) | 81 | 96% | 0 | connected |
 | [overlay-scratch-gui-static-sim-lab-models-twinpoint](github-CrispStrobe--brickwright-lite/overlay-scratch-gui-static-sim-lab-models-twinpoint.tdl.yaml) | 117 | 97% | 0 | connected |
@@ -285,7 +290,7 @@ Generated from `import-report.json` on November 25, 2026. 439 distinct models af
 | [studio-bucket](github-GTACAus--roboarm/studio-bucket.tdl.yaml) | 37 | 84% | 1 | has errors |
 | GitHub GalaxyCrew2/PATI | | | | |
 | [3d-model-ldraw](github-GalaxyCrew2--PATI/3d-model-ldraw.tdl.yaml) | 205 | 97% | 0 | connected |
-| [3d-model-others-model2](github-GalaxyCrew2--PATI/3d-model-others-model2.tdl.yaml) | 880 | 0% | 1279 | has errors |
+| [3d-model-others-model2](github-GalaxyCrew2--PATI/3d-model-others-model2.tdl.yaml) | 880 | 0% | 589 | has errors |
 | [3d-model-others-modelv2](github-GalaxyCrew2--PATI/3d-model-others-modelv2.tdl.yaml) | 0 | 100% | 1 | has errors |
 | [studio-patty-finished-3d-model](github-GalaxyCrew2--PATI/studio-patty-finished-3d-model.tdl.yaml) | 233 | 92% | 1 | has errors |
 | GitHub LasseD/buildinginstructions.js | | | | |
@@ -323,58 +328,58 @@ Generated from `import-report.json` on November 25, 2026. 439 distinct models af
 | [model](github-frosetrain--sprint/model.tdl.yaml) | 75 | 3% | 0 | mostly placed |
 | GitHub kuboaki/spike_transporter | | | | |
 | [images-spike-transporter-container](github-kuboaki--spike_transporter/images-spike-transporter-container.tdl.yaml) | 8 | 88% | 0 | connected |
-| [images-spike-transporter](github-kuboaki--spike_transporter/images-spike-transporter.tdl.yaml) | 119 | 55% | 0 | mostly placed |
-| [studio-spike-transporter-base](github-kuboaki--spike_transporter/studio-spike-transporter-base.tdl.yaml) | 51 | 94% | 0 | connected |
+| [images-spike-transporter](github-kuboaki--spike_transporter/images-spike-transporter.tdl.yaml) | 119 | 57% | 0 | mostly placed |
+| [studio-spike-transporter-base](github-kuboaki--spike_transporter/studio-spike-transporter-base.tdl.yaml) | 51 | 98% | 0 | connected |
 | [studio-spike-transporter-carrier](github-kuboaki--spike_transporter/studio-spike-transporter-carrier.tdl.yaml) | 41 | 90% | 2 | has errors |
-| [studio-spike-transporter-container-loaded](github-kuboaki--spike_transporter/studio-spike-transporter-container-loaded.tdl.yaml) | 119 | 55% | 0 | mostly placed |
-| [studio-spike-transporter-container-unloaded](github-kuboaki--spike_transporter/studio-spike-transporter-container-unloaded.tdl.yaml) | 119 | 55% | 0 | mostly placed |
+| [studio-spike-transporter-container-loaded](github-kuboaki--spike_transporter/studio-spike-transporter-container-loaded.tdl.yaml) | 119 | 57% | 0 | mostly placed |
+| [studio-spike-transporter-container-unloaded](github-kuboaki--spike_transporter/studio-spike-transporter-container-unloaded.tdl.yaml) | 119 | 57% | 0 | mostly placed |
 | [studio-spike-transporter-container](github-kuboaki--spike_transporter/studio-spike-transporter-container.tdl.yaml) | 8 | 88% | 0 | connected |
 | [studio-spike-transporter-linemon](github-kuboaki--spike_transporter/studio-spike-transporter-linemon.tdl.yaml) | 15 | 87% | 0 | connected |
 | [studio-spike-transporter-walldetector](github-kuboaki--spike_transporter/studio-spike-transporter-walldetector.tdl.yaml) | 4 | 50% | 0 | mostly placed |
 | GitHub martijas/fll-sim | | | | |
 | [apps-desktop-resources-missions-m01-stand](github-martijas--fll-sim/apps-desktop-resources-missions-m01-stand.tdl.yaml) | 43 | 86% | 2 | has errors |
 | [apps-desktop-resources-missions-m01](github-martijas--fll-sim/apps-desktop-resources-missions-m01.tdl.yaml) | 85 | 81% | 0 | connected |
-| [apps-desktop-resources-missions-m02](github-martijas--fll-sim/apps-desktop-resources-missions-m02.tdl.yaml) | 180 | 18% | 0 | mostly placed |
+| [apps-desktop-resources-missions-m02](github-martijas--fll-sim/apps-desktop-resources-missions-m02.tdl.yaml) | 66 | 48% | 0 | mostly placed |
 | [apps-desktop-resources-missions-m03](github-martijas--fll-sim/apps-desktop-resources-missions-m03.tdl.yaml) | 133 | 93% | 0 | connected |
-| [apps-desktop-resources-missions-m04](github-martijas--fll-sim/apps-desktop-resources-missions-m04.tdl.yaml) | 110 | 42% | 0 | mostly placed |
+| [apps-desktop-resources-missions-m04](github-martijas--fll-sim/apps-desktop-resources-missions-m04.tdl.yaml) | 65 | 71% | 0 | connected |
 | [apps-desktop-resources-missions-m05](github-martijas--fll-sim/apps-desktop-resources-missions-m05.tdl.yaml) | 77 | 96% | 13 | has errors |
 | [apps-desktop-resources-missions-m06-07](github-martijas--fll-sim/apps-desktop-resources-missions-m06-07.tdl.yaml) | 232 | 44% | 0 | mostly placed |
-| [apps-desktop-resources-missions-m08-09](github-martijas--fll-sim/apps-desktop-resources-missions-m08-09.tdl.yaml) | 464 | 25% | 2 | has errors |
+| [apps-desktop-resources-missions-m08-09](github-martijas--fll-sim/apps-desktop-resources-missions-m08-09.tdl.yaml) | 464 | 25% | 0 | mostly placed |
 | [apps-desktop-resources-missions-m10a](github-martijas--fll-sim/apps-desktop-resources-missions-m10a.tdl.yaml) | 30 | 70% | 10 | has errors |
 | [apps-desktop-resources-missions-m10b](github-martijas--fll-sim/apps-desktop-resources-missions-m10b.tdl.yaml) | 34 | 97% | 1 | has errors |
 | [apps-desktop-resources-missions-m11](github-martijas--fll-sim/apps-desktop-resources-missions-m11.tdl.yaml) | 110 | 14% | 0 | mostly placed |
 | [apps-desktop-resources-missions-m12-post](github-martijas--fll-sim/apps-desktop-resources-missions-m12-post.tdl.yaml) | 9 | 89% | 0 | connected |
-| [apps-desktop-resources-missions-m12](github-martijas--fll-sim/apps-desktop-resources-missions-m12.tdl.yaml) | 116 | 30% | 2 | has errors |
+| [apps-desktop-resources-missions-m12](github-martijas--fll-sim/apps-desktop-resources-missions-m12.tdl.yaml) | 93 | 38% | 2 | has errors |
 | [apps-desktop-resources-missions-m13](github-martijas--fll-sim/apps-desktop-resources-missions-m13.tdl.yaml) | 143 | 52% | 0 | mostly placed |
 | [apps-desktop-resources-missions-m14](github-martijas--fll-sim/apps-desktop-resources-missions-m14.tdl.yaml) | 133 | 89% | 0 | connected |
 | [apps-desktop-resources-missions-m15](github-martijas--fll-sim/apps-desktop-resources-missions-m15.tdl.yaml) | 249 | 70% | 0 | mostly placed |
-| [apps-desktop-resources-robots-advanced-driving-base](github-martijas--fll-sim/apps-desktop-resources-robots-advanced-driving-base.tdl.yaml) | 176 | 99% | 110 | has errors |
+| [apps-desktop-resources-robots-advanced-driving-base](github-martijas--fll-sim/apps-desktop-resources-robots-advanced-driving-base.tdl.yaml) | 176 | 99% | 4 | has errors |
 | [apps-desktop-resources-robots-driving-base-1](github-martijas--fll-sim/apps-desktop-resources-robots-driving-base-1.tdl.yaml) | 57 | 93% | 2 | has errors |
 | [apps-desktop-resources-robots-driving-base-2](github-martijas--fll-sim/apps-desktop-resources-robots-driving-base-2.tdl.yaml) | 49 | 94% | 2 | has errors |
 | [apps-desktop-resources-robots-driving-base-3](github-martijas--fll-sim/apps-desktop-resources-robots-driving-base-3.tdl.yaml) | 63 | 98% | 0 | connected |
-| [apps-desktop-resources-robots-spike-drivebase](github-martijas--fll-sim/apps-desktop-resources-robots-spike-drivebase.tdl.yaml) | 13 | 100% | 22 | has errors |
+| [apps-desktop-resources-robots-spike-drivebase](github-martijas--fll-sim/apps-desktop-resources-robots-spike-drivebase.tdl.yaml) | 13 | 100% | 0 | connected |
 | [apps-desktop-resources-tools-db2-arm](github-martijas--fll-sim/apps-desktop-resources-tools-db2-arm.tdl.yaml) | 21 | 95% | 4 | has errors |
 | [apps-desktop-resources-tools-db2-distance](github-martijas--fll-sim/apps-desktop-resources-tools-db2-distance.tdl.yaml) | 8 | 88% | 0 | connected |
 | [apps-desktop-resources-tools-db2-force](github-martijas--fll-sim/apps-desktop-resources-tools-db2-force.tdl.yaml) | 5 | 40% | 0 | mostly placed |
 | [apps-desktop-resources-tools-dozer-blade](github-martijas--fll-sim/apps-desktop-resources-tools-dozer-blade.tdl.yaml) | 44 | 98% | 10 | has errors |
 | [apps-desktop-resources-tools-lift-arm](github-martijas--fll-sim/apps-desktop-resources-tools-lift-arm.tdl.yaml) | 33 | 97% | 4 | has errors |
 | GitHub mrubens/fll-practice | | | | |
-| [models-advanced-driving-base](github-mrubens--fll-practice/models-advanced-driving-base.tdl.yaml) | 168 | 98% | 126 | has errors |
+| [models-advanced-driving-base](github-mrubens--fll-practice/models-advanced-driving-base.tdl.yaml) | 168 | 98% | 4 | has errors |
 | [models-driving-base-wheels](github-mrubens--fll-practice/models-driving-base-wheels.tdl.yaml) | 57 | 93% | 2 | has errors |
 | [models-m01-stand](github-mrubens--fll-practice/models-m01-stand.tdl.yaml) | 44 | 86% | 2 | has errors |
 | [models-m01](github-mrubens--fll-practice/models-m01.tdl.yaml) | 84 | 82% | 0 | connected |
-| [models-m02](github-mrubens--fll-practice/models-m02.tdl.yaml) | 180 | 18% | 0 | mostly placed |
+| [models-m02](github-mrubens--fll-practice/models-m02.tdl.yaml) | 66 | 48% | 0 | mostly placed |
 | [models-m03](github-mrubens--fll-practice/models-m03.tdl.yaml) | 133 | 93% | 0 | connected |
-| [models-m04](github-mrubens--fll-practice/models-m04.tdl.yaml) | 110 | 42% | 0 | mostly placed |
+| [models-m04](github-mrubens--fll-practice/models-m04.tdl.yaml) | 65 | 71% | 0 | connected |
 | [models-m05](github-mrubens--fll-practice/models-m05.tdl.yaml) | 77 | 96% | 13 | has errors |
-| [models-m06-07](github-mrubens--fll-practice/models-m06-07.tdl.yaml) | 311 | 33% | 0 | mostly placed |
-| [models-m08-09](github-mrubens--fll-practice/models-m08-09.tdl.yaml) | 464 | 25% | 2 | has errors |
+| [models-m06-07](github-mrubens--fll-practice/models-m06-07.tdl.yaml) | 231 | 44% | 0 | mostly placed |
+| [models-m08-09](github-mrubens--fll-practice/models-m08-09.tdl.yaml) | 464 | 25% | 0 | mostly placed |
 | [models-m11](github-mrubens--fll-practice/models-m11.tdl.yaml) | 110 | 14% | 0 | mostly placed |
-| [models-m12](github-mrubens--fll-practice/models-m12.tdl.yaml) | 116 | 30% | 2 | has errors |
+| [models-m12](github-mrubens--fll-practice/models-m12.tdl.yaml) | 93 | 38% | 2 | has errors |
 | [models-m13](github-mrubens--fll-practice/models-m13.tdl.yaml) | 143 | 52% | 0 | mostly placed |
 | [models-m14](github-mrubens--fll-practice/models-m14.tdl.yaml) | 133 | 89% | 0 | connected |
 | [models-m15](github-mrubens--fll-practice/models-m15.tdl.yaml) | 249 | 70% | 0 | mostly placed |
-| [models-src-advanced-driving-base](github-mrubens--fll-practice/models-src-advanced-driving-base.tdl.yaml) | 168 | 98% | 126 | has errors |
+| [models-src-advanced-driving-base](github-mrubens--fll-practice/models-src-advanced-driving-base.tdl.yaml) | 168 | 98% | 4 | has errors |
 | [models-src-advanced-wheels](github-mrubens--fll-practice/models-src-advanced-wheels.tdl.yaml) | 2 | 0% | 0 | mostly placed |
 | [models-src-arm-fixed](github-mrubens--fll-practice/models-src-arm-fixed.tdl.yaml) | 11 | 91% | 0 | connected |
 | [models-src-arm-moving](github-mrubens--fll-practice/models-src-arm-moving.tdl.yaml) | 10 | 90% | 4 | has errors |
@@ -396,7 +401,7 @@ Generated from `import-report.json` on November 25, 2026. 439 distinct models af
 | [scripts-assets-fll-field-obstacle](github-telemarkfirst--telemarkfirst.github.io/scripts-assets-fll-field-obstacle.tdl.yaml) | 10 | 0% | 0 | mostly placed |
 | [scripts-assets-fll-field-target-base](github-telemarkfirst--telemarkfirst.github.io/scripts-assets-fll-field-target-base.tdl.yaml) | 15 | 93% | 0 | connected |
 | [scripts-assets-fll-field-target-lever](github-telemarkfirst--telemarkfirst.github.io/scripts-assets-fll-field-target-lever.tdl.yaml) | 4 | 0% | 0 | mostly placed |
-| [scripts-assets-fll-practice-robot-parts](github-telemarkfirst--telemarkfirst.github.io/scripts-assets-fll-practice-robot-parts.tdl.yaml) | 3792 | 4% | 3657 | has errors |
+| [scripts-assets-fll-practice-robot-parts](github-telemarkfirst--telemarkfirst.github.io/scripts-assets-fll-practice-robot-parts.tdl.yaml) | 3792 | 4% | 211 | has errors |
 | [scripts-assets-fll-practice-robot](github-telemarkfirst--telemarkfirst.github.io/scripts-assets-fll-practice-robot.tdl.yaml) | 247 | 98% | 2 | has errors |
 | GitHub tools-for-fll/VirtualSpike | | | | |
 | [models-2024-anna](github-tools-for-fll--VirtualSpike/models-2024-anna.tdl.yaml) | 16 | 62% | 1 | has errors |
@@ -416,7 +421,7 @@ Generated from `import-report.json` on November 25, 2026. 439 distinct models af
 | [models-2024-noah](github-tools-for-fll--VirtualSpike/models-2024-noah.tdl.yaml) | 16 | 62% | 1 | has errors |
 | [models-2024-pedestal](github-tools-for-fll--VirtualSpike/models-2024-pedestal.tdl.yaml) | 50 | 98% | 0 | connected |
 | [models-2024-precision](github-tools-for-fll--VirtualSpike/models-2024-precision.tdl.yaml) | 1 | 0% | 0 | mostly placed |
-| [models-2024-sam](github-tools-for-fll--VirtualSpike/models-2024-sam.tdl.yaml) | 17 | 59% | 2 | has errors |
+| [models-2024-sam](github-tools-for-fll--VirtualSpike/models-2024-sam.tdl.yaml) | 17 | 59% | 1 | has errors |
 | [models-2024-scenechange](github-tools-for-fll--VirtualSpike/models-2024-scenechange.tdl.yaml) | 164 | 77% | 7 | has errors |
 | [models-2024-stage](github-tools-for-fll--VirtualSpike/models-2024-stage.tdl.yaml) | 228 | 86% | 1 | has errors |
 | [models-2024-statue](github-tools-for-fll--VirtualSpike/models-2024-statue.tdl.yaml) | 129 | 86% | 7 | has errors |
@@ -446,9 +451,9 @@ Generated from `import-report.json` on November 25, 2026. 439 distinct models af
 | [models-2026-forum1](github-tools-for-fll--VirtualSpike/models-2026-forum1.tdl.yaml) | 32 | 94% | 0 | connected |
 | [models-2026-forum2](github-tools-for-fll--VirtualSpike/models-2026-forum2.tdl.yaml) | 25 | 96% | 0 | connected |
 | [models-2026-heavylifting](github-tools-for-fll--VirtualSpike/models-2026-heavylifting.tdl.yaml) | 41 | 46% | 0 | mostly placed |
-| [models-2026-mapreveal](github-tools-for-fll--VirtualSpike/models-2026-mapreveal.tdl.yaml) | 77 | 8% | 2 | has errors |
+| [models-2026-mapreveal](github-tools-for-fll--VirtualSpike/models-2026-mapreveal.tdl.yaml) | 75 | 8% | 2 | has errors |
 | [models-2026-mineshaftexplorer](github-tools-for-fll--VirtualSpike/models-2026-mineshaftexplorer.tdl.yaml) | 353 | 5% | 0 | mostly placed |
-| [models-2026-salvageoperation](github-tools-for-fll--VirtualSpike/models-2026-salvageoperation.tdl.yaml) | 139 | 93% | 4 | has errors |
+| [models-2026-salvageoperation](github-tools-for-fll--VirtualSpike/models-2026-salvageoperation.tdl.yaml) | 139 | 93% | 7 | has errors |
 | [models-2026-silo](github-tools-for-fll--VirtualSpike/models-2026-silo.tdl.yaml) | 126 | 70% | 0 | mostly placed |
 | [models-2026-sitemarker](github-tools-for-fll--VirtualSpike/models-2026-sitemarker.tdl.yaml) | 4 | 25% | 0 | mostly placed |
 | [models-2026-statuerebuild](github-tools-for-fll--VirtualSpike/models-2026-statuerebuild.tdl.yaml) | 62 | 82% | 3 | has errors |
@@ -458,12 +463,12 @@ Generated from `import-report.json` on November 25, 2026. 439 distinct models af
 | [models-2026-wholivedhere](github-tools-for-fll--VirtualSpike/models-2026-wholivedhere.tdl.yaml) | 160 | 81% | 2 | has errors |
 | [models-default](github-tools-for-fll--VirtualSpike/models-default.tdl.yaml) | 58 | 98% | 0 | connected |
 | LDraw Official Model Repository | | | | |
-| [31313-1-spike3r](ldraw-omr/31313-1-spike3r.tdl.yaml) | 3358 | 9% | 14 | has errors |
-| [31313-1-track3r](ldraw-omr/31313-1-track3r.tdl.yaml) | 5089 | 3% | 14 | has errors |
+| [31313-1-spike3r](ldraw-omr/31313-1-spike3r.tdl.yaml) | 378 | 77% | 14 | has errors |
+| [31313-1-track3r](ldraw-omr/31313-1-track3r.tdl.yaml) | 169 | 85% | 14 | has errors |
 | [40413-1](ldraw-omr/40413-1.tdl.yaml) | 360 | 3% | 8 | has errors |
 | [51515-1-blast](ldraw-omr/51515-1-blast.tdl.yaml) | 459 | 61% | 29 | has errors |
-| [8527-1-basket-tri-bot](ldraw-omr/8527-1-basket-tri-bot.tdl.yaml) | 179 | 0% | 980 | has errors |
-| [8527-1-quickdraw-tri-bot](ldraw-omr/8527-1-quickdraw-tri-bot.tdl.yaml) | 179 | 0% | 972 | has errors |
-| [8527-1-tri-bot-base](ldraw-omr/8527-1-tri-bot-base.tdl.yaml) | 97 | 0% | 2360 | has errors |
-| [8527-1-tri-bot](ldraw-omr/8527-1-tri-bot.tdl.yaml) | 230 | 0% | 2004 | has errors |
-| [8527-1-whacker-tri-bot](ldraw-omr/8527-1-whacker-tri-bot.tdl.yaml) | 167 | 0% | 972 | has errors |
+| [8527-1-basket-tri-bot](ldraw-omr/8527-1-basket-tri-bot.tdl.yaml) | 179 | 91% | 20 | has errors |
+| [8527-1-quickdraw-tri-bot](ldraw-omr/8527-1-quickdraw-tri-bot.tdl.yaml) | 179 | 63% | 12 | has errors |
+| [8527-1-tri-bot-base](ldraw-omr/8527-1-tri-bot-base.tdl.yaml) | 97 | 90% | 14 | has errors |
+| [8527-1-tri-bot](ldraw-omr/8527-1-tri-bot.tdl.yaml) | 230 | 63% | 12 | has errors |
+| [8527-1-whacker-tri-bot](ldraw-omr/8527-1-whacker-tri-bot.tdl.yaml) | 167 | 56% | 12 | has errors |

@@ -77,8 +77,6 @@ parts:
   p24866_5: {part: ldraw:24866, color: bright-light-orange}
   plate_2x2_jumper_1: {part: plate-2x2-jumper, color: red}
   p4697b_1: {part: ldraw:4697b, color: light-bluish-gray}
-  p27965k01_1: {part: ldraw:27965k01, color: pearl-silver}
-  p27965k01_2: {part: ldraw:27965k01, color: pearl-silver}
   p_flexiblesubmodel_rope_co_1: {part: ldraw:__flexiblesubmodel_rope co, color: pearl-silver}
 
 anchor: p3958_1
@@ -166,7 +164,5 @@ connect:
   - {place: p24866_5, pose: {pos: [11.5, -1.75, -0.5], rot: [0, -0, 0]}}
   - {place: plate_2x2_jumper_1, pose: {pos: [13, -2.15, 2], rot: [0, -0, 0]}}
   - {place: p4697b_1, pose: {pos: [13, -2.603, 2], rot: [0, -0, 0]}}
-  - {place: p27965k01_1, pose: {pos: [13, -2.603, 1.6], rot: [0, -0, 180]}}
-  - {place: p27965k01_2, pose: {pos: [13, -2.602, 2.4], rot: [0, -0, 180]}}
   - {place: p_flexiblesubmodel_rope_co_1, pose: {pos: [13, -13.103, 1.6], rot: [90, -0, 90]}}
   - {place: p3958_1, pose: {pos: [5.5, -1.35, -0], rot: [0, -0, 0]}}

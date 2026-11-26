@@ -50,7 +50,7 @@ parts:
   pin_friction_22: {part: pin-friction, color: black}
   pin_friction_23: {part: pin-friction, color: black}
   pin_friction_24: {part: pin-friction, color: black}
-  p54696p01_1: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_1: {part: spike-medium-motor, color: white}
   beam_11_5: {part: beam-11, color: dark-bluish-gray}
   pin_friction_25: {part: pin-friction, color: black}
   beam_11_6: {part: beam-11, color: dark-bluish-gray}
@@ -333,7 +333,7 @@ connect:
   - {insert: brick_2x4_1.stud[7], into: p3007_4.antistud[10], at: 0.1, flip: false}
   - {insert: brick_2x4_1.stud[8], into: p3007_4.antistud[9], at: 0.1, flip: false}
   - {insert: axle_8_1.axle, into: frame_11x15_3.hole[7], at: 1.5, flip: true}
-  - {insert: axle_8_1.axle, into: p54696p01_1.hole[7], at: 0.5, flip: false}
+  - {insert: axle_8_1.axle, into: spike_medium_motor_1.output, at: 0.5, flip: false}
   - {insert: axle_8_1.axle, into: bush_1.hole[1], at: 7, flip: true, spin: 270}
   - {insert: axle_8_1.axle, into: bush_2.hole[1], at: 5, flip: true, spin: 270}
   - {insert: axle_8_1.axle, into: bush_3.hole[1], at: 2.5, flip: true, spin: 270}
@@ -389,18 +389,18 @@ connect:
   - {insert: pin_friction_17.a, into: frame_11x15_3.hole[34], at: 0.5, flip: true, angle: 270}
   - {insert: pin_friction_20.a, into: frame_11x15_3.hole[35], at: 0.5, flip: true, angle: 270}
   - {insert: pin_with_hole_5.pin, into: frame_11x15_3.hole[14], at: 0.5, flip: false}
-  - {insert: pin_friction_25.b, into: p54696p01_1.hole[5], at: 0.5, flip: true, angle: 270}
-  - {insert: pin_friction_26.b, into: p54696p01_1.hole[2], at: 0.5, flip: true, angle: 270}
-  - {insert: pin_3_friction_3.c, into: p54696p01_1.hole[16], at: 0.5, flip: true, angle: 270}
-  - {insert: pin_3_friction_4.c, into: p54696p01_1.hole[14], at: 0.5, flip: true, angle: 270}
-  - {insert: pin_3_friction_5.c, into: p54696p01_1.hole[23], at: 0.5, flip: true, angle: 270}
-  - {insert: pin_3_friction_6.c, into: p54696p01_1.hole[18], at: 0.5, flip: true, angle: 270}
-  - {insert: pin_friction_29.b, into: p54696p01_1.hole[3], at: 0.5, flip: true, angle: 270}
-  - {insert: pin_friction_30.b, into: p54696p01_1.hole[1], at: 0.5, flip: true, angle: 270}
-  - {insert: pin_3_friction_7.c, into: p54696p01_1.hole[15], at: 0.5, flip: true, angle: 270}
-  - {insert: pin_3_friction_8.c, into: p54696p01_1.hole[13], at: 0.5, flip: true, angle: 270}
-  - {insert: pin_3_friction_9.c, into: p54696p01_1.hole[21], at: 0.5, flip: true, angle: 270}
-  - {insert: pin_3_friction_10.c, into: p54696p01_1.hole[17], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_25.b, into: spike_medium_motor_1.right[2], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_26.b, into: spike_medium_motor_1.right[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_3.c, into: spike_medium_motor_1.right[4], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_4.c, into: spike_medium_motor_1.right[3], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_5.c, into: spike_medium_motor_1.right[6], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_6.c, into: spike_medium_motor_1.right[5], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_29.b, into: spike_medium_motor_1.left[2], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_30.b, into: spike_medium_motor_1.left[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_7.c, into: spike_medium_motor_1.left[4], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_8.c, into: spike_medium_motor_1.left[3], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_9.c, into: spike_medium_motor_1.left[6], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_10.c, into: spike_medium_motor_1.left[5], at: 0.5, flip: true, angle: 270}
   - {insert: pin_with_hole_3.pin, into: frame_11x15_4.hole[38], at: 0.5, flip: true}
   - {insert: pin_with_hole_4.pin, into: frame_11x15_4.hole[48], at: 0.5, flip: true}
   - {insert: pin_with_hole_6.pin, into: frame_11x15_4.hole[14], at: 0.5, flip: true}

@@ -88,29 +88,6 @@ parts:
   p35480_2: {part: ldraw:35480, color: black}
   p77845_5: {part: ldraw:77845, color: red}
   p30043_1: {part: ldraw:30043, color: black}
-  p60169k01_1: {part: ldraw:60169k01, color: light-bluish-gray}
-  p60169k02_1: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k02_2: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k02_3: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k02_4: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k02_5: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k02_6: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k02_7: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k02_8: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k02_9: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k02_10: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k02_11: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k02_12: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k02_13: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k02_14: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k02_15: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k02_16: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k02_17: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k02_18: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k02_19: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k02_20: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k02_21: {part: ldraw:60169k02, color: light-bluish-gray}
-  p60169k01_2: {part: ldraw:60169k01, color: light-bluish-gray}
   angle_connector_1_2: {part: angle-connector-1, color: red}
   axle_4_2: {part: axle-4, color: black}
   plate_2x2_round_axle_2: {part: plate-2x2-round-axle, color: green}
@@ -273,29 +250,6 @@ connect:
   - {place: p35480_2, pose: {pos: [-4.5, -5.8, -3.4], rot: [90, -0, -90]}}
   - {place: p77845_5, pose: {pos: [0, -10.3, -2.6], rot: [90, -0, 180]}}
   - {place: p30043_1, pose: {pos: [0, -10.3, -3.4], rot: [90, -0, 180]}}
-  - {place: p60169k01_1, pose: {pos: [0, -8.8, -1.5], rot: [121.585, -79.6091, 180]}}
-  - {place: p60169k02_1, pose: {pos: [-0.735, -7.707, -1.624], rot: [-173.997, -3.3422, -150.981]}}
-  - {place: p60169k02_2, pose: {pos: [-1.04, -7.149, -1.693], rot: [-62.0864, -82.7025, 90]}}
-  - {place: p60169k02_3, pose: {pos: [-1.333, -6.587, -1.768], rot: [-172.973, -3.5144, -153.561]}}
-  - {place: p60169k02_4, pose: {pos: [-1.608, -6.028, -1.848], rot: [-64.6317, -81.4939, 90]}}
-  - {place: p60169k02_5, pose: {pos: [-1.882, -5.438, -1.94], rot: [-171.406, -3.8015, -156.31]}}
-  - {place: p60169k02_6, pose: {pos: [-2.133, -4.861, -2.041], rot: [-67.5304, -79.3579, 90]}}
-  - {place: p60169k02_7, pose: {pos: [-2.364, -4.289, -2.157], rot: [-168.087, -4.4449, -159.827]}}
-  - {place: p60169k02_8, pose: {pos: [-2.58, -3.69, -2.314], rot: [-72.5093, -72.232, 90]}}
-  - {place: p60169k02_9, pose: {pos: [-2.677, -3.218, -2.669], rot: [-62.059, 19.8525, -169.792]}}
-  - {place: p60169k02_10, pose: {pos: [-2.429, -3.767, -2.871], rot: [-111.242, 77.7957, 90]}}
-  - {place: p60169k02_11, pose: {pos: [-2.205, -4.361, -2.968], rot: [-7.1649, 2.562, -160.413]}}
-  - {place: p60169k02_12, pose: {pos: [-1.989, -4.978, -3.037], rot: [-108.846, 84.4428, 90]}}
-  - {place: p60169k02_13, pose: {pos: [-1.785, -5.585, -3.088], rot: [-4.1644, 1.3695, -161.828]}}
-  - {place: p60169k02_14, pose: {pos: [-1.589, -6.187, -3.129], rot: [-107.769, 86.3757, 90]}}
-  - {place: p60169k02_15, pose: {pos: [-1.4, -6.786, -3.163], rot: [-2.8607, 0.8939, -162.678]}}
-  - {place: p60169k02_16, pose: {pos: [-1.208, -7.405, -3.193], rot: [-106.998, 87.4374, 90]}}
-  - {place: p60169k02_17, pose: {pos: [-1.018, -8.034, -3.218], rot: [-2.0517, 0.6131, -163.321]}}
-  - {place: p60169k02_18, pose: {pos: [-0.831, -8.664, -3.24], rot: [-106.389, 88.1881, 90]}}
-  - {place: p60169k02_19, pose: {pos: [-0.665, -9.231, -3.256], rot: [-1.5186, 0.4412, -163.805]}}
-  - {place: p60169k02_20, pose: {pos: [-0.476, -9.888, -3.273], rot: [-105.878, 88.5965, 90]}}
-  - {place: p60169k02_21, pose: {pos: [-0.312, -10.465, -3.285], rot: [-1.1116, 0.3151, -164.222]}}
-  - {place: p60169k01_2, pose: {pos: [0, -11.3, -3.3], rot: [-89.0202, -0, 15.64]}}
   - {place: angle_connector_1_2, pose: {pos: [-9, -5.1, -0.7], rot: [41.0021, 90, 0]}}
   - {place: axle_4_2, pose: {pos: [-10.887, -3.46, -0.7], rot: [180, -0, 138.998]}}
   - {place: plate_2x2_round_axle_2, pose: {pos: [-10.434, -3.853, -0.7], rot: [131.002, 90, 0]}}

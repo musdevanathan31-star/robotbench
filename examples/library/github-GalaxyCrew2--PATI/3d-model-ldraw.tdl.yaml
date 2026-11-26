@@ -2,11 +2,11 @@ tdl: 0.1
 name: LDraw
 
 parts:
-  p54675_1: {part: ldraw:54675, color: medium-azure}
+  spike_large_motor_1: {part: spike-large-motor, color: medium-azure}
   axle_3_1: {part: axle-3, color: yellow}
   pin_3_friction_1: {part: pin-3-friction, color: blue}
   pin_3_friction_2: {part: pin-3-friction, color: blue}
-  p54675_2: {part: ldraw:54675, color: medium-azure}
+  spike_large_motor_2: {part: spike-large-motor, color: medium-azure}
   p4459_1: {part: ldraw:4459, color: black}
   p4459_2: {part: ldraw:4459, color: black}
   p4459_3: {part: ldraw:4459, color: black}
@@ -103,7 +103,7 @@ parts:
   pin_3_friction_8: {part: pin-3-friction, color: blue}
   frame_7x11_1: {part: frame-7x11, color: magenta}
   frame_7x11_2: {part: frame-7x11, color: magenta}
-  p54696_1: {part: ldraw:54696, color: medium-azure}
+  spike_medium_motor_1: {part: spike-medium-motor, color: medium-azure}
   p4459_33: {part: ldraw:4459, color: black}
   p4459_34: {part: ldraw:4459, color: black}
   p4459_35: {part: ldraw:4459, color: black}
@@ -208,28 +208,28 @@ parts:
   pin_3_friction_16: {part: pin-3-friction, color: blue}
   p4459_72: {part: ldraw:4459, color: black}
 
-anchor: p54675_2
+anchor: spike_large_motor_2
 
 connect:
-  - {insert: axle_3_1.axle, into: p54675_2.hole[11], at: 2.5, flip: false, spin: 90}
-  - {insert: pin_3_friction_1.c, into: p54675_2.hole[29], at: 0.5, flip: true, angle: 180}
-  - {insert: pin_3_friction_2.c, into: p54675_2.hole[21], at: 0.5, flip: true, angle: 180}
-  - {insert: p4459_1.b, into: p54675_2.hole[35], at: 0.5, flip: true}
-  - {insert: p4459_3.b, into: p54675_2.hole[18], at: 0.5, flip: true}
-  - {insert: pin_3_friction_3.a, into: p54675_2.hole[20], at: 0.5, flip: false}
-  - {insert: p4459_7.a, into: p54675_2.hole[30], at: 0.5, flip: false, angle: 90}
-  - {insert: p4459_8.a, into: p54675_2.hole[28], at: 0.5, flip: false, angle: 90}
-  - {insert: p4459_9.a, into: p54675_2.hole[13], at: 0.5, flip: false, angle: 90}
-  - {insert: p4459_10.a, into: p54675_2.hole[22], at: 0.5, flip: false, angle: 90}
-  - {insert: p4459_11.a, into: p54675_2.hole[7], at: 0.5, flip: false, angle: 90}
-  - {insert: axle_3_2.axle, into: p54675_2.hole[10], at: 0.5, flip: false, spin: 90}
-  - {insert: p4459_21.a, into: p54675_2.hole[33], at: 0.5, flip: false, angle: 90}
-  - {insert: p4459_29.b, into: p54675_2.hole[15], at: 0.5, flip: true, angle: 90}
-  - {insert: p4459_30.b, into: p54675_2.hole[24], at: 0.5, flip: true, angle: 90}
-  - {insert: p4459_31.b, into: p54675_2.hole[32], at: 0.5, flip: true, angle: 90}
-  - {insert: axle_3_1.axle, into: p54675_1.hole[11], at: 0.5, flip: true, spin: 270}
-  - {insert: pin_3_friction_1.a, into: p54675_1.hole[31], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_3_friction_2.a, into: p54675_1.hole[23], at: 0.5, flip: false, angle: 180}
+  - {insert: axle_3_1.axle, into: spike_large_motor_2.output_back, at: 2.5, flip: true, spin: 270}
+  - {insert: pin_3_friction_1.c, into: spike_large_motor_2.bottom[5], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_2.c, into: spike_large_motor_2.bottom[3], at: 0.5, flip: true, angle: 180}
+  - {insert: p4459_1.b, into: spike_large_motor_2.right[7], at: 0.5, flip: true}
+  - {insert: p4459_3.b, into: spike_large_motor_2.right[3], at: 0.5, flip: true}
+  - {insert: pin_3_friction_3.a, into: spike_large_motor_2.top[3], at: 0.5, flip: false}
+  - {insert: p4459_7.a, into: spike_large_motor_2.top[6], at: 0.5, flip: false, angle: 90}
+  - {insert: p4459_8.a, into: spike_large_motor_2.top[5], at: 0.5, flip: false, angle: 90}
+  - {insert: p4459_9.a, into: spike_large_motor_2.top[2], at: 0.5, flip: false, angle: 90}
+  - {insert: p4459_10.a, into: spike_large_motor_2.top[4], at: 0.5, flip: false, angle: 90}
+  - {insert: p4459_11.a, into: spike_large_motor_2.top[1], at: 0.5, flip: false, angle: 90}
+  - {insert: axle_3_2.axle, into: spike_large_motor_2.output, at: 0.5, flip: false, spin: 90}
+  - {insert: p4459_21.a, into: spike_large_motor_2.back[1], at: 0.5, flip: false, angle: 90}
+  - {insert: p4459_29.b, into: spike_large_motor_2.left[3], at: 0.5, flip: true, angle: 90}
+  - {insert: p4459_30.b, into: spike_large_motor_2.left[5], at: 0.5, flip: true, angle: 90}
+  - {insert: p4459_31.b, into: spike_large_motor_2.left[7], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_3_1.axle, into: spike_large_motor_1.output_back, at: 0.5, flip: false, spin: 90}
+  - {insert: pin_3_friction_1.a, into: spike_large_motor_1.bottom[6], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_3_friction_2.a, into: spike_large_motor_1.bottom[4], at: 0.5, flip: false, angle: 180}
   - {insert: p4459_1.a, into: beam_11_1.hole[3], at: 0.5, flip: true, angle: 180}
   - {insert: p4459_3.a, into: beam_11_1.hole[9], at: 0.5, flip: true, angle: 180}
   - {insert: pin_3_friction_3.b, into: beam_3_1.hole[3], at: 0.5, flip: true, angle: 180}
@@ -245,18 +245,18 @@ connect:
   - {insert: p4459_29.a, into: beam_11_4.hole[10], at: 0.5, flip: false, angle: 90}
   - {insert: p4459_30.a, into: beam_11_4.hole[6], at: 0.5, flip: false, angle: 90}
   - {insert: p4459_31.a, into: beam_11_4.hole[4], at: 0.5, flip: false, angle: 90}
-  - {insert: p4459_12.b, into: p54675_1.hole[30], at: 0.5, flip: true, angle: 270}
-  - {insert: p4459_13.b, into: p54675_1.hole[7], at: 0.5, flip: true, angle: 270}
-  - {insert: p4459_14.b, into: p54675_1.hole[28], at: 0.5, flip: true, angle: 270}
-  - {insert: p4459_15.b, into: p54675_1.hole[20], at: 0.5, flip: true, angle: 270}
-  - {insert: p4459_16.b, into: p54675_1.hole[13], at: 0.5, flip: true, angle: 270}
-  - {insert: p4459_4.b, into: p54675_1.hole[15], at: 0.5, flip: true}
-  - {insert: p4459_28.b, into: p54675_1.hole[18], at: 0.5, flip: true, angle: 90}
-  - {insert: axle_3_3.axle, into: p54675_1.hole[10], at: 2.5, flip: true, spin: 270}
-  - {insert: p4459_27.b, into: p54675_1.hole[26], at: 0.5, flip: true, angle: 90}
-  - {insert: p4459_2.b, into: p54675_1.hole[32], at: 0.5, flip: true}
-  - {insert: p4459_26.b, into: p54675_1.hole[35], at: 0.5, flip: true, angle: 90}
-  - {insert: p4459_22.a, into: p54675_1.hole[36], at: 0.5, flip: false, angle: 270}
+  - {insert: p4459_12.b, into: spike_large_motor_1.top[6], at: 0.5, flip: true, angle: 270}
+  - {insert: p4459_13.b, into: spike_large_motor_1.top[1], at: 0.5, flip: true, angle: 270}
+  - {insert: p4459_14.b, into: spike_large_motor_1.top[5], at: 0.5, flip: true, angle: 270}
+  - {insert: p4459_15.b, into: spike_large_motor_1.top[3], at: 0.5, flip: true, angle: 270}
+  - {insert: p4459_16.b, into: spike_large_motor_1.top[2], at: 0.5, flip: true, angle: 270}
+  - {insert: p4459_4.b, into: spike_large_motor_1.left[3], at: 0.5, flip: true}
+  - {insert: p4459_28.b, into: spike_large_motor_1.right[3], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_3_3.axle, into: spike_large_motor_1.output, at: 2.5, flip: true, spin: 270}
+  - {insert: p4459_27.b, into: spike_large_motor_1.right[5], at: 0.5, flip: true, angle: 90}
+  - {insert: p4459_2.b, into: spike_large_motor_1.left[7], at: 0.5, flip: true}
+  - {insert: p4459_26.b, into: spike_large_motor_1.right[7], at: 0.5, flip: true, angle: 90}
+  - {insert: p4459_22.a, into: spike_large_motor_1.back[2], at: 0.5, flip: false, angle: 270}
   - {insert: pin_friction_1.b, into: beam_11_1.hole[11], at: 0.5, flip: true, angle: 270}
   - {insert: p4459_5.b, into: beam_11_1.hole[1], at: 0.5, flip: true, angle: 180}
   - {insert: axle_5_1.axle, into: beam_7_9.hole[6], at: 1.45, flip: true, angle: 130.9}
@@ -366,7 +366,7 @@ connect:
   - {insert: axle_5_3.axle, into: cross_block_1x3_1.hole[3], at: 2.5, flip: true, spin: 90}
   - {insert: axle_5_3.axle, into: bush_half_toothed_1.hole[1], at: 0.75, flip: false, spin: 270}
   - {insert: axle_5_3.axle, into: beam_13_1.hole[7], at: 1.5, flip: false, angle: 180}
-  - {insert: axle_5_3.axle, into: p54696_1.hole[7], at: 4.5, flip: true, spin: 90}
+  - {insert: axle_5_3.axle, into: spike_medium_motor_1.output, at: 4.5, flip: true, spin: 90}
   - {insert: p4459_35.b, into: beam_3x3_block_4.hole[7], at: 0.5, flip: true}
   - {insert: p4459_36.b, into: beam_3x3_block_4.hole[9], at: 0.5, flip: true}
   - {insert: p4459_40.b, into: beam_11_5.hole[11], at: 0.5, flip: false}
@@ -392,8 +392,8 @@ connect:
   - {insert: axle_5_5.axle, into: bush_half_toothed_10.hole[1], at: 0.242, flip: false, spin: 180}
   - {insert: axle_5_5.axle, into: bush_3.hole[1], at: 2.5, flip: true, spin: 90}
   - {insert: axle_pin_1.axle, into: cross_block_1x3_1.hole[1], at: 0.5, flip: true, spin: 90}
-  - {insert: p4459_37.b, into: p54696_1.hole[18], at: 0.5, flip: true, angle: 180}
-  - {insert: p4459_38.a, into: p54696_1.hole[17], at: 0.5, flip: false, angle: 180}
+  - {insert: p4459_37.b, into: spike_medium_motor_1.right[5], at: 0.5, flip: true, angle: 180}
+  - {insert: p4459_38.a, into: spike_medium_motor_1.left[5], at: 0.5, flip: false, angle: 180}
   - {insert: p4459_37.a, into: beam_3x3_block_4.hole[1], at: 0.5, flip: false}
   - {insert: p4459_41.a, into: beam_11_5.hole[8], at: 0.5, flip: true}
   - {insert: p4459_42.a, into: beam_11_5.hole[4], at: 0.5, flip: true}
@@ -478,4 +478,4 @@ connect:
   - {place: bush_half_toothed_8, pose: {pos: [-88.065, 13.686, 45.5], rot: [90, -0, 90]}}
   - {place: spike_distance_sensor_1, pose: {pos: [-78.9, 5.685, 46.5], rot: [0, -0, 0]}}
   - {place: spike_distance_sensor_2, pose: {pos: [-86.4, 6.685, 48.5], rot: [-90, -0, -90.0001]}}
-  - {place: p54675_2, pose: {pos: [-76.9, 11.7, 65.5], rot: [180, -0, -90]}}
+  - {place: spike_large_motor_2, pose: {pos: [-76.9, 11.7, 65.5], rot: [180, -0, -90]}}

@@ -32,7 +32,7 @@ parts:
   pin_3_friction_2: {part: pin-3-friction, color: black}
   p4263_1: {part: ldraw:4263, color: light-bluish-gray}
   pin_3_friction_3: {part: pin-3-friction, color: black}
-  p54696p01_1: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_1: {part: spike-medium-motor, color: white}
   pin_3_friction_4: {part: pin-3-friction, color: black}
   pin_3_friction_5: {part: pin-3-friction, color: black}
   axle_8_1: {part: axle-8, color: black}
@@ -67,14 +67,14 @@ connect:
   - {insert: axle_11_1.axle, into: beam_15_5.hole[10], at: 1.15, flip: true, angle: 180}
   - {insert: axle_12_1.axle, into: beam_13_1.hole[1], at: 11.35, flip: true, angle: 180}
   - {insert: axle_12_2.axle, into: beam_13_1.hole[13], at: 11.35, flip: true, angle: 180}
-  - {insert: pin_3_friction_1.a, into: p54696p01_1.hole[9], at: 0.5, flip: false}
+  - {insert: pin_3_friction_1.a, into: spike_medium_motor_1.bottom[2], at: 0.5, flip: false}
   - {insert: pin_3_friction_1.b, into: plate_2x8_holes_1.hole[2], at: 0.4, flip: true, angle: 90}
   - {insert: pin_3_friction_2.b, into: plate_2x8_holes_1.hole[6], at: 0.4, flip: true, angle: 90}
-  - {insert: pin_3_friction_5.a, into: p54696p01_1.hole[11], at: 1, flip: false}
+  - {insert: pin_3_friction_5.a, into: spike_medium_motor_1.bottom[3], at: 1, flip: false}
   - {insert: pin_3_friction_5.b, into: plate_2x8_holes_1.hole[4], at: 0.9, flip: true, angle: 90}
   - {insert: axle_8_1.axle, into: plate_2x8_holes_1.hole[3], at: 4.9, flip: true, angle: 180}
-  - {insert: axle_8_1.axle, into: p54696p01_1.hole[7], at: 1, flip: true, spin: 90}
-  - {insert: axle_8_1.axle, into: p54696p01_1.hole[10], at: 4, flip: true, spin: 90}
+  - {insert: axle_8_1.axle, into: spike_medium_motor_1.output, at: 1, flip: true, spin: 90}
+  - {insert: axle_8_1.axle, into: spike_medium_motor_1.output_back, at: 4, flip: false, spin: 270}
   - {insert: axle_8_1.axle, into: beam_thin_3_1.hole[1], at: 7, flip: true, spin: 135}
   - {insert: axle_11_1.axle, into: plate_2x8_holes_1.hole[7], at: 0.55, flip: true, angle: 180}
   - {insert: axle_11_1.axle, into: beam_thin_3_2.hole[1], at: 2.65, flip: true, spin: 135}

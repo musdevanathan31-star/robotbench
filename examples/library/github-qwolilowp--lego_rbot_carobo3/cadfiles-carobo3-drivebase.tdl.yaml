@@ -2,8 +2,8 @@ tdl: 0.1
 name: carobo3_drivebase
 
 parts:
-  p54696p01_1: {part: ldraw:54696p01, color: black}
-  p54696p01_2: {part: ldraw:54696p01, color: black}
+  spike_medium_motor_1: {part: spike-medium-motor, color: black}
+  spike_medium_motor_2: {part: spike-medium-motor, color: black}
   pin_friction_2_1: {part: pin-friction-2, color: blue}
   pin_friction_2_2: {part: pin-friction-2, color: blue}
   pin_friction_2_3: {part: pin-friction-2, color: blue}
@@ -282,8 +282,8 @@ connect:
   - {insert: pin_friction_2_71.a, into: p45601_1.hole[3], at: 0.566, flip: false}
   - {insert: pin_friction_2_70.a, into: p45601_1.hole[8], at: 0.566, flip: false}
   - {insert: pin_friction_2_72.a, into: p45601_1.hole[5], at: 0.566, flip: false}
-  - {place: p54696p01_1, pose: {pos: [2.432, -5.784, 1.135], rot: [180, -0, -90]}}
-  - {place: p54696p01_2, pose: {pos: [-1.683, -5.784, 1.135], rot: [180, -0, 90]}}
+  - {place: spike_medium_motor_1, pose: {pos: [2.432, -5.784, 1.135], rot: [180, -0, -90]}}
+  - {place: spike_medium_motor_2, pose: {pos: [-1.683, -5.784, 1.135], rot: [180, -0, 90]}}
   - {place: pin_friction_2_1, pose: {pos: [-2.616, -7.348, 2.145], rot: [0, -0, -90]}}
   - {place: pin_friction_2_2, pose: {pos: [-0.656, -7.356, 2.145], rot: [0, -0, -90]}}
   - {place: pin_friction_2_3, pose: {pos: [1.372, -7.333, 2.145], rot: [0, -0, -90]}}

@@ -25,7 +25,7 @@ AXIS_TOL = 0.999
 # 1.0 and 1.5 LDU were tried on 181 library models: they join a few more parts in
 # hand-placed models but leave more loops the solver can't close, so 0.6 stays.
 POS_TOL = 0.6
-STATION_TOL = 0.1  # studs
+STATION_TOL = 0.05  # studs; 0.1 joined pins that sat 2 LDU short and left loops open
 
 # Flexible parts that editors draw as hundreds of short segments: hoses, strings, chains
 # and cables. Each segment would become a loose part, so the import leaves them out.
@@ -151,7 +151,8 @@ def find_links(cat: Catalog, pieces: list[Piece]) -> list[Link]:
             dots = np.abs(f_ax @ max_)
             span = mc.studs * cn.STUD
             near = (off_all <= POS_TOL) & (dots >= AXIS_TOL)
-            near &= (along_all >= -STATION_TOL * cn.STUD) & (along_all <= span + STATION_TOL * cn.STUD)
+            slack = STATION_TOL * cn.STUD
+            near &= (along_all >= -slack) & (along_all <= span + slack)
         for i in np.flatnonzero(near):
             fp, fc, fcen, fax, fref = females[i]
             if fp is mp:
@@ -227,8 +228,12 @@ def to_tdl(
     lines = ["tdl: 0.1", f"name: {name}", "", "parts:"]
     for p in pieces:
         c = colors.colors.get(p.color)
-        col = color_key(c.name) if c else p.color
-        lines.append(f"  {p.id}: {{part: {p.part}, color: {col}}}")
+        if c is None:
+            # Editor-specific codes (Studio's negative ones, for example) aren't LDraw
+            # colors, so the part keeps its catalog default.
+            lines.append(f"  {p.id}: {{part: {p.part}}}")
+        else:
+            lines.append(f"  {p.id}: {{part: {p.part}, color: {color_key(c.name)}}}")
     lines += ["", f"anchor: {anchor}", "", "connect:"]
     for ln in order:
         opts = [f"at: {_fmt(ln.station)}", f"flip: {'true' if ln.sigma < 0 else 'false'}"]

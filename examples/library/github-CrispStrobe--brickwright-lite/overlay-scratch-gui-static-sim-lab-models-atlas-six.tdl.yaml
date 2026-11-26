@@ -555,7 +555,7 @@ parts:
   p92693c01_1: {part: ldraw:92693c01, color: light-bluish-gray}
   p92695_1: {part: ldraw:92695, color: orange}
   p92696_1: {part: ldraw:92696, color: dark-bluish-gray}
-  p54696p01_1: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_1: {part: spike-medium-motor, color: white}
   axle_3_1: {part: axle-3, color: light-bluish-gray}
   p4265c_1: {part: ldraw:4265c, color: light-bluish-gray}
   axle_joiner_ridged_1: {part: axle-joiner-ridged, color: light-bluish-gray}
@@ -576,7 +576,7 @@ parts:
   p92693c01_2: {part: ldraw:92693c01, color: light-bluish-gray}
   p92695_2: {part: ldraw:92695, color: orange}
   p92696_2: {part: ldraw:92696, color: dark-bluish-gray}
-  p54696p01_2: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_2: {part: spike-medium-motor, color: white}
   axle_3_2: {part: axle-3, color: light-bluish-gray}
   p4265c_2: {part: ldraw:4265c, color: light-bluish-gray}
   axle_joiner_ridged_2: {part: axle-joiner-ridged, color: light-bluish-gray}
@@ -597,7 +597,7 @@ parts:
   p92693c01_3: {part: ldraw:92693c01, color: light-bluish-gray}
   p92695_3: {part: ldraw:92695, color: orange}
   p92696_3: {part: ldraw:92696, color: dark-bluish-gray}
-  p54696p01_3: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_3: {part: spike-medium-motor, color: white}
   axle_3_3: {part: axle-3, color: light-bluish-gray}
   p4265c_3: {part: ldraw:4265c, color: light-bluish-gray}
   axle_joiner_ridged_3: {part: axle-joiner-ridged, color: light-bluish-gray}
@@ -618,7 +618,7 @@ parts:
   p92693c01_4: {part: ldraw:92693c01, color: light-bluish-gray}
   p92695_4: {part: ldraw:92695, color: orange}
   p92696_4: {part: ldraw:92696, color: dark-bluish-gray}
-  p54696p01_4: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_4: {part: spike-medium-motor, color: white}
   axle_3_4: {part: axle-3, color: light-bluish-gray}
   p4265c_4: {part: ldraw:4265c, color: light-bluish-gray}
   axle_joiner_ridged_4: {part: axle-joiner-ridged, color: light-bluish-gray}
@@ -639,7 +639,7 @@ parts:
   p92693c01_5: {part: ldraw:92693c01, color: light-bluish-gray}
   p92695_5: {part: ldraw:92695, color: orange}
   p92696_5: {part: ldraw:92696, color: dark-bluish-gray}
-  p54696p01_5: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_5: {part: spike-medium-motor, color: white}
   axle_3_5: {part: axle-3, color: light-bluish-gray}
   p4265c_5: {part: ldraw:4265c, color: light-bluish-gray}
   axle_joiner_ridged_5: {part: axle-joiner-ridged, color: light-bluish-gray}
@@ -660,7 +660,7 @@ parts:
   p92693c01_6: {part: ldraw:92693c01, color: light-bluish-gray}
   p92695_6: {part: ldraw:92695, color: orange}
   p92696_6: {part: ldraw:92696, color: dark-bluish-gray}
-  p54696p01_6: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_6: {part: spike-medium-motor, color: white}
   axle_3_6: {part: axle-3, color: light-bluish-gray}
   p4265c_6: {part: ldraw:4265c, color: light-bluish-gray}
   axle_joiner_ridged_6: {part: axle-joiner-ridged, color: light-bluish-gray}
@@ -1404,7 +1404,7 @@ connect:
   - {place: p92693c01_1, pose: {pos: [20.583, 0.534, -10.541], rot: [156.778, 77.5168, 81.1955]}}
   - {place: p92695_1, pose: {pos: [20.961, -0.887, -10.839], rot: [156.778, 77.5168, 81.1955]}}
   - {place: p92696_1, pose: {pos: [22.533, -6.786, -12.076], rot: [156.778, 77.5168, 81.1955]}}
-  - {place: p54696p01_1, pose: {pos: [19.573, 4.322, -9.746], rot: [66.7775, 77.5168, 81.1955]}}
+  - {place: spike_medium_motor_1, pose: {pos: [19.573, 4.322, -9.746], rot: [66.7775, 77.5168, 81.1955]}}
   - {place: axle_3_1, pose: {pos: [20.33, 1.481, -10.342], rot: [4.9889, 11.4575, -75.0813]}}
   - {place: p4265c_1, pose: {pos: [20.267, 1.718, -10.293], rot: [156.778, 77.5168, 81.1955]}}
   - {place: axle_joiner_ridged_1, pose: {pos: [20.583, 0.534, -10.541], rot: [156.778, 77.5168, 81.1955]}}
@@ -1425,7 +1425,7 @@ connect:
   - {place: p92693c01_2, pose: {pos: [20.417, 0.534, 10.541], rot: [-23.2225, -77.5168, 98.8045]}}
   - {place: p92695_2, pose: {pos: [20.039, -0.887, 10.839], rot: [-23.2225, -77.5168, 98.8045]}}
   - {place: p92696_2, pose: {pos: [18.467, -6.786, 12.076], rot: [-23.2225, -77.5168, 98.8045]}}
-  - {place: p54696p01_2, pose: {pos: [21.427, 4.322, 9.746], rot: [-113.222, -77.5168, 98.8045]}}
+  - {place: spike_medium_motor_2, pose: {pos: [21.427, 4.322, 9.746], rot: [-113.222, -77.5168, 98.8045]}}
   - {place: axle_3_2, pose: {pos: [20.67, 1.481, 10.342], rot: [-175.011, -11.4575, -104.919]}}
   - {place: p4265c_2, pose: {pos: [20.733, 1.718, 10.293], rot: [-23.2225, -77.5168, 98.8045]}}
   - {place: axle_joiner_ridged_2, pose: {pos: [20.417, 0.534, 10.541], rot: [-23.2225, -77.5168, 98.8045]}}
@@ -1446,7 +1446,7 @@ connect:
   - {place: p92693c01_3, pose: {pos: [-4.049, 0.416, 19.497], rot: [-138.661, 74.0104, 142.854]}}
   - {place: p92695_3, pose: {pos: [-3.784, -1.028, 19.186], rot: [-138.661, 74.0104, 142.854]}}
   - {place: p92696_3, pose: {pos: [-2.72, -6.834, 17.939], rot: [-138.661, 74.0104, 142.854]}}
-  - {place: p54696p01_3, pose: {pos: [-4.755, 4.265, 20.324], rot: [131.339, 74.0104, 142.854]}}
+  - {place: spike_medium_motor_3, pose: {pos: [-4.755, 4.265, 20.324], rot: [131.339, 74.0104, 142.854]}}
   - {place: axle_3_3, pose: {pos: [-4.225, 1.378, 19.704], rot: [-10.7176, 11.9361, -79.609]}}
   - {place: p4265c_3, pose: {pos: [-4.27, 1.619, 19.755], rot: [-138.661, 74.0104, 142.854]}}
   - {place: axle_joiner_ridged_3, pose: {pos: [-4.049, 0.416, 19.497], rot: [-138.661, 74.0104, 142.854]}}
@@ -1467,7 +1467,7 @@ connect:
   - {place: p92693c01_4, pose: {pos: [-13.459, 0.534, 14.583], rot: [75.3771, -1.896, 12.3407]}}
   - {place: p92695_4, pose: {pos: [-13.161, -0.887, 14.961], rot: [75.3771, -1.896, 12.3407]}}
   - {place: p92696_4, pose: {pos: [-11.924, -6.786, 16.533], rot: [75.3771, -1.896, 12.3407]}}
-  - {place: p54696p01_4, pose: {pos: [-14.254, 4.322, 13.573], rot: [-14.6229, -1.896, 12.3407]}}
+  - {place: spike_medium_motor_4, pose: {pos: [-14.254, 4.322, 13.573], rot: [-14.6229, -1.896, 12.3407]}}
   - {place: axle_3_4, pose: {pos: [-13.658, 1.481, 14.33], rot: [91.9594, -14.6147, -78.1539]}}
   - {place: p4265c_4, pose: {pos: [-13.707, 1.718, 14.267], rot: [75.3771, -1.896, 12.3407]}}
   - {place: axle_joiner_ridged_4, pose: {pos: [-13.459, 0.534, 14.583], rot: [75.3771, -1.896, 12.3407]}}
@@ -1488,7 +1488,7 @@ connect:
   - {place: p92693c01_5, pose: {pos: [-13.459, 0.534, -14.417], rot: [75.3771, -1.896, 12.3407]}}
   - {place: p92695_5, pose: {pos: [-13.161, -0.887, -14.039], rot: [75.3771, -1.896, 12.3407]}}
   - {place: p92696_5, pose: {pos: [-11.924, -6.786, -12.467], rot: [75.3771, -1.896, 12.3407]}}
-  - {place: p54696p01_5, pose: {pos: [-14.254, 4.322, -15.427], rot: [-14.6229, -1.896, 12.3407]}}
+  - {place: spike_medium_motor_5, pose: {pos: [-14.254, 4.322, -15.427], rot: [-14.6229, -1.896, 12.3407]}}
   - {place: axle_3_5, pose: {pos: [-13.658, 1.481, -14.67], rot: [91.9594, -14.6147, -78.1539]}}
   - {place: p4265c_5, pose: {pos: [-13.707, 1.718, -14.733], rot: [75.3771, -1.896, 12.3407]}}
   - {place: axle_joiner_ridged_5, pose: {pos: [-13.459, 0.534, -14.417], rot: [75.3771, -1.896, 12.3407]}}
@@ -1509,7 +1509,7 @@ connect:
   - {place: p92693c01_6, pose: {pos: [-3.583, 0.534, -19.459], rot: [-23.2225, -77.5168, 98.8045]}}
   - {place: p92695_6, pose: {pos: [-3.961, -0.887, -19.161], rot: [-23.2225, -77.5168, 98.8045]}}
   - {place: p92696_6, pose: {pos: [-5.533, -6.786, -17.924], rot: [-23.2225, -77.5168, 98.8045]}}
-  - {place: p54696p01_6, pose: {pos: [-2.573, 4.322, -20.254], rot: [-113.222, -77.5168, 98.8045]}}
+  - {place: spike_medium_motor_6, pose: {pos: [-2.573, 4.322, -20.254], rot: [-113.222, -77.5168, 98.8045]}}
   - {place: axle_3_6, pose: {pos: [-3.33, 1.481, -19.658], rot: [-175.011, -11.4575, -104.919]}}
   - {place: p4265c_6, pose: {pos: [-3.267, 1.718, -19.707], rot: [-23.2225, -77.5168, 98.8045]}}
   - {place: axle_joiner_ridged_6, pose: {pos: [-3.583, 0.534, -19.459], rot: [-23.2225, -77.5168, 98.8045]}}

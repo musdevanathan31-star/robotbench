@@ -12,7 +12,7 @@ parts:
   pin_friction_5: {part: pin-friction, color: black}
   pin_friction_6: {part: pin-friction, color: black}
   p45601_1: {part: ldraw:45601, color: light-bluish-gray}
-  p54696p01_1: {part: ldraw:54696p01, color: light-bluish-gray}
+  spike_medium_motor_1: {part: spike-medium-motor, color: light-bluish-gray}
   beam_15_2: {part: beam-15, color: dark-bluish-gray}
   beam_15_3: {part: beam-15, color: dark-bluish-gray}
   axle_8_1: {part: axle-8, color: red}
@@ -45,7 +45,7 @@ connect:
   - {insert: pin_3_friction_2.c, into: beam_15_4.hole[15], at: 0.5, flip: true, angle: 270}
   - {insert: axle_8_3.axle, into: beam_15_4.hole[4], at: 3.5, flip: true}
   - {insert: axle_8_4.axle, into: beam_15_4.hole[8], at: 3.5, flip: true}
-  - {insert: axle_8_1.axle, into: p54696p01_1.hole[7], at: 7.5, flip: true, spin: 270}
+  - {insert: axle_8_1.axle, into: spike_medium_motor_1.output, at: 7.5, flip: true, spin: 270}
   - {insert: axle_8_1.axle, into: beam_15_5.hole[6], at: 2.5, flip: true}
   - {insert: axle_8_1.axle, into: gear_8_1.hole[1], at: 6.5, flip: true}
   - {insert: pin_friction_7.a, into: pin_with_hole_3.hole[1], at: 0.5, flip: true, angle: 180}
@@ -60,8 +60,8 @@ connect:
   - {insert: axle_8_3.axle, into: p3648_2.hole[3], at: 5.5, flip: true}
   - {insert: axle_8_4.axle, into: beam_15_5.hole[8], at: 1.5, flip: true}
   - {insert: axle_8_4.axle, into: p3648_3.hole[3], at: 5.5, flip: true}
-  - {insert: pin_friction_2.a, into: p54696p01_1.hole[9], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_friction_3.a, into: p54696p01_1.hole[11], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_2.a, into: spike_medium_motor_1.bottom[2], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_3.a, into: spike_medium_motor_1.bottom[3], at: 0.5, flip: false, angle: 180}
   - {insert: pin_friction_7.b, into: beam_15_2.hole[5], at: 0.5, flip: false}
   - {insert: pin_friction_8.b, into: beam_15_3.hole[5], at: 0.5, flip: false}
   - {insert: pin_friction_2.b, into: beam_15_1.hole[5], at: 0.5, flip: true, angle: 270}
