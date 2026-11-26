@@ -212,3 +212,33 @@ def test_random_changes_reach_the_field_world(ldraw, tmp_path):
     assert a["score"] == 0 and a["passed"]
     assert set(a["waiting_for_physics"]) == {"dusty_mat", "bumpy_mat", "room_light"}
     assert adapter.supported(spec) == adapter.FIELD_SUPPORTED
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_docks_and_variant_change_at_reset(bioglow):
+    """reset takes docks and a variant (SIM-35). Swapping M14 and M15 moves both to the
+    other dock without a rebuild. The taped-tree variant mounts the tree another way, so
+    that reset builds the MuJoCo model again from the files already read."""
+    import time
+
+    w = bioglow
+    model = w.model
+    t = time.perf_counter()
+    w.reset(0, docks={"city": "m15", "farm": "m14"})
+    assert time.perf_counter() - t < 5.0
+    assert w.model is model
+    assert w.pose_of("m15")[:2] == pytest.approx((1280.1, 90.8), abs=0.01)
+    assert w.pose_of("m14")[:2] == pytest.approx((1000.2, 628.2), abs=0.01)
+    assert w.field_state().docks == {"mine": "m13", "city": "m15", "farm": "m14"}
+    w.step(0.1, {})
+    w.reset(0, docks={})
+    assert w.pose_of("m15")[:2] == pytest.approx((1000.2, 628.2), abs=0.01)
+
+    loaded = dict(w._loaded)
+    w.reset(0, variant="tree-taped")
+    assert w.field.setup.variant == "tree-taped" and w._loaded == loaded
+    assert next(o for o in w.field_models() if o.name == "tree").mount == "taped"
+    w.step(0.1, {})
+    w.reset(0, variant="tree-not-taped")
+    assert w.field.setup.variant == "tree-not-taped"

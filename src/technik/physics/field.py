@@ -52,6 +52,15 @@ free joint held by a weld equality that turns off above a force limit, in
 Random changes are drawn at every reset from the reset's seed, and every value is drawn
 in the same order whether its change is on or off, so turning one change on doesn't
 change the values drawn for the others.
+
+Speed. Each mechanism is built with ``BuildOptions.fold_idle``: idle pins and axles go
+into a neighbor's body, and the held-rigid parts of a mission model go into its root body,
+so the BIOGLOW field has 35 MuJoCo bodies instead of about 1,600. Bodies at rest sleep
+(MuJoCo's sleep), and the robot never does. MuJoCo doesn't check two sleeping bodies, or a
+sleeping body and the mat, for contact, so ``data.contact`` leaves those contacts out.
+``awake_data`` and ``contact_geoms`` give all of them, and ``field_state`` reads them.
+Contacts between the robot and the field are read once per hub tick for ``peak_overlap``.
+``reset`` makes a new ``MjData``, so a replay with the same seed matches after a rebuild.
 """
 
 from __future__ import annotations
@@ -135,8 +144,9 @@ class RandomChanges:
 
 
 @dataclass
-class _Owner:
-    """One mechanism in the world: the robot, a mission model or a piece."""
+class Owner:
+    """One mechanism in the world: the robot, a mission model or a piece. Read it, don't
+    change it."""
 
     name: str
     asm: object
@@ -151,6 +161,9 @@ class _Owner:
     outline: dict = field(default_factory=dict)  # body group -> hull points for areas
     root: int = 0  # MuJoCo id of the root body
     bodies: dict = field(default_factory=dict)  # body group -> MuJoCo body id
+
+
+_Owner = Owner
 
 
 def _quat_z(deg: float) -> np.ndarray:
@@ -246,9 +259,18 @@ class FieldWorld(MujocoWorld):
     start: the robot's start pose (x mm, y mm, heading deg) in mat coordinates. The
         middle of the robot's footprint goes to (x, y), and heading turns the robot
         counterclockwise from how it is built in its TDL file. The default is the middle
-        of the mat.
+        of the mat. ``origin_pose`` gives the pose for a start that places the robot
+        file's origin instead.
     setup: the match setup (docks and variant) for an environment folder. The default is
-        the environment's default docks and variant.
+        the environment's default docks and variant. ``reset`` can change it.
+    mat: the floor image the color sensor reads, as a ``Mat`` or an image file the size of
+        the mat. It replaces the environment's mat image. ``set_mat`` changes it later.
+    fold_idle: fold idle bodies into their neighbors and the held-rigid parts of each
+        mission model into its root body (``BuildOptions.fold_idle``).
+    sleep: let bodies at rest sleep, so a field of resting models costs little. MuJoCo
+        wakes a sleeping body when something touches it. Results with sleep differ a
+        little from results without it, so the setting is fixed per world and
+        ``drawn_values`` reports it.
     """
 
     def __init__(
@@ -260,70 +282,111 @@ class FieldWorld(MujocoWorld):
         start: tuple[float, float, float] | None = None,
         realism: Realism | None = None,
         setup=None,
+        mat: Mat | str | Path | None = None,
+        fold_idle: bool = True,
+        sleep: bool = True,
     ):
-        import mujoco
-
         self.field = (
             environment
             if isinstance(environment, FieldEnvironment)
             else load_field_environment(environment, setup)
         )
-        self.mech = _to_mechanism(robot)
-        self.asm = self.mech.asm
         self.base = realism or Realism()
         self.realism = dataclasses.replace(self.base)
         self.changes = changes or RandomChanges()
+        self.fold_idle = bool(fold_idle)
+        self.sleep = bool(sleep)
         mat_w, mat_h = self.field.mat_size_mm
         self.start = start or (mat_w / 2, mat_h / 2, 0.0)
-        mat = None
-        if self.field.mat_image is not None:
-            mat = Mat.load(self.field.mat_image, (mat_w, mat_h))
-            mat.origin_mm = (0.0, mat_h)
-        self.env = Environment(mat)
+        self.env = Environment(None)
         self.env.world = self
-        self.n = len(self.mech.bodies)
-        self._x0 = np.tile(np.eye(4), (self.n, 1, 1))
+        self.set_mat(mat if mat is not None else self.field.mat_image)
         self.time = 0.0
         self.max_drift = 0.0
         self.seed = int(seed)
-        self._owners = self._load_owners()
-        self.xml = self._build_xml(exclude=[])
-        model = mujoco.MjModel.from_xml_string(self.xml)
-        self.xml = self._build_xml(exclude=self._overlapping(model))
-        self.model = mujoco.MjModel.from_xml_string(self.xml)
-        self.data = mujoco.MjData(self.model)
-        self.names = self._owners[0].names
-        self._index()
+        self._loaded: dict[Path, tuple] = {}  # model file -> (assembly, mechanism)
+        self._model_parts: dict[tuple, tuple[Owner, object]] = {}
+        self._set_robot_owner(_to_mechanism(robot))
+        self._owners = [self._robot] + self._field_owners()
+        self._compile(find_overlaps=True)
         self.reset(seed)
 
     # --- building -------------------------------------------------------------------------
 
-    def _load_owners(self) -> list[_Owner]:
+    def _set_robot_owner(self, mech) -> None:
+        self.mech = mech
+        self.asm = mech.asm
+        self.n = len(mech.bodies)
+        self._x0 = np.tile(np.eye(4), (self.n, 1, 1))
+        robot = Owner("robot", self.asm, mech, {}, "")
+        robot.center = _footprint(self.asm, mech)
+        real = self.base
+        opts = BuildOptions(
+            free=True,
+            hulls=True,
+            skip_contained=True,
+            switchable_lash=True,
+            named=True,
+            tire=TIRE,
+            hull=ROBOT,
+            hull_friction=real.friction["plastic-plastic"],
+            fold_idle=self.fold_idle,
+        )
+        part = mechanism_xml(self.asm, mech, real, opts)
+        robot.names = part.names
+        self._robot, self._robot_part = robot, part
+
+    def _field_owners(self) -> list[Owner]:
+        """One owner per placement, each with its MJCF part. Model files and parts are
+        kept, so a new match setup or a new robot doesn't read or build them again."""
         from technik.solve.mechanism import analyze
         from technik.tdl.assemble import load
 
-        robot = _Owner("robot", self.asm, self.mech, {}, "")
-        robot.center = _footprint(self.asm, self.mech)
-        owners = [robot]
-        loaded: dict[Path, tuple] = {}
+        owners, parts = [], []
         for k, pl in enumerate(self.field.models):
-            if pl.file not in loaded:
-                asm = load(pl.file)
-                loaded[pl.file] = (asm, analyze(asm))
-            asm, mech = loaded[pl.file]
-            mech = moving_only(mech, pl.joints)
-            o = _Owner(pl.name, asm, mech, {}, f"m{k}_", pl.mount, pl.at)
-            o.center = np.array([0.0, 0.0, _footprint(asm, mech)[2]])  # TDL origin
+            key = (k, pl.name, str(pl.file), pl.mount, tuple(pl.joints))
+            if key not in self._model_parts:
+                if pl.file not in self._loaded:
+                    asm = load(pl.file)
+                    self._loaded[pl.file] = (asm, analyze(asm))
+                asm, mech = self._loaded[pl.file]
+                mech = moving_only(mech, pl.joints)
+                o = Owner(pl.name, asm, mech, {}, f"m{k}_", pl.mount, pl.at)
+                o.center = np.array([0.0, 0.0, _footprint(asm, mech)[2]])  # TDL origin
+                part = mechanism_xml(asm, mech, self.base, self._mount_xml(o))
+                o.names = part.names
+                self._model_parts[key] = (o, part)
+            o, part = self._model_parts[key]
+            o.at = pl.at
             owners.append(o)
+            parts.append(part)
+        self._field_parts = parts
         return owners
 
-    def _root_pose(self, o: _Owner, at: tuple[float, float, float]):
+    def _compile(self, find_overlaps: bool) -> None:
+        """Build the MuJoCo model from the owners' parts. With ``find_overlaps``, first find
+        the model bodies that touch where the environment puts them, so they don't push
+        each other apart. Without it, the body pairs found last time stay excluded."""
+        import mujoco
+
+        parts = [self._robot_part, *self._field_parts]
+        if find_overlaps:
+            model = mujoco.MjModel.from_xml_string(self._build_xml(parts, exclude=[]))
+            self._exclude = self._overlapping(model)
+        self.xml = self._build_xml(parts, exclude=self._exclude)
+        self.model = mujoco.MjModel.from_xml_string(self.xml)
+        self.data = mujoco.MjData(self.model)
+        self.names = self._owners[0].names
+        self._adapter = None
+        self._index()
+
+    def _root_pose(self, o: Owner, at: tuple[float, float, float]):
         """Root body position and quaternion that put the owner's ``center`` at ``at``."""
         r = _rot_z(at[2])
         pos = np.array([at[0] / 1000, at[1] / 1000, 0.0]) - r @ o.center
         return pos, _quat_z(at[2])
 
-    def _mount_xml(self, o: _Owner) -> BuildOptions:
+    def _mount_xml(self, o: Owner) -> BuildOptions:
         pos, quat = self._root_pose(o, o.at)
         # dual-lock: the root has no joint, so it is welded to the world. SIM-8 changes this
         # to a free joint plus a weld equality that lets go above a force limit.
@@ -340,18 +403,43 @@ class FieldWorld(MujocoWorld):
             named=True,
             hull=FIELD,
             hull_friction=self.base.friction["plastic-plastic"],
+            fold_idle=self.fold_idle,
         )
 
-    def _build_xml(self, exclude: list[tuple[str, str]]) -> str:
+    def _new_data(self, model, offsets: dict | None = None):
+        """A new MjData with every mission model and piece at its ``at``, moved by its
+        offset (x mm, y mm, heading deg) from ``offsets``.
+
+        A model held to the mat is moved in the model before the MjData is made, because
+        with sleep on MuJoCo works out where a body welded to the world is only then.
+        """
+        import mujoco
+
+        poses = {}
+        for o in self._owners[1:]:
+            dx, dy, dh = (offsets or {}).get(o.name, (0.0, 0.0, 0.0))
+            poses[o.name] = self._root_pose(o, (o.at[0] + dx, o.at[1] + dy, o.at[2] + dh))
+            if o.mount != "loose":
+                root = model.body(f"{o.prefix}b{o.mech.ground}").id
+                model.body_pos[root], model.body_quat[root] = poses[o.name]
+        data = mujoco.MjData(model)
+        for o in self._owners[1:]:
+            if o.mount == "loose":
+                pos, quat = poses[o.name]
+                adr = model.jnt_qposadr[model.joint(f"{o.prefix}root").id]
+                data.qpos[adr : adr + 3] = pos + [0, 0, 0.0002]
+                data.qpos[adr + 3 : adr + 7] = quat
+        return data
+
+    def _build_xml(self, parts: list, exclude: list[tuple[str, str]]) -> str:
+        sleep = '<flag sleep="enable"/>' if self.sleep else ""
         lines = [
             '<mujoco model="technik-field">',
             f'  <option timestep="{TIMESTEP}" integrator="implicitfast"'
-            ' cone="elliptic" impratio="10"/>',
+            f' cone="elliptic" impratio="10">{sleep}</option>',
             '  <default><geom contype="0" conaffinity="0" rgba="0.6 0.6 0.6 1"/>'
             '<joint damping="0.0005" armature="0.00002"/></default>',
         ]
-        parts = getattr(self, "_parts", None) or self._mechanism_parts()
-        self._parts = parts
         assets = [a for p in parts for a in p.assets]
         if assets:
             lines += ["  <asset>"] + ["    " + a for a in assets] + ["  </asset>"]
@@ -366,28 +454,6 @@ class FieldWorld(MujocoWorld):
                 lines += [f"  <{tag}>"] + ["    " + e for e in items] + [f"  </{tag}>"]
         lines.append("</mujoco>")
         return "\n".join(lines) + "\n"
-
-    def _mechanism_parts(self) -> list:
-        real = self.base
-        parts = []
-        for o in self._owners:
-            if o.name == "robot":
-                opts = BuildOptions(
-                    free=True,
-                    hulls=True,
-                    skip_contained=True,
-                    switchable_lash=True,
-                    named=True,
-                    tire=TIRE,
-                    hull=ROBOT,
-                    hull_friction=real.friction["plastic-plastic"],
-                )
-            else:
-                opts = self._mount_xml(o)
-            part = mechanism_xml(o.asm, o.mech, real, opts)
-            o.names = part.names
-            parts.append(part)
-        return parts
 
     WALLS = ("wall_bottom", "wall_top", "wall_left", "wall_right")
 
@@ -452,7 +518,7 @@ class FieldWorld(MujocoWorld):
         model or between two, so models placed close together don't start pushed apart."""
         import mujoco
 
-        data = mujoco.MjData(model)
+        data = self._new_data(model)
         model.geom_margin[:] = 0.0005
         mujoco.mj_forward(model, data)
         out = set()
@@ -465,6 +531,8 @@ class FieldWorld(MujocoWorld):
         return sorted(out)
 
     def _index(self) -> None:
+        import mujoco
+
         m = self.model
         robot = self._owners[0]
         names = robot.names
@@ -476,11 +544,21 @@ class FieldWorld(MujocoWorld):
         for o in self._owners:
             o.root = m.body(f"{o.prefix}b{o.mech.ground}").id
             o.bodies = {g: m.body(n).id for g, n in o.names["bodies"].items()}
+            if o.outline:
+                continue  # an owner kept from an earlier build
             # Outlines for the area checks: every part, wheels included.
             for g in set(o.names["hulls"]) | {o.mech.ground}:
                 h = hull_points(group_points(o.asm, o.mech, g), 32)
                 if h is not None:
                     o.outline[g] = h
+        # The robot never sleeps: its motors hold it, and a program can start them at any
+        # tick.
+        robot_tree = m.body_treeid[self._owners[0].root]
+        if robot_tree >= 0:
+            m.tree_sleep_policy[robot_tree] = mujoco.mjtSleepPolicy.mjSLEEP_NEVER
+        self._field_index = np.array(
+            [b for o in self._owners[1:] for _g, b in sorted(o.bodies.items())], int
+        )
         root = m.joint("root")
         self._root_q = m.jnt_qposadr[root.id]
         self._root_v = m.jnt_dofadr[root.id]
@@ -626,6 +704,8 @@ class FieldWorld(MujocoWorld):
         changes: RandomChanges | None = None,
         start: tuple[float, float, float] | None = None,
         values: dict | None = None,
+        docks: dict | None = None,
+        variant: str | None = None,
     ) -> dict:
         """Put the field back to its start state with new random changes, and return the
         values drawn. The same seed and changes give the same world.
@@ -633,9 +713,16 @@ class FieldWorld(MujocoWorld):
         values: drawn values to use instead of the ones the seed gives, with the keys of
             ``drawn_values``. ``model_offsets`` and ``tire_mu`` replace only the models and
             tires they name. The test runner draws its own values and passes them here.
-        """
-        import mujoco
+        docks: dock id -> model id for the docks this reset changes, over the
+            environment's default docks. None keeps the docks of the last reset.
+        variant: the environment variant. None keeps the variant of the last reset.
 
+        A new dock choice that only moves models takes effect at once. One that changes
+        which models are on the field, or how they are mounted, builds the MuJoCo model
+        again from the model files already read, which takes a few seconds.
+        """
+        if docks is not None or variant is not None:
+            self._set_setup(docks, variant)
         if changes is not None:
             self.changes = changes
         if start is not None:
@@ -651,17 +738,9 @@ class FieldWorld(MujocoWorld):
             else:
                 self._drawn[key] = v
         self._apply(self._drawn)
-        mujoco.mj_resetData(self.model, self.data)
-        for o in self._owners[1:]:
-            dx, dy, dh = self._drawn["model_offsets"][o.name]
-            pos, quat = self._root_pose(o, (o.at[0] + dx, o.at[1] + dy, o.at[2] + dh))
-            if o.mount == "loose":
-                adr = self.model.jnt_qposadr[self.model.joint(f"{o.prefix}root").id]
-                self.data.qpos[adr : adr + 3] = pos + [0, 0, 0.0002]
-                self.data.qpos[adr + 3 : adr + 7] = quat
-            else:
-                self.model.body_pos[o.root] = pos
-                self.model.body_quat[o.root] = quat
+        # A new MjData rather than mj_resetData, so nothing of the last run (sleep state,
+        # warm starts) carries into this one and a replay after a rebuild matches.
+        self.data = self._new_data(self.model, self._drawn["model_offsets"])
         dx, dy, dh = self._drawn["start_offset"]
         sx, sy, sh = self.start
         self.place_robot((sx + dx, sy + dy, sh + dh))
@@ -673,17 +752,66 @@ class FieldWorld(MujocoWorld):
         self.start_xmat = self.data.xmat.copy()
         return self.drawn_values()
 
-    def drawn_values(self) -> dict:
-        """The random values the last reset drew (SIM-30), as plain data."""
-        import copy
+    def _set_setup(self, docks: dict | None, variant: str | None) -> None:
+        """Change the match setup (docks and variant) for the next reset."""
+        from technik.physics.field_env import from_loaded
 
-        return copy.deepcopy(self._drawn)
+        old = self.field.setup
+        env = self.field.env
+        if docks is not None:
+            merged = dict(env.default_docks()) | {str(k): str(v) for k, v in docks.items()}
+        else:
+            merged = dict(old.docks)
+        setup = dataclasses.replace(
+            old, docks=merged, variant=old.variant if variant is None else variant
+        )
+        if setup == old:
+            return
+        new = from_loaded(self.field.loaded, setup)
 
-    def place_robot(self, pose: tuple[float, float, float]) -> None:
-        """Lift the robot and set it down at pose (x mm, y mm, heading deg), standing on
-        the mat and at rest. The field stays as it is (SIM-37)."""
+        def shape(fe):
+            return [(p.name, str(p.file), p.mount, tuple(p.joints)) for p in fe.models]
+
+        same = shape(new) == shape(self.field)
+        self.field = new
+        if not same:
+            self._owners = [self._robot] + self._field_owners()
+            self._compile(find_overlaps=True)
+            return
         import mujoco
 
+        for o, pl in zip(self._owners[1:], new.models, strict=True):
+            o.at = pl.at
+        # The models moved, so check again which of them touch where they now stand.
+        parts = [self._robot_part, *self._field_parts]
+        probe = mujoco.MjModel.from_xml_string(self._build_xml(parts, exclude=[]))
+        exclude = self._overlapping(probe)
+        if exclude != self._exclude:
+            self._exclude = exclude
+            self._compile(find_overlaps=False)
+
+    def drawn_values(self) -> dict:
+        """The random values the last reset drew (SIM-30), as plain data, and ``sleep``,
+        whether bodies at rest sleep in this world."""
+        import copy
+
+        return {**copy.deepcopy(self._drawn), "sleep": self.sleep}
+
+    def place_robot(self, pose: tuple[float, float, float], attachments=None) -> None:
+        """Lift the robot and set it down at pose (x mm, y mm, heading deg), standing on
+        the mat and at rest. The field stays as it is (SIM-37).
+
+        attachments: the robot with the attachments for the next run mounted on it, as a
+            Mechanism, an Assembly or a TDL file. The MuJoCo model is built again with the
+            new robot and the field parts already built, and every mission model and piece
+            keeps its place, its joint angles and its speed. The random values the last
+            reset drew stay, except the tire grips and gear backlash, which are drawn again
+            for the new robot's tires and gears.
+        """
+        import mujoco
+
+        if attachments is not None:
+            self._swap_robot(_to_mechanism(attachments))
         d = self.data
         robot = self._owners[0]
         pos, quat = self._root_pose(robot, pose)
@@ -696,6 +824,61 @@ class FieldWorld(MujocoWorld):
         mujoco.mj_forward(self.model, d)
         d.qpos[q + 2] -= self._lowest() - 0.0002
         mujoco.mj_forward(self.model, d)
+
+    def _swap_robot(self, mech) -> None:
+        """Build the world again with another robot, keeping the field's state."""
+        import mujoco
+
+        if mech is self.mech:
+            return
+        m, d = self.model, self.data
+        prefixes = tuple(o.prefix for o in self._owners[1:])
+        qsize = {0: (7, 6), 1: (4, 3), 2: (1, 1), 3: (1, 1)}
+        joints = {}
+        for j in range(m.njnt):
+            name = m.joint(j).name
+            if prefixes and name.startswith(prefixes):
+                nq, nv = qsize[int(m.jnt_type[j])]
+                qa, da = m.jnt_qposadr[j], m.jnt_dofadr[j]
+                joints[name] = (d.qpos[qa : qa + nq].copy(), d.qvel[da : da + nv].copy())
+        roots = {
+            o.name: (m.body_pos[o.root].copy(), m.body_quat[o.root].copy())
+            for o in self._owners[1:]
+            if o.mount != "loose"
+        }
+        start = {
+            m.body(b).name: (self.start_xpos[b].copy(), self.start_xmat[b].copy())
+            for b in range(m.nbody)
+        }
+        sim_time = float(d.time)
+        self._set_robot_owner(mech)
+        self._owners[0] = self._robot
+        self._compile(find_overlaps=False)
+        m = self.model
+        fresh = self._draw(self.seed, self.changes)
+        self._drawn = {
+            **self._drawn,
+            "tire_mu": fresh["tire_mu"],
+            "backlash_mm": fresh["backlash_mm"],
+        }
+        self._apply(self._drawn)
+        for o in self._owners[1:]:
+            if o.name in roots:  # before the MjData, as in _new_data
+                m.body_pos[o.root], m.body_quat[o.root] = roots[o.name]
+        d = self.data = mujoco.MjData(m)
+        d.time = sim_time
+        for name, (qp, qv) in joints.items():
+            j = m.joint(name).id
+            qa, da = m.jnt_qposadr[j], m.jnt_dofadr[j]
+            d.qpos[qa : qa + len(qp)] = qp
+            d.qvel[da : da + len(qv)] = qv
+        mujoco.mj_forward(m, d)
+        self.start_xpos = d.xpos.copy()
+        self.start_xmat = d.xmat.copy()
+        for b in range(m.nbody):
+            kept = start.get(m.body(b).name)
+            if kept is not None and not m.body(b).name.startswith(("b", "world")):
+                self.start_xpos[b], self.start_xmat[b] = kept
 
     def _lowest(self) -> float:
         """Lowest point (m) of the robot's collision geometry."""
@@ -717,10 +900,10 @@ class FieldWorld(MujocoWorld):
 
     # --- stepping -------------------------------------------------------------------------
 
-    def _substep(self) -> None:
-        import mujoco
-
-        mujoco.mj_step(self.model, self.data)
+    def _after_tick(self) -> None:
+        """Read the contacts once per hub tick. ``peak_overlap`` is the deepest overlap
+        between the robot and the field at the end of any tick, so an overlap that comes
+        and goes within one 10 ms tick isn't seen."""
         n = self.data.ncon
         if n:
             c = self.data.contact
@@ -729,6 +912,38 @@ class FieldWorld(MujocoWorld):
             hit = (rob[g1] & fld[g2]) | (fld[g1] & rob[g2])
             if hit.any():
                 self.peak_overlap = max(self.peak_overlap, float(-c.dist[:n][hit].min()))
+
+    def awake_data(self):
+        """The data with everything worked out as if no body slept, for reading the state.
+
+        With sleep on, MuJoCo doesn't check two sleeping bodies, or a sleeping body and the
+        mat, for contact. It also works out where a body welded to the world is only when
+        an MjData is made, so a model moved by hand through ``model.body_pos`` keeps its
+        old place in ``data.xpos``. This runs ``mj_forward`` without sleep on a copy of the
+        data, so reading it doesn't change the run. Without sleep it is ``data`` itself.
+        """
+        import copy
+
+        import mujoco
+
+        m, d = self.model, self.data
+        if not self.sleep:
+            return d
+        scratch = copy.copy(d)
+        flags = m.opt.enableflags
+        m.opt.enableflags = flags & ~int(mujoco.mjtEnableBit.mjENBL_SLEEP)
+        try:
+            mujoco.mj_forward(m, scratch)
+        finally:
+            m.opt.enableflags = flags
+        return scratch
+
+    def contact_geoms(self, data=None) -> np.ndarray:
+        """(N, 2) geom ids of every contact now, sleeping bodies included, from
+        ``awake_data`` or the data given."""
+        d = self.awake_data() if data is None else data
+        n = d.ncon
+        return np.stack([d.contact.geom1[:n], d.contact.geom2[:n]], axis=1).astype(int)
 
     def ray(self, pos: np.ndarray, direction: np.ndarray) -> float | None:
         """Distance to the nearest geom along a ray, skipping the robot's own hulls."""
@@ -794,6 +1009,57 @@ class FieldWorld(MujocoWorld):
         xm = self.data.xmat[o.root].reshape(3, 3)
         c = (self.data.xpos[o.root] + xm @ o.center) * 1000
         return float(c[0]), float(c[1]), math.degrees(math.atan2(xm[1, 0], xm[0, 0]))
+
+    def robot_center(self) -> np.ndarray:
+        """The point of the robot as built that a pose's (x, y) goes to: the middle of its
+        footprint, with its lowest z, in meters and MuJoCo axes of the robot file."""
+        return np.array(self._owners[0].center, float)
+
+    def origin_pose(self, x: float, y: float, heading: float) -> tuple[float, float, float]:
+        """The ``place_robot`` and ``reset`` pose that puts the robot file's origin at
+        (x mm, y mm) on the mat, with the robot turned heading degrees counterclockwise
+        from how it is built."""
+        c = self._owners[0].center
+        a = math.radians(heading)
+        px = x + 1000 * (math.cos(a) * c[0] - math.sin(a) * c[1])
+        py = y + 1000 * (math.sin(a) * c[0] + math.cos(a) * c[1])
+        return (px, py, heading)
+
+    def set_mat(self, mat: Mat | str | Path | None) -> None:
+        """Change the floor image the color sensor reads: a ``Mat``, an image file the
+        size of the environment's mat, or None for no image."""
+        if mat is not None and not isinstance(mat, Mat):
+            w, h = self.field.mat_size_mm
+            mat = Mat.load(mat, (w, h))
+            mat.origin_mm = (0.0, h)
+        self.env.mat = mat
+
+    def field_models(self) -> list[Owner]:
+        """The mission models and pieces in the order they were built. Each one's ``name``,
+        ``at``, ``asm``, ``mech`` and ``bodies`` (body group -> MuJoCo body id) are what
+        the app needs to draw it. A model rebuilt by ``reset`` with new docks gives new
+        records, so read this again after such a reset."""
+        return list(self._owners[1:])
+
+    def field_bodies(self) -> list[tuple[str, int, int]]:
+        """(model name, body group, MuJoCo body id) for every body group of every mission
+        model and piece, by model in ``field_models`` order and by group within a model.
+        Folded groups share their host's body id."""
+        return [(o.name, g, b) for o in self._owners[1:] for g, b in sorted(o.bodies.items())]
+
+    def field_body_poses(self) -> np.ndarray:
+        """(N, 4, 4) transforms, one per ``field_bodies`` entry, in LDraw axes and LDU: each
+        takes the group's parts from where the model file puts them to where they are on
+        the field now, so a part's pose is the transform times its ``inst.matrix``. It reads
+        every body at once, so it is cheap enough to call for every frame."""
+        ids = self._field_index
+        d = self.data
+        cur = np.zeros((len(ids), 4, 4))
+        cur[:, :3, :3] = d.xmat[ids].reshape(-1, 3, 3)
+        cur[:, :3, 3] = d.xpos[ids]
+        cur[:, 3, 3] = 1.0
+        c, ci, _ = self._pose_frame()
+        return ci @ cur @ c
 
     def _outline_xy(self, o: _Owner) -> np.ndarray:
         pts = []

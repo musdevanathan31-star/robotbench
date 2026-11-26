@@ -117,9 +117,10 @@ def test_field_world_has_walls_mounts_and_hulls(compact):
     x, y, h = w.pose_of("side-barrier")
     assert (x, y, h) == pytest.approx((2000, 700, 90), abs=0.01)
     assert w.pose_of("robot")[:2] == pytest.approx((600, 300), abs=0.01)
-    # The robot stands on its tires and caster, and the crate on the mat.
+    # The robot stands on its tires and caster, and the crate on the mat. The crate sleeps
+    # by then, so its contacts come from contact_geoms.
     w.step(0.2, {})
-    z = {m.geom(g).name for c in w.data.contact[: w.data.ncon] for g in (c.geom1, c.geom2)}
+    z = {m.geom(int(g)).name for g in w.contact_geoms().ravel()}
     assert any(n.startswith("tire") for n in z) and any(n.startswith("ball") for n in z)
     assert any(n.startswith("m2_hull") for n in z)
 
@@ -348,6 +349,139 @@ def test_reset_takes_drawn_values(compact):
     assert (x, y, h) == pytest.approx((805, 495, 2), abs=0.01)
     with pytest.raises(KeyError):
         w.reset(4, values={"sticky": 1})
+    w.reset(0)
+
+
+REPLAY = dict(
+    start_xy_mm=3,
+    start_heading_deg=1,
+    model_xy_mm=2,
+    model_heading_deg=1,
+    tire_grip=0.9,
+    one_tire_loss=0.1,
+    tilt_deg=0.5,
+    motor_scale=0.95,
+    wheel_radius_scale=0.995,
+)
+
+
+def _replay_run(w) -> np.ndarray:
+    from technik.physics.field import RandomChanges
+
+    w.reset(11, RandomChanges(**REPLAY), start=(560, 500, 90))
+    _drive(w, 400, 2000)  # into the crate, which has fallen asleep by then
+    return np.array([w.data.xpos[o.root] for o in w._owners])
+
+
+@pytest.mark.library
+def test_replay_with_sleep_matches_after_a_rebuild(compact):
+    """With sleep on, a run, the same run again, and the same run in a second world built
+    from the same files end within 0.01 mm of each other (SIM-36)."""
+    from technik.physics.field import FieldWorld, RandomChanges
+
+    assert compact.sleep and compact.drawn_values()["sleep"] is True
+    a = _replay_run(compact)
+    b = _replay_run(compact)
+    c = _replay_run(FieldWorld(compact.mech, FIELD))
+    assert np.abs(a - b).max() * 1000 < 0.01
+    assert np.abs(a - c).max() * 1000 < 0.01
+    compact.reset(0, RandomChanges())
+
+
+@pytest.mark.library
+def test_a_sleeping_crate_moves_when_pushed(compact):
+    """The crate sleeps after 2 s at rest, and the robot driving into it wakes it and
+    pushes it."""
+    import mujoco
+
+    w = compact
+    w.reset(0, start=(560, 500, 90))
+    crate = w._owners[3]
+    w.step(2.0, {})
+    assert w.data.body_awake[crate.root] == mujoco.mjtSleepState.mjS_ASLEEP
+    x0 = w.pose_of("crate")[0]
+    _drive(w, 400, 2000)
+    assert w.pose_of("crate")[0] - x0 > 30
+    w.reset(0)
+
+
+@pytest.mark.library
+def test_origin_pose_puts_the_robot_file_origin_there(compact):
+    w = compact
+    for heading in (0, 90, 200):
+        w.reset(0, start=w.origin_pose(700, 400, heading))
+        root = w._owners[0].root
+        assert w.data.xpos[root][:2] * 1000 == pytest.approx((700, 400), abs=0.01)
+        assert w.pose_of()[2] == pytest.approx(heading if heading < 180 else heading - 360)
+    assert w.robot_center()[:2] == pytest.approx(w._owners[0].center[:2])
+    w.reset(0)
+
+
+@pytest.mark.library
+def test_field_body_poses_match_part_poses(compact):
+    """field_body_poses gives one transform per field_bodies entry, and a part's pose is
+    the transform of its group times its matrix, as part_poses has it."""
+    w = compact
+    w.reset(0)
+    _drive(w, 400, 500)
+    bodies = w.field_bodies()
+    poses = w.field_body_poses()
+    assert len(bodies) == len(poses) == sum(len(o.bodies) for o in w.field_models())
+    parts = w.part_poses()
+    index = {(name, g): k for k, (name, g, _b) in enumerate(bodies)}
+    checked = 0
+    for o in w.field_models():
+        for iid, inst in o.asm.instances.items():
+            g = o.mech.group_of.get((iid, "main"))
+            if inst.matrix is None or g is None:
+                continue
+            want = parts[f"{o.name}/{iid}"]
+            assert poses[index[(o.name, g)]] @ inst.matrix == pytest.approx(want, abs=1e-9)
+            checked += 1
+    assert checked > 10
+    w.reset(0)
+
+
+@pytest.mark.library
+def test_mat_argument_and_set_mat(compact):
+    from technik.physics.field import FieldWorld
+
+    w = FieldWorld(compact.mech, FIELD, mat=FIELD / "mat.png", sleep=False)
+    assert w.env.mat is not None and w.env.mat.origin_mm == (0.0, 1143.0)
+    assert w.drawn_values()["sleep"] is False
+    w.set_mat(None)
+    assert w.env.mat is None
+
+
+@pytest.mark.library
+def test_place_robot_swaps_the_robot_and_keeps_the_field(compact):
+    """place_robot with attachments puts another robot on the field without reading the
+    model files again, and the crate stays where the last run left it (SIM-37)."""
+    import mujoco
+
+    from technik.solve.mechanism import analyze
+    from technik.tdl.assemble import load
+
+    w = compact
+    w.reset(0, start=(560, 500, 90))
+    _drive(w, 400, 2000)
+    mujoco.mj_forward(w.model, w.data)  # xpos after a step is from before it
+    crate = w.pose_of("crate")
+    loaded = dict(w._loaded)
+    original = w.mech
+    adb = analyze(load(ADB))
+    t = time.perf_counter()
+    w.place_robot((400, 300, 0), attachments=adb)
+    assert time.perf_counter() - t < 5.0
+    assert w.mech is adb and w.n == len(adb.bodies)
+    assert w._loaded == loaded
+    assert w.pose_of("crate") == pytest.approx(crate, abs=1e-6)
+    assert w.pose_of()[:2] == pytest.approx((400, 300), abs=0.01)
+    assert len(w.drawn_values()["tire_mu"]) == len(set(w._tires.values()))
+    _drive(w, 300, 1000, right="E")  # the ADB pairs A and E
+    assert w.pose_of()[0] > 450
+    w.place_robot((600, 300, 0), attachments=original)
+    assert w.mech is original
     w.reset(0)
 
 

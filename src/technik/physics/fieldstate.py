@@ -18,8 +18,9 @@ is the joint between that part's rigid group and the group it hangs from: degree
 hinge and mm for a slide, 0 at the start. A part id written with a leading ``-`` reverses
 the sign, so the reading grows in the direction the mission moves the part.
 
-Contacts. Two bodies touch when MuJoCo reports a contact between them, when they share a
-rigid group, or when a joint joins them directly. A model body touches the mat when its
+Contacts. Two bodies touch when MuJoCo reports a contact between them, sleeping bodies
+included (``FieldWorld.contact_geoms``), when they share a rigid group, or when a joint
+joins them directly. A model body touches the mat when its
 lowest point is within ``MAT_GAP_MM`` of the mat, because a model held by Dual Lock is
 welded to the world and MuJoCo reports no contacts for it. The robot is one body,
 ``robot``, and the border walls are ``wall``.
@@ -191,7 +192,7 @@ class FieldStateAdapter:
         from technik.physics.field import TIP_DEG, area_relation
 
         w = self.world
-        d = w.data
+        d = w.awake_data()  # sleeping bodies included
         st = FieldState(time_s=float(w.time), docks=dict(w.field.setup.docks))
         outlines: dict[str, np.ndarray] = {}
         lowest: dict[str, float] = {}
@@ -216,10 +217,9 @@ class FieldStateAdapter:
         for name, z in lowest.items():
             if z <= MAT_GAP_MM:
                 st.touch(name, "mat")
-        n = d.ncon
-        if n:
-            g1, g2 = d.contact.geom1[:n], d.contact.geom2[:n]
-            for a, b in {(int(x), int(y)) for x, y in zip(g1, g2, strict=True)}:
+        pairs = w.contact_geoms(d)
+        if len(pairs):
+            for a, b in {(int(x), int(y)) for x, y in pairs}:
                 for na in self.geom_names.get(a, ()):
                     for nb in self.geom_names.get(b, ()):
                         if na != nb:

@@ -321,33 +321,30 @@ class FieldSim:
     """
 
     def __init__(self, robot: Robot, environment, mat=None):
-        from technik.physics.world import IDEAL, LDU, TO_MJ
+        from technik.physics.world import IDEAL
         from technik.studio.field import field_matrix
         from technik.studio.scene import PLACE_LOCK
 
         self.robot = robot
         self.environment = environment  # physics.field_env.FieldEnvironment
+        # The physics folder may have no mat image while the project's field does.
+        own_mat = mat if environment.mat_image is None else None
         t0 = time.perf_counter()
         with PLACE_LOCK:
-            self.world = _fast_world_class(field=True)(robot.mech, environment, realism=IDEAL)
+            self.world = _fast_world_class(field=True)(
+                robot.mech, environment, realism=IDEAL, mat=own_mat
+            )
         self.build_seconds = time.perf_counter() - t0
-        if mat is not None and self.world.env.mat is None:
-            # The physics folder may have no mat image while the project's field does.
-            self.world.env.mat = mat
         self.world.forget_poses()
         # "M07" for a model entry, from its mission, or its name.
         self.labels = {
             m.id: (getattr(m, "mission", None) or m.name) for m in environment.env.models
         }
-        c = np.eye(4)
-        c[:3, :3] = TO_MJ * LDU
-        self._c, self._ci = c, np.linalg.inv(c)
         # Field groups: (owner index, owner name, group, MuJoCo body id), and per owner the
         # inverse of the matrix the page drew it with.
         self.groups: list[tuple[int, str, int, int]] = []
         self.owners: list[dict] = []
-        owners = self.world._owners  # FieldWorld has no public per-body list yet
-        for oi, o in enumerate(owners[1:], 1):
+        for oi, o in enumerate(self.world.field_models(), 1):
             counts: dict[int, int] = {}
             parts: dict[str, int] = {}
             for inst in o.asm.placed():
@@ -376,7 +373,6 @@ class FieldSim:
                     "drawn_inv": np.linalg.inv(field_matrix(list(o.at))),
                 }
             )
-        self._bodies = np.array([b for *_, b in self.groups], int)
         self._drawn_inv = np.array(
             [self.owners[oi - 1]["drawn_inv"] for oi, *_ in self.groups]
         ).reshape(-1, 4, 4)
@@ -387,16 +383,12 @@ class FieldSim:
     def robot_center(self) -> np.ndarray:
         """The robot's footprint middle as built, in MuJoCo meters: FieldWorld puts it at
         the (x, y) of a pose."""
-        return np.asarray(self.world._owners[0].center, float)
+        return self.world.robot_center()
 
     def pose_for(self, start: Start) -> tuple[float, float, float]:
         """The FieldWorld pose (footprint middle, heading) for a ``Start``, which moves the
         robot's model origin."""
-        c = self.robot_center()
-        a = math.radians(start.heading)
-        x = start.x + 1000 * (math.cos(a) * c[0] - math.sin(a) * c[1])
-        y = start.y + 1000 * (math.sin(a) * c[0] + math.cos(a) * c[1])
-        return (x, y, start.heading)
+        return self.world.origin_pose(start.x, start.y, start.heading)
 
     def field_message(self) -> dict:
         """What the page needs to map its field instances to field groups."""
@@ -408,13 +400,9 @@ class FieldSim:
         }
 
     def field_poses(self) -> np.ndarray:
-        """For each field group, the glTF transform from the drawn pose to the pose now."""
-        d = self.world.data
-        cur = np.zeros((len(self._bodies), 4, 4))
-        cur[:, :3, :3] = d.xmat[self._bodies].reshape(-1, 3, 3)
-        cur[:, :3, 3] = d.xpos[self._bodies]
-        cur[:, 3, 3] = 1.0
-        return C4 @ (self._ci @ cur @ self._c) @ self._drawn_inv @ C4_INV
+        """For each field group, the glTF transform from the drawn pose to the pose now.
+        ``FieldWorld.field_bodies`` lists the groups in the order of ``self.groups``."""
+        return C4 @ self.world.field_body_poses() @ self._drawn_inv @ C4_INV
 
     def frame_entries(self) -> tuple[dict, dict]:
         """``f`` (model index -> matrix for every body of the model) and ``fg`` (field group
@@ -487,7 +475,7 @@ class RunWorld:
             w = self.field.world
             changes = field_changes(settings.random_changes)
             if w.env.mat is None and field_mat is not None:
-                w.env.mat = field_mat
+                w.set_mat(field_mat)
             self.drawn = w.reset(self.seed, changes, start=self.field.pose_for(start))
             w.forget_poses()  # the reset moved every body at the same data.time
             w.events()  # nothing from before the run
@@ -601,7 +589,7 @@ def _fast_world_class(field: bool = False):
     class FastPosesWorld(base):
         def forget_poses(self) -> None:
             self._pose_key = None
-            ids = [self.model.body(f"b{g}").id for g in range(self.n)]
+            ids = [self.body_id(g) for g in range(self.n)]
             self._ids = np.array(ids)
             c = np.eye(4)
             c[:3, :3] = TO_MJ * LDU

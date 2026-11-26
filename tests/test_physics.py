@@ -205,3 +205,70 @@ def test_spin_turn_reaches_most_of_a_turn(ldraw):
     run_program(DRIVE_FOR.format(deg=deg, steer=100, speed=300), hub, seconds=deg / 300 + 1.5)
     turned = abs(float(np.sum((np.diff(ys) + 180) % 360 - 180)))
     assert 330 < turned < 350
+
+
+ADB = EXAMPLES / "spike" / "advanced-driving-base" / "robot.tdl.yaml"
+ADB_DRIVE = DRIVE_FOR.replace("port.B", "port.E")
+
+
+def _adb_drive(fold: bool):
+    """The Advanced Driving Base driven 1 m on its 88 mm wheels: the world, the distance
+    (mm) and the CPU seconds of world.step per simulated second."""
+    import time
+
+    from technik.physics.world import MujocoWorld
+    from technik.solve.mechanism import analyze
+    from technik.spike.hub import VirtualHub
+    from technik.spike.runner import run_program
+    from technik.tdl.assemble import load
+
+    asm = load(ADB)
+    w = MujocoWorld(analyze(asm), fold_idle=fold)
+    spent = [0.0]
+    step = w.step
+
+    def timed(dt, refs):
+        t = time.process_time()
+        step(dt, refs)
+        spent[0] += time.process_time() - t
+
+    w.step = timed
+    p0 = w.data.qpos[:2].copy()
+    deg = round(1000 / (88 * math.pi) * 360)
+    run_program(
+        ADB_DRIVE.format(deg=deg, steer=0, speed=500), VirtualHub(asm, w), seconds=deg / 500 + 1
+    )
+    return w, np.linalg.norm(w.data.qpos[:2] - p0) * 1000, spent[0] / w.data.time
+
+
+def test_folded_adb_keeps_its_parts_and_drives_the_same(ldraw):
+    """Folding idle bodies leaves the ADB at most 32 degrees of freedom. Every folded part
+    has its host's pose, and a 1 m drive ends within 3 mm of the unfolded one."""
+    from technik.physics.world import fold_hosts
+
+    folded, d_fold, _ = _adb_drive(True)
+    unfolded, d_plain, _ = _adb_drive(False)
+    assert folded.model.nv <= 32 < unfolded.model.nv
+    mech = folded.mech
+    assert len(mech.idle) > 90
+    poses = folded.poses
+    host = fold_hosts(mech)
+    for g in mech.idle:
+        assert host[g] != g
+        h = int(folded.names["bodies"][g][1:])  # the host body "b<group>"
+        assert folded.body_id(g) == folded.body_id(h)
+        assert np.abs(poses[g] - poses[h]).max() < 1e-9
+        iid, bname = mech.bodies[g][0]
+        inst = mech.asm.instances[iid]
+        want = poses[h] @ inst.matrix @ inst.part.body(bname).matrix
+        assert np.abs(folded.body_pose(iid, bname) - want).max() < 1e-9
+    assert len(folded.poses) == len(unfolded.poses) == len(mech.bodies)
+    assert abs(d_fold - d_plain) < 3
+    assert 990 < d_fold < 1002
+
+
+@pytest.mark.slow
+def test_adb_runs_fast(ldraw):
+    """The ADB alone costs at most 0.10 s of CPU per simulated second in MujocoWorld."""
+    _, _, cost = _adb_drive(True)
+    assert cost <= 0.10

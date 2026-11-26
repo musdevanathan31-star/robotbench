@@ -5,6 +5,11 @@ becomes the MuJoCo body tree, and every joint left over closes a loop through tw
 ``connect`` equality constraints on its axis. Coordinates convert from LDraw (LDU, -Y up)
 to MuJoCo (meters, +Z up) as (x, z, -y) * 0.0004.
 
+Idle bodies (pins, axles and bushes that only spin in place) are folded into a neighbor's
+body by default (``BuildOptions.fold_idle``, ``fold_hosts``), and so are bodies welded to
+the root. Every body frame starts at the model frame, so a folded group's pose is its
+host's pose, and ``MujocoWorld.body_id`` maps each group to its MuJoCo body.
+
 In ``MujocoWorld`` only wheels, tires, balls and the floor collide. Connected parts touch
 everywhere, and contacts between them add nothing but cost. ``mechanism_xml`` can also give
 every rigid body a convex hull, which ``physics.field.FieldWorld`` uses for a robot on an
@@ -147,13 +152,74 @@ class Body:
     children: list[int] = field(default_factory=list)
 
 
-def _tree(mech: Mechanism) -> tuple[dict[int, Body], list]:
-    root = mech.ground
+def fold_hosts(mech: Mechanism) -> list[int]:
+    """The MuJoCo body that each body group goes into when idle bodies are folded.
+
+    An idle body (``mech.idle``: a pin, axle or bush that only spins in place) goes into its
+    first neighbor in ``mech.joints`` order, following that neighbor to its own host when it
+    was folded first. Its joint to the host disappears, and its joints to other groups
+    become joints between the host and those groups. Every other group is its own host.
+    The ground is never folded, and an idle body with no joints stays a body of its own.
+    """
+    host = list(range(len(mech.bodies)))
+
+    def find(g: int) -> int:
+        while host[g] != g:
+            g = host[g]
+        return g
+
+    adj: dict[int, list[int]] = {}
+    for j in mech.joints:
+        a, b = mech.group_of[j.a], mech.group_of[j.b]
+        adj.setdefault(a, []).append(b)
+        adj.setdefault(b, []).append(a)
+    for g in mech.idle:
+        if g == mech.ground:
+            continue
+        for n in adj.get(g, []):
+            h = find(n)
+            if h != g:
+                host[g] = h
+                break
+    return [find(g) for g in range(len(mech.bodies))]
+
+
+JOINT_TYPES = {"revolute": "hinge", "motor": "hinge", "prismatic": "slide", "spherical": "ball"}
+
+
+def fold_welded(mech: Mechanism, host: list[int]) -> list[int]:
+    """``host`` with every body that the tree welds to its parent put into that parent.
+
+    A body group that no chain of joints links to the ground is welded to the root, as
+    are the held-rigid parts of a mission model. Such a body moves with the root, so it
+    goes into the root body and keeps its own collision hull there. A moving part that
+    hangs from the root then no longer touches those parts, because MuJoCo skips contacts
+    between a body and its parent.
+    """
+    bodies, _ = _tree(mech, host)
+
+    def top(g: int) -> int:
+        b = bodies[g]
+        while b.parent is not None and (b.joint is None or b.joint.kind not in JOINT_TYPES):
+            b = bodies[b.parent]
+        return b.group
+
+    return [top(h) for h in host]
+
+
+def _tree(mech: Mechanism, host: list[int] | None = None) -> tuple[dict[int, Body], list]:
+    """The body tree and the joints that close loops. With ``host`` (from ``fold_hosts``),
+    the tree has one body per host, and a joint between two groups of one host is left
+    out."""
+    hosts = host or list(range(len(mech.bodies)))
+    root = hosts[mech.ground]
     bodies = {root: Body(root, None, None)}
     loops = []
     adj: dict[int, list] = {}
     for j in mech.joints:
-        a, b = mech.group_of[j.a], mech.group_of[j.b]
+        a, b = hosts[mech.group_of[j.a]], hosts[mech.group_of[j.b]]
+        if a == b:
+            continue
         adj.setdefault(a, []).append((j, b))
         adj.setdefault(b, []).append((j, a))
     q = deque([root])
@@ -171,7 +237,7 @@ def _tree(mech: Mechanism) -> tuple[dict[int, Body], list]:
             bodies[g].children.append(other)
             q.append(other)
     for g in range(len(mech.bodies)):
-        if g not in bodies:
+        if hosts[g] == g and g not in bodies:
             bodies[g] = Body(g, root, None)  # unconnected: weld to the root
             bodies[root].children.append(g)
     return bodies, loops
@@ -215,11 +281,14 @@ def _part_inertia(asm, iid: str, bname: str, cat):
     return mass, c, inertia
 
 
-def _group_inertia(asm, mech: Mechanism, g: int):
+def _group_inertia(asm, mech: Mechanism, g: int | list[int]):
+    """Mass, center and inertia about the center of body group g, or of several groups
+    together."""
     total, mc, items = 0.0, np.zeros(3), []
-    for iid, bname in mech.bodies[g]:
-        mass, c, i = _part_inertia(asm, iid, bname, asm.catalog)
-        items.append((mass, c, i))
+    for gi in [g] if isinstance(g, int) else g:
+        for iid, bname in mech.bodies[gi]:
+            items.append(_part_inertia(asm, iid, bname, asm.catalog))
+    for mass, c, _i in items:
         total += mass
         mc += mass * c
     com = mc / max(total, 1e-9)
@@ -276,6 +345,12 @@ class BuildOptions:
         so a reset can pick either one without compiling the model again.
     actuators: add a torque actuator per motor.
     named: name every collision geom.
+    fold_idle: put each idle body (a pin, axle or bush that only spins in place) into a
+        neighbor's MuJoCo body, as ``fold_hosts`` describes, and each body welded to the
+        root into the root, as ``fold_welded`` describes. A folded group's parts keep their
+        own pose, which is the host's, and ``names["bodies"]`` maps the group to the
+        host's body. The idle spin adds nothing a program or a sensor can see. Folding
+        takes the Advanced Driving Base from 131 degrees of freedom to 26.
     """
 
     prefix: str = ""
@@ -288,6 +363,7 @@ class BuildOptions:
     switchable_lash: bool = False
     actuators: bool = True
     named: bool = False
+    fold_idle: bool = True
     tire: GeomClass = PLAIN
     hull: GeomClass = PLAIN
     hull_friction: float = 0.35
@@ -455,7 +531,13 @@ def mechanism_xml(
     real = real or Realism()
     opts = opts or BuildOptions()
     p = opts.prefix
-    bodies, loops = _tree(mech)
+    host = list(range(len(mech.bodies)))
+    if opts.fold_idle:
+        host = fold_welded(mech, fold_hosts(mech))
+    members: dict[int, list[int]] = {}
+    for g, h in enumerate(host):
+        members.setdefault(h, []).append(g)
+    bodies, loops = _tree(mech, host)
     names: dict = {
         "motors": {},
         "bodies": {},
@@ -483,8 +565,9 @@ def mechanism_xml(
     def emit(g: int, depth: int):
         b = bodies[g]
         pad = "  " * depth
-        mass, com, inert = _group_inertia(asm, mech, g)
-        names["bodies"][g] = f"{p}b{g}"
+        mass, com, inert = _group_inertia(asm, mech, members[g])
+        for gi in members[g]:
+            names["bodies"][gi] = f"{p}b{g}"
         frame = ' pos="0 0 0"'
         if g == mech.ground and (opts.root_pos or opts.root_quat):
             frame = f' pos="{opts.root_pos or "0 0 0"}" quat="{opts.root_quat or "1 0 0 0"}"'
@@ -494,12 +577,7 @@ def mechanism_xml(
         j = b.joint
         if j is not None:
             pt, ax = _mj(j.point), TO_MJ @ j.axis
-            jtype = {
-                "revolute": "hinge",
-                "motor": "hinge",
-                "prismatic": "slide",
-                "spherical": "ball",
-            }.get(j.kind)
+            jtype = JOINT_TYPES.get(j.kind)
             if jtype:
                 jn = f"{p}j{g}"
                 names["joints"][g] = jn
@@ -511,7 +589,7 @@ def mechanism_xml(
                 if j.kind == "motor":
                     # The joint turns the child (output) relative to the parent (housing);
                     # flip the sign when the tree runs from output to housing.
-                    sign = 1.0 if mech.group_of[j.b] == g else -1.0
+                    sign = 1.0 if host[mech.group_of[j.b]] == g else -1.0
                     names["motors"][j.a[0]] = (jn, sign)
         fi = inert
         lines.append(
@@ -519,23 +597,24 @@ def mechanism_xml(
             f'mass="{mass:.6f}" fullinertia="{fi[0, 0]:.3e} {fi[1, 1]:.3e} {fi[2, 2]:.3e} '
             f'{fi[0, 1]:.3e} {fi[0, 2]:.3e} {fi[1, 2]:.3e}"/>'
         )
-        if opts.primitives:
-            for kind, iid, gname, geom in _primitives(asm, mech, g, real, opts):
-                lines.append(f"{pad}  {geom}")
-                if gname and kind == "tire":
-                    names["tires"][gname] = iid
-                elif gname:
-                    names["balls"].append(gname)
-        if g in hulls:
-            v = hulls[g]
-            names["hulls"][g] = f"{p}hull{g}"
-            names["hull_points"][g] = v
-            coords = " ".join(f"{x:.6f}" for x in v.ravel())
-            assets.append(f'<mesh name="{p}h{g}" vertex="{coords}"/>')
-            lines.append(
-                f'{pad}  <geom name="{p}hull{g}" type="mesh" mesh="{p}h{g}" '
-                f'friction="{opts.hull_friction} 0.005 0.0001" {opts.hull.attrs()}/>'
-            )
+        for gi in members[g]:
+            if opts.primitives:
+                for kind, iid, gname, geom in _primitives(asm, mech, gi, real, opts):
+                    lines.append(f"{pad}  {geom}")
+                    if gname and kind == "tire":
+                        names["tires"][gname] = iid
+                    elif gname:
+                        names["balls"].append(gname)
+            if gi in hulls:
+                v = hulls[gi]
+                names["hulls"][gi] = f"{p}hull{gi}"
+                names["hull_points"][gi] = v
+                coords = " ".join(f"{x:.6f}" for x in v.ravel())
+                assets.append(f'<mesh name="{p}h{gi}" vertex="{coords}"/>')
+                lines.append(
+                    f'{pad}  <geom name="{p}hull{gi}" type="mesh" mesh="{p}h{gi}" '
+                    f'friction="{opts.hull_friction} 0.005 0.0001" {opts.hull.attrs()}/>'
+                )
         for c in b.children:
             emit(c, depth + 1)
         lines.append(f"{pad}</body>")
@@ -543,7 +622,7 @@ def mechanism_xml(
     emit(mech.ground, 2)
     eqs, tendons = [], []
     for j in loops:
-        ga, gb = mech.group_of[j.a], mech.group_of[j.b]
+        ga, gb = host[mech.group_of[j.a]], host[mech.group_of[j.b]]
         names["loops"].append((ga, gb))
         pts = [j.point] if j.kind == "spherical" else [j.point - j.axis * 10, j.point + j.axis * 10]
         if j.kind == "fixed":
@@ -559,8 +638,8 @@ def mechanism_xml(
     # k is how fast each gear's pitch point moves along the tooth direction per radian.
     for k, gm in enumerate(mech.meshes):
         ia, ib = asm.instances[gm.a], asm.instances[gm.b]
-        ga = mech.group_of[(gm.a, ia.part.gear.body)]
-        gb = mech.group_of[(gm.b, ib.part.gear.body)]
+        ga = host[mech.group_of[(gm.a, ia.part.gear.body)]]
+        gb = host[mech.group_of[(gm.b, ib.part.gear.body)]]
         ba, bb = bodies[ga], bodies[gb]
         ja, jb = ba.joint, bb.joint
         if ja is None or jb is None or ba.parent != bb.parent:
@@ -615,12 +694,18 @@ def mechanism_xml(
 
 
 def to_mjcf(
-    asm, mech: Mechanism, free: bool = False, floor: bool = True, real: Realism | None = None
+    asm,
+    mech: Mechanism,
+    free: bool = False,
+    floor: bool = True,
+    real: Realism | None = None,
+    fold_idle: bool = True,
 ) -> tuple[str, dict]:
     """MJCF text and a map with joint names per motor and per connection."""
     # Tires and casters outrank the floor, so a contact uses the tire's or caster's own
     # friction. MuJoCo otherwise takes the larger of the two values, which is the floor's.
-    part = mechanism_xml(asm, mech, real, BuildOptions(free=free, tire=GeomClass(priority=2)))
+    opts = BuildOptions(free=free, tire=GeomClass(priority=2), fold_idle=fold_idle)
+    part = mechanism_xml(asm, mech, real, opts)
     lines = [
         '<mujoco model="technik">',
         f'  <option timestep="{TIMESTEP}" integrator="implicitfast"'
@@ -756,7 +841,11 @@ class Environment:
 
 
 class MujocoWorld:
-    """The mechanism in MuJoCo, advanced by the hub tick with motor references."""
+    """The mechanism in MuJoCo, advanced by the hub tick with motor references.
+
+    fold_idle: fold idle bodies into their neighbors (``BuildOptions.fold_idle``). Poses
+        still come for every body group.
+    """
 
     dynamic = True
 
@@ -766,13 +855,16 @@ class MujocoWorld:
         free: bool = True,
         environment: Environment | None = None,
         realism: Realism | None = None,
+        fold_idle: bool = True,
     ):
         import mujoco
 
         self.mech = mech
         self.asm = mech.asm
         self.realism = realism or Realism()
-        self.xml, self.names = to_mjcf(self.asm, mech, free=free, real=self.realism)
+        self.xml, self.names = to_mjcf(
+            self.asm, mech, free=free, real=self.realism, fold_idle=fold_idle
+        )
         self.model = mujoco.MjModel.from_xml_string(self.xml)
         self.data = mujoco.MjData(self.model)
         self.n = len(mech.bodies)
@@ -812,23 +904,43 @@ class MujocoWorld:
             self.data.qpos[2] -= lowest - 0.0005
         mujoco.mj_forward(self.model, self.data)
 
+    def body_id(self, g: int) -> int:
+        """The MuJoCo body id of the robot's body group g. A folded group gives its host's
+        body."""
+        return int(self._body_ids()[g])
+
+    def _body_ids(self) -> np.ndarray:
+        ids = getattr(self, "_bids", None)
+        if ids is None or getattr(self, "_bids_model", None) is not self.model:
+            bodies = self.names["bodies"]
+            ids = np.array([self.model.body(bodies[g]).id for g in range(self.n)], int)
+            self._bids, self._bids_model = ids, self.model
+        return ids
+
     def _poses_mj(self) -> np.ndarray:
+        ids = self._body_ids()
         out = np.zeros((self.n, 4, 4))
-        for g in range(self.n):
-            b = self.model.body(f"b{g}").id
-            out[g, :3, :3] = self.data.xmat[b].reshape(3, 3)
-            out[g, :3, 3] = self.data.xpos[b]
-            out[g, 3, 3] = 1.0
+        out[:, :3, :3] = self.data.xmat[ids].reshape(-1, 3, 3)
+        out[:, :3, 3] = self.data.xpos[ids]
+        out[:, 3, 3] = 1.0
         return out
+
+    def _pose_frame(self) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """LDraw-to-MuJoCo matrix, its inverse, and the inverses of the start poses."""
+        x0 = self._x0
+        cached = getattr(self, "_frame", None)
+        if cached is None or cached[0] is not x0:
+            c = np.eye(4)
+            c[:3, :3] = TO_MJ * LDU
+            cached = (x0, c, np.linalg.inv(c), np.linalg.inv(x0))
+            self._frame = cached
+        return cached[1], cached[2], cached[3]
 
     @property
     def poses(self) -> np.ndarray:
         """Body poses relative to the placed model, in LDraw coordinates (LDU)."""
-        c = np.eye(4)
-        c[:3, :3] = TO_MJ * LDU
-        ci = np.linalg.inv(c)
-        cur = self._poses_mj()
-        return np.array([ci @ cur[g] @ np.linalg.inv(self._x0[g]) @ c for g in range(self.n)])
+        c, ci, x0_inv = self._pose_frame()
+        return ci @ self._poses_mj() @ x0_inv @ c
 
     def motor_angle(self, motor: str) -> tuple[float, float]:
         """SPIKE angle (deg, clockwise positive) and speed (deg/s) of a motor output."""
@@ -839,26 +951,40 @@ class MujocoWorld:
 
     def step(self, dt: float, refs: dict[str, tuple[float, float]]) -> None:
         """Advance dt seconds. refs: motor id -> (SPIKE angle reference, speed reference)."""
-        n = max(1, int(round(dt / self.model.opt.timestep)))
         ts = self.model.opt.timestep
+        n = max(1, int(round(dt / ts)))
+        d = self.data
+        qpos, qvel, ctrl = d.qpos, d.qvel, d.ctrl
+        # The addresses, signs and limits don't change within a tick, so look them up once.
+        drive = []
+        for motor, (ang_ref, vel_ref) in refs.items():
+            act = self._act.get(motor)
+            if act is None:
+                continue
+            qa, da, sign = self._jadr[motor]
+            stall, top = self._motor_limits(motor)
+            # A SPIKE angle is clockwise positive: -degrees(q) * sign, as in motor_angle.
+            k = -math.degrees(1.0) * sign
+            drive.append((act, int(qa), int(da), sign, k, stall, top, ang_ref, vel_ref))
         for i in range(n):
             # The hub moves each reference to where the motor should be at the end of the
             # tick. Following it smoothly through the tick, instead of jumping to it, keeps
             # the controller from kicking the wheels every 10 ms, which made the tires slip.
             left = (n - 1 - i) * ts
-            for motor, (ang_ref, vel_ref) in refs.items():
-                if motor not in self._act:
-                    continue
-                ang, vel = self.motor_angle(motor)
-                stall, top = self._motor_limits(motor)
+            for act, qa, da, sign, k, stall, top, ang_ref, vel_ref in drive:
+                ang, vel = float(qpos[qa]) * k, float(qvel[da]) * k
                 target = ang_ref - vel_ref * left
                 tau = KP * (target - ang) + KD * (vel_ref - vel)  # SPIKE sign
                 limit = stall * max(0.0, 1.0 - abs(vel) / top) if tau * vel > 0 else stall
                 tau = max(-limit, min(limit, tau))
-                _, _, sign = self._jadr[motor]
-                self.data.ctrl[self._act[motor]] = -tau * sign
+                ctrl[act] = -tau * sign
             self._substep()
         self.time += dt
+        self._after_tick()
+
+    def _after_tick(self) -> None:
+        """Work done once per hub tick, after its substeps. ``FieldWorld`` reads contacts
+        here."""
 
     def _substep(self) -> None:
         import mujoco
@@ -874,7 +1000,12 @@ class MujocoWorld:
     def body_pose(self, iid: str, body: str = "main") -> np.ndarray:
         inst = self.asm.instances[iid]
         g = self.mech.group_of[(iid, body)]
-        return self.poses[g] @ inst.matrix @ inst.part.body(body).matrix
+        c, ci, x0_inv = self._pose_frame()
+        b = self.body_id(g)
+        cur = np.eye(4)
+        cur[:3, :3] = self.data.xmat[b].reshape(3, 3)
+        cur[:3, 3] = self.data.xpos[b]
+        return ci @ cur @ x0_inv[g] @ c @ inst.matrix @ inst.part.body(body).matrix
 
     def sensor_ray(self, iid: str) -> tuple[np.ndarray, np.ndarray]:
         """Sensor face position (m) and looking direction in MuJoCo world coordinates.

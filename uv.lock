@@ -1062,7 +1062,7 @@ requires-dist = [
     { name = "bpy", marker = "extra == 'blender'", specifier = "==5.3.*" },
     { name = "manifold3d", specifier = ">=3.0" },
     { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2.0" },
-    { name = "mujoco", marker = "extra == 'physics'", specifier = ">=3.3" },
+    { name = "mujoco", marker = "extra == 'physics'", specifier = ">=4.0" },
     { name = "numpy", specifier = ">=2.1" },
     { name = "pillow", specifier = ">=11" },
     { name = "platformdirs", specifier = ">=4.3" },
@@ -1089,7 +1089,7 @@ dev = [
 full = [
     { name = "bpy", specifier = "==5.3.*" },
     { name = "mcp", specifier = ">=2.0" },
-    { name = "mujoco", specifier = ">=3.3" },
+    { name = "mujoco", specifier = ">=4.0" },
 ]
 
 [[package]]

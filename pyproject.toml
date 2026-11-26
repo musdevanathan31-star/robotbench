@@ -27,7 +27,7 @@ dependencies = [
 [project.optional-dependencies]
 blender = ["bpy==5.3.*"]
 mcp = ["mcp>=2.0"]
-physics = ["mujoco>=3.3"]
+physics = ["mujoco>=4.0"]
 
 [project.scripts]
 technik = "technik.cli:app"
@@ -36,7 +36,7 @@ technik = "technik.cli:app"
 dev = ["pytest>=8.3", "ruff>=0.9"]
 # The optional extras, installed by default for local work so `uv run` keeps them. CI skips
 # this group with --no-group full.
-full = ["bpy==5.3.*", "mcp>=2.0", "mujoco>=3.3"]
+full = ["bpy==5.3.*", "mcp>=2.0", "mujoco>=4.0"]
 
 [tool.uv]
 default-groups = ["dev", "full"]
