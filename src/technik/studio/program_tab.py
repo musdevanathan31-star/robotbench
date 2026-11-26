@@ -58,7 +58,7 @@ class ProgramTab:
         self.runs: deque[live.LiveRun] = deque(maxlen=KEEP_RUNS)
         self.next_run = 1
         self.start = live.Start()
-        env = sess.project.environment()
+        env = self.environment_path()
         self.mat = "field" if env is not None else "plain"
         # The named start position the robot is at, from positions.yaml, or None after the
         # student moves it. The one saved in project.yaml is applied once the robot loads.
@@ -223,7 +223,7 @@ class ProgramTab:
         if self._pending_position:
             name, self._pending_position = self._pending_position, None
             asyncio.create_task(self._pick_quietly(name))
-        elif self.sess.project.environment() is not None and self._ref is None:
+        elif self.environment_path() is not None and self._ref is None:
             asyncio.create_task(self._send_ref())
         if msg.get("robot") and (self._preload is None or self._preload.done()):
             self._preload = asyncio.create_task(self._send_robot_info())
@@ -302,7 +302,7 @@ class ProgramTab:
         self.start = field.start_from_mat(
             float(pos.get("x") or 0), float(pos.get("y") or 0), float(pos.get("heading") or 0), ref
         )
-        if self.sess.project.environment() is not None:
+        if self.environment_path() is not None:
             self.mat = "field"
         self.position = name
         if not msg.get("keep_last"):
@@ -389,7 +389,11 @@ class ProgramTab:
 
     def environment_path(self) -> Path | None:
         """The project's environment folder from project.yaml, or None without one."""
-        return self.sess.project.environment()
+        env = (self.sess.project.settings or {}).get("environment")
+        if not env:
+            return None
+        p = Path(str(env)).expanduser()
+        return p if p.is_absolute() else self.root / p
 
     def _score(self, run: live.LiveRun) -> None:
         """Score the finished run with technik.environment when the project has an
