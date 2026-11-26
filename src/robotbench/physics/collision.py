@@ -36,6 +36,10 @@ import numpy as np
 
 MERGE_RATIO = 1.15  # a merged hull may hold this much more volume than its pieces
 SPLIT_FILL = 0.30  # a body whose parts fill less of its hull than this is split
+# The robot is what drives into things, so its bodies are split at a higher fill. A chassis
+# with an attachment bolted on is one rigid body about 40% full, and its single hull reached
+# past the robot's real shape far enough to catch the M01 survey stand in a turn.
+ROBOT_SPLIT_FILL = 0.90
 MAX_PIECES = 16  # hulls per body at most
 SPLIT_KINDS = ("beam", "frame")  # part kinds that split along their holes
 HOLE_KINDS = ("pin_hole", "axle_hole")
@@ -506,6 +510,7 @@ def body_shapes(
     skip: tuple[str, ...] = (),
     shapes: dict[str, Shape] | None = None,
     split: bool = True,
+    split_fill: float | None = None,
 ) -> BodyShapes:
     """The collision shapes of body group g: one hull, or several when the body's parts
     fill less than ``SPLIT_FILL`` of that hull or a part is named ``split``. Parts of the
@@ -546,7 +551,8 @@ def body_shapes(
     part_hulls = [_hull_vertices(p) for p in whole]
     parts = sum(_volume(p) for p in _drop_contained(part_hulls))
     out.fill = min(1.0, parts / max(vb, 1e-30))
-    if not split or (out.fill >= SPLIT_FILL and not force):
+    limit = SPLIT_FILL if split_fill is None else split_fill
+    if not split or (out.fill >= limit and not force):
         out.hulls = [body]
         return out
     pieces = _drop_contained([p for it in items for p in it])

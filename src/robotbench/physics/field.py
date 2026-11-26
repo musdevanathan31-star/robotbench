@@ -104,7 +104,12 @@ from pathlib import Path
 import numpy as np
 
 from robotbench.physics import fieldcache
-from robotbench.physics.collision import arm_pairs, assembly_shapes, read_collision
+from robotbench.physics.collision import (
+    ROBOT_SPLIT_FILL,
+    arm_pairs,
+    assembly_shapes,
+    read_collision,
+)
 from robotbench.physics.field_env import FieldEnvironment, load_field_environment
 from robotbench.physics.fieldevents import EventTracker
 from robotbench.physics.fieldmodels import HELD_MOUNTS, WELD, ModelMechanics, add_springs
@@ -567,6 +572,7 @@ class FieldWorld(MujocoWorld):
             hull_friction=real.friction["plastic-plastic"],
             fold_idle=self.fold_idle,
             split=self.split,
+            split_fill=ROBOT_SPLIT_FILL,
             shapes=assembly_shapes(self.asm),
         )
         part = fieldcache.mechanism_xml(self.asm, mech, real, opts, rkey)
