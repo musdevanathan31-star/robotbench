@@ -41,25 +41,27 @@ With "Random changes" on in Run settings, `live.field_changes` passes every chan
 
 ## Speed
 
-Measured on November 26, 2026 with `uv run python scripts/fieldruns_timing.py`, which runs "M01 push bar" from the BIOGLOW project at "As fast as possible": the Advanced Driving Base with the M01 push bar (132 rigid bodies) on the BIOGLOW field (1,692 MuJoCo bodies). Other build agents were running on the machine.
+Measured on November 26, 2026 with `uv run python scripts/fieldruns_timing.py`, which runs "M01 push bar" from the BIOGLOW project at "As fast as possible": the Advanced Driving Base with the M01 push bar (132 rigid bodies) on the BIOGLOW field (1,692 MuJoCo bodies), after the merge of `milestones` at 00ab2b9. Other build agents were running on the machine, and the build times moved a lot with them.
 
 | What | Time |
 |---|---|
-| Loading the robot with the M01 push bar | 23 s (58 s and 251 s in two earlier runs with more agents running) |
-| Building the FieldWorld | 67 s (43 s on a quieter machine) |
+| Loading the robot with the M01 push bar | 23 to 62 s |
+| Building the FieldWorld | 43 to 73 s |
 | Reset between runs | under 0.01 s |
-| Run, 8.2 simulated s | 4.8 to 5.1 s per simulated second, 0.19x to 0.21x real time |
-| Of that, `FieldWorld.step` | 2.2 to 2.4 s per simulated second |
+| Run, 8.2 simulated s | 1.30 to 1.34 s per simulated second, 0.75x to 0.77x real time |
+| Of that, `FieldWorld.step` | 1.22 to 1.25 s per simulated second |
 
-PROFILE_PLACEHOLDER
+Before the merge the same run took 4.8 to 5.1 s per simulated second. A profile showed 3.8 s of it in `FieldSim.frame_entries`, which called `np.allclose` once per field group (1,559 of them) at every frame. It now compares all groups in two array operations, and the app's share of a simulated second (the program, the hub, the sensors and the frames) is about 0.08 s. `FieldWorld.step` went from 2.2 to 1.2 s per simulated second with the merge, which brought the physics session's tire and motor changes.
 
-The run is slower than real time, so the run-ahead playback does the work: the browser holds 2 s of frames, shows "Waiting for the simulation" when it catches up, and the run bar says "running at 0.2x". In the browser the 8.2 s run took about 40 s to play at 1x. The second and later runs start in about 2 s, because the field world is kept.
+The run is a little slower than real time, so the run-ahead playback does the work: the browser holds 2 s of frames, shows "Waiting for the simulation" when it catches up, and the run bar says the rate. The second and later runs start in about 2 s, because the field world is kept.
 
 A frame's field entries are small. On BIOGLOW no model moved from where it's drawn in the M01 run, and the M12 cane's two bodies swing a little under gravity, so each frame had two `fg` entries, about 300 bytes.
 
 ## Checked in the browser
 
-`uv run technik studio --no-browser --port 8783 "C:\Users\SD4\Documents\technik\projects\BIOGLOW 2026-27"`, the Program tab at "M01 push bar" with `m01.llsp3`, Run at 1x, in Playwright's Chromium at 1400 x 850. The field and the robot with its push bar drew, the run bar said "Building the field" for the first run, the robot drove east and turned left where the push bar met the scan marker, and the score panel said "Score 20, M10 Fragile Microhabitats 20". A second Run started in about 2 s with the robot back at its start. One fix came out of it: frames that arrived while `runStarted` loaded the new scene with the attachment threw in `applyPoses`, so frames now wait for the scene.
+`uv run technik studio --no-browser --port 8783 "C:\Users\SD4\Documents\technik\projects\BIOGLOW 2026-27"`, Start "M01 push bar" with `m01.llsp3`, Run at 1x, in Playwright's Chromium at 1400 x 850, before and after the merge of `milestones`. The field and the robot with its push bar drew. The first Run showed "Building the field" in the score box for about a minute. The robot drove east, the push bar met the scan marker, and the robot turned left away from it. After the merge the run played at 0.7x to 0.9x with "Waiting for the simulation" between stretches, and the score box said "Score 20, M10 Fragile Microhabitats 20". A second Run started in about 2 s with the robot back at its start.
+
+Two fixes came out of it. Frames that arrived while `runStarted` loaded the new scene with the attachment threw in `applyPoses`, so frames now wait for the scene. The score box kept "Building the field" through the run, so `runStarted` clears it.
 
 The M01 model is held to the mat by Dual Lock, which `FieldWorld` welds, and `environment.yaml` names no M01 joint, so the scan marker can't move. The push bar meets it and the robot turns away, and M01 scores 0. See the requests below.
 
@@ -74,7 +76,7 @@ The M01 model is held to the mat by Dual Lock, which `FieldWorld` welds, and `en
 3. A public list of field bodies. The app reads `_owners` (each model's name, `at`, assembly, mechanism and MuJoCo body ids) to send model poses to the page, because `part_poses()` multiplies one matrix per part (2,147 for BIOGLOW) in Python on every call. Something like `field_bodies() -> [(model, group, body id)]` and `field_body_poses() -> (N, 4, 4)` would do.
 4. Contact, stuck and tip events (SIM-47). `events()` is always empty. The app shows contact and stuck events as soon as they come, using `kind`, `time_s` and `bodies` (or `model`), and it keeps every event of the run for the scoring.
 5. Dual Lock release (SIM-8) and model joints. Every BIOGLOW model is welded, and `environment.yaml` names only the M12 cane joint (the other `joints` are `""`), so in a BIOGLOW run only the cane can move. The M01 scan marker, drone and LiDAR map need their joints named, and the marker needs to slide, before "M01 push bar" can score.
-6. Speed (SIM-41). The M01 run is at 0.2x real time. `FieldWorld.step` is 2.2 to 2.4 s per simulated second of it. The rest is the app's side and is described under Speed.
+6. Speed (SIM-41). The M01 run is at 0.75x real time, and `FieldWorld.step` is 1.2 of its 1.3 s per simulated second.
 7. A mat image for the color sensor. `bioglow-2026` has `mat: image: null`, so the app sets `world.env.mat` to the project field's mat image after building. A `mat` argument to `FieldWorld`, or the image in the environment folder, would make that unnecessary.
 8. Docks and variant at reset (SIM-35). `reset` takes no docks or variant, so a dock change builds a new world.
 9. Building a `FieldWorld` loads the model files in the app's process, so the app holds `studio.scene.PLACE_LOCK` for the whole build to keep Build tab placements from running alongside it. Placements wait up to a minute when a field build is running.

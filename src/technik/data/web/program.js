@@ -990,6 +990,7 @@ function setup() {
     if (msg.start) start = msg.start;
     run.field = msg.field || null;
     if (fv) fv.setRun(run.field);
+    S.score.clear(); // drops "Building the field" from the score box
     drawOutline();
     buildPortCells();
     play.wall = performance.now();
