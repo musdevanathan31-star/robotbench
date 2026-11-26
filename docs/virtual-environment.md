@@ -22,6 +22,8 @@ M12 is the flex work already proposed in `docs/research/backlash-slip-flex.md`. 
 
 The local app comes first. Students can test the robots and attachments already written in TDL before the builder exists, so live runs (M13 and M14), contact and FLL environments (M15 and M16) and the test runner (M17) come before the builder (M18) and the full catalog (M19). Until M18 you build in the TDL pane or import an LDraw file. The classroom app (M20 and M21) wraps the finished engine.
 
+On November 26, 2026, Sri deferred two pieces until later: the classroom server (M20 and M21: accounts, per-student sandboxes, the teacher view) and offline use, which needs the web libraries vendored instead of loaded from unpkg. Server mode with an access key, from the Chromebook work, is the only part of M20 built so far.
+
 | # | Milestone | Exit criteria |
 |---|---|---|
 | M13 | Local app shell: `robotbench studio`, Starlette server, sessions, mesh cache, three.js scene, TDL pane, vendored web libraries. Fix the Advanced Driving Base | The Advanced Driving Base has 0 overlaps and both wheels and casters touch the floor. It loads in the browser in under 5 s, and a TDL edit re-renders in under 1 s |
