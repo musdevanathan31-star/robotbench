@@ -71,12 +71,16 @@ def test_read_field_docks():
     environment's default."""
     from technik.studio import field, project
 
+    farm, city = [1000.2, 628.2], [1280.1, 90.8]
     default = {m[0]: m[2] for m in field.read_field(FIELD).models}
     chosen = {m[0]: m[2] for m in field.read_field(FIELD, project.BIOGLOW_DOCKS).models}
-    assert chosen["m13"] == pytest.approx(default["m13"])  # mine stays m13
-    # The handouts have M14 on the farm dock and M15 on the city dock.
-    assert chosen["m14"][:2] == pytest.approx([1000.2, 628.2], abs=0.1)
-    assert chosen["m14"][:2] != pytest.approx(default["m14"][:2], abs=1)
+    # The environment's defaults: mine M13, city M14, farm M15.
+    assert default["m14"][:2] == pytest.approx(city, abs=0.1)
+    assert default["m15"][:2] != pytest.approx(city, abs=1)
+    # The handouts have mine M13, farm M14 and city M15.
+    assert chosen["m13"] == pytest.approx(default["m13"])
+    assert chosen["m14"][:2] == pytest.approx(farm, abs=0.1)
+    assert chosen["m15"][:2] != pytest.approx(default["m15"][:2], abs=1)
     legacy = {m[0]: m[2] for m in field.read_field(LEGACY, project.BIOGLOW_DOCKS).models}
     assert legacy["m14"][:2] == pytest.approx([1000.2, 628.2], abs=0.1)
 
@@ -200,23 +204,29 @@ def test_field_scene_matches_field_tdl(bioglow_scene):
 
     from technik.tdl.assemble import load
 
+    from technik.studio import field
+
     cold, _ = bioglow_scene
     by_id = {i["id"]: i for i in cold["instances"]}
+    # make_field.py builds field.tdl.yaml from FIELD with the environment's default docks,
+    # the same docks the scene uses here. "as" is the plain model id; "use" has a field-
+    # prefix.
     text = (LEGACY / "field.tdl.yaml").read_text(encoding="utf-8")
     connect = YAML(typ="safe").load(text)["connect"]
+    files = {mid: path for mid, path, _ in field.read_field(FIELD).models}
     checked = 0
     for c in connect:
-        mid = c["use"]
-        if mid not in ("m01", "m03", "m13"):  # same file and pose in both folders
+        mid = c["as"]
+        if mid not in ("m01", "m03", "m12", "m13", "m15"):
             continue
-        asm = load(LEGACY / "models" / f"{mid}.tdl.yaml")
+        asm = load(files[mid])
         anchor = asm.anchor or next(i.id for i in asm.instances.values() if i.matrix is not None)
         body = asm.instances[anchor].part.body("main").matrix
         m = _ldraw(by_id[f"{mid}/{anchor}"]["m"]) @ np.linalg.inv(body)
         assert m[:3, 3] / 20 == pytest.approx(c["pose"]["pos"], abs=1e-3)
         assert m[:3, :3] == pytest.approx(_rot(*c["pose"]["rot"]), abs=1e-3)
         checked += 1
-    assert checked == 3
+    assert checked == 5
 
 
 # --- the BIOGLOW starting project ---------------------------------------------------------
