@@ -267,7 +267,8 @@ def test_program_tab_blocks_a_start_inside_the_wall(tmp_path, ldraw, monkeypatch
         ws.send_json(
             {"type": "start_set", "mat": "field", "mat_pose": {"x": 190, "y": y, "heading": 0}}
         )
-        return until(ws, pose)
+        # position_pick sends start_pose twice, so skip any left over from it.
+        return until(ws, lambda m: pose(m) and abs(m["mat_pose"]["y"] - y) < 0.5)
 
     with TestClient(app) as client, client.websocket_connect(f"/ws?p={tok}&tab=t1") as ws:
         until(ws, lambda m: m.get("type") == "project")
