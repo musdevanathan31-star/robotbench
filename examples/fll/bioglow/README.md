@@ -67,4 +67,4 @@ uv run --with pypdfium2 python examples/fll/bioglow/handouts/make_handouts.py --
 
 ## Field
 
-`field/` holds the BIOGLOW robot game field: table and wall sizes, the mat, the launch and home areas, and the 16 mission models placed on the mat from FIRST's wireframe sheet. `field/README.md` describes the coordinates and what the library still needs before a robot can run on it.
+The BIOGLOW robot game field is `examples/environments/bioglow-2026/`: table and wall sizes, the mat, the launch and home areas, the 16 mission models placed on the mat from FIRST's wireframe sheet, the docks, the rules and the scoring. `field/` holds the scripts that fitted the model poses and draw the field, and `field/README.md` describes the coordinates and how the poses were found.

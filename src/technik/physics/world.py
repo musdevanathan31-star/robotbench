@@ -77,6 +77,9 @@ class Realism:
         exists for LEGO gears; 0.1 mm is a placeholder until someone measures it.
     tire_mu: sliding friction of tires on the mat. 0.85 is soft rubber on a dry hard floor.
     caster_mu: sliding friction of a caster ball.
+    tire_torsion: turning friction of a tire on the floor, in meters: the radius of the
+        contact patch it acts like. A 14 mm wide tire with a patch about 5 mm long works out
+        to about 0.0017 m, so a spin turn in place reaches about 341 of 360 degrees.
     mesh_backlash_mm: backlash for each gear mesh in ``mech.meshes`` order. It replaces
         backlash_mm for the meshes it covers.
     tire_mu_each: tire friction for single wheel or tire instances, by instance id. It
@@ -93,6 +96,7 @@ class Realism:
     backlash_mm: float = 0.1
     tire_mu: float = 0.85
     caster_mu: float = 0.1
+    tire_torsion: float = 0.002
     mesh_backlash_mm: list[float] | None = None
     tire_mu_each: dict[str, float] = field(default_factory=dict)
     wheel_radius_scale: float = 1.0
@@ -432,7 +436,7 @@ def _primitives(
             geom = (
                 f'<geom {name}type="cylinder" size="{r:.5f}" fromto="{p0[0]:.5f} {p0[1]:.5f} '
                 f'{p0[2]:.5f} {p1[0]:.5f} {p1[1]:.5f} {p1[2]:.5f}" '
-                f'friction="{real.tire(iid)} 0.02 0.001" '
+                f'friction="{real.tire(iid)} {real.tire_torsion} 0.001" '
                 f'condim="4" {opts.tire.attrs()}/>'
             )
         out.append((kind, iid, gname, geom))
@@ -836,13 +840,19 @@ class MujocoWorld:
     def step(self, dt: float, refs: dict[str, tuple[float, float]]) -> None:
         """Advance dt seconds. refs: motor id -> (SPIKE angle reference, speed reference)."""
         n = max(1, int(round(dt / self.model.opt.timestep)))
-        for _ in range(n):
+        ts = self.model.opt.timestep
+        for i in range(n):
+            # The hub moves each reference to where the motor should be at the end of the
+            # tick. Following it smoothly through the tick, instead of jumping to it, keeps
+            # the controller from kicking the wheels every 10 ms, which made the tires slip.
+            left = (n - 1 - i) * ts
             for motor, (ang_ref, vel_ref) in refs.items():
                 if motor not in self._act:
                     continue
                 ang, vel = self.motor_angle(motor)
                 stall, top = self._motor_limits(motor)
-                tau = KP * (ang_ref - ang) + KD * (vel_ref - vel)  # SPIKE sign
+                target = ang_ref - vel_ref * left
+                tau = KP * (target - ang) + KD * (vel_ref - vel)  # SPIKE sign
                 limit = stall * max(0.0, 1.0 - abs(vel) / top) if tau * vel > 0 else stall
                 tau = max(-limit, min(limit, tau))
                 _, _, sign = self._jadr[motor]

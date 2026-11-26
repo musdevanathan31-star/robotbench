@@ -265,12 +265,14 @@ Tests:
 
 The test runner's adapter, owned by the app session, has to pass the seed and the drawn values through to the hub.
 
-## Decisions needed
+## Decisions
 
-- The stuck rule in step 9 adds a heading change under 5° to the requirement's definition, so a spin turn in place isn't reported as stuck.
-- Sleep in step 6 needs a higher MuJoCo minimum in `pyproject.toml`.
-- Step 3 adds `threadpoolctl` as a dependency.
-- Step 2 changes the numbers in the "One wheel slips more" check, which lives in the app session's requirements file.
+Sri made these on November 25, 2026:
+
+- Stuck detection in step 9 also requires a heading change under 5°, so a spin turn in place isn't reported as stuck. A robot pinned at one corner and pivoting against a wall isn't reported either.
+- `pyproject.toml` raises the MuJoCo minimum to 4.0 for sleep in step 6.
+- Step 3 adds `threadpoolctl` and limits BLAS to one thread inside the solver.
+- The "One wheel slips more" check runs at 10000 deg/s² acceleration after step 2, where a tire at 75% grip turns the robot measurably over 1 m.
 
 ## Work for other sessions
 

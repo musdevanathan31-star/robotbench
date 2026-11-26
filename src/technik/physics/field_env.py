@@ -13,7 +13,7 @@ A model's ``at: [x, y, heading]`` puts the origin of the model's TDL file at (x,
 mat and turns the model heading degrees counterclockwise, seen from above. At heading 0 the
 model's LDraw +X points along +x, LDraw +Z along +y and LDraw -Y up. The model is lowered
 or raised so its lowest point rests on the mat. This is the convention of the BIOGLOW field
-in ``examples/fll/bioglow/field`` and of ``technik.environment.field.start_state``.
+in ``examples/environments/bioglow-2026`` and of ``technik.environment.field.start_state``.
 
 A model on a dock takes its dock's pose, and a variant can move a model, as
 ``technik.environment.field.model_pose`` decides for the match setup. Model entries that
