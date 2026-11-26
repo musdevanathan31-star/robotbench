@@ -107,7 +107,7 @@ Outside those: `live.py` gains `LiveRun.make_world`, `FieldSim.use_robot`, `Fiel
 - The saved result: `result.json` with each launch's event lines, `launch-1/trace.json`, `list_results` and `read_result`.
 - `slow`: the starter plan on BIOGLOW with the real robot and attachments. It checks that the field is reset once with the plan's docks, that launches 2 and 3 put another robot on the same field and every mission model keeps its place through each swap, that the match clock is program time plus the two 8 s changes, and that the total adds up. It skips when FieldWorld lacks the API (`matchrun.physics_ready`). It takes about 70 s.
 
-`uv run pytest -q` passed on November 26, 2026: 363 passed and 1 skipped in 8 minutes.
+`uv run pytest -q` passed on November 26, 2026: 421 passed and 1 skipped in 6 minutes.
 
 ## Checked in the browser, November 26, 2026
 
