@@ -214,6 +214,7 @@
               <button role="menuitem" data-new="blocks">New block program</button>
               <button role="menuitem" data-new="python">New Python program</button>
               <button role="menuitem" id="pg-rename">Rename</button>
+              <button role="menuitem" id="pg-make-test">Make a test</button>
               <div id="pg-more-examples"></div>
             </div>
           </span>
@@ -457,23 +458,50 @@
         <div class="rc-foot"><button id="rc-done" class="primary">Done</button></div>
       </aside>
     </section>
-    <section id="area-tests" class="area tests" hidden>
+    <section id="area-tests" class="area tests" hidden aria-labelledby="h-tests">
   <div class="tests-left">
-    <h2>Test files</h2>
+    <div class="tests-lhead">
+      <h2 id="h-tests">Tests</h2>
+      <button id="test-new">New test</button>
+    </div>
     <ul id="tests-list" class="rows"></ul>
-    <p id="tests-none" class="muted" hidden>This project has no tests yet. A test is a .test.yaml file in the project's tests folder.</p>
+    <p id="tests-none" class="muted" hidden>No tests yet. Click New test, or use Make a test in the Program tab's More menu. A test runs a start position's program many times with small random changes.</p>
+    <div id="test-form" class="test-form" hidden>
+      <h3>Setup</h3>
+      <label>Name <input id="tf-title" autocomplete="off"></label>
+      <label>Start position <select id="tf-position"></select></label>
+      <p id="tf-about" class="muted tf-about"></p>
+      <div class="tf-check">
+        <label>Mission <select id="tf-mission"></select></label>
+        <label>Scores at least <input id="tf-points" type="number" min="0" max="200" step="5"></label>
+      </div>
+      <label class="tf-runs">Runs with random changes <input id="tf-runs" type="number" min="0" max="500"></label>
+      <button id="tf-rc" class="tf-rc">Random changes: Practice table</button>
+      <button id="tf-delete" class="danger plain-danger">Delete test</button>
+    </div>
   </div>
   <div class="tests-report">
     <div class="tests-head">
       <h2 id="test-title">No test picked</h2>
-      <label class="inline">Runs <input id="test-runs" type="number" min="0" max="500" value="20"></label>
       <button id="test-run" class="primary" disabled>Run</button>
       <button id="test-stop" class="danger" hidden>Stop</button>
+      <button id="test-find" disabled>Find what breaks it</button>
     </div>
-    <p id="test-status" class="muted"></p>
+    <p id="test-status" class="muted" role="status"></p>
     <div id="test-cells" class="test-cells"></div>
+    <div id="test-detail" class="test-detail panel" hidden></div>
     <div id="test-summary"></div>
+    <div id="test-find-list" class="test-find"></div>
   </div>
+  <aside id="trc-panel" class="rc-panel" hidden aria-labelledby="h-trc">
+    <h2 id="h-trc">Random changes</h2>
+    <div class="rc-top">
+      <div id="trc-presets" class="rc-presets" role="group" aria-label="Presets"></div>
+      <label class="check"><input type="checkbox" id="trc-numbers"> Show numbers</label>
+    </div>
+    <ul id="trc-rows" class="rc-rows"></ul>
+    <div class="rc-foot"><button id="trc-done" class="primary">Done</button></div>
+  </aside>
 </section>
   </div>
 </main>

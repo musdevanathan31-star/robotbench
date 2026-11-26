@@ -11,7 +11,13 @@ along +x, and 90 faces it along +y.
 
 The start ``x`` and ``y`` place the center of the hub, seen from above. ``point`` names a
 part (such as a color sensor) to place there instead; for a sensor that looks down, its
-spot on the mat is placed.
+spot on the mat is placed. ``point: wheels`` places the middle between the two drive wheels,
+which is the point the studio's start positions (positions.yaml) give.
+
+``attachments`` lists attachment files, each a path or ``{file, mount}`` with the mount
+statements of positions.yaml, where ``ATT`` names the attachment. The run mounts them on the
+model as the Program tab does. ``position`` is the name of the start position a test was
+made from, kept so the Tests tab can show it.
 """
 
 from __future__ import annotations
@@ -54,16 +60,17 @@ class Check:
     params: dict
 
     def label(self) -> str:
+        """The check as a student reads it, such as "M01 scores at least 20"."""
         p = self.params
         if self.kind == "score":
-            return f"{p['mission']} points at least {p['at_least']}"
+            return f"{p['mission'].upper()} scores at least {p['at_least']:g}"
         if self.kind == "total":
-            return f"Total at least {p['at_least']}"
+            return f"The match scores at least {p['at_least']:g}"
         if self.kind == "robot_end":
-            return f"Robot ends within {p['within_mm']:g} mm of ({p['x']:g}, {p['y']:g})"
+            return f"The robot ends within {p['within_mm'] / 10:g} cm of the spot"
         if self.kind == "no_tip":
-            return "Robot doesn't tip"
-        return "Robot ends in home"
+            return "The robot doesn't tip over"
+        return "The robot ends in home"
 
     def to_dict(self) -> dict:
         return {"kind": self.kind, **self.params}
@@ -88,6 +95,8 @@ class TestSpec:
     name: str = "Untitled test"
     seed: int = 1
     attachments: list[Path] = field(default_factory=list)
+    mounts: list[list[str]] = field(default_factory=list)  # per attachment, its mount statements
+    position: str | None = None
     program_start: list[str] = field(default_factory=list)
     referee_setup: str = "random"
     variants: list[str] = field(default_factory=list)
@@ -109,7 +118,11 @@ class TestSpec:
             "test": self.version,
             "kind": self.kind,
             "model": s(self.model),
-            "attachments": [s(a) for a in self.attachments],
+            "attachments": [
+                {"file": s(a), "mount": list(m)}
+                for a, m in zip(self.attachments, self.mounts, strict=True)
+            ],
+            "position": self.position,
             "program": s(self.program),
             "field": s(self.field),
             "mat_size_mm": list(self.mat_size_mm),
@@ -182,6 +195,7 @@ def parse(data: dict, base: Path | None = None, path: Path | None = None) -> Tes
     )
     size = data.get("mat_size_mm") or (1200, 900)
     ps = data.get("program_start") or []
+    atts = [a if isinstance(a, dict) else {"file": a} for a in data.get("attachments") or []]
     spec = TestSpec(
         path=path,
         version=str(data["test"]),
@@ -199,7 +213,9 @@ def parse(data: dict, base: Path | None = None, path: Path | None = None) -> Tes
             data.get("name") or (path.stem.removesuffix(".test") if path else "Untitled test")
         ),
         seed=int(data.get("seed", 1)),
-        attachments=[p(a) for a in data.get("attachments") or []],
+        attachments=[p(a.get("file")) for a in atts],
+        mounts=[[str(x) for x in a.get("mount") or []] for a in atts],
+        position=data.get("position") or None,
         program_start=[str(x) for x in (ps if isinstance(ps, list) else [ps])],
         referee_setup=str(data.get("referee_setup", "random")),
         variants=[str(v) for v in data.get("variants") or []],

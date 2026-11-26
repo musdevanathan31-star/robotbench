@@ -1,5 +1,6 @@
-// Tests tab: lists the project's test files and runs one with robotbench.testing on the server.
-// Message format: src/robotbench/studio/tests_tab.py.
+// Tests tab: make a test from a start position, run it many times with random changes, find
+// what breaks it, and watch any run in the Program tab. Message format:
+// src/robotbench/studio/tests_tab.py. Layout: docs/ux/studio-ux.md, Tests.
 
 const S = window.studio;
 const $ = (id) => document.getElementById(id);
@@ -8,90 +9,288 @@ if (S) setup();
 
 function setup() {
   const send = (m) => S.send(m);
+  let info = null; // the last "tests" message
   let files = [];
   let picked = null; // test file name
-  let running = null; // {name, total, done, t0}
+  let running = null; // {name, total, done, t0, find}
   let clock = null;
+  let report = null; // newest report of the picked test
+  let found = null; // its Find what breaks it list
+  let live = new Map(); // results of the run going now, by cell id
+  let detail = null; // {label, index} of the run shown under the cells
+  let saveTimer = null;
+  let showNumbers = false;
+  let wantPick = null; // a test just made, picked when the list comes
+
+  const el = (tag, attrs = {}, ...kids) => {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === "class") e.className = v;
+      else if (k === "text") e.textContent = v;
+      else if (k.startsWith("on")) e[k] = v;
+      else e.setAttribute(k, v === true ? "" : v);
+    }
+    for (const c of kids) if (c !== null && c !== undefined) e.append(c);
+    return e;
+  };
+  const cm = (mm) => Math.round(mm / 10);
+  const fileOf = () => files.find((f) => f.name === picked) || null;
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+  function about(seconds) {
+    if (seconds < 90) return `about ${Math.max(5, Math.round(seconds / 5) * 5)} seconds`;
+    return `about ${Math.round(seconds / 60)} minutes`;
+  }
 
   function onTab(name) {
     if (name === "tests") send({ type: "tests_list" });
   }
   S.onTab.push(onTab);
 
+  // --- the list and the setup form ------------------------------------------------------------
+
   function renderList() {
     const ul = $("tests-list");
     ul.innerHTML = "";
     $("tests-none").hidden = files.length > 0;
     for (const f of files) {
-      const li = document.createElement("li");
-      li.className = "row click" + (f.name === picked ? " sel" : "");
-      const title = document.createElement("div");
-      title.textContent = f.title;
-      const sub = document.createElement("div");
-      sub.className = f.error ? "fail" : "muted";
-      sub.textContent = f.error ? f.error : f.last ? lastText(f.last.summary) : `${f.name}, not run yet`;
-      li.append(title, sub);
+      const li = el("li", { class: "row click" + (f.name === picked ? " sel" : ""), "aria-selected": String(f.name === picked) });
+      li.append(el("div", { text: f.title }));
+      li.append(el("div", { class: f.error ? "fail" : "muted", text: f.error ? f.error : lastText(f.last) }));
       li.onclick = () => pick(f.name);
-      ul.appendChild(li);
+      ul.append(li);
     }
   }
 
-  function lastText(s) {
-    if (!s) return "Ran before";
+  function lastText(last) {
+    const s = last && last.summary;
+    if (!s) return "Not run yet";
     const parts = [];
-    if (s.perfect) parts.push(`Perfect conditions ${s.perfect.passed ? "passed" : "failed"}`);
-    if (s.random) parts.push(`${s.random.passed} of ${s.random.runs} passed`);
-    return parts.join(", ");
+    if (s.perfect) parts.push(`Perfect run ${s.perfect.passed ? "passed" : "failed"}`);
+    if (s.random && s.random.runs) parts.push(`${s.random.passed} of ${s.random.runs} random runs passed`);
+    return parts.join(", ") || "Ran before";
   }
 
   function pick(name) {
-    picked = name;
-    const f = files.find((x) => x.name === name);
-    $("test-title").textContent = f ? f.title : name;
-    if (f && f.runs != null && !running) $("test-runs").value = f.runs;
-    $("test-run").disabled = !f || !!f.error || !!running;
-    if (!running) {
-      $("test-cells").innerHTML = "";
-      $("test-status").textContent = f && f.last ? `Last report in reports/${f.last.folder}` : "";
-      showSummary(f && f.last ? f.last.summary : null, null);
+    if (picked !== name) {
+      flushSave();
+      report = found = null;
+      detail = null;
+      if (!running) live = new Map();
     }
+    picked = name;
     renderList();
+    renderForm();
+    renderHead();
+    if (!running) renderReport();
+    if (name) send({ type: "test_report", name });
+  }
+
+  function renderForm() {
+    const f = fileOf();
+    const form = f && f.form;
+    $("test-form").hidden = !form;
+    if (!form) return;
+    const focus = document.activeElement?.id;
+    if (focus !== "tf-title") $("tf-title").value = form.title || "";
+    const ps = $("tf-position");
+    ps.innerHTML = "";
+    const positions = info?.positions || [];
+    if (!positions.some((p) => p.name === form.position)) ps.append(el("option", { value: form.position || "", text: form.position || "Pick a start position" }));
+    for (const p of positions) ps.append(el("option", { value: p.name, text: p.name }));
+    ps.value = form.position || "";
+    const pos = positions.find((p) => p.name === form.position);
+    $("tf-about").textContent = pos ? pos.about : "";
+    const ms = $("tf-mission");
+    ms.innerHTML = "";
+    for (const m of info?.missions || []) ms.append(el("option", { value: m.id, text: m.name }));
+    ms.value = form.mission || "";
+    if (focus !== "tf-points") $("tf-points").value = form.at_least ?? "";
+    if (focus !== "tf-runs") $("tf-runs").value = form.runs ?? 10;
+    $("tf-rc").textContent = `Random changes: ${rcSummary(form)}`;
+    const busy = !!running;
+    for (const id of ["tf-title", "tf-position", "tf-mission", "tf-points", "tf-runs", "tf-rc", "tf-delete"]) $(id).disabled = busy;
+  }
+
+  function formNow() {
+    const f = fileOf();
+    return f && f.form;
+  }
+
+  function changed(fields) {
+    const form = formNow();
+    if (!form) return;
+    Object.assign(form, fields);
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 400);
+    renderHead();
+  }
+  function saveNow() {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    const form = formNow();
+    if (picked && form) send({ type: "test_save", name: picked, test: form });
+  }
+  function flushSave() {
+    if (saveTimer) saveNow();
+  }
+
+  $("tf-title").oninput = () => changed({ title: $("tf-title").value });
+  $("tf-position").onchange = () => {
+    const name = $("tf-position").value;
+    const mission = /^\s*(M\d+)/i.exec(name)?.[1]?.toUpperCase();
+    const fields = { position: name };
+    if (mission && (info?.missions || []).some((m) => m.id === mission)) fields.mission = mission;
+    changed(fields);
+    renderForm();
+  };
+  $("tf-mission").onchange = () => changed({ mission: $("tf-mission").value });
+  $("tf-points").onchange = () => changed({ at_least: Math.max(0, Number($("tf-points").value) || 0) });
+  $("tf-runs").onchange = () => changed({ runs: Math.max(0, Math.min(500, parseInt($("tf-runs").value, 10) || 0)) });
+  $("tf-delete").onclick = () => {
+    const f = fileOf();
+    if (!f || !window.confirm(`Delete the test "${f.title}"? It goes to the project's .trash folder.`)) return;
+    send({ type: "test_delete", name: f.name });
+    picked = null;
+  };
+  $("test-new").onclick = () => {
+    flushSave();
+    send({ type: "test_new" });
+  };
+  const make = $("pg-make-test");
+  if (make)
+    make.onclick = () => {
+      send({ type: "test_new", position: $("pg-start")?.value || null });
+      S.showTab("tests");
+    };
+
+  // --- the random changes panel ---------------------------------------------------------------
+
+  const LEVELS = [
+    ["off", "Off"],
+    ["a-little", "A little"],
+    ["a-lot", "A lot"],
+  ];
+  function presetChanged(form) {
+    const p = info?.presets?.[form.preset];
+    if (!p) return false;
+    return (info.changes || []).some((c) => (p.levels[c.key] || "off") !== (form.levels?.[c.key] || "off"));
+  }
+  function rcSummary(form) {
+    const on = (info?.changes || []).some((c) => (form.levels?.[c.key] || "off") !== "off");
+    if (!on) return "Off";
+    const p = info?.presets?.[form.preset];
+    return `${p ? p.name : "Custom"}${presetChanged(form) ? " (changed)" : ""}`;
+  }
+  function renderRc() {
+    const form = formNow();
+    if (!form) return;
+    const pr = $("trc-presets");
+    pr.innerHTML = "";
+    for (const [k, p] of Object.entries(info?.presets || {})) {
+      const on = k === form.preset;
+      pr.append(
+        el("button", {
+          "aria-pressed": String(on),
+          text: on && presetChanged(form) ? `${p.name} (changed)` : p.name,
+          onclick: () => {
+            changed({ preset: k, levels: { ...p.levels } });
+            renderRc();
+          },
+        })
+      );
+    }
+    const ul = $("trc-rows");
+    ul.innerHTML = "";
+    for (const c of info?.changes || []) {
+      const li = el("li");
+      li.append(el("div", { class: "name", text: c.name }), el("div", { class: "desc", text: c.description }));
+      const lv = form.levels?.[c.key] || "off";
+      if (showNumbers && lv !== "off") {
+        const name = LEVELS.find((x) => x[0] === lv)[1];
+        li.append(el("div", { class: "nums", text: `${name}, ${c.shows[name] || ""}` }));
+      }
+      if (!c.available) li.append(el("div", { class: "muted seg", text: "Not available yet" }));
+      else {
+        const seg = el("span", { class: "seg", role: "group", "aria-label": c.name });
+        for (const [v, t] of LEVELS)
+          seg.append(
+            el("button", {
+              "aria-pressed": String(lv === v),
+              text: t,
+              onclick: () => {
+                changed({ levels: { ...(form.levels || {}), [c.key]: v } });
+                renderRc();
+              },
+            })
+          );
+        li.append(seg);
+      }
+      ul.append(li);
+    }
+  }
+  $("tf-rc").onclick = () => {
+    renderRc();
+    $("trc-panel").hidden = false;
+    $("trc-done").focus();
+  };
+  $("trc-done").onclick = () => {
+    $("trc-panel").hidden = true;
+    renderForm();
+    $("tf-rc").focus();
+  };
+  $("trc-numbers").onchange = () => {
+    showNumbers = $("trc-numbers").checked;
+    renderRc();
+  };
+
+  // --- running --------------------------------------------------------------------------------
+
+  function renderHead() {
+    const f = fileOf();
+    $("test-title").textContent = f ? f.title : files.length ? "Pick a test" : "No tests yet";
+    const runs = (f?.form?.runs ?? f?.runs ?? 10) + 1;
+    let text = `Run ${runs} times`;
+    if (f?.seconds_per_run) text += `, ${about(f.seconds_per_run * runs)}`;
+    const b = $("test-run");
+    b.textContent = text;
+    b.disabled = !f || !!f.error || !!running;
+    b.hidden = !!running;
+    $("test-stop").hidden = !running;
+    const find = $("test-find");
+    find.disabled = !f || !!f.error || !!running || !report;
+    find.title = report ? "Runs the test 5 times with each random change on its own, set to A lot" : "Run the test once first";
   }
 
   $("test-run").onclick = () => {
-    if (!picked || running) return;
-    const runs = Math.max(0, parseInt($("test-runs").value, 10) || 0);
-    send({ type: "test_run", name: picked, runs });
+    const f = fileOf();
+    if (!f || running) return;
+    flushSave();
+    send({ type: "test_run", name: f.name, runs: f.form?.runs ?? f.runs });
+  };
+  $("test-find").onclick = () => {
+    const f = fileOf();
+    if (!f || running) return;
+    flushSave();
+    send({ type: "test_find", name: f.name });
   };
   $("test-stop").onclick = () => {
     send({ type: "test_stop" });
     $("test-status").textContent = "Stopping after the runs already going";
   };
 
-  function cellFor(rec) {
-    const id = rec.label === "perfect" ? "test-cell-perfect" : `test-cell-${rec.index}`;
-    return document.getElementById(id);
-  }
-
   function started(msg) {
-    running = { name: msg.name, total: msg.total, done: 0, t0: performance.now() };
-    $("test-run").disabled = true;
-    $("test-stop").hidden = false;
-    const box = $("test-cells");
-    box.innerHTML = "";
-    showSummary(null, null);
-    const p = document.createElement("div");
-    p.className = "test-cell perfect";
-    p.id = "test-cell-perfect";
-    p.textContent = "Perfect conditions";
-    box.appendChild(p);
-    for (let i = 1; i < msg.total; i++) {
-      const c = document.createElement("div");
-      c.className = "test-cell";
-      c.id = `test-cell-${i}`;
-      c.textContent = `Run ${i}`;
-      box.appendChild(c);
+    running = { name: msg.name, total: msg.total, done: 0, t0: performance.now(), find: msg.find };
+    if (!msg.find) {
+      live = new Map();
+      report = null;
+      found = null;
+      detail = null;
     }
+    renderHead();
+    renderForm();
+    renderReport();
     clearInterval(clock);
     clock = setInterval(status, 1000);
     status();
@@ -100,106 +299,329 @@ function setup() {
   function status() {
     if (!running) return;
     const s = Math.round((performance.now() - running.t0) / 1000);
-    let text = `${running.done} of ${running.total} runs finished, ${s} s so far`;
-    if (running.done > 0 && running.done < running.total) {
-      const left = Math.round((s / running.done) * (running.total - running.done));
-      text += `, about ${left} s left`;
-    }
-    $("test-status").textContent = text;
+    const what = running.find
+      ? `Trying each random change on its own, ${running.total} runs.`
+      : `The perfect run and ${plural(running.total - 1, "random run", "random runs")}.`;
+    let text = `${what} ${running.done} finished, ${s} s so far`;
+    if (running.done > 0 && running.done < running.total) text += `, ${about((s / running.done) * (running.total - running.done))} left`;
+    $("test-status").textContent = text + ".";
+  }
+
+  function cellKey(rec) {
+    return rec.label === "perfect" ? "perfect" : rec.label === "random" ? `r${rec.index}` : `${rec.label}-${rec.index}`;
   }
 
   function result(msg) {
     if (!running) return;
     running.done += 1;
-    const c = cellFor(msg);
-    if (c) {
-      c.classList.add(msg.passed ? "pass" : "fail");
-      const head = msg.label === "perfect" ? "Perfect conditions" : `Run ${msg.index}`;
-      c.textContent = `${head} ${msg.passed ? "Pass" : "Fail"}`;
-      c.title = msg.error
-        ? msg.error
-        : msg.end
-          ? `Ended at ${Math.round(msg.end.x_mm)}, ${Math.round(msg.end.y_mm)} mm` + (msg.score != null ? `, score ${msg.score}` : "")
-          : "";
-    }
+    live.set(cellKey(msg), msg);
+    if (!running.find) renderCells();
+    else renderFind();
     status();
   }
 
-  function finished(msg) {
-    clearInterval(clock);
-    running = null;
-    $("test-stop").hidden = true;
-    $("test-status").textContent = (msg.stopped_text ? msg.stopped_text + ". " : "") + `Report saved in reports/${msg.folder}`;
-    showSummary(msg.summary, msg);
-    send({ type: "tests_list" });
-    pickButtons();
+  // --- the report -----------------------------------------------------------------------------
+
+  function records() {
+    // The runs to show: the run going now, or the newest report's.
+    if (running && !running.find) {
+      const out = [];
+      out.push(live.get("perfect") || { label: "perfect", index: 0, pending: true });
+      for (let i = 1; i < running.total; i++) out.push(live.get(`r${i}`) || { label: "random", index: i, pending: true });
+      return out;
+    }
+    if (!report) return [];
+    return [report.perfect, ...(report.runs || [])].filter(Boolean);
   }
 
-  function pickButtons() {
-    const f = files.find((x) => x.name === picked);
-    $("test-run").disabled = !f || !!f.error || !!running;
+  function runName(rec) {
+    if (rec.label === "perfect") return "Perfect run";
+    if (rec.label === "random") return `Run ${rec.index}`;
+    const c = (info?.changes || []).find((x) => x.key === rec.label);
+    return `${c ? c.name : rec.label}, run ${rec.index}`;
   }
 
-  function showSummary(s, extra) {
+  function endText(rec) {
+    if (rec.error) return rec.error;
+    if (!rec.end) return "";
+    const e = rec.end;
+    return `Ended ${cm(e.x_mm)} cm from the left wall and ${cm(e.y_mm)} cm from the bottom wall` + (rec.score != null ? `, score ${rec.score}` : "");
+  }
+
+  function renderCells() {
+    const box = $("test-cells");
+    box.innerHTML = "";
+    for (const rec of records()) {
+      const state = rec.pending ? "" : rec.passed ? " pass" : " fail";
+      const sel = detail && detail.label === rec.label && detail.index === rec.index;
+      const word = rec.pending ? "" : rec.passed ? " Pass" : " Fail";
+      const b = el("button", {
+        class: "test-cell" + (rec.label === "perfect" ? " perfect" : "") + state + (sel ? " sel" : ""),
+        text: (rec.label === "perfect" ? "Perfect run" : `Run ${rec.index}`) + word,
+        title: rec.pending ? "Not finished yet" : endText(rec),
+        "aria-pressed": String(!!sel),
+        disabled: !!rec.pending,
+        onclick: () => showDetail(rec),
+      });
+      box.append(b);
+    }
+  }
+
+  function showDetail(rec) {
+    detail = { label: rec.label, index: rec.index };
+    const d = $("test-detail");
+    d.innerHTML = "";
+    d.hidden = false;
+    const head = el("div", { class: "td-head" });
+    head.append(el("h3", { text: `${runName(rec)} ${rec.passed ? "passed" : "failed"}` }));
+    const canWatch = !!info?.field && !running;
+    head.append(
+      el("button", {
+        class: "primary",
+        text: "Watch this run",
+        disabled: !canWatch,
+        title: canWatch ? "Plays this run in the Program tab with the same random changes" : "",
+        onclick: () => watch(rec),
+      }),
+      el("button", { text: "Close", onclick: closeDetail })
+    );
+    d.append(head);
+    if (rec.error) d.append(el("p", { class: "fail", text: `The run stopped with an error: ${rec.error}` }));
+    const ul = el("ul", { class: "td-checks" });
+    for (const c of rec.checks || []) {
+      const cls = c.result === "pass" ? "pass" : c.result === "fail" ? "fail" : "na";
+      const icon = c.result === "pass" ? "icon-check" : c.result === "fail" ? "icon-x" : "";
+      const word = c.result === "pass" ? "Passed" : c.result === "fail" ? "Failed" : "Not checked";
+      ul.append(el("li", { class: cls }, el("span", { class: icon, "aria-hidden": "true" }), `${word}. ${c.label}. ${c.detail ? c.detail[0].toUpperCase() + c.detail.slice(1) + "." : ""}`));
+    }
+    d.append(ul);
+    const end = endText(rec);
+    if (end && !rec.error) d.append(el("p", { class: "muted", text: end + "." }));
+    const words = rec.drawn_words || [];
+    d.append(el("p", { class: "muted", text: words.length ? "Random changes in this run" : "No random changes in this run." }));
+    if (words.length) {
+      const wl = el("ul", { class: "td-changes" });
+      for (const w of words) wl.append(el("li", { text: w }));
+      d.append(wl);
+    }
+    renderCells();
+    renderPlot();
+    renderFind();
+  }
+
+  function closeDetail() {
+    detail = null;
+    $("test-detail").hidden = true;
+    renderCells();
+    renderPlot();
+    renderFind();
+  }
+
+  function watch(rec) {
+    const f = fileOf();
+    if (!f) return;
+    const prog = report?.test?.program;
+    S.showTab("program");
+    if (prog) send({ type: "program_open", name: prog.split(/[\\/]/).pop() });
+    send({ type: "test_replay", name: f.name, label: rec.label, index: rec.index });
+  }
+
+  function renderReport() {
+    renderCells();
+    const det = detail && records().find((r) => r.label === detail.label && r.index === detail.index);
+    if (det && !det.pending) showDetail(det);
+    else {
+      $("test-detail").hidden = true;
+      if (!det) detail = null;
+    }
+    renderSummary();
+    renderPlot();
+    renderFind();
+    if (!running) {
+      const f = fileOf();
+      $("test-status").textContent = !f
+        ? ""
+        : report
+        ? `Last run ${new Date(report.created).toLocaleString()}` + (report.stopped_text ? `. ${report.stopped_text}` : "")
+        : f.error
+        ? ""
+        : "This test hasn't run yet.";
+    }
+  }
+
+  function renderSummary() {
     const out = $("test-summary");
     out.innerHTML = "";
-    if (!s) return;
-    const grid = document.createElement("div");
-    grid.className = "test-results";
-    const box = (title, big, line) => {
-      const d = document.createElement("div");
-      d.className = "panel";
-      const h = document.createElement("h3");
-      h.textContent = title;
-      const b = document.createElement("div");
-      b.className = "test-big";
-      b.textContent = big;
-      d.append(h, b);
-      if (line) {
-        const l = document.createElement("div");
-        l.className = "muted";
-        l.textContent = line;
-        d.appendChild(l);
-      }
-      return d;
-    };
-    if (s.perfect) grid.appendChild(box("Perfect conditions", s.perfect.text));
+    const s = report?.summary;
+    if (!s || (running && !running.find)) return;
+    const grid = el("div", { class: "test-results" });
+    const box = (title, big, line) => el("div", { class: "panel" }, el("h3", { text: title }), el("div", { class: "test-big", text: big }), line ? el("div", { class: "muted", text: line }) : null);
+    if (s.perfect) grid.append(box("Perfect run", s.perfect.text));
     if (s.random) {
       const sc = s.random.score;
-      grid.appendChild(
-        box("Random changes", s.random.text, sc ? `Score lowest ${sc.lowest}, middle ${sc.middle}, highest ${sc.highest}` : "")
-      );
+      grid.append(box("Random changes", s.random.runs ? s.random.text : "No random runs", sc ? `Score lowest ${sc.lowest}, middle ${sc.middle}, highest ${sc.highest}` : ""));
     }
-    out.appendChild(grid);
-    const ul = document.createElement("ul");
-    ul.className = "test-checks";
+    out.append(grid);
+    const ul = el("ul", { class: "test-checks" });
     for (const c of s.checks || []) {
-      const li = document.createElement("li");
-      li.textContent = `${c.label}: ${c.passed} of ${c.runs} passed` + (c.skipped ? `, ${c.skipped} skipped` : "");
-      ul.appendChild(li);
+      const n = c.runs;
+      ul.append(el("li", { text: `${c.label}: ${c.passed} of ${plural(n, "run", "runs")}` + (c.skipped ? `, ${c.skipped} not checked` : "") }));
     }
-    out.appendChild(ul);
+    out.append(ul);
     const lines = [];
-    if (s.advice) lines.push(s.advice);
-    if (extra && extra.waiting_for_physics && extra.waiting_for_physics.length)
-      lines.push(`These changes have no effect until the physics supports them: ${extra.waiting_for_physics.join(", ")}.`);
-    for (const n of (extra && extra.notes) || []) lines.push(n);
-    for (const t of lines) {
-      const p = document.createElement("p");
-      p.className = "muted";
-      p.textContent = t;
-      out.appendChild(p);
-    }
+    if (s.advice) lines.push("Passes in the perfect run and fails with random changes. Click Find what breaks it to see which change causes the failures.");
+    const waiting = report.waiting_for_physics || [];
+    if (waiting.length) lines.push(`${andList(waiting)} ${waiting.length === 1 ? "doesn't" : "don't"} do anything yet.`);
+    for (const n of report.notes || []) lines.push(n);
+    for (const t of lines) out.append(el("p", { class: "muted", text: t }));
   }
+
+  function andList(xs) {
+    return xs.length === 1 ? xs[0] : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
+  }
+
+  // The end position plot: the mat from above with a dot where the robot ended in each run.
+  function renderPlot() {
+    const box = $("test-plot-box") || $("test-summary").appendChild(el("div", { id: "test-plot-box", class: "test-plot" }));
+    box.innerHTML = "";
+    const recs = records().filter((r) => !r.pending && r.end);
+    const mat = info?.mat;
+    if (!recs.length || !mat || (running && !running.find)) return;
+    const [W, H] = mat;
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "Where the robot ended in each run, on the mat seen from above");
+    const img = document.createElementNS(ns, "image");
+    img.setAttribute("href", `/mat/field.png?p=${encodeURIComponent(S.token)}`);
+    img.setAttribute("width", W);
+    img.setAttribute("height", H);
+    img.setAttribute("preserveAspectRatio", "none");
+    img.setAttribute("opacity", "0.55");
+    svg.append(img);
+    const r = Math.max(W, H) / 110;
+    for (const rec of recs) {
+      const x = rec.end.x_mm;
+      const y = H - rec.end.y_mm;
+      const g = document.createElementNS(ns, "g");
+      g.setAttribute("class", "tp-dot" + (rec.passed ? " pass" : " fail") + (detail && detail.label === rec.label && detail.index === rec.index ? " sel" : ""));
+      g.setAttribute("tabindex", "0");
+      g.setAttribute("role", "button");
+      const big = rec.label === "perfect" ? 1.6 : 1;
+      if (rec.passed) {
+        const c = document.createElementNS(ns, "circle");
+        c.setAttribute("cx", x);
+        c.setAttribute("cy", y);
+        c.setAttribute("r", r * big);
+        g.append(c);
+      } else {
+        const p = document.createElementNS(ns, "path");
+        const k = r * big;
+        p.setAttribute("d", `M${x - k} ${y - k}L${x + k} ${y + k}M${x - k} ${y + k}L${x + k} ${y - k}`);
+        p.setAttribute("stroke-width", r * 0.6);
+        g.append(p);
+      }
+      const t = document.createElementNS(ns, "title");
+      t.textContent = [`${runName(rec)}, ${rec.passed ? "passed" : "failed"}`, endText(rec), ...(rec.drawn_words || [])].filter(Boolean).join("\n");
+      g.append(t);
+      g.addEventListener("click", () => showDetail(rec));
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") showDetail(rec);
+      });
+      svg.append(g);
+    }
+    box.append(el("h3", { text: "Where the robot ended" }), svg);
+    const legend = el("p", { class: "muted tp-legend" });
+    legend.append(el("span", { class: "tp-key pass" }), "Passed  ", el("span", { class: "tp-key fail" }, "✕"), " Failed. The big dot is the perfect run. Click a dot to see that run.");
+    box.append(legend);
+  }
+
+  // Find what breaks it: each random change on its own, by how many runs failed.
+  function renderFind() {
+    const box = $("test-find-list");
+    box.innerHTML = "";
+    if (running && running.find) {
+      const rows = new Map();
+      for (const rec of live.values()) {
+        const r = rows.get(rec.label) || { failed: 0, runs: 0 };
+        r.runs += 1;
+        if (!rec.passed) r.failed += 1;
+        rows.set(rec.label, r);
+      }
+      box.append(el("h3", { text: "Find what breaks it" }));
+      const ul = el("ul", { class: "tf-rows" });
+      for (const [k, r] of rows) {
+        const c = (info?.changes || []).find((x) => x.key === k);
+        ul.append(el("li", { text: `${c ? c.name : k}, ${r.failed} of ${r.runs} failed so far` }));
+      }
+      box.append(ul);
+      return;
+    }
+    if (!found) return;
+    box.append(el("h3", { text: "Find what breaks it" }));
+    const ul = el("ul", { class: "tf-rows" });
+    for (const row of found.find_what_breaks || []) {
+      const li = el("li", { class: row.failed ? "" : "zero" });
+      const det = el("details");
+      det.append(el("summary", { text: `${row.name}, ${row.failed} of ${row.runs} failed` }));
+      const runs = el("div", { class: "test-cells" });
+      for (const rec of row.records || []) {
+        const sel = detail && detail.label === rec.label && detail.index === rec.index;
+        runs.append(
+          el("button", {
+            class: "test-cell" + (rec.passed ? " pass" : " fail") + (sel ? " sel" : ""),
+            text: `Run ${rec.index} ${rec.passed ? "Pass" : "Fail"}`,
+            title: endText(rec),
+            onclick: () => showDetail(rec),
+          })
+        );
+        if (sel) det.open = true;
+      }
+      det.append(runs);
+      li.append(det);
+      ul.append(li);
+    }
+    for (const row of found.not_run || []) ul.append(el("li", { class: "zero", text: row.text }));
+    box.append(ul);
+  }
+
+  // --- messages -------------------------------------------------------------------------------
 
   S.handlers.push((msg) => {
     switch (msg.type) {
       case "tests":
+        info = msg;
         files = msg.files || [];
+        if (wantPick && files.some((f) => f.name === wantPick)) {
+          const w = wantPick;
+          wantPick = null;
+          pick(w);
+          break;
+        }
         if (picked && !files.some((f) => f.name === picked)) picked = null;
         if (!picked && files.length) pick(files[0].name);
-        else renderList();
-        pickButtons();
+        else {
+          renderList();
+          renderForm();
+          renderHead();
+          if (!files.length) renderReport();
+        }
+        break;
+      case "test_made":
+        wantPick = msg.name;
+        if (files.some((f) => f.name === msg.name)) {
+          wantPick = null;
+          pick(msg.name);
+        }
+        setTimeout(() => $("tf-title")?.focus(), 0);
+        break;
+      case "test_report":
+        if (msg.name !== picked || (running && !running.find)) break;
+        report = msg.report;
+        found = msg.find;
+        renderReport();
+        renderHead();
         break;
       case "test_started":
         started(msg);
@@ -208,15 +630,37 @@ function setup() {
         result(msg);
         break;
       case "test_done":
-        finished(msg);
-        break;
-      case "test_error":
-        $("test-status").textContent = msg.message;
-        if (!msg.ended) break;
         clearInterval(clock);
         running = null;
-        $("test-stop").hidden = true;
-        pickButtons();
+        if (msg.name === picked) {
+          report = msg.report;
+          found = null;
+        }
+        live = new Map();
+        renderHead();
+        renderForm();
+        renderReport();
+        if (report) $("test-status").textContent = `Done in ${Math.round(report.elapsed_seconds)} s.` + (report.stopped_text ? ` ${report.stopped_text}.` : "");
+        break;
+      case "test_found":
+        clearInterval(clock);
+        running = null;
+        if (msg.name === picked) found = msg.find;
+        live = new Map();
+        renderHead();
+        renderForm();
+        renderReport();
+        $("test-status").textContent = `Done in ${Math.round(found?.elapsed_seconds || 0)} s.`;
+        break;
+      case "test_error":
+        if (msg.ended || !running) {
+          clearInterval(clock);
+          if (msg.ended) running = null;
+          live = new Map();
+          renderHead();
+          renderForm();
+        }
+        $("test-status").textContent = msg.message;
         break;
     }
   });
