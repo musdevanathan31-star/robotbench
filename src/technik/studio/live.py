@@ -380,6 +380,9 @@ class FieldSim:
         self._drawn_inv = np.array(
             [self.owners[oi - 1]["drawn_inv"] for oi, *_ in self.groups]
         ).reshape(-1, 4, 4)
+        # For each field group, the main group of its model, and the main groups.
+        self._main_of = np.array([self.owners[oi - 1]["main"] for oi, *_ in self.groups], int)
+        self._mains = np.array([o["main"] for o in self.owners], int)
 
     def robot_center(self) -> np.ndarray:
         """The robot's footprint middle as built, in MuJoCo meters: FieldWorld puts it at
@@ -417,18 +420,15 @@ class FieldSim:
         """``f`` (model index -> matrix for every body of the model) and ``fg`` (field group
         -> matrix, for bodies that moved apart from their model's main body), leaving out
         the ones still where the page drew them."""
+        if not len(self.groups):
+            return {}, {}
         poses = self.field_poses()
         flat = np.round(poses.transpose(0, 2, 1).reshape(len(poses), 16), 5)
         eye = np.eye(4).T.ravel()
-        f, fg = {}, {}
-        for k, o in enumerate(self.owners):
-            main = flat[o["main"]]
-            moved = not np.allclose(main, eye, atol=2e-5)
-            if moved:
-                f[str(k)] = main.tolist()
-            for gi in range(o["first"], o["end"]):
-                if gi != o["main"] and not np.allclose(flat[gi], main, atol=2e-5):
-                    fg[str(gi)] = flat[gi].tolist()
+        moved = np.abs(flat[self._mains] - eye).max(axis=1) > 2e-5
+        apart = np.abs(flat - flat[self._main_of]).max(axis=1) > 2e-5
+        f = {str(k): flat[self._mains[k]].tolist() for k in np.flatnonzero(moved)}
+        fg = {str(g): flat[g].tolist() for g in np.flatnonzero(apart)}
         return f, fg
 
     def event_line(self, e) -> str | None:
@@ -541,7 +541,7 @@ class RunWorld:
     def take_events(self) -> list:
         """FieldWorld's events since the last call. They're also kept for the scoring,
         because ``FieldWorld.events`` gives each event once."""
-        if self.field is None:
+        if getattr(self, "field", None) is None:
             return []
         new = self.field.world.events()
         self.events += new
@@ -549,7 +549,7 @@ class RunWorld:
 
     def field_events(self) -> list:
         """Every event of the run as ``FieldEvent`` items, for ``scoring.score_run``."""
-        if self.field is None:
+        if getattr(self, "field", None) is None:  # also a RunWorld made without __init__
             get = getattr(self.hub_world, "field_events", None)
             return get() if callable(get) else []
         from technik.physics.fieldstate import field_events
