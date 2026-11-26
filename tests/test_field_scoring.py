@@ -183,7 +183,7 @@ def test_random_changes_reach_the_field_world(ldraw, tmp_path):
     built = adapter.build(spec, drawn)
     w = built.world
     assert set(built.applied) == set(adapter.FIELD_SUPPORTED) & set(drawn)
-    assert set(built.waiting) == {"dusty_mat", "bumpy_mat", "room_light"}
+    assert set(built.waiting) == {"dusty_mat", "bumpy_mat"}
     v = w.drawn_values()
     slip = drawn["one_wheel_slips"]
     grip = drawn["dusty_wheels"]["grip"]
@@ -209,7 +209,7 @@ def test_random_changes_reach_the_field_world(ldraw, tmp_path):
     assert a["end"] == b["end"]
     assert a["end"]["x_mm"] - a["start"]["x_mm"] > 50  # it drove
     assert a["score"] == 0 and a["passed"]
-    assert set(a["waiting_for_physics"]) == {"dusty_mat", "bumpy_mat", "room_light"}
+    assert set(a["waiting_for_physics"]) == {"dusty_mat", "bumpy_mat"}
     assert adapter.supported(spec) == adapter.FIELD_SUPPORTED
 
 

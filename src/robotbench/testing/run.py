@@ -55,7 +55,7 @@ def run_one(spec, settings: Settings, seed: int, index: int = 0, label: str = "r
     try:
         if spec.kind == "match":
             raise RuntimeError("Match tests need match runs from the FLL environment work (M16).")
-        built = adapter.build(spec, drawn)
+        built = adapter.build(spec, drawn, seed=seed)
         rec["applied"], rec["waiting_for_physics"] = built.applied, built.waiting
         off = drawn.get("start_position", {"x_mm": 0.0, "y_mm": 0.0, "heading_deg": 0.0})
         adapter.place(

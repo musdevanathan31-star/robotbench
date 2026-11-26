@@ -33,7 +33,7 @@ from pathlib import Path
 
 import numpy as np
 
-SUPPORTED = frozenset({"start_position", "dusty_wheels", "wobbly_gears"})
+SUPPORTED = frozenset({"start_position", "dusty_wheels", "wobbly_gears", "room_light"})
 FIELD_SUPPORTED = SUPPORTED | {
     "mission_models",
     "one_wheel_slips",
@@ -129,27 +129,36 @@ def mission_models(spec) -> list[str]:
     return list(_cache[key])
 
 
-def build(spec, drawn: dict) -> Built:
-    """A hub and world for one run of a test, with the drawn values the physics supports."""
+def build(spec, drawn: dict, seed: int = 0) -> Built:
+    """A hub and world for one run of a test, with the drawn values the physics supports.
+
+    seed is the run's seed. It also seeds the sensor noise, so each run of a test gets its
+    own noise and a replay gets the same noise again."""
     from robotbench.physics.world import Environment, MujocoWorld, Realism
     from robotbench.spike.hub import VirtualHub
 
     if is_environment(spec):
-        return _build_field(spec, drawn)
+        return _build_field(spec, drawn, seed)
     asm, mech = _mechanism(spec.model)
     env = Environment(_mat(spec.field, spec.mat_size_mm) if spec.field else None)
     grip = drawn.get("dusty_wheels", {}).get("grip", 1.0)
     backlash = drawn.get("wobbly_gears", {}).get("backlash_mm", 0.0)
-    realism = Realism(backlash_mm=backlash, tire_mu=NORMAL_TIRE_MU * grip, caster_mu=CASTER_MU)
+    light = drawn.get("room_light", {}).get("points", 0.0)
+    realism = Realism(
+        backlash_mm=backlash,
+        tire_mu=NORMAL_TIRE_MU * grip,
+        caster_mu=CASTER_MU,
+        light_offset=light,
+    )
     world = MujocoWorld(mech, free=True, environment=env, realism=realism)
-    hub = VirtualHub(asm, world, env)
+    hub = VirtualHub(asm, world, env, seed=seed)
     applied = [k for k in drawn if k in SUPPORTED]
     waiting = [k for k in drawn if k not in SUPPORTED]
     hubs = [i.id for i in asm.placed() if i.part.kind == "hub"]
     return Built(hub, world, env, applied, waiting, hubs[0] if hubs else None)
 
 
-def _build_field(spec, drawn: dict) -> Built:
+def _build_field(spec, drawn: dict, seed: int = 0) -> Built:
     """A FieldWorld on the test's environment, reset with the drawn values.
 
     Building the world takes seconds for a small field and minutes for a full FLL field,
@@ -169,8 +178,8 @@ def _build_field(spec, drawn: dict) -> Built:
         realism = Realism(backlash_mm=0.0, tire_mu=NORMAL_TIRE_MU, caster_mu=CASTER_MU)
         _cache[key] = FieldWorld(mech, folder, realism=realism)
     world = _cache[key]
-    world.reset(0, RandomChanges(), values=field_values(world, drawn))
-    hub = VirtualHub(asm, world, world.env)
+    world.reset(seed, RandomChanges(), values=field_values(world, drawn))
+    hub = VirtualHub(asm, world, world.env, seed=seed)
     applied = [k for k in drawn if k in FIELD_SUPPORTED]
     waiting = [k for k in drawn if k not in FIELD_SUPPORTED]
     hubs = [i.id for i in asm.placed() if i.part.kind == "hub"]
@@ -204,6 +213,9 @@ def field_values(world, drawn: dict) -> dict:
     worn = drawn.get("worn_tires")
     if worn:
         out["wheel_radius_scale"] = base.wheel_radius_scale * (1.0 - worn["smaller"])
+    light = drawn.get("room_light")
+    if light:
+        out["light_offset"] = light["points"]
     moved = drawn.get("mission_models")
     if moved:
         out["model_offsets"] = {

@@ -184,7 +184,7 @@ def test_report_replay_and_find_what_breaks(ldraw, tmp_path):
     assert "Dusty mat" in report["waiting_for_physics"]
     run1 = report["runs"][0]
     assert run1["seed"] == runner.run_seed(spec, 1)
-    assert set(run1["applied"]) == {"start_position", "dusty_wheels", "wobbly_gears"}
+    assert set(run1["applied"]) == {"start_position", "dusty_wheels", "wobbly_gears", "room_light"}
     assert "one_wheel_slips" in run1["waiting_for_physics"]
     out = runner.save(report, tmp_path / "r.json")
     back = json.loads(out.read_text(encoding="utf-8"))

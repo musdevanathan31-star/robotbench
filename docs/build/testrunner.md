@@ -50,7 +50,7 @@ On an FLL environment folder, `world.build` makes a `physics.field.FieldWorld` w
 | Wobbly gears | Every gear mesh gets the drawn backlash |
 | Worn tires | Every wheel's radius is scaled by 1 minus the drawn amount |
 
-The other changes are drawn and recorded with each run, and the report lists them under `waiting_for_physics`: Dusty mat, Bumpy mat and Different room light on both kinds of field, and the five above on a mat image. Bendy beams isn't available yet. "Find what breaks it" runs only the changes that have an effect on the test's field (`world.supported(spec)`) and lists the rest as "waiting for physics" or, for Bendy beams, "not available yet".
+The other changes are drawn and recorded with each run, and the report lists them under `waiting_for_physics`: Dusty mat and Bumpy mat on both kinds of field, and the five above on a mat image. Bendy beams isn't available yet. "Find what breaks it" runs only the changes that have an effect on the test's field (`world.supported(spec)`) and lists the rest as "waiting for physics" or, for Bendy beams, "not available yet".
 
 Perfect conditions means no backlash and a tire friction of 0.85. The `spike run --physics` default has 0.1 mm of backlash, so the two differ.
 
@@ -60,7 +60,7 @@ On an environment folder, the start x and y are in the environment's mat coordin
 
 ## For the physics session
 
-- Dusty mat needs friction patches on the mat, Bumpy mat needs a mat surface with waves, and Different room light needs an offset on the color sensor's readings.
+- Dusty mat needs friction patches on the mat, and Bumpy mat needs a mat surface with waves. Different room light works on both kinds of field since November 26, 2026: it sets `Realism.light_offset`, and each run seeds the sensor noise with its own seed, so a replay reads the same values.
 - The runner needs a tip report (SIM-34). It measures the hub's lean from upright every tick for now.
 
 ## For the environment package
