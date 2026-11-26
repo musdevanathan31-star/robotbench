@@ -36,8 +36,8 @@ positions and the Program tab gaps from the walk-through.
   conditions as Done or Not done, and why a rule set it to 0. Output shows each event once,
   at the time it happened. "Hit the wall at 0.0 s" is "Started touching the wall".
 - Replay from a match result: "Back to the match result" in the score box, the missions that
-  launch scored when the trace has no score, and the program as it ran, read-only, with "Back
-  to my program". Traces saved before this change don't have the program and say so.
+  launch scored when the trace has no score, and the program as it ran, read-only, with a "My
+  program" button. Traces saved before this change don't have the program and say so.
 - "No random changes" in the score box opens Details > Settings at the random changes switch.
 - Narrow screens: Details lies over the field. "Go to running block" is "Show block"; Undo and
   Redo are arrow buttons, so the editor header fits at 1093 px.
@@ -55,3 +55,4 @@ positions and the Program tab gaps from the walk-through.
 - "Where you left it" isn't kept across a server restart; the last picked position is.
 - The turn handle works on the FLL mat and the plain floor. On the line oval mat the numbers
   are degrees only, with no cm distances.
+- test_match.py::test_referee_takes_held_pieces fails on this branch and doesn't touch placement code (matchrun._referee_takes keeps only m03).

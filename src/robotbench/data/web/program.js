@@ -2016,7 +2016,8 @@ function setup() {
     $("pg-python").hidden = true;
     $("pg-python-view").hidden = false;
     $("pg-back").hidden = false;
-    $("pg-back").textContent = "Back to my program";
+    $("pg-back").textContent = "My program";
+    $("pg-back").title = "Back to my program";
     cmView.refresh();
   }
 
