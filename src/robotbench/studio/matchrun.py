@@ -200,7 +200,11 @@ class LaunchRun(live.LiveRun):
             # has left home only once it's partly outside and has moved away from its start.
             self._start_xy = here
             if self.area:
-                boxes = self.robot_boxes()[:1]
+                # One box per robot part, then what the robot touches, so a launch-area
+                # warning names the part that's outside (FieldWorld.robot_part_boxes).
+                w = self.world.hub_world
+                parts = getattr(w, "robot_part_boxes", None)
+                boxes = parts() if parts else self.robot_boxes()[:1]
                 bad = [c for c in rules.launch_checks(self.env, self.area, boxes) if not c.ok]
                 self.launch_problems = [c.text for c in bad]
         if DEBUG and t < 0.5:
