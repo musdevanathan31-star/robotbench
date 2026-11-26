@@ -15,7 +15,12 @@ from technik.parts import connectors as cn
 from technik.tdl.assemble import Assembly, Connection, Placer
 
 TOL = 0.05  # LDU
-BUDGET = 6.0  # seconds a failing loop may take before the best result so far is reported
+# Residual evaluations one close_loops call may spend, finite-difference Jacobian columns
+# included, before it reports the best result so far. A count rather than a time limit, so
+# the verdict is the same on a busy machine and an idle one. Across the 51 example files
+# with loops, the most any call needed to close was 2001 (four-bar), then 1254
+# (break-dance) and 812 (driving-base-tools stand), measured November 25, 2026.
+MAX_EVALS = 4000
 
 # Solutions of loops that closed, keyed by the connections on the loop. An app that places
 # the same model again after a small edit reuses the angles, after checking that they still
@@ -98,7 +103,7 @@ def _replace(asm: Assembly, placer: Placer) -> None:
             asm.instances[member].matrix = m @ rel
 
 
-def close_loops(asm: Assembly, placer: Placer) -> None:
+def close_loops(asm: Assembly, placer: Placer, max_evals: int = MAX_EVALS) -> None:
     from scipy.optimize import least_squares
 
     parent: dict[str, tuple[Connection, str]] = {}
@@ -131,8 +136,10 @@ def close_loops(asm: Assembly, placer: Placer) -> None:
         return
     x0 = np.array([e.theta for e in var] + [e.station * 20.0 for e in slides], float)
     nv = len(var)
+    evals = [0]
 
     def fun(x):
+        evals[0] += 1
         for e, t in zip(var, x[:nv], strict=True):
             e.theta = float(t)
         for e, s in zip(slides, x[nv:], strict=True):
@@ -142,19 +149,19 @@ def close_loops(asm: Assembly, placer: Placer) -> None:
         # one loop can't quietly open another.
         return np.concatenate([_residual(asm, placer, c) for c in checks])
 
-    import time
-
-    t0 = time.perf_counter()
-
     def solve():
         best = None
         if not var and not slides:
             r = fun(x0)
             return x0, r
         for start in (x0, x0 + 30, x0 - 30, x0 + 90):
-            if best is not None and time.perf_counter() - t0 > BUDGET:
+            left = max_evals - evals[0]
+            if best is not None and left <= 0:
                 break
-            res = least_squares(fun, start, x_scale=30.0, xtol=1e-10, ftol=1e-10, max_nfev=200)
+            # max_nfev doesn't count the len(x0) evaluations of each finite-difference
+            # Jacobian, so one iteration costs up to len(x0) + 1 evaluations.
+            nfev = min(200, max(1, left // (len(x0) + 1)))
+            res = least_squares(fun, start, x_scale=30.0, xtol=1e-10, ftol=1e-10, max_nfev=nfev)
             if best is None or res.cost < best.cost:
                 best = res
             if np.max(np.abs(res.fun)) < TOL:
@@ -214,7 +221,7 @@ def close_loops(asm: Assembly, placer: Placer) -> None:
             best = (worst_r, flip, x)
         for e in flip:
             e.sigma = -e.sigma
-        if worst_r < TOL or time.perf_counter() - t0 > BUDGET:
+        if worst_r < TOL or evals[0] >= max_evals:
             break
     worst, flip, x = best
     finish(worst, flip, x)

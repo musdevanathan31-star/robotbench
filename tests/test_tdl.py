@@ -3,6 +3,10 @@ import pytest
 
 from technik.tdl.parse import parse_text, quote_refs
 
+from .conftest import DATA
+
+EXAMPLES = DATA.parent.parent / "examples"
+
 pytestmark = pytest.mark.library
 
 
@@ -145,6 +149,52 @@ def test_loop_gap_reported(cat):
 """,
     )
     assert "E401" in codes(a)
+
+
+def test_failing_loop_stops_at_the_evaluation_cap(cat, monkeypatch):
+    """A loop that can't close gives up after a set number of evaluations, not seconds."""
+    import technik.solve.loops as loops
+
+    calls = [0]
+    replace = loops._replace
+
+    def counted(asm, placer):
+        calls[0] += 1
+        replace(asm, placer)
+
+    monkeypatch.setattr(loops, "_replace", counted)
+    monkeypatch.setattr(loops.close_loops, "__defaults__", (50,))
+    loops._SOLVED.clear()
+    a = asm(
+        cat,
+        BASE
+        + """connect:
+  - {insert: ax, into: [b1.hole[3], b2.hole[3]], at: [1, 4]}
+  - {insert: ax2, into: [b1.hole[5], b2.hole[6]], at: [1, 4]}
+""",
+    )
+    assert "E401" in codes(a)
+    # The cap, plus at most one Jacobian and the two placements that restore the result.
+    assert 50 <= calls[0] <= 50 + 10
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_loops_close_the_same_on_a_slow_clock(monkeypatch):
+    """Break-dance needs about 1250 evaluations to close its loops, which took 7 to 10 s on
+    a busy machine. With a clock that jumps 100 s on every read it still closes, so the
+    verdict doesn't depend on machine load."""
+    import itertools
+    import time
+
+    import technik.solve.loops as loops
+    from technik.tdl.assemble import load
+
+    ticks = itertools.count()
+    monkeypatch.setattr(time, "perf_counter", lambda: next(ticks) * 100.0)
+    loops._SOLVED.clear()
+    a = load(EXAMPLES / "spike" / "lessons" / "break-dance" / "book1.tdl.yaml")
+    assert "E401" not in [d.code for d in a.diagnostics]
 
 
 def test_unplaced_part(cat):
