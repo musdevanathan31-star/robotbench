@@ -637,3 +637,18 @@ def test_robot_slides_along_a_wall(adb):
     # 300 deg/s on 88 mm wheels is 230 mm/s, so 5 s covers about 1150 mm with the
     # start. Rubbing on the wall costs little.
     assert x - 500 > 1000
+
+
+@pytest.mark.library
+def test_robot_part_boxes_lie_inside_the_robot_box(compact):
+    """One box per robot part, named by part id, each inside the box around the whole
+    robot. The launch rule uses them so an L-shaped attachment isn't judged by its box."""
+    w = compact
+    w.reset(0, start=(600, 300, 30))
+    whole = w.robot_boxes()[0]
+    parts = [b for b in w.robot_part_boxes() if b.name in w.asm.instances]
+    assert len(parts) > 10
+    rot = np.asarray(whole.rotation)
+    for b in parts:
+        local = (b.corners() - np.asarray(whole.center)) @ rot
+        assert np.all(np.abs(local) <= np.asarray(whole.half) + 1.0), b.name

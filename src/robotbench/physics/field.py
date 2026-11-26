@@ -1697,6 +1697,12 @@ class FieldWorld(MujocoWorld):
         the robot and its contacts, so it is cheap enough for every tick."""
         return self._state_adapter().robot_boxes()
 
+    def robot_part_boxes(self) -> list:
+        """Like ``robot_boxes``, but with one box per rigid part group of the robot instead of
+        one box around it all, each named after its most telling part. Use it for a rule
+        that reports which part is outside an area, such as the launch-area check."""
+        return self._state_adapter().robot_part_boxes()
+
     def robot_areas(self, areas: list[str] | None = None) -> dict[str, str]:
         """For each area of the environment, or each one named: "completely", "partly" or
         "outside", for the robot together with everything it touches."""

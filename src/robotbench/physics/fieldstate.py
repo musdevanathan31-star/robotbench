@@ -240,6 +240,60 @@ class FieldStateAdapter:
             out.append(Box(c, half, r, body.name))
         return out
 
+    def _part_points(self) -> list[tuple[int, str, np.ndarray, np.ndarray]]:
+        """For each robot part: its body group, its id, its hull points as built (m,
+        MuJoCo axes) and its rotation as built in MuJoCo axes. Worked out once."""
+        if getattr(self, "_robot_parts", None) is None:
+            from robotbench.physics.world import LDU, TO_MJ, hull_points
+
+            robot = self.robot
+            asm = robot.mech.asm
+            parts = []
+            for g in robot.outline:
+                for iid, bname in robot.mech.bodies[g]:
+                    inst = asm.instances[iid]
+                    if inst.hidden or inst.matrix is None:
+                        continue
+                    body = inst.part.body(bname)
+                    mesh = asm.catalog.meshes.get(body.ldraw)
+                    if mesh is None or not len(mesh.positions):
+                        continue
+                    m = inst.matrix @ body.matrix
+                    pts = (mesh.positions.astype(float) @ m[:3, :3].T + m[:3, 3]) @ TO_MJ.T * LDU
+                    hull = hull_points(pts)
+                    rot = TO_MJ @ m[:3, :3] @ TO_MJ.T
+                    parts.append((g, iid, pts if hull is None else hull, rot))
+            self._robot_parts = parts
+        return self._robot_parts
+
+    def robot_part_boxes(self) -> list:
+        """One box per robot part, in the part's own axes and named by its id, then the box
+        of each field body touching the robot. A rule that names the part outside an area,
+        such as the launch check, gets nearly the answer the part shapes give, where the
+        single box around the whole robot, or one around an L-shaped attachment, reaches
+        well past the parts."""
+        from robotbench.environment.geometry import Box
+
+        d = self.world.data
+        robot = self.robot
+        out = []
+        for g, iid, pts, rot in self._part_points():
+            b = robot.bodies[g]
+            r = d.xmat[b].reshape(3, 3)
+            world = (pts @ r.T + d.xpos[b]) * 1000
+            axes = r @ rot
+            local = world @ axes
+            lo, hi = local.min(0), local.max(0)
+            center = axes @ ((lo + hi) / 2)
+            half = np.maximum((hi - lo) / 2, 0.5)
+            out.append(
+                Box(tuple(float(v) for v in center), tuple(float(v) for v in half), axes, iid)
+            )
+        for body in self.touching_robot(d):
+            c, r, half, _ = self._box(body.owner, body.groups, body.frame, d.xpos, d.xmat)
+            out.append(Box(c, half, r, body.name))
+        return out
+
     def robot_areas(self, areas: list[str] | None = None) -> dict[str, str]:
         """For each area, "completely", "partly" or "outside": where the robot and every
         body touching it lie, from their outlines seen from above. "completely" needs all of
