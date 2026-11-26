@@ -168,6 +168,9 @@ class Robot:
     # changes when the robot's files or the attachments change.
     attachments: tuple = ()
     key: tuple = ()
+    # How far the attachments reach below the robot's own lowest point, in mm. The run sets
+    # the robot on its lowest point, so an attachment that hangs lower lifts the wheels.
+    hangs_below_mm: float = 0.0
 
 
 def attachment_key(attachments) -> tuple:
@@ -278,6 +281,7 @@ def load_robot(path: Path, catalog, meshes, attachments: tuple = (), root: Path 
     table = ColorTable(catalog.library.ldconfig)
     instances = []
     lowest = math.inf
+    lowest_own = math.inf  # the robot's own parts, not the attachments' (att1/, att2/ ...)
     for inst in asm.placed():
         if inst.hidden:
             continue
@@ -304,10 +308,16 @@ def load_robot(path: Path, catalog, meshes, attachments: tuple = (), root: Path 
                 [[x, y, z, 1.0] for x in bb[:, 0] for y in bb[:, 1] for z in bb[:, 2]]
             )
             # m acts on glTF points, so the LDU corners go to glTF meters first.
-            lowest = min(lowest, float((m @ C4 @ corners.T)[1].min()))
+            y = float((m @ C4 @ corners.T)[1].min())
+            lowest = min(lowest, y)
+            if not re.match(r"att\d+/", str(inst.id)):
+                lowest_own = min(lowest_own, y)
     problems = sum(d.severity == "error" for d in asm.diagnostics)
     floor = 0.0 if not math.isfinite(lowest) else lowest
-    return Robot(asm, mech, instances, floor, problems, tuple(attachments))
+    below = 0.0
+    if attachments and math.isfinite(lowest_own) and math.isfinite(lowest):
+        below = max(0.0, (lowest_own - lowest) * 1000.0)
+    return Robot(asm, mech, instances, floor, problems, tuple(attachments), hangs_below_mm=below)
 
 
 def line_mat_path() -> Path:

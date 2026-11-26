@@ -64,6 +64,8 @@ label.check > input { display: inline; width: auto; min-height: 0; margin: 0; }
   border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; max-width: min(300px, 45%);
   font-size: 13px; }
 .score-total { font-size: 20px; font-weight: 600; }
+.first-steps { margin: 4px 0 2px; color: #444; }
+.first-steps[hidden] { display: none; }
 .score-total[hidden] { display: none; }
 .score-missions { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow: auto; }
 .score-events { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
@@ -141,6 +143,8 @@ button.event-more { min-height: 24px; padding: 0; border: 0; background: none; c
    opens the typed numbers, arrow buttons, push buttons and Save. */
 .place-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 4px 8px;
   background: rgba(255, 255, 255, .94); border-top: 1px solid var(--line); font-size: 13px; }
+.place-bar.after-run { bottom: 32px; }
+.score.while-placing { display: none; }
 .place-bar[hidden], .place-edit[hidden], .place-save[hidden], .place-bar [hidden] { display: none; }
 .place-row { display: flex; align-items: center; gap: 8px; min-height: 32px; }
 .place-text { min-width: 0; }

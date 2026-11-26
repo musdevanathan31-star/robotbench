@@ -431,13 +431,16 @@ function projectScreen() {
   }
   const studio = (window.studio = {
     THREE, view, token, serverMode, menuButton, simState, eventList,
-    send: (m) => send(m), handlers: [], onTab: [], isOwner: () => owner,
+    send: (m) => send(m), handlers: [], onTab: [], beforeTab: [], isOwner: () => owner,
   });
   menuButton($("view-button"), $("view-list"));
 
   // Tabs. The Field tab of earlier versions is part of the Program tab now.
   function showTab(name) {
     if (!AREAS.includes(name)) name = "program";
+    // Before the view moves: a tab keeps its camera only if it saves it now, ahead of the
+    // other tabs' handlers, which frame their own models.
+    for (const fn of studio.beforeTab) fn(name);
     const slot = name === "program" ? $("program-view") : name === "match" ? $("match-view") : $("build-view");
     if (slot && $("view3d").parentElement !== slot) slot.appendChild($("view3d"));
     document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
@@ -460,6 +463,7 @@ function projectScreen() {
   }));
   showTab(storeGet("studio:tab:" + token, "program"));
   menuButton($("tb-more"), $("tb-more-list"));
+  studio.file = () => file || "";
   const build = new BuildUI({
     view, editor, setText, setStatus,
     send: (m) => send(m),

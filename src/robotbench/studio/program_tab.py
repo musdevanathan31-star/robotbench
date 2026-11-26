@@ -146,6 +146,16 @@ class ProgramTab:
                 out.append(words)
         return out
 
+    def attachment_files(self) -> list[str]:
+        """The start position's attachment files, such as "attachments/m01-drone-survey.tdl.yaml".
+        The Build tab opens the first one when the student goes there from the Program tab."""
+        out = []
+        for a in self.kit or []:
+            f = a.get("file") if isinstance(a, dict) else a
+            if f:
+                out.append(str(f))
+        return out
+
     def _robot_key_text(self, rob: live.Robot) -> str:
         import hashlib
 
@@ -183,6 +193,7 @@ class ProgramTab:
                 ],
                 "floor_y": rob.floor_y,
                 "attachments": labels,
+                "hangs_below_mm": round(rob.hangs_below_mm, 1),
             }
         )
 
@@ -374,6 +385,7 @@ class ProgramTab:
         out["measure"] = self.measure
         out["area"] = self.area
         out["attachments"] = self.attachment_labels()
+        out["attachment_files"] = self.attachment_files()
         out["program"] = self.kit_program
         out["areas"] = [{"name": a.name, "line": a.line} for a in self._launch.values()]
         return out

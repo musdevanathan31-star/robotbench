@@ -62,6 +62,10 @@ function setup() {
   // line_cm, turn, rulers, outside}. Null off the environment mat.
   let measure = null;
   let startArea = null, startAreas = [], startKit = [], startProgram = null;
+  // The start position's attachment files. Going to the Build tab opens the first one, once
+  // for each attachment, so the student's own pick in Build stays until the start changes.
+  let startFiles = [], openedForStart = null;
+  let ranOnce = false; // the first-steps line under "No score yet" goes once a run starts
   let moving = false; // "Move robot" is on: flat top view, rulers, the turn handle
   const fv = S.fieldView;
 
@@ -192,11 +196,16 @@ function setup() {
   }
 
   function onTab(name) {
+    if (name === "build" && active && startFiles.length && openedForStart !== startFiles[0]) {
+      openedForStart = startFiles[0];
+      if (S.file && S.file() !== startFiles[0]) send({ type: "open_file", file: startFiles[0] });
+    }
     const was = active, wasField = onField;
     const before = was ? "program" : wasField ? "field" : null;
     active = name === "program";
     onField = false; // the Field tab is part of the Program tab now
-    if (before && before !== name) savedCams[before] = camState();
+    // The Program tab's camera was saved in beforeTab, before the Build tab framed its model.
+    if (before && before !== name && before !== "program") savedCams[before] = camState();
     if ((active || onField) && !before) {
       savedCams.other = camState();
       view.grid.visible = false;
@@ -261,6 +270,11 @@ function setup() {
     });
   }
   S.onTab.push(onTab);
+  S.beforeTab.push((name) => {
+    if (active && name !== "program") {
+      savedCams.program = moving && savedCams.beforeMove ? savedCams.beforeMove.cam : camState();
+    }
+  });
 
   let fieldFramed = false; // the view has shown the whole FLL field once
   function frameField() {
@@ -650,6 +664,7 @@ function setup() {
         startArea = msg.area || null;
         startAreas = msg.areas || startAreas;
         startKit = msg.attachments || startKit;
+        if (msg.attachment_files) startFiles = msg.attachment_files;
         startProgram = msg.program || null;
         if (msg.drag) dragReply();
         $("set-mat").value = mat;
@@ -858,8 +873,11 @@ function setup() {
 
   function showPlacement() {
     const bar = $("place-bar");
-    const on = active && !run && !!progObjects.size && (onEnvMat() || mat !== "field");
+    // After a run the bar stays above the timeline, so Move robot is one click away.
+    const after = !!(run && run.done && !run.replay);
+    const on = active && (!run || after) && !!progObjects.size && (onEnvMat() || mat !== "field");
     bar.hidden = !on;
+    bar.classList.toggle("after-run", after);
     $("timeline").hidden = !run;
     if (!on) {
       drawRulers();
@@ -867,7 +885,8 @@ function setup() {
     }
     const m = onEnvMat() ? measure : null;
     const txt = $("place-text");
-    if (m) txt.textContent = `${m.text[0].toUpperCase()}${m.text.slice(1)}. ${m.facing}.`;
+    if (m && after) txt.textContent = `The run started ${m.text}. ${m.facing}.`;
+    else if (m) txt.textContent = `${m.text[0].toUpperCase()}${m.text.slice(1)}. ${m.facing}.`;
     else if (onEnvMat()) txt.textContent = "Measuring where the robot is";
     else txt.textContent = "Drag the robot to move it.";
     $("place-move").setAttribute("aria-pressed", String(moving));
@@ -894,6 +913,12 @@ function setup() {
     }
     if (document.activeElement !== $("place-turn")) $("place-turn").value = m ? m.turn : Math.round(start.heading);
     const warn = [...blocked, ...(m && m.outside ? [m.outside] : [])];
+    // An attachment lower than the wheels lifts them off the mat (live.load_robot).
+    const below = progMsg && progMsg.attachments && progMsg.attachments.length ? progMsg.hangs_below_mm || 0 : 0;
+    if (below >= 3) {
+      const cm = Math.max(1, Math.round(below / 10));
+      warn.push(`The attachment hangs ${cm} cm below the wheels, so the robot sits on it and the wheels can't grip the mat. Move that part up in Build.`);
+    }
     $("place-outside").textContent = warn.join(" ");
     $("place-outside").hidden = !warn.length;
     $("place-wall").classList.toggle("blocked", blocked.length > 0);
@@ -904,6 +929,8 @@ function setup() {
   function setMoving(on) {
     if (on === moving) return;
     moving = on;
+    // The score box would cover the launch area in the top view.
+    $("score-panel").classList.toggle("while-placing", on);
     if (on) {
       savedCams.beforeMove = { cam: camState(), flat: view.flat };
       view.setFlat(true, false);
@@ -923,7 +950,11 @@ function setup() {
     }
     showPlacement();
   }
-  $("place-move").onclick = () => setMoving(true);
+  $("place-move").onclick = () => {
+    // After a run, moving the robot puts it back at its start first.
+    if (run && run.done) resetRun();
+    setMoving(true);
+  };
   $("place-done").onclick = () => setMoving(false);
 
   // The flat top view of the launch area: the bottom wall, the edge line and the robot.
@@ -1375,6 +1406,7 @@ function setup() {
   // --- a run on screen ----------------------------------------------------------------------
 
   function beginRun(id) {
+    ranOnce = true;
     run = { id, frames: [], simT: 0, rate: 0, throttled: false, done: false, groups: null, instances: [], started: false };
     S.score.clear();
     play.t = 0;
@@ -1480,6 +1512,7 @@ function setup() {
     showState();
     updateButtons();
     updateTimeline();
+    showPlacement();
   }
 
   function markError(msg) {
@@ -1921,6 +1954,7 @@ function setup() {
     // missions: [{name, points}], with missions at 0 left out by the caller or here.
     set(total, missions) {
       $("score-none").hidden = true;
+      $("first-steps").hidden = true;
       $("score-total").hidden = false;
       $("score-total").textContent = `Score ${total}`;
       const ul = $("score-missions");
@@ -1935,6 +1969,7 @@ function setup() {
     clear() {
       $("score-none").hidden = false;
       $("score-none").textContent = fv && fv.info ? "No score yet" : "This project has no FLL field, so there's no score.";
+      $("first-steps").hidden = !(fv && fv.info) || ranOnce;
       $("score-total").hidden = true;
       $("score-missions").innerHTML = "";
     },
