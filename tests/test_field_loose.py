@@ -66,10 +66,10 @@ def test_loose_settings_read_names_and_grips(tmp_path):
     ]
     assert settings["m02.seed-1"]["grip"] == {}
     assert settings["m04.katydid"]["grip"] is None
-    # environment.yaml lists parts for the scan marker only, so far.
+    # The scan marker is the red sled at M01's west end, with its two pins.
     m01 = fe.placement_of("m01")
-    assert fe.loose_parts(m01) == {"m01.scan-marker": ["tile_1x1_round_3"]}
-    assert fe.loose_parts(fe.placement_of("m02")) == {}
+    assert fe.loose_parts(m01) == {"m01.scan-marker": ["p3032_1", "pin_1", "pin_2"]}
+    assert sorted(fe.loose_parts(fe.placement_of("m02"))) == ["m02.seed-1", "m02.seed-2", "m02.seed-3"]
     fe.physics = {"loose_bodies": ["m02"]}
     with pytest.raises(ValueError, match="<model>.<body>"):
         fe.loose_settings()

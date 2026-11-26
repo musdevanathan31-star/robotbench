@@ -350,13 +350,13 @@ def test_m14_five_each_and_mat_bonus(env):
     st = field(env)
     station = st.bodies["m14.station"].position  # on the city dock by default
     assert st.docks["city"] == "m14"
-    move(st, "m14-seeds.seed-1", station[0], station[1], 20)
-    move(st, "m14-seeds.seed-2", station[0] + 20, station[1], 20)
+    move(st, "m02.seed-1", station[0], station[1], 20)
+    move(st, "m02.seed-2", station[0] + 20, station[1], 20)
     assert points(env, st, "M14") == 10
-    st.touch("m14-seeds.seed-1", "mat")
+    st.touch("m02.seed-1", "mat")
     assert points(env, st, "M14") == 15
     # A seed touching the mat outside the station earns nothing.
-    st.touch("m14-seeds.seed-3", "mat")
+    st.touch("m02.seed-3", "mat")
     assert points(env, st, "M14") == 15
 
 
@@ -365,7 +365,7 @@ def test_m14_station_box_moves_with_the_dock(env):
     st = field(env, docks)
     station = st.bodies["m14.station"].position
     assert station[:2] == pytest.approx(env.model("dock-mine").at[:2], abs=0.1)
-    move(st, "m14-seeds.seed-1", station[0], station[1], 20)
+    move(st, "m02.seed-1", station[0], station[1], 20)
     assert points(env, st, "M14") == 5
 
 
@@ -445,9 +445,11 @@ def test_full_field_total(env):
     plat = st.bodies["m13.platform"].position
     st.add(BodyState("piece:keystone-species", (plat[0], plat[1], 80), kind="team-piece"))
     station = st.bodies["m14.station"].position
-    for i in range(1, 5):
-        move(st, f"m14-seeds.seed-{i}", station[0] + 5 * i, station[1], 20)
-        st.touch(f"m14-seeds.seed-{i}", "mat")
+    # M14 counts the seeds the team collected: the three M02 seeds, the M09 tree seed
+    # and the M11 seed.
+    for i, name in enumerate(["m02.seed-1", "m02.seed-2", "m02.seed-3", "tree.seed"], 1):
+        move(st, name, station[0] + 5 * i, station[1], 20)
+        st.touch(name, "mat")
     result = score(env, st, tokens_left=5, inspection_points=20)
     by = {m.id: m.points for m in result.missions}
     assert by == {
