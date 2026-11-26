@@ -927,6 +927,7 @@ function setup() {
             title: `Play launch ${L.n} in the Program tab`,
             onclick: () => {
               S.showTab("program");
+              if (L.program) send({ type: "program_open", name: L.program });
               send({ type: "run_replay", folder: `results/${shown.folder}/${L.replay}` });
             },
           })

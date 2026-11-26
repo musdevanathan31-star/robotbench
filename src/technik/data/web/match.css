@@ -86,8 +86,8 @@
 .mt-setup h2 { margin: 6px 0 4px; }
 .mt-setup h3 { font-size: 14px; margin: 8px 0 4px; }
 .mt-setup label { margin: 0 0 6px; font-size: 13px; }
-.mt-setup label.row { display: grid; grid-template-columns: 86px minmax(0, 1fr); align-items: center; gap: 6px; }
-.mt-setup label.row > select { width: 100%; font-size: 13px; }
+.mt-setup label.mt-row { display: grid; grid-template-columns: 86px minmax(0, 1fr); align-items: center; gap: 6px; }
+.mt-setup label.mt-row > select { width: 100%; font-size: 13px; }
 .mt-equipment { list-style: none; margin: 0; padding: 0; }
 .mt-equipment li { display: flex; align-items: center; gap: 6px; justify-content: space-between;
   min-height: 34px; font-size: 13px; border-bottom: 1px solid var(--line); }
