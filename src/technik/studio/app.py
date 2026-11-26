@@ -15,6 +15,7 @@ Routes:
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import hashlib
 import json
 import threading
@@ -100,7 +101,25 @@ class Studio:
 
         t = threading.Thread(target=work, name="studio-prewarm", daemon=True)
         t.start()
+        with contextlib.suppress(Exception):
+            env = projects.open_project(root).environment()
+            if env is not None:
+                threading.Thread(
+                    target=self._quiet_field,
+                    args=(env,),
+                    name="studio-prewarm-field",
+                    daemon=True,
+                ).start()
         return t
+
+    def _quiet_field(self, folder: Path) -> None:
+        with contextlib.suppress(Exception):
+            self.field_scene(folder)
+
+    def field_scene(self, folder: Path) -> dict:
+        from technik.studio import field
+
+        return field.studio_scene(folder, self.meshes)
 
     def library_ok(self) -> bool:
         try:

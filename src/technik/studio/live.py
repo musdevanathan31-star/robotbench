@@ -71,7 +71,7 @@ class NoWaitLoop(BaseException):
 class Settings:
     physics: bool = True
     seconds: float = 30.0
-    mat: str = "plain"  # plain or line-oval
+    mat: str = "plain"  # plain, line-oval, or field for the project's environment mat
     random_changes: bool = False
     speed: float = 1.0  # playback speed, 0 for as fast as possible
 
@@ -81,7 +81,7 @@ class Settings:
         s = Settings()
         s.physics = bool(d.get("physics", s.physics))
         s.seconds = max(0.5, min(600.0, float(d.get("seconds", s.seconds) or s.seconds)))
-        s.mat = "line-oval" if d.get("mat") == "line-oval" else "plain"
+        s.mat = d.get("mat") if d.get("mat") in ("line-oval", "field") else "plain"
         s.random_changes = bool(d.get("random_changes", False))
         s.speed = max(0.0, float(d.get("speed", s.speed) or 0.0))
         return s
@@ -198,7 +198,7 @@ class RunWorld:
     LDraw axes with the start move included, the same frame ``MujocoWorld.poses`` uses.
     """
 
-    def __init__(self, robot: Robot, settings: Settings, start: Start):
+    def __init__(self, robot: Robot, settings: Settings, start: Start, field_mat=None):
         from technik.physics.world import IDEAL, Environment, Mat, Realism
 
         self.robot = robot
@@ -208,7 +208,11 @@ class RunWorld:
         if settings.physics:
             from technik.studio.scene import PLACE_LOCK
 
-            mat = Mat.load(line_mat_path(), LINE_MAT_MM) if settings.mat == "line-oval" else None
+            mat = None
+            if settings.mat == "line-oval":
+                mat = Mat.load(line_mat_path(), LINE_MAT_MM)
+            elif settings.mat == "field":
+                mat = field_mat
             self.environment = Environment(mat)
             realism = Realism() if settings.random_changes else IDEAL
             with PLACE_LOCK:
@@ -469,6 +473,8 @@ class LiveRun:
     # The environment's name and the run's score, set by the Program tab after the run ends.
     environment: str | None = None
     score: dict | None = None
+    # The environment's mat as a physics.world.Mat, used when settings.mat is "field".
+    field_mat: object = None
 
     def __post_init__(self):
         self.ctl = Control(self.settings.speed)
@@ -594,7 +600,7 @@ class LiveRun:
     def _prepare(self) -> None:
         from technik.spike.hub import VirtualHub
 
-        self.world = RunWorld(self.robot, self.settings, self.start)
+        self.world = RunWorld(self.robot, self.settings, self.start, self.field_mat)
         hub = VirtualHub(self.robot.asm, self.world.hub_world, self.world.environment)
         hub.time_limit = self.settings.seconds
         hub.frame_every = 1e9  # this run records its own frames

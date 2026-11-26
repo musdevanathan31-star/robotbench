@@ -14,6 +14,9 @@ Done:
 - The page in `src/technik/data/web/`: top bar, the five tabs, a context bar per tab, the Build area with the model text pane, the 3D view and the Checks tab. Field, Program, Match and Tests show the empty-state text from the UX spec.
 - Unsent edits are kept in browser storage and shown as "N changes not saved" until the server confirms them. They're sent again on reconnect.
 - Speedups in shared code, needed for the 1 s edit target (see "Changes outside studio").
+- The field of a project's environment in the 3D view, and a simple Field tab (see "The field").
+- The starting choice "BIOGLOW 2026-27: Advanced Driving Base on the BIOGLOW field". It sets `environment` to the repository's `examples/fll/bioglow/field`, copies every attachment in `examples/fll/bioglow` into `attachments/` and every `.llsp3` in `handouts/programs` into `programs/`, and writes one start position per run in `handouts/missions.yaml`, named like "M01 push bar", with its attachments, mount statements and program. The first one is the project's start.
+- At start, `technik studio` drops recent projects whose folder is gone or sits under a Temp, tmp or scratchpad folder or the system temp folder (`project.prune_recent`).
 
 Left for later packages or a later pass:
 
@@ -94,6 +97,7 @@ From the page to the server:
 | `take_over` | | Ask for the project held by another tab |
 | `released` | | Answer to `release`: this tab has sent its edits and lets go |
 | `ping` | `t` | Answered with `pong` |
+| `field_get` | | Answered with `field_loading` and `field`, or `field_none` or `field_error` |
 
 From the server to the page:
 
@@ -110,6 +114,10 @@ From the server to the page:
 | `locked` | `message` | Another tab or another `technik studio` holds the project |
 | `release` | | Another tab wants the project. Send unsaved edits, then `released` |
 | `released` | `message` | This tab no longer holds the project |
+| `field_loading` | | The server is building the field |
+| `field` | see "The field" | The project's environment field |
+| `field_none` | | The project has no environment |
+| `field_error` | `message` | The environment folder is missing or its models can't be placed |
 | `error` | `message`, `fatal` | Shown in the top bar |
 | `pong` | `t` | Answer to `ping`, with the page's `t` |
 
@@ -118,6 +126,35 @@ Placement fields are `file`, `seq`, `name`, `diagnostics`, `errors`, `warnings`,
 Instance ids are the TDL instance ids (`front/frame`, `hub`), with `.<body>` added for a part's second and later bodies. The live-runs package can send body poses with the same ids in `transforms` messages. A frame of the Advanced Driving Base is 238 instances, about 40 to 45 KB as JSON when every instance moves. Float32 binary would be 238 x 64 bytes, about 15 KB, if 30 frames per second turns out to need it.
 
 Edits that arrive while a placement runs are placed together when it finishes, so a fast typist never queues more than one placement.
+
+## The field
+
+A project whose `project.yaml` has `environment:` (a folder, absolute or relative to the project) gets the field in the 3D view. `studio/field.py` reads the folder's `environment.yaml` in the format of `examples/fll/bioglow/field` (see its README): the table and walls, the mat image, size and offset, the areas as `quarter_circle`, `rect` and `union`, and each model file's pose `at: [x, y, heading]`, with the interchangeable models placed on their docks by `dock_setup`.
+
+Each model file is placed on its own in a child process (`python -m technik.studio.field FOLDER OUT`), because placing all 16 BIOGLOW models in one TDL file takes more than 25 minutes, and because the solver keeps state between loads in one process. The pose is then applied to every part. The result, one mesh key and one matrix per part body, is written to `<cache>/studio-fields/<hash>.json`. The hash covers `environment.yaml`, every model file, the parts catalog and the poses, so an edit to any of them builds the field again.
+
+The page sends `field_get` after `project`. `technik studio PROJECT` also builds the field in a background thread at start. After the field message the server writes the field's part meshes in a background thread.
+
+Measured on November 26, 2026 for BIOGLOW, with other build agents running: 12.9 s to build the field with an empty field cache (16 models, 2,147 part bodies, 529 meshes), 0.06 s from the disk cache. In the browser the field was drawn 1.3 s after page navigation with both caches warm.
+
+Coordinates: the origin is the mat's south-west corner. Mat millimeters run x east and y north. MuJoCo uses the same axes in meters with z up, so a live run's start position is in mat coordinates. In glTF, x is east, y is up and -z is north.
+
+The `field` message:
+
+| Field | Meaning |
+|---|---|
+| `name` | The environment's name, such as "BIOGLOW 2026-27" |
+| `folder` | The environment folder |
+| `table` | `{inside_mm, surface_mm, wall_height_mm, wall_thickness_mm, mat_offset_mm}`. `mat_offset_mm` is the mat's south-west corner from the inside south-west corner of the walls |
+| `mat` | `{size_mm, image}`. `image` is true when `GET /mat/field.png?p=<token>` has the mat image |
+| `areas` | `[{name, color, lines}]`. Each line is a closed outline as `[[x, y], ...]` in mat mm. A `union` gives one line per part |
+| `instances` | `[{id, model, part, mesh, m}]`, the same format as `scene` instances. `id` is `<model id>/<instance id>` |
+| `models` | `[{id, parts, errors, seconds}]`, one per model file |
+| `seconds`, `cached` | Time to get the instances, and whether they came from the disk cache |
+
+`field.js` draws the field in its own three.js group, separate from the robot's instances, so `scene` and `transforms` never touch it: a 19 mm board, four walls, the mat image on a plane at y = 0, the area outlines and the model parts. It shows "Loading the field" while the server builds and the parts load. `window.studio.fieldView` has `show(on)`, `frame()`, `state` and `info`. The Field tab shows the field, and the Program tab shows it when the mat is the environment's.
+
+Mission models are drawn only. The robot drives through them, and the run view says "Mission models don't block the robot yet." Contact with them is the physics session's work.
 
 ## The one-tab lock
 

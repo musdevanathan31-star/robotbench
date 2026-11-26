@@ -135,3 +135,22 @@ label.check > input { display: inline; width: auto; min-height: 0; margin: 0; }
   .port button { display: inline-block; }
   .hubpanel #hub-more { display: none; }
 }
+
+/* Field tab: a left panel with the launch area and start positions, and the 3D view. */
+.fieldtab { display: grid; grid-template-columns: 260px 1fr; height: 100%; }
+@media (min-width: 1900px) { .fieldtab { grid-template-columns: 320px 1fr; } }
+.fd-panel { background: var(--panel); border-right: 1px solid var(--line); overflow: auto; padding: 8px; }
+.fd-panel h2 { font-size: 14px; margin: 8px 0 4px; }
+.fd-none[hidden], #fd-body[hidden] { display: none; }
+.fd-view { position: relative; min-height: 0; overflow: hidden; }
+.fd-areas { display: flex; gap: 4px; }
+.fd-areas button { flex: 1; }
+#fd-positions .row { gap: 0; }
+#fd-positions .row .muted { font-size: 12px; }
+.fd-note { position: absolute; right: 8px; bottom: 8px; z-index: 2; background: rgba(255, 255, 255, .92);
+  border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; }
+.fd-note[hidden], #pg-field-note[hidden] { display: none; }
+.field-loading { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); z-index: 4;
+  padding: 4px 10px; border-radius: 6px; background: var(--panel); color: var(--muted);
+  border: 1px solid var(--line); font-size: 13px; }
+.field-loading[hidden] { display: none; }

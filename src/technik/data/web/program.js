@@ -52,6 +52,11 @@ function setup() {
   let lastShown = -1;
   let follow = false, showPath = false;
   let devices = {}; // port letter -> {name, id}
+  let onField = false; // the Field tab is on screen; it shows the robot at its start too
+  let ref = null; // {point: [x, y] mm, forward: degrees}: the robot's start point as placed
+  let position = null; // the named start position the robot is at
+  let positions = [];
+  const fv = S.fieldView;
 
   // --- the field: mat, floor grid, start outline, path ------------------------------------
 
@@ -98,9 +103,28 @@ function setup() {
     return m;
   }
 
+  // A start position in mat millimeters is the point between the drive wheels and the way
+  // the robot faces. The server's start moves the robot as placed in its model file.
+  function matPose(s) {
+    const a = (s.heading * Math.PI) / 180;
+    const [px, py] = ref.point;
+    return {
+      x: s.x + Math.cos(a) * px - Math.sin(a) * py,
+      y: s.y + Math.sin(a) * px + Math.cos(a) * py,
+      heading: (((s.heading + ref.forward) % 360) + 360) % 360,
+    };
+  }
+  function startFromMat(m) {
+    const h = m.heading - ref.forward;
+    const a = (h * Math.PI) / 180;
+    const [px, py] = ref.point;
+    return { x: m.x - (Math.cos(a) * px - Math.sin(a) * py), y: m.y - (Math.sin(a) * px + Math.cos(a) * py), heading: h };
+  }
+  const onEnvMat = () => mat === "field" && fv && fv.state === "ready";
+
   // --- tab switching ------------------------------------------------------------------------
 
-  let savedCams = { other: null, program: null };
+  let savedCams = { other: null, program: null, field: null };
   function camState() {
     return { p: view.camera.position.clone(), t: view.controls.target.clone() };
   }
@@ -110,12 +134,18 @@ function setup() {
   }
 
   function onTab(name) {
-    const was = active;
+    const was = active, wasField = onField;
+    const before = was ? "program" : wasField ? "field" : null;
     active = name === "program";
-    if (active && !was) {
+    onField = name === "field";
+    if (before && before !== name) savedCams[before] = camState();
+    if ((active || onField) && !before) {
       savedCams.other = camState();
       captureBases();
       view.grid.visible = false;
+    }
+    if (active && was) renderContext(); // the shell redrew the context bar
+    if (active && !was) {
       field.visible = true;
       followBtn.hidden = pathBtn.hidden = false;
       renderContext();
@@ -125,20 +155,55 @@ function setup() {
       if (!run) showStart();
       else showFrame(true);
       send({ type: "programs_list" });
+      send({ type: "positions_list" });
       send({ type: "start_get", robot: true });
     } else if (!active && was) {
-      savedCams.program = camState();
-      restoreBases();
-      view.grid.visible = true;
       field.visible = false;
       followBtn.hidden = pathBtn.hidden = true;
+    }
+    if (onField && !wasField) {
+      // The Field tab shows the robot at its start position on the environment's field.
+      if (savedCams.field) setCam(savedCams.field);
+      else if (fv && fv.state === "ready") fv.frame();
+      showStart();
+      send({ type: "start_get", robot: true });
+    }
+    showEnvField();
+    if (!active && !onField && before) {
+      restoreBases();
+      view.grid.visible = true;
       if (savedCams.other) setCam(savedCams.other);
     }
+  }
+
+  // The environment's field is drawn in the Field tab, and in the Program tab when the mat
+  // is the environment's.
+  function showEnvField() {
+    if (!fv) return;
+    const on = onField || (active && mat === "field");
+    fv.show(on);
+    floorGrid.visible = !(active && mat === "field");
+    $("pg-field-note").hidden = !(mat === "field" && fv.state === "ready");
+  }
+  if (fv) {
+    fv.listeners.push((state) => {
+      if (state !== "ready") return;
+      const o = $("mat-field");
+      o.hidden = false;
+      o.textContent = `${fv.info.name} mat`;
+      if (mat === "field") $("set-mat").value = "field";
+      if ($("score-total").hidden) S.score.clear();
+      showEnvField();
+      if (onField && !savedCams.field) fv.frame();
+      if (active && mat === "field" && !savedCams.program) frameField();
+      renderContext();
+    });
   }
   S.onTab.push(onTab);
 
   function frameField() {
     // The whole mat when there is one, otherwise the robot's start position.
+    if (onEnvMat()) return fv.frame();
     const onMat = mat === "line-oval";
     const c = onMat ? new THREE.Vector3(0, 0, 0) : new THREE.Vector3(start.x / 1000, 0, -start.y / 1000);
     const r = onMat ? 1.0 : 0.45;
@@ -156,11 +221,28 @@ function setup() {
     const ctx = $("context");
     ctx.innerHTML = "";
     const pos = document.createElement("label");
-    pos.innerHTML = `<span>Start position</span><select disabled><option>Where you left it</option></select>`;
+    pos.innerHTML = `<span>Start position</span><select id="ctx-position"></select>`;
+    const ps = pos.querySelector("select");
+    const left = document.createElement("option");
+    left.value = "";
+    left.textContent = "Where you left it";
+    ps.appendChild(left);
+    for (const p of positions) {
+      const o = document.createElement("option");
+      o.value = p.name;
+      o.textContent = p.name;
+      ps.appendChild(o);
+    }
+    ps.value = position && positions.some((p) => p.name === position) ? position : "";
+    ps.disabled = !positions.length;
+    ps.onchange = () => {
+      if (ps.value) send({ type: "position_pick", name: ps.value });
+    };
     const pl = document.createElement("label");
     pl.innerHTML = `<span>Program</span><select id="ctx-program"></select>`;
     const env = document.createElement("label");
-    env.innerHTML = `<span>Environment</span><select disabled><option>None</option></select>`;
+    env.innerHTML = `<span>Environment</span><select disabled><option></option></select>`;
+    env.querySelector("option").textContent = fv && fv.info ? fv.info.name : "None";
     ctx.append(pos, pl, env);
     const sel = pl.querySelector("select");
     const opt = (value, text) => {
@@ -421,7 +503,8 @@ function setup() {
     switch (msg.type) {
       case "project":
         send({ type: "programs_list" });
-        send({ type: "start_get" });
+        // A tab restored at page load asked before the socket was open, so ask again.
+        send({ type: "start_get", robot: active || onField });
         break;
       case "scene":
       case "transforms":
@@ -466,9 +549,18 @@ function setup() {
       case "start_pose":
         start = msg.start;
         mat = msg.mat;
+        if (msg.ref) ref = msg.ref;
+        if (msg.position !== undefined) position = msg.position;
         $("set-mat").value = mat;
         showStartInputs();
+        showEnvField();
         if (!run) showStart();
+        renderContext();
+        break;
+      case "positions":
+        positions = msg.positions || [];
+        position = msg.position;
+        renderContext();
         break;
       case "robot_info":
         devices = msg.devices || {};
@@ -558,8 +650,9 @@ function setup() {
   }
 
   function showStart() {
-    if (!active) return;
-    matMesh.visible = mat === "line-oval";
+    if (!active && !onField) return;
+    matMesh.visible = active && mat === "line-oval";
+    outline.visible = active;
     drawOutline();
   }
 
@@ -581,13 +674,19 @@ function setup() {
   }
 
   function showStartInputs() {
-    $("start-x").value = Math.round(start.x);
-    $("start-y").value = Math.round(start.y);
-    $("start-h").value = Math.round(start.heading);
+    // On the environment mat the numbers are the point between the wheels in mat millimeters,
+    // the way start positions and the mission pages give them.
+    const p = mat === "field" && ref ? matPose(start) : start;
+    $("start-x").value = Math.round(p.x);
+    $("start-y").value = Math.round(p.y);
+    $("start-h").value = Math.round(p.heading);
     $("start-line").hidden = mat !== "line-oval";
+    $("start-label").textContent = position ? `Start position ${position}` : "Start position, where you left it";
   }
   function startFromInputs() {
-    start = { x: +$("start-x").value || 0, y: +$("start-y").value || 0, heading: +$("start-h").value || 0 };
+    const typed = { x: +$("start-x").value || 0, y: +$("start-y").value || 0, heading: +$("start-h").value || 0 };
+    start = mat === "field" && ref ? startFromMat(typed) : typed;
+    position = null;
     send({ type: "start_set", start, mat });
     if (!run) showStart();
   }
@@ -596,6 +695,7 @@ function setup() {
   $("set-mat").onchange = () => {
     mat = $("set-mat").value;
     storeSet(key("mat"), mat);
+    showEnvField();
     frameField();
     send({ type: "start_set", start, mat });
     showStartInputs();
@@ -619,7 +719,7 @@ function setup() {
     return ray.ray.intersectPlane(floor, hit) ? hit : null;
   }
   canvas.addEventListener("pointerdown", (e) => {
-    if (!active || run || e.button !== 0 || e.shiftKey || !view.model) return;
+    if (!(active || onField) || run || e.button !== 0 || e.shiftKey || !view.model) return;
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), view.camera);
     if (!ray.intersectObject(view.model, true).length) return;
@@ -636,6 +736,7 @@ function setup() {
     if (!p) return;
     start.x = drag.x + (p.x - drag.from.x) * 1000;
     start.y = drag.y - (p.z - drag.from.z) * 1000;
+    position = null;
     showStartInputs();
     showStart();
   });
@@ -862,6 +963,10 @@ function setup() {
     if (msg.problems) addOutput(0, `The robot has ${msg.problems} problems. Results may be wrong. Open Build to see them.`, "app");
     if (msg.replay) addOutput(0, `Replaying the saved run ${msg.replay}`, "app");
     matMesh.visible = msg.settings.mat === "line-oval";
+    if (msg.settings.mat !== mat) {
+      mat = msg.settings.mat;
+      showEnvField();
+    }
     if (msg.start) start = msg.start;
     drawOutline();
     buildPortCells();
@@ -1328,7 +1433,7 @@ function setup() {
     },
     clear() {
       $("score-none").hidden = false;
-      $("score-none").textContent = "No environment, so there's no score.";
+      $("score-none").textContent = fv && fv.info ? "No score yet. The score shows after a run." : "No environment, so there's no score.";
       $("score-total").hidden = true;
       $("score-missions").innerHTML = "";
     },
@@ -1387,6 +1492,8 @@ function setup() {
   };
 
   // The tab may already be on screen when this module loads.
-  if (document.querySelector('[data-tab="program"]')?.getAttribute("aria-selected") === "true") onTab("program");
+  for (const t of ["program", "field"]) {
+    if (document.querySelector(`[data-tab="${t}"]`)?.getAttribute("aria-selected") === "true") onTab(t);
+  }
   layoutEditors();
 }

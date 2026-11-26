@@ -34,6 +34,7 @@ def run(project_dir: Path | None = None, port: int = 8780, open_browser: bool = 
 
     from technik.studio.app import Studio, create_app
 
+    projects.prune_recent()
     studio = Studio()
     url_path = "/"
     if project_dir is not None:

@@ -94,6 +94,8 @@ These changes are outside the three modules.
 | `start_get` | `robot` | Answered with `start_pose`. With `robot: true` the server also loads the robot and sends `robot_info` |
 | `start_set` | `start` `{x, y, heading}`, `mat` | Sets the start position (mm and degrees) and the mat |
 | `start_line` | | Puts the color sensor on the line oval |
+| `positions_list` | | Answered with `positions` |
+| `position_pick` | `name` | Moves the start to a named start position from `positions.yaml`, sets the mat to `field` and saves the name as `last.start_position` in `project.yaml`. Answered with `start_pose` |
 | `run_start` | `name`, `kind`, `text` or `workspace`, `settings`, `start` | Starts a run. `settings` is `{physics, seconds, mat, random_changes, speed}`, and `speed` 0 is "As fast as possible" |
 | `run_played` | `run`, `t` | The simulated time on screen, every 200 ms. The run stays at most its lead ahead of it |
 | `run_pause`, `run_continue` | `run` | |
@@ -115,7 +117,8 @@ These changes are outside the three modules.
 | `program_saved` | `name`, `id`, `check` | |
 | `program_python` | `text` | The Python version of a block program |
 | `program_error` | `message` | Shown over the field view |
-| `start_pose` | `start`, `mat` | |
+| `start_pose` | `start`, `mat`, `position`, `ref`, `mat_pose` | `position` is the named start position the robot is at, or null. With an environment, `ref` is `{point, forward}`, the robot's start point (midway between the drive wheels, mm) and forward heading as placed, and `mat_pose` is the start as that point and heading in mat mm |
+| `positions` | `positions`, `position` | The rows of `positions.yaml` |
 | `robot_info` | `devices`, `floor_y`, `problems` | `devices` maps a port to `{name, id}` |
 | `run_preparing` | `run` | The server is building the world |
 | `run_refused` | `message`, `line` | The run didn't start |
@@ -124,6 +127,16 @@ These changes are outside the three modules.
 | `run_done` | `run`, `reason`, `message`, `line`, `block`, `t`, `wall`, `rate` | `reason` is `finished`, `time-limit`, `stopped`, `error` or `no-wait` |
 
 A frame is `{t, g, ports, blocks | line, light, write, out}`. `g` holds one 4x4 matrix per rigid body in glTF axes, column-major, 5 decimals, and the page draws each instance at `g[group] * m`. `ports` maps a port to `{kind: motor, angle, speed, abs}` or `{kind: color, color, reflection}`, `{kind: distance, distance}` or `{kind: force, force}`. `light` is the 5x5 matrix when it changed, `write` the text sent to `light_matrix.write`, and `out` a list of `[t, text, kind]` with kind `print`, `app` or `error`. The Advanced Driving Base has 122 rigid bodies, so a frame is about 14 KB as JSON.
+
+## Environment mat and start positions
+
+With an environment in `project.yaml`, Run settings' "Mat" has a third choice, "<environment name> mat" (value `field`), and it's the default. The MuJoCo world's origin is then the mat's south-west corner. `studio.field.physics_mat` loads the mat image as a `physics.world.Mat` with `origin_mm` at (0, mat height), and `RunWorld` passes it to `physics.world.Environment`, so the color sensor reads the mat image at its spot on the mat. Mission models aren't in the MuJoCo world.
+
+A start position in `positions.yaml` gives `x`, `y` (mat mm) and `heading` (0 east, 90 north) of the point midway between the drive wheels, the way `examples/fll/bioglow/handouts/missions.yaml` gives them. `studio.field.reference` finds that point and the forward heading on the placed robot: the first drive motor in port order is the left one, as in SPIKE movement pairs, so forward is (left wheel - right wheel) x up. For the Advanced Driving Base that's (-32, 0) mm and 0 degrees, the same direction `testing.world.forward` finds by driving the robot. `start_from_mat` and `mat_from_start` convert between that pose and `live.Start`. On the environment mat the start box shows and takes the wheel-midpoint pose in mat mm.
+
+A row also holds `area`, `attachments` (each `{file, mount}`) and `program`. Runs don't put the attachments on the robot yet.
+
+The Program tab's context bar lists the start positions. The project's `last.start_position` is applied when the page first asks for the start.
 
 ## Pacing
 
