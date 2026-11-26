@@ -57,7 +57,7 @@ $("help-close").onclick = () => ($("help").hidden = true);
 
 async function startScreen() {
   $("start").hidden = false;
-  document.title = "[App name]";
+  document.title = "Robot Bench";
   const info = await (await fetch("/api/start")).json();
   if (!info.library) {
     $("start-body").hidden = true;
@@ -536,7 +536,7 @@ function projectScreen() {
         $("work").hidden = false;
         $("project-name").textContent = msg.name;
         $("project-name").title = serverMode ? msg.name : msg.root;
-        document.title = `${msg.name} - [App name]`;
+        document.title = `${msg.name} - Robot Bench`;
         const pick = $("file-picker");
         pick.innerHTML = "";
         for (const f of msg.files) {

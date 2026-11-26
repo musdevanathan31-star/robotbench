@@ -726,7 +726,7 @@ These were decided on November 23, 2026.
 | Render machine | NVIDIA GPU | `pygfx` runs on the GPU through DirectX 12 or Vulkan. The Blender backend uses Cycles with OptiX |
 | First catalog | SPIKE Prime only | The 200-part catalog covers sets 45678 and 45681 plus common Technic parts. SPIKE Essential parts and the icon-block opcodes come after M9 |
 | Publishing | Public, code under Apache-2.0 | The connector database is a separate CC BY-SA 4.0 package. Add a NOTICE file with LDraw and LDCad attribution |
-| Public name | Decided before the first release | `technik` stays the internal name. The public name can't contain "LEGO" |
+| Public name | Robot Bench, chosen on November 26, 2026 | The app and the package are named Robot Bench and `robotbench`. Until the package is renamed, the internal name stays `technik`. The name can't contain "LEGO" |
 | Blender | Not installed | Use `bpy` 5.3 from PyPI as the `blender` extra, which pins the project to Python 3.13 |
 
 The first example models come from four groups:

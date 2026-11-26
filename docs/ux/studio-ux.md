@@ -2,7 +2,7 @@
 
 This document specifies the screens and flows of the local app (`technik studio`) and the one classroom screen in `docs/virtual-environment.md`. That plan is the source of truth for features. This document decides how students and coaches reach those features, what each screen holds at the smallest and largest supported sizes, and what the app shows while it waits on the server. It doesn't specify visual style, which the screen designs will set.
 
-The app doesn't have a product name yet. Prose here says "the app", and the top bar shows the placeholder "[App name]".
+The app is called Robot Bench, chosen on November 26, 2026. Prose here says "the app", and the top bar shows "Robot Bench". The Python package is still `technik` until it's renamed to `robotbench`.
 
 The plan's milestones ship screens in this order: Program (M14), Field and the environment editor (M16), Tests (M17), Build (M18) and the teacher view (M21). Each screen has to work before the later ones exist, so a student can open a project, edit the model text, and run a program without the builder. The section on milestone states says what each screen shows before its full version ships.
 
@@ -112,7 +112,7 @@ There's no context bar and no bottom status bar. Each tab holds its own choices 
 
 The top bar holds, from left to right:
 
-- "[App name]" and the project name with a menu. The menu's first line names the environment ("BIOGLOW 2026-27 field"), then "Open another project", "New project", "Show project folder" (not in server mode) and "Close project".
+- "Robot Bench" and the project name with a menu. The menu's first line names the environment ("BIOGLOW 2026-27 field"), then "Open another project", "New project", "Show project folder" (not in server mode) and "Close project".
 - The tabs "Program", "Build", "Tests" and "Match". A tab shows a red dot when its area has an error the student hasn't seen, such as a robot that fails validation.
 - The save state: "Saved", "Saving" or "2 changes not saved". Program edits and model text edits share it.
 - The simulator state, shown only when it isn't ready: "Simulator busy" or "Simulator stopped".
@@ -1041,7 +1041,7 @@ An adversarial review of the first draft raised 18 findings. Rule claims were ch
 | 14 | Accepted | Added the no-wait loop watchdog, edge points and an edge straightness report in the mat tool, and estimates from the measured rate |
 | 15 | Accepted | Ctrl+Enter runs, Esc stops, the tab is "Program", match steps are "Launches", and a score panel is always visible. Pause moved to Ctrl+Shift+Enter |
 | 16 | Accepted | Added the words table. The app says "Start position", "Perfect conditions", "Random changes", "Referee setup" and "Model text", uses part names in messages, and puts the Describe details behind "Details". The model text pane keeps TDL ids |
-| 17 | Accepted | Prose says "the app" and the top bar shows "[App name]". Block categories now use the app's own names and grouping |
+| 17 | Accepted | Prose says "the app" and the top bar shows "Robot Bench". Block categories now use the app's own names and grouping |
 | 18 | Accepted | Fixed the environments empty state, defined "Add from library", removed the robot dropdown, added "Referee setup" and random changes to single runs, and stated that a jig stays in home as an obstacle and counts at inspection |
 
 ### Second review, November 25, 2026
