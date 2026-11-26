@@ -19,6 +19,7 @@ attachments, ``reset`` with docks and variant, ``origin_pose``, ``field_body_pos
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import threading
@@ -227,6 +228,11 @@ def home_now(world, env) -> rules.HomeStatus:
     return rules.HomeStatus(full, partly, not partly)
 
 
+def _and(items: list[str]) -> str:
+    """ "a", "a and b", "a, b and c"."""
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
 def press_plan(row: plans.LaunchRow) -> list:
     """The button or force sensor presses that start the launch's program."""
     if row.starts == "center":
@@ -417,6 +423,8 @@ class MatchRun:
                     docks=self.plan.docks or None,
                     variant=self.plan.variant,
                 )
+                if self.plan.referee == "random":
+                    self._referee_setup(w)
                 w.forget_poses()
                 w.events()
                 self.drawn = w.drawn_values()
@@ -518,11 +526,104 @@ class MatchRun:
             + f". Back to {rules._section_word(back)}"
         )
         if self.env.rules.home.referee_takes_pieces and len(boxes) > 1:
-            self.notes.append(
-                f"Launch {rec.n}: pieces the robot held when it was interrupted stay on the "
-                "field. The app can't give them to the referee yet."
-            )
+            self._referee_takes(rec, run.world.hub_world, [b.name for b in boxes[1:]])
         return back
+
+    # the referee ----------------------------------------------------------------------------
+
+    def _model(self, name: str):
+        mid = name.split(".", 1)[0]
+        return next((m for m in self.env.models if m.id == mid), None)
+
+    def body_label(self, name: str) -> str:
+        """ "M04 katydid" for the body m04.katydid, the model's name for a whole model."""
+        m = self._model(name)
+        if m is None:
+            return name
+        if "." not in name:
+            return live.model_label(m)
+        return f"{m.mission or m.id.upper()} {name.split('.', 1)[1]}"
+
+    def _referee_setup(self, w) -> None:
+        """Place the referee setup's pieces at random with ``FieldWorld.move_body``. A piece
+        with ``choices`` goes to one of them, one with ``anywhere_mm`` moves up to that far
+        from its spot, and ``turn_deg`` turns it. A turn of 180 degrees means it faces one
+        way or the other, and a smaller one turns it by up to that much either way. The
+        draw comes from the match's seed."""
+        rng = np.random.default_rng([self.seed, 7])
+        moved, fixed = [], []
+        names = set(w.owner_names())
+        for piece in self.env.referee_setup:
+            name = piece.body
+            model = name if name in names else name.split(".", 1)[0]
+            if model not in names:
+                continue
+            if piece.choices:
+                ch = piece.choices[int(rng.integers(len(piece.choices)))]
+                pose = tuple(float(v) for v in ch.at)
+                how = f"at {ch.name}"
+            else:
+                x, y, h = w.pose_of(model)
+                r = float(piece.anywhere_mm or 0) * math.sqrt(float(rng.random()))
+                a = float(rng.random()) * 2 * math.pi
+                turn = float(piece.turn_deg or 0)
+                if abs(turn - 180) < 1e-6:
+                    turn = 180.0 * int(rng.integers(2))
+                elif turn:
+                    turn = float(rng.uniform(-turn, turn))
+                pose = (x + r * math.cos(a), y + r * math.sin(a), h + turn)
+                parts = []
+                if r >= 0.5:
+                    parts.append(f"moved {r:.0f} mm")
+                if abs(turn) >= 0.5:
+                    parts.append(f"turned {abs(turn):.0f} degrees")
+                how = " and ".join(parts) or "at its usual spot"
+            try:
+                w.move_body(name, pose, start=True)
+            except (KeyError, ValueError):
+                fixed.append(self.body_label(name))
+                continue
+            moved.append(f"{self.body_label(name)} {how}")
+        if moved:
+            self.notes.append("The referee setup placed the " + _and(moved) + ".")
+        if fixed:
+            one = len(fixed) == 1
+            self.notes.append(
+                f"The simulation can't move the {_and(fixed)} on {'its' if one else 'their'} "
+                f"own yet, so {'it' if one else 'they'} started at the standard spot."
+            )
+
+    def _referee_takes(self, rec: LaunchRecord, w, touching: list[str]) -> None:
+        """Rule 15: pieces the robot holds when it's interrupted go to the referee. A piece
+        is a loose model's body, a model whose Dual Lock or dock let go, or a team piece.
+        ``FieldWorld.remove_body`` takes each one off the field."""
+        released = {
+            str(e.get("model"))
+            for e in self.events
+            if isinstance(e, dict) and e.get("kind") == "release"
+        }
+        taken, stuck = [], []
+        for name in touching:
+            m = self._model(name)
+            loose = name.startswith("piece:") or (
+                m is not None and (m.mount == "loose" or m.id in released)
+            )
+            if not loose or name in w.removed_bodies():
+                continue
+            try:
+                w.remove_body(name)
+            except (KeyError, ValueError):
+                stuck.append(self.body_label(name))
+                continue
+            taken.append(self.body_label(name))
+        if taken:
+            self.notes.append(f"Launch {rec.n}: the referee took the {_and(taken)} off the field.")
+        if stuck:
+            self.notes.append(
+                f"Launch {rec.n}: the robot held the {_and(stuck)} when it was interrupted. "
+                "The simulation can't take a piece that's part of a larger model off the "
+                "field, so it stayed."
+            )
 
     # scoring and the result ----------------------------------------------------------------
 
@@ -602,10 +703,6 @@ class MatchRun:
         variant = self.plan.variant or self.env.default_variant()
         vname = next((v.name for v in self.env.variants if v.id == variant), variant)
         notes = list(self.notes)
-        if self.plan.referee == "random":
-            notes.append(
-                "The referee setup isn't simulated yet, so every piece was at its standard spot."
-            )
         if self.waiting:
             notes.append(
                 "These random changes have no effect yet: " + ", ".join(self.waiting) + "."
