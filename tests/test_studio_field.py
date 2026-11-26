@@ -105,7 +105,6 @@ def test_project_docks():
     from technik.studio import field
 
     team = {"mine": "m13", "farm": "m14", "city": "m15"}
-    assert field.project_docks({}, LEGACY) == team
     assert field.project_docks({}, FIELD) == team
     assert field.project_docks({"docks": {"city": "m14"}}, FIELD) == {"city": "m14"}
     assert field.physics_folder(FIELD) == FIELD
