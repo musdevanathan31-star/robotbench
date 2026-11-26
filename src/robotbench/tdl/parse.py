@@ -46,6 +46,8 @@ TOP_KEYS = {
     "notes",
     "imports",
     "ports",
+    # How an attachment goes on the robot; read by studio.live.fit_text, not by placement.
+    "mount",
 }
 
 

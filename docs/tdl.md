@@ -48,6 +48,7 @@ uv run robotbench render gears.tdl.yaml --view sheet -o gears.png
 | `ports` | Connectors this file exposes when another file imports it. |
 | `electronics` | `ports: {A: motor_id, ...}` maps hub ports to motors and sensors. |
 | `program` | A word-block program (see the SPIKE section of PLAN.md). |
+| `mount` | In an attachment file: the statements that hold it on the robot, in the robot file's names, with `ATT` for the attachment (`{insert: ATT/hook_pin.b, into: left/rear_beam.hole[6]}`). Placement ignores it. The studio mounts the attachment this way for a start position that names no `mount` of its own in positions.yaml. The Build tab's Put on robot writes it. |
 
 Part ids use letters, digits, `_` and `-`. They can't contain `.` or `/`.
 

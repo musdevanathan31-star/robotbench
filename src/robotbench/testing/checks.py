@@ -19,16 +19,16 @@ def score(spec, built) -> tuple[dict | None, str | None]:
     try:
         from robotbench.environment import scoring  # type: ignore[import-not-found]
     except ImportError:
-        return None, "Scoring needs the FLL environment package, which isn't installed yet."
+        return None, "The app can't score runs on this computer yet."
     fn = getattr(scoring, "score_run", None)
     if fn is None:
-        return None, "The environment package has no score_run function yet."
+        return None, "The app can't score runs on this computer yet."
     try:
         out = fn(spec.field, built.world, built.hub)
     except Exception as e:  # a scoring bug shouldn't lose the rest of the run
         return None, f"Scoring failed: {e}"
     if out is None:
-        return None, "The field is a mat image, so there are no missions to score."
+        return None, "This mat has no missions to score."
     return dict(out), None
 
 
@@ -62,7 +62,7 @@ def evaluate(
         elif c.kind == "robot_in_home":
             home = scored.get("in_home")
             if home is None:
-                r.update(result="skipped", detail="The scoring gave no home result.")
+                r.update(result="skipped", detail="The app couldn't tell whether the robot ended in home.")
             else:
                 r.update(
                     result="pass" if home else "fail",

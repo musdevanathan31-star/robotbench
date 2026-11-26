@@ -91,13 +91,15 @@ These changes are outside the three modules.
 | `program_save` | `name`, `text` or `workspace`, `id` | Answered with `program_saved` or `program_save_failed` |
 | `program_rename` | `name`, `to` | Renames and opens the program |
 | `program_python` | `workspace` | Answered with `program_python` |
-| `start_get` | `robot` | Answered with `start_pose`. With `robot: true` the server also loads the robot and sends `robot_info` |
+| `start_get` | `robot`, `have` | Answered with `start_pose`. With `robot: true` the server also loads the robot and sends `robot_info`, and `program_robot` unless `have` is the key of the robot the page already draws |
 | `start_set` | `start` `{x, y, heading}`, `mat` | Sets the start position (mm and degrees) and the mat |
 | `start_line` | | Puts the color sensor on the line oval |
 | `start_move` | `to` `{x, y, heading}` | A drag step on the environment mat, in mat mm. The robot moves from its start toward `to` and stops where it first touches a wall or a mission model (`studio.placement.clear_along`). Answered with `start_pose` and `drag: true` |
-| `start_push_wall` | | Turns the robot to the nearest 90 degrees and slides it against the nearest wall. Answered with `start_pose` |
+| `start_push_wall` | `to` | `bottom`: turns the robot to the nearest 90 degrees and slides it against the bottom wall. `line`: slides it along the wall until its nearest edge is on the launch area's edge line, inside the area. Without `to`: squares it and slides it against the nearest wall. Answered with `start_pose` |
+| `start_measure` | `wall_cm`, `line_cm`, `turn`, `area` | Typed numbers and arrow buttons. `wall_cm` and `line_cm` put the robot's nearest edge that many cm from the bottom wall and from the edge line (red or blue). `turn` turns it to that many degrees left of facing along the wall and keeps both distances. `area` picks the launch area the numbers are measured in. Answered with `start_pose` |
 | `positions_list` | | Answered with `positions` |
-| `position_pick` | `name` | Moves the start to a named start position from `positions.yaml`, sets the mat to `field` and saves the name as `last.start_position` in `project.yaml`. Answered with `start_pose` |
+| `position_pick` | `name` | Moves the start to a named start position from `positions.yaml`, sets the mat to `field` and saves the name as `last.start_position` in `project.yaml`. The position's attachments, program and launch area stay with the robot when it moves afterward. Writes the position's `place` and `warning` into `positions.yaml` when they changed. Answered with `start_pose` and `program_robot` |
+| `position_save` | `name`, `area`, `program` | Saves the start on screen in `positions.yaml` as `{name, area, x, y, heading, attachments, program, place, warning}`, replacing a position with that name. `attachments` are the ones on the robot. Answered with `positions` and `start_pose` |
 | `run_start` | `name`, `kind`, `text` or `workspace`, `settings`, `start` | Starts a run. `settings` is `{physics, seconds, mat, random_changes, speed}`, and `speed` 0 is "As fast as possible" |
 | `run_played` | `run`, `t` | The simulated time on screen, every 200 ms. The run stays at most its lead ahead of it |
 | `run_pause`, `run_continue` | `run` | |
@@ -119,12 +121,13 @@ These changes are outside the three modules.
 | `program_saved` | `name`, `id`, `check` | |
 | `program_python` | `text` | The Python version of a block program |
 | `program_error` | `message` | Shown over the field view |
-| `start_pose` | `start`, `mat`, `position`, `ref`, `mat_pose` | `position` is the named start position the robot is at, or null. With an environment, `ref` is `{point, forward}`, the robot's start point (midway between the drive wheels, mm) and forward heading as placed, and `mat_pose` is the start as that point and heading in mat mm. `blocked` lists a message for each wall or mission model the robot or its attachment is inside at this start, such as "The robot is inside the south wall. Move it 12 mm away." While it isn't empty the page disables Run and `run_start` is answered with `run_refused` |
+| `start_pose` | `start`, `mat`, `position`, `ref`, `mat_pose`, `blocked`, `measure`, `area`, `areas`, `attachments`, `program` | `position` is the named start position the robot is at, or null. With an environment, `ref` is `{point, forward}`, the robot's start point (midway between the drive wheels, mm) and forward heading as placed, and `mat_pose` is the start as that point and heading in mat mm. `blocked` lists a message for each wall or mission model the robot or its attachment is inside at this start, such as "The robot is in the bottom wall. Move it up 2 cm." While it isn't empty the page disables Run and `run_start` is answered with `run_refused`. `measure` is `placement.Measure.message()`: `{area, line, wall_cm, line_cm, wall_mm, line_mm, turn, facing, text, rulers, outside}`, such as text "5 cm from the bottom wall, 10 cm from the red line", facing "Facing along the wall" or "Turned 15° left", two `rulers` `{what, from, to, cm}` in mat mm from the robot's nearest edges, and `outside`, the warning when part of the robot is out of the launch area. `attachments` names the attachments on the robot and `program` the start position's program |
+| `program_robot` | `key`, `instances`, `floor_y`, `attachments` | The robot the Program tab draws: robot.tdl.yaml with the start position's attachments, never the Build tab's file. The bare robot comes first while the one with attachments loads |
 | `positions` | `positions`, `position` | The rows of `positions.yaml` |
-| `robot_info` | `devices`, `floor_y`, `problems` | `devices` maps a port to `{name, id}` |
+| `robot_info` | `devices`, `floor_y`, `problems` | `devices` maps a port to `{name, id, label}`, where `label` is what a student calls it, such as "right wheel motor" |
 | `run_preparing` | `run` | The server is building the world |
 | `run_refused` | `message`, `line` | The run didn't start |
-| `run_started` | `run`, `program`, `kind`, `settings`, `start`, `conditions`, `instances`, `floor_y`, `problems`, `devices`, `replay` | `instances` are `{id, part, mesh, group, m}`: the placed matrix and the rigid body it belongs to |
+| `run_started` | `run`, `program`, `kind`, `settings`, `start`, `conditions`, `instances`, `source`, `floor_y`, `problems`, `devices`, `replay`, `replay_match` | `instances` are `{id, part, mesh, group, m}`: the placed matrix and the rigid body it belongs to. `source` is the program as it ran, which a replay shows read-only. `replay_match` is `{launch, name, missions}` for a launch of a saved match, the missions that launch scored |
 | `run_frames` | `run`, `frames`, `sim_t`, `rate`, `throttled`, `lead` | New frames since the last message, about every 33 ms |
 | `run_done` | `run`, `reason`, `message`, `line`, `block`, `t`, `wall`, `rate` | `reason` is `finished`, `time-limit`, `stopped`, `error` or `no-wait` |
 

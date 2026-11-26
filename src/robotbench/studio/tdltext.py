@@ -125,12 +125,83 @@ def add_part(text: str, pid: str, part: str, color: str | None = None) -> str:
     return "".join(lines)
 
 
-def add_statement(text: str, stmt: dict) -> str:
+def add_statement(text: str, stmt: dict, first: bool = False) -> str:
+    """Add a statement at the end of ``connect:``, or at its start with ``first``."""
     lines = _split(text)
     start, end = _open_block(lines, "connect", "statements")
     ind = _indent(lines, start, end, dash=True)
-    lines.insert(end, f"{ind}- {format_statement(stmt)}\n")
+    at = end
+    if first:
+        at = next((j for j in range(start + 1, end) if _content(lines[j])), end)
+    lines.insert(at, f"{ind}- {format_statement(stmt)}\n")
     return "".join(lines)
+
+
+# --- the attachment's mount -----------------------------------------------------------------
+#
+# An attachment file can say how it goes on the robot in a top-level ``mount:`` list. Its
+# statements are the ones a start position's ``mount`` in positions.yaml holds: connect
+# statements in the robot file's names, where ``ATT`` names the attachment.
+#
+#     mount:
+#       - {insert: ATT/hook_pin_a.b, into: left/rear_beam.hole[6]}
+
+MOUNT_NOTE = "  # How this attachment goes on the robot. ATT is this attachment.\n"
+
+
+def mount_statements(text: str) -> list[str]:
+    """The statements under the top-level ``mount:``, as written, one per list item."""
+    lines = _split(text)
+    found = blocks(lines).get("mount")
+    if found is None:
+        return []
+    start, end = found
+    out = []
+    for ln in lines[start + 1 : end]:
+        body = ln.strip()
+        if body.startswith("- "):
+            out.append(body[2:].split(" #", 1)[0].strip())
+    return out
+
+
+def set_mount(text: str, statements: list[str]) -> str:
+    """Write the ``mount:`` block with these statements (strings or dicts), after the
+    ``connect:`` block. An empty list removes the block."""
+    lines = _split(text)
+    found = blocks(lines).get("mount")
+    body = []
+    if statements:
+        body = ["mount:\n", MOUNT_NOTE]
+        for s in statements:
+            body.append(f"  - {s if isinstance(s, str) else format_statement(s)}\n")
+    if found is not None:
+        start, end = found
+        lines[start:end] = body
+        return "".join(lines)
+    if not body:
+        return text
+    con = blocks(lines).get("connect")
+    at = con[1] if con else len(lines)
+    if at > 0 and lines[at - 1].strip():
+        body = ["\n"] + body
+    if at < len(lines) and lines[at].strip():
+        body.append("\n")
+    lines[at:at] = body
+    return "".join(lines)
+
+
+def set_place(text: str, pid: str, pose: dict) -> str:
+    """Set the ``place`` statement of ``pid`` to ``pose``, adding it first in ``connect:``
+    when the file has none."""
+    from robotbench.tdl.parse import parse_text
+
+    doc = parse_text(text, "")[0]
+    stmt = {"place": pid, "pose": pose}
+    for st in doc.statements:
+        if st.kind == "place" and str(st.data.get("place")) == pid and st.line:
+            keep = {k: v for k, v in st.data.items() if k not in ("place", "pose")}
+            return replace_statement(text, st.line, {**stmt, **keep})
+    return add_statement(text, stmt, first=True)
 
 
 def _item_span(lines: list[str], line: int) -> tuple[int, int]:

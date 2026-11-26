@@ -116,6 +116,11 @@ class TDL(BaseModel):
     ports: dict[str, Ref] = {}
     electronics: Electronics | None = None
     program: dict | str | None = None
+    mount: list[Statement] = Field(
+        [],
+        description="In an attachment: the statements that hold it on the robot, in the "
+        "robot file's names, with ATT for the attachment",
+    )
 
 
 def json_schema() -> dict:

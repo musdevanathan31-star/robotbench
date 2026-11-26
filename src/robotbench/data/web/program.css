@@ -64,6 +64,8 @@ label.check > input { display: inline; width: auto; min-height: 0; margin: 0; }
   border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; max-width: min(300px, 45%);
   font-size: 13px; }
 .score-total { font-size: 20px; font-weight: 600; }
+.first-steps { margin: 4px 0 2px; color: #444; }
+.first-steps[hidden] { display: none; }
 .score-total[hidden] { display: none; }
 .score-missions { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow: auto; }
 .score-events { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
@@ -136,3 +138,48 @@ button.event-more { min-height: 24px; padding: 0; border: 0; background: none; c
   border: 1px solid var(--line); font-size: 13px; }
 .field-loading[hidden] { display: none; }
 #pg-field-note[hidden] { display: none; }
+
+/* Placing the robot: a bar over the bottom of the field while no run is on screen. Move robot
+   opens the typed numbers, arrow buttons, push buttons and Save. */
+.place-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 4px 8px;
+  background: rgba(255, 255, 255, .94); border-top: 1px solid var(--line); font-size: 13px; }
+.place-bar.after-run { bottom: 32px; }
+.score.while-placing { display: none; }
+.place-bar[hidden], .place-edit[hidden], .place-save[hidden], .place-bar [hidden] { display: none; }
+.place-row { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.place-text { min-width: 0; }
+.place-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 2px 0; }
+.place-group { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.place-group label { margin: 0; font-size: 13px; }
+.place-group input[type="number"] { width: 56px; min-height: 28px; padding: 2px 4px; }
+.place-group input.blocked { border-color: var(--fail); }
+.place-group button, .place-row button { min-height: 28px; padding: 2px 8px; }
+.place-hint { margin: 2px 0 0; }
+.place-warn { margin: 2px 0 0; color: var(--fail); font-weight: 600; }
+.place-save { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 0 2px;
+  border-top: 1px solid var(--line); margin-top: 4px; }
+.place-save label { display: inline-flex; align-items: center; gap: 4px; margin: 0; font-size: 13px; }
+.place-save input { width: 180px; min-height: 28px; }
+.place-save p { margin: 0; }
+.ruler-labels { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.ruler-label { position: absolute; transform: translate(-50%, -50%); padding: 0 4px; border-radius: 4px;
+  background: #fff; border: 1px solid #123f80; color: #123f80; font-size: 13px; font-weight: 600; }
+.ruler-label[hidden] { display: none; }
+.timeline[hidden] { display: none; }
+
+/* The score box: what each mission of this start position needs, done or not. */
+.score-checks { list-style: none; margin: 0 0 2px 10px; padding: 0; font-size: 13px; }
+.score-checks .no { color: var(--fail); }
+.score-checks .ok { color: var(--muted); }
+button.linkish { display: block; min-height: 24px; padding: 0; border: 0; background: none;
+  color: var(--primary); font-size: 13px; cursor: pointer; text-decoration: underline; text-align: left; }
+button.linkish[hidden] { display: none; }
+.pg-head button, .runbar button { white-space: nowrap; }
+
+/* On narrow screens Details lies over the field instead of shrinking it. */
+@media (max-width: 1200px) {
+  .place-hint { display: none; }
+  .pg-stage { position: relative; }
+  .hubpanel { position: absolute; top: 0; right: 0; bottom: 0; z-index: 6;
+    box-shadow: -4px 0 12px rgba(0, 0, 0, .12); }
+}

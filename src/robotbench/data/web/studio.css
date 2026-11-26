@@ -25,7 +25,7 @@ code { font-size: 13px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .muted { color: var(--muted); font-size: 13px; }
 .error { color: var(--fail); min-height: 1em; margin: 4px 0; }
-.run-blocked { color: var(--fail); font-size: 13px; }
+.run-blocked { color: var(--fail); font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .start-box input.blocked { border-color: var(--fail); color: var(--fail); }
 .spacer { flex: 1; }
 button, select, input { font: inherit; color: var(--text); }
@@ -222,6 +222,31 @@ button[aria-pressed="true"] { background: var(--sel-bg); border-color: var(--pri
 #status-msg { max-width: 40vw; white-space: nowrap; }
 .toolbar button, .toolbar select { font-size: 13px; }
 .toolbar .tb-with select { max-width: 130px; }
+/* Build tab: the model text only shows for coaches (More > Show the model text). */
+@media (min-width: 1900px) {
+  .build.no-text { grid-template-columns: 260px 1fr 320px; }
+  .build.no-text.pal-closed { grid-template-columns: 40px 1fr 320px; }
+}
+.view-toggle { position: absolute; top: 8px; right: 84px; z-index: 6; font-size: 13px;
+  background: rgba(255, 255, 255, .92); }
+.view-toggle[hidden] { display: none; }
+.view-toggle[aria-pressed="true"]::before { content: "\2713  "; }
+.toolbar .tb-icon { min-width: 32px; padding: 2px 6px; font-size: 16px; line-height: 1; }
+.toolbar #tb-try { font-weight: 600; }
+@media (max-width: 1200px) {
+  .toolbar .tb-file select { max-width: 170px; }
+}
+@media (max-height: 560px) {
+  .pick-box { width: 190px; }
+  .pick-canvas { height: 120px; }
+  .pick-label { font-size: 12px; padding: 1px 6px 4px; }
+}
+.name-form { display: flex; gap: 6px; }
+.name-form input { flex: 1; min-width: 0; }
+.try-row label.try-speed { display: flex; gap: 4px; align-items: center; margin: 0; }
+#describe-details { margin-top: 8px; }
+#describe-details[hidden] { display: none; }
+.chooser .row { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
 .chooser { border: 1px solid var(--line); border-radius: 8px; padding: 16px; width: 420px; max-height: 80vh; }
 .chooser::backdrop { background: rgba(0, 0, 0, .25); }
 .chooser .rows { max-height: 50vh; overflow: auto; margin-bottom: 12px; }

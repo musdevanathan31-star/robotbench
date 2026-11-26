@@ -85,10 +85,15 @@ class MatchTab:
                     "area": p.get("area"),
                     "home": plans.home_of(env, p.get("area")),
                     "attachments": [
-                        {"file": f, "name": plans.attachment_name(f)}
+                        {"file": f, "name": plans.attachment_label(f)}
                         for f in plans.attachment_files(p)
                     ],
                     "program": p.get("program"),
+                    # From the Program tab: where the robot starts, and a warning when it
+                    # sticks out of the launch area.
+                    "place": p.get("place"),
+                    "warning": p.get("warning"),
+                    "program_name": plans.program_label(p.get("program")),
                 }
                 for p in positions
             ],
@@ -137,7 +142,7 @@ class MatchTab:
         out["variants"] = [{"id": v.id, "name": v.name} for v in env.variants]
         out["variant"] = plan.variant or env.default_variant()
         out["equipment"] = [
-            {"file": f, "name": plans.attachment_name(f), "home": h}
+            {"file": f, "name": plans.attachment_label(f).removesuffix(" attachment"), "home": h}
             for f, h in plans.equipment_homes(env, plan, positions).items()
         ]
         out["length"] = env.rules.match_seconds
@@ -371,6 +376,9 @@ class MatchTab:
                 row.seconds = round(rec.seconds, 1)
                 row.measured = True
                 changed = True
+            if rec is not None:
+                row.ends_away = rec.kind == "interrupted"
+                row.starts_outside = bool(rec.start_problems)
         if changed:
             plans.write_plan(self.root, mr.file, plan)
 

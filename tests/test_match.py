@@ -280,10 +280,10 @@ def test_referee_setup_moves_the_bodies_it_can(tmp_path):
     x, y, h = w.moved["m02.stalk"]
     assert (x, y) == (500.0, 500.0) and h in (90.0, 270.0)
     assert set(w.moved) == {"m02.stalk"}
-    assert mr.notes[0].startswith("The referee setup placed the M02 stalk")
+    assert mr.notes[0].startswith("Before the match, the M02 stalk ")
     assert mr.notes[1] == (
-        "The simulation can't move the M04 katydid, M04 leaf-1 and M04 leaf-2 on their own "
-        "yet, so they started at the standard spot."
+        "The app can't move the M04 katydid, M04 leaf-1 and M04 leaf-2 on their own "
+        "yet, so they started at the usual spot."
     )
     # The same seed draws the same setup.
     again = _match(tmp_path, plan)
@@ -296,16 +296,16 @@ def test_referee_takes_held_pieces(tmp_path):
     plan = _plan({"position": "M01 push bar", "comes_back_to": "home-left"})
     mr = _match(tmp_path, plan)
     rec = mr._records()[0]
-    w = FakeField(whole={"m14-seeds.seed-1"})
-    # A loose seed and a model whose Dual Lock let go go to the referee. A model still held
-    # to the mat stays, and a seed that is part of a larger model can't be taken off.
+    w = FakeField()
+    # A team piece and a model whose Dual Lock let go go to the referee. A model still held
+    # to the mat stays, and a body that is part of a larger model can't be taken off.
     mr.events = [{"kind": "release", "time_s": 2.0, "model": "m03"}]
-    mr._referee_takes(rec, w, ["m14-seeds.seed-1", "m03", "m07", "m14-seeds.seed-2"])
-    assert w.removed == ["m14-seeds.seed-1", "m03"]
+    mr._referee_takes(rec, w, ["piece:jig", "m03", "m07", "m03.rock"])
+    assert w.removed == ["piece:jig", "m03"]
     assert mr.notes[0] == (
-        "Launch 1: the referee took the M14 seed-1 and M03 Flip the Rock off the field."
+        "Launch 1: the referee took the team piece jig and M03 Flip the Rock off the field."
     )
-    assert mr.notes[1].startswith("Launch 1: the robot held the M14 seed-2 when it was")
+    assert mr.notes[1].startswith("Launch 1: the robot held the M03 rock when it was")
 
 
 def test_result_is_saved_in_results(tmp_path):
@@ -441,3 +441,83 @@ def test_three_launch_match_carries_the_field_over(tmp_path, ldraw, monkeypatch)
     assert r["total"] == r["mission_points"] + r["inspection_points"] + r["tokens"]["points"]
     folder = mr.save()
     assert (folder / "launch-3" / "trace.json").exists()
+
+
+# --- plain words for students ----------------------------------------------------------------
+
+
+def test_program_and_attachment_labels():
+    assert plans.program_label("m01.llsp3") == "Program M01"
+    assert plans.program_label("m11_run2.llsp3") == "Program M11 run 2"
+    assert plans.program_label(None) == "No program"
+    assert plans.attachment_label("attachments/m01-drone-survey.tdl.yaml") == (
+        "M01 drone survey attachment"
+    )
+    assert plans.attachment_label("attachments/lift-arm.tdl.yaml") == "Lift arm attachment"
+
+
+def _said(env, st) -> dict[str, list[str]]:
+    """Each BIOGLOW mission's conditions in plain words, scored on the field state st."""
+    from robotbench.environment.scoring import score
+    from robotbench.environment.state import MatchSetup
+
+    setup = MatchSetup(docks=st.docks)
+    sc = score(env, st, [], setup)
+    missions = [
+        {
+            "id": m.id,
+            "zeroed": m.zeroed,
+            "conditions": [
+                {"text": c.text, "passed": c.passed, "measured": c.measured} for c in m.conditions
+            ],
+        }
+        for m in sc.missions
+    ]
+    plans.explain_missions(env, setup, st, [], missions)
+    return {m["id"]: [c["said"] for c in m["conditions"]] for m in missions}
+
+
+def test_conditions_in_plain_words(env):
+    from .test_environment_bioglow import field
+
+    st = field(env)
+    said = _said(env, st)
+    assert said["M10"] == ["The spider habitat didn't move.", "The snail habitat didn't move."]
+    assert said["M12"][1] == "The support tie isn't around the post."
+    # Nothing touches in this field, so the drone is off the mat and the vine isn't on it.
+    assert said["M01"][0] == "The drone isn't touching the mat."
+    assert said["M08"] == ["The vine isn't touching the mat."]
+    st.touch("m01.drone", "mat")
+    assert _said(env, st)["M01"][0] == "The drone is still touching the mat."
+    st.joints.pop("m03.flag")
+    said = _said(env, st)
+    assert said["M03"][0] == "The app can't tell where the flag is yet."
+    words = " ".join(s for v in said.values() for s in v)
+    for internal in ("m10-", "m12.", " mm ", " deg", "isn't on the field", " of 0"):
+        assert internal not in words
+    assert all(s for v in said.values() for s in v)
+
+
+def test_moved_model_in_plain_words(env):
+    from .test_environment_bioglow import field, move
+
+    st = field(env)
+    b = st.bodies["m10-spider.habitat"]
+    move(st, "m10-spider.habitat", b.position[0] + 40, b.position[1])
+    assert _said(env, st)["M10"][0] == "The spider habitat moved 4 cm from where it started."
+
+
+def test_launch_flags_round_trip():
+    row = plans.LaunchRow.from_dict({"position": "M01 push bar", "ends_away": True})
+    assert row.ends_away and not row.starts_outside
+    plan = plans.MatchPlan("P", [row, plans.LaunchRow("M03 push frame")])
+    out = plan.to_dict()["launches"]
+    assert out[0]["ends_away"] is True and "starts_outside" not in out[0]
+    assert "ends_away" not in out[1]
+
+
+def test_first_touch_event_in_plain_words():
+    assert plans.event_words("Hit the wall at 0.0 s") == "Started touching the wall."
+    assert plans.event_words("Hit M07 Humongous Fungus at 12.4 s") == (
+        "Hit M07 Humongous Fungus at 12.4 s"
+    )

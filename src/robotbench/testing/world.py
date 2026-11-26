@@ -78,9 +78,22 @@ def _mechanism(model: Path):
         asm = load(model)
         mech = run_checks(asm, collisions=False)
         if mech is None:
-            raise RuntimeError(f"{model.name} has errors, so it can't be simulated.")
+            raise RuntimeError(f"{model.name} has errors, so it can't run.")
         _cache[key] = (asm, mech)
     return _cache[key]
+
+
+def model_file(spec) -> Path:
+    """The test's model with its attachments mounted, as one model file. The attachments
+    hang on the robot by their mount statements, as in the Program tab
+    (``studio.live.robot_with_attachments``)."""
+    if not spec.attachments:
+        return spec.model
+    from robotbench.studio.live import robot_with_attachments
+
+    mounts = list(spec.mounts) + [[]] * (len(spec.attachments) - len(spec.mounts))
+    key = tuple((str(a), tuple(m)) for a, m in zip(spec.attachments, mounts, strict=True))
+    return robot_with_attachments(spec.model, key, spec.model.parent)
 
 
 def _mat(path: Path, size_mm: tuple[float, float]):
@@ -139,7 +152,7 @@ def build(spec, drawn: dict, seed: int = 0) -> Built:
 
     if is_environment(spec):
         return _build_field(spec, drawn, seed)
-    asm, mech = _mechanism(spec.model)
+    asm, mech = _mechanism(model_file(spec))
     env = Environment(_mat(spec.field, spec.mat_size_mm) if spec.field else None)
     grip = drawn.get("dusty_wheels", {}).get("grip", 1.0)
     backlash = drawn.get("wobbly_gears", {}).get("backlash_mm", 0.0)
@@ -170,8 +183,9 @@ def _build_field(spec, drawn: dict, seed: int = 0) -> Built:
     from robotbench.spike.hub import VirtualHub
 
     folder = _environment_folder(spec)
-    asm, mech = _mechanism(spec.model)
-    key = ("field", str(spec.model), spec.model.stat().st_mtime_ns, _environment_key(folder))
+    model = model_file(spec)
+    asm, mech = _mechanism(model)
+    key = ("field", str(model), model.stat().st_mtime_ns, _environment_key(folder))
     if key not in _cache:
         for old in [k for k in _cache if k[0] == "field"]:
             del _cache[old]  # one field world per process
@@ -262,6 +276,19 @@ def drive_motors(asm, mech) -> list[str]:
     return out
 
 
+def drive_wheels(asm, mech) -> list[str]:
+    """Part ids of the wheels the two drive motors turn, left first. Their middle is the
+    point a studio start position places (``studio.field.reference``)."""
+    out = []
+    for mid in drive_motors(asm, mech)[:2]:
+        g = mech.group_of.get((mid, "output"))
+        for inst in asm.placed():
+            if inst.part.kind == "wheel" and mech.group_of.get((inst.id, "main")) == g:
+                out.append(inst.id)
+                break
+    return out
+
+
 def forward(world) -> np.ndarray:
     """Floor direction (x, y), in the model's own frame, the robot drives when its movement
     pair moves forward.
@@ -321,6 +348,11 @@ def ref_point(world, part: str | None) -> np.ndarray:
     from robotbench.physics.world import _mj
 
     if part is None:
+        return np.array(world.data.qpos[0:2], float)
+    if part == "wheels":
+        wheels = drive_wheels(world.asm, world.mech)
+        if len(wheels) == 2:
+            return (ref_point(world, wheels[0]) + ref_point(world, wheels[1])) / 2
         return np.array(world.data.qpos[0:2], float)
     inst = world.asm.instances[part]
     if inst.part.kind == "sensor":

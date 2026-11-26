@@ -117,8 +117,8 @@
         </div>
         <label class="pal-color">Color <select id="pal-color">
           <option value="">Usual color</option>
-          <option>black</option><option>white</option><option>light-bluish-gray</option>
-          <option>dark-bluish-gray</option><option>medium-azure</option><option>magenta</option>
+          <option>black</option><option>white</option><option value="light-bluish-gray">light gray</option>
+          <option value="dark-bluish-gray">dark gray</option><option value="medium-azure">light blue</option><option>magenta</option>
           <option>yellow</option><option>red</option><option>blue</option><option>green</option>
           <option>tan</option><option>orange</option>
         </select></label>
@@ -126,19 +126,23 @@
       </aside>
       <div class="buildmain">
         <div class="toolbar" role="toolbar" aria-label="Build tools">
-          <label class="tb-file"><span class="sr">Editing</span><select id="file-picker" aria-label="File to edit"></select></label>
-          <button id="tb-undo" title="Ctrl+Z" disabled>Undo</button>
-          <button id="tb-redo" title="Ctrl+Y" disabled>Redo</button>
+          <label class="tb-file"><span class="sr">Editing</span><select id="file-picker" aria-label="Robot or attachment to build"></select></label>
+          <button id="tb-undo" class="tb-icon" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>&#8630;</button>
+          <button id="tb-redo" class="tb-icon" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>&#8631;</button>
+          <button id="tb-mount" hidden title="Join a hole on the attachment to a hole on the robot">Put on robot</button>
           <span class="spacer"></span>
-          <button id="tb-delete" class="danger" title="Delete" disabled>Delete part</button>
+          <button id="tb-delete" class="danger" title="Delete" disabled>Delete</button>
           <span class="menu">
             <button id="tb-more" aria-haspopup="true" aria-expanded="false">More &#9662;</button>
             <div id="tb-more-list" class="menu-list right" role="menu" hidden>
-              <button role="menuitem" id="tb-robot" aria-pressed="false" disabled>Show robot</button>
-              <button role="menuitem" id="tb-conn" aria-pressed="false" title="C">Show free connectors</button>
-              <button role="menuitem" id="tb-import">Import model file</button>
+              <button role="menuitem" id="tb-conn" aria-pressed="false" title="C">Show open holes</button>
+              <button role="menuitem" id="tb-unmount" hidden>Take it off the robot</button>
+              <button role="menuitem" id="tb-useat" hidden>Use it at a start position</button>
+              <button role="menuitem" id="tb-import">Copy a robot or attachment from a file</button>
+              <button role="menuitem" id="tb-text" aria-pressed="false">Show the model text (for coaches)</button>
             </div>
           </span>
+          <button id="tb-try" class="primary" title="Go to the Program tab and run from the start position">Try it on the field</button>
         </div>
         <div class="toolbar row2" id="tb-row2" role="toolbar" aria-label="Last connection" hidden>
           <span class="tb-label">Last connection</span>
@@ -149,12 +153,13 @@
           <span id="tb-fit" class="tb-fit">Fit</span>
           <button id="tb-next" aria-label="Next fit" disabled>&#9654;</button>
           <label class="tb-with" id="tb-with-label" hidden>Pin <select id="tb-with">
-            <option>pin-friction</option><option>pin</option><option>pin-3-friction</option>
-            <option>pin-3</option><option>axle-pin-friction</option><option>axle-pin</option>
+            <option value="pin-friction">Pin</option><option value="pin">Smooth pin</option><option value="pin-3-friction">Long pin</option>
+            <option value="pin-3">Long smooth pin</option><option value="axle-pin-friction">Axle pin</option><option value="axle-pin">Smooth axle pin</option>
           </select></label>
         </div>
         <div class="viewslot" id="build-view">
           <div id="build-hint" class="build-hint" hidden></div>
+          <button id="tb-robot" class="view-toggle" aria-pressed="false" hidden title="Show the robot with the attachment on it">Show robot</button>
           <div id="pick-box" class="pick-box" hidden>
             <div class="pick-head"><span id="pick-title"></span><button id="pick-cancel" class="plain" title="Esc">Cancel</button></div>
             <div id="pick-canvas" class="pick-canvas"></div>
@@ -172,19 +177,19 @@
           <button role="tab" data-ptab="ports" aria-selected="false">Ports</button>
           <button role="tab" data-ptab="try" aria-selected="false">Try</button>
           <button role="tab" data-ptab="describe" aria-selected="false">Describe</button>
-          <button role="tab" data-ptab="text" aria-selected="false" id="ptab-text">Text</button>
+          <button role="tab" data-ptab="text" aria-selected="false" id="ptab-text" hidden>Text</button>
         </div>
         <div class="pbody" data-pbody="checks"><p id="checks-state" class="muted"></p><ul id="checks" class="rows" role="list"></ul></div>
         <div class="pbody" data-pbody="describe" hidden>
           <p id="describe-summary">Working out the summary.</p>
           <button id="describe-more" aria-expanded="false" aria-controls="describe-details">Details</button>
-          <pre id="describe-details" class="details" hidden></pre>
+          <ul id="describe-details" class="rows" role="list" hidden></ul>
         </div>
         <div class="pbody" data-pbody="ports" hidden>
           <div id="hub-ports" class="hub-ports" role="group" aria-label="Hub ports"></div>
-          <p id="ports-note" class="muted">Click a motor or sensor in the 3D view or in the list, then click a port letter.</p>
+          <p id="ports-note" class="muted">Click a motor or sensor in the list or on the model, then click a port letter.</p>
           <ul id="ports-problems" class="rows" role="list"></ul>
-          <h2>Devices</h2>
+          <h2>Motors and sensors</h2>
           <ul id="ports-devices" class="rows" role="list"></ul>
         </div>
         <div class="pbody" data-pbody="try" hidden>
@@ -200,10 +205,10 @@
       <div class="pg-editor" id="pg-editor">
         <div class="pg-head">
           <label class="pg-pick"><span class="sr">Program</span><select id="pg-program" aria-label="Program"></select></label>
-          <button id="pg-undo">Undo</button>
-          <button id="pg-redo">Redo</button>
+          <button id="pg-undo" title="Undo" aria-label="Undo">&#8630;</button>
+          <button id="pg-redo" title="Redo" aria-label="Redo">&#8631;</button>
           <button id="pg-back" hidden>Back to blocks</button>
-          <button id="pg-goto" hidden>Go to running block</button>
+          <button id="pg-goto" hidden title="Scroll to the block that is running">Show block</button>
           <span class="spacer"></span>
           <span class="menu">
             <button id="pg-more" aria-haspopup="true" aria-expanded="false">More &#9662;</button>
@@ -214,6 +219,7 @@
               <button role="menuitem" data-new="blocks">New block program</button>
               <button role="menuitem" data-new="python">New Python program</button>
               <button role="menuitem" id="pg-rename">Rename</button>
+              <button role="menuitem" id="pg-make-test">Make a test</button>
               <div id="pg-more-examples"></div>
             </div>
           </span>
@@ -232,6 +238,7 @@
         <div id="pg-running-label" class="pg-running-label" hidden>Running</div>
         <div id="pg-python" class="pg-python" hidden></div>
         <div id="pg-python-view" class="pg-python" hidden></div>
+        <div id="pg-blockly-view" class="pg-blockly" hidden></div>
         <p id="pg-check" class="pg-check" role="alert" hidden></p>
       </div>
       <div class="pg-divider" id="pg-divider" role="separator" aria-orientation="vertical" title="Drag to resize. Double-click to give the field the whole width."></div>
@@ -241,7 +248,7 @@
           <button id="run-go" class="primary" title="Ctrl+Enter">Run</button>
           <button id="run-pause" class="primary" title="Ctrl+Shift+Enter" hidden>Pause</button>
           <span class="menu" id="run-step-wrap" hidden>
-            <button id="run-step" title="One 10 ms hub tick">Step</button><button id="run-step-menu" aria-haspopup="true" aria-expanded="false" aria-label="More step choices">&#9662;</button>
+            <button id="run-step" title="Run the program a tiny bit">Step</button><button id="run-step-menu" aria-haspopup="true" aria-expanded="false" aria-label="More step choices">&#9662;</button>
             <span id="run-step-list" class="menu-list" role="menu" hidden>
               <button role="menuitem" id="run-step-block">Step to next block</button>
             </span>
@@ -259,15 +266,60 @@
             <div class="score" id="score-panel">
               <div id="score-total" class="score-total" hidden></div>
               <ul id="score-missions" class="score-missions"></ul>
-              <div id="score-none">No environment, so there's no score.</div>
-              <div id="score-conditions" class="muted">Perfect conditions</div>
+              <div id="score-none">This project has no FLL field, so there's no score.</div>
+              <p id="first-steps" class="first-steps" hidden>Pick a start and press Run. Click Build to change the attachment, or Move robot to move the robot. <button type="button" class="linkish" data-help>Show me the steps</button></p>
+              <button id="score-conditions" class="linkish" type="button" title="Choose random changes, such as gear play and tire slip">No random changes</button>
+              <button id="run-back-match" type="button" class="linkish" hidden>Back to the match result</button>
             </div>
             <div id="field-msg" class="field-msg" hidden></div>
-            <div id="wait-note" class="wait-note" hidden>Waiting for the simulation</div>
+            <div id="wait-note" class="wait-note" hidden>Getting the run ready</div>
+            <div id="ruler-labels" class="ruler-labels" aria-hidden="true"></div>
+            <div id="place-bar" class="place-bar" role="group" aria-label="Where the robot starts" hidden>
+              <div class="place-row">
+                <span id="place-text" class="place-text"></span>
+                <span class="spacer"></span>
+                <button id="place-move" aria-pressed="false" title="Drag the robot on the mat, or type how far it is from the wall and the line">Move robot</button>
+              </div>
+              <div id="place-edit" class="place-edit" hidden>
+                <span class="place-group" id="place-wall-group">
+                  <label for="place-wall">Bottom wall</label>
+                  <input type="number" id="place-wall" step="1" inputmode="numeric"> cm
+                  <button data-nudge="wall" data-by="-1" title="1 cm closer to the bottom wall" aria-label="1 cm closer to the bottom wall">&#9660;</button><button data-nudge="wall" data-by="1" title="1 cm farther from the bottom wall" aria-label="1 cm farther from the bottom wall">&#9650;</button>
+                </span>
+                <span class="place-group" id="place-line-group">
+                  <label for="place-line" id="place-line-label">Red line</label>
+                  <input type="number" id="place-line" step="1" inputmode="numeric"> cm
+                  <button data-nudge="line" data-dir="-1" id="place-line-left">&#9664;</button><button data-nudge="line" data-dir="1" id="place-line-right">&#9654;</button>
+                </span>
+                <span class="place-group">
+                  <label for="place-turn">Turned</label>
+                  <input type="number" id="place-turn" step="1" inputmode="numeric" title="Degrees to the left of facing along the wall. A turn to the right is below 0."> &deg;
+                  <button data-turn="1" title="Turn left 1&deg;">&#8634; 1&deg;</button><button data-turn="-1" title="Turn right 1&deg;">&#8635; 1&deg;</button><button data-turn="15" title="Turn left 15&deg;">&#8634; 15&deg;</button><button data-turn="-15" title="Turn right 15&deg;">&#8635; 15&deg;</button>
+                </span>
+                <span class="place-group">
+                  <button id="place-push-wall" title="Turn the robot square and slide it down until it touches the bottom wall">Push to the bottom wall</button>
+                  <button id="place-push-line">Push back to the red line</button>
+                </span>
+                <span class="place-group">
+                  <button id="place-save">Save as start position</button>
+                  <button id="place-done" class="primary">Done</button>
+                </span>
+              </div>
+              <p id="place-hint" class="place-hint muted" hidden>Drag the robot to move it. Drag the round handle to turn it.</p>
+              <p id="place-outside" class="place-warn" role="alert" hidden></p>
+              <form id="place-save-form" class="place-save" hidden>
+                <label>Name <input id="ps-name" required maxlength="80"></label>
+                <label>Launch area <select id="ps-area"></select></label>
+                <label>Program <select id="ps-program"></select></label>
+                <p id="ps-kit" class="muted"></p>
+                <p id="ps-replace" class="muted" hidden>A start position with this name is already saved. Saving replaces it.</p>
+                <span class="place-group"><button type="submit" class="primary">Save</button><button type="button" id="ps-cancel">Cancel</button></span>
+              </form>
+            </div>
             <div class="timeline" id="timeline">
               <div class="tl-track"><div class="tl-sim" id="tl-sim"></div><div class="tl-played" id="tl-played"></div></div>
               <input type="range" id="tl-range" min="0" max="30" step="0.01" value="0" aria-label="Time in the run">
-              <span class="tl-legend" id="tl-legend" hidden><span class="key played"></span><span id="tl-played-text">Played 0.0 s</span> <span class="key sim"></span><span id="tl-sim-text">Simulated 0.0 s</span></span>
+              <span class="tl-legend" id="tl-legend" hidden><span class="key played"></span><span id="tl-played-text">Played 0.0 s</span> <span class="key sim"></span><span id="tl-sim-text">Ready up to 0.0 s</span></span>
             </div>
           </div>
           <aside class="hubpanel" id="hubpanel" aria-label="Details" hidden>
@@ -314,24 +366,18 @@
               <label>Mat
                 <select id="set-mat">
                   <option value="plain">Plain floor</option>
-                  <option value="line-oval">Line oval, 1200 x 900 mm</option>
-                  <option value="field" id="mat-field" hidden>Environment mat</option>
+                  <option value="line-oval">Line oval, 120 x 90 cm</option>
+                  <option value="field" id="mat-field" hidden>FLL mat</option>
                 </select>
               </label>
-              <label class="check"><input type="checkbox" id="set-physics" checked> Physics</label>
+              <label class="check"><input type="checkbox" id="set-physics" checked> Mission models push back</label>
               <label class="check"><input type="checkbox" id="set-random"> Random changes (gear play and tire slip)</label>
               <h2>Start position</h2>
               <p class="muted" id="start-label">Where you left it</p>
-              <div class="start-box" id="start-box">
-                <label>x (mm) <input type="number" id="start-x" step="1"></label>
-                <label>y (mm) <input type="number" id="start-y" step="1"></label>
-                <label>Heading <input type="number" id="start-h" step="1"></label>
-              </div>
               <p id="start-blocked" class="error" role="alert" hidden></p>
-              <button id="start-wall" hidden title="Turn the robot square to the table and slide it until it touches the nearest wall">Push against the wall</button>
               <button id="start-line" hidden>Place on the line</button>
-              <p class="muted">Drag the robot in the 3D view to move it. Referee setup and environment variants aren't ready yet.</p>
-              <p id="pg-field-note" class="muted" hidden>Mission models don't block the robot yet.</p>
+              <p class="muted">Press Move robot on the field to move or turn the robot.</p>
+              <p id="pg-field-note" class="muted" hidden>With this off, the robot drives through the mission models.</p>
             </div>
             <div class="hbody" data-hbody="runs" hidden>
               <button id="run-save" disabled>Save this run</button>
@@ -384,15 +430,19 @@
           </div>
           <aside class="mt-setup" aria-labelledby="h-mt-setup">
             <h2 id="h-mt-setup">Match setup</h2>
-            <h3>Equipment in home</h3>
-            <ul id="mt-equipment" class="mt-equipment"></ul>
-            <h3>Docks</h3>
-            <div id="mt-docks"></div>
-            <label class="mt-row">Referee setup
-              <select id="mt-referee"><option value="standard">Standard</option><option value="random">Random</option></select>
+            <details id="mt-eq-box" class="mt-fold" open>
+              <summary>Attachments waiting in home <span id="mt-eq-sum" class="muted"></span></summary>
+              <ul id="mt-equipment" class="mt-equipment"></ul>
+            </details>
+            <details id="mt-docks-box" class="mt-fold" open>
+              <summary>Docks <span id="mt-docks-sum" class="muted"></span></summary>
+              <div id="mt-docks"></div>
+            </details>
+            <label class="mt-row">Mission models
+              <select id="mt-referee"><option value="standard">Set up exactly</option><option value="random">Set up a little off</option></select>
             </label>
-            <label id="mt-variant-label" class="mt-row">Variant <select id="mt-variant"></select></label>
-            <label class="check"><input type="checkbox" id="mt-one-area"> <span id="mt-one-area-text">Equipment fits in one launch area</span></label>
+            <label id="mt-variant-label" class="mt-row">Field <select id="mt-variant"></select></label>
+            <label class="check"><input type="checkbox" id="mt-one-area"> <span id="mt-one-area-text">All attachments fit in one launch area</span></label>
             <button id="mt-rc-open" class="mt-rc-open">Random changes: Off</button>
           </aside>
         </div>
@@ -412,7 +462,7 @@
         <div class="mt-runbody">
           <ol id="mt-launch-list" class="mt-launches" aria-label="Launches"></ol>
           <div class="field" id="match-view">
-            <div id="mt-wait" class="wait-note" hidden>Waiting for the simulation</div>
+            <div id="mt-wait" class="wait-note" hidden>Getting the run ready</div>
           </div>
         </div>
       </div>
@@ -453,23 +503,51 @@
         <div class="rc-foot"><button id="rc-done" class="primary">Done</button></div>
       </aside>
     </section>
-    <section id="area-tests" class="area tests" hidden>
+    <section id="area-tests" class="area tests" hidden aria-labelledby="h-tests">
   <div class="tests-left">
-    <h2>Test files</h2>
+    <div class="tests-lhead">
+      <h2 id="h-tests">Tests</h2>
+      <button id="test-new">New test</button>
+    </div>
     <ul id="tests-list" class="rows"></ul>
-    <p id="tests-none" class="muted" hidden>This project has no tests yet. A test is a .test.yaml file in the project's tests folder.</p>
+    <p id="tests-none" class="muted" hidden>No tests yet. Click New test, or use Make a test in the Program tab's More menu. A test runs a start position's program many times with small random changes.</p>
+    <div id="test-form" class="test-form" hidden>
+      <h3>Setup</h3>
+      <label>Name <input id="tf-title" autocomplete="off"></label>
+      <label>Start position <select id="tf-position"></select></label>
+      <p id="tf-about" class="muted tf-about"></p>
+      <p id="tf-warn" class="tf-about tf-warn" hidden></p>
+      <div class="tf-check">
+        <label>Mission <select id="tf-mission"></select></label>
+        <label>Scores at least <input id="tf-points" type="number" min="0" max="200" step="5"></label>
+      </div>
+      <label class="tf-runs">Runs with random changes <input id="tf-runs" type="number" min="0" max="500"></label>
+      <button id="tf-rc" class="tf-rc">Random changes: Practice table</button>
+      <button id="tf-delete" class="danger plain-danger">Delete test</button>
+    </div>
   </div>
   <div class="tests-report">
     <div class="tests-head">
       <h2 id="test-title">No test picked</h2>
-      <label class="inline">Runs <input id="test-runs" type="number" min="0" max="500" value="20"></label>
       <button id="test-run" class="primary" disabled>Run</button>
       <button id="test-stop" class="danger" hidden>Stop</button>
+      <button id="test-find" disabled>Find what breaks it</button>
     </div>
-    <p id="test-status" class="muted"></p>
+    <p id="test-status" class="muted" role="status"></p>
     <div id="test-cells" class="test-cells"></div>
+    <div id="test-detail" class="test-detail panel" hidden></div>
     <div id="test-summary"></div>
+    <div id="test-find-list" class="test-find"></div>
   </div>
+  <aside id="trc-panel" class="rc-panel" hidden aria-labelledby="h-trc">
+    <h2 id="h-trc">Random changes</h2>
+    <div class="rc-top">
+      <div id="trc-presets" class="rc-presets" role="group" aria-label="Presets"></div>
+      <label class="check"><input type="checkbox" id="trc-numbers"> Show numbers</label>
+    </div>
+    <ul id="trc-rows" class="rc-rows"></ul>
+    <div class="rc-foot"><button id="trc-done" class="primary">Done</button></div>
+  </aside>
 </section>
   </div>
 </main>
@@ -500,9 +578,19 @@
 
 <aside id="help" class="help" hidden aria-labelledby="h-help">
   <h2 id="h-help">Help</h2>
+  <h3>Trying a mission</h3>
+  <ol class="help-steps">
+    <li>On the Program tab, pick a start in the Start list. The robot shows on the mat with that start's attachment.</li>
+    <li>Press Run. The box at the top left shows the score and what each mission still needs.</li>
+    <li>Click Build. The attachment opens on the robot. Click a part in the list on the left, then click the hole on the attachment where it goes.</li>
+    <li>Click Try it on the field. The Program tab runs your program from the same start.</li>
+    <li>Change the blocks on the left of the Program tab and press Run again.</li>
+    <li>Click Move robot under the mat. Drag the robot, drag the round handle to turn it, or type how many cm it is from the wall and the red line. Save as start position keeps the spot for next time.</li>
+  </ol>
+  <h3>Mouse and keys</h3>
   <table>
-    <tr><th>Left-drag</th><td>Orbit</td></tr>
-    <tr><th>Right-drag, or Shift and left-drag</th><td>Pan</td></tr>
+    <tr><th>Left-drag</th><td>Turn the view</td></tr>
+    <tr><th>Right-drag, or Shift and left-drag</th><td>Slide the view</td></tr>
     <tr><th>Mouse wheel</th><td>Zoom toward the cursor</td></tr>
     <tr><th>Double-click a part</th><td>Center the view on that part</td></tr>
     <tr><th>Ctrl+Enter</th><td>Run the program, in the Program tab</td></tr>
@@ -510,15 +598,19 @@
     <tr><th>Drag the robot</th><td>Move its start position, in the Program tab when no run is on screen</td></tr>
     <tr><th>Ctrl+Z, Ctrl+Y</th><td>Undo, redo</td></tr>
     <tr><th>R, F, S</th><td>Rotate, flip or spin the last connection, when the 3D view has focus</td></tr>
-    <tr><th>C</th><td>Show every free connector</td></tr>
+    <tr><th>C</th><td>Show the open holes on the model</td></tr>
     <tr><th>T</th><td>Open the Try tab</td></tr>
     <tr><th>Delete</th><td>Delete the selected part</td></tr>
     <tr><th>Esc</th><td>Stop the run in the Program tab, or put the part back in the list in the Build tab</td></tr>
   </table>
   <h3>Adding a part</h3>
-  <p>Click a part in the list on the left. It shows in a box at the bottom left of the 3D view. Click one of its connectors there, then click a free connector on the model.</p>
-  <p>To put a pin or axle through holes already on the model, pick it from the list and click a hole on the model without picking a connector first. Holes that line up are found for you. Hold Shift to click the holes yourself, then press Enter.</p>
-  <p>The model text places the model again half a second after you stop typing. Every change is saved to the project folder, and there's no Save button.</p>
+  <p>Click a part in the list on the left. It shows in a box at the bottom left of the 3D view with its end hole picked. Click the hole on your model where that hole goes. To join the part by another hole or peg, click it in the box first.</p>
+  <p>To put a pin or axle through holes already on the model, pick it from the list and click a hole on the model. Holes that line up are found for you. Hold Shift to click the holes yourself, then press Enter.</p>
+  <p>If the new part goes through another part, press &#9654; next to Fit to try another way it fits.</p>
+  <h3>Attachments</h3>
+  <p>An attachment shows on the robot. Click Put on robot, click a hole or peg on the attachment, then click the hole on the robot where it goes. The Program tab puts the attachment on the robot the same way. Join two holes so it doesn't swing.</p>
+  <p>Try it on the field goes to the Program tab and runs the program from the start position that uses the attachment.</p>
+  <p>Every change is saved to the project folder, and there's no Save button.</p>
   <button id="help-close">Close help</button>
 </aside>
 

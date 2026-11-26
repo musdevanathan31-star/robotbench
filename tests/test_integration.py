@@ -50,7 +50,7 @@ def test_test_runner_score_hook_uses_environment_scoring():
     scored, why = score(SimpleNamespace(field=CAMP), built)
     assert why is None and scored["total"] == 10
     scored, why = score(SimpleNamespace(field=EXAMPLES / "mats" / "line-oval.png"), built)
-    assert scored is None and "mat image" in why
+    assert scored is None and "no missions" in why
     checks = [_check({"total": 10}), _check({"score": "T3", "at_least": 15})]
     res = evaluate(
         checks, {"x_mm": 0, "y_mm": 0}, 0.0, score(SimpleNamespace(field=CAMP), built)[0], None
@@ -77,7 +77,7 @@ def test_program_tab_scores_a_run_with_the_project_environment(tmp_path):
 
     run = SimpleNamespace(world=None, hub=None, score=None, environment=None)
     _program_tab(tmp_path, "missing-folder")._score(run)
-    assert run.score == {"error": "Environment not found"}
+    assert run.score == {"error": "The FLL field files aren't in this project."}
 
 
 def test_live_run_done_message_and_result_carry_the_score():
@@ -160,14 +160,20 @@ def test_tests_tab_lists_runs_and_saves_a_report(tmp_path, monkeypatch):
     assert [f["name"] for f in files] == ["broken.test.yaml", "line.test.yaml"]
     assert files[0]["error"] and files[1]["title"] == "Line follow on the oval"
     kinds = [m["type"] for m in sent]
-    assert kinds == ["tests", "test_started", "test_result", "test_result", "test_done", "tests"], (
-        sent[4]
-    )
+    assert kinds == [
+        "tests",
+        "test_started",
+        "test_result",
+        "test_result",
+        "test_done",
+        "tests",
+        "tests",
+    ], sent[4]
     assert sent[1]["total"] == 2
     done = sent[4]
-    assert done["summary"]["random"]["text"] == "0 of 1 passed"
-    assert (root / "reports" / done["folder"] / "report.json").is_file()
-    assert sent[5]["files"][1]["last"]["folder"] == done["folder"]
+    assert done["report"]["summary"]["random"]["text"] == "0 of 1 passed"
+    folder = sent[5]["files"][1]["last"]["folder"]
+    assert (root / "reports" / folder / "report.json").is_file()
 
 
 @pytest.mark.library

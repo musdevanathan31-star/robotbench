@@ -90,7 +90,7 @@ class Settings:
         return s
 
     def conditions(self) -> str:
-        return "Random changes on" if self.random_changes else "Perfect conditions"
+        return "Random changes on" if self.random_changes else "No random changes"
 
 
 def field_changes(on: bool):
@@ -168,6 +168,9 @@ class Robot:
     # changes when the robot's files or the attachments change.
     attachments: tuple = ()
     key: tuple = ()
+    # How far the attachments reach below the robot's own lowest point, in mm. The run sets
+    # the robot on its lowest point, so an attachment that hangs lower lifts the wheels.
+    hangs_below_mm: float = 0.0
 
 
 def attachment_key(attachments) -> tuple:
@@ -222,6 +225,17 @@ def fit_text(robot_path: Path, attachments: tuple, root: Path) -> str:
         alias = f"att{k}"
         p = Path(file)
         p = (p if p.is_absolute() else Path(root) / p).resolve()
+        # The attachment file's own mount (written by Put on robot in the Build tab) wins
+        # over a mount saved with the start position or copied into a test, so the
+        # Program, Match and Tests runs all use the attachment the way the student last
+        # put it on. A file without one uses the start position's mount.
+        from robotbench.studio.tdltext import mount_statements
+
+        try:
+            own = mount_statements(p.read_text(encoding="utf-8"))
+        except OSError:
+            own = []
+        mounts = own or list(mounts)
         new_imports.append(f"  {alias}: {p.as_posix()}")
         statements.append(f"  - {{use: {alias}, as: {alias}}}")
         statements += [f"  - {re.sub(r'\bATT\b', alias, s)}" for s in mounts]
@@ -267,6 +281,7 @@ def load_robot(path: Path, catalog, meshes, attachments: tuple = (), root: Path 
     table = ColorTable(catalog.library.ldconfig)
     instances = []
     lowest = math.inf
+    lowest_own = math.inf  # the robot's own parts, not the attachments' (att1/, att2/ ...)
     for inst in asm.placed():
         if inst.hidden:
             continue
@@ -293,10 +308,16 @@ def load_robot(path: Path, catalog, meshes, attachments: tuple = (), root: Path 
                 [[x, y, z, 1.0] for x in bb[:, 0] for y in bb[:, 1] for z in bb[:, 2]]
             )
             # m acts on glTF points, so the LDU corners go to glTF meters first.
-            lowest = min(lowest, float((m @ C4 @ corners.T)[1].min()))
+            y = float((m @ C4 @ corners.T)[1].min())
+            lowest = min(lowest, y)
+            if not re.match(r"att\d+/", str(inst.id)):
+                lowest_own = min(lowest_own, y)
     problems = sum(d.severity == "error" for d in asm.diagnostics)
     floor = 0.0 if not math.isfinite(lowest) else lowest
-    return Robot(asm, mech, instances, floor, problems, tuple(attachments))
+    below = 0.0
+    if attachments and math.isfinite(lowest_own) and math.isfinite(lowest):
+        below = max(0.0, (lowest_own - lowest) * 1000.0)
+    return Robot(asm, mech, instances, floor, problems, tuple(attachments), hangs_below_mm=below)
 
 
 def line_mat_path() -> Path:
@@ -480,6 +501,9 @@ def event_line(e, labels: dict[str, str], ports: dict | None = None, t0: float =
     else:
         label = labels.get(what) or labels.get(what.lower()) or what
     if kind == "contact":
+        if t < 0.05:
+            # Touching from the start, such as a robot placed against the wall.
+            return f"Started touching {label or 'a mission model'}"
         return f"Hit {label or 'a mission model'} at {t:.1f} s"
     if kind == "stuck":
         return f"Stuck against {label} from {t:.1f} s" if label else f"Stuck from {t:.1f} s"
@@ -1291,12 +1315,19 @@ class LiveRun:
             "start": asdict(self.start),
             "conditions": self.settings.conditions(),
             "instances": self.robot.instances,
+            "source": self._source(),
             "floor_y": self.robot.floor_y,
             "problems": self.robot.problems,
             "devices": devices(self.robot),
             "seed": self.seed,
             **self._field_info(),
         }
+
+    def _source(self) -> dict:
+        """The program as it ran, so a replay can show it."""
+        if self.program.kind == "python":
+            return {"name": self.program.name, "kind": "python", "text": self.program.text}
+        return {"name": self.program.name, "kind": "blocks", "workspace": self.program.workspace}
 
     def _field_info(self) -> dict:
         w = self.world
@@ -1369,14 +1400,49 @@ def devices(robot: Robot) -> dict:
     """Port letter to a short name for the hub panel, such as "Large motor"."""
     asm = robot.asm
     ports = ((asm.document.electronics or {}).get("ports") or {}) if asm.document else {}
+    wheels: dict[str, str] = {}
+    try:
+        from robotbench.testing.world import drive_motors
+
+        pair = drive_motors(asm, robot.mech)[:2]
+        if len(pair) == 2:  # the first drive motor in port order is the left one
+            wheels = {str(pair[0]): "left", str(pair[1]): "right"}
+    except Exception:  # no wheel names, only places
+        wheels = {}
+    try:  # the Build tab's names, so both tabs call a motor the same thing
+        from robotbench.studio.buildinfo import device_names
+
+        names = device_names(asm)
+    except Exception:
+        names = {}
     out = {}
     for p, iid in ports.items():
         inst = asm.instances.get(str(iid))
         if inst is None:
             continue
         name = inst.part.name.replace("spike-", "").replace("-", " ")
-        out[str(p)] = {"name": name[:1].upper() + name[1:], "id": str(iid)}
+        out[str(p)] = {
+            "name": name[:1].upper() + name[1:],
+            "id": str(iid),
+            "label": names.get(str(iid)) or device_label(str(iid), name, wheels.get(str(iid))),
+        }
     return out
+
+
+def device_label(iid: str, name: str, wheel: str | None = None) -> str:
+    """What a student calls the part on a port: "right wheel motor", "front left color
+    sensor" or "back motor", from its place in the model and its kind."""
+    kind = "motor" if "motor" in name.lower() else name.lower()
+    if wheel:
+        return f"{wheel} wheel motor"
+    words = re.split(r"[/_.\-]+", iid.lower())
+    side = {"left": "left", "right": "right", "front": "front", "rear": "back", "back": "back"}
+    places = []
+    for w in words:
+        if w in side and side[w] not in places:
+            places.append(side[w])
+    places.sort(key=lambda w: 0 if w in ("front", "back") else 1)
+    return " ".join([*places, kind])
 
 
 def _raise_in(thread: threading.Thread, exc: type) -> None:

@@ -1,20 +1,67 @@
-/* Tests tab: the test list on the left, the report for the picked test on the right. */
-.tests { display: grid; grid-template-columns: 320px 1fr; height: 100%; }
+/* Tests tab: the test list and setup form on the left, the report for the picked test on the
+   right. Fits 1093x520 and 1366x650 without page scroll; each side scrolls on its own. */
+.tests { position: relative; display: grid; grid-template-columns: 320px 1fr; height: 100%; min-height: 0; }
+@media (max-width: 1150px) { .tests { grid-template-columns: 290px 1fr; } }
 @media (min-width: 1900px) { .tests { grid-template-columns: 380px 1fr; } }
-.tests-left { background: var(--panel); border-right: 1px solid var(--line); overflow: auto; padding: 0 0 12px; }
-.tests-left h2 { padding: 0 12px; }
-.tests-left .muted { padding: 0 12px; }
-.tests-report { overflow: auto; padding: 0 16px 16px; min-width: 0; }
+.tests-left { background: var(--panel); border-right: 1px solid var(--line); overflow: auto; padding: 0 0 12px; min-height: 0; }
+.tests-lhead { display: flex; align-items: center; gap: 8px; padding: 0 12px; }
+.tests-lhead h2 { margin-right: auto; }
+.tests-left > .muted { padding: 0 12px; }
+.tests-left .rows li { padding: 6px 12px; }
+.test-form { border-top: 1px solid var(--line); margin-top: 8px; padding: 0 12px; }
+.test-form h3 { font-size: 14px; margin: 8px 0 6px; }
+.test-form label { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 6px;
+  margin: 0 0 6px; font-size: 13px; }
+.test-form label > input, .test-form label > select { width: 100%; min-height: 30px; font-size: 13px; }
+.test-form .tf-about { margin: -2px 0 8px 110px; font-size: 13px; }
+.test-form .tf-warn { color: var(--fail); margin-top: -6px; }
+.test-form .tf-check label:last-child { grid-template-columns: 104px 64px; }
+.test-form label.tf-runs { grid-template-columns: minmax(0, 1fr) 64px; }
+.test-form .tf-rc { width: 100%; text-align: left; margin: 2px 0 8px; }
+.test-form .plain-danger { background: none; }
+.tests-report { overflow: auto; padding: 0 16px 16px; min-width: 0; min-height: 0; }
 .tests-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .tests-head h2 { margin-right: auto; }
+.tests-head [hidden] { display: none; }
 .test-cells { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 12px; }
-.test-cell { width: 64px; padding: 4px; border-radius: 4px; border: 1px solid var(--line);
-  background: var(--panel); font-size: 12px; text-align: center; color: var(--muted); }
+.test-cell { width: 76px; padding: 4px; min-height: 30px; border-radius: 4px; border: 1px solid var(--line);
+  background: var(--panel); font-size: 12px; text-align: center; color: var(--muted); cursor: pointer; }
 .test-cell.perfect { width: 132px; }
+.test-cell:disabled { cursor: default; }
 .test-cell.pass { background: #e6f4ea; border-color: #1e7b34; color: #1e7b34; }
 .test-cell.fail { background: #fdf3f2; border-color: var(--fail); color: var(--fail); }
+.test-cell.sel { box-shadow: 0 0 0 2px var(--primary); }
+.test-detail { margin: 0 0 12px; }
+.test-detail[hidden] { display: none; }
+.td-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.td-head h3 { margin: 0 auto 0 0; font-size: 15px; }
+.td-checks, .td-changes { list-style: none; margin: 6px 0; padding: 0; font-size: 13px; }
+.td-checks li { padding: 2px 0; }
+.td-checks li.pass { color: #1e7b34; }
+.td-checks li.fail { color: var(--fail); }
+.td-checks li.na, .td-changes li { color: var(--muted); }
 .test-results { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
 .test-results .panel h3 { margin: 0 0 4px; font-size: 14px; }
 .test-big { font-size: 20px; font-weight: 600; }
 .test-checks { list-style: none; margin: 0 0 12px; padding: 0; }
 .test-checks li { padding: 4px 0; border-bottom: 1px solid var(--line); }
+.test-plot h3, .test-find h3 { font-size: 14px; margin: 12px 0 4px; }
+.test-plot svg { width: 100%; max-width: 760px; display: block; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+.tp-dot { cursor: pointer; }
+.tp-dot.pass circle { fill: #1e7b34; stroke: #fff; stroke-width: 3; }
+.tp-dot.fail path { stroke: var(--fail); fill: none; stroke-linecap: round; }
+.tp-dot.sel circle { stroke: var(--primary); stroke-width: 8; }
+.tp-dot.sel path { stroke: var(--primary); }
+.tp-dot:focus { outline: none; }
+.tp-dot:focus circle { stroke: var(--primary); stroke-width: 8; }
+.tp-legend { font-size: 13px; margin: 4px 0 0; }
+.tp-key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #1e7b34; margin-right: 4px; vertical-align: -1px; }
+.tp-start { fill: none; stroke: var(--primary); stroke-width: 5; }
+.tp-key.tpk-start { border-radius: 2px; background: none; border: 2px solid var(--primary); margin-left: 0; }
+.tp-key.pass { margin-left: 8px; }
+.tp-key.fail { background: none; color: var(--fail); width: auto; height: auto; font-weight: 700; margin-left: 8px; }
+.tf-rows { list-style: none; margin: 0; padding: 0; }
+.tf-rows li { padding: 4px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.tf-rows li.zero, .tf-rows li.zero summary { color: var(--muted); }
+.tf-rows summary { cursor: pointer; min-height: 24px; }
+.tf-rows .test-cells { margin: 4px 0; }

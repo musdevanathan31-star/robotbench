@@ -54,7 +54,7 @@ def run_one(spec, settings: Settings, seed: int, index: int = 0, label: str = "r
     }
     try:
         if spec.kind == "match":
-            raise RuntimeError("Match tests need match runs from the FLL environment work (M16).")
+            raise RuntimeError("Match tests can't run yet.")
         built = adapter.build(spec, drawn, seed=seed)
         rec["applied"], rec["waiting_for_physics"] = built.applied, built.waiting
         off = drawn.get("start_position", {"x_mm": 0.0, "y_mm": 0.0, "heading_deg": 0.0})
@@ -292,9 +292,9 @@ def find_what_breaks(
         {
             "change": c.key,
             "name": c.name,
-            "text": f"{c.name}, waiting for physics"
+            "text": f"{c.name} doesn't do anything yet"
             if c.available
-            else f"{c.name}, not available yet",
+            else f"{c.name} isn't in the app yet",
         }
         for c in CHANGES
         if c.key not in keys
@@ -401,17 +401,15 @@ def _waiting(settings: Settings, spec=None) -> list[str]:
 
 def _notes(spec) -> list[str]:
     notes = []
-    if spec.attachments:
-        notes.append("Attachments are listed but not loaded yet. The run uses the model alone.")
     if spec.start.area:
         notes.append(
             f"The start area {spec.start.area} isn't checked yet. "
-            "The run uses the start x, y and heading."
+            "The run starts from the start position's spot."
         )
     if spec.start.arms:
         notes.append("Arm angles at the start aren't set yet.")
     if spec.variants or spec.referee_setup not in ("random", "none", ""):
-        notes.append("Referee setup and variants need the FLL environment work (M16).")
+        notes.append("Tests always set up the mission models exactly, on the usual field.")
     return notes
 
 
