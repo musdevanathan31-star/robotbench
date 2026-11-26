@@ -26,6 +26,7 @@ function setup() {
   let shown = null; // {folder, result} on the result screen
   let savedCam = null;
   let showNumbers = false;
+  let loaded = false; // the first plan list has come
   let expectNew = false; // a new plan was asked for, so the next match_plan opens it
 
   // --- small helpers -------------------------------------------------------------------------
@@ -256,7 +257,9 @@ function setup() {
     body.innerHTML = "";
     const rows = plan?.launches || [];
     $("mt-empty").hidden = rows.length > 0;
-    $("mt-empty").textContent = !plan
+    $("mt-empty").textContent = !loaded || (file && !plan)
+      ? "Loading the match plan"
+      : !plan
       ? plans.length
         ? "Pick a plan."
         : "This project has no match plans yet. Use More, then New plan."
@@ -952,6 +955,7 @@ function setup() {
         if (active) send({ type: "match_list" });
         break;
       case "match_plans": {
+        loaded = true;
         plans = msg.plans || [];
         results = msg.results || [];
         if (file && !plans.some((p) => p.file === file)) file = plan = info = null;
@@ -1028,5 +1032,6 @@ function setup() {
     if (e.key === "Escape" && active && !$("rc-panel").hidden) $("rc-done").click();
   });
 
+  render();
   if (document.querySelector('[data-tab="match"]')?.getAttribute("aria-selected") === "true") onTab("match");
 }
