@@ -11,7 +11,10 @@ import pytest
 from .conftest import DATA
 
 EXAMPLES = DATA.parent.parent / "examples"
-FIELD = EXAMPLES / "fll" / "bioglow" / "field"
+FIELD = EXAMPLES / "environments" / "bioglow-2026"
+# The older BIOGLOW field folder. It has the mat image and field.tdl.yaml, and the seeded
+# BIOGLOW project still uses it, because the merged folder has no mat image.
+LEGACY = EXAMPLES / "fll" / "bioglow" / "field"
 MISSIONS = EXAMPLES / "fll" / "bioglow" / "handouts" / "missions.yaml"
 
 
@@ -35,9 +38,10 @@ def test_read_field_bioglow():
     assert info.mat_offset_mm == (181.0, 0.0)
     assert info.walls_mm == (-181.0, 0.0, 2181.0, 1143.0)
     assert info.wall_height_mm == 64 and info.wall_thickness_mm == 38
-    assert info.mat_image is not None and info.mat_image.exists()
+    assert info.surface_mm == (2438.0, 1219.0)
+    assert info.mat_image is None  # the mat artwork isn't in the repository
     ids = [m[0] for m in info.models]
-    assert len(ids) == 16 and len(set(ids)) == 16
+    assert len(ids) == 15 and len(set(ids)) == 15  # M06 and M07 share one model
     # M13 sits on the mine dock as set up in dock_setup.
     m13 = next(m for m in info.models if m[0] == "m13")
     assert m13[2] == pytest.approx([1888.5, 1036.2, 45.0])
@@ -50,11 +54,21 @@ def test_area_outlines():
     left = areas["launch-left"]["lines"][0]
     assert left[0] == [0.0, 0.0]
     radii = [math.hypot(x, y) for x, y in left[1:]]
-    assert min(radii) == pytest.approx(483) and max(radii) == pytest.approx(483)
+    assert max(radii) == pytest.approx(455, abs=0.2)
     assert all(x >= -1e-9 and y >= -1e-9 for x, y in left)  # the quarter on the mat
     right = areas["launch-right"]["lines"][0]
     assert all(x <= 2000 + 1e-9 for x, _ in right)
-    assert len(areas["home-left"]["lines"]) == 2  # quarter circle and table strip
+    assert len(areas["home-left"]["lines"]) == 1
+    assert set(areas) == {"launch-left", "launch-right", "home-left", "home-right"}
+
+
+def test_read_field_legacy():
+    from technik.studio import field
+
+    info = field.read_field(LEGACY)
+    assert info.inside_mm == (2362.0, 1143.0) and info.mat_offset_mm == (181.0, 0.0)
+    assert info.mat_image is not None and info.mat_image.exists()
+    assert len(info.models) == 16
 
 
 def test_mat_placement_in_mujoco():
@@ -63,7 +77,7 @@ def test_mat_placement_in_mujoco():
 
     from technik.studio import field
 
-    info = field.read_field(FIELD)
+    info = field.read_field(LEGACY)
     mat = field.physics_mat(info)
     img = np.asarray(Image.open(info.mat_image).convert("RGB"), float) / 255.0
     h, w = img.shape[:2]
@@ -146,14 +160,14 @@ def test_field_scene_instances(bioglow_scene):
     cold, warm = bioglow_scene
     assert not cold["cached"] and warm["cached"]
     assert warm["instances"] == cold["instances"]
-    assert len(cold["models"]) == 16
+    assert len(cold["models"]) == 15
     assert all(m["parts"] > 0 for m in cold["models"])
     parts = sum(m["parts"] for m in cold["models"])
     assert len(cold["instances"]) >= parts > 2000
     assert {i["model"] for i in cold["instances"]} == {m["id"] for m in cold["models"]}
     assert all(re.match(r"^[a-z0-9_.~()+-]+-\d+$", i["mesh"]) for i in cold["instances"])
     assert cold["table"]["mat_offset_mm"] == [181.0, 0.0]
-    assert cold["mat"] == {"size_mm": [2000.0, 1143.0], "image": True}
+    assert cold["mat"] == {"size_mm": [2000.0, 1143.0], "image": False}
     # Every part sits on or above the mat: LDraw y at most a little below 0.
     ys = [_ldraw(i["m"])[1, 3] for i in cold["instances"]]
     assert max(ys) < 40  # LDU below the mat surface, for parts whose origin is in a stud
@@ -169,21 +183,21 @@ def test_field_scene_matches_field_tdl(bioglow_scene):
 
     cold, _ = bioglow_scene
     by_id = {i["id"]: i for i in cold["instances"]}
-    text = (FIELD / "field.tdl.yaml").read_text(encoding="utf-8")
+    text = (LEGACY / "field.tdl.yaml").read_text(encoding="utf-8")
     connect = YAML(typ="safe").load(text)["connect"]
     checked = 0
     for c in connect:
         mid = c["use"]
-        if mid not in ("m01", "m03", "m12-post", "m15", "m13"):
+        if mid not in ("m01", "m03", "m13"):  # same file and pose in both folders
             continue
-        asm = load(FIELD / "models" / f"{mid}.tdl.yaml")
+        asm = load(LEGACY / "models" / f"{mid}.tdl.yaml")
         anchor = asm.anchor or next(i.id for i in asm.instances.values() if i.matrix is not None)
         body = asm.instances[anchor].part.body("main").matrix
         m = _ldraw(by_id[f"{mid}/{anchor}"]["m"]) @ np.linalg.inv(body)
         assert m[:3, 3] / 20 == pytest.approx(c["pose"]["pos"], abs=1e-3)
         assert m[:3, :3] == pytest.approx(_rot(*c["pose"]["rot"]), abs=1e-3)
         checked += 1
-    assert checked == 5
+    assert checked == 3
 
 
 # --- the BIOGLOW starting project ---------------------------------------------------------
@@ -195,7 +209,7 @@ def test_bioglow_project(tmp_path):
     from technik.studio import project
 
     p = project.new_project(tmp_path, "BIOGLOW 2026-27", "bioglow")
-    assert p.environment() == FIELD.resolve()
+    assert p.environment() == LEGACY.resolve()
     atts = sorted(f.name for f in (p.root / "attachments").iterdir())
     assert atts == sorted(f.name for f in (EXAMPLES / "fll" / "bioglow").glob("*.tdl.yaml"))
     progs = sorted(f.name for f in (p.root / "programs").iterdir())

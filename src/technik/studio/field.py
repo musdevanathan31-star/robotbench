@@ -1,8 +1,9 @@
 """The FLL field for the studio: the table, the mat, the areas and the mission models.
 
-The field is read from an environment folder in the format of ``examples/fll/bioglow/field``
-(see its README): ``environment.yaml`` gives the table, the mat, the launch and home areas and
-a pose ``at: [x, y, heading]`` for each mission model file. The pose puts the model's TDL
+The field is read from an environment folder through ``technik.physics.field_env``, in the
+format of ``examples/environments/bioglow-2026`` (older folders in the format of
+``examples/fll/bioglow/field`` are still read): ``environment.yaml`` gives the table, the
+mat, the launch and home areas and a pose ``at: [x, y, heading]`` for each mission model file. The pose puts the model's TDL
 origin at (x, y) mm on the mat, with LDraw +X east, +Z north and -Y up at heading 0, and
 heading turning counterclockwise seen from above. Interchangeable models sit on docks.
 
@@ -76,12 +77,49 @@ def _compose(dock: list[float], local: list[float]) -> list[float]:
 
 
 def read_field(path: str | Path) -> FieldInfo:
-    """Read an environment folder or its environment.yaml."""
-    from ruamel.yaml import YAML
+    """Read an environment folder or its environment.yaml.
+
+    The folder is read with the shared loader (``technik.physics.field_env``), which checks
+    it against the environment format. A folder in the older format of
+    ``examples/fll/bioglow/field`` fails that check and is read by ``_read_field_legacy``.
+    """
+    from technik.environment.load import EnvironmentError_
+    from technik.physics.field_env import load_field_environment
 
     f = environment_file(path)
     if f is None:
         raise FileNotFoundError(f"There's no environment.yaml in {path}.")
+    try:
+        loaded = load_field_environment(f.parent)
+    except EnvironmentError_:
+        return _read_field_legacy(f)
+    env = loaded.env
+    inside = tuple(float(v) for v in env.table.inside_mm)
+    t = float(env.table.wall_thickness_mm)
+    areas = {
+        name: [list(map(float, pt)) for pt in a.points]
+        for name, a in env.areas.items()
+        if a.points is not None and a.kind in ("home", "launch")
+    }
+    return FieldInfo(
+        folder=loaded.folder,
+        name=str(loaded.name or loaded.folder.name),
+        inside_mm=inside,
+        surface_mm=(inside[0] + 2 * t, inside[1] + 2 * t),
+        wall_height_mm=float(env.table.wall_height_mm),
+        wall_thickness_mm=t,
+        mat_size_mm=tuple(float(v) for v in env.mat.size_mm),
+        mat_offset_mm=tuple(float(v) for v in env.mat_offset()),
+        mat_image=loaded.mat_image,
+        areas=areas,
+        models=[(p.name, p.file, [float(v) for v in p.at]) for p in loaded.models],
+    )
+
+
+def _read_field_legacy(f: Path) -> FieldInfo:
+    """Read an environment.yaml in the format of ``examples/fll/bioglow/field``."""
+    from ruamel.yaml import YAML
+
     data = YAML(typ="safe").load(f.read_text(encoding="utf-8")) or {}
     folder = f.parent
     table = data.get("table") or {}
