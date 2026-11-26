@@ -19,7 +19,7 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Route
 
-from robotbench.studio import field, live, programs
+from robotbench.studio import field, live, placement, programs
 from robotbench.studio import project as projects
 
 MESSAGES = {
@@ -45,6 +45,8 @@ MESSAGES = {
     "start_get",
     "start_set",
     "start_line",
+    "start_move",
+    "start_push_wall",
     "field_get",
     "positions_list",
     "position_pick",
@@ -80,6 +82,11 @@ class ProgramTab:
         self._field_sim: tuple[tuple, live.FieldSim] | None = None
         self._field_lock = threading.Lock()
         self._warm: asyncio.Task | None = None
+        # Where the robot may stand: the field's walls and model parts, and the robot's
+        # parts, kept by key. ``blocked`` is the list of messages for the start on screen.
+        self._place_field: tuple[tuple, placement.Field] | None = None
+        self._place_robot: tuple[tuple, placement.RobotShape] | None = None
+        self.blocked: list[str] = []
 
     @property
     def root(self) -> Path:
@@ -302,7 +309,87 @@ class ProgramTab:
             ref = self._ref[1]
             out["ref"] = {"point": list(ref.point), "forward": ref.forward}
             out["mat_pose"] = field.mat_from_start(self.start, ref)
+        out["blocked"] = list(self.blocked)
         return out
+
+    # where the robot may stand -------------------------------------------------------
+
+    def attachment_name(self) -> str:
+        """What a message calls the attachment: the start position's name without its
+        mission number, such as "The push bar" for "M01 push bar"."""
+        import re
+
+        name = re.sub(r"^M\d+\s+", "", self.position or "")
+        name = re.sub(r"\s*\(.*\)$", "", name).strip()
+        return f"The {name}" if name else "The attachment"
+
+    async def placement_parts(self) -> tuple[placement.RobotShape, placement.Field] | None:
+        """The robot's parts (with the start position's attachments) and the field's walls
+        and model parts, or None when the robot isn't on an environment mat."""
+        folder = self.environment_path()
+        if folder is None or self.mat != "field" or field.environment_file(folder) is None:
+            return None
+        docks = self.docks()
+        fkey = (str(folder), json.dumps(docks, sort_keys=True))
+        if self._place_field is None or self._place_field[0] != fkey:
+            catalog = self.sess.catalog
+
+            def build():
+                from robotbench.environment.load import load
+
+                info = field.read_field(folder, docks)
+                data = field.load_instances(info)
+                labels = {m.id: m.name for m in load(info.physics or folder).env.models}
+                return placement.field_shapes(info, data["instances"], catalog, labels)
+
+            self._place_field = (fkey, await asyncio.to_thread(build))
+        rob = await self.run_robot(self.attachments())
+        if self._place_robot is None or self._place_robot[0] != rob.key:
+            shape = await asyncio.to_thread(placement.RobotShape, rob, self.sess.catalog)
+            self._place_robot = (rob.key, shape)
+        return self._place_robot[1], self._place_field[1]
+
+    async def check_start(self) -> list[str]:
+        """Messages for every wall and mission model the robot is inside at the start on
+        screen, kept in ``blocked``. A check that fails blocks nothing."""
+        try:
+            parts = await self.placement_parts()
+        except Exception:  # no check is better than no Run button
+            parts = None
+        if parts is None:
+            self.blocked = []
+            return self.blocked
+        names = {"robot": "The robot", "attachment": self.attachment_name()}
+        found = placement.problems(parts[0], parts[1], self.start)
+        self.blocked = [p.text(names) for p in found]
+        return self.blocked
+
+    async def on_start_move(self, msg: dict) -> None:
+        """A drag step: move toward ``to`` (mat pose) and stop where the robot first
+        touches a wall or a mission model."""
+        p = msg.get("to") or {}
+        ref = await self.reference()
+        to = field.start_from_mat(
+            float(p.get("x") or 0), float(p.get("y") or 0), float(p.get("heading") or 0), ref
+        )
+        parts = await self.placement_parts()
+        if parts is not None:
+            to = placement.clear_along(parts[0], parts[1], self.start, to)
+        self.start = to
+        self.position = None
+        await self.check_start()
+        await self.send({**self._start_message(), "drag": True})
+
+    async def on_start_push_wall(self, msg: dict) -> None:
+        """Square the robot to the table and push it against the nearest wall."""
+        parts = await self.placement_parts()
+        if parts is None:
+            return
+        ref = await self.reference()
+        self.start, _wall = placement.push_to_wall(parts[0], parts[1], self.start, ref)
+        self.position = None
+        await self.check_start()
+        await self.send(self._start_message())
 
     async def on_start_get(self, msg: dict) -> None:
         await self.send(self._start_message())
@@ -337,6 +424,7 @@ class ProgramTab:
         else:
             self.start = live.Start.from_dict(msg.get("start"))
         self.position = None
+        await self.check_start()
         await self.send(self._start_message())
 
     # field and named start positions ---------------------------------------------------
@@ -403,6 +491,9 @@ class ProgramTab:
             with contextlib.suppress(OSError):
                 proj.save_settings()
         await self.send(self._start_message())
+        await self.check_start()
+        if self.blocked:
+            await self.send(self._start_message())
         await self.warm_field()
 
     async def on_start_line(self, msg: dict) -> None:
@@ -438,6 +529,10 @@ class ProgramTab:
         if msg.get("start") is not None:
             self.start = live.Start.from_dict(msg.get("start"))
         self.mat = settings.mat
+        if await self.check_start():
+            await self.send(self._start_message())
+            await self.send({"type": "run_refused", "message": self.blocked[0]})
+            return
         run_id = self.next_run
         self.next_run += 1
         await self.send({"type": "run_preparing", "run": run_id})
