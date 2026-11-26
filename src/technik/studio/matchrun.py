@@ -131,6 +131,8 @@ class MatchWorld(live.RunWorld):
         self.seed = seed
         self.drawn = sim.world.drawn_values()
         self.events = []
+        # The field's clock runs on through the match, and a launch's lines count from 0.
+        self.event_t0 = float(sim.world.time)
         self.hub_world = sim.world
         self.environment = sim.world.env
         self._extra = np.eye(4)

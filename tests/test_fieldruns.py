@@ -196,6 +196,9 @@ def test_event_lines():
     assert line({"kind": "latch", "time_s": 7.0, "model": "m03", "joint": "m03.flag"}) == (
         "M03 Flip the Rock latch opened at 7.0 s"
     )
+    # In a match the field's clock runs on, and a launch's lines count from its start.
+    hit = {"kind": "contact", "time_s": 9.8, "model": "m03"}
+    assert FieldSim.event_line(fake, hit, None, 8.2) == "Hit M03 Flip the Rock at 1.6 s"
     assert line({"kind": "condition", "key": "M04.0"}) is None
     assert line({"kind": "home", "key": "home-left", "value": True}) is None
 

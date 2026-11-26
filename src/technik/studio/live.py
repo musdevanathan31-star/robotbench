@@ -435,10 +435,10 @@ class FieldSim:
         fg = {str(g): flat[g].tolist() for g in np.flatnonzero(apart)}
         return f, fg
 
-    def event_line(self, e, ports: dict | None = None) -> str | None:
+    def event_line(self, e, ports: dict | None = None, t0: float = 0.0) -> str | None:
         """A FieldWorld event as a short line for the score box and Output
         (``event_line``)."""
-        return event_line(e, self.labels, ports)
+        return event_line(e, self.labels, ports, t0)
 
 
 def model_label(model, name: str | None = None) -> str:
@@ -453,17 +453,18 @@ def model_label(model, name: str | None = None) -> str:
 EVENT_KINDS = ("contact", "stuck", "tip", "tipped", "wheel-lift", "snag", "release", "latch")
 
 
-def event_line(e, labels: dict[str, str], ports: dict | None = None) -> str | None:
+def event_line(e, labels: dict[str, str], ports: dict | None = None, t0: float = 0.0) -> str | None:
     """A FieldWorld event (a dict, or a ``FieldEvent``) as a short line, such as "Hit M07
     Humongous Fungus at 12.4 s", "Stuck against the wall from 18.0 s", "Tipped over at
     9.1 s" or "M03 Flip the Rock came loose at 6.2 s". ``labels`` maps model ids to
-    ``model_label`` names, and ``ports`` maps motor part ids to hub ports. Condition and
-    home events give None."""
+    ``model_label`` names, and ``ports`` maps motor part ids to hub ports. ``t0`` is the
+    field time the run started at, which the line's time counts from. Condition and home
+    events give None."""
     get = e.get if isinstance(e, dict) else lambda k, d=None: getattr(e, k, d)
     kind = str(get("kind", "contact"))
     if kind not in EVENT_KINDS:
         return None
-    t = float(get("time_s", get("time", 0.0)) or 0.0)
+    t = max(0.0, float(get("time_s", get("time", 0.0)) or 0.0) - t0)
     what = get("model") or get("hit")
     if not what and kind in ("release", "latch"):
         what = get("key") or get("joint")
@@ -528,6 +529,7 @@ class RunWorld:
         self.seed = int(seed)
         self.drawn: dict | None = None
         self.events: list = []  # FieldWorld events of the whole run, for the scoring
+        self.event_t0 = 0.0  # the field time the run starts at
         if self.field is not None:
             w = self.field.world
             changes = field_changes(settings.random_changes)
@@ -850,6 +852,7 @@ class LiveRun:
         self.thread: threading.Thread | None = None
         self._out: list[list] = []
         self._pending_events: list = []  # events taken at the end of the run, for _frame
+        self._seen_lines: set[str] = set()  # contact and wheel-lift lines already shown
         self._events_seen = 0
         self._last_light = None
         self._last_tick_wall = 0.0
@@ -1183,10 +1186,18 @@ class LiveRun:
             for e in new:
                 if e.get("kind") == "tip" and self.tipped_at is None:
                     self.tipped_at = float(e.get("time_s", hub.time))
-                line = world.field.event_line(e, self._motor_ports())
-                if line:
-                    self._app_line(line)
-                    frame.setdefault("ev", []).append([round(hub.time, 2), line])
+                line = world.field.event_line(e, self._motor_ports(), world.event_t0)
+                if not line:
+                    continue
+                self._app_line(line)
+                # The score box shows the first hit of each model and the first wheel lift.
+                # Repeats go to Output only.
+                if e.get("kind") in ("contact", "wheel-lift"):
+                    seen = re.sub(r" at [\d.]+ s$", "", line)
+                    if seen in self._seen_lines:
+                        continue
+                    self._seen_lines.add(seen)
+                frame.setdefault("ev", []).append([round(hub.time, 2), line])
         if self.interp is not None:
             frame["blocks"] = list(self._blocks)
         elif self.program.kind == "python" and self.state == "running":

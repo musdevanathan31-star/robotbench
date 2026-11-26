@@ -336,6 +336,9 @@ function projectScreen() {
   // Event lines ("Hit M07 Humongous Fungus at 12.4 s") in a list: the first three, then a
   // "4 more" button that shows the rest. ul.dataset.open keeps the list open.
   function eventList(ul, lines) {
+    // A contact is reported when it ends, so order the lines by the time they name.
+    const when = (s) => parseFloat((s.match(/([\d.]+) s$/) || [])[1] || "0");
+    lines = [...lines].sort((a, b) => when(a) - when(b));
     const open = ul.dataset.open === "1";
     const key = `${lines.length}:${open}`;
     if (ul.dataset.key === key) return;
