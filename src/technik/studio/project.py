@@ -33,7 +33,17 @@ from technik.paths import cache_root
 
 PROJECT_FILE = "project.yaml"
 ROBOT_FILE = "robot.tdl.yaml"
-FOLDERS = ("attachments", "jigs", "pieces", "programs", "matches", "tests", "runs", "reports")
+FOLDERS = (
+    "attachments",
+    "jigs",
+    "pieces",
+    "programs",
+    "matches",
+    "tests",
+    "runs",
+    "reports",
+    "results",
+)
 TRASH = ".trash"
 FORMAT = "0.1"
 

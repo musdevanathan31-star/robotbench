@@ -44,7 +44,7 @@ from starlette.routing import Mount, Route, WebSocketRoute
 from starlette.staticfiles import StaticFiles
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
-from technik.studio import program_tab, tests_tab
+from technik.studio import match_tab, program_tab, tests_tab
 from technik.studio import project as projects
 from technik.studio.meshes import MeshStore
 from technik.studio.session import Client, Session
@@ -359,6 +359,8 @@ def create_app(studio: Studio | None = None, project_dir: Path | None = None) ->
                     await program_tab.handle(sess, client, msg)
                 elif kind in tests_tab.MESSAGES:
                     await tests_tab.handle(sess, client, msg)
+                elif kind in match_tab.MESSAGES:
+                    await match_tab.handle(sess, client, msg)
                 elif kind == "build" and client is sess.owner:
                     await sess.build.handle(client, msg)
                 elif kind == "open_file" and client is sess.owner:

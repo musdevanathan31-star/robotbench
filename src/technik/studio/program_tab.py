@@ -414,6 +414,15 @@ class ProgramTab:
     # runs ----------------------------------------------------------------------------
 
     async def on_run_start(self, msg: dict) -> None:
+        match = getattr(self.sess, "match_tab", None)
+        if match is not None and match.running:
+            await self.send(
+                {
+                    "type": "run_refused",
+                    "message": "A match is running in the Match tab. Stop it, then run here.",
+                }
+            )
+            return
         await self.stop_run()
         name = str(msg.get("name") or "program.py")
         kind = "python" if msg.get("kind") == "python" else "blocks"
@@ -602,10 +611,17 @@ class ProgramTab:
         await self.send({"type": "runs", "saved": rows})
 
     async def on_run_replay(self, msg: dict) -> None:
-        name = Path(str(msg.get("folder"))).name
-        path = self.root / "runs" / name / "trace.json"
+        folder = str(msg.get("folder") or "")
+        parts = Path(folder).parts
+        if len(parts) == 3 and parts[0] == "results":
+            # A launch of a saved match result: results/<match>/launch-N.
+            name = f"launch {parts[2].removeprefix('launch-')} of {parts[1]}"
+            path = self.sess.project.path(f"results/{parts[1]}/{parts[2]}/trace.json")
+        else:
+            name = Path(folder).name
+            path = self.root / "runs" / name / "trace.json"
         if not path.exists():
-            raise programs.ProgramError(f"The saved run {name} isn't in the runs folder.")
+            raise programs.ProgramError(f"The saved run {name} isn't in the project.")
         await self.stop_run()
         started, frames, done = await asyncio.to_thread(live.replay, path)
         run_id = self.next_run
