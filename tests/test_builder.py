@@ -389,9 +389,10 @@ def test_put_an_attachment_on_the_robot(cat, tmp_path):
     assert not [d for d in both.diagnostics if d.severity == "error"]
     m_both, m_alone = both.instances["att1/beam_5"].matrix, alone.instances["beam_5"].matrix
     assert np.allclose(m_both, m_alone, atol=1e-3)
-    # A position's own mount wins.
+    # The file's mount from Put on robot wins over one saved with the start position or a
+    # test, so every run uses the attachment the way the student last put it on.
     own = live.fit_text(s.project.robot, ((rel, ("{insert: x, into: y}",)),), s.project.root)
-    assert "att1/beam_5.hole[1]" not in own
+    assert first.replace("ATT", "att1") in own and "{insert: x, into: y}" not in own
 
     out = b.take_off_robot()
     assert out.ok and not tdltext.mount_statements(out.text)

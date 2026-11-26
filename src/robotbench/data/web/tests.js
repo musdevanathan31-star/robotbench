@@ -101,7 +101,9 @@ function setup() {
     for (const p of positions) ps.append(el("option", { value: p.name, text: p.name }));
     ps.value = form.position || "";
     const pos = positions.find((p) => p.name === form.position);
-    $("tf-about").textContent = pos ? pos.about : "";
+    $("tf-about").textContent = pos ? [pos.about, pos.place].filter(Boolean).join(". ") : "";
+    $("tf-warn").textContent = (pos && pos.warning) || "";
+    $("tf-warn").hidden = !(pos && pos.warning);
     const ms = $("tf-mission");
     ms.innerHTML = "";
     for (const m of info?.missions || []) ms.append(el("option", { value: m.id, text: m.name }));

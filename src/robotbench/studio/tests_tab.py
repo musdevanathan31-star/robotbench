@@ -349,6 +349,10 @@ class TestsTab:
                         [plans.program_label(p.get("program"))]
                         + [plans.attachment_label(f) for f in plans.attachment_files(p)]
                     ),
+                    # From the Program tab: where the robot starts, and a warning when it
+                    # sticks out of the launch area.
+                    "place": p.get("place"),
+                    "warning": p.get("warning"),
                 }
                 for p in projects.read_positions(self.root)
             ],

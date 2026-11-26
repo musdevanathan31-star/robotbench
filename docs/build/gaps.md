@@ -160,3 +160,19 @@ tab's More menu).
 - M01 from "M01 push bar": in the Program tab, a match and the test, the robot gets stuck
   against the M01 survey stand at 4.6 s. The Program tab and the test score only M10 (20).
   In one match M01 scored 20 in launch 2. "M01 push bar tight" exists for this start.
+
+## merged
+
+Branch `gaps/merged`: `gaps/build`, `gaps/placement` and `gaps/matchtests` merged on top of `milestones`, in that order.
+
+### Done
+
+- Conflicts in `match.js` and `match_tab.py`: the Match planner's start cell keeps the Program tab's `place` (in the tooltip) and `warning`, and the match's `program_name` and its "outside the launch area" and "doesn't drive back home" lines.
+- The Tests setup shows a start position's place under the Start position list ("6 cm from the bottom wall, 1 cm from the red line, facing away from the wall") and its warning in red, the same words as the Program tab and the Match planner.
+- `live.fit_text` uses the attachment file's `mount:` (from Put on robot) when it has one, in place of a mount saved with the start position or copied into a test file. Before this, Put on robot had no effect on the BIOGLOW positions, which nearly all carry their own mount in positions.yaml.
+- Browser check on port 8796 at 1366x650 and 1093x520: a start saved with Move robot and Save as start position shows in the Program tab Start list, the Match planner and the Tests setup with its cm numbers, and Try it on the field from the Build tab (M03 attachment, with Move robot on) picks that start and runs.
+
+### Left
+
+- A test file made before an attachment had a `mount:` block keeps its copied mount in the file, though runs now use the attachment file's. Editing a test doesn't show which one is used.
+- During the run started from Try it on the field at 1093x520 the camera framed the robot close up instead of the whole mat.

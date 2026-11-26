@@ -52,7 +52,7 @@ The action `put_on_robot` (`conn`, `target`, and `part` and `color` for the firs
 3. Of the sides and angles with no new errors, the first that keeps the attachment out of the robot is used (`buildinfo.overlapping`).
 4. The anchor's `place` pose is set to where the attachment ends up (`builder.matrix_pose`), so the file stays in the robot's coordinates and its `place` and `mount` agree.
 
-`take_off_robot` removes the `mount:` block. `live.fit_text` uses the file's `mount:` for a start position whose attachment entry has no `mount`.
+`take_off_robot` removes the `mount:` block. `live.fit_text` uses the file's `mount:` when it has one, in place of a `mount` saved with the start position or copied into a test file, so Program, Match and Tests runs all use the attachment the way Put on robot left it. A file without a `mount:` block uses the start position's `mount`.
 
 "Try it on the field" asks `field_plan`. For the robot it's the Program tab's start position; for an attachment, that position when it uses the attachment, else the first that does, else the student picks one in a dialog and `use_at_position` makes that position use only this attachment. The page then shows the Program tab, picks the position in the Start list, waits until the robot is there with the position's program open, and presses Run.
 

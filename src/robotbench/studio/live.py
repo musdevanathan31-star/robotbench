@@ -222,14 +222,17 @@ def fit_text(robot_path: Path, attachments: tuple, root: Path) -> str:
         alias = f"att{k}"
         p = Path(file)
         p = (p if p.is_absolute() else Path(root) / p).resolve()
-        if not mounts:
-            # A start position that names no mount uses the attachment file's own.
-            from robotbench.studio.tdltext import mount_statements
+        # The attachment file's own mount (written by Put on robot in the Build tab) wins
+        # over a mount saved with the start position or copied into a test, so the
+        # Program, Match and Tests runs all use the attachment the way the student last
+        # put it on. A file without one uses the start position's mount.
+        from robotbench.studio.tdltext import mount_statements
 
-            try:
-                mounts = mount_statements(p.read_text(encoding="utf-8"))
-            except OSError:
-                mounts = []
+        try:
+            own = mount_statements(p.read_text(encoding="utf-8"))
+        except OSError:
+            own = []
+        mounts = own or list(mounts)
         new_imports.append(f"  {alias}: {p.as_posix()}")
         statements.append(f"  - {{use: {alias}, as: {alias}}}")
         statements += [f"  - {re.sub(r'\bATT\b', alias, s)}" for s in mounts]
