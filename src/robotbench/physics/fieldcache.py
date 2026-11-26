@@ -120,13 +120,14 @@ def footprint(asm, mech, key: str | None):
 
 
 def outlines(asm, mech, names: dict) -> dict:
-    """Outline points (m, model as built) of every body group with a hull, and of the
-    root, for the area tests: at most ``OUTLINE_VERTS`` hull vertices of its parts, wheels
-    included."""
+    """Outline points (m, model as built) of every body group, for the area tests and the
+    field state: at most ``OUTLINE_VERTS`` hull vertices of its parts, wheels included.
+    Groups folded into another body are included too, so the field state never works out
+    an outline in the middle of a run, which cost a 1.7 s stall on the BIOGLOW field."""
     from robotbench.physics.world import group_points, hull_points
 
     out = {}
-    for g in sorted(set(names["hulls"]) | {mech.ground}):
+    for g in range(len(mech.bodies)):
         h = hull_points(group_points(asm, mech, g), OUTLINE_VERTS)
         if h is not None:
             out[g] = h

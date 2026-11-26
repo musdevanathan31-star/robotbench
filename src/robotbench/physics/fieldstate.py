@@ -334,22 +334,43 @@ class FieldStateAdapter:
         outlines: dict[str, np.ndarray] = {}
         lowest: dict[str, float] = {}
         removed = set(w._removed)
+        # Most mission bodies rest, and many sleep, so a body whose MuJoCo bodies haven't
+        # moved since the last call reuses its box, outline and area relations. The start box
+        # only changes at a reset.
+        cache = self.__dict__.setdefault("_body_cache", {})
+        start = self.__dict__.setdefault("_start_cache", {})
+        start_key = id(w.start_xpos)
+        relations: dict[str, dict] = {}
         for body in self.bodies:
             if body.owner.name in removed or body.name in removed:
                 continue
-            c, r, half, pts = self._box(body.owner, body.groups, body.frame, d.xpos, d.xmat)
-            c0, r0, _, _ = self._box(
-                body.owner, body.groups, body.frame, w.start_xpos, w.start_xmat
-            )
-            st.add(BodyState(body.name, c, r, half, body.kind, c0, r0))
+            ids = sorted({body.owner.bodies[g] for g in body.groups if g in body.owner.bodies})
+            sig = np.concatenate([d.xpos[ids].ravel(), d.xmat[ids].ravel()]).round(7).tobytes()
+            hit = cache.get(body.name)
+            if hit is not None and hit[0] == sig:
+                _, c, r, half, pts, xy, rel = hit
+            else:
+                c, r, half, pts = self._box(body.owner, body.groups, body.frame, d.xpos, d.xmat)
+                xy = outline(pts[:, :2]) if len(pts) else None
+                rel = {}
+                cache[body.name] = (sig, c, r, half, pts, xy, rel)
+            s0 = start.get(body.name)
+            if s0 is None or s0[0] != start_key:
+                c0, r0, _, _ = self._box(
+                    body.owner, body.groups, body.frame, w.start_xpos, w.start_xmat
+                )
+                s0 = start[body.name] = (start_key, c0, r0)
+            st.add(BodyState(body.name, c, r, half, body.kind, s0[1], s0[2]))
             if len(pts):
-                outlines[body.name] = pts[:, :2]
+                outlines[body.name] = xy
+                relations[body.name] = rel
                 lowest[body.name] = float(pts[:, 2].min())
         robot = self.robot
         groups = list(robot.outline)
         c, r, half, pts = self._box(robot, groups, robot.mech.ground, d.xpos, d.xmat)
         st.add(BodyState("robot", c, r, half, "robot"))
-        outlines["robot"] = pts[:, :2]
+        outlines["robot"] = outline(pts[:, :2])
+        relations["robot"] = {}
         for j, adr, scale in self.joints:
             st.joints[j] = float(d.qpos[adr] - w.model.qpos0[adr]) * scale
         for pair in self.fixed_pairs:
@@ -372,9 +393,11 @@ class FieldStateAdapter:
                         if na != nb:
                             st.touch(na, nb)
         for name, xy in outlines.items():
-            xy = outline(xy)
+            rel = relations[name]
             for area, poly in w.field.areas.items():
-                st.areas[(name, area)] = RELATION[area_relation(xy, poly, True)]
+                if area not in rel:
+                    rel[area] = RELATION[area_relation(xy, poly, True)]
+                st.areas[(name, area)] = rel[area]
         held = [n for n in st.touching_any("robot") if n in outlines and n not in ("mat", "wall")]
         for home in self.homes:
             if home not in w.field.areas:
