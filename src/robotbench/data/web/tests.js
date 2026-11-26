@@ -153,6 +153,7 @@ function setup() {
     if (!f || !window.confirm(`Delete the test "${f.title}"? It goes to the project's .trash folder.`)) return;
     send({ type: "test_delete", name: f.name });
     picked = null;
+    report = found = detail = null;
   };
   $("test-new").onclick = () => {
     flushSave();
@@ -254,7 +255,7 @@ function setup() {
     let text = `Run ${runs} times`;
     if (f?.seconds_per_run) text += `, ${about(f.seconds_per_run * runs)}`;
     const b = $("test-run");
-    b.textContent = text;
+    b.textContent = f ? text : "Run";
     b.disabled = !f || !!f.error || !!running;
     b.hidden = !!running;
     $("test-stop").hidden = !running;
@@ -547,7 +548,7 @@ function setup() {
     box.append(el("h3", { text: "Where the robot ended" }), svg);
     const legend = el("p", { class: "muted tp-legend" });
     legend.append(
-      el("span", { class: "tp-key start" }),
+      el("span", { class: "tp-key tpk-start" }),
       "Start ",
       el("span", { class: "tp-key pass" }),
       "Passed ",
@@ -619,7 +620,10 @@ function setup() {
           pick(w);
           break;
         }
-        if (picked && !files.some((f) => f.name === picked)) picked = null;
+        if (picked && !files.some((f) => f.name === picked)) {
+          picked = null;
+          report = found = detail = null;
+        }
         if (!picked && files.length) pick(files[0].name);
         else {
           renderList();

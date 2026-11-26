@@ -99,6 +99,8 @@ def test_newest_report_and_its_runs(tmp_path):
     # The Run button's estimate: 30 s for three runs.
     _, per = tt._last_summary(tmp_path, "m01.test.yaml")
     assert per == 10.0
+    # A new test doesn't take the name of a deleted test that still has reports.
+    assert tt.free_name(tmp_path, "M01") == "m01-2.test.yaml"
 
 
 def test_replay_title_lists_the_changes():

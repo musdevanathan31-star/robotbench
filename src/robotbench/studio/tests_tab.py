@@ -191,10 +191,12 @@ def read_test(path: Path) -> dict:
 
 
 def free_name(root: Path, title: str) -> str:
+    """A test file name no test and no report uses, so a new test never shows the reports
+    of a deleted one."""
     base = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") or "test"
     name = f"{base}{SUFFIX}"
     n = 2
-    while (Path(root) / "tests" / name).exists():
+    while (Path(root) / "tests" / name).exists() or report_folders(Path(root), name):
         name = f"{base}-{n}{SUFFIX}"
         n += 1
     return name
@@ -304,8 +306,15 @@ class TestsTab:
     def _path(self, name) -> Path:
         return self.root / "tests" / Path(str(name or "")).name
 
+    def _physics(self) -> Path | None:
+        """The folder FieldWorld reads, or None for a project without an FLL field."""
+        try:
+            return self.program.physics_folder()
+        except Exception:  # a project without settings has no field
+            return None
+
     def _missions(self) -> list[dict]:
-        folder = self.program.physics_folder()
+        folder = self._physics()
         if folder is None:
             return []
         from robotbench.environment.load import load
@@ -316,13 +325,12 @@ class TestsTab:
 
     def _mat_size(self) -> list[float] | None:
         """The printed mat's size in mm, for the end position plot."""
-        folder = self.program.environment_path()
-        if folder is None:
-            return None
         from robotbench.studio import field
 
         with contextlib.suppress(Exception):
-            return list(field.read_field(folder).mat_size_mm)
+            folder = self.program.environment_path()
+            if folder is not None:
+                return list(field.read_field(folder).mat_size_mm)
         return None
 
     def _info(self) -> dict:
@@ -345,7 +353,7 @@ class TestsTab:
                 for p in projects.read_positions(self.root)
             ],
             "missions": self._missions(),
-            "field": self.program.physics_folder() is not None,
+            "field": self._physics() is not None,
             "mat": self._mat_size(),
             "changes": [
                 {
