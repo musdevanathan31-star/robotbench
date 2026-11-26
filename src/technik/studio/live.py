@@ -396,9 +396,6 @@ class FieldSim:
         with PLACE_LOCK:
             w.place_robot(pose, attachments=None if robot is self.robot else robot.mech)
         w.forget_poses()
-        # FieldWorld keeps the scoring adapter it made for the old robot's MuJoCo model.
-        if robot is not self.robot and hasattr(w, "_adapter"):
-            w._adapter = None
         self.robot = robot
 
     def robot_center(self) -> np.ndarray:

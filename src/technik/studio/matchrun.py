@@ -11,7 +11,9 @@ time before each launch, up to the environment's match length. At the end the fi
 scored with ``scoring.score``.
 
 The physics API this needs is checked by ``physics_ready``: ``FieldWorld.place_robot`` with
-attachments, ``reset`` with docks and variant, ``origin_pose`` and ``field_body_poses``.
+attachments, ``reset`` with docks and variant, ``origin_pose``, ``field_body_poses``,
+``robot_boxes`` and ``robot_areas`` for the home checks, and ``move_body`` and
+``remove_body`` for the referee.
 """
 
 from __future__ import annotations
@@ -49,7 +51,16 @@ def physics_ready() -> str | None:
         return f"The field simulation can't load: {e}"
     missing = [
         n
-        for n in ("place_robot", "origin_pose", "field_body_poses", "set_mat")
+        for n in (
+            "place_robot",
+            "origin_pose",
+            "field_body_poses",
+            "set_mat",
+            "robot_boxes",
+            "robot_areas",
+            "move_body",
+            "remove_body",
+        )
         if not hasattr(FieldWorld, n)
     ]
     place = getattr(FieldWorld, "place_robot", None)
@@ -149,9 +160,11 @@ class LaunchRun(live.LiveRun):
         # launch left them, so the motors start from the joint angles.
         w = self.world.hub_world
         for m in self.hub.motors.values():
-            if m.part_id in getattr(w, "_act", {}):
+            try:
                 a, _ = w.motor_angle(m.part_id)
-                m.position = m.measured = a
+            except KeyError:  # a motor the field world doesn't drive
+                continue
+            m.position = m.measured = a
 
     def robot_boxes(self) -> list:
         """The robot and everything it touches, as boxes for the home rules."""
@@ -174,23 +187,24 @@ class LaunchRun(live.LiveRun):
         if self.env is None or t < self._next_check - 1e-9:
             return
         self._next_check = t + CHECK_EVERY
-        boxes = self.robot_boxes()
-        st = rules.home_status(self.env, boxes)
-        here = np.array(boxes[0].center[:2])
+        w = self.world.hub_world
+        st = home_now(w, self.env)
+        here = np.array(w.pose_of("robot")[:2])
         if self._start_xy is None:
             # A robot set down partly over the home line settles a few millimeters, so it
             # has left home only once it's partly outside and has moved away from its start.
             self._start_xy = here
             if self.area:
-                bad = [c for c in rules.launch_checks(self.env, self.area, boxes[:1]) if not c.ok]
+                boxes = self.robot_boxes()[:1]
+                bad = [c for c in rules.launch_checks(self.env, self.area, boxes) if not c.ok]
                 self.launch_problems = [c.text for c in bad]
         if DEBUG and t < 0.5:
-            print("home check", self.run_id, round(t, 2), st, [(b.name, b.center) for b in boxes])
+            print("home check", self.run_id, round(t, 2), st, here)
         if st.completely_in is None:
             if np.linalg.norm(here - self._start_xy) > LEFT_MM:
                 self.left_home = True
             return
-        home = rules.launch_ended(self.env, boxes, self.left_home)
+        home = st.completely_in if self.left_home else None
         if home is not None:
             self.ended_in = home
             self._frame(force=True)
@@ -198,42 +212,19 @@ class LaunchRun(live.LiveRun):
 
 
 def robot_boxes(world) -> list:
-    """The robot and every mission model body or piece it touches now, as boxes on the mat.
+    """The robot and every mission model body or piece it touches now, as boxes on the mat
+    (``FieldWorld.robot_boxes``)."""
+    return world.robot_boxes()
 
-    ``FieldWorld.field_state`` takes 110 to 180 ms on BIOGLOW, because it works out every
-    body, every area and the contacts of sleeping bodies. The home check runs ten times per
-    simulated second and needs only the robot and what it touches, so this reads the
-    robot's box and its contacts from the state adapter's tables directly. The adapter is
-    made again after a robot swap, which builds a new MuJoCo model.
-    """
-    from technik.environment.geometry import Box
-    from technik.physics.fieldstate import FieldStateAdapter
 
-    ad = getattr(world, "_adapter", None)
-    if ad is None or ad.robot is not world._owners[0]:
-        ad = world._adapter = FieldStateAdapter(world)
-    d = world.data
-    out = []
-    robot = ad.robot
-    c, r, half, _ = ad._box(robot, list(robot.outline), robot.mech.ground, d.xpos, d.xmat)
-    out.append(Box(c, half, r, "robot"))
-    n = d.ncon
-    if n:
-        g1, g2 = d.contact.geom1[:n], d.contact.geom2[:n]
-        names = ad.geom_names
-        held: set[str] = set()
-        for a, b in zip(g1.tolist(), g2.tolist(), strict=True):
-            na, nb = names.get(a, ()), names.get(b, ())
-            if "robot" in na:
-                held.update(nb)
-            elif "robot" in nb:
-                held.update(na)
-        held -= {"robot", "mat", "wall"}
-        for body in ad.bodies:
-            if body.name in held:
-                c, r, half, _ = ad._box(body.owner, body.groups, body.frame, d.xpos, d.xmat)
-                out.append(Box(c, half, r, body.name))
-    return out
+def home_now(world, env) -> rules.HomeStatus:
+    """Where the robot and everything it touches are against the home sections, from
+    ``FieldWorld.robot_areas``, which reads only the robot and its contacts."""
+    homes = list(env.rules.home.sections or env.homes())
+    rel = world.robot_areas(homes)
+    full = next((h for h in homes if rel.get(h) == "completely"), None)
+    partly = [h for h in homes if rel.get(h, "outside") != "outside"]
+    return rules.HomeStatus(full, partly, not partly)
 
 
 def press_plan(row: plans.LaunchRow) -> list:
