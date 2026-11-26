@@ -139,8 +139,28 @@ class View {
     el.prepend(this.renderer.domElement);
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0xf4f5f7);
-    this.camera = new THREE.PerspectiveCamera(30, 1, 0.001, 100);
-    this.camera.position.set(0.4, 0.3, 0.5);
+    // Two cameras: with depth (perspective) and flat (orthographic). ``camera`` is the one
+    // in use, so code that moves view.camera moves whichever is on screen.
+    this.persp = new THREE.PerspectiveCamera(30, 1, 0.001, 100);
+    this.persp.position.set(0.4, 0.3, 0.5);
+    this.ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.001, 100);
+    // The flat camera shows what the depth camera shows at the target's distance, so moving
+    // the camera toward or away from the target (framing code does) keeps the same size on
+    // screen. Zooming changes ``zoom`` instead.
+    const orthoUpdate = this.ortho.updateProjectionMatrix.bind(this.ortho);
+    this.ortho.updateProjectionMatrix = () => {
+      const d = this.controls ? this.ortho.position.distanceTo(this.controls.target) : 1;
+      const half = Math.max(1e-4, d * Math.tan((this.persp.fov * Math.PI) / 360));
+      const aspect = this.persp.aspect || 1;
+      this.ortho.top = half;
+      this.ortho.bottom = -half;
+      this.ortho.left = -half * aspect;
+      this.ortho.right = half * aspect;
+      orthoUpdate();
+    };
+    this.camera = this.persp;
+    this.flat = false;
+    this.tab = "";
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x888888, 1.6));
     const key = new THREE.DirectionalLight(0xffffff, 2.2);
     key.position.set(-1, 2, 1.5);
@@ -159,8 +179,18 @@ class View {
     new ResizeObserver(() => this.resize()).observe(el);
     document.querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => {
       $("view-list").hidden = true;
+      // Top, Front and Side are flat views, and the angled Robot view has depth. The flat
+      // choice stays until the student changes it, per tab.
+      this.setFlat(b.dataset.view !== "robot", true);
       this.preset(b.dataset.view);
     }));
+    const flatButton = $("view-flat");
+    if (flatButton) {
+      flatButton.onclick = () => {
+        $("view-list").hidden = true;
+        this.setFlat(!this.flat, true);
+      };
+    }
     this.renderer.setAnimationLoop(() => {
       this.controls.update();
       this.renderer.render(this.scene, this.camera);
@@ -171,8 +201,41 @@ class View {
     const w = this.el.clientWidth, h = this.el.clientHeight;
     if (!w || !h) return;
     this.renderer.setSize(w, h, false);
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
+    this.persp.aspect = w / h;
+    this.persp.updateProjectionMatrix();
+    this.ortho.updateProjectionMatrix();
+  }
+
+  // Switch between the depth camera and the flat one, keeping what's on screen: the same
+  // target, direction and size. ``remember`` stores the choice for the tab on screen.
+  setFlat(on, remember) {
+    on = !!on;
+    if (remember && this.tab) storeSet("studio:view:flat:" + this.tab, on);
+    const b = $("view-flat");
+    if (b) b.setAttribute("aria-checked", String(on));
+    if (on === this.flat) return;
+    const from = this.camera, to = on ? this.ortho : this.persp;
+    const target = this.controls.target;
+    const dir = from.position.clone().sub(target);
+    let dist = dir.length() || 1;
+    if (!on) dist /= from.zoom || 1; // the flat zoom becomes distance again
+    to.position.copy(target).addScaledVector(dir.normalize(), dist);
+    to.up.copy(from.up);
+    to.near = from.near;
+    to.far = from.far;
+    to.zoom = 1;
+    to.lookAt(target);
+    to.updateProjectionMatrix();
+    this.camera = to;
+    this.flat = on;
+    this.controls.object = to;
+    this.controls.update();
+  }
+
+  // The tab on screen: each tab remembers whether its view is flat.
+  setTab(name) {
+    this.tab = name;
+    this.setFlat(storeGet("studio:view:flat:" + name, false), false);
   }
 
   template(key) {
@@ -267,6 +330,7 @@ class View {
     this.camera.position.copy(c).addScaledVector(d, r);
     this.camera.near = r / 200;
     this.camera.far = r * 50;
+    this.camera.zoom = 1;
     this.camera.updateProjectionMatrix();
   }
 
@@ -384,6 +448,7 @@ function projectScreen() {
       document.querySelector('[data-tab="build"] .dot').hidden = true;
     }
     storeSet("studio:tab:" + token, name);
+    view.setTab(name);
     view.resize();
     for (const fn of studio.onTab) fn(name);
   }

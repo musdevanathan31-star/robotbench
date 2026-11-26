@@ -36,6 +36,7 @@ function setup() {
       view.camera.position.set(c.x, c.y + 1.05 * span, c.z + 0.75 * span);
       view.camera.near = 0.01;
       view.camera.far = 50;
+      view.camera.zoom = 1;
       view.camera.updateProjectionMatrix();
     },
   });

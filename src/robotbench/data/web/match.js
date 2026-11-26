@@ -107,6 +107,7 @@ function setup() {
       if (savedCam) {
         view.camera.position.copy(savedCam.p);
         view.controls.target.copy(savedCam.t);
+        view.camera.updateProjectionMatrix();
       }
       send({ type: "match_list" });
       showField();

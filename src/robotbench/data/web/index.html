@@ -249,6 +249,7 @@
           <button id="run-stop" class="danger" title="Esc" hidden>Stop</button>
           <button id="run-reset" hidden>Reset</button>
           <span id="run-state" class="run-state"><span class="filled"></span><span id="run-state-text">Ready</span></span>
+          <span id="run-blocked" class="run-blocked" role="alert" hidden></span>
           <span id="run-real" class="muted"></span>
           <span class="spacer"></span>
           <button id="pg-details-btn" aria-expanded="false" aria-controls="hubpanel">Details</button>
@@ -326,6 +327,8 @@
                 <label>y (mm) <input type="number" id="start-y" step="1"></label>
                 <label>Heading <input type="number" id="start-h" step="1"></label>
               </div>
+              <p id="start-blocked" class="error" role="alert" hidden></p>
+              <button id="start-wall" hidden title="Turn the robot square to the table and slide it until it touches the nearest wall">Push against the wall</button>
               <button id="start-line" hidden>Place on the line</button>
               <p class="muted">Drag the robot in the 3D view to move it. Referee setup and environment variants aren't ready yet.</p>
               <p id="pg-field-note" class="muted" hidden>Mission models don't block the robot yet.</p>
@@ -476,10 +479,11 @@
   <div class="viewbuttons menu">
     <button id="view-button" aria-haspopup="true" aria-expanded="false">View &#9662;</button>
     <div id="view-list" class="menu-list right" role="menu" hidden>
-      <button role="menuitem" data-view="top">Top</button>
-      <button role="menuitem" data-view="front">Front</button>
-      <button role="menuitem" data-view="side">Side</button>
-      <button role="menuitem" data-view="robot">Robot</button>
+      <button role="menuitem" data-view="top" title="Flat view from the top">Top</button>
+      <button role="menuitem" data-view="front" title="Flat view from the front">Front</button>
+      <button role="menuitem" data-view="side" title="Flat view from the side">Side</button>
+      <button role="menuitem" data-view="robot" title="Angled view of the robot">Robot</button>
+      <button role="menuitemcheckbox" id="view-flat" aria-checked="false" title="Turn depth off or on. Far things look the same size as near things.">Flat view (no depth)</button>
     </div>
   </div>
   <div id="view-note" class="view-note" hidden></div>

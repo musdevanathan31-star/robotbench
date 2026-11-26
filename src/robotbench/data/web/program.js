@@ -56,6 +56,7 @@ function setup() {
   let ref = null; // {point: [x, y] mm, forward: degrees}: the robot's start point as placed
   let position = null; // the named start position the robot is at
   let positions = [];
+  let blocked = []; // messages: the robot is inside a wall or a mission model at the start
   const fv = S.fieldView;
 
   // --- the field: mat, floor grid, start outline, path ------------------------------------
@@ -128,11 +129,13 @@ function setup() {
 
   let savedCams = { other: null, program: null, field: null };
   function camState() {
-    return { p: view.camera.position.clone(), t: view.controls.target.clone() };
+    return { p: view.camera.position.clone(), t: view.controls.target.clone(), zoom: view.camera.zoom };
   }
   function setCam(c) {
     view.camera.position.copy(c.p);
     view.controls.target.copy(c.t);
+    view.camera.zoom = c.zoom || 1;
+    view.camera.updateProjectionMatrix();
   }
 
   function onTab(name) {
@@ -215,6 +218,7 @@ function setup() {
     view.camera.position.set(c.x, c.y + 1.1 * r, c.z + 0.75 * r);
     view.camera.near = 0.005;
     view.camera.far = 50;
+    view.camera.zoom = 1;
     view.camera.updateProjectionMatrix();
   }
 
@@ -567,8 +571,12 @@ function setup() {
         mat = msg.mat;
         if (msg.ref) ref = msg.ref;
         if (msg.position !== undefined) position = msg.position;
+        blocked = msg.blocked || [];
+        if (msg.drag) dragReply();
         $("set-mat").value = mat;
         showStartInputs();
+        showBlocked();
+        updateButtons();
         showEnvField();
         if (!run) showStart();
         renderContext();
@@ -699,6 +707,7 @@ function setup() {
     $("start-y").value = Math.round(p.y);
     $("start-h").value = Math.round(p.heading);
     $("start-line").hidden = mat !== "line-oval";
+    $("start-wall").hidden = !onEnvMat();
     $("start-label").textContent = position ? `At ${position}` : "Where you left it";
   }
   function startFromInputs() {
@@ -709,6 +718,17 @@ function setup() {
     if (!run) showStart();
   }
   ["start-x", "start-y", "start-h"].forEach((id) => ($(id).onchange = startFromInputs));
+  $("start-wall").onclick = () => send({ type: "start_push_wall" });
+
+  // The server checks the start against the walls and the mission models. While the robot
+  // is inside one, the messages show in red and Run waits.
+  function showBlocked() {
+    $("start-blocked").textContent = blocked.join(" ");
+    $("start-blocked").hidden = !blocked.length;
+    $("run-blocked").textContent = blocked[0] || "";
+    $("run-blocked").hidden = !blocked.length || !!run;
+    for (const id of ["start-x", "start-y", "start-h"]) $(id).classList.toggle("blocked", blocked.length > 0);
+  }
   $("start-line").onclick = () => send({ type: "start_line" });
   $("set-mat").onchange = () => {
     mat = $("set-mat").value;
@@ -743,7 +763,7 @@ function setup() {
     if (!ray.intersectObject(view.model, true).length) return;
     const p = floorPoint(e);
     if (!p) return;
-    drag = { from: p, x: start.x, y: start.y };
+    drag = { from: p, x: start.x, y: start.y, heading: start.heading, field: false, last: null };
     view.controls.enabled = false;
     canvas.setPointerCapture(e.pointerId);
     e.stopImmediatePropagation();
@@ -752,26 +772,51 @@ function setup() {
     if (!drag) return;
     const p = floorPoint(e);
     if (!p) return;
-    start.x = drag.x + (p.x - drag.from.x) * 1000;
-    start.y = drag.y - (p.z - drag.from.z) * 1000;
-    position = null;
-    showStartInputs();
-    showStart();
+    dragTo({ x: drag.x + (p.x - drag.from.x) * 1000, y: drag.y - (p.z - drag.from.z) * 1000, heading: drag.heading });
   });
   canvas.addEventListener("pointerup", () => {
     if (!drag) return;
+    const onServer = drag.field;
     drag = null;
     view.controls.enabled = true;
-    send({ type: "start_set", start, mat });
+    if (!onServer) send({ type: "start_set", start, mat });
   });
   canvas.addEventListener("wheel", (e) => {
     if (!drag) return;
-    start.heading += e.deltaY > 0 ? 5 : -5;
-    showStartInputs();
-    showStart();
+    drag.heading += e.deltaY > 0 ? 5 : -5;
+    dragTo({ x: drag.last ? drag.last.x : start.x, y: drag.last ? drag.last.y : start.y, heading: drag.heading });
     e.preventDefault();
     e.stopImmediatePropagation();
   }, { capture: true, passive: false });
+
+  // On the environment mat the server moves the robot, and it stops the drag where the robot
+  // first touches a wall or a mission model. One step is on its way at a time.
+  let moveOut = null; // {next}: the drag step waiting for the server's reply
+  function dragTo(s) {
+    drag.last = s;
+    position = null;
+    if (!(onEnvMat() && ref)) {
+      start = { ...start, ...s };
+      showStartInputs();
+      showStart();
+      return;
+    }
+    drag.field = true;
+    if (moveOut) {
+      moveOut.next = s;
+      return;
+    }
+    moveOut = { next: null };
+    send({ type: "start_move", to: matPose(s) });
+  }
+  function dragReply() {
+    const next = moveOut && moveOut.next;
+    moveOut = null;
+    if (next) {
+      moveOut = { next: null };
+      send({ type: "start_move", to: matPose(next) });
+    }
+  }
 
   // --- run controls -------------------------------------------------------------------------
 
@@ -840,7 +885,7 @@ function setup() {
     $("run-go").hidden = !!live;
     $("run-pause").hidden = !live;
     $("run-pause").textContent = play.paused ? "Continue" : "Pause";
-    $("run-go").disabled = !prog || !!checkError || !S.isOwner();
+    $("run-go").disabled = !prog || !!checkError || !S.isOwner() || (!run && blocked.length > 0);
     $("run-step-wrap").hidden = !live || !play.paused;
     $("run-step-menu").disabled = !live || !play.paused || prog?.kind !== "blocks";
     $("run-stop").hidden = !live;
@@ -893,6 +938,7 @@ function setup() {
     run = null;
     endRunUi();
     if (fv) fv.setRun(null); // the mission models go back where they're drawn
+    showBlocked();
     play.t = 0;
     lastShown = -1;
     pathLine.geometry.dispose();
@@ -960,6 +1006,7 @@ function setup() {
     $("hub-write").textContent = "";
     plotSeries.clear();
     setState("Preparing the run");
+    showBlocked();
     S.simState("busy");
     updateButtons();
   }

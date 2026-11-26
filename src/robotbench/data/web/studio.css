@@ -25,6 +25,8 @@ code { font-size: 13px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .muted { color: var(--muted); font-size: 13px; }
 .error { color: var(--fail); min-height: 1em; margin: 4px 0; }
+.run-blocked { color: var(--fail); font-size: 13px; }
+.start-box input.blocked { border-color: var(--fail); color: var(--fail); }
 .spacer { flex: 1; }
 button, select, input { font: inherit; color: var(--text); }
 button { min-height: 32px; padding: 4px 12px; border-radius: 6px; border: 1px solid var(--line);
@@ -63,6 +65,7 @@ fieldset label > input { display: inline; width: auto; min-height: 0; margin: 0;
 .menu-list button { text-align: left; border: 0; white-space: nowrap; }
 .menu-list button:hover { background: var(--sel-bg); }
 .menu-list button[hidden] { display: none; }
+.menu-list button[aria-checked="true"]::before { content: "\2713  "; }
 .menu-list button[aria-pressed="true"] { border: 0; }
 .menu-list button[aria-pressed="true"]::before { content: "\2713  "; }
 .menu-note { margin: 0; padding: 4px 12px 6px; border-bottom: 1px solid var(--line); white-space: normal; }
