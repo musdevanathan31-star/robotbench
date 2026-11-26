@@ -17,6 +17,7 @@
 <script src="https://unpkg.com/blockly@10.4.3/msg/en.js"></script>
 <link rel="stylesheet" href="/web/program.css">
 <link rel="stylesheet" href="/web/tests.css">
+<link rel="stylesheet" href="/web/match.css">
 <script type="importmap">
 { "imports": {
   "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
@@ -337,7 +338,118 @@
         </div>
       </div>
     </section>
-    <section id="area-match" class="area empty" hidden><h1>Match</h1><p>Match planning isn't ready yet. Run one start position at a time in the Program tab.</p></section>
+    <section id="area-match" class="area match" hidden aria-labelledby="h-match">
+      <h1 id="h-match" class="sr">Match</h1>
+      <div id="mt-plan" class="mt-screen mt-planner">
+        <div class="mt-head" role="toolbar" aria-label="Match plan">
+          <label class="mt-pick"><span class="sr">Plan</span><select id="mt-plan-pick" aria-label="Match plan"></select></label>
+          <span class="menu">
+            <button id="mt-more" aria-haspopup="true" aria-expanded="false">More &#9662;</button>
+            <div id="mt-more-list" class="menu-list" role="menu" hidden>
+              <button role="menuitem" id="mt-new">New plan</button>
+              <button role="menuitem" id="mt-rename">Rename plan</button>
+              <button role="menuitem" id="mt-delete-plan">Delete plan</button>
+            </div>
+          </span>
+          <span class="menu">
+            <button id="mt-results-btn" aria-haspopup="true" aria-expanded="false">Saved results &#9662;</button>
+            <div id="mt-results-list" class="menu-list" role="menu" hidden></div>
+          </span>
+          <span class="spacer"></span>
+          <span id="mt-total" class="mt-total"></span>
+          <button id="mt-run" class="primary">Run match</button>
+        </div>
+        <div class="mt-timeline" id="mt-timeline" aria-label="Match timeline"></div>
+        <div class="mt-body">
+          <div class="mt-left">
+            <div class="mt-tablewrap">
+              <table class="mt-table" id="mt-table" aria-label="Launches">
+                <thead><tr><th class="c-n">#</th><th class="c-pos">Start position</th><th class="c-back">Comes back to</th><th class="c-starts">Program starts</th><th class="c-change">Change (s)</th><th class="c-time">Time</th></tr></thead>
+                <tbody id="mt-rows"></tbody>
+              </table>
+              <p id="mt-empty" class="muted mt-empty" hidden>No launches yet. Click Add launch.</p>
+            </div>
+            <div class="mt-actions">
+              <button id="mt-add">Add launch</button>
+              <button id="mt-dup" disabled>Duplicate launch</button>
+              <button id="mt-up" disabled aria-label="Move the launch up">Move up</button>
+              <button id="mt-down" disabled aria-label="Move the launch down">Move down</button>
+              <button id="mt-del" class="danger" disabled>Delete launch</button>
+              <button id="mt-undo" hidden>Undo</button>
+            </div>
+            <ul id="mt-problems" class="mt-problems" aria-label="Problems"></ul>
+          </div>
+          <aside class="mt-setup" aria-labelledby="h-mt-setup">
+            <h2 id="h-mt-setup">Match setup</h2>
+            <h3>Equipment in home</h3>
+            <ul id="mt-equipment" class="mt-equipment"></ul>
+            <h3>Docks</h3>
+            <div id="mt-docks"></div>
+            <label class="row">Referee setup
+              <select id="mt-referee"><option value="standard">Standard</option><option value="random">Random</option></select>
+            </label>
+            <label id="mt-variant-label" class="row">Variant <select id="mt-variant"></select></label>
+            <label class="check"><input type="checkbox" id="mt-one-area"> <span id="mt-one-area-text">Equipment fits in one launch area</span></label>
+            <button id="mt-rc-open" class="mt-rc-open">Random changes: Off</button>
+          </aside>
+        </div>
+      </div>
+      <div id="mt-running" class="mt-screen mt-runscreen" hidden>
+        <div class="mt-head" role="toolbar" aria-label="Match run">
+          <h2 id="mt-run-title" class="mt-title"></h2>
+          <span id="mt-clock" class="mt-clock" role="status"></span>
+          <div class="mt-progress" aria-hidden="true"><div id="mt-progress-bar"></div></div>
+          <span class="spacer"></span>
+          <label class="inline">Speed
+            <select id="mt-speed"><option value="1">1x</option><option value="2" selected>2x</option><option value="4">4x</option></select>
+          </label>
+          <button id="mt-skip">Skip to result</button>
+          <button id="mt-stop" class="danger">Stop</button>
+        </div>
+        <div class="mt-runbody">
+          <ol id="mt-launch-list" class="mt-launches" aria-label="Launches"></ol>
+          <div class="field" id="match-view">
+            <div id="mt-wait" class="wait-note" hidden>Waiting for the simulation</div>
+          </div>
+        </div>
+      </div>
+      <div id="mt-result" class="mt-screen mt-resscreen" hidden>
+        <div class="mt-head" role="toolbar" aria-label="Match result">
+          <button id="mt-back">Back to the plan</button>
+          <h2 id="mt-res-title" class="mt-title"></h2>
+          <span class="spacer"></span>
+          <button id="mt-again" class="primary">Run again</button>
+        </div>
+        <div class="mt-resscroll">
+          <p id="mt-res-details" class="muted mt-details"></p>
+          <div id="mt-totals" class="mt-totals"></div>
+          <div class="mt-timeline" id="mt-res-timeline" aria-label="Match timeline"></div>
+          <div class="mt-resbody">
+            <div class="mt-missions">
+              <table class="mt-table mt-mtable" aria-label="Missions">
+                <thead><tr><th>Mission</th><th class="c-pts">Points</th><th class="c-launch">Launch</th><th>Conditions</th></tr></thead>
+                <tbody id="mt-mission-rows"></tbody>
+              </table>
+            </div>
+            <aside class="mt-res-side">
+              <h3>Launches</h3>
+              <ol id="mt-res-launches" class="mt-launches plain"></ol>
+              <h3 id="mt-notes-h">Rules and notes</h3>
+              <ul id="mt-notes" class="mt-notes"></ul>
+            </aside>
+          </div>
+        </div>
+      </div>
+      <aside id="rc-panel" class="rc-panel" hidden aria-labelledby="h-rc">
+        <h2 id="h-rc">Random changes</h2>
+        <div class="rc-top">
+          <div id="rc-presets" class="rc-presets" role="group" aria-label="Presets"></div>
+          <label class="check"><input type="checkbox" id="rc-numbers"> Show numbers</label>
+        </div>
+        <ul id="rc-rows" class="rc-rows"></ul>
+        <div class="rc-foot"><button id="rc-done" class="primary">Done</button></div>
+      </aside>
+    </section>
     <section id="area-tests" class="area tests" hidden>
   <div class="tests-left">
     <h2>Test files</h2>
@@ -410,5 +522,6 @@
 <script type="module" src="/web/field.js"></script>
 <script type="module" src="/web/program.js"></script>
 <script type="module" src="/web/tests.js"></script>
+<script type="module" src="/web/match.js"></script>
 </body>
 </html>

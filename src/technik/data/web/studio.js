@@ -342,7 +342,7 @@ function projectScreen() {
   // Tabs. The Field tab of earlier versions is part of the Program tab now.
   function showTab(name) {
     if (!AREAS.includes(name)) name = "program";
-    const slot = name === "program" ? $("program-view") : $("build-view");
+    const slot = name === "program" ? $("program-view") : name === "match" ? $("match-view") : $("build-view");
     if (slot && $("view3d").parentElement !== slot) slot.appendChild($("view3d"));
     document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
     for (const n of AREAS) $("area-" + n).hidden = n !== name;
