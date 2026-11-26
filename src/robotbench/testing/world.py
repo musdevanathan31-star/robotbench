@@ -78,7 +78,7 @@ def _mechanism(model: Path):
         asm = load(model)
         mech = run_checks(asm, collisions=False)
         if mech is None:
-            raise RuntimeError(f"{model.name} has errors, so it can't be simulated.")
+            raise RuntimeError(f"{model.name} has errors, so it can't run.")
         _cache[key] = (asm, mech)
     return _cache[key]
 

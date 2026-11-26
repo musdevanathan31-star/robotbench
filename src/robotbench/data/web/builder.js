@@ -687,7 +687,9 @@ export class BuildUI {
       const g = document.createElement("optgroup");
       g.label = label;
       for (const o of opts) {
-        o.textContent = o.value.slice(prefix.length).replace(".tdl.yaml", "");
+        // "m01-drone-survey.tdl.yaml" shows as "M01 drone survey".
+        const words = o.value.slice(prefix.length).replace(".tdl.yaml", "").replace(/[-_]+/g, " ");
+        o.textContent = words.replace(/^m(\d)/i, "M$1").replace(/^./, (c) => c.toUpperCase());
         g.appendChild(o);
       }
       pick.insertBefore(g, [...pick.children].find((c) => c.value === "") || null);

@@ -1399,6 +1399,12 @@ def devices(robot: Robot) -> dict:
             wheels = {str(pair[0]): "left", str(pair[1]): "right"}
     except Exception:  # no wheel names, only places
         wheels = {}
+    try:  # the Build tab's names, so both tabs call a motor the same thing
+        from robotbench.studio.buildinfo import device_names
+
+        names = device_names(asm)
+    except Exception:
+        names = {}
     out = {}
     for p, iid in ports.items():
         inst = asm.instances.get(str(iid))
@@ -1408,7 +1414,7 @@ def devices(robot: Robot) -> dict:
         out[str(p)] = {
             "name": name[:1].upper() + name[1:],
             "id": str(iid),
-            "label": device_label(str(iid), name, wheels.get(str(iid))),
+            "label": names.get(str(iid)) or device_label(str(iid), name, wheels.get(str(iid))),
         }
     return out
 

@@ -117,8 +117,8 @@
         </div>
         <label class="pal-color">Color <select id="pal-color">
           <option value="">Usual color</option>
-          <option>black</option><option>white</option><option>light-bluish-gray</option>
-          <option>dark-bluish-gray</option><option>medium-azure</option><option>magenta</option>
+          <option>black</option><option>white</option><option value="light-bluish-gray">light gray</option>
+          <option value="dark-bluish-gray">dark gray</option><option value="medium-azure">light blue</option><option>magenta</option>
           <option>yellow</option><option>red</option><option>blue</option><option>green</option>
           <option>tan</option><option>orange</option>
         </select></label>
@@ -153,8 +153,8 @@
           <span id="tb-fit" class="tb-fit">Fit</span>
           <button id="tb-next" aria-label="Next fit" disabled>&#9654;</button>
           <label class="tb-with" id="tb-with-label" hidden>Pin <select id="tb-with">
-            <option>pin-friction</option><option>pin</option><option>pin-3-friction</option>
-            <option>pin-3</option><option>axle-pin-friction</option><option>axle-pin</option>
+            <option value="pin-friction">Pin</option><option value="pin">Smooth pin</option><option value="pin-3-friction">Long pin</option>
+            <option value="pin-3">Long smooth pin</option><option value="axle-pin-friction">Axle pin</option><option value="axle-pin">Smooth axle pin</option>
           </select></label>
         </div>
         <div class="viewslot" id="build-view">
@@ -364,7 +364,7 @@
               <label>Mat
                 <select id="set-mat">
                   <option value="plain">Plain floor</option>
-                  <option value="line-oval">Line oval, 1200 x 900 mm</option>
+                  <option value="line-oval">Line oval, 120 x 90 cm</option>
                   <option value="field" id="mat-field" hidden>FLL mat</option>
                 </select>
               </label>
@@ -577,8 +577,8 @@
 <aside id="help" class="help" hidden aria-labelledby="h-help">
   <h2 id="h-help">Help</h2>
   <table>
-    <tr><th>Left-drag</th><td>Orbit</td></tr>
-    <tr><th>Right-drag, or Shift and left-drag</th><td>Pan</td></tr>
+    <tr><th>Left-drag</th><td>Turn the view</td></tr>
+    <tr><th>Right-drag, or Shift and left-drag</th><td>Slide the view</td></tr>
     <tr><th>Mouse wheel</th><td>Zoom toward the cursor</td></tr>
     <tr><th>Double-click a part</th><td>Center the view on that part</td></tr>
     <tr><th>Ctrl+Enter</th><td>Run the program, in the Program tab</td></tr>

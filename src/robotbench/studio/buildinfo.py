@@ -24,7 +24,7 @@ CATEGORIES = [
     ("Frames", ("frame",)),
     ("Axles", ("axle",)),
     ("Pins", ("pin", "axle_pin")),
-    ("Connectors", ("connector", "bush")),
+    ("Joiners and bushes", ("connector", "bush")),
     ("Gears", ("gear", "turntable")),
     ("Wheels", ("wheel", "tire", "ball")),
     ("Hub, motors and sensors", ("hub", "motor", "sensor")),
@@ -315,6 +315,17 @@ NAMES = {
     "axle-pin-3-long-axle": "Long axle pin, long axle",
     "beam-3x3-block": "Block 3x3",
     "worm": "Worm gear",
+    "pin-connector-3-4pins": "Block 1x3 with 4 pins",
+    "pin-connector-3-4pins-square": "Block 1x3 with 4 pins, square hole",
+    "pin-connector-bent-4pins": "Bent block 3x3 with 4 pins",
+    "pin-connector-bent-4pins-b": "Bent block 3x3 with 4 pins, slots across",
+    "barrel-connector": "Round block with 5 holes",
+    "angle-connector-1": "Angle joiner 1",
+    "angle-connector-2": "Angle joiner 2, straight",
+    "angle-connector-3": "Angle joiner 3, 157.5°",
+    "angle-connector-4": "Angle joiner 4, 135°",
+    "angle-connector-5": "Angle joiner 5, 112.5°",
+    "angle-connector-6": "Angle joiner 6, 90°",
 }
 
 

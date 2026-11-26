@@ -49,7 +49,7 @@ def physics_ready() -> str | None:
 
         from robotbench.physics.field import FieldWorld
     except Exception as e:  # no MuJoCo
-        return f"The field simulation can't load: {e}"
+        return f"The app can't load the field: {e}"
     missing = [
         n
         for n in (
@@ -70,7 +70,7 @@ def physics_ready() -> str | None:
     if "docks" not in inspect.signature(FieldWorld.reset).parameters:
         missing.append("reset(docks=)")
     if missing:
-        return "The field simulation is missing " + ", ".join(missing) + "."
+        return "Matches can't run in this version of the app yet. Missing: " + ", ".join(missing) + "."
     return None
 
 
@@ -726,7 +726,9 @@ class MatchRun:
             one = len(self.waiting) == 1
             notes.append(f"{_and(self.waiting)} {'doesn' if one else 'don'}'t do anything yet.")
         for n in self.env.rules.notes:
-            notes.append(n)
+            # The rulebook's "equipment" is the robot and its attachments; students say
+            # "attachments" at the table.
+            notes.append(re.sub(r"\b([Ee])quipment\b", lambda m: m[1].replace("E", "A").replace("e", "a") + "ttachments", n))
         conditions = "random changes on" if self.random_on else "no random changes"
         vname = vname[:1].lower() + vname[1:] if vname else vname
         return {

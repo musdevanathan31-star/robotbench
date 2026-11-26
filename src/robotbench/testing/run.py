@@ -409,7 +409,7 @@ def _notes(spec) -> list[str]:
     if spec.start.arms:
         notes.append("Arm angles at the start aren't set yet.")
     if spec.variants or spec.referee_setup not in ("random", "none", ""):
-        notes.append("Referee setup and variants need the FLL environment work (M16).")
+        notes.append("Tests always set up the mission models exactly, on the usual field.")
     return notes
 
 

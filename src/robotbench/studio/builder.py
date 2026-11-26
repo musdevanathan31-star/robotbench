@@ -362,7 +362,7 @@ class Builder:
         else:
             return None, (
                 f"A {c_new.kind.replace('_', ' ')} can't join a {t_conn.kind.replace('_', ' ')}. "
-                "Pick a connector that fits."
+                "Pick a hole or peg that fits."
             )
         joint = JOINTS.get((male.kind, female.kind))
         if joint is None:

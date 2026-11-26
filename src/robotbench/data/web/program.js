@@ -322,7 +322,8 @@ function setup() {
     const sel = $("pg-program");
     sel.innerHTML = "";
     if (!files.length) add(sel, "", "No program");
-    for (const f of files) add(sel, "file:" + f.name, f.name);
+    // Show "m01" for m01.llsp3 and "m01 (Python)" for m01.py: no file endings.
+    for (const f of files) add(sel, "file:" + f.name, f.name.replace(/\.llsp3$/i, "").replace(/\.py$/i, " (Python)"));
     sel.value = prog ? "file:" + prog.name : "";
     sel.onchange = () => {
       const v = sel.value;
@@ -1736,15 +1737,15 @@ function setup() {
     if (!d) return "";
     if (d.kind === "motor") return `${Math.round(d.angle)}°`;
     if (d.kind === "color") return `${COLOR_NAMES[d.color] ?? d.color}, ${d.reflection}%`;
-    if (d.kind === "distance") return d.distance < 0 ? "nothing seen" : `${d.distance} mm`;
+    if (d.kind === "distance") return d.distance < 0 ? "nothing seen" : `${(d.distance / 10).toFixed(1)} cm`;
     if (d.kind === "force") return `${(d.force / 10).toFixed(1)} N`;
     return "";
   }
   function portMore(d) {
     if (!d) return "";
-    if (d.kind === "motor") return `Angle ${Math.round(d.angle)}°, speed ${d.speed}°/s, position ${d.abs}°`;
+    if (d.kind === "motor") return `Angle ${Math.round(d.angle)}°, speed ${d.speed}° each second, position ${d.abs}°`;
     if (d.kind === "color") return `Color ${COLOR_NAMES[d.color] ?? d.color}, reflected light ${d.reflection}%`;
-    if (d.kind === "distance") return d.distance < 0 ? "No distance, nothing in range" : `Distance ${d.distance} mm`;
+    if (d.kind === "distance") return d.distance < 0 ? "No distance, nothing in range" : `Distance ${(d.distance / 10).toFixed(1)} cm`;
     if (d.kind === "force") return `Force ${(d.force / 10).toFixed(1)} N`;
     return "";
   }

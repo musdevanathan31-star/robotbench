@@ -239,7 +239,7 @@ class Interpreter:
         elif b.spec is not None and b.spec.kind in ("reporter", "boolean"):
             ev(b, where)
         else:
-            raise BlockError(b, where, "this block isn't supported by the simulator")
+            raise BlockError(b, where, "this block doesn't work in the app yet")
 
     # --- motors and movement -----------------------------------------------------------
 
@@ -410,7 +410,7 @@ class Interpreter:
         if op == "flippermotor_speed":
             m = h.motor(_port(ev(a["PORT"], where)))
             return int(round(m.velocity / m.max_speed * 100))
-        raise BlockError(v, where, "this reporter isn't supported by the simulator")
+        raise BlockError(v, where, "this block doesn't work in the app yet")
 
     def _distance(self, port, unit: str):
         mm = self.hub.read(_port(port), "distance")
