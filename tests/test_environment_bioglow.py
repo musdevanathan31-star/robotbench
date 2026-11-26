@@ -203,6 +203,13 @@ def test_m04_update_01_completely_outside_at_any_time_loses_the_bonus(env):
     key = "M04.score.1.unless"
     events = [FieldEvent(40.0, "condition", key, True), FieldEvent(41.0, "condition", key, False)]
     assert points(env, st, "M04", events) == 10
+    # The robot events FieldWorld logs next to the conditions change nothing.
+    robot = [
+        FieldEvent(5.0, kind, "m04", bodies=("robot",))
+        for kind in ("contact", "stuck", "tipped", "wheel-lift", "snag", "release", "latch")
+    ]
+    assert points(env, st, "M04", robot + events) == 10
+    assert points(env, st, "M04", robot) == 30
     # Partly outside at some time doesn't count as completely outside.
     assert points(env, st, "M04", []) == 30
 

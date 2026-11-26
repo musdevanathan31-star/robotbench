@@ -340,10 +340,8 @@ class FieldSim:
             )
         self.build_seconds = time.perf_counter() - t0
         self.world.forget_poses()
-        # "M07" for a model entry, from its mission, or its name.
-        self.labels = {
-            m.id: (getattr(m, "mission", None) or m.name) for m in environment.env.models
-        }
+        # "M07 Humongous Fungus" for each model entry, for the event lines.
+        self.labels = {m.id: model_label(m) for m in environment.env.models}
         # Field groups: (owner index, owner name, group, MuJoCo body id), and per owner the
         # inverse of the matrix the page drew it with.
         self.groups: list[tuple[int, str, int, int]] = []
@@ -437,27 +435,68 @@ class FieldSim:
         fg = {str(g): flat[g].tolist() for g in np.flatnonzero(apart)}
         return f, fg
 
-    def event_line(self, e) -> str | None:
-        """An unplanned-contact event as a line for Output, such as "Hit M07 at 12.4 s"."""
-        get = e.get if isinstance(e, dict) else lambda k, d=None: getattr(e, k, d)
-        kind = get("kind", "contact")
-        t = float(get("time_s", get("time", 0.0)) or 0.0)
-        if kind == "condition":
-            return None
-        what = get("model") or get("hit")
-        if not what:
-            bodies = [str(b) for b in get("bodies", ()) or () if not str(b).startswith("robot")]
-            what = bodies[0] if bodies else ""
-        what = re.split(r"[./]", str(what))[0] if what else ""
-        label = "the wall" if what.startswith("wall") else self.labels.get(what, what.upper())
-        if kind == "contact":
-            return f"Hit {label or 'a mission model'} at {t:.1f} s"
-        if kind == "stuck":
-            return f"Stuck against {label or 'something'} from {t:.1f} s"
-        if kind == "tip":
-            return None  # the run reports a tip itself
-        text = get("text")
-        return f"{text} at {t:.1f} s" if text else None
+    def event_line(self, e, ports: dict | None = None) -> str | None:
+        """A FieldWorld event as a short line for the score box and Output
+        (``event_line``)."""
+        return event_line(e, self.labels, ports)
+
+
+def model_label(model, name: str | None = None) -> str:
+    """How an event line names a field model: "M07 Humongous Fungus" for a mission model,
+    "the mine dock" for a model whose name has no mission number."""
+    text = str(name or getattr(model, "name", "") or getattr(model, "id", ""))
+    if re.match(r"M\d", text):
+        return text
+    return "the " + text[:1].lower() + text[1:] if text else ""
+
+
+EVENT_KINDS = ("contact", "stuck", "tip", "tipped", "wheel-lift", "snag", "release", "latch")
+
+
+def event_line(e, labels: dict[str, str], ports: dict | None = None) -> str | None:
+    """A FieldWorld event (a dict, or a ``FieldEvent``) as a short line, such as "Hit M07
+    Humongous Fungus at 12.4 s", "Stuck against the wall from 18.0 s", "Tipped over at
+    9.1 s" or "M03 Flip the Rock came loose at 6.2 s". ``labels`` maps model ids to
+    ``model_label`` names, and ``ports`` maps motor part ids to hub ports. Condition and
+    home events give None."""
+    get = e.get if isinstance(e, dict) else lambda k, d=None: getattr(e, k, d)
+    kind = str(get("kind", "contact"))
+    if kind not in EVENT_KINDS:
+        return None
+    t = float(get("time_s", get("time", 0.0)) or 0.0)
+    what = get("model") or get("hit")
+    if not what and kind in ("release", "latch"):
+        what = get("key") or get("joint")
+    if not what:
+        bodies = [str(b) for b in get("bodies", ()) or () if not str(b).startswith("robot")]
+        what = bodies[0] if bodies else ""
+    what = re.split(r"[./]", str(what))[0] if what else ""
+    if what in ("", "field", "mat"):
+        label = ""
+    elif what.startswith("wall"):
+        label = "the wall"
+    else:
+        label = labels.get(what) or labels.get(what.lower()) or what
+    if kind == "contact":
+        return f"Hit {label or 'a mission model'} at {t:.1f} s"
+    if kind == "stuck":
+        return f"Stuck against {label} from {t:.1f} s" if label else f"Stuck from {t:.1f} s"
+    if kind in ("tip", "tipped"):
+        return f"Tipped over at {t:.1f} s"
+    if kind == "wheel-lift":
+        return f"A wheel came off the mat at {t:.1f} s"
+    if kind == "snag":
+        motor = get("motor") or ""
+        port = (ports or {}).get(motor)
+        who = f"Motor {port}" if port else "A motor"
+        if label and label != "the wall":
+            return f"{who} caught on {label} at {t:.1f} s"
+        return f"{who} held back at {t:.1f} s"
+    if kind == "release":
+        return f"{label[:1].upper() + label[1:] or 'A model'} came loose at {t:.1f} s"
+    if kind == "latch":
+        return f"{label[:1].upper() + label[1:] or 'A model'} latch opened at {t:.1f} s"
+    return None
 
 
 class RunWorld:
@@ -1112,7 +1151,8 @@ class LiveRun:
             return
         raw = world.raw_poses()
         poses = world.poses(raw)
-        if self.tipped_at is None and world.tilt_deg(poses) > TIP_DEG:
+        # On a field, FieldWorld's tip event reports a tip.
+        if world.field is None and self.tipped_at is None and world.tilt_deg(poses) > TIP_DEG:
             self.tipped_at = hub.time
             self._app_line(f"Robot tipped over at {hub.time:.1f} s")
         g = np.round((C4 @ poses @ C4_INV).transpose(0, 2, 1).reshape(len(poses), 16), 5).tolist()
@@ -1122,7 +1162,9 @@ class LiveRun:
             if fg:
                 frame["fg"] = fg
             for e in world.take_events():
-                line = world.field.event_line(e)
+                if e.get("kind") == "tip" and self.tipped_at is None:
+                    self.tipped_at = float(e.get("time_s", hub.time))
+                line = world.field.event_line(e, self._motor_ports())
                 if line:
                     self._app_line(line)
                     frame.setdefault("ev", []).append([round(hub.time, 2), line])
@@ -1146,6 +1188,10 @@ class LiveRun:
             self.frames.append(frame)
             self.poses.append(raw if world.dynamic else poses)
         self._next_frame = (math.floor(hub.time / FRAME_EVERY + 1e-6) + 1) * FRAME_EVERY
+
+    def _motor_ports(self) -> dict[str, str]:
+        """Motor part id -> hub port, to name a snagged motor by its port."""
+        return {m.part_id: p for p, m in self.hub.motors.items()}
 
     def _ports(self) -> dict:
         hub = self.hub

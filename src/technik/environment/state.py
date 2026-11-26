@@ -104,7 +104,18 @@ class FieldState:
 
 
 EventKind = Literal[
-    "condition", "contact", "stuck", "tipped", "launch", "home", "interruption", "dropped"
+    "condition",
+    "contact",
+    "stuck",
+    "tipped",
+    "wheel-lift",
+    "snag",
+    "release",
+    "latch",
+    "launch",
+    "home",
+    "interruption",
+    "dropped",
 ]
 
 
@@ -115,8 +126,11 @@ class FieldEvent:
     ``kind`` "condition" means a watched scoring condition became true (``value`` True) or
     false again. ``key`` names the condition, as ``scoring.watched`` lists it. The other
     kinds come from the physics: "contact" is an unplanned hit (SIM-47) with the bodies and
-    the peak force, "stuck" and "tipped" are robot states, and "dropped" is equipment that
-    left the robot.
+    the peak force, "stuck" and "tipped" are robot states, "wheel-lift" is a tire off the
+    mat (``key`` the tire), "snag" is an arm motor held at its torque limit by the field,
+    "release" is a model let go by its Dual Lock or dock (``key`` the model), "latch" is a
+    mission model's latch passing its detent (``key`` the joint), and "dropped" is
+    equipment that left the robot.
     """
 
     time_s: float
