@@ -171,7 +171,7 @@ function setup() {
   function showEnvName() {
     const el = $("menu-env");
     if (!el) return;
-    el.textContent = fv.state === "ready" ? `${fv.info.name} field` : fv.state === "none" ? "No field. This project has no environment." : fv.state === "error" ? fv.error : "";
+    el.textContent = fv.state === "ready" ? `${fv.info.name} field` : fv.state === "none" ? "This project has no FLL field." : fv.state === "error" ? fv.error : "";
     el.hidden = !el.textContent;
   }
 

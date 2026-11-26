@@ -12,8 +12,12 @@ the floor at z = 0, moved by a ``live.Start`` (turned ``heading`` degrees about 
 origin, then moved ``x``, ``y`` mm). The field parts come from the studio's field instances
 (``field.load_instances``), so the check matches what's on screen.
 
-The messages are for students, so they use plain words: "The robot is inside the south wall.
-Move it 12 mm away."
+The messages are for students, so they use the words of the practice table and whole
+centimeters: "The robot is in the bottom wall. Move it up 2 cm."
+
+``measure`` gives the numbers a mission handout uses to place the robot in a launch area: how
+far the robot's nearest edge is from the bottom wall and from the launch area's edge line
+(the red or blue line), which way it faces, and the dashed rulers the page draws for them.
 """
 
 from __future__ import annotations
@@ -29,6 +33,16 @@ TOL_MM = 0.5  # deeper than this counts
 Z_TOL_MM = 1.0  # height ranges must share more than this
 CLEAR_MM = 0.5  # the gap "Push against the wall" leaves
 WALLS = ("south", "north", "west", "east")
+# What a student calls each wall of the table, and which way the robot moves to leave it.
+WALL_WORDS = {
+    "south": ("the bottom wall", "up"),
+    "north": ("the top wall", "down"),
+    "west": ("the left wall", "right"),
+    "east": ("the right wall", "left"),
+}
+# The edge line of each launch area: the straight side of the quarter circle, printed on the
+# BIOGLOW mat as a red line (left) and a blue line (right).
+LINE_WORDS = {"launch-left": "red line", "launch-right": "blue line"}
 
 _CORNERS = np.array([[x, y, z, 1.0] for x in (0, 1) for y in (0, 1) for z in (0, 1)], float)
 
@@ -85,8 +99,16 @@ class Problem:
 
     def text(self, names: dict[str, str]) -> str:
         who = names.get(self.part) or ("The robot" if self.part == "robot" else "The attachment")
-        mm = max(1, math.ceil(self.depth_mm))
-        return f"{who} is inside {self.label}. Move it {mm} mm away."
+        cm = _cm_up(self.depth_mm)
+        if self.what in WALL_WORDS:
+            wall, way = WALL_WORDS[self.what]
+            return f"{who} is in {wall}. Move it {way} {cm} cm."
+        return f"{who} is inside the {self.label} model. Move it {cm} cm away."
+
+
+def _cm_up(mm: float) -> int:
+    """Whole centimeters, rounded up, at least 1: how far to move to be clear."""
+    return max(1, math.ceil(mm / 10.0 - 1e-9))
 
 
 @dataclass
@@ -120,7 +142,9 @@ def field_shapes(info, instances: list[dict], catalog, labels: dict[str, str]) -
             continue
         m = np.array(inst["m"], float).reshape(4, 4).T
         p = _box_points(m, bbox)
-        shapes.append(Shape(_hull(p[:, :2]), float(p[:, 2].min()), float(p[:, 2].max()), inst["model"]))
+        shapes.append(
+            Shape(_hull(p[:, :2]), float(p[:, 2].min()), float(p[:, 2].max()), inst["model"])
+        )
     return Field((x0, y0, x1, y1, float(info.wall_height_mm)), shapes, dict(labels))
 
 
@@ -250,10 +274,10 @@ def clear_along(robot: RobotShape, fld: Field, frm, to, steps: int = 12):
     return Start(round(s.x, 2), round(s.y, 2), round(s.heading, 3))
 
 
-def push_to_wall(robot: RobotShape, fld: Field, start, ref) -> tuple[object, str]:
+def push_to_wall(robot: RobotShape, fld: Field, start, ref, wall: str | None = None):
     """``start`` squared to the table (heading to the nearest 90 degrees, turned about the
-    point between the wheels) and moved straight to the nearest wall until it touches.
-    Returns the new start and the wall's name."""
+    point between the wheels) and moved straight to ``wall`` ("south" and so on), or the
+    nearest wall, until it touches. Returns the new start and the wall's name."""
     from robotbench.studio import field as fieldmod
 
     mp = fieldmod.mat_from_start(start, ref)
@@ -268,9 +292,279 @@ def push_to_wall(robot: RobotShape, fld: Field, start, ref) -> tuple[object, str
         "west": pts[:, 0].min() - x0,
         "east": x1 - pts[:, 0].max(),
     }
-    wall = min(gaps, key=lambda k: gaps[k])
+    if wall not in gaps:
+        wall = min(gaps, key=lambda k: gaps[k])
     move = gaps[wall] - CLEAR_MM
     dx, dy = {"south": (0, -move), "north": (0, move), "west": (-move, 0), "east": (move, 0)}[wall]
     from robotbench.studio.live import Start
 
     return Start(round(s.x + dx, 2), round(s.y + dy, 2), s.heading), wall
+
+
+def push_to_line(robot: RobotShape, launch: Launch, start, ref, walls) -> object:
+    """``start`` moved straight along the bottom wall until the robot's nearest edge is on
+    the launch area's edge line, inside the area."""
+    m = measure(robot, walls, launch, start, ref)
+    from robotbench.studio import field as fieldmod
+
+    mp = fieldmod.mat_from_start(start, ref)
+    to = moved_to(m, launch, mp, line_cm=CLEAR_MM / 10.0)
+    return fieldmod.start_from_mat(to["x"], to["y"], to["heading"], ref)
+
+
+# --- measurements for placing the robot in a launch area --------------------------------
+
+
+@dataclass
+class Launch:
+    """A launch area: its outline, its straight edge line x = ``line_x`` and the side of the
+    line the area is on (+1 east of it, -1 west). ``along`` is the mat heading that faces
+    along the bottom wall, away from the line."""
+
+    name: str
+    poly: np.ndarray
+    line_x: float
+    side: int
+    line: str  # "red line"
+
+    @property
+    def along(self) -> float:
+        return 0.0 if self.side > 0 else 180.0
+
+
+def launch_areas(info) -> dict[str, Launch]:
+    """The launch areas of a ``field.FieldInfo`` by name."""
+    from robotbench.studio import field as fieldmod
+
+    out = {}
+    for name, spec in (info.areas or {}).items():
+        if not str(name).startswith("launch"):
+            continue
+        try:
+            lines = fieldmod._outlines(spec, info.mat_size_mm)
+        except (KeyError, TypeError, ValueError):
+            continue
+        if not lines:
+            continue
+        poly = np.asarray(lines[0], float)
+        # The edge line is the longest north-south side of the outline.
+        best, line_x = 0.0, float(poly[:, 0].min())
+        for a, b in zip(poly, np.roll(poly, -1, axis=0), strict=True):
+            if abs(a[0] - b[0]) < 1e-6 and abs(a[1] - b[1]) > best:
+                best, line_x = abs(a[1] - b[1]), float(a[0])
+        side = 1 if poly[:, 0].mean() > line_x else -1
+        words = LINE_WORDS.get(str(name), "edge line")
+        out[str(name)] = Launch(str(name), poly, line_x, side, words)
+    return out
+
+
+def nearest_launch(areas: dict[str, Launch], x: float) -> str | None:
+    """The launch area whose edge line is nearest x mm."""
+    if not areas:
+        return None
+    return min(areas, key=lambda n: abs(areas[n].line_x - x))
+
+
+def _wrap(a: float) -> float:
+    """An angle in degrees in (-180, 180]."""
+    a = (a + 180.0) % 360.0 - 180.0
+    return 180.0 if a == -180.0 else a
+
+
+def facing_words(turn: float, line: str, side: int = 1) -> str:
+    """Which way the robot faces, from ``turn``: degrees to the left of facing along the
+    bottom wall, away from the launch area's edge line. ``side`` is the launch area's side
+    of the line: in the right area the robot faces west along the wall, so a left turn
+    faces it toward the wall."""
+    t = _wrap(turn)
+    base = int(_wrap(round(t / 90.0) * 90.0))
+    off = int(round(_wrap(t - base)))
+    names = {
+        0: "Facing along the wall",
+        90 * side: "Facing away from the wall",
+        -90 * side: "Facing the wall",
+        180: f"Facing the {line}",
+    }
+    if off == 0:
+        return names[base]
+    side = "left" if off > 0 else "right"
+    if base == 0:
+        return f"Turned {abs(off)}° {side}"
+    return f"{names[base]}, turned {abs(off)}° {side}"
+
+
+def _cm(mm: float) -> int:
+    return int(math.floor(mm / 10.0 + 0.5))
+
+
+@dataclass
+class Measure:
+    """Where the robot is in a launch area, in the words of the mission handouts."""
+
+    area: str
+    line: str
+    wall_mm: float  # nearest edge to the bottom wall; below 0 is in the wall
+    line_mm: float  # nearest edge to the edge line; below 0 is past it, out of the area
+    turn: float  # degrees left of facing along the wall
+    rulers: list[dict]
+    side: int = 1  # the launch area's side of its edge line
+    outside: str | None = None  # the warning when part of the robot is out of the area
+
+    @property
+    def wall_cm(self) -> int:
+        return _cm(self.wall_mm)
+
+    @property
+    def line_cm(self) -> int:
+        return _cm(self.line_mm)
+
+    def text(self) -> str:
+        """Such as "5 cm from the bottom wall, 10 cm from the red line"."""
+        if self.wall_mm < -TOL_MM:
+            wall = "in the bottom wall"
+        elif self.wall_cm == 0:
+            wall = "against the bottom wall"
+        else:
+            wall = f"{self.wall_cm} cm from the bottom wall"
+        if self.line_mm < -TOL_MM:
+            line = f"{max(1, -self.line_cm)} cm past the {self.line}"
+        elif self.line_cm == 0:
+            line = f"on the {self.line}"
+        else:
+            line = f"{self.line_cm} cm from the {self.line}"
+        return f"{wall}, {line}"
+
+    def message(self) -> dict:
+        t = _wrap(self.turn)
+        return {
+            "area": self.area,
+            "line": self.line,
+            "wall_cm": self.wall_cm,
+            "line_cm": self.line_cm,
+            "wall_mm": round(self.wall_mm, 1),
+            "line_mm": round(self.line_mm, 1),
+            "turn": int(round(t)),
+            "facing": facing_words(t, self.line, self.side),
+            "text": self.text(),
+            "rulers": self.rulers,
+            "outside": self.outside,
+        }
+
+
+def measure(robot: RobotShape, walls, launch: Launch, start, ref, names=None) -> Measure:
+    """The robot's distances from the bottom wall and the launch area's edge line, measured
+    from its nearest edge (attachments included, as the handouts measure them), the way it
+    faces, the two rulers and a warning when part of it is out of the launch area."""
+    from robotbench.studio import field as fieldmod
+
+    polys = robot.placed(start)
+    pts = np.concatenate(polys) if polys else np.zeros((1, 2))
+    y0 = float(walls[1])
+    i = int(np.argmin(pts[:, 1]))
+    wall_mm = float(pts[i, 1] - y0)
+    px, py = (float(v) for v in pts[i])
+    if launch.side > 0:
+        j = int(np.argmin(pts[:, 0]))
+        line_mm = float(pts[j, 0] - launch.line_x)
+    else:
+        j = int(np.argmax(pts[:, 0]))
+        line_mm = float(launch.line_x - pts[j, 0])
+    qx, qy = (float(v) for v in pts[j])
+    heading = fieldmod.mat_from_start(start, ref)["heading"]
+    turn = _wrap(heading - launch.along)
+    rulers = [
+        {
+            "what": "wall",
+            "from": [round(px, 1), round(py, 1)],
+            "to": [round(px, 1), y0],
+            "cm": _cm(wall_mm),
+        },
+        {
+            "what": "line",
+            "from": [round(qx, 1), round(qy, 1)],
+            "to": [launch.line_x, round(qy, 1)],
+            "cm": _cm(line_mm),
+        },
+    ]
+    m = Measure(launch.name, launch.line, wall_mm, line_mm, turn, rulers, launch.side)
+    m.outside = _outside(robot, polys, launch, y0, turn, names or {}, line_mm)
+    return m
+
+
+def _outside(robot, polys, launch: Launch, y0, turn, names, line_mm) -> str | None:
+    """The warning for a robot partly out of its launch area: past the edge line, or past
+    the curved line. A part in the wall gets the wall message instead."""
+    from robotbench.environment import geometry as geo
+
+    def who(owner: str, back: bool) -> str:
+        if owner == "attachment":
+            return names.get("attachment") or "The attachment"
+        return "The back of the robot" if back else "The robot"
+
+    if line_mm < -TOL_MM:
+        owner = "robot"
+        for poly, o in zip(polys, robot.owner, strict=True):
+            if launch.side > 0:
+                far = poly[:, 0].min() - launch.line_x
+            else:
+                far = launch.line_x - poly[:, 0].max()
+            if far < -TOL_MM and o == "attachment" and far <= line_mm + TOL_MM:
+                owner = o
+        back = owner == "robot" and abs(_wrap(turn)) < 45
+        return (
+            f"{who(owner, back)} is {_cm_up(-line_mm)} cm past the {launch.line}. "
+            "Move it back into the launch area."
+        )
+    area = [tuple(p) for p in launch.poly]
+    worst, owner = 0.0, "robot"
+    for poly, o in zip(polys, robot.owner, strict=True):
+        p = poly.copy()
+        # Leave out what the wall message or the line message covers.
+        p[:, 1] = np.maximum(p[:, 1], max(y0, float(launch.poly[:, 1].min())))
+        if launch.side > 0:
+            p[:, 0] = np.maximum(p[:, 0], launch.line_x)
+        else:
+            p[:, 0] = np.minimum(p[:, 0], launch.line_x)
+        d = geo.outside_by([tuple(q) for q in p], area)
+        if d > worst:
+            worst, owner = d, o
+    if worst <= TOL_MM:
+        return None
+    return (
+        f"{who(owner, False)} is {_cm_up(worst)} cm past the curved line of the launch area. "
+        "Move it back toward the corner."
+    )
+
+
+def moved_to(m: Measure, launch: Launch, mat_pose: dict, wall_cm=None, line_cm=None) -> dict:
+    """The mat pose (point between the wheels) that puts the robot's nearest edge
+    ``wall_cm`` from the bottom wall and ``line_cm`` from the edge line. A distance that is
+    None stays as it is, and so does the heading."""
+    x, y = float(mat_pose["x"]), float(mat_pose["y"])
+    if wall_cm is not None:
+        y += float(wall_cm) * 10.0 - m.wall_mm
+    if line_cm is not None:
+        x += launch.side * (float(line_cm) * 10.0 - m.line_mm)
+    return {"x": round(x, 2), "y": round(y, 2), "heading": float(mat_pose["heading"])}
+
+
+def turned_to(
+    robot: RobotShape, walls, launch: Launch, start, ref, turn: float
+) -> tuple[float, float, float]:
+    """The mat pose for facing ``turn`` degrees left of along the wall, with the robot's
+    nearest edges kept at the same distances from the bottom wall and the edge line."""
+    from robotbench.studio import field as fieldmod
+
+    before = measure(robot, walls, launch, start, ref)
+    mp = fieldmod.mat_from_start(start, ref)
+    h = (launch.along + float(turn)) % 360.0
+    s = fieldmod.start_from_mat(mp["x"], mp["y"], h, ref)
+    after = measure(robot, walls, launch, s, ref)
+    to = moved_to(
+        after,
+        launch,
+        {"x": mp["x"], "y": mp["y"], "heading": h},
+        wall_cm=before.wall_mm / 10.0,
+        line_cm=before.line_mm / 10.0,
+    )
+    return to["x"], to["y"], to["heading"]

@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import json
+import re
 import threading
 from collections import deque
 from datetime import datetime
@@ -47,9 +48,11 @@ MESSAGES = {
     "start_line",
     "start_move",
     "start_push_wall",
+    "start_measure",
     "field_get",
     "positions_list",
     "position_pick",
+    "position_save",
 }
 KEEP_RUNS = 10
 PUMP_S = 1 / 30
@@ -86,7 +89,17 @@ class ProgramTab:
         # parts, kept by key. ``blocked`` is the list of messages for the start on screen.
         self._place_field: tuple[tuple, placement.Field] | None = None
         self._place_robot: tuple[tuple, placement.RobotShape] | None = None
+        self._launch: dict[str, placement.Launch] = {}
         self.blocked: list[str] = []
+        # The attachments, program and launch area of the start position the robot came
+        # from. Moving the robot keeps them, so a moved start still has its attachments.
+        self.kit: list = []
+        self.kit_program: str | None = None
+        self.area: str | None = None
+        # The distances from the bottom wall and the edge line (placement.Measure.message),
+        # or None off the environment mat.
+        self.measure: dict | None = None
+        self._robot_sent: str | None = None  # the key of the robot the page draws
 
     @property
     def root(self) -> Path:
@@ -117,13 +130,61 @@ class ProgramTab:
             return self._robot[1]
 
     def attachments(self) -> tuple:
-        """The attachments of the start position the robot is at, or none after the student
-        moves the robot."""
-        if self.position is None:
-            return ()
-        rows = projects.read_positions(self.root)
-        pos = next((p for p in rows if p["name"] == self.position), None)
-        return live.attachment_key((pos or {}).get("attachments"))
+        """The attachments of the start position the robot came from. They stay on when the
+        student moves the robot."""
+        return live.attachment_key(self.kit)
+
+    def attachment_labels(self) -> list[str]:
+        """The attachments as a student names them, such as "M01 drone survey"."""
+        out = []
+        for a in self.kit or []:
+            f = a.get("file") if isinstance(a, dict) else a
+            stem = Path(str(f or "")).name.split(".")[0]
+            words = stem.replace("-", " ").replace("_", " ").strip()
+            words = re.sub(r"^m(\d+)\b", lambda m: f"M{m.group(1)}", words)
+            if words:
+                out.append(words)
+        return out
+
+    def _robot_key_text(self, rob: live.Robot) -> str:
+        import hashlib
+
+        return hashlib.sha1(repr(rob.key).encode()).hexdigest()[:16]
+
+    async def send_program_robot(self, have: str | None = None) -> None:
+        """Send the robot the Program tab draws: robot.tdl.yaml with the start position's
+        attachments, never the file open in the Build tab. The bare robot goes first while
+        the one with attachments loads."""
+        if have is not None:
+            self._robot_sent = have
+        kit = self.attachments()
+        try:
+            if kit and (self._robot_key(), kit) not in self._run_robots:
+                await self._send_robot(await self.robot(), [])
+            rob = await self.run_robot(kit)
+        except Exception as e:  # Run reports it again
+            await self.send({"type": "program_error", "message": f"The robot can't be drawn: {e}"})
+            return
+        if kit != self.attachments():
+            return  # another start position was picked meanwhile
+        await self._send_robot(rob, self.attachment_labels())
+
+    async def _send_robot(self, rob: live.Robot, labels: list[str]) -> None:
+        key = self._robot_key_text(rob)
+        if key == self._robot_sent:
+            return
+        self._robot_sent = key
+        await self.send(
+            {
+                "type": "program_robot",
+                "key": key,
+                "instances": [
+                    {k: i[k] for k in ("id", "part", "mesh", "m")} for i in rob.instances
+                ],
+                "floor_y": rob.floor_y,
+                "attachments": labels,
+            }
+        )
 
     async def run_robot(self, attachments: tuple) -> live.Robot:
         """The robot with these attachments mounted, for a run."""
@@ -310,6 +371,11 @@ class ProgramTab:
             out["ref"] = {"point": list(ref.point), "forward": ref.forward}
             out["mat_pose"] = field.mat_from_start(self.start, ref)
         out["blocked"] = list(self.blocked)
+        out["measure"] = self.measure
+        out["area"] = self.area
+        out["attachments"] = self.attachment_labels()
+        out["program"] = self.kit_program
+        out["areas"] = [{"name": a.name, "line": a.line} for a in self._launch.values()]
         return out
 
     # where the robot may stand -------------------------------------------------------
@@ -340,9 +406,11 @@ class ProgramTab:
                 info = field.read_field(folder, docks)
                 data = field.load_instances(info)
                 labels = {m.id: m.name for m in load(info.physics or folder).env.models}
-                return placement.field_shapes(info, data["instances"], catalog, labels)
+                shapes = placement.field_shapes(info, data["instances"], catalog, labels)
+                return shapes, placement.launch_areas(info)
 
-            self._place_field = (fkey, await asyncio.to_thread(build))
+            shapes, self._launch = await asyncio.to_thread(build)
+            self._place_field = (fkey, shapes)
         rob = await self.run_robot(self.attachments())
         if self._place_robot is None or self._place_robot[0] != rob.key:
             shape = await asyncio.to_thread(placement.RobotShape, rob, self.sess.catalog)
@@ -358,11 +426,118 @@ class ProgramTab:
             parts = None
         if parts is None:
             self.blocked = []
+            self.measure = None
             return self.blocked
         names = {"robot": "The robot", "attachment": self.attachment_name()}
         found = placement.problems(parts[0], parts[1], self.start)
         self.blocked = [p.text(names) for p in found]
+        self.measure = None
+        try:
+            launch = await self.launch()
+            if launch is not None:
+                ref = await self.reference()
+                m = placement.measure(parts[0], parts[1].walls, launch, self.start, ref, names)
+                self.measure = m.message()
+        except Exception:  # the numbers are a help; the start still works without them
+            self.measure = None
         return self.blocked
+
+    async def launch(self) -> placement.Launch | None:
+        """The launch area the numbers are measured in: the start position's, or the one
+        whose edge line is nearest the robot."""
+        if not self._launch:
+            return None
+        if self.area not in self._launch:
+            ref = await self.reference()
+            x = field.mat_from_start(self.start, ref)["x"]
+            self.area = placement.nearest_launch(self._launch, x)
+        return self._launch.get(self.area)
+
+    async def on_start_measure(self, msg: dict) -> None:
+        """Typed numbers or arrow buttons: ``wall_cm`` and ``line_cm`` put the robot's
+        nearest edge that far from the bottom wall and the edge line, and ``turn`` turns it
+        that many degrees left of facing along the wall, keeping both distances. ``area``
+        picks the launch area the numbers are measured in."""
+        if msg.get("area") in self._launch:
+            self.area = msg["area"]
+        parts = await self.placement_parts()
+        launch = await self.launch()
+        if parts is None or launch is None:
+            await self.send(self._start_message())
+            return
+        ref = await self.reference()
+        rob, fld = parts
+        if msg.get("turn") is not None:
+            x, y, h = placement.turned_to(
+                rob, fld.walls, launch, self.start, ref, float(msg["turn"])
+            )
+            self.start = field.start_from_mat(x, y, h, ref)
+        wall, line = msg.get("wall_cm"), msg.get("line_cm")
+        if wall is not None or line is not None:
+            m = placement.measure(rob, fld.walls, launch, self.start, ref)
+            to = placement.moved_to(
+                m,
+                launch,
+                field.mat_from_start(self.start, ref),
+                None if wall is None else float(wall),
+                None if line is None else float(line),
+            )
+            self.start = field.start_from_mat(to["x"], to["y"], to["heading"], ref)
+        self.position = None
+        await self.check_start()
+        await self.send(self._start_message())
+
+    async def on_position_save(self, msg: dict) -> None:
+        """Save where the robot is as a named start position in positions.yaml, with the
+        attachments it has on and a program. It goes in the Start list and the Match tab."""
+        name = re.sub(r"\s+", " ", str(msg.get("name") or "")).strip()
+        if not name:
+            raise programs.ProgramError("Give the start position a name.")
+        if msg.get("area") in self._launch:
+            self.area = msg["area"]
+        await self.check_start()
+        ref = await self.reference()
+        mp = field.mat_from_start(self.start, ref)
+
+        def num(v: float):
+            v = round(float(v), 1)
+            return int(v) if v.is_integer() else v
+
+        program = msg.get("program") or self.kit_program
+        row = {
+            "name": name,
+            "area": self.area,
+            "x": num(mp["x"]),
+            "y": num(mp["y"]),
+            "heading": num(mp["heading"]),
+            "attachments": list(self.kit) or None,
+            "program": str(program) if program else None,
+            **self._place_keys(),
+        }
+        projects.save_position(self.root, row)
+        self.position = name
+        self.kit_program = row["program"]
+        self._remember(name, row["area"])
+        await self.on_positions_list({})
+        await self.send(self._start_message())
+
+    def _place_keys(self) -> dict:
+        """What positions.yaml keeps of the numbers, so the Start list and the Match tab
+        show them: ``place`` ("5 cm from the bottom wall, 10 cm from the red line, facing
+        along the wall") and ``warning`` when the robot is out of the launch area."""
+        m = self.measure
+        if not m:
+            return {}
+        facing = m["facing"][:1].lower() + m["facing"][1:]
+        return {"place": f"{m['text']}, {facing}", "warning": m.get("outside")}
+
+    def _remember(self, name: str, area: str | None) -> None:
+        proj = self.sess.project
+        last = dict((proj.settings or {}).get("last") or {})
+        last.update(start_position=name, area=area)
+        proj.settings["last"] = last
+        with contextlib.suppress(OSError):
+            proj.save_settings()
 
     async def on_start_move(self, msg: dict) -> None:
         """A drag step: move toward ``to`` (mat pose) and stop where the robot first
@@ -381,12 +556,21 @@ class ProgramTab:
         await self.send({**self._start_message(), "drag": True})
 
     async def on_start_push_wall(self, msg: dict) -> None:
-        """Square the robot to the table and push it against the nearest wall."""
+        """Square the robot to the table and push it against a wall: ``to`` "bottom" for
+        the bottom wall, "line" to slide it back along the wall onto the launch area's edge
+        line, and the nearest wall otherwise."""
         parts = await self.placement_parts()
         if parts is None:
             return
         ref = await self.reference()
-        self.start, _wall = placement.push_to_wall(parts[0], parts[1], self.start, ref)
+        launch = await self.launch()
+        to = msg.get("to")
+        if to == "line" and launch is not None:
+            self.start = placement.push_to_line(parts[0], launch, self.start, ref, parts[1].walls)
+        elif to == "bottom":
+            self.start, _wall = placement.push_to_wall(parts[0], parts[1], self.start, ref, "south")
+        else:
+            self.start, _wall = placement.push_to_wall(parts[0], parts[1], self.start, ref)
         self.position = None
         await self.check_start()
         await self.send(self._start_message())
@@ -398,6 +582,10 @@ class ProgramTab:
             asyncio.create_task(self._pick_quietly(name))
         elif self.environment_path() is not None and self._ref is None:
             asyncio.create_task(self._send_ref())
+        if msg.get("robot"):
+            self._robot_sent = msg.get("have")
+            if not self._pending_position:
+                asyncio.create_task(self.send_program_robot())
         if msg.get("robot") and (self._preload is None or self._preload.done()):
             self._preload = asyncio.create_task(self._send_robot_info())
             if not self._pending_position:
@@ -483,17 +671,21 @@ class ProgramTab:
         if self.environment_path() is not None:
             self.mat = "field"
         self.position = name
+        self.kit = list(pos.get("attachments") or [])
+        self.kit_program = str(pos["program"]) if pos.get("program") else None
+        self.area = str(pos["area"]) if pos.get("area") else None
         if not msg.get("keep_last"):
-            proj = self.sess.project
-            last = dict((proj.settings or {}).get("last") or {})
-            last.update(start_position=name, area=pos.get("area"))
-            proj.settings["last"] = last
-            with contextlib.suppress(OSError):
-                proj.save_settings()
+            self._remember(name, pos.get("area"))
         await self.send(self._start_message())
+        asyncio.create_task(self.send_program_robot())
         await self.check_start()
-        if self.blocked:
-            await self.send(self._start_message())
+        await self.send(self._start_message())
+        # positions.yaml keeps the numbers, for the Start list and the Match tab.
+        keys = self._place_keys()
+        if keys and any(pos.get(k) != v for k, v in keys.items()):
+            with contextlib.suppress(OSError, ValueError):
+                projects.save_position(self.root, {"name": name, **keys}, keep=True)
+                await self.on_positions_list({})
         await self.warm_field()
 
     async def on_start_line(self, msg: dict) -> None:
@@ -722,6 +914,8 @@ class ProgramTab:
         run_id = self.next_run
         self.next_run += 1
         started.update(run=run_id, replay=name)
+        if len(parts) == 3 and parts[0] == "results":
+            started["replay_match"] = _launch_result(path.parent.parent, parts[2])
         done.update(run=run_id)
         await self.send(started)
         for i in range(0, len(frames), 120):
@@ -736,6 +930,22 @@ class ProgramTab:
                 }
             )
         await self.send(done)
+
+
+def _launch_result(folder: Path, launch: str) -> dict:
+    """What a replay of one launch of a saved match shows: the launch number, the match's
+    name and the missions that launch scored, from the match's result.json."""
+    n = launch.removeprefix("launch-")
+    out: dict = {"launch": n, "name": "", "missions": []}
+    try:
+        data = json.loads((folder / "result.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return out
+    out["name"] = str(data.get("name") or "")
+    for m in data.get("missions") or []:
+        if str(m.get("launch")) == n and m.get("points"):
+            out["missions"].append({"id": m.get("id"), "name": m.get("name"), "points": m["points"]})
+    return out
 
 
 def tab_for(sess) -> ProgramTab:

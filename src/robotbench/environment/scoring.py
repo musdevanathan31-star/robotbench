@@ -460,7 +460,19 @@ def summary(match: MatchScore) -> dict:
         "total": match.total,
         "missions": {m.id: m.points for m in match.missions},
         "list": [
-            {"id": m.id, "name": m.name, "points": m.points, "not_scored": m.not_scored}
+            {
+                "id": m.id,
+                "name": m.name,
+                "points": m.points,
+                "not_scored": m.not_scored,
+                "zeroed": m.zeroed,
+                # What each condition asks for and whether it was done, for the Program
+                # tab's score box.
+                "conditions": [
+                    {"text": c.text, "passed": c.passed, "points": c.points, "scored": c.scored}
+                    for c in m.conditions
+                ],
+            }
             for m in match.missions
         ],
     }

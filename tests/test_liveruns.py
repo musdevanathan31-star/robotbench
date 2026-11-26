@@ -283,7 +283,7 @@ def test_saved_run_has_glb_trace_and_result(compact, tmp_path):
     assert started["type"] == "run_started" and done["type"] == "run_done"
     assert len(frames) == len(run.frames)
     result = json.loads((folder / "result.json").read_text())
-    assert result["conditions"] == "Perfect conditions"
+    assert result["conditions"] == "No random changes"
 
 
 def test_start_position_moves_the_robot(compact):

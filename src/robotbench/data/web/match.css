@@ -167,3 +167,4 @@
 .rc-rows .seg { grid-row: 1 / span 3; grid-column: 2; }
 .rc-foot { padding: 8px 12px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; }
 .mt-setup [hidden] { display: none; }
+.mt-warn { color: var(--fail); white-space: normal; }

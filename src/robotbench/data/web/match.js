@@ -292,7 +292,8 @@ function setup() {
       };
       const pos = position(row.position);
       const sub = pos ? [pos.program || "No program", ...pos.attachments.map((a) => a.name)].join(", ") : "";
-      tr.append(el("td", { class: cells.has("pos") ? "bad-cell" : "" }, pick, sub ? el("div", { class: "mt-sub", text: sub, title: sub }) : null));
+      const warn = pos && pos.warning ? el("div", { class: "mt-sub mt-warn", text: pos.warning, title: pos.warning }) : null;
+      tr.append(el("td", { class: cells.has("pos") ? "bad-cell" : "" }, pick, sub ? el("div", { class: "mt-sub", text: sub, title: [sub, pos.place].filter(Boolean).join(". ") }) : null, warn));
       // Comes back to
       const back = el("select", { id: `mt-back-${i}`, "aria-label": `Launch ${n} comes back to` });
       for (const h of info?.homes || []) back.append(el("option", { value: h.id, text: h.name }));

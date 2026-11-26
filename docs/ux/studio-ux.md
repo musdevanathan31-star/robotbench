@@ -550,6 +550,22 @@ The student uses the Field tab to put the robot on the field, check it against t
 
 After a wall button, the robot can still slide along the wall with the arrow keys, and the heading stays square.
 
+#### Move robot, as built in the Program tab
+
+Until Field setup ships, placing happens on the Program tab's field. While no run is on screen, a bar over the bottom of the field says where the robot is in the words of the mission handouts: "5 cm from the bottom wall, 10 cm from the red line. Facing along the wall." Both distances are whole centimeters from the robot's nearest edge, attachments included. "Move robot" switches to a flat top view of the launch area and shows:
+
+| Control | What it does |
+|---|---|
+| Drag the robot | Moves it. It stops where it first touches a wall or a mission model |
+| Round handle in front of the robot | Turns it about the point between the drive wheels |
+| "Bottom wall", "Red line" (or "Blue line") boxes in cm, with arrow buttons | Typing 6 puts the nearest edge 6 cm away. The arrows move 1 cm the way they point in the top view |
+| "Turned" box in degrees, with 1° and 15° turn buttons | Degrees to the left of facing along the wall. Turning keeps both distances |
+| "Push to the bottom wall", "Push back to the red line" | Square the robot and slide it to the wall, or slide it along the wall onto the line |
+| "Save as start position" | Name, launch area and program. The attachments on the robot are kept |
+| "Done" | Back to the view from before |
+
+Dashed rulers with cm labels run from the robot's edges to the wall and the line. A robot inside a wall or a model shows "The robot is in the bottom wall. Move it up 9 cm." and Run waits. A robot partly out of the launch area shows "The back of the robot is 5 cm past the red line. Move it back into the launch area." or "The fork is 8 cm past the curved line of the launch area. Move it back toward the corner." Run still works, and the warning also shows in the Start list and under the match plan row.
+
 #### Launch checks
 
 The right panel lists the launch rule and two app checks with "OK" or a problem:

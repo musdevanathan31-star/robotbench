@@ -64,7 +64,7 @@ def test_a_robot_in_the_south_wall_says_which_wall_and_how_far():
 
     found = placement.problems(_robot(ROBOT), _field(), Start(300, 78, 0))
     assert [p.text(NAMES) for p in found] == [
-        "The robot is inside the south wall. Move it 12 mm away."
+        "The robot is in the bottom wall. Move it up 2 cm."
     ]
 
 
@@ -75,7 +75,7 @@ def test_an_attachment_in_a_mission_model_names_both():
     fld = _field([("m01", 600, 400, 30)])
     found = placement.problems(_robot(ROBOT), fld, Start(400, 450, 0))
     assert [p.text(NAMES) for p in found] == [
-        "The push bar is inside M01 Drone Survey. Move it 30 mm away."
+        "The push bar is inside the M01 Drone Survey model. Move it 3 cm away."
     ]
     # A part higher than the model passes over it.
     high = _robot([(ROBOT[1][0], 90.0, 120.0, "attachment")])
@@ -189,7 +189,7 @@ def test_m01_start_is_clear_of_walls_and_models(m01):
     # 8 cm farther south the right side and the push bar are in the south wall.
     bad = field.start_from_mat(190, 60, 0, m01["ref"])
     texts = [p.text({"robot": "The robot", "attachment": "The push bar"}) for p in placement.problems(rob, fld, bad)]
-    assert texts and texts[0].endswith("is inside the south wall. Move it 32 mm away.")
+    assert texts and texts[0].endswith("is in the bottom wall. Move it up 4 cm.")
     # Pushed against the wall, the robot's right side is 0.5 mm from it.
     s, wall = placement.push_to_wall(rob, fld, m01["start"], m01["ref"])
     assert wall == "south" and placement.problems(rob, fld, s) == []
@@ -267,7 +267,8 @@ def test_program_tab_blocks_a_start_inside_the_wall(tmp_path, ldraw, monkeypatch
         ws.send_json(
             {"type": "start_set", "mat": "field", "mat_pose": {"x": 190, "y": y, "heading": 0}}
         )
-        return until(ws, pose)
+        # position_pick sends start_pose twice, so skip any left over from it.
+        return until(ws, lambda m: pose(m) and abs(m["mat_pose"]["y"] - y) < 0.5)
 
     with TestClient(app) as client, client.websocket_connect(f"/ws?p={tok}&tab=t1") as ws:
         until(ws, lambda m: m.get("type") == "project")
@@ -275,7 +276,7 @@ def test_program_tab_blocks_a_start_inside_the_wall(tmp_path, ldraw, monkeypatch
         m = until(ws, lambda m: pose(m) and m.get("position") == M01)
         assert m["blocked"] == []
         m = put(ws, 60)
-        assert m["blocked"] and "inside the south wall" in m["blocked"][0]
+        assert m["blocked"] and "in the bottom wall" in m["blocked"][0]
         ws.send_json(
             {
                 "type": "run_start",
@@ -286,7 +287,7 @@ def test_program_tab_blocks_a_start_inside_the_wall(tmp_path, ldraw, monkeypatch
             }
         )
         refused = until(ws, lambda m: m.get("type") == "run_refused")
-        assert "south wall" in refused["message"]
+        assert "bottom wall" in refused["message"]
         # A drag toward the wall stops where the robot touches it.
         assert put(ws, 200)["blocked"] == []
         ws.send_json({"type": "start_move", "to": {"x": 190, "y": 0, "heading": 0}})
