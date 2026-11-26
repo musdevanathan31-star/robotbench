@@ -316,6 +316,7 @@ def write_positions(root: Path, positions: list[dict]) -> None:
 
     y = YAML()
     y.default_flow_style = False
+    y.width = 4096  # one line per value, such as a place
     buf = io.StringIO()
     y.dump({"positions": positions}, buf)
     (Path(root) / "positions.yaml").write_text(buf.getvalue(), encoding="utf-8")

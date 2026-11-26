@@ -89,6 +89,10 @@ class MatchTab:
                         for f in plans.attachment_files(p)
                     ],
                     "program": p.get("program"),
+                    # From the Program tab: where the robot starts, and a warning when it
+                    # sticks out of the launch area.
+                    "place": p.get("place"),
+                    "warning": p.get("warning"),
                 }
                 for p in positions
             ],

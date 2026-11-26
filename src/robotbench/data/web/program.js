@@ -1598,6 +1598,8 @@ function setup() {
   function tickPlayback(now) {
     requestAnimationFrame(tickPlayback);
     placeLabels();
+    // Another tab may show the Build tab's model as it closes; the Program tab draws its own.
+    if (active && view.model && view.model.visible) view.model.visible = false;
     if (!run || !run.started) return;
     const frames = run.frames;
     const last = frames.length ? frames[frames.length - 1].t : 0;
@@ -1976,7 +1978,8 @@ function setup() {
       if (m.zeroed) {
         const li = document.createElement("li");
         li.className = "no";
-        li.textContent = m.zeroed;
+        // The rule's words without the model and body names in brackets.
+        li.textContent = m.zeroed.replace(/\s*\([^)]*\)/g, "").replace(/your equipment/g, "the robot or an attachment");
         sub.appendChild(li);
       }
       if (m.not_scored) {
