@@ -144,6 +144,7 @@ function setup() {
       captureBases();
       view.grid.visible = false;
     }
+    if (active && was) renderContext(); // the shell redrew the context bar
     if (active && !was) {
       field.visible = true;
       followBtn.hidden = pathBtn.hidden = false;
@@ -502,7 +503,8 @@ function setup() {
     switch (msg.type) {
       case "project":
         send({ type: "programs_list" });
-        send({ type: "start_get" });
+        // A tab restored at page load asked before the socket was open, so ask again.
+        send({ type: "start_get", robot: active || onField });
         break;
       case "scene":
       case "transforms":
