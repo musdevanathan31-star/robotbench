@@ -65,6 +65,4 @@ uv run python examples/fll/bioglow/field/make_field.py
 
 The top view takes about a minute to draw, and `--no-image` writes only `field.tdl.yaml`.
 
-`field.tdl.yaml` imports each model under a `field-` name. TDL import names are shared with the files they import, and `m12-forest-elder.tdl.yaml` and `m15-on-dock.tdl.yaml` import files named `tree` and `m15`, so plain names would load the wrong file or never finish.
-
 `technik render` and `technik validate` read `field.tdl.yaml`. Loading the whole field took more than 25 minutes on November 25, 2026, while each model loads alone in under 2 seconds. A field file with a few models loads in seconds and places every part within 0.001 LDU of its pose. Each model also carries the overlap and loop errors of its import (see `technik validate ../../../environments/bioglow-2026/models/m08-09.tdl.yaml`).

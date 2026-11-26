@@ -35,7 +35,11 @@ Each file uses the coordinates of `robot.tdl.yaml`: +X is the robot's front, -Y 
 | M14 Seeds of Renewal (40 points) | m14-seeds-of-renewal-b | Red pins, pushed in | Four-bar delivery linkage and loose spreader frame. Thin triangles and a wheel replace the plate wedge |
 | M15 Biocentric Architecture | m15-biocentric-architecture | Red pins, pushed in | Long arm on the lift arm base, hanging axle and passive slope |
 
-No video covers M10.
+M10 Fragile Microhabitats has no attachment and no mission page. It scores 20 points when the spider and snail habitats are still in their starting positions at the end of the match, so the robot only has to pass them without touching them. To see how close each route on the mission pages comes to them, run:
+
+```
+uv run python examples/fll/bioglow/handouts/check_routes.py --near m10-spider,m10-snail
+```
 
 ## Checks
 
