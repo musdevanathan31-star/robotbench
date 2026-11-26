@@ -292,9 +292,9 @@ def find_what_breaks(
         {
             "change": c.key,
             "name": c.name,
-            "text": f"{c.name}, waiting for physics"
+            "text": f"{c.name} doesn't do anything yet"
             if c.available
-            else f"{c.name}, not available yet",
+            else f"{c.name} isn't in the app yet",
         }
         for c in CHANGES
         if c.key not in keys
@@ -401,8 +401,6 @@ def _waiting(settings: Settings, spec=None) -> list[str]:
 
 def _notes(spec) -> list[str]:
     notes = []
-    if spec.attachments:
-        notes.append("Attachments are listed but not loaded yet. The run uses the model alone.")
     if spec.start.area:
         notes.append(
             f"The start area {spec.start.area} isn't checked yet. "

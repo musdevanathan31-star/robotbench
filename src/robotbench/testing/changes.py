@@ -105,7 +105,7 @@ CHANGES: tuple[Change, ...] = (
         # No measured backlash exists for LEGO gears (docs/research/backlash-slip-flex.md).
         # These ranges bracket the 0.1 mm placeholder in physics/world.py.
         {A_LITTLE: {"backlash_mm": [0.05, 0.10]}, A_LOT: {"backlash_mm": [0.20, 0.30]}},
-        {A_LITTLE: "0.05 to 0.1 mm per gear mesh", A_LOT: "0.2 to 0.3 mm per gear mesh"},
+        {A_LITTLE: "0.05 to 0.1 mm per gear", A_LOT: "0.2 to 0.3 mm per gear"},
     ),
     Change(
         "worn_tires",
@@ -313,7 +313,8 @@ def describe(key: str, values: dict) -> str:
         return (
             f"{name}, {abs(v['x_mm']):.1f} mm {'right' if v['x_mm'] >= 0 else 'left'}, "
             f"{abs(v['y_mm']):.1f} mm {'up' if v['y_mm'] >= 0 else 'down'}, "
-            f"{v['heading_deg']:+.1f} degrees"
+            f"turned {abs(v['heading_deg']):.1f} degrees "
+            f"{'left' if v['heading_deg'] >= 0 else 'right'}"
         )
     if key == "mission_models":
         return f"{name}, {len(v['models'])} models moved"
@@ -328,7 +329,7 @@ def describe(key: str, values: dict) -> str:
     if key == "low_battery":
         return f"{name}, motors at {v['level'] * 100:.0f}%"
     if key == "wobbly_gears":
-        return f"{name}, {v['backlash_mm']:.2f} mm per gear mesh"
+        return f"{name}, {v['backlash_mm']:.2f} mm of wiggle per gear"
     if key == "worn_tires":
         return f"{name}, tires {v['smaller'] * 100:.1f}% smaller"
     if key == "room_light":

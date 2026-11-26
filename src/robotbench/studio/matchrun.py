@@ -271,6 +271,7 @@ class LaunchRecord:
     token_lost: bool = False
     back_in: str | None = None
     events: list[str] = field(default_factory=list)  # event lines, "Hit M07 ... at 12.4 s"
+    start_problems: list[str] = field(default_factory=list)  # launch area checks that failed
     run: LaunchRun | None = None
 
 
@@ -474,12 +475,15 @@ class MatchRun:
             run.thread = threading.current_thread()
             threading.Thread(target=run._watchdog, daemon=True).start()
             run._main()
+            rec.start_problems = list(run.launch_problems)
             for text in run.launch_problems:
                 text = re.sub(r"\s*\(robot\)$", "", text)
                 self.notes.append(f"Launch {rec.n} started {text[0].lower()}{text[1:]}.")
             self.events += list(run.world.events) if run.world is not None else []
             with run.lock:
-                rec.events = [text for f in run.frames for _t, text in f.get("ev", ())]
+                rec.events = [
+                    plans.event_words(text) for f in run.frames for _t, text in f.get("ev", ())
+                ]
             rec.seconds = run.result.seconds if run.result else 0.0
             self.clock = min(self.length, self.clock + rec.seconds)
             robot_at = self._ending(rec, run)
@@ -539,6 +543,8 @@ class MatchRun:
 
     def body_label(self, name: str) -> str:
         """ "M04 katydid" for the body m04.katydid, the model's name for a whole model."""
+        if name.startswith("piece:"):
+            return "team piece " + name.split(":", 1)[1].replace("-", " ")
         m = self._model(name)
         if m is None:
             return name
@@ -563,7 +569,7 @@ class MatchRun:
             if piece.choices:
                 ch = piece.choices[int(rng.integers(len(piece.choices)))]
                 pose = tuple(float(v) for v in ch.at)
-                how = f"at {ch.name}"
+                how = f"went to {ch.name}"
             else:
                 x, y, h = w.pose_of(model)
                 r = float(piece.anywhere_mm or 0) * math.sqrt(float(rng.random()))
@@ -579,20 +585,19 @@ class MatchRun:
                     parts.append(f"moved {r:.0f} mm")
                 if abs(turn) >= 0.5:
                     parts.append(f"turned {abs(turn):.0f} degrees")
-                how = " and ".join(parts) or "at its usual spot"
+                how = " and ".join(parts) or "stayed at its usual spot"
             try:
                 w.move_body(name, pose, start=True)
             except (KeyError, ValueError):
                 fixed.append(self.body_label(name))
                 continue
-            moved.append(f"{self.body_label(name)} {how}")
-        if moved:
-            self.notes.append("The referee setup placed the " + _and(moved) + ".")
+            moved.append(f"Before the match, the {self.body_label(name)} {how}.")
+        self.notes += moved
         if fixed:
             one = len(fixed) == 1
             self.notes.append(
-                f"The simulation can't move the {_and(fixed)} on {'its' if one else 'their'} "
-                f"own yet, so {'it' if one else 'they'} started at the standard spot."
+                f"The app can't move the {_and(fixed)} on {'its' if one else 'their'} "
+                f"own yet, so {'it' if one else 'they'} started at the usual spot."
             )
 
     def _referee_takes(self, rec: LaunchRecord, w, touching: list[str]) -> None:
@@ -623,8 +628,8 @@ class MatchRun:
         if stuck:
             self.notes.append(
                 f"Launch {rec.n}: the robot held the {_and(stuck)} when it was interrupted. "
-                "The simulation can't take a piece that's part of a larger model off the "
-                "field, so it stayed."
+                "The app can't take a piece that's part of a larger model off the field yet, "
+                "so it stayed."
             )
 
     # scoring and the result ----------------------------------------------------------------
@@ -702,16 +707,28 @@ class MatchRun:
                     }
                 )
             missions.sort(key=lambda m: (m["points"] == 0, m["id"]))
+            try:
+                from robotbench.physics.fieldstate import field_events
+
+                plans.explain_missions(
+                    self.env,
+                    self._setup(),
+                    self.sim.world.field_state(),
+                    field_events(self.events),
+                    missions,
+                )
+            except Exception:  # the plain sentences are a convenience; the points stand
+                traceback.print_exc()
         variant = self.plan.variant or self.env.default_variant()
         vname = next((v.name for v in self.env.variants if v.id == variant), variant)
         notes = list(self.notes)
         if self.waiting:
-            notes.append(
-                "These random changes have no effect yet: " + ", ".join(self.waiting) + "."
-            )
+            one = len(self.waiting) == 1
+            notes.append(f"{_and(self.waiting)} {'doesn' if one else 'don'}'t do anything yet.")
         for n in self.env.rules.notes:
             notes.append(n)
-        conditions = "Random changes on" if self.random_on else "Perfect conditions"
+        conditions = "random changes on" if self.random_on else "no random changes"
+        vname = vname[:1].lower() + vname[1:] if vname else vname
         return {
             "result": 1,
             "plan": self.file,
@@ -723,9 +740,9 @@ class MatchRun:
                 for x in (
                     f"{self.env.season}",
                     vname,
-                    "Random referee setup"
+                    "models set up a little off"
                     if self.plan.referee == "random"
-                    else "Standard referee setup",
+                    else "models set up exactly",
                     conditions,
                 )
                 if x
@@ -755,6 +772,7 @@ class MatchRun:
                     "token_lost": r.token_lost,
                     "events": r.events,
                     "replay": f"launch-{r.n}" if r.run is not None and r.run.frames else None,
+                    "starts_outside": bool(r.start_problems),
                 }
                 for r in self.launches
             ],

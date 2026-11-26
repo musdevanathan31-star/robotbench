@@ -160,14 +160,20 @@ def test_tests_tab_lists_runs_and_saves_a_report(tmp_path, monkeypatch):
     assert [f["name"] for f in files] == ["broken.test.yaml", "line.test.yaml"]
     assert files[0]["error"] and files[1]["title"] == "Line follow on the oval"
     kinds = [m["type"] for m in sent]
-    assert kinds == ["tests", "test_started", "test_result", "test_result", "test_done", "tests"], (
-        sent[4]
-    )
+    assert kinds == [
+        "tests",
+        "test_started",
+        "test_result",
+        "test_result",
+        "test_done",
+        "tests",
+        "tests",
+    ], sent[4]
     assert sent[1]["total"] == 2
     done = sent[4]
-    assert done["summary"]["random"]["text"] == "0 of 1 passed"
-    assert (root / "reports" / done["folder"] / "report.json").is_file()
-    assert sent[5]["files"][1]["last"]["folder"] == done["folder"]
+    assert done["report"]["summary"]["random"]["text"] == "0 of 1 passed"
+    folder = sent[5]["files"][1]["last"]["folder"]
+    assert (root / "reports" / folder / "report.json").is_file()
 
 
 @pytest.mark.library
