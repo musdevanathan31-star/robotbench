@@ -510,13 +510,20 @@ def eval_run(
 @app.command()
 def studio(
     project: Annotated[Path | None, typer.Argument(help="Project folder to open")] = None,
-    port: Annotated[int, typer.Option(help="Port on 127.0.0.1")] = 8780,
+    port: Annotated[int, typer.Option(help="Port to listen on")] = 8780,
     no_browser: Annotated[bool, typer.Option("--no-browser", help="Don't open a browser")] = False,
+    host: Annotated[
+        str,
+        typer.Option(
+            help="Address to listen on. 0.0.0.0 serves other computers on the network, "
+            "with an access key in the printed link"
+        ),
+    ] = "127.0.0.1",
 ) -> None:
     """Start the studio app in the browser."""
     from technik.studio.server import run
 
-    run(project, port, not no_browser)
+    run(project, port, not no_browser, host)
 
 
 @spike_app.command("serve")
