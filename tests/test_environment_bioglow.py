@@ -99,7 +99,7 @@ def test_m01_drone_and_bonus(env):
     st.contacts.clear()
     assert points(env, st, "M01") == 20
     # Bonus: map flipped and the scan marker at least partly in the survey area.
-    move(st, "m01.lidar-map", 900, 300, rot=FLIPPED)
+    move(st, "m01-stand.lidar-map", 900, 300, rot=FLIPPED)
     move(st, "m01.scan-marker", 1095, 230)  # straddles the area's right corner
     assert points(env, st, "M01") == 30
     move(st, "m01.scan-marker", 1300, 230)
@@ -405,7 +405,7 @@ def test_full_field_total(env):
         move(st, b, 900 + len(b), 300)
     k = st.bodies["m04.katydid"]
     k.position = k.start_position = (150.0, 990.0, 10.0)
-    move(st, "m01.lidar-map", 900, 300, rot=FLIPPED)
+    move(st, "m01-stand.lidar-map", 900, 300, rot=FLIPPED)
     move(st, "m01.scan-marker", 1059, 220)
     st.joints.update(
         {
