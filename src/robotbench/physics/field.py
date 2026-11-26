@@ -362,8 +362,17 @@ def moving_only(mech, parts: list[str]):
             groups = groups | {b}
         elif b in groups and a in idle:
             groups = groups | {a}
-    keep = [j for j in mech.joints if mech.group_of[j.a] in groups or mech.group_of[j.b] in groups]
-    return dataclasses.replace(mech, joints=keep)
+    # Every other joint becomes a weld rather than going away. A moving part often hinges on
+    # a group whose own joints to the base aren't named, such as M03's flag on a two-part
+    # body. Dropping those joints cut the hinge's other side off from the base, so the body
+    # tree never reached the hinge and the flag was welded in place.
+    joints = [
+        j
+        if mech.group_of[j.a] in groups or mech.group_of[j.b] in groups
+        else dataclasses.replace(j, kind="fixed")
+        for j in mech.joints
+    ]
+    return dataclasses.replace(mech, joints=joints)
 
 
 def _footprint(asm, mech) -> np.ndarray:
