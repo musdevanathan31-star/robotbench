@@ -40,7 +40,7 @@ parts:
   bush_2: {part: bush, color: light-bluish-gray}
   bush_3: {part: bush, color: light-bluish-gray}
   bush_4: {part: bush, color: light-bluish-gray}
-  p54696p01_1: {part: ldraw:54696p01, color: light-bluish-gray}
+  spike_medium_motor_1: {part: spike-medium-motor, color: light-bluish-gray}
   beam_5_1: {part: beam-5, color: red}
   pin_friction_9: {part: pin-friction, color: black}
   pin_friction_10: {part: pin-friction, color: black}
@@ -92,8 +92,8 @@ connect:
   - {insert: pin_3_friction_9.b, into: beam_11_5.hole[2], at: 0.5, flip: true, angle: 187.181}
   - {insert: pin_friction_1.b, into: beam_11_1.hole[6], at: 0.5, flip: true}
   - {insert: pin_friction_2.b, into: beam_11_2.hole[6], at: 0.5, flip: true}
-  - {insert: pin_friction_5.a, into: p54696p01_1.hole[9], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_friction_6.a, into: p54696p01_1.hole[11], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_5.a, into: spike_medium_motor_1.bottom[2], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_6.a, into: spike_medium_motor_1.bottom[3], at: 0.5, flip: false, angle: 180}
   - {insert: pin_friction_3.b, into: beam_11_3.hole[6], at: 0.5, flip: true}
   - {insert: pin_friction_4.b, into: beam_11_4.hole[6], at: 0.5, flip: true}
   - {insert: pin_2.b, into: beam_7_3.hole[7], at: 0.5, flip: true, angle: 318.59}
@@ -101,8 +101,8 @@ connect:
   - {insert: pin_friction_16.a, into: beam_3_2.hole[2], at: 0.5, flip: true, angle: 277.181}
   - {insert: pin_with_hole_1.pin, into: beam_11_1.hole[11], at: 0.5, flip: true}
   - {insert: pin_with_hole_2.pin, into: beam_11_2.hole[11], at: 0.5, flip: true}
-  - {insert: pin_friction_9.b, into: p54696p01_1.hole[6], at: 0.5, flip: true, angle: 180}
-  - {insert: pin_friction_10.b, into: p54696p01_1.hole[8], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_9.b, into: spike_medium_motor_1.output_pin[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_10.b, into: spike_medium_motor_1.output_pin[3], at: 0.5, flip: true, angle: 180}
   - {insert: pin_with_hole_3.pin, into: beam_11_3.hole[11], at: 0.5, flip: true}
   - {insert: pin_with_hole_4.pin, into: beam_11_4.hole[11], at: 0.5, flip: true}
   - {insert: pin_1.a, into: beam_7_3.hole[1], at: 0.5, flip: true, angle: 318.59}

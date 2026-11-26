@@ -1,0 +1,15 @@
+tdl: 0.1
+name: connector block to straight beam with 2x pin, x-perp z-par
+# Cut from github-daewonlee81-glitch--mindstorms-cad/classes-robofest27-rf-robot-1.tdl.yaml.
+
+parts:
+  beam_13_2: {part: beam-13, color: medium-azure}
+  beam_3x3_block_1: {part: beam-3x3-block, color: black}
+  pin_friction_2_31: {part: pin-friction-2, color: black}
+  pin_friction_2_38: {part: pin-friction-2, color: black}
+
+connect:
+  - {insert: pin_friction_2_31.a, into: beam_13_2.hole[13], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_2_38.a, into: beam_13_2.hole[11], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_2_31.b, into: beam_3x3_block_1.hole[7], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_2_38.b, into: beam_3x3_block_1.hole[9], at: 0.5, flip: true, angle: 90}

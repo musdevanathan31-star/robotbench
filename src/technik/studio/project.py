@@ -68,6 +68,7 @@ STARTERS = {
 # rest comes from these folders under examples.
 BIOGLOW = "fll/bioglow"
 BIOGLOW_FIELD = "fll/bioglow/field"
+BIOGLOW_DOCKS = {"mine": "m13", "farm": "m14", "city": "m15"}
 
 
 class ProjectError(Exception):
@@ -108,6 +109,13 @@ class Project:
             return None
         p = Path(str(env)).expanduser()
         return p if p.is_absolute() else self.root / p
+
+    def docks(self) -> dict:
+        """The model the team puts on each dock, from project.yaml's ``docks``, such as
+        ``{mine: m13, farm: m14, city: m15}``. Docks it leaves out take the environment's
+        default."""
+        d = (self.settings or {}).get("docks")
+        return {str(k): str(v) for k, v in d.items()} if isinstance(d, dict) else {}
 
     def save_settings(self) -> None:
         _write_yaml(self.root / PROJECT_FILE, self.settings)
@@ -239,6 +247,10 @@ def _seed_bioglow(root: Path, settings: dict) -> None:
     write_positions(root, positions)
     settings["environment"] = str(field.resolve())
     settings["environment_version"] = "BIOGLOW 2026-27"
+    # The dock layout of the handouts and the team videos. The environment's defaults are
+    # the referee's starting choice, and with them the M14 and M15 runs drive to the wrong
+    # dock.
+    settings["docks"] = dict(BIOGLOW_DOCKS)
     first = positions[0] if positions else {}
     settings["last"] = {
         "start_position": first.get("name"),

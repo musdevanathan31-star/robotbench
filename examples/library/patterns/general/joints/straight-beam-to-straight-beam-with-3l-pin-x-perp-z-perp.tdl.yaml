@@ -1,0 +1,12 @@
+tdl: 0.1
+name: straight beam to straight beam with 3L pin, x-perp z-perp
+# Cut from github-kuboaki--spike_transporter/studio-spike-transporter-linemon.tdl.yaml.
+
+parts:
+  beam_11_2: {part: beam-11, color: magenta}
+  beam_3_1: {part: beam-3, color: yellow}
+  pin_3_friction_4: {part: pin-3-friction, color: blue}
+
+connect:
+  - {insert: pin_3_friction_4.c, into: beam_11_2.hole[1], at: 0.5, flip: false}
+  - {insert: pin_3_friction_4.b, into: beam_3_1.hole[1], at: 0.5, flip: false, angle: 90}

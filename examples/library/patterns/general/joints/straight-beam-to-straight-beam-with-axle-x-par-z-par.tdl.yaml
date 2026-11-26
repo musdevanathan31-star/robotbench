@@ -1,0 +1,12 @@
+tdl: 0.1
+name: straight beam to straight beam with axle, x-par z-par
+# Cut from github-martijas--fll-sim/apps-desktop-resources-missions-m12-post.tdl.yaml.
+
+parts:
+  beam_2_axle_1: {part: beam-2-axle, color: red}
+  axle_3_1: {part: axle-3, color: yellow}
+  beam_2_axle_2: {part: beam-2-axle, color: red}
+
+connect:
+  - {insert: axle_3_1.axle, into: beam_2_axle_1.hole[1], at: 2.5, flip: true, spin: 180}
+  - {insert: axle_3_1.axle, into: beam_2_axle_2.hole[1], at: 0.5, flip: true, spin: 180}

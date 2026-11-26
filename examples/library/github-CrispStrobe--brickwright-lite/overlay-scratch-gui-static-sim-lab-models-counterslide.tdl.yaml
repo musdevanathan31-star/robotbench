@@ -8,7 +8,7 @@ parts:
   pin_friction_3: {part: pin-friction, color: black}
   pin_friction_4: {part: pin-friction, color: black}
   p45601_1: {part: ldraw:45601, color: light-bluish-gray}
-  p54696p01_1: {part: ldraw:54696p01, color: light-bluish-gray}
+  spike_medium_motor_1: {part: spike-medium-motor, color: light-bluish-gray}
   pin_3_friction_1: {part: pin-3-friction, color: black}
   pin_3_friction_2: {part: pin-3-friction, color: black}
   pin_friction_5: {part: pin-friction, color: black}
@@ -47,14 +47,14 @@ parts:
   beam_L_3x5_1: {part: beam-L-3x5, color: orange}
   beam_L_3x5_2: {part: beam-L-3x5, color: orange}
 
-anchor: p54696p01_1
+anchor: spike_medium_motor_1
 
 connect:
-  - {insert: pin_friction_3.a, into: p54696p01_1.hole[19], at: 0.5, flip: false, angle: 270}
-  - {insert: pin_friction_4.a, into: p54696p01_1.hole[20], at: 0.5, flip: false, angle: 270}
-  - {insert: pin_friction_5.a, into: p54696p01_1.hole[11], at: 0.5, flip: false}
-  - {insert: pin_friction_6.a, into: p54696p01_1.hole[9], at: 0.5, flip: false}
-  - {insert: axle_3_1.axle, into: p54696p01_1.hole[7], at: 2.5, flip: true}
+  - {insert: pin_friction_3.a, into: spike_medium_motor_1.back[1], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_friction_4.a, into: spike_medium_motor_1.back[2], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_friction_5.a, into: spike_medium_motor_1.bottom[3], at: 0.5, flip: false}
+  - {insert: pin_friction_6.a, into: spike_medium_motor_1.bottom[2], at: 0.5, flip: false}
+  - {insert: axle_3_1.axle, into: spike_medium_motor_1.output, at: 2.5, flip: true}
   - {insert: pin_friction_3.b, into: beam_15_1.hole[13], at: 0.5, flip: true}
   - {insert: pin_friction_4.b, into: beam_15_1.hole[15], at: 0.5, flip: true}
   - {insert: pin_friction_5.b, into: beam_9_1.hole[2], at: 0.5, flip: false, angle: 2.045}
@@ -98,4 +98,4 @@ connect:
   - {place: pin_3_friction_14, pose: {pos: [-6.678, 1.75, -1], rot: [-0, -90, 0]}}
   - {place: beam_L_3x5_1, pose: {pos: [6.678, -1.75, -2], rot: [-90, -0, 90]}}
   - {place: beam_L_3x5_2, pose: {pos: [-6.678, 1.75, -2], rot: [-90, -0, -90]}}
-  - {place: p54696p01_1, pose: {pos: [0, 0, 4], rot: [90, -0, -90]}}
+  - {place: spike_medium_motor_1, pose: {pos: [0, 0, 4], rot: [90, -0, -90]}}

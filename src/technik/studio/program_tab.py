@@ -347,7 +347,7 @@ class ProgramTab:
         folder = self.environment_path()
         if folder is None:
             return None
-        info = field.read_field(folder)
+        info = field.read_field(folder, self.sess.project.docks())
         key = str(info.mat_image)
         if self._field_mat is None or self._field_mat[0] != key:
             self._field_mat = (key, field.physics_mat(info))

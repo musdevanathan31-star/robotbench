@@ -1,0 +1,12 @@
+tdl: 0.1
+name: straight beam to straight beam with pin, x-perp z-perp
+# Cut from github-tools-for-fll--VirtualSpike/models-2025-eastdock.tdl.yaml.
+
+parts:
+  beam_13_1: {part: beam-13, color: black}
+  beam_9_2: {part: beam-9, color: black}
+  pin_friction_12: {part: pin-friction, color: black}
+
+connect:
+  - {insert: pin_friction_12.a, into: beam_9_2.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_12.b, into: beam_13_1.hole[13], at: 0.5, flip: false, angle: 180}

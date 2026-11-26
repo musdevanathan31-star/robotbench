@@ -8,6 +8,10 @@ import { BuildUI } from "./builder.js";
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const token = params.get("p");
+// Server mode: the page is opened from another computer, so it never asks for a folder on
+// the server. The server sets data-server on <body>.
+const serverMode = document.body.dataset.server === "1";
+document.body.classList.toggle("server", serverMode);
 
 // Timing marks for the load and edit measurements (scripts/studio_timing.py reads them).
 window.studioTiming = { sceneShownMs: null, partsLoaded: 0, edits: [] };
@@ -61,7 +65,10 @@ async function startScreen() {
     return;
   }
   const form = $("new-form");
-  form.parent.value = storeGet("studio:parent", info.default_parent);
+  form.parent.value = serverMode ? "" : storeGet("studio:parent", info.default_parent);
+  const showParent = () => ($("new-parent-text").textContent = form.parent.value);
+  showParent();
+  form.parent.oninput = showParent;
   $("starters").innerHTML = "";
   info.starters.forEach((s, i) => {
     const l = document.createElement("label");
@@ -71,7 +78,7 @@ async function startScreen() {
   form.onsubmit = async (e) => {
     e.preventDefault();
     $("new-error").textContent = "";
-    storeSet("studio:parent", form.parent.value);
+    if (!serverMode) storeSet("studio:parent", form.parent.value);
     const res = await post("/api/new", {
       name: form.name.value, parent: form.parent.value, robot: form.robot.value, make_parent: true,
     });
@@ -79,7 +86,8 @@ async function startScreen() {
     else location.href = "/?p=" + res.token;
   };
   const open = $("open-form");
-  open.onsubmit = async (e) => {
+  if (serverMode) open.closest("details").remove();
+  else open.onsubmit = async (e) => {
     e.preventDefault();
     $("open-error").textContent = "";
     const res = await post("/api/open", { path: open.path.value });
@@ -89,7 +97,7 @@ async function startScreen() {
   const list = $("recent");
   list.innerHTML = "";
   if (!info.recent.length) {
-    list.innerHTML = `<li class="row"><span class="muted">No projects yet. Click New project and pick the Advanced Driving Base to start with a robot that's already built.</span></li>`;
+    list.innerHTML = `<li class="row"><span class="muted">No projects yet. Make one with New project.</span></li>`;
   }
   for (const r of info.recent) {
     const li = document.createElement("li");
@@ -97,15 +105,20 @@ async function startScreen() {
     const when = new Date(r.opened * 1000).toLocaleString();
     li.innerHTML = `<span><b></b><br><span class="muted"></span></span>`;
     li.querySelector("b").textContent = r.name;
-    li.querySelector(".muted").textContent = r.found ? `${r.path}, last opened ${when}` : `${r.path}. Folder not found`;
-    const rm = document.createElement("button");
-    rm.textContent = "Remove from list";
-    rm.onclick = async (e) => {
-      e.stopPropagation();
-      await post("/api/forget", { path: r.path });
-      startScreen();
-    };
-    li.appendChild(rm);
+    // In server mode the folder path means nothing to the person at the Chromebook.
+    li.querySelector(".muted").textContent = serverMode ? `Changed ${when}`
+      : r.found ? `${r.path}, opened ${when}` : `${r.path}. Folder not found`;
+    if (!serverMode) {
+      const rm = document.createElement("button");
+      rm.textContent = "Remove";
+      rm.title = "Remove from this list. The folder stays.";
+      rm.onclick = async (e) => {
+        e.stopPropagation();
+        await post("/api/forget", { path: r.path });
+        startScreen();
+      };
+      li.appendChild(rm);
+    }
     if (r.found) li.onclick = () => (location.href = "/?p=" + r.token);
     list.appendChild(li);
   }
@@ -144,7 +157,10 @@ class View {
     this.framed = false;
     this.renderer.domElement.addEventListener("dblclick", (e) => this.centerOn(e));
     new ResizeObserver(() => this.resize()).observe(el);
-    document.querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => this.preset(b.dataset.view)));
+    document.querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => {
+      $("view-list").hidden = true;
+      this.preset(b.dataset.view);
+    }));
     this.renderer.setAnimationLoop(() => {
       this.controls.update();
       this.renderer.render(this.scene, this.camera);
@@ -272,13 +288,22 @@ class View {
 
 // --- project screen -------------------------------------------------------------------
 
-const CONTEXT = {
-  build: null,
-  field: [["Environment", "None"]],
-  program: [["Start position", "Where you left it"], ["Program", "None"], ["Environment", "None"]],
-  match: [["Match plan", "None"], ["Environment", "None"]],
-  tests: [["Environment", "None"]],
-};
+const AREAS = ["program", "build", "tests", "match"];
+
+// A menu button and its list: click toggles, a click anywhere else closes it.
+function menuButton(button, list, onOpen) {
+  button.onclick = (e) => {
+    e.stopPropagation();
+    list.hidden = !list.hidden;
+    button.setAttribute("aria-expanded", String(!list.hidden));
+    if (!list.hidden && onOpen) onOpen();
+  };
+  document.addEventListener("click", (e) => {
+    if (list.hidden || list.contains(e.target) && e.target.closest("[aria-pressed]")) return;
+    list.hidden = true;
+    button.setAttribute("aria-expanded", "false");
+  });
+}
 
 function projectScreen() {
   $("project").hidden = false;
@@ -302,26 +327,25 @@ function projectScreen() {
   });
 
   // program.js and later areas reach the view, the socket and every message through this.
-  const studio = (window.studio = { THREE, view, token, send: (m) => send(m), handlers: [], onTab: [], isOwner: () => owner });
+  // The simulator state shows only when it isn't ready, so the top bar stays short.
+  function simState(state) {
+    const el = $("sim-state");
+    el.hidden = state === "ready";
+    el.innerHTML = `<span class="filled"></span>${state === "busy" ? "Simulator busy" : state === "stopped" ? "Simulator stopped" : "Simulator ready"}`;
+  }
+  const studio = (window.studio = {
+    THREE, view, token, serverMode, menuButton, simState,
+    send: (m) => send(m), handlers: [], onTab: [], isOwner: () => owner,
+  });
+  menuButton($("view-button"), $("view-list"));
 
-  // Tabs and context bar.
+  // Tabs. The Field tab of earlier versions is part of the Program tab now.
   function showTab(name) {
-    const slot = { program: $("program-view"), field: $("field-view") }[name] || $("build-view");
+    if (!AREAS.includes(name)) name = "program";
+    const slot = name === "program" ? $("program-view") : $("build-view");
     if (slot && $("view3d").parentElement !== slot) slot.appendChild($("view3d"));
     document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
-    for (const n of Object.keys(CONTEXT)) $("area-" + n).hidden = n !== name;
-    const ctx = $("context");
-    const items = CONTEXT[name];
-    ctx.hidden = !items;
-    $("work").classList.toggle("noctx", !items);
-    ctx.innerHTML = "";
-    for (const [label, value] of items || []) {
-      const l = document.createElement("label");
-      l.innerHTML = `<span></span><select disabled><option></option></select>`;
-      l.querySelector("span").textContent = label;
-      l.querySelector("option").textContent = value;
-      ctx.appendChild(l);
-    }
+    for (const n of AREAS) $("area-" + n).hidden = n !== name;
     if (name === "build") {
       view.resize();
       editor.refresh();
@@ -337,7 +361,8 @@ function projectScreen() {
     document.querySelectorAll("[data-ptab]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
     document.querySelectorAll("[data-pbody]").forEach((x) => (x.hidden = x.dataset.pbody !== b.dataset.ptab));
   }));
-  showTab(storeGet("studio:tab:" + token, "build"));
+  showTab(storeGet("studio:tab:" + token, "program"));
+  menuButton($("tb-more"), $("tb-more-list"));
   const build = new BuildUI({
     view, editor, setText, setStatus,
     send: (m) => send(m),
@@ -352,17 +377,15 @@ function projectScreen() {
 
   // Project menu.
   const menu = $("project-menu");
-  $("project-button").onclick = () => {
-    menu.hidden = !menu.hidden;
-    $("project-button").setAttribute("aria-expanded", String(!menu.hidden));
-  };
+  menuButton($("project-button"), menu);
   menu.onclick = (e) => {
     const go = e.target.dataset.go;
+    if (!go) return;
     menu.hidden = true;
     if (go === "folder") setStatus($("project-name").title);
-    else if (go) location.href = "/";
+    else location.href = "/";
   };
-  $("close-project").onclick = () => (location.href = "/");
+  if (serverMode) menu.querySelector('[data-go="folder"]').remove();
 
   // Save state.
   function unsavedCount() {
@@ -512,7 +535,7 @@ function projectScreen() {
         $("locked").hidden = true;
         $("work").hidden = false;
         $("project-name").textContent = msg.name;
-        $("project-name").title = msg.root;
+        $("project-name").title = serverMode ? msg.name : msg.root;
         document.title = `${msg.name} - [App name]`;
         const pick = $("file-picker");
         pick.innerHTML = "";
@@ -611,7 +634,7 @@ function projectScreen() {
     ws.onopen = () => {
       connected = true;
       $("offline").hidden = true;
-      $("sim-state").innerHTML = `<span class="filled"></span>Simulator ready`;
+      simState("ready");
       showSaveState();
     };
     ws.onmessage = (e) => onMessage(JSON.parse(e.data));
@@ -620,7 +643,7 @@ function projectScreen() {
       owner = false;
       $("offline").hidden = false;
       $("file-picker").disabled = true;
-      $("sim-state").innerHTML = `<span class="filled"></span>Simulator stopped`;
+      simState("stopped");
       showSaveState();
       retry = setTimeout(connect, 3000);
     };

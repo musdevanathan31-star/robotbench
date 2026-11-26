@@ -44,6 +44,8 @@ After the change, a sweep of 126 files found E401 only where a loop really doesn
 
 ## 2. Smooth motor target and tire turning friction
 
+Done on November 25, 2026. A 1 m drive on the compact base now covers 995 to 996 mm at 250, 500 and 1000 deg/s, and a spin turn worked out for 360° turns 340°. The one-wheel test runs at 1000 deg/s with 10000 deg/s² acceleration, where a tire at 75% grip ends the robot 49 mm left of the line.
+
 A 1 m drive at 500 deg/s on the compact base covers 928 mm. The motor turns exactly 2046°, so the loss is at the tire. It grows by about 15 mm per second of driving at any speed (879 mm at 250 deg/s, 971 mm at 1000 deg/s).
 
 `MujocoWorld.step` (`physics/world.py:797-812`) holds each motor target for all ten 1 ms substeps, and the hub moves the target once per 10 ms tick (`spike/hub.py:292`). At 500 deg/s the target jumps 5° per tick, the PD controller saturates at 0.15 N·m, wheel speed swings between 436 and 594 deg/s, the tire load swings between 0 and 10.9 N, and the caster lifts on every tick. The tires slip on each kick.
@@ -94,13 +96,21 @@ Tests:
 
 ### Two motors driving one part (E402)
 
+Done on November 25, 2026. Repeat-5-times and place-your-order now validate with no E402.
+
 `_motor_can_turn` (`tdl/check.py:133-152`) holds the motor housing still (`:144`) on top of holding the ground. When the ground is on the motor's output side, or the housing hangs from its own output, that freezes the joint. In repeat-5-times the anchor sits in the motors' output group, and both housings connect to it only through the motor joints. In place-your-order, `motor_high`'s housing hangs from its own output.
 
 The fix finds the bodies the housing reaches without crossing this motor's joint. If the ground is among them, the housing isn't held. Otherwise the housing is held only when nothing but pins and axles hangs on it. A trial patch cleared all 3 false E402s in the SPIKE examples, changed no other motor, and kept the existing E402 test case firing. The fix can miss one real case: a locked gear train driven by a motor that carries parts on its housing and hangs from its own output.
 
 ### Bricks stacked on one axle (E302)
 
+Done on November 25, 2026, with a smaller change than the one below. The station check leaves out the part of a hole that runs through the part's own stud layer, split evenly between the two ends, so the check stays before placement.
+
 E302 is checked in `_occupancy` (`tdl/assemble.py:1124-1160`) before placement, from stations alone. The axle hole of `brick-2x4-axle-holes` is 28 LDU long and reaches into the 4 LDU stud layer, so two stacked bricks on one axle overlap by 0.1 stud. The fix moves the check after placement and loop closure, computes each hole's span from world positions, and ignores the part of a hole that lies in the part's stud layer. The old station check stays for parts that aren't placed. E302 then appears after E401 in the diagnostics.
+
+### Import names shared across files
+
+Import names live in one table for the whole document (`_st_use` looks them up in `doc.subassemblies`), so a name declared inside an imported file can clash with one in the file that imports it. In the BIOGLOW field, `models/m15-on-dock.tdl.yaml` imports `m15.tdl.yaml` as `m15`, and a field file that imports `m15-on-dock` as `m15` recurses until Python raises RecursionError. `m12-forest-elder` imports `tree` and `post`, so a field that also uses `tree` for another model loads the wrong one inside M12. The fix scopes each import name to the file that declares it, in `parse.py` and `assemble.py`. The Bioglow session's `make_field.py` works around it with `field-` prefixed names until then.
 
 ### Rack and pinion
 
@@ -265,12 +275,14 @@ Tests:
 
 The test runner's adapter, owned by the app session, has to pass the seed and the drawn values through to the hub.
 
-## Decisions needed
+## Decisions
 
-- The stuck rule in step 9 adds a heading change under 5° to the requirement's definition, so a spin turn in place isn't reported as stuck.
-- Sleep in step 6 needs a higher MuJoCo minimum in `pyproject.toml`.
-- Step 3 adds `threadpoolctl` as a dependency.
-- Step 2 changes the numbers in the "One wheel slips more" check, which lives in the app session's requirements file.
+Sri made these on November 25, 2026:
+
+- Stuck detection in step 9 also requires a heading change under 5°, so a spin turn in place isn't reported as stuck. A robot pinned at one corner and pivoting against a wall isn't reported either.
+- `pyproject.toml` raises the MuJoCo minimum to 4.0 for sleep in step 6.
+- Step 3 adds `threadpoolctl` and limits BLAS to one thread inside the solver.
+- The "One wheel slips more" check runs at 10000 deg/s² acceleration after step 2, where a tire at 75% grip turns the robot measurably over 1 m.
 
 ## Work for other sessions
 

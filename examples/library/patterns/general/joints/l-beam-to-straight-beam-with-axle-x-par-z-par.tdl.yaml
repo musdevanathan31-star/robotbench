@@ -1,0 +1,12 @@
+tdl: 0.1
+name: L beam to straight beam with axle, x-par z-par
+# Cut from github-tools-for-fll--VirtualSpike/models-2025-whale.tdl.yaml.
+
+parts:
+  beam_3_1: {part: beam-3, color: yellow}
+  axle_4_1: {part: axle-4, color: yellow}
+  beam_L_2x4_4: {part: beam-L-2x4, color: yellow}
+
+connect:
+  - {insert: axle_4_1.axle, into: beam_L_2x4_4.hole[1], at: 3.5, flip: true, spin: 90}
+  - {insert: axle_4_1.axle, into: beam_3_1.hole[1], at: 1.5, flip: false, angle: 270}

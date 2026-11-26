@@ -1,0 +1,15 @@
+tdl: 0.1
+name: medium motor to straight beam with 2x pin, x-perp z-perp
+# Cut from brickhub/45678-compact-robot-base-for-fll-super-powered.tdl.yaml.
+
+parts:
+  spike_medium_motor_1: {part: spike-medium-motor, color: white}
+  beam_11_1: {part: beam-11, color: magenta}
+  pin_friction_10: {part: pin-friction, color: black}
+  pin_friction_9: {part: pin-friction, color: black}
+
+connect:
+  - {insert: pin_friction_9.a, into: spike_medium_motor_1.left[2], at: 0.5, flip: false}
+  - {insert: pin_friction_10.a, into: spike_medium_motor_1.left[1], at: 0.5, flip: false}
+  - {insert: pin_friction_9.b, into: beam_11_1.hole[9], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_10.b, into: beam_11_1.hole[11], at: 0.5, flip: true, angle: 270}

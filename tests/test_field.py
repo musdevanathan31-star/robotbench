@@ -20,13 +20,13 @@ from hub import port
 import motor_pair, runloop
 async def main():
     motor_pair.pair(motor_pair.PAIR_1, port.A, port.{right})
-    motor_pair.move(motor_pair.PAIR_1, 0, velocity={speed})
+    motor_pair.move(motor_pair.PAIR_1, 0, velocity={speed}, acceleration={accel})
     await runloop.sleep_ms({ms})
 runloop.run(main())
 """
 
 
-def _drive(world, speed: int, ms: int, right: str = "B", on_tick=None):
+def _drive(world, speed: int, ms: int, right: str = "B", on_tick=None, accel: int = 1000):
     from technik.spike.hub import VirtualHub
     from technik.spike.runner import run_program
 
@@ -39,7 +39,9 @@ def _drive(world, speed: int, ms: int, right: str = "B", on_tick=None):
             on_tick(hub)
 
         hub.tick = traced
-    run_program(DRIVE.format(right=right, speed=speed, ms=ms), hub, seconds=ms / 1000, settle=0)
+    run_program(
+        DRIVE.format(right=right, speed=speed, ms=ms, accel=accel), hub, seconds=ms / 1000, settle=0
+    )
     return hub
 
 
@@ -191,9 +193,11 @@ def test_reset_is_fast_and_replay_is_exact(compact):
 
 @pytest.mark.library
 def test_one_wheel_slips_more(compact):
-    """With the left tire at 75% of the right tire's grip, a straight 1 m drive at
-    500 deg/s ends to the left of the line. The compact base drives toward -y as built,
-    so heading 90 drives it along +x with its left side toward +y."""
+    """With the left tire at 75% of the right tire's grip, a hard start (10000 deg/s²)
+    and a 1000 deg/s drive end to the left of the line. A tire only slips where the drive
+    asks for more grip than it has, so at the default 1000 deg/s² the two tires don't
+    differ. The compact base drives toward -y as built, so heading 90 drives it along +x
+    with its left side toward +y."""
     from technik.physics.world import Realism
 
     w = compact
@@ -201,7 +205,7 @@ def test_one_wheel_slips_more(compact):
     for left in (1.0, 0.75):
         w.base = Realism(tire_mu_each={"wheel_left": 0.85 * left})
         w.reset(0, start=(300, 600, 90))
-        _drive(w, 500, int(1000 / (math.pi * 56) * 360 / 500 * 1000))
+        _drive(w, 1000, int(1000 / (math.pi * 56) * 360), accel=10000)
         ends[left] = w.pose_of()
     w.base = Realism()
     w.reset(0)

@@ -3,10 +3,12 @@
 The wireframe sheet (refs/fll-bioglow/fll-challenge-bioglow-wireframe-grid.pdf, page 2) prints the
 outline of every mission model's base and its Dual Lock squares. This script takes the outline of
 the parts that touch the floor, and searches positions and headings for the one where the outline
-lies closest to the printed lines. The result uses the pose convention of environment.yaml.
+lies closest to the printed lines. The result uses the pose convention of
+examples/environments/bioglow-2026/environment.yaml, and a model path is relative to that folder's
+models/ unless it's absolute.
 
-    uv run python examples/fll/bioglow/field/fit_poses.py models/m02.tdl.yaml --near 636,540
-    uv run python examples/fll/bioglow/field/fit_poses.py models/m10b.tdl.yaml --near 1039,720 --u-below -80
+    uv run --with pypdfium2 python examples/fll/bioglow/field/fit_poses.py m02.tdl.yaml --near 636,540
+    uv run --with pypdfium2 python examples/fll/bioglow/field/fit_poses.py m10b.tdl.yaml --near 1039,720 --window 30 --u-below -80
 
 --near is where the center of the floor outline should be, within --window mm. --u-below keeps only
 outline points with model x (LDraw X times 0.4) below a value, for a model whose floor outline is
@@ -30,6 +32,7 @@ from technik.tdl.assemble import load
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 WIREFRAME = REPO / "refs/fll-bioglow/fll-challenge-bioglow-wireframe-grid.pdf"
+MODELS = REPO / "examples/environments/bioglow-2026/models"
 MAT_W, MAT_H = 2000.0, 1143.0
 LDU = 0.4
 
@@ -126,12 +129,12 @@ def fit(pts: np.ndarray, near: tuple[float, float], window: float = 60) -> tuple
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="Fit a model's pose to the BIOGLOW wireframe.")
-    ap.add_argument("model", type=Path, help="TDL file, relative to this folder or absolute")
+    ap.add_argument("model", type=Path, help="TDL file, relative to the environment's models/ or absolute")
     ap.add_argument("--near", required=True, help="x,y in mat mm of the floor outline's center")
     ap.add_argument("--window", type=float, default=60, help="search half-width in mm")
     ap.add_argument("--u-below", type=float, help="keep outline points with u below this (mm)")
     args = ap.parse_args()
-    model = args.model if args.model.is_absolute() else HERE / args.model
+    model = args.model if args.model.is_absolute() else MODELS / args.model
     pts = floor_outline(model)
     if args.u_below is not None:
         pts = pts[pts[:, 0] < args.u_below]

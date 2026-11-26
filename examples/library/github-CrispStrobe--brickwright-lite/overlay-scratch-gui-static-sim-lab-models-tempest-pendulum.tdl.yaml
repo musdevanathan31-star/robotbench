@@ -40,7 +40,7 @@ parts:
   pin_3_friction_6: {part: pin-3-friction, color: blue}
   pin_friction_14: {part: pin-friction, color: black}
   p45601_1: {part: ldraw:45601, color: white}
-  p54696p01_1: {part: ldraw:54696p01, color: light-bluish-gray}
+  spike_medium_motor_1: {part: spike-medium-motor, color: light-bluish-gray}
   beam_9_1: {part: beam-9, color: orange}
   pin_3_friction_7: {part: pin-3-friction, color: black}
   pin_3_friction_8: {part: pin-3-friction, color: black}
@@ -146,5 +146,5 @@ connect:
   - {place: pin_3_friction_6, pose: {pos: [7, 26, 19], rot: [180, -0, 90]}}
   - {place: pin_friction_14, pose: {pos: [5, 26.5, 9], rot: [180, -0, 90]}}
   - {place: p45601_1, pose: {pos: [4, 25.5, 14], rot: [0, -0, 0]}}
-  - {place: p54696p01_1, pose: {pos: [0, 0, 3], rot: [90, -0, 180]}}
+  - {place: spike_medium_motor_1, pose: {pos: [0, 0, 3], rot: [90, -0, 180]}}
   - {place: axle_7_1, pose: {pos: [-0.866, 11.905, -4.5], rot: [-90, -90, 0]}}

@@ -1,9 +1,11 @@
 """The FLL field for the studio: the table, the mat, the areas and the mission models.
 
-The field is read from an environment folder in the format of ``examples/fll/bioglow/field``
-(see its README): ``environment.yaml`` gives the table, the mat, the launch and home areas and
-a pose ``at: [x, y, heading]`` for each mission model file. The pose puts the model's TDL
-origin at (x, y) mm on the mat, with LDraw +X east, +Z north and -Y up at heading 0, and
+The field is read from an environment folder through ``technik.physics.field_env``, in the
+format of ``examples/environments/bioglow-2026`` (older folders in the format of
+``examples/fll/bioglow/field`` are still read): ``environment.yaml`` gives the table, the
+mat, the launch and home areas and a pose ``at: [x, y, heading]`` for each mission model
+file. The pose puts the model's TDL origin at (x, y) mm on the mat, with LDraw +X east, +Z
+north and -Y up at heading 0, and
 heading turning counterclockwise seen from above. Interchangeable models sit on docks.
 
 Coordinates in the studio use the mat's south-west corner as the origin:
@@ -53,11 +55,11 @@ class FieldInfo:
     mat_image: Path | None
     areas: dict = field(default_factory=dict)  # name -> area spec from environment.yaml
     models: list = field(default_factory=list)  # (id, file, [x, y, heading])
-    # The folder technik.environment and FieldWorld read, when there is one. Its models
-    # replace the ones in this folder's environment.yaml, so the field on screen is the
-    # field the physics simulates.
+    docks: dict = field(default_factory=dict)  # dock id -> model id, as the project chose
+    # The folder technik.environment and FieldWorld read. For a folder in the older format
+    # it's another folder, and its models replace the ones in this folder's environment.yaml,
+    # so the field on screen is the field the physics simulates.
     physics: Path | None = None
-    docks: dict = field(default_factory=dict)  # dock id -> model id, for the physics field
 
     @property
     def walls_mm(self) -> tuple[float, float, float, float]:
@@ -95,7 +97,7 @@ def _season(f: Path) -> str | None:
         data = YAML(typ="safe").load(f.read_text(encoding="utf-8")) or {}
     except Exception:  # an unreadable file has no season
         return None
-    s = data.get("season")
+    s = data.get("season") if isinstance(data, dict) else None
     return str(s) if s else None
 
 
@@ -112,11 +114,10 @@ def _loads(folder: Path) -> bool:
 def physics_folder(path: str | Path) -> Path | None:
     """The environment folder FieldWorld and the scoring read for a project's environment.
 
-    That's the folder itself when technik.environment can read it. The studio's older field
-    format (``examples/fll/bioglow/field``) can't be read that way, and its models and poses
-    were merged into ``examples/environments/bioglow-2026``. So for a folder in the older
-    format, this returns the folder in ``examples/environments`` with the same season, or
-    None if there isn't one.
+    That's the folder itself when technik.environment can read it. The older format of
+    ``examples/fll/bioglow/field`` can't be read that way, and its models and poses were
+    merged into ``examples/environments/bioglow-2026``. So for a folder in the older format,
+    this returns the folder in ``examples/environments`` with the same season, or None.
     """
     f = environment_file(path)
     if f is None:
@@ -140,10 +141,10 @@ def physics_folder(path: str | Path) -> Path | None:
 
 
 def project_docks(settings: dict | None, folder: str | Path | None) -> dict | None:
-    """The project's dock choice (dock id -> model id): ``docks`` or ``match: docks`` in
-    project.yaml, or the season's team choice in ``SEASON_DOCKS``, or None."""
-    settings = settings or {}
-    docks = settings.get("docks") or (settings.get("match") or {}).get("docks")
+    """The project's dock choice (dock id -> model id): ``docks`` in project.yaml, or the
+    season's team choice in ``SEASON_DOCKS`` for a project made before that setting, or
+    None."""
+    docks = (settings or {}).get("docks")
     if isinstance(docks, dict) and docks:
         return {str(k): str(v) for k, v in docks.items()}
     f = environment_file(folder) if folder is not None else None
@@ -158,7 +159,7 @@ def match_setup(physics: Path, docks: dict | None):
     from technik.environment.state import MatchSetup
 
     env = load(physics).env
-    merged = env.default_docks() | dict(docks or {})
+    merged = env.default_docks() | {str(k): str(v) for k, v in (docks or {}).items()}
     return MatchSetup(docks=merged, variant=env.default_variant())
 
 
@@ -170,18 +171,73 @@ def physics_environment(physics: Path, docks: dict | None = None):
 
 
 def read_field(path: str | Path, docks: dict | None = None) -> FieldInfo:
-    """Read an environment folder or its environment.yaml. ``docks`` is the dock choice;
-    None takes the season's team choice, or the environment's defaults."""
-    from ruamel.yaml import YAML
+    """Read an environment folder or its environment.yaml.
+
+    The folder is read with the shared loader (``technik.physics.field_env``), which checks
+    it against the environment format. A folder in the older format of
+    ``examples/fll/bioglow/field`` fails that check and is read by ``_read_field_legacy``.
+    ``docks`` maps a dock id to the model the team puts on it (the project's ``docks``
+    setting). Docks it doesn't name keep the environment's default.
+    """
+    from technik.environment.load import EnvironmentError_, load
+    from technik.environment.state import MatchSetup
+    from technik.physics.field_env import from_loaded
 
     f = environment_file(path)
     if f is None:
         raise FileNotFoundError(f"There's no environment.yaml in {path}.")
+    docks = {str(k): str(v) for k, v in (docks or {}).items()}
+    try:
+        raw = load(f.parent)
+    except EnvironmentError_:
+        if _is_legacy(f):
+            return _read_field_legacy(f, docks)
+        raise
+    chosen = {**raw.env.default_docks(), **docks}
+    loaded = from_loaded(raw, MatchSetup(docks=chosen, variant=raw.env.default_variant()))
+    env = loaded.env
+    inside = tuple(float(v) for v in env.table.inside_mm)
+    t = float(env.table.wall_thickness_mm)
+    areas = {
+        name: [list(map(float, pt)) for pt in a.points]
+        for name, a in env.areas.items()
+        if a.points is not None and a.kind in ("home", "launch")
+    }
+    return FieldInfo(
+        folder=loaded.folder,
+        name=str(loaded.name or loaded.folder.name),
+        inside_mm=inside,
+        surface_mm=(inside[0] + 2 * t, inside[1] + 2 * t),
+        wall_height_mm=float(env.table.wall_height_mm),
+        wall_thickness_mm=t,
+        mat_size_mm=tuple(float(v) for v in env.mat.size_mm),
+        mat_offset_mm=tuple(float(v) for v in env.mat_offset()),
+        mat_image=loaded.mat_image,
+        areas=areas,
+        models=[(p.name, p.file, [float(v) for v in p.at]) for p in loaded.models],
+        docks=docks,
+        physics=loaded.folder,
+    )
+
+
+def _is_legacy(f: Path) -> bool:
+    """True for an environment.yaml in the older format, which places docked models with
+    ``interchangeable`` and ``dock_setup``."""
+    from ruamel.yaml import YAML
+
+    try:
+        data = YAML(typ="safe").load(f.read_text(encoding="utf-8")) or {}
+    except Exception:
+        return False
+    return isinstance(data, dict) and ("interchangeable" in data or "dock_setup" in data)
+
+
+def _read_field_legacy(f: Path, docks: dict | None = None) -> FieldInfo:
+    """Read an environment.yaml in the format of ``examples/fll/bioglow/field``."""
+    from ruamel.yaml import YAML
+
     data = YAML(typ="safe").load(f.read_text(encoding="utf-8")) or {}
     folder = f.parent
-    physics = physics_folder(folder)
-    if docks is None:
-        docks = SEASON_DOCKS.get(str(data.get("season")))
     table = data.get("table") or {}
     wall = table.get("wall") or {}
     mat = data.get("mat") or {}
@@ -198,28 +254,13 @@ def read_field(path: str | Path, docks: dict | None = None) -> FieldInfo:
     image = folder / mat["image"] if mat.get("image") else None
     if image is not None and not image.exists():
         image = None
-    models = []
+    physics = physics_folder(folder)
     if physics is not None:
-        # One entry per physical model, named the way FieldWorld names it.
+        # One entry per physical model from the folder FieldWorld reads, named its way.
         fe = physics_environment(physics, docks)
         models = [(p.name, p.file, [float(v) for v in p.at]) for p in fe.models]
-        docks = dict(fe.setup.docks)
     else:
-        for m in data.get("models") or []:
-            if "at" not in m or "file" not in m:
-                continue
-            mid = str(m.get("id") or m.get("name") or Path(m["file"]).name.split(".")[0])
-            at = [float(v) for v in m["at"]] + [0.0] * (3 - len(m["at"]))
-            models.append((mid, folder / m["file"], at[:3]))
-        inter = {str(m["id"]): m for m in data.get("interchangeable") or [] if "id" in m}
-        sites = data.get("docks") or {}
-        sites = sites if isinstance(sites, dict) else {}
-        for site, mid in (data.get("dock_setup") or {}).items():
-            m = inter.get(str(mid))
-            if m is None or site not in sites or "on_dock" not in m:
-                continue
-            pose = _compose([float(v) for v in sites[site]["at"]], [float(v) for v in m["on_dock"]])
-            models.append((str(mid), folder / m["file"], pose))
+        models = _legacy_models(data, folder, docks)
     return FieldInfo(
         folder=folder,
         name=str(data.get("season") or data.get("name") or folder.name),
@@ -232,9 +273,26 @@ def read_field(path: str | Path, docks: dict | None = None) -> FieldInfo:
         mat_image=image,
         areas=dict(data.get("areas") or {}),
         models=models,
-        physics=physics,
         docks=dict(docks or {}),
+        physics=physics,
     )
+
+
+def _legacy_models(data: dict, folder: Path, docks: dict | None) -> list:
+    models = []
+    for m in data.get("models") or []:
+        mid = str(m.get("id") or m.get("name") or Path(m["file"]).name.split(".")[0])
+        at = [float(v) for v in m["at"]] + [0.0] * (3 - len(m["at"]))
+        models.append((mid, folder / m["file"], at[:3]))
+    inter = {str(m["id"]): m for m in data.get("interchangeable") or []}
+    sites = data.get("docks") or {}
+    for site, mid in {**(data.get("dock_setup") or {}), **(docks or {})}.items():
+        m = inter.get(str(mid))
+        if m is None or site not in sites:
+            continue
+        pose = _compose([float(v) for v in sites[site]["at"]], [float(v) for v in m["on_dock"]])
+        models.append((str(mid), folder / m["file"], pose))
+    return models
 
 
 def field_matrix(pose: list[float]) -> np.ndarray:
@@ -272,17 +330,6 @@ def _outlines(spec, mat_size: tuple[float, float]) -> list[list[list[float]]]:
             return [[[x0, y0], [x1, y0], [x1, y1], [x0, y1]]]
         if "polygon" in spec:
             return _outlines(spec["polygon"], mat_size)
-        if "points" in spec:  # technik.environment's polygon
-            return _outlines(spec["points"], mat_size)
-        if "arc" in spec:  # technik.environment's launch arc, with the center as a corner
-            a = spec["arc"]
-            cx, cy = (float(v) for v in a["center"])
-            r, lo, hi = float(a["radius"]), float(a["from_deg"]), float(a["to_deg"])
-            pts = [[cx, cy]]
-            for i in range(33):
-                t = math.radians(lo + (hi - lo) * i / 32)
-                pts.append([cx + r * math.cos(t), cy + r * math.sin(t)])
-            return [pts]
         return []
     pts = np.asarray(spec, float).reshape(-1, 2)
     return [pts.tolist()] if len(pts) >= 3 else []
@@ -294,8 +341,6 @@ def area_outlines(info: FieldInfo) -> list[dict]:
         try:
             lines = _outlines(spec, info.mat_size_mm)
         except (KeyError, TypeError, ValueError):
-            continue
-        if not lines:  # a box fixed to a model has no outline on the mat
             continue
         color = AREA_COLORS.get(name, "#59636e")
         out.append({"name": name, "color": color, "lines": lines})
@@ -416,7 +461,11 @@ def load_instances(info: FieldInfo, subprocess_ok: bool = True, catalog=None) ->
 
 
 def scene(
-    folder: str | Path, meshes=None, subprocess_ok: bool = True, catalog=None, docks=None
+    folder: str | Path,
+    meshes=None,
+    subprocess_ok: bool = True,
+    catalog=None,
+    docks: dict | None = None,
 ) -> dict:
     """The ``field`` message for the page, without its type. See docs/build/shell.md."""
     info = read_field(folder, docks)
@@ -539,7 +588,7 @@ def mat_from_start(start, ref: Reference) -> dict:
 def _main() -> None:
     folder, out = Path(sys.argv[1]), Path(sys.argv[2])
     docks = json.loads(sys.argv[3]) if len(sys.argv) > 3 else None
-    info = read_field(folder, docks or None)
+    info = read_field(folder, docks)
     instances, report = model_instances(info)
     out.write_text(json.dumps({"instances": instances, "models": report}), encoding="utf-8")
 

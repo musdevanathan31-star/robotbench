@@ -1,0 +1,15 @@
+tdl: 0.1
+name: spike-medium-motor with gear-12-double-bevel via axle-2 and pin-connector-3-4pins via 2x direct
+# Cut from github-mrubens--fll-practice/models-src-driving-base.tdl.yaml.
+
+parts:
+  gear_12_double_bevel_1: {part: gear-12-double-bevel, color: black}
+  axle_2_1: {part: axle-2, color: red}
+  pin_connector_3_4pins_3: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  spike_medium_motor_3: {part: spike-medium-motor, color: white}
+
+connect:
+  - {insert: pin_connector_3_4pins_3.pin[3], into: spike_medium_motor_3.left[3], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_connector_3_4pins_3.pin[1], into: spike_medium_motor_3.left[4], at: 0.5, flip: true, angle: 270}
+  - {insert: axle_2_1.axle, into: spike_medium_motor_3.output_back, at: 0.5, flip: false, spin: 90}
+  - {insert: axle_2_1.axle, into: gear_12_double_bevel_1.hole[1], at: 1.5, flip: false, spin: 90}

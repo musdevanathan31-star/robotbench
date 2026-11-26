@@ -1,0 +1,11 @@
+tdl: 0.1
+name: pin-connector-3-4pins to straight beam with 2x direct, x-par z-perp
+# Cut from github-daewonlee81-glitch--mindstorms-cad/classes-robofest27-rf-pet-toy1.tdl.yaml.
+
+parts:
+  beam_15_2: {part: beam-15, color: black}
+  pin_connector_3_4pins_1: {part: pin-connector-3-4pins, color: light-gray}
+
+connect:
+  - {insert: pin_connector_3_4pins_1.pin[3], into: beam_15_2.hole[14], at: 0.5, flip: false}
+  - {insert: pin_connector_3_4pins_1.pin[1], into: beam_15_2.hole[12], at: 0.5, flip: false}

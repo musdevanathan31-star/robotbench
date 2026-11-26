@@ -34,33 +34,33 @@
     <button class="plain" data-help>Help</button>
   </header>
   <div id="start-body" class="start">
-    <section class="start-actions" aria-labelledby="h-new">
-      <h1 id="h-new">New project</h1>
+    <section class="start-lists" aria-labelledby="h-projects">
+      <h1 id="h-projects">Projects</h1>
+      <ul id="recent" class="rows" role="list"></ul>
+      <details class="local-only open-other">
+        <summary>Open a project from another folder</summary>
+        <form id="open-form">
+          <label>Project folder <input name="path" required autocomplete="off"></label>
+          <button type="submit">Open project</button>
+          <p class="error" id="open-error" role="alert"></p>
+        </form>
+      </details>
+    </section>
+    <section class="start-actions panel" aria-labelledby="h-new">
+      <h2 id="h-new">New project</h2>
       <form id="new-form">
         <label>Project name <input name="name" required autocomplete="off" placeholder="Team 4 runs"></label>
-        <label>Folder to put it in <input name="parent" required autocomplete="off"></label>
         <fieldset>
           <legend>Starting robot</legend>
           <div id="starters"></div>
         </fieldset>
+        <details class="local-only new-folder">
+          <summary>Folder <span id="new-parent-text" class="muted"></span></summary>
+          <label>Folder to put it in <input name="parent" autocomplete="off"></label>
+        </details>
         <button class="primary" type="submit">New project</button>
         <p class="error" id="new-error" role="alert"></p>
       </form>
-      <h2>Open project</h2>
-      <form id="open-form">
-        <label>Project folder <input name="path" required autocomplete="off"></label>
-        <button type="submit">Open project</button>
-        <p class="error" id="open-error" role="alert"></p>
-      </form>
-    </section>
-    <section class="start-lists">
-      <h2>Recent projects</h2>
-      <ul id="recent" class="rows" role="list"></ul>
-      <h2>Environments</h2>
-      <ul class="rows" role="list">
-        <li class="row"><span>Competition Ready training field</span><span class="muted">Built in. Field setup arrives with environment support.</span></li>
-      </ul>
-      <p class="muted">To run on a season field, import the environment folder your coach gives you.</p>
     </section>
   </div>
   <div id="no-library" class="start" hidden>
@@ -79,27 +79,25 @@
     <div class="menu">
       <button id="project-button" class="plain" aria-haspopup="true" aria-expanded="false"><span id="project-name">Project</span> &#9662;</button>
       <div id="project-menu" class="menu-list" role="menu" hidden>
+        <p id="menu-env" class="menu-note muted"></p>
+        <button role="menuitem" data-go="open">Open another project</button>
         <button role="menuitem" data-go="new">New project</button>
-        <button role="menuitem" data-go="open">Open project</button>
-        <button role="menuitem" data-go="folder">Show project folder</button>
+        <button role="menuitem" data-go="folder" class="local-only">Show project folder</button>
         <button role="menuitem" data-go="close">Close project</button>
       </div>
     </div>
     <nav class="tabs" role="tablist" aria-label="Areas">
-      <button role="tab" data-tab="build" aria-selected="true">Build<span class="dot" hidden></span></button>
-      <button role="tab" data-tab="field" aria-selected="false">Field</button>
-      <button role="tab" data-tab="program" aria-selected="false">Program</button>
-      <button role="tab" data-tab="match" aria-selected="false">Match</button>
+      <button role="tab" data-tab="program" aria-selected="true">Program</button>
+      <button role="tab" data-tab="build" aria-selected="false">Build<span class="dot" hidden></span></button>
       <button role="tab" data-tab="tests" aria-selected="false">Tests</button>
+      <button role="tab" data-tab="match" aria-selected="false">Match</button>
     </nav>
     <span class="spacer"></span>
     <span id="status-msg" class="muted"></span>
     <span id="save-state" class="state">Saved</span>
-    <span id="sim-state" class="state"><span class="filled"></span>Simulator ready</span>
+    <span id="sim-state" class="state" hidden></span>
     <button class="plain" data-help>Help</button>
-    <button class="plain" id="close-project">Close</button>
   </header>
-  <div id="context" class="context"></div>
   <div id="offline" class="offline" role="alert" hidden>
     Not connected to the app's server. Changes you make now are kept in this browser. Start technik studio again, then click Reconnect.
     <button id="reconnect">Reconnect</button>
@@ -109,7 +107,7 @@
     <button class="primary" id="take-over">Open here instead</button>
   </div>
   <div id="work" class="work">
-    <section id="area-build" class="area build" aria-labelledby="h-build">
+    <section id="area-build" class="area build" hidden aria-labelledby="h-build">
       <h1 id="h-build" class="sr">Build</h1>
       <aside id="palette" class="palette" aria-label="Parts">
         <div class="pal-head">
@@ -127,19 +125,25 @@
       </aside>
       <div class="buildmain">
         <div class="toolbar" role="toolbar" aria-label="Build tools">
-          <label class="tb-file">Editing <select id="file-picker"></select></label>
-          <button id="tb-robot" aria-pressed="false" disabled>Show robot</button>
-          <button id="tb-import">Import model file</button>
+          <label class="tb-file"><span class="sr">Editing</span><select id="file-picker" aria-label="File to edit"></select></label>
           <button id="tb-undo" title="Ctrl+Z" disabled>Undo</button>
           <button id="tb-redo" title="Ctrl+Y" disabled>Redo</button>
           <span class="spacer"></span>
           <button id="tb-delete" class="danger" title="Delete" disabled>Delete part</button>
+          <span class="menu">
+            <button id="tb-more" aria-haspopup="true" aria-expanded="false">More &#9662;</button>
+            <div id="tb-more-list" class="menu-list right" role="menu" hidden>
+              <button role="menuitem" id="tb-robot" aria-pressed="false" disabled>Show robot</button>
+              <button role="menuitem" id="tb-conn" aria-pressed="false" title="C">Show free connectors</button>
+              <button role="menuitem" id="tb-import">Import model file</button>
+            </div>
+          </span>
         </div>
-        <div class="toolbar row2" role="toolbar" aria-label="Last connection">
+        <div class="toolbar row2" id="tb-row2" role="toolbar" aria-label="Last connection" hidden>
           <span class="tb-label">Last connection</span>
-          <button id="tb-rotate" title="R" disabled><span aria-hidden="true">&#8635;</span> Rotate on axle</button>
-          <button id="tb-flip" title="F" disabled><span aria-hidden="true">&#8693;</span> Flip side</button>
-          <button id="tb-spin" title="S" disabled><span aria-hidden="true">&#10227;</span> Spin in hole</button>
+          <button id="tb-rotate" title="R" disabled><span aria-hidden="true">&#8635;</span> Rotate</button>
+          <button id="tb-flip" title="F" disabled><span aria-hidden="true">&#8693;</span> Flip</button>
+          <button id="tb-spin" title="S" disabled><span aria-hidden="true">&#10227;</span> Spin</button>
           <button id="tb-prev" aria-label="Previous fit" disabled>&#9664;</button>
           <span id="tb-fit" class="tb-fit">Fit</span>
           <button id="tb-next" aria-label="Next fit" disabled>&#9654;</button>
@@ -147,8 +151,6 @@
             <option>pin-friction</option><option>pin</option><option>pin-3-friction</option>
             <option>pin-3</option><option>axle-pin-friction</option><option>axle-pin</option>
           </select></label>
-          <span class="spacer"></span>
-          <button id="tb-conn" aria-pressed="false" title="C">Connectors</button>
         </div>
         <div class="viewslot" id="build-view">
           <div id="build-hint" class="build-hint" hidden></div>
@@ -166,9 +168,9 @@
       <aside class="rightpanel">
         <div class="ptabs" role="tablist" aria-label="Build panels">
           <button role="tab" data-ptab="checks" aria-selected="true"><span id="checks-label">Checks</span> <span id="placing" class="placing" hidden><span class="spinner"></span>Placing</span></button>
-          <button role="tab" data-ptab="describe" aria-selected="false">Describe</button>
           <button role="tab" data-ptab="ports" aria-selected="false">Ports</button>
           <button role="tab" data-ptab="try" aria-selected="false">Try</button>
+          <button role="tab" data-ptab="describe" aria-selected="false">Describe</button>
           <button role="tab" data-ptab="text" aria-selected="false" id="ptab-text">Text</button>
         </div>
         <div class="pbody" data-pbody="checks"><p id="checks-state" class="muted"></p><ul id="checks" class="rows" role="list"></ul></div>
@@ -192,46 +194,28 @@
         <div class="pbody textslot" data-pbody="text" hidden id="text-slot"></div>
       </aside>
     </section>
-    <section id="area-field" class="area fieldtab" hidden aria-labelledby="h-field">
-      <aside class="fd-panel">
-        <h1 id="h-field" class="sr">Field</h1>
-        <div id="fd-none" class="fd-none" hidden>
-          <p>This project has no environment, so there's no field.</p>
-          <p class="muted">Set <code>environment:</code> in project.yaml to an environment folder, then open the project again.</p>
-        </div>
-        <div id="fd-body">
-          <h2>Launch area</h2>
-          <div class="fd-areas" role="group" aria-label="Launch area">
-            <button data-area="launch-left" aria-pressed="false">Left (red)</button>
-            <button data-area="launch-right" aria-pressed="false">Right (blue)</button>
-          </div>
-          <h2>Start positions</h2>
-          <ul id="fd-positions" class="rows" role="list"></ul>
-          <p id="fd-where" class="muted"></p>
-        </div>
-      </aside>
-      <div class="fd-view" id="field-view">
-        <div id="fd-note" class="fd-note muted" hidden>Mission models don't block the robot yet.</div>
-      </div>
-    </section>
-    <section id="area-program" class="area program" hidden aria-labelledby="h-program">
+    <section id="area-program" class="area program" aria-labelledby="h-program">
       <h1 id="h-program" class="sr">Program</h1>
       <div class="pg-editor" id="pg-editor">
         <div class="pg-head">
-          <div class="pg-row">
-            <span id="pg-kind" class="pg-kind">Blocks</span>
-            <span id="pg-name" class="pg-name"></span>
-            <span class="spacer"></span>
-            <button id="pg-show-python" aria-pressed="false">Show as Python</button>
-            <button id="pg-export">Export for SPIKE app (.llsp3)</button>
-          </div>
-          <div class="pg-row">
-            <button id="pg-undo">Undo</button>
-            <button id="pg-redo">Redo</button>
-            <button id="pg-goto" hidden>Go to running block</button>
-            <span class="spacer"></span>
-            <span id="pg-save-state" class="muted"></span>
-          </div>
+          <label class="pg-pick"><span class="sr">Program</span><select id="pg-program" aria-label="Program"></select></label>
+          <button id="pg-undo">Undo</button>
+          <button id="pg-redo">Redo</button>
+          <button id="pg-back" hidden>Back to blocks</button>
+          <button id="pg-goto" hidden>Go to running block</button>
+          <span class="spacer"></span>
+          <span class="menu">
+            <button id="pg-more" aria-haspopup="true" aria-expanded="false">More &#9662;</button>
+            <div id="pg-more-list" class="menu-list right" role="menu" hidden>
+              <button role="menuitem" id="pg-show-python">Show as Python</button>
+              <button role="menuitem" id="pg-export">Export for SPIKE app (.llsp3)</button>
+              <button role="menuitem" data-import>Import from SPIKE app (.llsp3)</button>
+              <button role="menuitem" data-new="blocks">New block program</button>
+              <button role="menuitem" data-new="python">New Python program</button>
+              <button role="menuitem" id="pg-rename">Rename</button>
+              <div id="pg-more-examples"></div>
+            </div>
+          </span>
         </div>
         <div id="pg-empty" class="pg-empty" hidden>
           <p>No program yet.</p>
@@ -252,33 +236,78 @@
       <div class="pg-divider" id="pg-divider" role="separator" aria-orientation="vertical" title="Drag to resize. Double-click to give the field the whole width."></div>
       <div class="pg-right">
         <div class="runbar" role="toolbar" aria-label="Run controls">
-          <span id="run-state" class="run-state"><span class="filled"></span><span id="run-state-text">Ready</span></span>
+          <label class="startpick">Start <select id="pg-start" aria-label="Start position"></select></label>
           <button id="run-go" class="primary" title="Ctrl+Enter">Run</button>
           <button id="run-pause" class="primary" title="Ctrl+Shift+Enter" hidden>Pause</button>
-          <span class="menu">
+          <span class="menu" id="run-step-wrap" hidden>
             <button id="run-step" title="One 10 ms hub tick">Step</button><button id="run-step-menu" aria-haspopup="true" aria-expanded="false" aria-label="More step choices">&#9662;</button>
             <span id="run-step-list" class="menu-list" role="menu" hidden>
               <button role="menuitem" id="run-step-block">Step to next block</button>
             </span>
           </span>
-          <button id="run-stop" class="danger" title="Esc">Stop</button>
-          <button id="run-reset">Reset</button>
-          <label class="inline">Speed
-            <select id="run-speed">
-              <option value="0.25">0.25x</option>
-              <option value="0.5">0.5x</option>
-              <option value="1" selected>1x</option>
-              <option value="2">2x</option>
-              <option value="4">4x</option>
-              <option value="0">As fast as possible</option>
-            </select>
-          </label>
+          <button id="run-stop" class="danger" title="Esc" hidden>Stop</button>
+          <button id="run-reset" hidden>Reset</button>
+          <span id="run-state" class="run-state"><span class="filled"></span><span id="run-state-text">Ready</span></span>
           <span id="run-real" class="muted"></span>
           <span class="spacer"></span>
-          <span class="menu">
-            <button id="run-settings-button" aria-haspopup="true" aria-expanded="false">Run settings</button>
-            <div id="run-settings" class="popover" hidden>
-              <label class="check"><input type="checkbox" id="set-physics" checked> Physics</label>
+          <button id="pg-details-btn" aria-expanded="false" aria-controls="hubpanel">Details</button>
+        </div>
+        <div class="pg-stage">
+          <div class="field" id="program-view">
+            <div class="score" id="score-panel">
+              <div id="score-total" class="score-total" hidden></div>
+              <ul id="score-missions" class="score-missions"></ul>
+              <div id="score-none">No environment, so there's no score.</div>
+              <div id="score-conditions" class="muted">Perfect conditions</div>
+            </div>
+            <div id="field-msg" class="field-msg" hidden></div>
+            <div id="wait-note" class="wait-note" hidden>Waiting for the simulation</div>
+            <div class="timeline" id="timeline">
+              <div class="tl-track"><div class="tl-sim" id="tl-sim"></div><div class="tl-played" id="tl-played"></div></div>
+              <input type="range" id="tl-range" min="0" max="30" step="0.01" value="0" aria-label="Time in the run">
+              <span class="tl-legend" id="tl-legend" hidden><span class="key played"></span><span id="tl-played-text">Played 0.0 s</span> <span class="key sim"></span><span id="tl-sim-text">Simulated 0.0 s</span></span>
+            </div>
+          </div>
+          <aside class="hubpanel" id="hubpanel" aria-label="Details" hidden>
+            <div class="ptabs" role="tablist" aria-label="Details">
+              <button role="tab" data-htab="output" aria-selected="false">Output</button>
+              <button role="tab" data-htab="hub" aria-selected="false">Hub</button>
+              <button role="tab" data-htab="ports" aria-selected="true">Ports</button>
+              <button role="tab" data-htab="plots" aria-selected="false">Plots</button>
+              <button role="tab" data-htab="settings" aria-selected="false" id="run-settings-button">Settings</button>
+              <button role="tab" data-htab="runs" aria-selected="false">Runs</button>
+            </div>
+            <div class="hbody" data-hbody="output" hidden><div id="output" class="output" role="log"></div></div>
+            <div class="hbody" data-hbody="hub" hidden>
+              <div class="hub-face">
+                <div id="hub-matrix" class="hub-matrix" aria-label="Light matrix"></div>
+                <div>
+                  <div id="hub-write" class="muted"></div>
+                  <div class="pg-buttons">
+                    <button data-button="left">Left</button>
+                    <button data-button="center">Center</button>
+                    <button data-button="right">Right</button>
+                  </div>
+                </div>
+              </div>
+              <p class="muted">Hold a button to press it. The center button stops the program, the same as on a real hub.</p>
+            </div>
+            <div class="hbody" data-hbody="ports"><div id="ports" class="ports"></div></div>
+            <div class="hbody" data-hbody="plots" hidden>
+              <div class="plot-pick" id="plot-pick"></div>
+              <canvas id="plot" class="plot" height="160"></canvas>
+            </div>
+            <div class="hbody settings" data-hbody="settings" hidden>
+              <label>Speed
+                <select id="run-speed">
+                  <option value="0.25">0.25x</option>
+                  <option value="0.5">0.5x</option>
+                  <option value="1" selected>1x</option>
+                  <option value="2">2x</option>
+                  <option value="4">4x</option>
+                  <option value="0">As fast as possible</option>
+                </select>
+              </label>
               <label>Time limit (s) <input type="number" id="set-seconds" min="1" max="600" step="1" value="30"></label>
               <label>Mat
                 <select id="set-mat">
@@ -287,71 +316,28 @@
                   <option value="field" id="mat-field" hidden>Environment mat</option>
                 </select>
               </label>
+              <label class="check"><input type="checkbox" id="set-physics" checked> Physics</label>
               <label class="check"><input type="checkbox" id="set-random"> Random changes (gear play and tire slip)</label>
-              <p class="muted">Referee setup and environment variants arrive with environment support.</p>
-            </div>
-          </span>
-          <span class="menu">
-            <button id="run-save" disabled>Save run</button><button id="runs-button" aria-haspopup="true" aria-expanded="false" aria-label="Saved runs" title="Saved runs">&#9662;</button>
-            <div id="runs-list" class="popover runs" hidden></div>
-          </span>
-        </div>
-        <div class="field" id="program-view">
-          <div class="score" id="score-panel">
-            <div id="score-total" class="score-total" hidden></div>
-            <ul id="score-missions" class="score-missions"></ul>
-            <div id="score-none">No environment, so there's no score.</div>
-            <div id="score-conditions" class="muted">Perfect conditions</div>
-            <div id="pg-field-note" class="muted" hidden>Mission models don't block the robot yet.</div>
-          </div>
-          <div class="start-box" id="start-box">
-            <span class="muted" id="start-label">Start position, where you left it</span>
-            <label class="inline">x (mm) <input type="number" id="start-x" step="1"></label>
-            <label class="inline">y (mm) <input type="number" id="start-y" step="1"></label>
-            <label class="inline">Heading <input type="number" id="start-h" step="1"></label>
-            <button id="start-line" hidden>Place on the line</button>
-          </div>
-          <div id="field-msg" class="field-msg" hidden></div>
-          <div id="wait-note" class="wait-note" hidden>Waiting for the simulation</div>
-        </div>
-        <div class="timeline" id="timeline">
-          <div class="tl-track"><div class="tl-sim" id="tl-sim"></div><div class="tl-played" id="tl-played"></div></div>
-          <input type="range" id="tl-range" min="0" max="30" step="0.01" value="0" aria-label="Time in the run">
-          <span class="tl-legend"><span class="key played"></span><span id="tl-played-text">Played 0.0 s</span> <span class="key sim"></span><span id="tl-sim-text">Simulated 0.0 s</span></span>
-        </div>
-        <div class="hubpanel" id="hubpanel">
-          <div class="ptabs" role="tablist" aria-label="Hub panel">
-            <button role="tab" data-htab="hub" aria-selected="false">Hub</button>
-            <button role="tab" data-htab="ports" aria-selected="true">Ports</button>
-            <button role="tab" data-htab="output" aria-selected="false">Output</button>
-            <button role="tab" data-htab="plots" aria-selected="false">Plots</button>
-            <span class="spacer"></span>
-            <button id="hub-more" class="plain" aria-expanded="false">Show more</button>
-          </div>
-          <div class="hbody" data-hbody="hub" hidden>
-            <div class="hub-face">
-              <div id="hub-matrix" class="hub-matrix" aria-label="Light matrix"></div>
-              <div>
-                <div id="hub-write" class="muted"></div>
-                <div class="pg-buttons">
-                  <button data-button="left">Left</button>
-                  <button data-button="center">Center</button>
-                  <button data-button="right">Right</button>
-                </div>
-                <p class="muted">Hold a button to press it. The center button stops the program, the same as on a real hub.</p>
+              <h2>Start position</h2>
+              <p class="muted" id="start-label">Where you left it</p>
+              <div class="start-box" id="start-box">
+                <label>x (mm) <input type="number" id="start-x" step="1"></label>
+                <label>y (mm) <input type="number" id="start-y" step="1"></label>
+                <label>Heading <input type="number" id="start-h" step="1"></label>
               </div>
+              <button id="start-line" hidden>Place on the line</button>
+              <p class="muted">Drag the robot in the 3D view to move it. Referee setup and environment variants aren't ready yet.</p>
+              <p id="pg-field-note" class="muted" hidden>Mission models don't block the robot yet.</p>
             </div>
-          </div>
-          <div class="hbody" data-hbody="ports"><div id="ports" class="ports"></div></div>
-          <div class="hbody" data-hbody="output" hidden><div id="output" class="output" role="log"></div></div>
-          <div class="hbody" data-hbody="plots" hidden>
-            <div class="plot-pick" id="plot-pick"></div>
-            <canvas id="plot" class="plot" height="160"></canvas>
-          </div>
+            <div class="hbody" data-hbody="runs" hidden>
+              <button id="run-save" disabled>Save this run</button>
+              <div id="runs-list" class="runs"></div>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
-    <section id="area-match" class="area empty" hidden><h1>Match</h1><p>Field setup arrives with environment support. Until then, drag the robot in the Program tab.</p></section>
+    <section id="area-match" class="area empty" hidden><h1>Match</h1><p>Match planning isn't ready yet. Run one start position at a time in the Program tab.</p></section>
     <section id="area-tests" class="area tests" hidden>
   <div class="tests-left">
     <h2>Test files</h2>
@@ -362,8 +348,8 @@
     <div class="tests-head">
       <h2 id="test-title">No test picked</h2>
       <label class="inline">Runs <input id="test-runs" type="number" min="0" max="500" value="20"></label>
-      <button id="test-run" disabled>Run</button>
-      <button id="test-stop" hidden>Stop</button>
+      <button id="test-run" class="primary" disabled>Run</button>
+      <button id="test-stop" class="danger" hidden>Stop</button>
     </div>
     <p id="test-status" class="muted"></p>
     <div id="test-cells" class="test-cells"></div>
@@ -375,11 +361,14 @@
 
 <!-- 3D view, moved into the area that shows it -->
 <div id="view3d" class="view3d" hidden>
-  <div class="viewbuttons">
-    <button data-view="top">Top</button>
-    <button data-view="front">Front</button>
-    <button data-view="side">Side</button>
-    <button data-view="robot">Robot</button>
+  <div class="viewbuttons menu">
+    <button id="view-button" aria-haspopup="true" aria-expanded="false">View &#9662;</button>
+    <div id="view-list" class="menu-list right" role="menu" hidden>
+      <button role="menuitem" data-view="top">Top</button>
+      <button role="menuitem" data-view="front">Front</button>
+      <button role="menuitem" data-view="side">Side</button>
+      <button role="menuitem" data-view="robot">Robot</button>
+    </div>
   </div>
   <div id="view-note" class="view-note" hidden></div>
   <div id="view-loading" class="view-loading" hidden></div>
@@ -402,7 +391,7 @@
     <tr><th>Double-click a part</th><td>Center the view on that part</td></tr>
     <tr><th>Ctrl+Enter</th><td>Run the program, in the Program tab</td></tr>
     <tr><th>Ctrl+Shift+Enter</th><td>Pause or continue the run</td></tr>
-    <tr><th>Drag the robot</th><td>Move its start position on the mat, in the Program tab before a run</td></tr>
+    <tr><th>Drag the robot</th><td>Move its start position, in the Program tab when no run is on screen</td></tr>
     <tr><th>Ctrl+Z, Ctrl+Y</th><td>Undo, redo</td></tr>
     <tr><th>R, F, S</th><td>Rotate, flip or spin the last connection, when the 3D view has focus</td></tr>
     <tr><th>C</th><td>Show every free connector</td></tr>

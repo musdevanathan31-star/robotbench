@@ -1,0 +1,12 @@
+tdl: 0.1
+name: straight beam to straight beam with pin, x-par z-par
+# Cut from github-tools-for-fll--VirtualSpike/models-2025-changeshippinglanes.tdl.yaml.
+
+parts:
+  beam_11_2: {part: beam-11, color: blue}
+  beam_7_2: {part: beam-7, color: blue}
+  pin_1: {part: pin, color: light-bluish-gray}
+
+connect:
+  - {insert: pin_1.b, into: beam_7_2.hole[5], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_1.a, into: beam_11_2.hole[1], at: 0.5, flip: true, angle: 90}

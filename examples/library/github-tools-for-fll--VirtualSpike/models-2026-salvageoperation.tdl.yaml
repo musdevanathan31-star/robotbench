@@ -316,7 +316,7 @@ connect:
   - {insert: axle_8_2.axle, into: beam_2_axle_1.hole[1], at: 0.5, flip: false, spin: 90}
   - {insert: axle_8_2.axle, into: p3700_1.hole[1], at: 7.029, flip: false}
   - {insert: axle_8_2.axle, into: beam_L_2x4_1.hole[5], at: 1.5, flip: true}
-  - {insert: axle_8_2.axle, into: p3700_2.hole[1], at: 8.029, flip: false}
+  - {insert: axle_8_2.axle, into: p3700_2.hole[1], at: 8, flip: false}
   - {insert: axle_8_2.axle, into: beam_13_1.hole[13], at: 2.5, flip: true, angle: 65}
   - {insert: axle_pin_friction_1.pin, into: beam_9_1.hole[1], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_12.a, into: beam_9_1.hole[8], at: 0.5, flip: true, angle: 180}

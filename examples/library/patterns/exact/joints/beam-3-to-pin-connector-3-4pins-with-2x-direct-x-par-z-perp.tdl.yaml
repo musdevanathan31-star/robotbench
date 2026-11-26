@@ -1,0 +1,11 @@
+tdl: 0.1
+name: beam-3 to pin-connector-3-4pins with 2x direct, x-par z-perp
+# Cut from github-mrubens--fll-practice/models-src-driving-base.tdl.yaml.
+
+parts:
+  beam_3_1: {part: beam-3, color: yellow}
+  pin_connector_3_4pins_1: {part: pin-connector-3-4pins, color: light-bluish-gray}
+
+connect:
+  - {insert: pin_connector_3_4pins_1.pin[3], into: beam_3_1.hole[3], at: 0.5, flip: false}
+  - {insert: pin_connector_3_4pins_1.pin[1], into: beam_3_1.hole[1], at: 0.5, flip: false}

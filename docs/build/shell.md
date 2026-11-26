@@ -158,9 +158,9 @@ The `field` message:
 
 ## Mission models in runs
 
-With physics on, a run on the environment's mat uses the physics session's `FieldWorld` (docs/build/fieldruns.md), and mission models block the robot and move with it. With physics off they're drawn only, and the Program tab says "With physics off, mission models don't block the robot."
+With physics on, a run on the environment's mat uses the physics session's `FieldWorld` (docs/build/fieldruns.md), and mission models block the robot and move with it. With physics off they're drawn only, and Run settings says "With physics off, mission models don't block the robot."
 
-The models on screen come from the folder `FieldWorld` reads, so their names, files and poses match the simulation. That's the project's environment folder when `technik.environment` can read it. The older studio format of `examples/fll/bioglow/field` can't be read that way, so for it the field takes its models from the folder in `examples/environments` with the same season, `bioglow-2026`, and keeps the table, mat image and area outlines of the project's folder. There's one entry per physical model, named as `FieldWorld` names it (`m06` holds M06 and M07, `tree` holds M08 and M09), and the interchangeable models sit on the project's docks: `docks` or `match: docks` in `project.yaml`, or for BIOGLOW the team choice of M13 on the mine dock, M14 on the farm dock and M15 on the city dock.
+The models on screen come from the folder `FieldWorld` reads, so their names, files and poses match the simulation. That's the project's environment folder when `technik.environment` can read it. The older studio format of `examples/fll/bioglow/field` can't be read that way, so for it the field takes its models from the folder in `examples/environments` with the same season, `bioglow-2026`, and keeps the table, mat image and area outlines of the project's folder. There's one entry per physical model, named as `FieldWorld` names it (`m06` holds M06 and M07, `tree` holds M08 and M09), and the interchangeable models sit on the project's docks: `docks:` in `project.yaml`, or for a BIOGLOW project made before that setting the team choice of M13 on the mine dock, M14 on the farm dock and M15 on the city dock.
 
 `run_started` has `field` when the run uses `FieldWorld`, and null otherwise:
 
@@ -175,6 +175,7 @@ Each frame of such a run has two more maps, in the same glTF matrix format as `g
 |---|---|
 | `f` | Model index (its place in `models`, as a string) to the transform from where the field message drew the model to where its main body is now |
 | `fg` | Field group (as a string) to its own transform, only for groups that moved apart from their model's main body, such as a hinged part or a loose piece |
+| `ev` | `[[t, text]]`, unplanned contacts in this frame, such as "Hit M07 at 12.4 s". The page lists them in the score box |
 
 The page draws each field instance at `fg[group]`, else `f[model]`, times the matrix from the field message, and at the field message's matrix when the frame has neither. So every frame is complete, and dragging the timeline shows the field at that moment. The models stay where the last frame shown put them until the next run starts, and that run's first frame puts them back where the reset put them. A model still where it's drawn costs nothing in a frame. On BIOGLOW a frame carries the 15 models' `f` entries, about 2 KB, because `FieldWorld` lowers each model to rest on the mat.
 

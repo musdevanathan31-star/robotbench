@@ -889,7 +889,7 @@ parts:
   p60479_213: {part: ldraw:60479, color: black}
   p3460_21: {part: ldraw:3460, color: black}
   p3710_55: {part: ldraw:3710, color: black}
-  p54696p01_1: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_1: {part: spike-medium-motor, color: white}
   beam_5_1: {part: beam-5, color: black}
   pin_friction_1: {part: pin-friction, color: black}
   pin_3_friction_1: {part: pin-3-friction, color: blue}
@@ -969,7 +969,7 @@ parts:
   axle_4_5: {part: axle-4, color: black}
   bush_half_toothed_12: {part: bush-half-toothed, color: light-bluish-gray}
   pin_with_hole_2: {part: pin-with-hole, color: dark-bluish-gray}
-  p54696p01_2: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_2: {part: spike-medium-motor, color: white}
   beam_7_5: {part: beam-7, color: black}
   pin_friction_11: {part: pin-friction, color: black}
   pin_friction_12: {part: pin-friction, color: black}
@@ -1044,7 +1044,7 @@ parts:
   bush_half_toothed_15: {part: bush-half-toothed, color: light-bluish-gray}
   axle_8_stop_2: {part: axle-8-stop, color: black}
   bush_half_toothed_16: {part: bush-half-toothed, color: light-bluish-gray}
-  p54696p01_3: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_3: {part: spike-medium-motor, color: white}
   beam_7_7: {part: beam-7, color: black}
   pin_friction_27: {part: pin-friction, color: black}
   pin_friction_28: {part: pin-friction, color: black}
@@ -6973,7 +6973,7 @@ connect:
   - {place: p60479_213, pose: {pos: [7.5, 13.3, 20], rot: [-0, 90, 0]}}
   - {place: p3460_21, pose: {pos: [7.5, 13.3, 30], rot: [-0, 90, 0]}}
   - {place: p3710_55, pose: {pos: [7.5, 13.3, 38], rot: [-0, 90, 0]}}
-  - {place: p54696p01_1, pose: {pos: [3.5, 18.2, 28], rot: [-90, -0, 0]}}
+  - {place: spike_medium_motor_1, pose: {pos: [3.5, 18.2, 28], rot: [-90, -0, 0]}}
   - {place: beam_5_1, pose: {pos: [5.5, 18.2, 27], rot: [-90, -90, 0]}}
   - {place: pin_friction_1, pose: {pos: [5, 19.2, 27], rot: [-90, -0, 0]}}
   - {place: pin_3_friction_1, pose: {pos: [5.5, 17.2, 27], rot: [-90, -0, 0]}}
@@ -7053,7 +7053,7 @@ connect:
   - {place: axle_4_5, pose: {pos: [14.5, 7.7, 3], rot: [0, -0, 90]}}
   - {place: bush_half_toothed_12, pose: {pos: [14.5, 9.375, 3], rot: [90, -0, 180]}}
   - {place: pin_with_hole_2, pose: {pos: [14.5, 6.8, 3], rot: [-0, 90, 0]}}
-  - {place: p54696p01_2, pose: {pos: [11.5, 7.8, 0], rot: [-90, -90, 0]}}
+  - {place: spike_medium_motor_2, pose: {pos: [11.5, 7.8, 0], rot: [-90, -90, 0]}}
   - {place: beam_7_5, pose: {pos: [11.5, 6.8, -2], rot: [90, -0, 90]}}
   - {place: pin_friction_11, pose: {pos: [10.5, 6.8, -1.5], rot: [-90, -90, 0]}}
   - {place: pin_friction_12, pose: {pos: [12.5, 6.8, -1.5], rot: [-90, -90, 0]}}
@@ -7128,7 +7128,7 @@ connect:
   - {place: bush_half_toothed_15, pose: {pos: [0.5, 7.775, -2.5], rot: [90, -0, 0]}}
   - {place: axle_8_stop_2, pose: {pos: [-0.5, 4.4, 3.5], rot: [0, -0, -90]}}
   - {place: bush_half_toothed_16, pose: {pos: [-0.5, 7.775, 3.5], rot: [90, -0, 0]}}
-  - {place: p54696p01_3, pose: {pos: [-0.5, 11, 0.5], rot: [90, -0, 180]}}
+  - {place: spike_medium_motor_3, pose: {pos: [-0.5, 11, 0.5], rot: [90, -0, 180]}}
   - {place: beam_7_7, pose: {pos: [-2.5, 10, 0.5], rot: [0, -0, -90]}}
   - {place: pin_friction_27, pose: {pos: [-2, 10, -0.5], rot: [-90, -0, 0]}}
   - {place: pin_friction_28, pose: {pos: [-2, 10, 1.5], rot: [-90, -0, 0]}}

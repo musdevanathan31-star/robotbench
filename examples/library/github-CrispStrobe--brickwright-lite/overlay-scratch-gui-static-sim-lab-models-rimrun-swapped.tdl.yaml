@@ -229,7 +229,7 @@ parts:
   p3035_4: {part: ldraw:3035, color: dark-bluish-gray}
   p3036_12: {part: ldraw:3036, color: dark-bluish-gray}
   p3035_5: {part: ldraw:3035, color: dark-bluish-gray}
-  p54696p01_1: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_1: {part: spike-medium-motor, color: white}
   beam_15_1: {part: beam-15, color: dark-bluish-gray}
   p3700_9: {part: ldraw:3700, color: dark-bluish-gray}
   pin_friction_1: {part: pin-friction, color: black}
@@ -2053,8 +2053,8 @@ connect:
   - {insert: p3036_13.stud[30], into: p32064a_5.antistud[2], at: 0.1, flip: false, angle: 90}
   - {insert: p3036_13.stud[18], into: p32064a_6.antistud[1], at: 0.1, flip: false, angle: 90}
   - {insert: p3036_13.stud[22], into: p32064a_5.antistud[1], at: 0.1, flip: false, angle: 90}
-  - {insert: pin_friction_2.b, into: p54696p01_1.hole[11], at: 0.5, flip: true, angle: 270}
-  - {insert: pin_friction_6.b, into: p54696p01_1.hole[9], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_2.b, into: spike_medium_motor_1.bottom[3], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_6.b, into: spike_medium_motor_1.bottom[2], at: 0.5, flip: true, angle: 270}
   - {insert: p3460_51.stud[8], into: p48288_13.antistud[57], at: 0.1, flip: false}
   - {insert: p3460_51.stud[12], into: p48288_13.antistud[61], at: 0.1, flip: false}
   - {insert: p3460_51.stud[9], into: p48288_13.antistud[58], at: 0.1, flip: false}
@@ -2235,7 +2235,7 @@ connect:
   - {insert: brick_2x2_1.stud[4], into: brick_2x2_3.antistud[4], at: 0.1, flip: false}
   - {insert: axle_6_1.axle, into: p32064a_6.hole[1], at: 5, flip: true, spin: 270}
   - {insert: axle_6_1.axle, into: p32064a_5.hole[1], at: 1, flip: true, spin: 270}
-  - {insert: axle_4_5.axle, into: p54696p01_1.hole[7], at: 0.5, flip: false}
+  - {insert: axle_4_5.axle, into: spike_medium_motor_1.output, at: 0.5, flip: false}
   - {insert: p3027_16.stud[3], into: p3460_63.antistud[13], at: 0.1, flip: false}
   - {insert: p3027_16.stud[6], into: p3460_63.antistud[10], at: 0.1, flip: false}
   - {insert: p3027_16.stud[83], into: p3460_61.antistud[13], at: 0.1, flip: false}

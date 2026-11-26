@@ -141,3 +141,67 @@ def test_tire_and_caster_friction_reach_the_floor_contacts(ldraw):
         if floor in (c.geom1, c.geom2):
             seen.add(round(float(c.friction[0]), 3))
     assert seen == {0.6, 0.1}
+
+
+DRIVE_FOR = """from hub import port
+import motor_pair, runloop
+async def main():
+    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)
+    await motor_pair.move_for_degrees(motor_pair.PAIR_1, {deg}, {steer}, velocity={speed})
+runloop.run(main())
+"""
+
+
+def _compact_world(real):
+    from technik.physics.world import MujocoWorld
+    from technik.tdl.assemble import load
+    from technik.tdl.check import run_checks
+
+    asm = load(EXAMPLES / "spike" / "driving-base-simple.tdl.yaml")
+    return asm, MujocoWorld(run_checks(asm, collisions=False), realism=real)
+
+
+@pytest.mark.parametrize("mu, speed", [(0.6, 1000), (0.85, 250)])
+def test_straight_drive_covers_its_distance(ldraw, mu, speed):
+    """A 1 m drive on 56 mm wheels covers 990 to 1002 mm at any grip and speed. The
+    motor target moves smoothly through each 10 ms tick, so the tires don't slip."""
+    from technik.physics.world import Realism
+    from technik.spike.hub import VirtualHub
+    from technik.spike.runner import run_program
+
+    asm, w = _compact_world(Realism(tire_mu=mu))
+    p0 = w.data.qpos[:2].copy()
+    deg = round(1000 / (56 * math.pi) * 360)
+    seconds = deg / speed + 1.5
+    run_program(
+        DRIVE_FOR.format(deg=deg, steer=0, speed=speed), VirtualHub(asm, w), seconds=seconds
+    )
+    assert 990 < np.linalg.norm(w.data.qpos[:2] - p0) * 1000 < 1002
+
+
+def test_spin_turn_reaches_most_of_a_turn(ldraw):
+    """A spin turn worked out for 360 degrees from the 120 mm wheel spacing turns about
+    340 degrees. Turning friction at the tire patch takes the rest."""
+    from technik.physics.world import Realism
+    from technik.spike.hub import VirtualHub
+    from technik.spike.runner import run_program
+
+    asm, w = _compact_world(Realism())
+    hub = VirtualHub(asm, w)
+
+    def yaw():
+        qw, x, y, z = w.data.qpos[3:7]
+        return math.degrees(math.atan2(2 * (qw * z + x * y), 1 - 2 * (y * y + z * z)))
+
+    ys = [yaw()]
+    tick = hub.tick
+
+    def traced():
+        tick()
+        ys.append(yaw())
+
+    hub.tick = traced
+    deg = round(360 * 120 / 56)
+    run_program(DRIVE_FOR.format(deg=deg, steer=100, speed=300), hub, seconds=deg / 300 + 1.5)
+    turned = abs(float(np.sum((np.diff(ys) + 180) % 360 - 180)))
+    assert 330 < turned < 350

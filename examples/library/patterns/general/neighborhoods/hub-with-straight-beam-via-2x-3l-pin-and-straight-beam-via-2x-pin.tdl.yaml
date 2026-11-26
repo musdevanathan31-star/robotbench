@@ -1,0 +1,22 @@
+tdl: 0.1
+name: hub with straight beam via 2x 3L pin and straight beam via 2x pin
+# Cut from github-Zylex2902--RemoteHub/site-app-bricks-rover.tdl.yaml.
+
+parts:
+  spike_hub_1: {part: spike-hub, color: light-bluish-gray}
+  beam_7_1: {part: beam-7, color: white}
+  beam_7_2: {part: beam-7, color: white}
+  pin_3_friction_5: {part: pin-3-friction, color: blue}
+  pin_3_friction_6: {part: pin-3-friction, color: blue}
+  pin_friction_1: {part: pin-friction, color: black}
+  pin_friction_2: {part: pin-friction, color: black}
+
+connect:
+  - {insert: pin_3_friction_5.c, into: spike_hub_1.front[5], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_6.c, into: spike_hub_1.front[2], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_1.a, into: spike_hub_1.back[5], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_2.a, into: spike_hub_1.back[2], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_3_friction_5.b, into: beam_7_1.hole[6], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_6.b, into: beam_7_1.hole[2], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_1.b, into: beam_7_2.hole[6], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2.b, into: beam_7_2.hole[2], at: 0.5, flip: true, angle: 180}

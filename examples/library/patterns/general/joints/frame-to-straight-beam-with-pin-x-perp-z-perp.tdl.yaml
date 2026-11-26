@@ -1,0 +1,12 @@
+tdl: 0.1
+name: frame to straight beam with pin, x-perp z-perp
+# Cut from github-kuboaki--spike_transporter/studio-spike-transporter-base.tdl.yaml.
+
+parts:
+  beam_7_1: {part: beam-7, color: medium-azure}
+  frame_7x11_1: {part: frame-7x11, color: magenta}
+  pin_friction_12: {part: pin-friction, color: black}
+
+connect:
+  - {insert: pin_friction_12.a, into: frame_7x11_1.hole[14], at: 0.5, flip: true}
+  - {insert: pin_friction_12.b, into: beam_7_1.hole[1], at: 0.5, flip: true, angle: 270}

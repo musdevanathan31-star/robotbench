@@ -1108,6 +1108,7 @@ class LiveRun:
                 line = world.field.event_line(e)
                 if line:
                     self._app_line(line)
+                    frame.setdefault("ev", []).append([round(hub.time, 2), line])
         if self.interp is not None:
             frame["blocks"] = list(self._blocks)
         elif self.program.kind == "python" and self.state == "running":

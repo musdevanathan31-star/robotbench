@@ -31,7 +31,7 @@ parts:
   beam_11_2: {part: beam-11, color: dark-bluish-gray}
   pin_3_friction_7: {part: pin-3-friction, color: blue}
   pin_3_friction_8: {part: pin-3-friction, color: blue}
-  p54696p01_1: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_1: {part: spike-medium-motor, color: white}
   beam_9_1: {part: beam-9, color: dark-bluish-gray}
   pin_friction_7: {part: pin-friction, color: black}
   pin_friction_8: {part: pin-friction, color: black}
@@ -128,7 +128,7 @@ parts:
   rack_13_1: {part: rack-13, color: yellow}
   pin_friction_31: {part: pin-friction, color: black}
   pin_friction_32: {part: pin-friction, color: black}
-  p54696p01_2: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_2: {part: spike-medium-motor, color: white}
   axle_3_2: {part: axle-3, color: black}
   gear_12_double_bevel_1: {part: gear-12-double-bevel, color: light-bluish-gray}
   pin_with_hole_5: {part: pin-with-hole, color: black}
@@ -446,7 +446,7 @@ connect:
   - {place: beam_11_2, pose: {pos: [0, -1.5, 5], rot: [90, -0, 90]}}
   - {place: pin_3_friction_7, pose: {pos: [-3, -1.5, 4], rot: [-90, -90, 0]}}
   - {place: pin_3_friction_8, pose: {pos: [3, -1.5, 4], rot: [-90, -90, 0]}}
-  - {place: p54696p01_1, pose: {pos: [-5, 0.5, 0], rot: [-0, -90, 0]}}
+  - {place: spike_medium_motor_1, pose: {pos: [-5, 0.5, 0], rot: [-0, -90, 0]}}
   - {place: beam_9_1, pose: {pos: [-8, -0.5, -2], rot: [90, -0, 90]}}
   - {place: pin_friction_7, pose: {pos: [-4, -0.5, -1.5], rot: [-90, -90, 0]}}
   - {place: pin_friction_8, pose: {pos: [-6, -0.5, -1.5], rot: [-90, -90, 0]}}
@@ -540,7 +540,7 @@ connect:
   - {place: rack_13_1, pose: {pos: [0, -12.5, 6], rot: [180, -0, 0]}}
   - {place: pin_friction_31, pose: {pos: [-6, -13, 6], rot: [0, -0, 90]}}
   - {place: pin_friction_32, pose: {pos: [6, -13, 6], rot: [0, -0, 90]}}
-  - {place: p54696p01_2, pose: {pos: [0, -11.5, 10], rot: [90, -0, 90]}}
+  - {place: spike_medium_motor_2, pose: {pos: [0, -11.5, 10], rot: [90, -0, 90]}}
   - {place: axle_3_2, pose: {pos: [0, -11.5, 7], rot: [-90, -90, 0]}}
   - {place: gear_12_double_bevel_1, pose: {pos: [0, -11.5, 6], rot: [0, -0, 0]}}
   - {place: pin_with_hole_5, pose: {pos: [11, -14.5, 5], rot: [-0, 90, 0]}}

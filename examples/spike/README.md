@@ -40,9 +40,9 @@ means the overall layout is right but many hole choices are estimates.
 | Keep It Safe | lessons/keep-ti-safe | Close | 0 | Lid sits on the door axle only |
 | Out of Order | lessons/out-of-order | Rough | 0 | Top matches; most positions underneath are estimates |
 | Pass the Brick | lessons/pass-the-brick | Close | 0 | Gripper hole choices are best guesses |
-| Place Your Order | lessons/place-your-order | Close | 1 (E402) | Lower motor sits on two of four pins; marker and bricks placed by pose |
+| Place Your Order | lessons/place-your-order | Close | 0 | Lower motor sits on two of four pins; marker and bricks placed by pose |
 | Rain or Shine | lessons/rain-of-shine | Rough | 0 | Glasses turned a quarter turn and hang beside the feet; arm dish faces down |
-| Repeat 5 Times | lessons/repeat-5-times | Rough | 2 (E402) | Base runs the wrong way; hub turned 90 degrees |
+| Repeat 5 Times | lessons/repeat-5-times | Rough | 0 | Base runs the wrong way; hub turned 90 degrees |
 | Super Clean-Up | lessons/supercleaup | Matches | 0 | Ribbed hoses left out |
 | Track Your Packages | lessons/track-your-packages | Close | 0 | Slider placed by pose; hub ports uncertain |
 | Veggie Love | lessons/veggie-love | Close | 0 | Book 2 carriage and rack placed by pose; finished model doesn't line up with the book picture |
@@ -58,10 +58,6 @@ LEGO's folder names keep their spelling: `keep-ti-safe`, `rain-of-shine` and `su
   with the studs below it in the transcription, or when it rests on studs at one edge only.
   The solver doesn't check placed parts.
 - The rack is not a gear, so a pinion meshing with it reports an overlap.
-- Two bricks stacked on one axle report E302, because each brick's axle hole is longer than
-  the brick is tall.
-- E402 checks each motor alone, so two motors that drive one part together are reported as
-  locked.
 - The belt wheel tire has no rim joint.
 - The solver turns a part on a ball joint only about the ball's axis, so a link between two
   towballs that sit at different heights along their axes can't close. The Break Dance link

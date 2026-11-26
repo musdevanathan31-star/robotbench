@@ -1,0 +1,15 @@
+tdl: 0.1
+name: H beam to straight beam with 2x 3L pin, x-perp z-par
+# Cut from github-daewonlee81-glitch--mindstorms-cad/classes-basemodel-rm-linebase-1.tdl.yaml.
+
+parts:
+  beam_5_1: {part: beam-5, color: magenta}
+  beam_H_3x5_ball_socket_1: {part: beam-H-3x5-ball-socket, color: medium-azure}
+  pin_3_friction_3: {part: pin-3-friction, color: blue}
+  pin_3_friction_4: {part: pin-3-friction, color: blue}
+
+connect:
+  - {insert: pin_3_friction_3.b, into: beam_H_3x5_ball_socket_1.hole[2], at: 0.5, flip: true}
+  - {insert: pin_3_friction_4.b, into: beam_H_3x5_ball_socket_1.hole[6], at: 0.5, flip: true}
+  - {insert: pin_3_friction_3.c, into: beam_5_1.hole[5], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_4.c, into: beam_5_1.hole[1], at: 0.5, flip: true, angle: 180}

@@ -22,7 +22,27 @@ from technik.parts.catalog import Catalog, default_catalog
 from technik.tdl.assemble import JOINTS
 
 AXIS_TOL = 0.999
+# 1.0 and 1.5 LDU were tried on 181 library models: they join a few more parts in
+# hand-placed models but leave more loops the solver can't close, so 0.6 stays.
 POS_TOL = 0.6
+STATION_TOL = 0.05  # studs; 0.1 joined pins that sat 2 LDU short and left loops open
+
+# Flexible parts that editors draw as hundreds of short segments: hoses, strings, chains
+# and cables. Each segment would become a loose part, so the import leaves them out.
+_SEGMENT = re.compile(r"(^|[ /-])(ldc\w*seg|\w+k0\d)\.(dat|ldr)$|^(932|u9218)\.dat$")
+
+# Whole-motor LDraw files (housing and hub in one file, no cable) that match a catalog
+# motor whose main body sits at the file's origin.
+_WHOLE_MOTORS = {
+    "54696p01.dat": "spike-medium-motor",
+    "54696.dat": "spike-medium-motor",
+    "54675.dat": "spike-large-motor",
+}
+
+
+def is_segment(name: str) -> bool:
+    """Whether an LDraw file name is one segment of a flexible hose, string or cable."""
+    return bool(_SEGMENT.search(normalize(name)))
 
 
 @dataclass
@@ -71,7 +91,9 @@ def pieces_from_model(model: Model, cat: Catalog) -> list[Piece]:
         if k in used_outputs:
             continue
         f = normalize(inst.part)
-        name = cat.by_ldraw.get(f)
+        if is_segment(f):
+            continue
+        name = cat.by_ldraw.get(f) or _WHOLE_MOTORS.get(f.rsplit("/", 1)[-1])
         if name is None and f in bodies:
             cname, bname = bodies[f]
             if bname != "main":
@@ -113,9 +135,26 @@ def find_links(cat: Catalog, pieces: list[Piece]) -> list[Link]:
     links: list[Link] = []
     taken: set[tuple[str, str]] = set()
     cands = []
+    if not males or not females:
+        return links
+    f_cen = np.array([x[2] for x in females])
+    f_ax = np.array([x[3] for x in females])
     for mp, mc, mcen, max_, mref in males:
         start = mcen - max_ * mc.length / 2
-        for fp, fc, fcen, fax, fref in females:
+        # Cheap vectorized prefilter on distance before the per-pair checks below.
+        rel_all = f_cen - start
+        along_all = rel_all @ max_
+        if mc.kind == cn.BALL:
+            near = np.linalg.norm(f_cen - mcen, axis=1) <= POS_TOL
+        else:
+            off_all = np.linalg.norm(rel_all - np.outer(along_all, max_), axis=1)
+            dots = np.abs(f_ax @ max_)
+            span = mc.studs * cn.STUD
+            near = (off_all <= POS_TOL) & (dots >= AXIS_TOL)
+            slack = STATION_TOL * cn.STUD
+            near &= (along_all >= -slack) & (along_all <= span + slack)
+        for i in np.flatnonzero(near):
+            fp, fc, fcen, fax, fref = females[i]
             if fp is mp:
                 continue
             joint = JOINTS.get((mc.kind, fc.kind))
@@ -132,9 +171,10 @@ def find_links(cat: Catalog, pieces: list[Piece]) -> list[Link]:
             if off > POS_TOL:
                 continue
             s = along / cn.STUD
-            if s < -0.05 or s > mc.studs + 0.05:
+            if s < -STATION_TOL or s > mc.studs + STATION_TOL:
                 continue
-            s = round(s * 2) / 2 if abs(s * 2 - round(s * 2)) < 0.05 else round(s, 3)
+            s = round(s * 2) / 2 if abs(s * 2 - round(s * 2)) < STATION_TOL else round(s, 3)
+            s = min(max(s, 0.0), float(mc.studs))
             sigma = 1 if dot >= 0 else -1
             # Angle of the male reference about the female axis, after the flip.
             m_ref = mref if sigma > 0 else mref  # x stays under the flip about x
@@ -188,8 +228,12 @@ def to_tdl(
     lines = ["tdl: 0.1", f"name: {name}", "", "parts:"]
     for p in pieces:
         c = colors.colors.get(p.color)
-        col = color_key(c.name) if c else p.color
-        lines.append(f"  {p.id}: {{part: {p.part}, color: {col}}}")
+        if c is None:
+            # Editor-specific codes (Studio's negative ones, for example) aren't LDraw
+            # colors, so the part keeps its catalog default.
+            lines.append(f"  {p.id}: {{part: {p.part}}}")
+        else:
+            lines.append(f"  {p.id}: {{part: {p.part}, color: {color_key(c.name)}}}")
     lines += ["", f"anchor: {anchor}", "", "connect:"]
     for ln in order:
         opts = [f"at: {_fmt(ln.station)}", f"flip: {'true' if ln.sigma < 0 else 'false'}"]

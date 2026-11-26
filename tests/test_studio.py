@@ -252,3 +252,41 @@ def test_take_over(studio, clients, tmp_path):
             ws1.send_json({"type": "edit", "file": "robot.tdl.yaml", "text": "x", "id": 1})
             _until(ws1, {"save_failed"})
     assert not (proj.root / ".studio-lock.json").exists()
+
+
+# --- server mode ----------------------------------------------------------------------------
+
+
+def test_server_mode_needs_the_key(tmp_path):
+    """--host 0.0.0.0: every request needs the access key, the link with the key sets a
+    cookie, projects come only from the projects folder, and no request names a folder."""
+    from starlette.testclient import TestClient
+    from starlette.websockets import WebSocketDisconnect
+
+    from technik.studio.app import KEY_COOKIE, create_app, server_studio
+    from technik.studio.project import new_project
+
+    folder = tmp_path / "projects"
+    folder.mkdir()
+    proj = new_project(folder, "Team 4", "empty")
+    st = server_studio(folder, key="k3y")
+    app = create_app(st)
+    with TestClient(app) as anon:
+        assert anon.get("/").status_code == 403
+        assert anon.get("/api/start").status_code == 403
+        assert anon.get("/?key=wrong").status_code == 403
+        with pytest.raises(WebSocketDisconnect), anon.websocket_connect("/ws?p=x&tab=t") as ws:
+            ws.receive_json()
+    with TestClient(app) as client:
+        r = client.get("/?key=k3y", follow_redirects=False)
+        assert r.status_code == 303 and r.headers["location"] == "/"
+        assert client.cookies.get(KEY_COOKIE) == "k3y"
+        page = client.get("/")
+        assert page.status_code == 200 and 'data-server="1"' in page.text
+        info = client.get("/api/start").json()
+        assert info["server"] is True
+        assert [(r["name"], r["path"]) for r in info["recent"]] == [(proj.root.name, "")]
+        assert "error" in client.post("/api/open", json={"path": str(tmp_path)}).json()
+        body = {"name": "Team 5", "parent": str(tmp_path), "robot": "empty"}
+        made = client.post("/api/new", json=body).json()
+        assert (folder / "Team 5" / "project.yaml").exists() and "token" in made

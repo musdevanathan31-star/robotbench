@@ -109,9 +109,10 @@ def browser() -> int:
             )
             page.click('[data-tab="program"]')
             page.wait_for_timeout(1000)
+            page.click("#pg-details-btn")  # run settings are in the Details panel
             page.click("#run-settings-button")
             page.select_option("#set-mat", "line-oval")
-            page.mouse.click(5, 300)
+            page.click("#pg-details-btn")
             page.wait_for_timeout(3000)
             page.click("#run-go")
             t0 = time.time()

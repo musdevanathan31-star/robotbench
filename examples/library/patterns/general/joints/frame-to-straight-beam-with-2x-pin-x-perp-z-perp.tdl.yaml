@@ -1,0 +1,15 @@
+tdl: 0.1
+name: frame to straight beam with 2x pin, x-perp z-perp
+# Cut from github-tools-for-fll--VirtualSpike/models-2025-whale.tdl.yaml.
+
+parts:
+  beam_3_3: {part: beam-3, color: black}
+  frame_5x7_2: {part: frame-5x7, color: black}
+  pin_friction_31: {part: pin-friction, color: black}
+  pin_friction_32: {part: pin-friction, color: black}
+
+connect:
+  - {insert: pin_friction_31.b, into: frame_5x7_2.hole[17], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_32.b, into: frame_5x7_2.hole[19], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_31.a, into: beam_3_3.hole[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_32.a, into: beam_3_3.hole[3], at: 0.5, flip: true, angle: 90}

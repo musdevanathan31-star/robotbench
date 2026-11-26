@@ -1,0 +1,12 @@
+tdl: 0.1
+name: medium motor to wheel-56 with axle, x-perp z-perp
+# Cut from github-martijas--fll-sim/apps-desktop-resources-robots-spike-drivebase.tdl.yaml.
+
+parts:
+  spike_medium_motor_2: {part: spike-medium-motor, color: light-bluish-gray}
+  axle_3_2: {part: axle-3, color: light-bluish-gray}
+  wheel_56_2: {part: wheel-56, color: black}
+
+connect:
+  - {insert: axle_3_2.axle, into: spike_medium_motor_2.output, at: 0, flip: false, spin: 90}
+  - {insert: axle_3_2.axle, into: wheel_56_2.hole[5], at: 2.4, flip: false, spin: 270}

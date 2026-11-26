@@ -1,0 +1,15 @@
+tdl: 0.1
+name: beam-7 to beam-7 with 2x pin-3-friction, x-par z-par
+# Cut from github-tools-for-fll--VirtualSpike/models-2025-artificialhabitat.tdl.yaml.
+
+parts:
+  beam_7_1: {part: beam-7, color: light-bluish-gray}
+  beam_7_2: {part: beam-7, color: light-bluish-gray}
+  pin_3_friction_7: {part: pin-3-friction, color: blue}
+  pin_3_friction_8: {part: pin-3-friction, color: blue}
+
+connect:
+  - {insert: pin_3_friction_8.a, into: beam_7_2.hole[6], at: 0.5, flip: true}
+  - {insert: pin_3_friction_8.b, into: beam_7_1.hole[6], at: 0.5, flip: true}
+  - {insert: pin_3_friction_7.a, into: beam_7_2.hole[2], at: 0.5, flip: true}
+  - {insert: pin_3_friction_7.b, into: beam_7_1.hole[2], at: 0.5, flip: true}

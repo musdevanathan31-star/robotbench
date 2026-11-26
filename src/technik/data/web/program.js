@@ -77,12 +77,14 @@ function setup() {
   pathLine.visible = false;
   field.add(pathLine);
 
-  const viewButtons = document.querySelector("#view3d .viewbuttons");
+  const viewButtons = $("view-list");
   const followBtn = document.createElement("button");
+  followBtn.setAttribute("role", "menuitem");
   followBtn.textContent = "Follow robot";
   followBtn.setAttribute("aria-pressed", "false");
   followBtn.hidden = true;
   const pathBtn = document.createElement("button");
+  pathBtn.setAttribute("role", "menuitem");
   pathBtn.textContent = "Show path";
   pathBtn.setAttribute("aria-pressed", "false");
   pathBtn.hidden = true;
@@ -137,14 +139,13 @@ function setup() {
     const was = active, wasField = onField;
     const before = was ? "program" : wasField ? "field" : null;
     active = name === "program";
-    onField = name === "field";
+    onField = false; // the Field tab is part of the Program tab now
     if (before && before !== name) savedCams[before] = camState();
     if ((active || onField) && !before) {
       savedCams.other = camState();
       captureBases();
       view.grid.visible = false;
     }
-    if (active && was) renderContext(); // the shell redrew the context bar
     if (active && !was) {
       field.visible = true;
       followBtn.hidden = pathBtn.hidden = false;
@@ -217,61 +218,72 @@ function setup() {
     view.camera.updateProjectionMatrix();
   }
 
-  // --- context bar --------------------------------------------------------------------------
+  // --- start position and program pickers ---------------------------------------------------
+  // The run bar's Start list holds the start positions by launch area. Picking one moves the
+  // robot there and opens the program the position names, so a student picks a start and
+  // presses Run.
 
+  const AREA_LABELS = { "launch-left": "Left launch area (red)", "launch-right": "Right launch area (blue)" };
   function renderContext() {
-    if (!active) return;
-    const ctx = $("context");
-    ctx.innerHTML = "";
-    const pos = document.createElement("label");
-    pos.innerHTML = `<span>Start position</span><select id="ctx-position"></select>`;
-    const ps = pos.querySelector("select");
-    const left = document.createElement("option");
-    left.value = "";
-    left.textContent = "Where you left it";
-    ps.appendChild(left);
-    for (const p of positions) {
-      const o = document.createElement("option");
-      o.value = p.name;
-      o.textContent = p.name;
-      ps.appendChild(o);
-    }
-    ps.value = position && positions.some((p) => p.name === position) ? position : "";
-    ps.disabled = !positions.length;
-    ps.onchange = () => {
-      if (ps.value) send({ type: "position_pick", name: ps.value });
-    };
-    const pl = document.createElement("label");
-    pl.innerHTML = `<span>Program</span><select id="ctx-program"></select>`;
-    const env = document.createElement("label");
-    env.innerHTML = `<span>Environment</span><select disabled><option></option></select>`;
-    env.querySelector("option").textContent = fv && fv.info ? fv.info.name : "None";
-    ctx.append(pos, pl, env);
-    const sel = pl.querySelector("select");
-    const opt = (value, text) => {
+    const ps = $("pg-start");
+    ps.innerHTML = "";
+    const add = (parent, value, text) => {
       const o = document.createElement("option");
       o.value = value;
       o.textContent = text;
-      sel.appendChild(o);
+      parent.appendChild(o);
     };
-    if (!files.length) opt("", "None");
-    for (const f of files) opt("file:" + f.name, f.name);
-    opt("new:blocks", "New block program");
-    opt("new:python", "New Python program");
-    opt("import", "Import from SPIKE app (.llsp3)");
-    if (prog) opt("rename", "Rename");
-    for (const e of examples) opt("example:" + e.name, `Copy example: ${e.name}`);
+    if (!position || !positions.some((p) => p.name === position)) add(ps, "", positions.length ? "Where you left it" : "Where you left it (no saved positions)");
+    const groups = new Map();
+    for (const p of positions) {
+      const label = AREA_LABELS[p.area] || p.area || "Other";
+      if (!groups.has(label)) {
+        const g = document.createElement("optgroup");
+        g.label = label;
+        groups.set(label, g);
+        ps.appendChild(g);
+      }
+      add(groups.get(label), p.name, p.name);
+    }
+    ps.value = position && positions.some((p) => p.name === position) ? position : "";
+    ps.disabled = !positions.length || !!(run && !run.done);
+    ps.onchange = () => {
+      const pos = positions.find((p) => p.name === ps.value);
+      if (!pos) return;
+      if (run) resetRun();
+      send({ type: "position_pick", name: pos.name });
+      if (pos.program && files.some((f) => f.name === pos.program) && (!prog || prog.name !== pos.program)) openProgram(pos.program);
+    };
+
+    const sel = $("pg-program");
+    sel.innerHTML = "";
+    if (!files.length) add(sel, "", "No program");
+    for (const f of files) add(sel, "file:" + f.name, f.name);
     sel.value = prog ? "file:" + prog.name : "";
     sel.onchange = () => {
       const v = sel.value;
       sel.value = prog ? "file:" + prog.name : "";
       if (v.startsWith("file:")) openProgram(v.slice(5));
-      else if (v.startsWith("new:")) newProgram(v.slice(4));
-      else if (v === "import") importDialog();
-      else if (v === "rename") renameProgram();
-      else if (v.startsWith("example:")) send({ type: "program_copy_example", name: v.slice(8) });
     };
+    const ex = $("pg-more-examples");
+    ex.innerHTML = "";
+    for (const e of examples) {
+      const btn = document.createElement("button");
+      btn.setAttribute("role", "menuitem");
+      btn.textContent = `Copy example ${e.name}`;
+      btn.onclick = () => {
+        $("pg-more-list").hidden = true;
+        send({ type: "program_copy_example", name: e.name });
+      };
+      ex.appendChild(btn);
+    }
+    $("pg-rename").disabled = !prog;
   }
+  S.menuButton($("pg-more"), $("pg-more-list"));
+  $("pg-more-list").addEventListener("click", (e) => {
+    if (e.target.closest("button")) $("pg-more-list").hidden = true;
+  });
+  $("pg-rename").onclick = () => renameProgram();
 
   function newProgram(kind) {
     const name = prompt(kind === "python" ? "Name of the new Python program" : "Name of the new block program", "Program");
@@ -369,7 +381,7 @@ function setup() {
       Blockly.defineBlocksWithJsonArray(setup.definitions);
       $("pg-blockly").hidden = false;
       ws = Blockly.inject("pg-blockly", {
-        toolbox: setup.toolbox, trashcan: true, zoom: { controls: true, startScale: 0.8 },
+        toolbox: setup.toolbox, trashcan: true, zoom: { controls: true, startScale: innerWidth < 1200 ? 0.7 : 0.8 },
         media: "https://unpkg.com/blockly@10.4.3/media/",
         move: { scrollbars: true, drag: true, wheel: true },
       });
@@ -393,10 +405,8 @@ function setup() {
     $("pg-python").hidden = kind !== "python";
     $("pg-python-view").hidden = !(kind === "blocks" && showPy);
     $("pg-show-python").hidden = kind !== "blocks";
-    $("pg-goto").hidden = kind !== "blocks";
+    $("pg-back").hidden = !(kind === "blocks" && showPy);
     $("pg-export").disabled = !prog;
-    $("pg-kind").textContent = kind === "python" ? "Python" : kind === "blocks" ? "Blocks" : "";
-    $("pg-name").textContent = prog ? prog.name : "";
     if (kind === "blocks" && ws && !showPy) Blockly.svgResize(ws);
     if (kind === "python" && cm) cm.refresh();
     if (kind === "blocks" && showPy && cmView) cmView.refresh();
@@ -407,6 +417,7 @@ function setup() {
     prog = { name: msg.name, kind: msg.kind };
     storeSet(key("last"), msg.name);
     $("pg-show-python").setAttribute("aria-pressed", "false");
+    $("pg-back").hidden = true;
     clearMarks();
     if (msg.kind === "python") {
       makePython();
@@ -435,7 +446,7 @@ function setup() {
   }
 
   function scheduleSave() {
-    $("pg-save-state").textContent = "Saving";
+    $("save-state").textContent = "Saving";
     clearTimeout(saveTimer);
     saveTimer = setTimeout(flushSave, 700);
   }
@@ -456,7 +467,6 @@ function setup() {
     const b = $("pg-show-python");
     const on = b.getAttribute("aria-pressed") !== "true";
     b.setAttribute("aria-pressed", String(on));
-    b.textContent = on ? "Back to blocks" : "Show as Python";
     if (on) {
       makePython();
       cmView.setValue("Converting the blocks");
@@ -464,6 +474,7 @@ function setup() {
     }
     layoutEditors();
   };
+  $("pg-back").onclick = () => $("pg-show-python").onclick();
   $("pg-goto").onclick = () => {
     const ids = currentFrame()?.blocks || [];
     if (ws && ids.length) ws.centerOnBlock(ids[0]);
@@ -506,6 +517,7 @@ function setup() {
     switch (msg.type) {
       case "project":
         send({ type: "programs_list" });
+        send({ type: "positions_list" });
         // A tab restored at page load asked before the socket was open, so ask again.
         send({ type: "start_get", robot: active || onField });
         break;
@@ -531,7 +543,7 @@ function setup() {
         break;
       case "program_saved":
         if (msg.id === saveId) {
-          $("pg-save-state").textContent = "Saved";
+          $("save-state").textContent = "Saved";
           try {
             localStorage.removeItem(key("unsaved:" + msg.name));
           } catch (e) {
@@ -541,7 +553,8 @@ function setup() {
         if (prog && msg.name === prog.name && prog.kind === "python") setCheck(msg.check || null);
         break;
       case "program_save_failed":
-        $("pg-save-state").textContent = "Not saved: " + msg.message;
+        $("save-state").textContent = "Not saved";
+        setFieldMsg("The program wasn't saved: " + msg.message);
         break;
       case "program_python":
         if (cmView) cmView.setValue(msg.text);
@@ -571,7 +584,8 @@ function setup() {
         break;
       case "run_preparing":
         if (!run || run.id !== msg.run) beginRun(msg.run);
-        if (msg.message) setState(msg.message);
+        // Such as "Building the field", shown in the score box while the run waits.
+        if (msg.message) $("score-none").textContent = msg.message;
         break;
       case "run_refused":
         endRunUi();
@@ -685,7 +699,7 @@ function setup() {
     $("start-y").value = Math.round(p.y);
     $("start-h").value = Math.round(p.heading);
     $("start-line").hidden = mat !== "line-oval";
-    $("start-label").textContent = position ? `Start position ${position}` : "Start position, where you left it";
+    $("start-label").textContent = position ? `At ${position}` : "Where you left it";
   }
   function startFromInputs() {
     const typed = { x: +$("start-x").value || 0, y: +$("start-y").value || 0, heading: +$("start-h").value || 0 };
@@ -804,24 +818,19 @@ function setup() {
       button.setAttribute("aria-expanded", "false");
     });
   }
-  popover($("run-settings-button"), $("run-settings"));
-  popover($("runs-button"), $("runs-list"), () => send({ type: "runs_list" }));
   popover($("run-step-menu"), $("run-step-list"));
 
   function renderRuns(rows) {
     const el = $("runs-list");
     el.innerHTML = "";
     if (!rows.length) {
-      el.innerHTML = `<p class="muted">No saved runs yet. Click Save run after a run.</p>`;
+      el.innerHTML = `<p class="muted">No saved runs yet.</p>`;
       return;
     }
     for (const r of rows) {
       const b = document.createElement("button");
       b.textContent = `Replay ${r.folder}`;
-      b.onclick = () => {
-        el.hidden = true;
-        send({ type: "run_replay", folder: r.folder });
-      };
+      b.onclick = () => send({ type: "run_replay", folder: r.folder });
       el.appendChild(b);
     }
   }
@@ -832,11 +841,13 @@ function setup() {
     $("run-pause").hidden = !live;
     $("run-pause").textContent = play.paused ? "Continue" : "Pause";
     $("run-go").disabled = !prog || !!checkError || !S.isOwner();
-    $("run-step").disabled = !live || !play.paused;
+    $("run-step-wrap").hidden = !live || !play.paused;
     $("run-step-menu").disabled = !live || !play.paused || prog?.kind !== "blocks";
-    $("run-stop").disabled = !live;
-    $("run-reset").disabled = !run || live;
+    $("run-stop").hidden = !live;
+    $("run-reset").hidden = !run || live;
     $("run-save").disabled = !(run && run.done && !run.replay);
+    $("pg-goto").hidden = !(live && prog?.kind === "blocks");
+    $("pg-start").disabled = !positions.length || !!live;
   }
 
   function startRun() {
@@ -940,10 +951,14 @@ function setup() {
     lastShown = -1;
     stepping = false;
     $("output").innerHTML = "";
+    if ($("score-events")) {
+      $("score-events").innerHTML = "";
+      $("score-events").dataset.n = "0";
+    }
     $("hub-write").textContent = "";
     plotSeries.clear();
     setState("Preparing the run");
-    $("sim-state").innerHTML = `<span class="filled"></span>Simulator busy`;
+    S.simState("busy");
     updateButtons();
   }
 
@@ -985,6 +1000,7 @@ function setup() {
     if (!run || run.id !== msg.run) return;
     for (const f of msg.frames) {
       if (f.out) for (const [t, text, kind] of f.out) addOutput(t, text, kind);
+      if (f.ev) (run.events ||= []).push(...f.ev);
       run.frames.push(f);
       addPlotPoints(f);
     }
@@ -1009,6 +1025,7 @@ function setup() {
     if (msg.reason === "stopped" && run.stopping) run.frames = run.frames.filter((f) => f.t <= play.t + 1e-9);
     if (msg.reason === "error" || msg.reason === "no-wait") {
       addOutput(play.t, msg.message, "error", msg.line);
+      showDetails(true);
       showHubTab("output");
       markError(msg);
       play.t = last;
@@ -1016,7 +1033,7 @@ function setup() {
     run.wallPerSim = msg.t ? msg.wall / msg.t : 0;
     showScore(msg.score);
     lastDoneRun = run;
-    $("sim-state").innerHTML = `<span class="filled"></span>Simulator ready`;
+    S.simState("ready");
     showState();
     updateButtons();
     updateTimeline();
@@ -1039,7 +1056,7 @@ function setup() {
 
   function endRunUi() {
     clearMarks();
-    $("sim-state").innerHTML = `<span class="filled"></span>Simulator ready`;
+    S.simState("ready");
   }
 
   function currentFrame() {
@@ -1090,7 +1107,29 @@ function setup() {
     }
     showHub(fr);
     showRunning(fr);
+    showEvents();
     plotMarker();
+  }
+
+  // Unplanned contacts from FieldWorld, such as "Hit M07 at 12.4 s", in the score box up to
+  // the time on screen.
+  function showEvents() {
+    let ul = $("score-events");
+    if (!ul) {
+      ul = document.createElement("ul");
+      ul.id = "score-events";
+      ul.className = "score-missions";
+      $("score-panel").insertBefore(ul, $("score-conditions"));
+    }
+    const lines = (run?.events || []).filter(([t]) => t <= play.t + 1e-9).map(([, text]) => text);
+    if (ul.dataset.n === String(lines.length)) return;
+    ul.dataset.n = String(lines.length);
+    ul.innerHTML = "";
+    for (const text of lines.slice(-6)) {
+      const li = document.createElement("li");
+      li.textContent = text;
+      ul.appendChild(li);
+    }
   }
 
   function showRunning(fr) {
@@ -1190,6 +1229,7 @@ function setup() {
     if (!scrubbing) $("tl-range").value = String(play.t);
     $("tl-played-text").textContent = `Played ${play.t.toFixed(1)} s`;
     $("tl-sim-text").textContent = `Simulated ${sim.toFixed(1)} s`;
+    $("tl-legend").hidden = !run || sim - play.t < 0.05;
     $("tl-range").disabled = !run || !(run.done || play.paused);
   }
   $("tl-range").addEventListener("input", () => {
@@ -1215,16 +1255,22 @@ function setup() {
     document.querySelectorAll("[data-hbody]").forEach((x) => (x.hidden = x.dataset.hbody !== name));
     storeSet(key("htab"), name);
     if (name === "plots") drawPlot();
+    if (name === "runs") send({ type: "runs_list" });
   }
   document.querySelectorAll("[data-htab]").forEach((b) => (b.onclick = () => showHubTab(b.dataset.htab)));
   showHubTab(storeGet(key("htab"), "ports"));
-  $("hub-more").onclick = () => {
-    const open = !$("hubpanel").classList.contains("open");
-    $("hubpanel").classList.toggle("open", open);
-    $("hub-more").textContent = open ? "Show less" : "Show more";
-    $("hub-more").setAttribute("aria-expanded", String(open));
-    drawPlot();
-  };
+  // Details: the hub, ports, output, plots, run settings and saved runs, in a panel beside
+  // the 3D view that stays closed until a student opens it or the program stops on an error.
+  function showDetails(open) {
+    $("hubpanel").hidden = !open;
+    $("pg-details-btn").setAttribute("aria-expanded", String(open));
+    $("pg-details-btn").setAttribute("aria-pressed", String(open));
+    storeSet(key("details"), open);
+    view.resize();
+    setTimeout(drawPlot, 0);
+  }
+  $("pg-details-btn").onclick = () => showDetails($("hubpanel").hidden);
+  showDetails(!!storeGet(key("details"), false));
 
   const matrix = $("hub-matrix");
   for (let i = 0; i < 25; i++) matrix.appendChild(document.createElement("span"));
@@ -1443,7 +1489,7 @@ function setup() {
     },
     clear() {
       $("score-none").hidden = false;
-      $("score-none").textContent = fv && fv.info ? "No score yet. The score shows after a run." : "No environment, so there's no score.";
+      $("score-none").textContent = fv && fv.info ? "No score yet" : "No environment, so there's no score.";
       $("score-total").hidden = true;
       $("score-missions").innerHTML = "";
     },
