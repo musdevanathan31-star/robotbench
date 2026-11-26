@@ -171,3 +171,15 @@ def test_gear_pinned_through_opposite_holes_is_centered(cat):
         ),
     )
     assert "W508" not in codes(a), [d.message for d in a.diagnostics]
+
+
+@pytest.mark.library
+def test_two_motors_driving_one_part_can_turn():
+    """Repeat 5 Times anchors on the crank its two motors turn together, and both motor
+    housings hang from that crank through the motor joints. Neither motor is locked."""
+    from technik.tdl.assemble import load
+    from technik.tdl.check import run_checks
+
+    a = load(EXAMPLES / "spike" / "lessons" / "repeat-5-times" / "book1.tdl.yaml")
+    run_checks(a, collisions=False)
+    assert "E402" not in [d.code for d in a.diagnostics]

@@ -368,3 +368,24 @@ def test_a_stud_only_seats_one_way(cat):
     a = asm(cat, text)
     tile, top = a.instances["round"].matrix, a.instances["top"].matrix
     assert tile[1, 3] < top[1, 3]  # still above the plate (LDraw -Y is up)
+
+
+def test_one_axle_through_two_stacked_bricks(cat):
+    """A brick's axle hole runs through its own stud layer, which the brick on top fills,
+    so one axle can pass through two stacked bricks without E302."""
+    a = asm(
+        cat,
+        """tdl: 0.1
+parts:
+  low: {part: brick-2x4-axle-holes}
+  top: {part: brick-2x4-axle-holes}
+  ax: {part: axle-4}
+anchor: low
+connect:
+  - {mount: top.antistud[2], on: low.stud[2]}
+  - {mount: top.antistud[7], on: low.stud[7]}
+  - {insert: ax, into: [low.hole[6], top.hole[6]], at: [1.5, 2.7]}
+""",
+    )
+    assert "E302" not in codes(a)
+    assert not [d for d in a.diagnostics if d.severity == "error"]

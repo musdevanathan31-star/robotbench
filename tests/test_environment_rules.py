@@ -64,10 +64,10 @@ def test_inspection_electronics(env):
 
 
 def test_launch_check_reports_the_part_and_distance(env):
-    # The launch area is a quarter circle of 455 mm. The wheel box's far corner at (460, 40)
-    # is 461.7 mm from the corner of the mat, so 7 mm outside it.
+    # The launch area is a quarter circle of 483 mm. The wheel box's far corner at
+    # (488.4, 40) is 490 mm from the corner of the mat, so 7 mm outside it.
     body = robot(200, 150, 0)
-    wheel = Box.flat(440, 30, 40, 20, 56, name="left drive wheel")
+    wheel = Box.flat(468.4, 30, 40, 20, 56, name="left drive wheel")
     checks = rules.launch_checks(env, "launch-left", body + [wheel])
     assert not checks[0].ok
     assert checks[0].text == "Outside the launch area by 7 mm (left drive wheel)"
@@ -76,7 +76,7 @@ def test_launch_check_reports_the_part_and_distance(env):
 
 
 def test_launch_check_moved_objects_and_models(env):
-    piece = [Box.flat(470, 20, 10, 10, 10, name="Loose piece")]
+    piece = [Box.flat(480, 20, 10, 10, 10, name="Loose piece")]
     model = [Box.flat(230, 150, 60, 60, 60, name="M03 rock")]
     checks = rules.launch_checks(env, "launch-left", robot(120, 120, 0), piece, model)
     assert [c.ok for c in checks] == [True, False, False]

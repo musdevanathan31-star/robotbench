@@ -63,12 +63,12 @@ areas:
     [1681.5, 363.1], [1658.5, 341.5], [1636.9, 318.5], [1616.8, 294], [1598.4, 268.3],
     [1581.7, 241.5], [1566.8, 213.6], [1553.8, 184.8], [1542.6, 155.3], [1533.5, 125],
     [1526.3, 94.2], [1521.1, 63], [1518, 31.6], [1517, 0]]}
-  # The launch area is the inside of the thin arc under the ruler band (455 mm), measured
-  # from the wireframe diagram.
+  # The launch area reaches the outside of the red and blue arcs (483 mm), as the
+  # rulebook's page 6 drawing outlines it.
   launch-left: {kind: launch, home: home-left,
-                arc: {center: [0, 0], radius: 455, from_deg: 0, to_deg: 90}}
+                arc: {center: [0, 0], radius: 483, from_deg: 0, to_deg: 90}}
   launch-right: {kind: launch, home: home-right,
-                 arc: {center: [2000, 0], radius: 455, from_deg: 90, to_deg: 180}}
+                 arc: {center: [2000, 0], radius: 483, from_deg: 90, to_deg: 180}}
   # M01: the bold square printed next to the drone model.
   m01-survey-area: {kind: scoring, name: Survey area,
                     points: [[1020, 233], [1074, 258], [1099, 210], [1043, 180]]}
@@ -105,8 +105,10 @@ models:
      at: [101.3, 1041.6, 225],
      bodies: {nest: [], leaf-1: [], leaf-2: [], katydid: []}}
   - {id: m05, name: M05 Reaching Roots, mission: M05, file: models/m05.tdl.yaml,
-     at: [402.7, 1080.7, 180], bodies: {base: []}, joints: {root: ""},
-     notes: The M05 import has no joints yet (examples/fll/bioglow/field/README.md).}
+     at: [403.4, 1119.2, 0], bodies: {base: []}, joints: {root: ""},
+     notes: The M05 import has no joints yet (examples/fll/bioglow/field/README.md). Heading 0
+       fits the wireframe better than 180 and matches FIRST's setup photo, and at 180 the root
+       reaches 16 mm past the north wall.}
   - {id: m06, name: M06 Leafcutter Frenzy, mission: M06, file: models/m06-07.tdl.yaml,
      at: [1559.8, 1025.0, 45],
      bodies: {nest: [], ant: [], fragment-1: [], fragment-2: [], fragment-3: [],

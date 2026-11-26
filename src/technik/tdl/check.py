@@ -130,6 +130,33 @@ def _motors(asm: Assembly) -> list[str]:
     return [i.id for i in asm.placed() if i.part.kind == "motor" and len(i.part.bodies) > 1]
 
 
+# Parts that only join others. A housing that carries nothing else is treated as mounted.
+_JOINERS = {"pin", "axle", "axle_pin", "bush"}
+
+
+def _reachable(mech: Mechanism, start: int, skip) -> set[int]:
+    """Body groups reached from start through joints and gear meshes, without joint skip."""
+    adj: dict[int, set[int]] = {g: set() for g in range(len(mech.bodies))}
+    for j in mech.joints:
+        if j is skip:
+            continue
+        x, y = mech.group_of[j.a], mech.group_of[j.b]
+        adj[x].add(y)
+        adj[y].add(x)
+    for gm in mech.meshes:
+        x = mech.group_of[(gm.a, mech.asm.instances[gm.a].part.gear.body)]
+        y = mech.group_of[(gm.b, mech.asm.instances[gm.b].part.gear.body)]
+        adj[x].add(y)
+        adj[y].add(x)
+    seen, todo = {start}, [start]
+    while todo:
+        g = todo.pop()
+        for h in adj[g] - seen:
+            seen.add(h)
+            todo.append(h)
+    return seen
+
+
 def _motor_can_turn(mech: Mechanism, motor: str) -> bool:
     from technik.solve.mechanism import _idle_rows, constraint_rows
 
@@ -139,11 +166,25 @@ def _motor_can_turn(mech: Mechanism, motor: str) -> bool:
     for j in mech.joints:
         if j.kind == "motor" and j.a[0] == motor:
             i, k = mech.group_of[j.a], mech.group_of[j.b]
-            # Hold the housing still, as if it were mounted, so a loose housing can't turn
-            # in place of a locked output.
-            hold = np.zeros((6, 6 * len(mech.bodies)))
-            hold[:, 6 * i : 6 * i + 6] = np.eye(6)
-            a = np.concatenate([a, hold])
+            housing_side = _reachable(mech, i, j)
+            if mech.ground not in housing_side:
+                # The housing hangs from the motor's own output.
+                carried = any(
+                    mech.asm.instances[iid].part.kind not in _JOINERS and iid != motor
+                    for g in housing_side
+                    for iid, _ in mech.bodies[g]
+                )
+                if carried:
+                    # The motor swings what it carries, so it can turn.
+                    return True
+                # A bare housing counts as mounted, so a loose housing can't turn in
+                # place of a locked output.
+                hold = np.zeros((6, 6 * len(mech.bodies)))
+                hold[:, 6 * i : 6 * i + 6] = np.eye(6)
+                a = np.concatenate([a, hold])
+            # When the housing reaches the ground without this joint, the ground already
+            # holds it. Holding it as well would freeze a motor whose output carries the
+            # anchor, as when two motors drive one part.
             r = np.zeros(6 * len(mech.bodies))
             r[6 * k : 6 * k + 3] += j.axis
             r[6 * i : 6 * i + 3] -= j.axis
