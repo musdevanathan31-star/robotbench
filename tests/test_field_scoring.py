@@ -108,8 +108,9 @@ def test_bioglow_cane_and_habitat_set_by_hand(bioglow):
     got = _missions(w)
     assert got == UNTOUCHED | {"M12": 20}
     # Move the snail habitat 40 mm off its start position: M10 loses its 10 points.
-    x, y, h = w.pose_of("m10-snail")
-    w.move_body("m10-snail", (x, y + 40, h), start=False)
+    snail = next(o for o in w._owners if o.name == "m10-snail")
+    w.model.body_pos[snail.root][1] += 0.040
+    mujoco.mj_forward(w.model, w.data)
     assert _missions(w) == UNTOUCHED | {"M12": 20, "M10": 10}
     w.reset(0)
     assert _missions(w) == UNTOUCHED

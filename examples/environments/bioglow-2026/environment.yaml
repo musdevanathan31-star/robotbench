@@ -27,8 +27,8 @@
 #
 # Bodies and joints list TDL part ids, one per rigid group the body covers. They come from
 # the part comments in the fll-sim LDraw files (examples/fll/bioglow/field/README.md). A
-# body called base holds every part no other body names, such as hose segments and chains. A joint's part id may start with
-# "-" to reverse the sign of its reading.
+# body called base holds every part no other body names, such as hose segments and chains.
+# A joint's part id may start with "-" to reverse the sign of its reading.
 #
 # Joint readings are 0 at the model's start position and grow in the direction the mission
 # moves the part, in degrees for a hinge and mm for a slide. The limits below ("above: 80")
