@@ -16,7 +16,7 @@ EMPTY = "tdl: 0.1\nname: Test\n\nparts: {}\n"
 
 
 def test_add_part_and_statement_keep_comments():
-    from technik.studio import tdltext
+    from robotbench.studio import tdltext
 
     text = "tdl: 0.1\n# a comment\nparts: {}\n"
     text = tdltext.add_part(text, "frame", "frame-11x15", "light-bluish-gray")
@@ -32,8 +32,8 @@ def test_add_part_and_statement_keep_comments():
 
 
 def test_statement_lines_replace_and_remove():
-    from technik.studio import tdltext
-    from technik.tdl.parse import parse_text
+    from robotbench.studio import tdltext
+    from robotbench.tdl.parse import parse_text
 
     text = SIMPLE.read_text()
     doc = parse_text(text)[0]
@@ -48,8 +48,8 @@ def test_statement_lines_replace_and_remove():
 
 
 def test_electronics_block():
-    from technik.studio import tdltext
-    from technik.tdl.parse import parse_text
+    from robotbench.studio import tdltext
+    from robotbench.tdl.parse import parse_text
 
     text = SIMPLE.read_text()
     out = tdltext.set_electronics(text, {"ports": {"A": "motor_left", "D": "sensor"}})
@@ -59,7 +59,7 @@ def test_electronics_block():
 
 
 def test_typing_groups_undo_steps():
-    from technik.studio.builder import Builder
+    from robotbench.studio.builder import Builder
 
     b = Builder("a", place=lambda t: None, catalog=None)
     b.typed("ab", now=0.0)
@@ -76,20 +76,20 @@ def test_typing_groups_undo_steps():
 
 @pytest.fixture(scope="module")
 def cat():
-    from technik.parts.catalog import default_catalog
+    from robotbench.parts.catalog import default_catalog
 
     c = default_catalog()
     try:
         c.library  # noqa: B018
     except FileNotFoundError:
-        pytest.skip("LDraw library not in the cache; run `technik ldraw fetch`")
+        pytest.skip("LDraw library not in the cache; run `robotbench ldraw fetch`")
     return c
 
 
 @pytest.fixture
 def place(cat, tmp_path):
-    from technik.studio.meshes import MeshStore
-    from technik.studio.scene import place_text
+    from robotbench.studio.meshes import MeshStore
+    from robotbench.studio.scene import place_text
 
     meshes = MeshStore(cat, tmp_path / "meshes")
     return lambda text: place_text(text, SIMPLE, cat, meshes)
@@ -172,8 +172,8 @@ def build_compact_base(b):
 def test_compact_base_built_in_the_builder_places_like_the_example(cat, place):
     """M18 exit check: the builder's actions, from an empty model, give the same placement
     as examples/spike/driving-base-simple.tdl.yaml."""
-    from technik.studio.builder import Builder
-    from technik.tdl.parse import parse_text
+    from robotbench.studio.builder import Builder
+    from robotbench.tdl.parse import parse_text
 
     b = build_compact_base(Builder(EMPTY, place, cat))
     got = place(b.text).assembly
@@ -192,7 +192,7 @@ def test_compact_base_built_in_the_builder_places_like_the_example(cat, place):
 
 
 def test_connect_reports_a_bad_connector(cat, place):
-    from technik.studio.builder import Builder
+    from robotbench.studio.builder import Builder
 
     b = Builder(EMPTY, place, cat)
     assert b.add_first("beam-5", pid="beam").ok
@@ -206,7 +206,7 @@ def test_connect_reports_a_bad_connector(cat, place):
 
 
 def test_fits_and_cycles(cat, place):
-    from technik.studio.builder import Builder
+    from robotbench.studio.builder import Builder
 
     b = Builder(EMPTY, place, cat)
     b.add_first("beam-5", pid="a")
@@ -223,7 +223,7 @@ def test_fits_and_cycles(cat, place):
 
 
 def test_delete_part_asks_about_parts_it_holds(cat, place):
-    from technik.studio.builder import Builder
+    from robotbench.studio.builder import Builder
 
     b = Builder(EMPTY, place, cat)
     b.add_first("beam-5", pid="a")
@@ -238,7 +238,7 @@ def test_delete_part_asks_about_parts_it_holds(cat, place):
 
 
 def test_ports_move_and_replace(cat, place):
-    from technik.studio.builder import Builder
+    from robotbench.studio.builder import Builder
 
     b = Builder(SIMPLE.read_text(), place, cat)
     assert b.set_port("D", "motor_left").ok
@@ -276,9 +276,9 @@ def _collect(ws, kinds):
 def server(cat, tmp_path, monkeypatch):
     from starlette.testclient import TestClient
 
-    from technik.studio import project
-    from technik.studio.app import Studio, create_app
-    from technik.studio.meshes import MeshStore
+    from robotbench.studio import project
+    from robotbench.studio.app import Studio, create_app
+    from robotbench.studio.meshes import MeshStore
 
     monkeypatch.setattr(project, "_recent_file", lambda: tmp_path / "recent.json")
     st = Studio(cat, MeshStore(cat, tmp_path / "meshes"))
@@ -365,7 +365,7 @@ def test_new_attachment_file(server):
 
 
 def test_free_connectors_list_the_free_half_of_a_long_pin(cat, place):
-    from technik.studio import buildinfo
+    from robotbench.studio import buildinfo
 
     text = EMPTY.replace("parts: {}", "parts:\n  a: {part: beam-5}\n  b: {part: beam-5}") + (
         "connect:\n  - {join: [a.hole[1], b.hole[1]], with: pin-3-friction}\n"

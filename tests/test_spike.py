@@ -9,7 +9,7 @@ EXAMPLES = DATA.parent.parent / "examples"
 
 
 def _hub_only():
-    from technik.spike.hub import VirtualHub
+    from robotbench.spike.hub import VirtualHub
 
     hub = VirtualHub()
     hub.add_motor("A", "m", 1050)
@@ -18,7 +18,7 @@ def _hub_only():
 
 
 def _run(src, hub, seconds=20):
-    from technik.spike.runner import run_program
+    from robotbench.spike.runner import run_program
 
     return run_program(src, hub, seconds=seconds, settle=0.2)
 
@@ -35,7 +35,7 @@ def test_run_for_degrees_lands_exactly():
 
 
 def test_acceleration_limits_speed_up():
-    from technik.spike.hub import TICK
+    from robotbench.spike.hub import TICK
 
     hub = _hub_only()
     m = hub.motors["A"]
@@ -62,7 +62,7 @@ def test_run_for_time_and_concurrent_tasks():
 def test_absolute_position_and_reset():
     hub = _hub_only()
     hub.activate()
-    from technik.spike.runner import STUB_MODULES  # noqa: F401
+    from robotbench.spike.runner import STUB_MODULES  # noqa: F401
 
     m = hub.motors["A"]
     m.position = 200.0
@@ -75,7 +75,7 @@ def test_absolute_position_and_reset():
 
 
 def test_motor_pair_steering_split():
-    from technik.spike.stubs.motor_pair import _split
+    from robotbench.spike.stubs.motor_pair import _split
 
     assert _split(0, 400) == (400, 400)
     assert _split(50, 400) == (400, 0)
@@ -105,7 +105,7 @@ def test_time_limit_stops_a_forever_loop():
 @pytest.mark.library
 def test_m8_exit_criterion(ldraw):
     """motor.run_for_degrees(port.A, 360, 500) turns the 15:1 output 24 degrees."""
-    from technik.spike.runner import make_hub
+    from robotbench.spike.runner import make_hub
 
     hub = make_hub(EXAMPLES / "reduction.tdl.yaml")
     src = (EXAMPLES / "programs" / "turn-360.py").read_text(encoding="utf-8")

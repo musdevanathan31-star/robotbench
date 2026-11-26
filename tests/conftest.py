@@ -14,14 +14,14 @@ OUTPUT = Path(__file__).parent / "output"
 @pytest.fixture
 def minilib(tmp_path, monkeypatch):
     """The hand-written library in tests/data/minilib, with a throwaway cache."""
-    from technik.ldraw.library import Library
+    from robotbench.ldraw.library import Library
 
-    monkeypatch.setenv("TECHNIK_CACHE", str(tmp_path / "cache"))
+    monkeypatch.setenv("ROBOTBENCH_CACHE", str(tmp_path / "cache"))
     return Library([DATA / "minilib"])
 
 
 def _real_library():
-    from technik.ldraw.library import default_library
+    from robotbench.ldraw.library import default_library
 
     try:
         return default_library()
@@ -33,7 +33,7 @@ def _real_library():
 def ldraw():
     lib = _real_library()
     if lib is None:
-        pytest.skip("LDraw library not in the cache; run `technik ldraw fetch`")
+        pytest.skip("LDraw library not in the cache; run `robotbench ldraw fetch`")
     return lib
 
 
@@ -48,7 +48,7 @@ def _has_gpu() -> bool:
 
 @pytest.fixture(scope="session")
 def gpu():
-    if os.environ.get("TECHNIK_NO_GPU") or not _has_gpu():
+    if os.environ.get("ROBOTBENCH_NO_GPU") or not _has_gpu():
         pytest.skip("no GPU adapter for offscreen rendering")
 
 
@@ -59,7 +59,7 @@ def compare_golden(
 
     A pixel counts as different when any channel differs by more than ``tolerance`` after a
     3x3 box blur of both images, which absorbs antialiasing and driver differences. Set
-    TECHNIK_UPDATE_GOLDEN=1 to write new golden images.
+    ROBOTBENCH_UPDATE_GOLDEN=1 to write new golden images.
     """
     from PIL import Image, ImageFilter
 
@@ -67,9 +67,9 @@ def compare_golden(
     OUTPUT.mkdir(exist_ok=True)
     actual = Image.fromarray(img[..., :3])
     actual.save(OUTPUT / f"{name}.png")
-    if os.environ.get("TECHNIK_UPDATE_GOLDEN") or not path.exists():
+    if os.environ.get("ROBOTBENCH_UPDATE_GOLDEN") or not path.exists():
         actual.save(path)
-        if not os.environ.get("TECHNIK_UPDATE_GOLDEN"):
+        if not os.environ.get("ROBOTBENCH_UPDATE_GOLDEN"):
             pytest.fail(f"no golden image yet; wrote {path}, check it by eye and rerun")
         return
     expected = Image.open(path).convert("RGB")

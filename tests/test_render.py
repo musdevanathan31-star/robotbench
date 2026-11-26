@@ -1,10 +1,10 @@
 import numpy as np
 import pytest
 
-from technik.ldraw import model as ldmodel
-from technik.ldraw.colors import ColorTable
-from technik.render.offscreen import render_file, render_model
-from technik.render.scene import VIEWS, Outlines, View, fit_view
+from robotbench.ldraw import model as ldmodel
+from robotbench.ldraw.colors import ColorTable
+from robotbench.render.offscreen import render_file, render_model
+from robotbench.render.scene import VIEWS, Outlines, View, fit_view
 
 from .conftest import DATA, OUTPUT, compare_golden
 
@@ -95,7 +95,7 @@ def test_m1_exit_500_part_model_under_5_s(ldraw, gpu):
 
 
 def test_view_direction_accepts_azimuth_and_elevation():
-    from technik.render.scene import view_direction
+    from robotbench.render.scene import view_direction
 
     d, up = view_direction("0,0")
     assert np.allclose(d, [0, 0, 1]) and np.allclose(up, [0, 1, 0])
@@ -111,7 +111,7 @@ def test_view_direction_accepts_azimuth_and_elevation():
 
 
 def test_leocad_camera_angles_follow_view():
-    from technik.render.leocad import camera_angles
+    from robotbench.render.leocad import camera_angles
 
     assert np.allclose(camera_angles("front"), (0, 0), atol=1e-6)
     assert np.allclose(camera_angles("40,30"), (30, 40), atol=1e-6)

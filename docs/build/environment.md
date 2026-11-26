@@ -1,6 +1,6 @@
 # Build notes: environment package (M16, parts without new physics)
 
-Branch `build/environment`. Code is in `src/technik/environment/`, tests in `tests/test_environment_*.py`, environment folders in `examples/environments/`.
+Branch `build/environment`. Code is in `src/robotbench/environment/`, tests in `tests/test_environment_*.py`, environment folders in `examples/environments/`.
 
 `.gitignore` ignores every folder named `build`, so this file was added with `git add -f`. Later edits to it are tracked normally. The worktree that built this package works on `build/environment` directly, so every commit moves that branch.
 
@@ -17,7 +17,7 @@ Branch `build/environment`. Code is in `src/technik/environment/`, tests in `tes
 | `boxes.py` | One box per part of an assembly placed on the mat, and the hubs, motors and sensor types it holds |
 | `field.py` | `start_state` (the field before the first launch, with boxes measured from each model's TDL file), the `FieldWorld` protocol and `StaticField` |
 | `matgen.py` | Draws the training camp mat |
-| `cli.py` | `technik environment check FOLDER [--models]` |
+| `cli.py` | `robotbench environment check FOLDER [--models]` |
 
 Environment folders:
 
@@ -93,7 +93,7 @@ These need `FieldWorld` (SIM-38). `field.StaticField` stands in for it now: mode
 
 ## Notes for other packages
 
-- Studio shell: `technik environment check` is registered in `cli.py` with two lines. No new dependencies.
+- Studio shell: `robotbench environment check` is registered in `cli.py` with two lines. No new dependencies.
 - Match runner: use `rules.plan_problems`, `rules.interrupt`, `rules.Tokens` and `scoring.score(env, state, events, setup, tokens_left, inspection_points)`.
 - Field tab: `rules.launch_checks` and `rules.inspection` take boxes from `boxes.assembly_boxes(asm, x, y, heading)` and electronics from `boxes.electronics(asm)`.
 - The editor's "Check scoring" mode: start from `field.start_state`, change joints and poses by hand, and add `FieldEvent(t, "condition", key, True)` for "Mark as happened".

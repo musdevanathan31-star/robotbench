@@ -11,9 +11,9 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from technik.environment.geometry import Box
-from technik.studio import match as plans
-from technik.studio import matchrun
+from robotbench.environment.geometry import Box
+from robotbench.studio import match as plans
+from robotbench.studio import matchrun
 
 from .conftest import DATA
 
@@ -25,7 +25,7 @@ TEAM_DOCKS = {"mine": "m13", "farm": "m14", "city": "m15"}
 
 @pytest.fixture(scope="module")
 def env():
-    from technik.environment.load import load
+    from robotbench.environment.load import load
 
     return load(BIOGLOW).env
 
@@ -117,7 +117,7 @@ def test_timeline_totals_and_over_time(env):
 def test_plan_file_round_trip_and_starter(tmp_path):
     from ruamel.yaml import YAML
 
-    from technik.studio.project import write_positions
+    from robotbench.studio.project import write_positions
 
     plan = _plan(
         {"position": "M01 push bar", "starts": "buttons", "buttons": ["right", "center"]},
@@ -156,7 +156,7 @@ def test_plan_file_round_trip_and_starter(tmp_path):
 
 
 def test_new_bioglow_project_gets_the_starter_plan(tmp_path):
-    from technik.studio.project import new_project
+    from robotbench.studio.project import new_project
 
     proj = new_project(tmp_path, "Team", "bioglow")
     assert plans.list_plans(proj.root) == [
@@ -348,9 +348,9 @@ def test_three_launch_match_carries_the_field_over(tmp_path, ldraw, monkeypatch)
     missing = matchrun.physics_ready()
     if missing:
         pytest.skip(missing)
-    from technik.parts.catalog import default_catalog
-    from technik.studio import field, live
-    from technik.studio.project import new_project, read_positions
+    from robotbench.parts.catalog import default_catalog
+    from robotbench.studio import field, live
+    from robotbench.studio.project import new_project, read_positions
 
     proj = new_project(tmp_path, "Match", "bioglow")
     root = proj.root

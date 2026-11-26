@@ -23,7 +23,7 @@ def _inside(point: np.ndarray, hull: np.ndarray) -> bool:
 
 
 def test_merge_pieces_keeps_a_straight_row_whole_and_an_l_in_two():
-    from technik.physics.collision import merge_pieces
+    from robotbench.physics.collision import merge_pieces
 
     cube = np.array([[x, y, z] for x in (0, 1) for y in (0, 1) for z in (0, 1)], float)
     row = [cube + [k, 0, 0] for k in range(5)]
@@ -37,7 +37,7 @@ def test_merge_pieces_keeps_a_straight_row_whole_and_an_l_in_two():
 
 
 def test_read_collision_shapes():
-    from technik.physics.collision import Shape, read_collision, shape_for
+    from robotbench.physics.collision import Shape, read_collision, shape_for
 
     shapes = read_collision(
         {
@@ -67,8 +67,8 @@ def test_read_collision_shapes():
 def test_frames_and_bent_beams_split_along_their_holes(ldraw):
     """A 5x7 frame gives its 4 sides, an L-beam its 2 legs and a 15-long beam 1 hull, and
     the middle of the frame's opening lies outside every hull."""
-    from technik.parts.catalog import default_catalog
-    from technik.physics.collision import part_pieces
+    from robotbench.parts.catalog import default_catalog
+    from robotbench.physics.collision import part_pieces
 
     cat = default_catalog()
     frame = part_pieces(cat.get("frame-5x7"), "main", cat)
@@ -85,10 +85,10 @@ def test_frames_and_bent_beams_split_along_their_holes(ldraw):
 def test_hollow_bodies_split_and_full_bodies_keep_one_hull(ldraw):
     """The test basket's arm body fills less than 30% of its hull and gets several hulls,
     at most 16. The chassis fills more and keeps one."""
-    from technik.physics.collision import MAX_PIECES, body_shapes
-    from technik.physics.world import WHEEL_KINDS
-    from technik.solve.mechanism import analyze
-    from technik.tdl.assemble import load
+    from robotbench.physics.collision import MAX_PIECES, body_shapes
+    from robotbench.physics.world import WHEEL_KINDS
+    from robotbench.solve.mechanism import analyze
+    from robotbench.tdl.assemble import load
 
     asm = load(ADB_BASKET)
     mech = analyze(asm)
@@ -103,9 +103,9 @@ def test_hollow_bodies_split_and_full_bodies_keep_one_hull(ldraw):
 def test_sidecar_names_shapes(ldraw, tmp_path):
     """A <model>.collision.yaml file next to a TDL file names shapes by part id: a capsule
     placed by two holes replaces the part's hull."""
-    from technik.physics.collision import Shape, assembly_shapes, body_shapes
-    from technik.solve.mechanism import analyze
-    from technik.tdl.assemble import load
+    from robotbench.physics.collision import Shape, assembly_shapes, body_shapes
+    from robotbench.solve.mechanism import analyze
+    from robotbench.tdl.assemble import load
 
     tdl = tmp_path / "bar.tdl.yaml"
     tdl.write_text(
@@ -134,7 +134,7 @@ def test_sidecar_names_shapes(ldraw, tmp_path):
 @pytest.fixture(scope="module")
 def basket(ldraw):
     pytest.importorskip("mujoco")
-    from technik.physics.field import FieldWorld
+    from robotbench.physics.field import FieldWorld
 
     return FieldWorld(ADB_BASKET, FIELD_2, start=(1300, 450, 0))
 
@@ -206,9 +206,9 @@ def test_cube_carried_in_the_basket_drops_in_the_target(basket):
     ends inside it."""
     import mujoco
 
-    from technik.physics.world import LDU, TO_MJ
-    from technik.spike.hub import VirtualHub
-    from technik.spike.runner import run_program
+    from robotbench.physics.world import LDU, TO_MJ
+    from robotbench.spike.hub import VirtualHub
+    from robotbench.spike.runner import run_program
 
     w = basket
     w.reset(0, start=(1300, 450, 0))

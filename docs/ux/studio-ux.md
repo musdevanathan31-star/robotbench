@@ -1,8 +1,8 @@
 # UX specification for the virtual SPIKE Prime app
 
-This document specifies the screens and flows of the local app (`technik studio`) and the one classroom screen in `docs/virtual-environment.md`. That plan is the source of truth for features. This document decides how students and coaches reach those features, what each screen holds at the smallest and largest supported sizes, and what the app shows while it waits on the server. It doesn't specify visual style, which the screen designs will set.
+This document specifies the screens and flows of the local app (`robotbench studio`) and the one classroom screen in `docs/virtual-environment.md`. That plan is the source of truth for features. This document decides how students and coaches reach those features, what each screen holds at the smallest and largest supported sizes, and what the app shows while it waits on the server. It doesn't specify visual style, which the screen designs will set.
 
-The app is called Robot Bench, chosen on November 26, 2026. Prose here says "the app", and the top bar shows "Robot Bench". The Python package is still `technik` until it's renamed to `robotbench`.
+The app is called Robot Bench, chosen on November 26, 2026. Prose here says "the app", and the top bar shows "Robot Bench". The Python package is still `robotbench` until it's renamed to `robotbench`.
 
 The plan's milestones ship screens in this order: Program (M14), Field and the environment editor (M16), Tests (M17), Build (M18) and the teacher view (M21). Each screen has to work before the later ones exist, so a student can open a project, edit the model text, and run a program without the builder. The section on milestone states says what each screen shows before its full version ships.
 
@@ -14,7 +14,7 @@ Students are FLL Challenge team members aged 9 to 16. They already use the LEGO 
 
 The design size is a school Chromebook: a 1366x768 screen leaves about 1366x650 CSS pixels for the page after Chrome's tab strip and address bar. Every screen also has to fit 1280x600 (a 1366x768 Windows laptop, or a 1920x1080 screen at 150 percent scaling), and stay usable at 1093x520, which is the same Chromebook at 125 percent zoom. At all three sizes there's no horizontal scroll, nothing is cut off, only lists and text panes scroll inside their regions, the Program tab's 3D view covers at least 55 percent of the page with the Details panel closed, and the Blockly editor keeps its category list and a workspace at least 230 px wide. The largest layout described here is 1920x950, a 1920x1080 screen at 100 percent. Widths between stretch the 3D view first. No screen needs touch.
 
-The app runs in two ways. On its own computer, `technik studio` serves only that computer. In server mode (`technik studio --host 0.0.0.0`), a Chromebook on the same network opens the app from a link, and the projects live on the server. See "Server mode".
+The app runs in two ways. On its own computer, `robotbench studio` serves only that computer. In server mode (`robotbench studio --host 0.0.0.0`), a Chromebook on the same network opens the app from a link, and the projects live on the server. See "Server mode".
 
 The 3D view uses three.js in the browser, and every heavy step (placement, validation, physics, scoring, tests) runs in the Python server on the same laptop. The browser can lose its connection to the server, and every screen needs a state for that.
 
@@ -81,7 +81,7 @@ A project is a folder. Everything in it is an ordinary file, so a team can put i
 | Test reports | `reports/<date>-<time>-<test>/` | A copy of every input file the test used, the per-run results and the report data |
 | Deleted items | `.trash/` | Start positions, programs, attachments and tests the student deleted, kept until the student empties the trash |
 
-The environment isn't copied into the project. The project stores a path to an environment folder and the version it was last used with, because environments hold private mission model transcriptions and a coach keeps one copy for the whole team. Environments live in an environments folder the app knows about (by default `Documents\technik\environments`), and the start screen lists them.
+The environment isn't copied into the project. The project stores a path to an environment folder and the version it was last used with, because environments hold private mission model transcriptions and a coach keeps one copy for the whole team. Environments live in an environments folder the app knows about (by default `Documents\robotbench\environments`), and the start screen lists them.
 
 ### Saving and protecting work
 
@@ -189,7 +189,7 @@ Time estimates come from measurement, never from a fixed number. The server reco
 
 ### Lost connection
 
-If the browser loses the server, a bar across the top of the work area says "Not connected to the app's server. Changes you make now are kept in this browser. Start technik studio again, then click Reconnect." with a "Reconnect" button. Controls that need the server are disabled until it reconnects, the 3D view keeps the last frame, and the save state counts the changes waiting.
+If the browser loses the server, a bar across the top of the work area says "Not connected to the app's server. Changes you make now are kept in this browser. Start robotbench studio again, then click Reconnect." with a "Reconnect" button. Controls that need the server are disabled until it reconnects, the 3D view keeps the last frame, and the save state counts the changes waiting.
 
 ### Missing or changed environment
 
@@ -910,12 +910,12 @@ Controls above the table are "Assign environment and test" (picks an environment
 
 ## Server mode
 
-`technik studio --host 0.0.0.0` lets a Chromebook on the same network open the app. The default host is 127.0.0.1, which serves only the computer it runs on. With any other host the server:
+`robotbench studio --host 0.0.0.0` lets a Chromebook on the same network open the app. The default host is 127.0.0.1, which serves only the computer it runs on. With any other host the server:
 
-- makes a random access key and prints the link with it, such as `http://192.168.1.20:8780/?key=...`. The first page load with the key sets a cookie and redirects to the same address without the key. Every request and WebSocket without the cookie gets "This page needs the link with its access key. Ask the person who started technik studio for the link." with status 403;
+- makes a random access key and prints the link with it, such as `http://192.168.1.20:8780/?key=...`. The first page load with the key sets a cookie and redirects to the same address without the key. Every request and WebSocket without the cookie gets "This page needs the link with its access key. Ask the person who started robotbench studio for the link." with status 403;
 - doesn't open a browser on the server;
 - prints "Anyone on this network who has the link can open these projects and run programs on this computer. Share it only with your team, and stop the server with Ctrl+C when you're done.";
-- keeps every project in one projects folder: the parent of the project given on the command line, the folder given, or `Documents\technik\projects`. The start screen lists that folder, and "New project" always creates there;
+- keeps every project in one projects folder: the parent of the project given on the command line, the folder given, or `Documents\robotbench\projects`. The start screen lists that folder, and "New project" always creates there;
 - hides every control that asks for a folder on the server: the folder field on the start screen, "Open a project from another folder", "Remove" on project rows and "Show project folder". The server refuses `/api/open` and ignores a folder sent to `/api/new`.
 
 Programs already move through the browser: "Export for SPIKE app" downloads the `.llsp3` file, and "Import from SPIKE app" uploads one. Build's "Import model file" picks from the library on the server, so it needs no path.

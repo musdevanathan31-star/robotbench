@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from technik.tdl.diagnostics import CODES
-from technik.tdl.parse import parse_text
+from robotbench.tdl.diagnostics import CODES
+from robotbench.tdl.parse import parse_text
 
 from .conftest import DATA
 
@@ -14,7 +14,7 @@ EXAMPLES = DATA.parent.parent / "examples"
 
 @pytest.fixture(scope="module")
 def cat(ldraw):
-    from technik.parts.catalog import Catalog
+    from robotbench.parts.catalog import Catalog
 
     c = Catalog(ldraw)
     if c.shadow is None:
@@ -23,8 +23,8 @@ def cat(ldraw):
 
 
 def run(cat, text, checks=True):
-    from technik.tdl.assemble import build
-    from technik.tdl.check import run_checks
+    from robotbench.tdl.assemble import build
+    from robotbench.tdl.check import run_checks
 
     doc, diags = parse_text(text)
     a = build(doc, cat, diags)
@@ -127,8 +127,8 @@ def test_diagnostic(cat, code):
 
 
 def test_reduction_ratios_match_hand_calculation(cat):
-    from technik.solve.mechanism import analyze, body_speeds
-    from technik.tdl.assemble import load
+    from robotbench.solve.mechanism import analyze, body_speeds
+    from robotbench.tdl.assemble import load
 
     a = load(EXAMPLES / "reduction.tdl.yaml", cat)
     m = analyze(a)
@@ -143,8 +143,8 @@ def test_reduction_ratios_match_hand_calculation(cat):
 
 
 def test_four_bar_closes_with_one_dof(cat):
-    from technik.solve.mechanism import analyze
-    from technik.tdl.assemble import load
+    from robotbench.solve.mechanism import analyze
+    from robotbench.tdl.assemble import load
 
     a = load(EXAMPLES / "mechanisms" / "four-bar.tdl.yaml", cat)
     assert codes(a) == []
@@ -154,8 +154,8 @@ def test_four_bar_closes_with_one_dof(cat):
 
 
 def test_describe_mentions_ratio(cat):
-    from technik.tdl.assemble import load
-    from technik.tdl.check import describe, run_checks
+    from robotbench.tdl.assemble import load
+    from robotbench.tdl.check import describe, run_checks
 
     a = load(EXAMPLES / "reduction.tdl.yaml", cat)
     text = describe(a, run_checks(a, collisions=False))
@@ -177,8 +177,8 @@ def test_gear_pinned_through_opposite_holes_is_centered(cat):
 def test_two_motors_driving_one_part_can_turn():
     """Repeat 5 Times anchors on the crank its two motors turn together, and both motor
     housings hang from that crank through the motor joints. Neither motor is locked."""
-    from technik.tdl.assemble import load
-    from technik.tdl.check import run_checks
+    from robotbench.tdl.assemble import load
+    from robotbench.tdl.check import run_checks
 
     a = load(EXAMPLES / "spike" / "lessons" / "repeat-5-times" / "book1.tdl.yaml")
     run_checks(a, collisions=False)

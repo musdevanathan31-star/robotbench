@@ -21,7 +21,7 @@ PROGRAM = """when program starts
 
 
 def _hub():
-    from technik.spike.hub import VirtualHub
+    from robotbench.spike.hub import VirtualHub
 
     hub = VirtualHub()
     for p in "ABC":
@@ -30,13 +30,13 @@ def _hub():
 
 
 def test_text_round_trip():
-    from technik.spike.blocks.text import parse, render
+    from robotbench.spike.blocks.text import parse, render
 
     assert render(parse(PROGRAM)) == PROGRAM
 
 
 def test_unknown_line_names_closest_block():
-    from technik.spike.blocks.text import TextError, parse
+    from robotbench.spike.blocks.text import TextError, parse
 
     with pytest.raises(TextError) as e:
         parse("when program starts\n  mvoe forward for 3 cm\n")
@@ -44,8 +44,8 @@ def test_unknown_line_names_closest_block():
 
 
 def test_llsp3_from_the_app_reads_and_round_trips(tmp_path):
-    from technik.spike.blocks.model import read_llsp3, write_llsp3
-    from technik.spike.blocks.text import render
+    from robotbench.spike.blocks.model import read_llsp3, write_llsp3
+    from robotbench.spike.blocks.text import render
 
     prog = read_llsp3(SAMPLE)
     text = render(prog)
@@ -56,8 +56,8 @@ def test_llsp3_from_the_app_reads_and_round_trips(tmp_path):
 
 
 def test_interpreter_motor_angles():
-    from technik.spike.blocks.interp import run_program
-    from technik.spike.blocks.text import parse
+    from robotbench.spike.blocks.interp import run_program
+    from robotbench.spike.blocks.text import parse
 
     hub = _hub()
     it = run_program(parse(PROGRAM), hub, seconds=20)
@@ -69,8 +69,8 @@ def test_interpreter_motor_angles():
 
 
 def test_movement_in_cm_uses_wheel_rotation():
-    from technik.spike.blocks.interp import run_program
-    from technik.spike.blocks.text import parse
+    from robotbench.spike.blocks.interp import run_program
+    from robotbench.spike.blocks.text import parse
 
     hub = _hub()
     run_program(
@@ -81,9 +81,9 @@ def test_movement_in_cm_uses_wheel_rotation():
 
 
 def test_steering_and_wait_until_with_sensor():
-    from technik.spike.blocks.interp import run_program
-    from technik.spike.blocks.text import parse
-    from technik.spike.hub import Sensor
+    from robotbench.spike.blocks.interp import run_program
+    from robotbench.spike.blocks.text import parse
+    from robotbench.spike.hub import Sensor
 
     hub = _hub()
     hub.sensors["D"] = Sensor("D", "s", "color", forced=9)
@@ -98,8 +98,8 @@ def test_steering_and_wait_until_with_sensor():
 
 
 def test_event_hat_fires_on_rising_edge():
-    from technik.spike.blocks.interp import run_program
-    from technik.spike.blocks.text import parse
+    from robotbench.spike.blocks.interp import run_program
+    from robotbench.spike.blocks.text import parse
 
     hub = _hub()
     prog = parse("when timer > 0.5\n  C run clockwise for 180 degrees\n")
@@ -108,8 +108,8 @@ def test_event_hat_fires_on_rising_edge():
 
 
 def test_unsupported_block_is_reported():
-    from technik.spike.blocks.interp import BlockError, run_program
-    from technik.spike.blocks.model import Block, Program
+    from robotbench.spike.blocks.interp import BlockError, run_program
+    from robotbench.spike.blocks.model import Block, Program
 
     prog = Program([[Block("flipperevents_whenProgramStarts"), Block("flippermystery_thing")]])
     with pytest.raises(BlockError) as e:
@@ -123,9 +123,9 @@ def test_blocks_drive_the_reduction(ldraw):
 
     import numpy as np
 
-    from technik.spike.blocks.interp import run_program
-    from technik.spike.blocks.text import parse
-    from technik.spike.runner import make_hub
+    from robotbench.spike.blocks.interp import run_program
+    from robotbench.spike.blocks.text import parse
+    from robotbench.spike.runner import make_hub
 
     hub = make_hub(DATA.parent.parent / "examples" / "reduction.tdl.yaml")
     run_program(parse("when program starts\n  A run clockwise for 1 rotations\n"), hub)
@@ -136,10 +136,10 @@ def test_blocks_drive_the_reduction(ldraw):
 
 
 def test_blockly_round_trip_and_definitions():
-    from technik.spike.blocks.model import read_llsp3
-    from technik.spike.blocks.spec import BLOCKS
-    from technik.spike.blocks.text import parse, render
-    from technik.spike.editor import blockly_definitions, from_blockly, to_blockly, toolbox
+    from robotbench.spike.blocks.model import read_llsp3
+    from robotbench.spike.blocks.spec import BLOCKS
+    from robotbench.spike.blocks.text import parse, render
+    from robotbench.spike.editor import blockly_definitions, from_blockly, to_blockly, toolbox
 
     for prog in (parse(PROGRAM), read_llsp3(SAMPLE)):
         assert render(from_blockly(to_blockly(prog))) == render(prog)

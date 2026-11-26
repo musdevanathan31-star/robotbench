@@ -6,23 +6,23 @@ Branch `build/shell`. This file records what's done, what's left, and what the l
 
 Done:
 
-- `technik studio [PROJECT_DIR]` starts a Starlette app on uvicorn at 127.0.0.1 (port 8780, or a free one) and opens the browser. With a project folder it opens that project, and without one it opens the start screen.
+- `robotbench studio [PROJECT_DIR]` starts a Starlette app on uvicorn at 127.0.0.1 (port 8780, or a free one) and opens the browser. With a project folder it opens that project, and without one it opens the start screen.
 - Project folders in the UX spec's format. "New project" always makes a new folder, and adds " 2", " 3" when the name is taken.
 - One session per project. A second tab gets "This project is open in another tab." with "Open here instead".
 - The mesh cache, one `.glb` per LDraw part and color, served at `/mesh/<key>.glb`.
 - `/ws` sends the scene and transform updates and accepts model text edits. Placement runs on the server through `tdl.assemble`, and diagnostics go back to the page.
-- The page in `src/technik/data/web/`: top bar, the five tabs, a context bar per tab, the Build area with the model text pane, the 3D view and the Checks tab. Field, Program, Match and Tests show the empty-state text from the UX spec.
+- The page in `src/robotbench/data/web/`: top bar, the five tabs, a context bar per tab, the Build area with the model text pane, the 3D view and the Checks tab. Field, Program, Match and Tests show the empty-state text from the UX spec.
 - Unsent edits are kept in browser storage and shown as "N changes not saved" until the server confirms them. They're sent again on reconnect.
 - Speedups in shared code, needed for the 1 s edit target (see "Changes outside studio").
 - The field of a project's environment in the 3D view, and a simple Field tab (see "The field").
 - The starting choice "BIOGLOW 2026-27: Advanced Driving Base on the BIOGLOW field". It sets `environment` to the repository's `examples/fll/bioglow/field`, copies every attachment in `examples/fll/bioglow` into `attachments/` and every `.llsp3` in `handouts/programs` into `programs/`, and writes one start position per run in `handouts/missions.yaml`, named like "M01 push bar", with its attachments, mount statements and program. The first one is the project's start.
-- At start, `technik studio` drops recent projects whose folder is gone or sits under a Temp, tmp or scratchpad folder or the system temp folder (`project.prune_recent`).
+- At start, `robotbench studio` drops recent projects whose folder is gone or sits under a Temp, tmp or scratchpad folder or the system temp folder (`project.prune_recent`).
 
 Left for later packages or a later pass:
 
 - Describe and Ports tabs are placeholders. Validation beyond placement (`run_checks`, the overlap check) isn't run after an edit yet. Parts named in a diagnostic aren't colored red in the 3D view, because diagnostics don't carry instance ids.
 - Undo and redo across the whole file (the UX spec's 2 s typing steps). CodeMirror's own undo works inside the text pane.
-- The start screen has no "Download parts library" button. It tells the student to run `technik ldraw fetch`. There's no folder picker: folders are typed as paths, because a browser page can't open a native folder dialog.
+- The start screen has no "Download parts library" button. It tells the student to run `robotbench ldraw fetch`. There's no folder picker: folders are typed as paths, because a browser page can't open a native folder dialog.
 - "Show project folder" shows the path in the top bar. It doesn't open Explorer.
 - Recent projects have "Remove from list" but no "Locate folder".
 - The Advanced Driving Base fix (0 overlaps, wheels and casters on the floor) is model data, not shell code, and isn't done here.
@@ -34,7 +34,7 @@ Measured on November 25, 2026 on this machine, with other build agents running a
 
 | What | Result | Target |
 |---|---|---|
-| Advanced Driving Base, browser load: page navigation to the scene drawn, `technik studio PROJECT` started 3 s before | 0.73 s | under 5 s |
+| Advanced Driving Base, browser load: page navigation to the scene drawn, `robotbench studio PROJECT` started 3 s before | 0.73 s | under 5 s |
 | Same, first run with an empty mesh cache, server already warm | 1.75 s | under 5 s |
 | Model text edit, edit sent to the moved pin drawn, Chromium | 0.24 to 0.33 s over 6 edits | under 1 s |
 | Same, counted from the last keystroke (includes the 500 ms wait) | 0.75 to 0.85 s | |
@@ -42,7 +42,7 @@ Measured on November 25, 2026 on this machine, with other build agents running a
 | Server only: edit sent to transforms received | 0.25 to 0.41 s | under 1 s |
 | Placement of the Advanced Driving Base, first time in a fresh process | 6 to 10 s | |
 
-The first placement in a fresh process is slow because the catalog loads part meshes and closes two loops. `technik studio PROJECT` places the robot in a background thread as soon as the server starts, so the browser's first request finds the work done. A project opened from the start screen pays that cost on its first open.
+The first placement in a fresh process is slow because the catalog loads part meshes and closes two loops. `robotbench studio PROJECT` places the robot in a background thread as soon as the server starts, so the browser's first request finds the work done. A project opened from the start screen pays that cost on its first open.
 
 The browser numbers come from `window.studioTiming` in the page (`sceneShownMs` and `edits`), read with Playwright. `uv run --with playwright python scripts/studio_timing.py` repeats the measurement on a new Advanced Driving Base project and exits with 1 when a target is missed. A run on November 25, 2026 gave a 0.95 s load and 0.18 to 0.21 s per edit (0.70 to 0.73 s from the keystroke), in headless Edge. The server numbers are printed by `uv run pytest tests/test_studio.py -k server_session -s`, which also asserts both targets.
 
@@ -57,7 +57,7 @@ The browser numbers come from `window.studioTiming` in the page (`sceneShownMs` 
 | `studio/meshes.py` | `MeshStore`, `mesh_key(ldraw, color)`, `parse_key(key)` |
 | `studio/project.py` | Project folder format, `new_project`, `open_project`, the recent list, starting robots |
 | `data/web/index.html`, `studio.css`, `studio.js` | The page. `studio.js` has the `View` class (three.js scene, orbit controls, view buttons, double-click to center) and the project screen |
-| `cli.py` | `technik studio`, 11 lines that call `studio.server.run` |
+| `cli.py` | `robotbench studio`, 11 lines that call `studio.server.run` |
 
 To add a tab's content, replace its `<section id="area-NAME">` in `index.html` and add the code to `studio.js` or a new module file next to it. The 3D view is one element, `#view3d`, moved into the area that shows it. Program and Field should move it into their own slot the same way Build does.
 
@@ -111,7 +111,7 @@ From the server to the page:
 | `diagnostics` | placement fields, `kept_last: true`, `message` | The edit has errors and the last good model stays on screen. `message` is "Showing the last model that placed. Fix line N to update." |
 | `saved` | `file`, `id` | The file is written with the text of edit `id` |
 | `save_failed` | `file`, `id`, `message` | Not written, for example because another tab holds the project |
-| `locked` | `message` | Another tab or another `technik studio` holds the project |
+| `locked` | `message` | Another tab or another `robotbench studio` holds the project |
 | `release` | | Another tab wants the project. Send unsaved edits, then `released` |
 | `released` | `message` | This tab no longer holds the project |
 | `field_loading` | | The server is building the field |
@@ -131,9 +131,9 @@ Edits that arrive while a placement runs are placed together when it finishes, s
 
 A project whose `project.yaml` has `environment:` (a folder, absolute or relative to the project) gets the field in the 3D view. `studio/field.py` reads the folder's `environment.yaml` in the format of `examples/fll/bioglow/field` (see its README): the table and walls, the mat image, size and offset, the areas as `quarter_circle`, `rect` and `union`, and each model file's pose `at: [x, y, heading]`, with the interchangeable models placed on their docks by `dock_setup`.
 
-Each model file is placed on its own in a child process (`python -m technik.studio.field FOLDER OUT`), because placing all 16 BIOGLOW models in one TDL file takes more than 25 minutes, and because the solver keeps state between loads in one process. The pose is then applied to every part. The result, one mesh key and one matrix per part body, is written to `<cache>/studio-fields/<hash>.json`. The hash covers `environment.yaml`, every model file, the parts catalog and the poses, so an edit to any of them builds the field again.
+Each model file is placed on its own in a child process (`python -m robotbench.studio.field FOLDER OUT`), because placing all 16 BIOGLOW models in one TDL file takes more than 25 minutes, and because the solver keeps state between loads in one process. The pose is then applied to every part. The result, one mesh key and one matrix per part body, is written to `<cache>/studio-fields/<hash>.json`. The hash covers `environment.yaml`, every model file, the parts catalog and the poses, so an edit to any of them builds the field again.
 
-The page sends `field_get` after `project`. `technik studio PROJECT` also builds the field in a background thread at start. After the field message the server writes the field's part meshes in a background thread.
+The page sends `field_get` after `project`. `robotbench studio PROJECT` also builds the field in a background thread at start. After the field message the server writes the field's part meshes in a background thread.
 
 Measured on November 26, 2026 for BIOGLOW, with other build agents running: 12.9 s to build the field with an empty field cache (16 models, 2,147 part bodies, 529 meshes), 0.06 s from the disk cache. In the browser the field was drawn 1.3 s after page navigation with both caches warm.
 
@@ -160,7 +160,7 @@ The `field` message:
 
 With physics on, a run on the environment's mat uses the physics session's `FieldWorld` (docs/build/fieldruns.md), and mission models block the robot and move with it. With physics off they're drawn only, and Run settings says "With physics off, mission models don't block the robot."
 
-The models on screen come from the folder `FieldWorld` reads, so their names, files and poses match the simulation. That's the project's environment folder when `technik.environment` can read it. The older studio format of `examples/fll/bioglow/field` can't be read that way, so for it the field takes its models from the folder in `examples/environments` with the same season, `bioglow-2026`, and keeps the table, mat image and area outlines of the project's folder. There's one entry per physical model, named as `FieldWorld` names it (`m06` holds M06 and M07, `tree` holds M08 and M09), and the interchangeable models sit on the project's docks: `docks:` in `project.yaml`, or for a BIOGLOW project made before that setting the team choice of M13 on the mine dock, M14 on the farm dock and M15 on the city dock.
+The models on screen come from the folder `FieldWorld` reads, so their names, files and poses match the simulation. That's the project's environment folder when `robotbench.environment` can read it. The older studio format of `examples/fll/bioglow/field` can't be read that way, so for it the field takes its models from the folder in `examples/environments` with the same season, `bioglow-2026`, and keeps the table, mat image and area outlines of the project's folder. There's one entry per physical model, named as `FieldWorld` names it (`m06` holds M06 and M07, `tree` holds M08 and M09), and the interchangeable models sit on the project's docks: `docks:` in `project.yaml`, or for a BIOGLOW project made before that setting the team choice of M13 on the mine dock, M14 on the farm dock and M15 on the city dock.
 
 `run_started` has `field` when the run uses `FieldWorld`, and null otherwise:
 
@@ -185,7 +185,7 @@ The page draws each field instance at `fg[group]`, else `f[model]`, times the ma
 
 `Session.owner` is the tab that holds the project. The owner's tab id and the server's process id are written to `.studio-lock.json` in the project folder and removed when the owner disconnects. A tab that connects while another tab holds the project gets `locked`. "Open here instead" sends `take_over`, the server sends `release` to the owner, waits up to 3 s for `released` or a disconnect, then gives the project to the new tab.
 
-If `.studio-lock.json` names another process that's still running, a second `technik studio` on the same project reports "This project is open in another technik studio window." Taking over from there rewrites the lock, but the first server isn't told, so both could write the files. That case needs a check before each write if it turns out to matter.
+If `.studio-lock.json` names another process that's still running, a second `robotbench studio` on the same project reports "This project is open in another robotbench studio window." Taking over from there rewrites the lock, but the first server isn't told, so both could write the files. That case needs a check before each write if it turns out to matter.
 
 ## Changes outside studio
 
@@ -210,5 +210,5 @@ Live runs send body poses in `run_frames` (docs/build/liveruns.md) and field mod
 
 ## Open problems
 
-- M13 also asks for the Advanced Driving Base fix. On November 25, 2026, `technik validate --collisions examples/spike/advanced-driving-base/robot.tdl.yaml` reported 234 parts placed with 0 errors and 0 warnings. No test checks that both wheels and both casters touch the floor, so that half of the exit criterion is unverified.
+- M13 also asks for the Advanced Driving Base fix. On November 25, 2026, `robotbench validate --collisions examples/spike/advanced-driving-base/robot.tdl.yaml` reported 234 parts placed with 0 errors and 0 warnings. No test checks that both wheels and both casters touch the floor, so that half of the exit criterion is unverified.
 - The web libraries load from unpkg, so the page needs a network connection on first load. M13 asks for them to be vendored.

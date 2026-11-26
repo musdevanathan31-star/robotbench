@@ -17,14 +17,14 @@ MODELS = [
 
 @pytest.fixture(scope="module")
 def cat(ldraw):
-    from technik.parts.catalog import Catalog
+    from robotbench.parts.catalog import Catalog
 
     return Catalog(ldraw)
 
 
 def _full(mech):
     """The matrices the solver built before folding: all rows, all bodies."""
-    from technik.solve.mechanism import _idle_rows, constraint_rows
+    from robotbench.solve.mechanism import _idle_rows, constraint_rows
 
     a, _ = constraint_rows(mech)
     locked = np.concatenate([a, _idle_rows(mech)]) if mech.idle else a
@@ -33,8 +33,8 @@ def _full(mech):
 
 @pytest.mark.parametrize("name", MODELS)
 def test_folded_dof_matches_full_matrix(cat, name):
-    from technik.solve.mechanism import analyze
-    from technik.tdl.assemble import load
+    from robotbench.solve.mechanism import analyze
+    from robotbench.tdl.assemble import load
 
     path = EXAMPLES / name
     if not path.exists():
@@ -50,9 +50,9 @@ def test_folded_dof_matches_full_matrix(cat, name):
 def test_folded_speeds_match_full_solve(cat, name):
     import math
 
-    from technik.solve.mechanism import analyze, body_speeds
-    from technik.tdl.assemble import load
-    from technik.tdl.check import _motors
+    from robotbench.solve.mechanism import analyze, body_speeds
+    from robotbench.tdl.assemble import load
+    from robotbench.tdl.check import _motors
 
     path = EXAMPLES / name
     if not path.exists():
@@ -81,8 +81,8 @@ def test_folded_speeds_match_full_solve(cat, name):
 
 
 def test_loose_parts_need_no_factoring(cat):
-    from technik.solve.mechanism import Constraints, analyze
-    from technik.tdl.assemble import loads
+    from robotbench.solve.mechanism import Constraints, analyze
+    from robotbench.tdl.assemble import loads
 
     text = "tdl: 0.1\nparts:\n" + "".join(f"  b{k}: {{part: beam-5}}\n" for k in range(40))
     text += "connect:\n" + "".join(
@@ -100,7 +100,7 @@ def test_loose_parts_need_no_factoring(cat):
 def test_one_blas_thread():
     from threadpoolctl import threadpool_info
 
-    from technik.solve.mechanism import one_blas_thread
+    from robotbench.solve.mechanism import one_blas_thread
 
     with one_blas_thread(), one_blas_thread():
         blas = [x for x in threadpool_info() if x["user_api"] == "blas"]

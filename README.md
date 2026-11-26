@@ -1,4 +1,4 @@
-# technik
+# robotbench
 
 A Python library for LEGO Technic and SPIKE Prime models. You describe a model in TDL, a YAML format that names parts and says which connector joins which, and the library places every part, checks the mechanism, renders it, animates it, and runs SPIKE programs on it in simulation. TDL is designed so that LLMs can write it too. See [PLAN.md](PLAN.md) for the design and [docs/tdl.md](docs/tdl.md) for the language reference.
 
@@ -10,10 +10,10 @@ You need [uv](https://docs.astral.sh/uv/) and a GPU with Vulkan, DirectX 12 or M
 
 ```
 uv sync
-uv run technik ldraw fetch
+uv run robotbench ldraw fetch
 ```
 
-`uv sync` also installs the Blender, MCP and MuJoCo packages, which are optional for users of the library but installed by default for development. `ldraw fetch` downloads the LDraw parts library (`complete.zip`, about 147 MB) and the LDCad shadow library, which holds connection data, into your cache folder. On Windows the cache is `%LOCALAPPDATA%\technik\Cache`. Set `TECHNIK_CACHE` to put it somewhere else, or `LDRAW_DIR` to use an LDraw library you've already unpacked.
+`uv sync` also installs the Blender, MCP and MuJoCo packages, which are optional for users of the library but installed by default for development. `ldraw fetch` downloads the LDraw parts library (`complete.zip`, about 147 MB) and the LDCad shadow library, which holds connection data, into your cache folder. On Windows the cache is `%LOCALAPPDATA%\robotbench\Cache`. Set `ROBOTBENCH_CACHE` to put it somewhere else, or `LDRAW_DIR` to use an LDraw library you've already unpacked.
 
 ## Writing a model
 
@@ -35,31 +35,31 @@ connect:
 ```
 
 ```
-uv run technik validate gears.tdl.yaml
-uv run technik describe gears.tdl.yaml
-uv run technik render gears.tdl.yaml --view sheet -o gears.png
+uv run robotbench validate gears.tdl.yaml
+uv run robotbench describe gears.tdl.yaml
+uv run robotbench render gears.tdl.yaml --view sheet -o gears.png
 ```
 
 `validate` lists problems with a code, the line and a suggested fix. `describe` reports the rigid bodies, the degrees of freedom, every gear mesh with its ratio, and how fast each part turns at full motor speed. It also reports what makes a design fragile: the play in each gear train, the force pushing gears apart at motor stall, and gears that sit past the last support of their axle.
 
-`technik catalog list` shows the 160 catalog parts, `technik catalog show beam-15` lists a part's connectors, and `technik catalog sheets` draws a check sheet for every part with its connectors as labeled arrows.
+`robotbench catalog list` shows the 160 catalog parts, `robotbench catalog show beam-15` lists a part's connectors, and `robotbench catalog sheets` draws a check sheet for every part with its connectors as labeled arrows.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
-| `technik validate MODEL` | Check a TDL file. `--json` prints machine-readable diagnostics. |
-| `technik describe MODEL` | Plain-text account of the mechanism. |
-| `technik render MODEL` | PNG with the built-in renderer. `--view sheet` gives four views, `--highlight` colors chosen parts, `--engine blender` renders with Cycles. |
-| `technik instructions MODEL` | Build-step pages and a parts list as a PDF. |
-| `technik animate MODEL` | Simulate the motors and write an animated `.glb` and a viewer page. |
-| `technik export MODEL -o model.mpd` | LDraw file that opens in Studio, LeoCAD or LDCad. |
-| `technik import model.mpd -o model.tdl.yaml` | Convert an LDraw model to TDL. |
-| `technik spike run PROGRAM --model MODEL` | Run a SPIKE 3 Python program, a word-block `.llsp3` file or the text form of word blocks on a virtual hub. |
-| `technik spike serve --model MODEL` | Block editor in the browser at http://127.0.0.1:8770. |
-| `technik generate beam 15` | Generate a part with its connectors and add it to the catalog. |
-| `technik prompt`, `technik schema`, `technik mcp` | Prompt pack, JSON Schema and MCP server for LLMs. |
-| `technik eval score DIR` | Score LLM answers against the eval tasks. |
+| `robotbench validate MODEL` | Check a TDL file. `--json` prints machine-readable diagnostics. |
+| `robotbench describe MODEL` | Plain-text account of the mechanism. |
+| `robotbench render MODEL` | PNG with the built-in renderer. `--view sheet` gives four views, `--highlight` colors chosen parts, `--engine blender` renders with Cycles. |
+| `robotbench instructions MODEL` | Build-step pages and a parts list as a PDF. |
+| `robotbench animate MODEL` | Simulate the motors and write an animated `.glb` and a viewer page. |
+| `robotbench export MODEL -o model.mpd` | LDraw file that opens in Studio, LeoCAD or LDCad. |
+| `robotbench import model.mpd -o model.tdl.yaml` | Convert an LDraw model to TDL. |
+| `robotbench spike run PROGRAM --model MODEL` | Run a SPIKE 3 Python program, a word-block `.llsp3` file or the text form of word blocks on a virtual hub. |
+| `robotbench spike serve --model MODEL` | Block editor in the browser at http://127.0.0.1:8770. |
+| `robotbench generate beam 15` | Generate a part with its connectors and add it to the catalog. |
+| `robotbench prompt`, `robotbench schema`, `robotbench mcp` | Prompt pack, JSON Schema and MCP server for LLMs. |
+| `robotbench eval score DIR` | Score LLM answers against the eval tasks. |
 
 ## Simulation
 
@@ -68,7 +68,7 @@ Kinematic simulation (`animate`, and `spike run` without `--physics`) moves the 
 With `spike run --physics`, MuJoCo simulates the forces. Each SPIKE motor follows its 100 Hz position and speed controller, limited by the torque-speed line from the LEGO fact sheets. Gear meshes have backlash, tires have finite grip, and the color sensors read a floor mat image:
 
 ```
-uv run technik spike run examples/programs/line-follow.py --model examples/spike/driving-base-simple.tdl.yaml --physics --mat examples/mats/line-oval.png -o run.glb
+uv run robotbench spike run examples/programs/line-follow.py --model examples/spike/driving-base-simple.tdl.yaml --physics --mat examples/mats/line-oval.png -o run.glb
 ```
 
 Add `--ideal` to turn backlash off and give the tires full grip, so you can compare a design against its ideal behavior. The backlash and friction values are estimates, since nobody has published measurements for LEGO parts. See [docs/research/backlash-slip-flex.md](docs/research/backlash-slip-flex.md) for the numbers and how to measure them.
@@ -88,7 +88,7 @@ The line follower in `examples/programs` follows the oval with the compact drivi
 uv run pytest
 ```
 
-Tests that need the LDraw library skip when it isn't in the cache, and render tests skip when there's no GPU. Golden images live in `tests/data/golden`. If a renderer change alters them on purpose, run the tests with `TECHNIK_UPDATE_GOLDEN=1`, check the new images by eye, and commit them.
+Tests that need the LDraw library skip when it isn't in the cache, and render tests skip when there's no GPU. Golden images live in `tests/data/golden`. If a renderer change alters them on purpose, run the tests with `ROBOTBENCH_UPDATE_GOLDEN=1`, check the new images by eye, and commit them.
 
 ## License
 

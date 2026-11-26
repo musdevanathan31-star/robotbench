@@ -1,6 +1,6 @@
 # Technic and SPIKE Prime assembly library: plan
 
-Working name: `technik` (Python package), with assembly files in a format called TDL (Technic Description Language). Both names are placeholders. Don't put "LEGO" in a published package name, because LEGO is a registered trademark and the LEGO Fair Play policy asks third parties not to use it in product names.
+Working name: `robotbench` (Python package), with assembly files in a format called TDL (Technic Description Language). Both names are placeholders. Don't put "LEGO" in a published package name, because LEGO is a registered trademark and the LEGO Fair Play policy asks third parties not to use it in product names.
 
 This plan covers five things you asked for:
 
@@ -14,7 +14,7 @@ Facts in this plan were checked against the sources listed at the end on Novembe
 
 ## Status on November 24, 2026
 
-All milestones from M0 to M11 are built and tested, and the table below gives the result for each one. Three exit criteria couldn't be checked as written. For M3, LeoCAD isn't installed here, so each exported `.mpd` was rendered with the library's own LDraw renderer and compared pixel by pixel with the TDL render instead. For M6, no API key was available for `technik eval run`, so the baseline in `evals/baseline.md` was run with Claude Sonnet 5.5 through Claude Code agents. For M9, a `.llsp3` file saved from the SPIKE App reads, converts both ways and runs, but there's no physical robot here for the 5-degree comparison with real motor angles.
+All milestones from M0 to M11 are built and tested, and the table below gives the result for each one. Three exit criteria couldn't be checked as written. For M3, LeoCAD isn't installed here, so each exported `.mpd` was rendered with the library's own LDraw renderer and compared pixel by pixel with the TDL render instead. For M6, no API key was available for `robotbench eval run`, so the baseline in `evals/baseline.md` was run with Claude Sonnet 5.5 through Claude Code agents. For M9, a `.llsp3` file saved from the SPIKE App reads, converts both ways and runs, but there's no physical robot here for the 5-degree comparison with real motor angles.
 
 | Milestone | Result |
 |---|---|
@@ -72,7 +72,7 @@ None of these projects has an assembly format meant for LLMs to write, places pa
 ## Architecture
 
 ```
-src/technik/
+src/robotbench/
   ldraw/        LDraw parser, library resolver, mesh flattening, colors, MPD export
   parts/        part catalog, connector model, LDCad SNAP parser, primitive scanner, overrides
   generate/     parametric part generator (beams, axles, pins, gears, custom)
@@ -84,7 +84,7 @@ src/technik/
   spike/        hub and device models, virtual hub runtime, word-block interpreter, llsp3 I/O
   physics/      MuJoCo bridge (later)
   llm/          catalog generator, prompt pack, MCP server, eval harness
-  cli.py        technik validate | describe | render | export | simulate | catalog
+  cli.py        robotbench validate | describe | render | export | simulate | catalog
 data/
   catalog/      curated part list with friendly names (our data, Apache-2.0)
   connectors/   derived connector database (CC BY-SA 4.0, separate package)
@@ -205,7 +205,7 @@ The pipeline tries three sources in order:
 2. A primitive scanner. Walk the flattened subfile tree and emit a connector wherever a known primitive appears (`beamhole`, `peghole`, `axlehole`, `axle`, `connect`, `confric`, `stud`), using the placement matrix of that subfile. This is the method yoff/LegoTechnicSimulation uses, and it fills most gaps the shadow library leaves.
 3. Hand-written overrides in `data/connectors/overrides/<part>.yaml`, for parts where both automatic sources are wrong or incomplete: SPIKE motor housings, gear tooth data, turntables, the differential, ball joints, linear actuators.
 
-The LDCad data is CC BY-SA 4.0. The connector database built from it counts as a derived work, so publish it as its own package (`technik-connectors`) under CC BY-SA 4.0 with attribution to Roland Melkert, and keep the code under Apache-2.0. BrickLink Studio's `.conn` files are binary, undocumented and carry no license that allows redistribution, so don't use them.
+The LDCad data is CC BY-SA 4.0. The connector database built from it counts as a derived work, so publish it as its own package (`robotbench-connectors`) under CC BY-SA 4.0 with attribution to Roland Melkert, and keep the code under Apache-2.0. BrickLink Studio's `.conn` files are binary, undocumented and carry no license that allows redistribution, so don't use them.
 
 ### Naming connectors
 
@@ -423,7 +423,7 @@ A message such as "Unknown connector `hole[16]` on beam-15, valid: `hole[1]` to 
 
 ### describe
 
-`technik describe model.tdl.yaml` prints a plain-text account of the model, computed from the solved geometry. An LLM compares it against the request, and the example tests compare it against stored output:
+`robotbench describe model.tdl.yaml` prints a plain-text account of the model, computed from the solved geometry. An LLM compares it against the request, and the example tests compare it against stored output:
 
 ```
 Two-stage reduction with crank: 12 parts + 4 pins, 4 rigid bodies, 1 degree of freedom
@@ -636,7 +636,7 @@ The last step is an editor in the web viewer: Blockly with word blocks that matc
 
 These pieces make TDL practical for an LLM to write:
 
-1. A part reference. `technik catalog --format md` generates one entry per catalog part with the friendly name, size in studs, every connector with its name and position, and the check-sheet image. A short version with names and connector lists only fits in a prompt.
+1. A part reference. `robotbench catalog --format md` generates one entry per catalog part with the friendly name, size in studs, every connector with its name and position, and the check-sheet image. A short version with names and connector lists only fits in a prompt.
 2. A JSON Schema for TDL, exported from the `pydantic` models, for structured output and editor validation.
 3. A prompt pack with the format rules, ten worked examples from simple (axle with a wheel) to hard (four-bar linkage, differential, driving base), and a list of common mistakes with the diagnostic each one produces.
 4. An MCP server with tools `list_parts`, `get_part`, `validate`, `describe`, `render_views` and `simulate`. Claude or another model can then write a model, validate it, look at the four-view render, read `describe`, and fix it, all in one session.
@@ -648,7 +648,7 @@ Each milestone ends with something you can run and a test that proves it works.
 
 | # | Milestone | Exit criteria |
 |---|---|---|
-| M0 | Project setup: `uv`, Python 3.13, `ruff`, `pytest`, CI, LDraw download into a cache | `technik ldraw fetch` downloads and indexes `complete.zip` |
+| M0 | Project setup: `uv`, Python 3.13, `ruff`, `pytest`, CI, LDraw download into a cache | `robotbench ldraw fetch` downloads and indexes `complete.zip` |
 | M1 | LDraw parsing and rendering of plain `.ldr` and `.mpd` files | A 500-part LDraw Technic model renders in under 5 s with outlines. `pygfx` offscreen confirmed on Windows. Golden-image tests pass |
 | M2 | Connectors: SNAP parser, primitive scanner, overrides, catalog of 200 parts, gear table, check sheets | Every catalog part has named connectors and a reviewed check sheet. SPIKE motors split into housing and output |
 | M3 | TDL 0.1: schema, parser, macros, tree placement, diagnostics, `.mpd` export | 10 example models place correctly and look the same when opened in LeoCAD |
@@ -681,7 +681,7 @@ Rough effort for one experienced developer, with Claude Code writing most of the
 | `mcp` (optional) | MCP server | MIT |
 | `typer` | CLI | MIT |
 
-Keep `bpy` and `mujoco` as optional extras (`pip install technik[blender]`, `technik[physics]`) so the core installs in seconds.
+Keep `bpy` and `mujoco` as optional extras (`pip install robotbench[blender]`, `robotbench[physics]`) so the core installs in seconds.
 
 ## Testing
 
@@ -726,7 +726,7 @@ These were decided on November 23, 2026.
 | Render machine | NVIDIA GPU | `pygfx` runs on the GPU through DirectX 12 or Vulkan. The Blender backend uses Cycles with OptiX |
 | First catalog | SPIKE Prime only | The 200-part catalog covers sets 45678 and 45681 plus common Technic parts. SPIKE Essential parts and the icon-block opcodes come after M9 |
 | Publishing | Public, code under Apache-2.0 | The connector database is a separate CC BY-SA 4.0 package. Add a NOTICE file with LDraw and LDCad attribution |
-| Public name | Robot Bench, chosen on November 26, 2026 | The app and the package are named Robot Bench and `robotbench`. Until the package is renamed, the internal name stays `technik`. The name can't contain "LEGO" |
+| Public name | Robot Bench, chosen on November 26, 2026 | The app and the package are named Robot Bench and `robotbench`. Until the package is renamed, the internal name stays `robotbench`. The name can't contain "LEGO" |
 | Blender | Not installed | Use `bpy` 5.3 from PyPI as the `blender` extra, which pins the project to Python 3.13 |
 
 The first example models come from four groups:

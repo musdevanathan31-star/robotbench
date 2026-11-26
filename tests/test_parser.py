@@ -1,7 +1,7 @@
 import numpy as np
 
-from technik.ldraw.colors import ColorTable
-from technik.ldraw.parser import parse, parse_color, split_mpd
+from robotbench.ldraw.colors import ColorTable
+from robotbench.ldraw.parser import parse, parse_color, split_mpd
 
 from .conftest import DATA
 

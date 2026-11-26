@@ -10,7 +10,7 @@ FILES = DATA / "imports"
 
 def test_import_named_like_its_own_import_loads(ldraw):
     """field-m15 imports m15-on-dock as m15, and m15-on-dock imports m15.tdl.yaml as m15."""
-    from technik.tdl.assemble import load
+    from robotbench.tdl.assemble import load
 
     a = load(FILES / "field-m15.tdl.yaml")
     assert [d.code for d in a.diagnostics if d.severity == "error"] == []
@@ -20,7 +20,7 @@ def test_import_named_like_its_own_import_loads(ldraw):
 
 
 def test_nested_tree_and_outer_tree_stay_apart(ldraw):
-    from technik.tdl.assemble import load
+    from robotbench.tdl.assemble import load
 
     a = load(FILES / "field-trees.tdl.yaml")
     assert [d.code for d in a.diagnostics if d.severity == "error"] == []
@@ -29,7 +29,7 @@ def test_nested_tree_and_outer_tree_stay_apart(ldraw):
 
 
 def test_subassembly_that_uses_itself_stops(ldraw):
-    from technik.tdl.assemble import loads
+    from robotbench.tdl.assemble import loads
 
     a = loads(
         "tdl: 0.1\nparts:\n  base: {part: beam-5}\n"

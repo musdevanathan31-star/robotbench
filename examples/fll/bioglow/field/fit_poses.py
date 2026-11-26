@@ -25,9 +25,9 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
-from technik.export.ldraw import to_mpd
-from technik.ldraw.model import load_text
-from technik.tdl.assemble import load
+from robotbench.export.ldraw import to_mpd
+from robotbench.ldraw.model import load_text
+from robotbench.tdl.assemble import load
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]

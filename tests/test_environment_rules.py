@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from technik.environment import rules
-from technik.environment.boxes import Electronics
-from technik.environment.geometry import Box
-from technik.environment.load import load
+from robotbench.environment import rules
+from robotbench.environment.boxes import Electronics
+from robotbench.environment.geometry import Box
+from robotbench.environment.load import load
 
 FOLDER = Path(__file__).parents[1] / "examples" / "environments" / "bioglow-2026"
 
@@ -155,8 +155,8 @@ def test_rule_list_has_times(env):
 
 @pytest.mark.library
 def test_boxes_from_the_advanced_driving_base(ldraw):
-    from technik.environment import boxes
-    from technik.tdl import assemble
+    from robotbench.environment import boxes
+    from robotbench.tdl import assemble
 
     path = (
         Path(__file__).parents[1]

@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from technik.ldraw.flatten import MeshCache, Resolver, build_mesh, smooth_normals
-from technik.ldraw.library import Kind
+from robotbench.ldraw.flatten import MeshCache, Resolver, build_mesh, smooth_normals
+from robotbench.ldraw.library import Kind
 
 
 def signed_volume(tris: np.ndarray) -> float:

@@ -1,6 +1,6 @@
 """Import every LDraw model under the given source dirs into examples/library as TDL.
 
-Each file runs as its own `technik import` subprocess with a timeout, so one slow model
+Each file runs as its own `robotbench import` subprocess with a timeout, so one slow model
 can't stall the batch. Results go to OUT/import-report.json, updated after every file.
 
 usage: uv run python scripts/import_library.py examples/library refs/library refs/library-io
@@ -57,7 +57,7 @@ def work(item):
     dest.parent.mkdir(parents=True, exist_ok=True)
     t = time.time()
     try:
-        r = subprocess.run(["uv", "run", "--no-sync", "technik", "import", str(p), "-o", str(dest)],
+        r = subprocess.run(["uv", "run", "--no-sync", "robotbench", "import", str(p), "-o", str(dest)],
                            capture_output=True, text=True, encoding="utf-8", errors="replace",
                            timeout=TIMEOUT)
         m = STATS.search(r.stdout)

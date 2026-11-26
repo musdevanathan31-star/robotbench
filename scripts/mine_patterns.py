@@ -31,7 +31,7 @@ from pathlib import Path
 
 import numpy as np
 
-from technik.tdl.assemble import loads
+from robotbench.tdl.assemble import loads
 
 sys.stdout.reconfigure(encoding="utf-8")
 LIB = Path("examples/library")

@@ -8,12 +8,12 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from technik.cli import app
-from technik.environment.field import StaticField, start_state
-from technik.environment.geometry import Box
-from technik.environment.load import EnvironmentError_, check, load
-from technik.environment.scoring import score
-from technik.environment.state import BodyState, MatchSetup
+from robotbench.cli import app
+from robotbench.environment.field import StaticField, start_state
+from robotbench.environment.geometry import Box
+from robotbench.environment.load import EnvironmentError_, check, load
+from robotbench.environment.scoring import score
+from robotbench.environment.state import BodyState, MatchSetup
 
 ROOT = Path(__file__).parents[1] / "examples" / "environments"
 BIOGLOW = ROOT / "bioglow-2026"
@@ -58,7 +58,7 @@ def test_unknown_kind_mission_not_scored():
     env = loaded.env.model_copy(deep=True)
     raw = env.missions[3].model_dump()
     raw["score"][0] = {"glow": "robot", "points": 20}
-    from technik.environment.schema import Mission
+    from robotbench.environment.schema import Mission
 
     env.missions[3] = Mission.model_validate(raw)
     r = score(env, start_state(loaded, measure=False))
@@ -82,7 +82,7 @@ def test_mat_ratio_warning(tmp_path):
 def test_generated_mat_matches_the_file():
     from PIL import Image
 
-    from technik.environment import matgen
+    from robotbench.environment import matgen
 
     with Image.open(CAMP / "mat.png") as im:
         assert im.size == (4000, 2268)
@@ -92,7 +92,7 @@ def test_generated_mat_matches_the_file():
 def test_mat_line_is_black_under_the_line():
     from PIL import Image
 
-    from technik.physics.world import Mat
+    from robotbench.physics.world import Mat
 
     mat = Mat.load(CAMP / "mat.png", (2000, 1134))
     with Image.open(CAMP / "mat.png") as im:

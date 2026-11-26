@@ -16,7 +16,7 @@ LDU_PER_MM = 2.5
 
 @pytest.fixture(scope="module")
 def cat(ldraw):
-    from technik.parts.catalog import Catalog
+    from robotbench.parts.catalog import Catalog
 
     c = Catalog(ldraw)
     if c.shadow is None:
@@ -26,22 +26,22 @@ def cat(ldraw):
 
 @pytest.fixture(scope="module")
 def robot(cat):
-    from technik.tdl.assemble import load
+    from robotbench.tdl.assemble import load
 
     return load(ADB / "robot.tdl.yaml", cat)
 
 
 def _lowest(asm, iid: str) -> float:
     """The lowest point of a part, in LDU. LDraw's -Y is up, so the lowest point has the largest y."""
-    from technik.solve.collide import _world_mesh
+    from robotbench.solve.collide import _world_mesh
 
     return float(_world_mesh(asm, iid)[0][:, 1].max())
 
 
 @pytest.mark.parametrize("book", BOOKS)
 def test_book_file_places_with_no_errors_or_overlaps(cat, book):
-    from technik.tdl.assemble import load
-    from technik.tdl.check import run_checks
+    from robotbench.tdl.assemble import load
+    from robotbench.tdl.check import run_checks
 
     asm = load(ADB / f"{book}.tdl.yaml", cat)
     assert len(asm.placed()) == len(asm.instances)
@@ -68,7 +68,7 @@ def test_wheels_and_casters_touch_the_floor(robot):
 
 
 def test_wheels_turn_about_the_robot_side_axis(robot):
-    from technik.solve.collide import _world_mesh
+    from robotbench.solve.collide import _world_mesh
 
     for iid in ("right/wheel", "left/wheel"):
         pos = _world_mesh(robot, iid)[0]

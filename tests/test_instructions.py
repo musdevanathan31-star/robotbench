@@ -7,8 +7,8 @@ pytestmark = pytest.mark.library
 
 
 def test_part_steps_without_markers(ldraw):
-    from technik.render.instructions import part_steps
-    from technik.tdl.assemble import load
+    from robotbench.render.instructions import part_steps
+    from robotbench.tdl.assemble import load
 
     a = load(EXAMPLES / "reduction.tdl.yaml")
     steps = part_steps(a)
@@ -18,9 +18,9 @@ def test_part_steps_without_markers(ldraw):
 
 
 def test_selection_and_faded_colors(ldraw):
-    from technik.ldraw.colors import ColorTable
-    from technik.render.instructions import faded, selection_model
-    from technik.tdl.assemble import load
+    from robotbench.ldraw.colors import ColorTable
+    from robotbench.render.instructions import faded, selection_model
+    from robotbench.tdl.assemble import load
 
     a = load(EXAMPLES / "reduction.tdl.yaml")
     m = selection_model(a, {"g24"})
@@ -32,8 +32,8 @@ def test_selection_and_faded_colors(ldraw):
 
 @pytest.mark.gpu
 def test_build_pdf(gpu, tmp_path):
-    from technik.render.instructions import build_pdf
-    from technik.tdl.assemble import load
+    from robotbench.render.instructions import build_pdf
+    from robotbench.tdl.assemble import load
 
     out = build_pdf(load(EXAMPLES / "reduction.tdl.yaml"), tmp_path / "steps.pdf")
     data = out.read_bytes()
@@ -41,10 +41,10 @@ def test_build_pdf(gpu, tmp_path):
 
 
 def test_placed_part_arrives_in_its_place_step(ldraw):
-    from technik.parts.catalog import Catalog
-    from technik.render.instructions import part_steps
-    from technik.tdl.assemble import build
-    from technik.tdl.parse import parse_text
+    from robotbench.parts.catalog import Catalog
+    from robotbench.render.instructions import part_steps
+    from robotbench.tdl.assemble import build
+    from robotbench.tdl.parse import parse_text
 
     text = (
         "tdl: 0.1\nparts:\n  beam: {part: beam-5}\n  pin: {part: pin-friction}\n"

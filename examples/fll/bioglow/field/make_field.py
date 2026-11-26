@@ -1,8 +1,8 @@
 """Build the BIOGLOW field files from examples/environments/bioglow-2026/environment.yaml.
 
 Writes, in this folder:
-  field.tdl.yaml  every mission model placed on the mat, in one TDL file that `technik render`
-                  and `technik validate` read. Its origin is the mat's south-west corner, in LDraw
+  field.tdl.yaml  every mission model placed on the mat, in one TDL file that `robotbench render`
+                  and `robotbench validate` read. Its origin is the mat's south-west corner, in LDraw
                   axes: +X east, +Z north, -Y up, with the mat surface at Y = 0.
   field-top.png   a top view of the table, 1 pixel per mm: walls, the mat, the launch areas and
                   every model.
@@ -24,10 +24,10 @@ import numpy as np
 from PIL import Image, ImageDraw
 from ruamel.yaml import YAML
 
-from technik.export.ldraw import to_mpd
-from technik.ldraw.colors import ColorTable
-from technik.ldraw.model import load_text
-from technik.tdl.assemble import load
+from robotbench.export.ldraw import to_mpd
+from robotbench.ldraw.colors import ColorTable
+from robotbench.ldraw.model import load_text
+from robotbench.tdl.assemble import load
 
 HERE = Path(__file__).resolve().parent
 ENV = HERE.parents[2] / "environments" / "bioglow-2026" / "environment.yaml"

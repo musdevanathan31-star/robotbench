@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
 
-from technik.parts import connectors as cn
-from technik.parts.snap import Cylinder, Section, _grid
+from robotbench.parts import connectors as cn
+from robotbench.parts.snap import Cylinder, Section, _grid
 
 
 def test_grid_offsets():
@@ -45,11 +45,11 @@ def test_chain_order_follows_a_bent_arm():
 
 @pytest.fixture(scope="module")
 def cat(ldraw):
-    from technik.parts.catalog import Catalog
+    from robotbench.parts.catalog import Catalog
 
     c = Catalog(ldraw)
     if c.shadow is None:
-        pytest.skip("LDCad shadow library not in the cache; run `technik ldraw fetch`")
+        pytest.skip("LDCad shadow library not in the cache; run `robotbench ldraw fetch`")
     return c
 
 
@@ -123,7 +123,7 @@ def test_every_catalog_part_builds_with_unique_names(cat):
 
 
 def test_stud_and_ball_connectors_come_from_ldcad_data(ldraw):
-    from technik.parts.catalog import Catalog
+    from robotbench.parts.catalog import Catalog
 
     cat = Catalog(ldraw)
     if cat.shadow is None:

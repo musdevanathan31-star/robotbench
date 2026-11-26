@@ -46,8 +46,8 @@ uv run python examples/fll/bioglow/handouts/check_routes.py --near m10-spider,m1
 All 17 files validate with 0 errors and 0 warnings. Each attachment was also checked on the full robot with no overlaps. The motorized ones were checked with the red pins pushed in. For the arm-based files, `describe` on the combined model shows the front motor's 28-tooth gear driving the attachment's 36-tooth gear. The checks cover only the pose each file shows. They don't cover an arm's whole range of motion.
 
 ```
-uv run technik validate examples/fll/bioglow/m07-humongous-fungus.tdl.yaml
-uv run technik render examples/fll/bioglow/m07-humongous-fungus.tdl.yaml --view sheet -o m07.png
+uv run robotbench validate examples/fll/bioglow/m07-humongous-fungus.tdl.yaml
+uv run robotbench render examples/fll/bioglow/m07-humongous-fungus.tdl.yaml --view sheet -o m07.png
 ```
 
 ## Printable mission pages

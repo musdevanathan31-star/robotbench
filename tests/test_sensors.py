@@ -12,9 +12,9 @@ mujoco = pytest.importorskip("mujoco")
 
 
 def _hub(realism, mat_color=None, seed=None):
-    from technik.physics.world import Environment, Mat, MujocoWorld
-    from technik.spike.hub import VirtualHub
-    from technik.tdl.cache import load_analyzed
+    from robotbench.physics.world import Environment, Mat, MujocoWorld
+    from robotbench.spike.hub import VirtualHub
+    from robotbench.tdl.cache import load_analyzed
 
     asm, mech = load_analyzed(COMPACT)
     env = None
@@ -28,7 +28,7 @@ def _hub(realism, mat_color=None, seed=None):
 def test_standing_still_drifts_by_the_bias(ldraw, bias, want):
     """60 s standing still reads 2.4 ± 0.2 degrees of yaw at 0.04 deg/s, and exactly 0 with
     the defaults."""
-    from technik.physics.world import Realism
+    from robotbench.physics.world import Realism
 
     hub = _hub(Realism(gyro_bias_dps=bias))
     for _ in range(6000):
@@ -43,8 +43,8 @@ def test_standing_still_drifts_by_the_bias(ldraw, bias, want):
 def test_spin_with_a_scale_error_reads_too_far(ldraw):
     """A spin worked out for 360 degrees with a 1.01 gyro scale reads 3.6 ± 0.3 degrees more
     than the robot turned (1% of the 340 degrees it turns)."""
-    from technik.physics.calibrate import simulate
-    from technik.physics.world import Realism
+    from robotbench.physics.calibrate import simulate
+    from robotbench.physics.world import Realism
 
     r = simulate("spin", Realism(gyro_scale=1.01), COMPACT)
     assert abs(r["spin_hub_deg"]) - r["spin_deg"] == pytest.approx(3.6, abs=0.3)
@@ -54,7 +54,7 @@ def test_spin_with_a_scale_error_reads_too_far(ldraw):
 
 def test_angular_velocity_reads_the_hub_body(ldraw):
     """The yaw rate follows the yaw change, and the bias adds to it."""
-    from technik.physics.world import Realism
+    from robotbench.physics.world import Realism
 
     hub = _hub(Realism())
     assert hub.angular_velocity() == (0, 0, 0)
@@ -74,7 +74,7 @@ def test_angular_velocity_reads_the_hub_body(ldraw):
 
 
 def test_reflection_reads_whole_numbers_around_the_offset(ldraw):
-    from technik.physics.world import Realism
+    from robotbench.physics.world import Realism
 
     for color, offset, lo, hi, mean in ((1, -3, 90, 100, 97), (0, 4, 0, 10, 4)):
         hub = _hub(Realism(reflection_noise=1.0, light_offset=offset), mat_color=color)
@@ -94,7 +94,7 @@ def test_reflection_reads_whole_numbers_around_the_offset(ldraw):
 def test_same_seed_gives_the_same_reads(ldraw):
     """Two reads in one tick agree, the same seed gives the same sequence, and another seed
     gives another."""
-    from technik.physics.world import Realism
+    from robotbench.physics.world import Realism
 
     real = Realism(reflection_noise=2.0, gyro_noise_dps=0.5)
 
@@ -115,8 +115,8 @@ def test_same_seed_gives_the_same_reads(ldraw):
 def test_distance_noise_and_range(ldraw):
     """Distance reads add the bias and noise to the true distance and read -1 outside 50
     to 2000 mm."""
-    from technik.physics.world import Environment, Realism
-    from technik.spike.hub import Sensor, SensorModel
+    from robotbench.physics.world import Environment, Realism
+    from robotbench.spike.hub import Sensor, SensorModel
 
     class Wall(Environment):
         def __init__(self, mm):

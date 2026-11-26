@@ -331,7 +331,7 @@ Sensor noise comes from a generator keyed on the seed, a stream number and the t
 
 ## Calibration kit
 
-`physics/calibrate.py` writes a SPIKE 3 Python program for one robot and fits the simulation to what that program measures on the real robot. The program fills in the ports, the wheel diameter and the wheel spacing from the TDL file and waits for a press of the hub's left button before each test. Run it with `python -m technik.physics.calibrate program robot.tdl.yaml -o calibrate.py`, and fit with `python -m technik.physics.calibrate fit robot.tdl.yaml results.yaml -o realism.yaml`. The module's docstring lists the tests and the results file format.
+`physics/calibrate.py` writes a SPIKE 3 Python program for one robot and fits the simulation to what that program measures on the real robot. The program fills in the ports, the wheel diameter and the wheel spacing from the TDL file and waits for a press of the hub's left button before each test. Run it with `python -m robotbench.physics.calibrate program robot.tdl.yaml -o calibrate.py`, and fit with `python -m robotbench.physics.calibrate fit robot.tdl.yaml results.yaml -o realism.yaml`. The module's docstring lists the tests and the results file format.
 
 | Test | What you do | What it sets |
 |---|---|---|

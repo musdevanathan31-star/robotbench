@@ -52,10 +52,10 @@ lines = [
     "The Status column gives how far each import got.",
     "",
     f"- connected ({cnt['connected']}): no errors, and at least 70% of the parts join by "
-    "connectors, so `technik describe` gives a mechanism report.",
+    "connectors, so `robotbench describe` gives a mechanism report.",
     f"- mostly placed ({cnt['mostly placed']}): no errors, but more than 30% of the parts sit at "
     "fixed positions. These are usually brick-built models or parts missing from the catalog.",
-    f"- has errors ({cnt['has errors']}): `technik validate` reports at least one error, usually "
+    f"- has errors ({cnt['has errors']}): `robotbench validate` reports at least one error, usually "
     "a part the catalog doesn't know or a connection that doesn't fit.",
     "",
     "| Model | Parts | Connected | Errors | Status |",

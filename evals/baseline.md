@@ -4,13 +4,13 @@ The first baseline, run on November 24, 2026, passed 35 of the 40 tasks (88%).
 
 ## How it was run
 
-The model under test was Claude Sonnet 5.5, run as four Claude Code agents with 10 tasks each. Each agent read the prompt pack (`technik prompt`) and could use the same tools the MCP server offers: `technik catalog show`, `validate`, `describe` and `render`. It had at most three rounds of fixes per task and no access to the library source, the tests, the examples or the checks. The answers are in `evals/answers/baseline/`, and the full scoring is in `evals/baseline.json`. To reproduce the score:
+The model under test was Claude Sonnet 5.5, run as four Claude Code agents with 10 tasks each. Each agent read the prompt pack (`robotbench prompt`) and could use the same tools the MCP server offers: `robotbench catalog show`, `validate`, `describe` and `render`. It had at most three rounds of fixes per task and no access to the library source, the tests, the examples or the checks. The answers are in `evals/answers/baseline/`, and the full scoring is in `evals/baseline.json`. To reproduce the score:
 
 ```
-uv run technik eval score evals/answers/baseline
+uv run robotbench eval score evals/answers/baseline
 ```
 
-No Anthropic API key was available, so `technik eval run`, which calls the API directly, wasn't used. Scores from the two routes should be comparable but aren't identical, because the agents could render and look at images.
+No Anthropic API key was available, so `robotbench eval run`, which calls the API directly, wasn't used. Scores from the two routes should be comparable but aren't identical, because the agents could render and look at images.
 
 ## Failures
 

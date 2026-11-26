@@ -24,7 +24,7 @@ UNTOUCHED = {f"M{i:02d}": 0 for i in range(1, 16)} | {"M10": 20}
 
 
 def test_bioglow_placements():
-    from technik.physics.field_env import load_field_environment
+    from robotbench.physics.field_env import load_field_environment
 
     fe = load_field_environment(BIOGLOW)
     names = [p.name for p in fe.models]
@@ -58,13 +58,13 @@ def test_bioglow_placements():
 @pytest.fixture(scope="module")
 def bioglow(ldraw):
     pytest.importorskip("mujoco")
-    from technik.physics.field import FieldWorld
+    from robotbench.physics.field import FieldWorld
 
     return FieldWorld(COMPACT, BIOGLOW, start=(250, 200, 45))
 
 
 def _missions(world) -> dict:
-    from technik.environment.scoring import score_run
+    from robotbench.environment.scoring import score_run
 
     out = score_run(BIOGLOW, world)
     assert "static_field" not in out
@@ -121,8 +121,8 @@ def test_program_tab_scores_the_simulated_field(bioglow, tmp_path):
     """ProgramTab._score scores a run whose world is a FieldWorld from its field state."""
     import mujoco
 
-    from technik.studio.live import RunWorld
-    from technik.studio.program_tab import ProgramTab
+    from robotbench.studio.live import RunWorld
+    from robotbench.studio.program_tab import ProgramTab
 
     w = bioglow
     w.reset(0)
@@ -171,10 +171,10 @@ def _field_test(tmp_path: Path) -> Path:
 @pytest.mark.library
 def test_random_changes_reach_the_field_world(ldraw, tmp_path):
     pytest.importorskip("mujoco")
-    from technik.testing import world as adapter
-    from technik.testing.changes import draw
-    from technik.testing.run import run_one, run_seed
-    from technik.testing.testfile import load
+    from robotbench.testing import world as adapter
+    from robotbench.testing.changes import draw
+    from robotbench.testing.run import run_one, run_seed
+    from robotbench.testing.testfile import load
 
     spec = load(_field_test(tmp_path))
     assert adapter.mission_models(spec) == ["barrier", "side-barrier", "crate"]

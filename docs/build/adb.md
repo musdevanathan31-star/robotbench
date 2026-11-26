@@ -25,7 +25,7 @@ Lowest points in the assembled robot, in LDraw units (LDU) where larger y is low
 | front/left_ball, front/right_ball | 50.00 | 0 mm |
 | right/wheel (robot's left), left/wheel (robot's right) | 49.76 | 0.1 mm |
 
-The wheels are 88 mm across in X and Y and 14 mm wide along Z, so they turn about the robot's left-right axis. Their center is at x = -4 studs, which matches `AXLE_X` in `examples/fll/bioglow/handouts/make_handouts.py`. A four-view sheet (`technik render --view sheet`) matches book 5 page 22 (step 19).
+The wheels are 88 mm across in X and Y and 14 mm wide along Z, so they turn about the robot's left-right axis. Their center is at x = -4 studs, which matches `AXLE_X` in `examples/fll/bioglow/handouts/make_handouts.py`. A four-view sheet (`robotbench render --view sheet`) matches book 5 page 22 (step 19).
 
 ## Changes
 

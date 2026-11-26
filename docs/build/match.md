@@ -91,7 +91,7 @@ The first version checked home with `FieldWorld.field_state()`, which takes 110 
 | `data/web/match.js`, `match.css` | The planner, the match on the field, the result and the Random changes panel |
 | `tests/test_match.py` | 10 tests, 1 of them `slow` |
 
-Outside those: `live.py` gains `LiveRun.make_world`, `FieldSim.use_robot`, `FieldSim.docks`, `FieldSim.variant` and `event_line`. `program_tab.py` swaps robots on the built field, refuses runs during a match and replays launches from `results`. `project.py` adds the `results` folder and seeds the starter plan. `studio.js` puts the 3D view in the Match tab and has `eventList`, the event list the score box and the match result share. `environment/state.py` adds the wheel-lift, snag, release and latch event kinds. Nothing in `src/technik/physics/` changed.
+Outside those: `live.py` gains `LiveRun.make_world`, `FieldSim.use_robot`, `FieldSim.docks`, `FieldSim.variant` and `event_line`. `program_tab.py` swaps robots on the built field, refuses runs during a match and replays launches from `results`. `project.py` adds the `results` folder and seeds the starter plan. `studio.js` puts the 3D view in the Match tab and has `eventList`, the event list the score box and the match result share. `environment/state.py` adds the wheel-lift, snag, release and latch event kinds. Nothing in `src/robotbench/physics/` changed.
 
 ## Tests
 
@@ -119,7 +119,7 @@ With "Random" referee setup the match also scored 60, and the notes said "The re
 
 ## Checked in the browser, first version
 
-`uv run technik studio --no-browser --port 8784` on a scratch copy of `Documents\technik\projects\BIOGLOW 2026-27`, in Playwright's Chromium at 1366x650, 1280x600 and 1093x520. The planner, the running match, the result and the Random changes panel have no horizontal scroll, and no button or label is cut off. The match setup panel and the result scroll inside themselves at 1093x520. Adding M06 rear bumper as launch 4 showed "Launch 4 starts in the right launch area, and launch 3 comes back to left home." with a cross on the row, and "Run match anyway (1 problem)". Deleting it and clicking Undo brought it back.
+`uv run robotbench studio --no-browser --port 8784` on a scratch copy of `Documents\robotbench\projects\BIOGLOW 2026-27`, in Playwright's Chromium at 1366x650, 1280x600 and 1093x520. The planner, the running match, the result and the Random changes panel have no horizontal scroll, and no button or label is cut off. The match setup panel and the result scroll inside themselves at 1093x520. Adding M06 rear bumper as launch 4 showed "Launch 4 starts in the right launch area, and launch 3 comes back to left home." with a cross on the row, and "Run match anyway (1 problem)". Deleting it and clicking Undo brought it back.
 
 The starter plan scored 70: M10 20 points in launch 1, 50 points for 5 tokens, and nothing for inspection. Launch 1 (M01 push bar) ended 8.2 s in, outside home, and lost a token. Launch 2 came back to left home at 4.3 s. Launch 3 stopped in place. "Replay" on launch 2 opened the Program tab with `m03.llsp3` and played the launch.
 

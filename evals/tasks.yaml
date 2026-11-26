@@ -1,5 +1,5 @@
 # Eval tasks for models that write TDL. Each task has a prompt and checks computed from the
-# assembled model (see technik/llm/evals.py):
+# assembled model (see robotbench/llm/evals.py):
 #   valid: no errors from validate (always checked)
 #   dof: degrees of freedom, idle spins excluded
 #   speeds: list of {motor: port letter, value: deg/s, tol: fraction}; some part must turn at

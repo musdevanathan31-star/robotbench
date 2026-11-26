@@ -17,7 +17,7 @@ LINE_TEST = EXAMPLES / "tests" / "line-follow.test.yaml"
 
 
 def test_score_run_scores_an_environment_and_not_a_mat_image():
-    from technik.environment.scoring import environment_folder, score_run
+    from robotbench.environment.scoring import environment_folder, score_run
 
     assert score_run(EXAMPLES / "mats" / "line-oval.png") is None
     assert score_run(None) is None
@@ -32,9 +32,9 @@ def test_score_run_scores_an_environment_and_not_a_mat_image():
 
 
 def test_score_run_reads_a_world_that_reports_a_field_state():
-    from technik.environment.field import StaticField
-    from technik.environment.load import load
-    from technik.environment.scoring import score_run
+    from robotbench.environment.field import StaticField
+    from robotbench.environment.load import load
+    from robotbench.environment.scoring import score_run
 
     world = StaticField(load(CAMP), measure=False)
     world.state().home = "home-left"
@@ -43,8 +43,8 @@ def test_score_run_reads_a_world_that_reports_a_field_state():
 
 
 def test_test_runner_score_hook_uses_environment_scoring():
-    from technik.testing.checks import evaluate, score
-    from technik.testing.testfile import _check
+    from robotbench.testing.checks import evaluate, score
+    from robotbench.testing.testfile import _check
 
     built = SimpleNamespace(world=None, hub=None)
     scored, why = score(SimpleNamespace(field=CAMP), built)
@@ -59,7 +59,7 @@ def test_test_runner_score_hook_uses_environment_scoring():
 
 
 def _program_tab(root: Path, environment):
-    from technik.studio.program_tab import ProgramTab
+    from robotbench.studio.program_tab import ProgramTab
 
     proj = SimpleNamespace(root=root, settings={"environment": environment})
     return ProgramTab(SimpleNamespace(project=proj, owner=None))
@@ -81,7 +81,7 @@ def test_program_tab_scores_a_run_with_the_project_environment(tmp_path):
 
 
 def test_live_run_done_message_and_result_carry_the_score():
-    from technik.studio import live
+    from robotbench.studio import live
 
     fields = live.LiveRun.__dataclass_fields__
     assert "score" in fields and "environment" in fields
@@ -103,8 +103,8 @@ def _project_with_test(tmp_path: Path) -> Path:
 
 
 def test_tests_tab_lists_runs_and_saves_a_report(tmp_path, monkeypatch):
-    from technik.studio import tests_tab
-    from technik.testing import run as runner
+    from robotbench.studio import tests_tab
+    from robotbench.testing import run as runner
 
     root = _project_with_test(tmp_path)
     sent: list[dict] = []
@@ -174,11 +174,11 @@ def test_tests_tab_lists_runs_and_saves_a_report(tmp_path, monkeypatch):
 @pytest.mark.slow
 def test_a_test_on_an_environment_field_is_scored(ldraw, tmp_path):
     """A run test whose field is the training camp environment drives on its mat and is
-    scored by technik.environment."""
+    scored by robotbench.environment."""
     pytest.importorskip("mujoco")
-    from technik.testing.changes import Settings
-    from technik.testing.run import run_one
-    from technik.testing.testfile import load
+    from robotbench.testing.changes import Settings
+    from robotbench.testing.run import run_one
+    from robotbench.testing.testfile import load
 
     root = _project_with_test(tmp_path)
     f = root / "tests" / "line.test.yaml"

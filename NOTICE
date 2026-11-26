@@ -1,22 +1,22 @@
-technik
-Copyright 2026 The technik authors
+robotbench
+Copyright 2026 The robotbench authors
 
 This product is licensed under the Apache License, Version 2.0 (see LICENSE).
 
 LDraw parts library
-  technik downloads the LDraw parts library from https://library.ldraw.org on first
+  robotbench downloads the LDraw parts library from https://library.ldraw.org on first
   use and does not include it. The library is licensed under CC BY 4.0, with older parts
   under CC BY 2.0. Meshes derived from it carry the same attribution: "LDraw parts
   library, LDraw.org, https://www.ldraw.org".
 
 LDCad shadow library
-  technik downloads the LDCad shadow library from
+  robotbench downloads the LDCad shadow library from
   https://github.com/RolandMelkert/LDCadShadowLibrary and reads its connection data at
   run time. It does not include the library or data derived from it. The shadow library
   is by Roland Melkert and licensed under CC BY-SA 4.0.
 
 fll-practice
-  src/technik/spike/blocks/spec.py is a port of js/spec.js from
+  src/robotbench/spike/blocks/spec.py is a port of js/spec.js from
   https://github.com/mrubens/fll-practice, and tests/data/llsp3/guided-mission-bioglow-11.llsp3
   comes from the same repository. MIT License, Copyright (c) 2026 Matt Rubens.
 

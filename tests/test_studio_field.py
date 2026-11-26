@@ -22,7 +22,7 @@ MISSIONS = EXAMPLES / "fll" / "bioglow" / "handouts" / "missions.yaml"
 @pytest.fixture(autouse=True)
 def recent_list(tmp_path, monkeypatch):
     """Keep the recent-projects list out of the user's cache."""
-    from technik.studio import project
+    from robotbench.studio import project
 
     monkeypatch.setattr(project, "_recent_file", lambda: tmp_path / "recent.json")
 
@@ -31,7 +31,7 @@ def recent_list(tmp_path, monkeypatch):
 
 
 def test_read_field_bioglow():
-    from technik.studio import field
+    from robotbench.studio import field
 
     info = field.read_field(FIELD)
     assert info.inside_mm == (2362.0, 1143.0)
@@ -49,7 +49,7 @@ def test_read_field_bioglow():
 
 
 def test_area_outlines():
-    from technik.studio import field
+    from robotbench.studio import field
 
     areas = {a["name"]: a for a in field.area_outlines(field.read_field(FIELD))}
     left = areas["launch-left"]["lines"][0]
@@ -70,7 +70,7 @@ def test_area_outlines():
 def test_read_field_docks():
     """The project's dock choice moves the dock models; docks it leaves out keep the
     environment's default."""
-    from technik.studio import field, project
+    from robotbench.studio import field, project
 
     farm, city = [1000.2, 628.2], [1280.1, 90.8]
     default = {m[0]: m[2] for m in field.read_field(FIELD).models}
@@ -88,7 +88,7 @@ def test_read_field_docks():
     not (LEGACY / "environment.yaml").exists(), reason="the old BIOGLOW field format is gone"
 )
 def test_read_field_legacy():
-    from technik.studio import field
+    from robotbench.studio import field
 
     info = field.read_field(LEGACY)
     assert info.inside_mm == (2362.0, 1143.0) and info.mat_offset_mm == (181.0, 0.0)
@@ -102,7 +102,7 @@ def test_read_field_legacy():
 
 def test_project_docks():
     """project.yaml's docks, or the team's BIOGLOW choice for a project without them."""
-    from technik.studio import field
+    from robotbench.studio import field
 
     team = {"mine": "m13", "farm": "m14", "city": "m15"}
     assert field.project_docks({}, FIELD) == team
@@ -114,7 +114,7 @@ def test_mat_placement_in_mujoco():
     """The mat's south-west corner is the MuJoCo origin, so mat mm are world mm."""
     from PIL import Image
 
-    from technik.studio import field
+    from robotbench.studio import field
 
     info = field.read_field(FIELD)
     mat = field.physics_mat(info)
@@ -135,7 +135,7 @@ def test_mat_placement_in_mujoco():
 
 
 def test_start_from_mat_round_trip():
-    from technik.studio import field
+    from robotbench.studio import field
 
     ref = field.Reference((-32.0, 0.0), 0.0)
     s = field.start_from_mat(190, 140, 0, ref)
@@ -152,9 +152,9 @@ def test_start_from_mat_round_trip():
 def test_adb_reference(ldraw):
     """The Advanced Driving Base drives toward +x as placed, with its wheels 32 mm behind
     its origin. The first drive motor in port order is the left one."""
-    from technik.studio import field
-    from technik.tdl.assemble import load
-    from technik.tdl.check import run_checks
+    from robotbench.studio import field
+    from robotbench.tdl.assemble import load
+    from robotbench.tdl.check import run_checks
 
     asm = load(EXAMPLES / "spike" / "advanced-driving-base" / "robot.tdl.yaml")
     ref = field.reference(asm, run_checks(asm, collisions=False))
@@ -167,7 +167,7 @@ def test_adb_reference(ldraw):
 
 @pytest.fixture(scope="module")
 def bioglow_scene(tmp_path_factory, ldraw):
-    from technik.studio import field
+    from robotbench.studio import field
 
     folder = tmp_path_factory.mktemp("fields")
     old = field.cache_file
@@ -181,7 +181,7 @@ def bioglow_scene(tmp_path_factory, ldraw):
 
 
 def _ldraw(m16: list[float]) -> np.ndarray:
-    from technik.export.gltf import C4, C4_INV
+    from robotbench.export.gltf import C4, C4_INV
 
     return C4_INV @ np.array(m16, float).reshape(4, 4).T @ C4
 
@@ -218,9 +218,8 @@ def test_field_scene_matches_field_tdl(bioglow_scene):
     """Each model's anchor part lands where field.tdl.yaml (make_field.py) puts it."""
     from ruamel.yaml import YAML
 
-    from technik.tdl.assemble import load
-
-    from technik.studio import field
+    from robotbench.studio import field
+    from robotbench.tdl.assemble import load
 
     cold, _ = bioglow_scene
     by_id = {i["id"]: i for i in cold["instances"]}
@@ -251,7 +250,7 @@ def test_field_scene_matches_field_tdl(bioglow_scene):
 def test_bioglow_project(tmp_path):
     from ruamel.yaml import YAML
 
-    from technik.studio import project
+    from robotbench.studio import project
 
     p = project.new_project(tmp_path, "BIOGLOW 2026-27", "bioglow")
     assert p.environment() == FIELD.resolve()
@@ -287,7 +286,7 @@ def test_bioglow_project(tmp_path):
 
 
 def test_prune_recent(tmp_path, monkeypatch):
-    from technik.studio import project
+    from robotbench.studio import project
 
     keep = project.new_project(tmp_path, "Keep", "empty")
     scratch_parent = tmp_path / "scratchpad"
@@ -309,12 +308,12 @@ def test_scratch_folders(tmp_path):
     import tempfile
     from pathlib import Path
 
-    from technik.studio.project import _scratch
+    from robotbench.studio.project import _scratch
 
     assert _scratch(Path(tempfile.gettempdir()) / "x" / "Live timing")
     assert _scratch(Path("D:/temp/tmpabc/UI2"))
     assert _scratch(Path("C:/Users/a/AppData/Local/Temp/claude/s/scratchpad/Check"))
-    assert not _scratch(Path("C:/Users/a/Documents/technik/projects/BIOGLOW 2026-27"))
+    assert not _scratch(Path("C:/Users/a/Documents/robotbench/projects/BIOGLOW 2026-27"))
 
 
 # --- the server ---------------------------------------------------------------------------
@@ -349,8 +348,8 @@ def test_field_messages_and_mat_run(tmp_path, ldraw):
     mm, and a run on the field mat reads the mat image under the color sensor."""
     from starlette.testclient import TestClient
 
-    from technik.studio.app import Studio, create_app
-    from technik.studio.project import new_project
+    from robotbench.studio.app import Studio, create_app
+    from robotbench.studio.project import new_project
 
     proj = new_project(tmp_path, "BIOGLOW", "bioglow")
     st = Studio()

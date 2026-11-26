@@ -16,7 +16,7 @@ mujoco = pytest.importorskip("mujoco")
 
 
 def test_realism_round_trips_through_a_dict():
-    from technik.physics.world import Realism
+    from robotbench.physics.world import Realism
 
     r = Realism(tire_mu=0.7, mesh_backlash_mm=[0.1, 0.2], tire_mu_each={"w": 0.6})
     r.gyro_bias_dps = 0.04
@@ -29,7 +29,7 @@ def test_realism_round_trips_through_a_dict():
 
 
 def test_program_reads_ports_and_wheels_from_the_model(ldraw):
-    from technik.physics.calibrate import program, robot
+    from robotbench.physics.calibrate import program, robot
 
     r = robot(COMPACT)
     assert (r.left, r.right, r.arm, r.color) == (
@@ -51,8 +51,8 @@ def test_program_reads_ports_and_wheels_from_the_model(ldraw):
 def test_program_runs_in_the_runner(ldraw):
     """Every test of the program runs on the simulated compact base without errors and
     prints a value line for each value the program measures."""
-    from technik.physics.calibrate import _printed, program
-    from technik.spike.runner import make_hub, run_program
+    from robotbench.physics.calibrate import _printed, program
+    from robotbench.spike.runner import make_hub, run_program
 
     src = program(
         COMPACT, wait_for_button=False, tries=1, tilt_tries=2, still_seconds=1, readings=5
@@ -78,8 +78,8 @@ def test_program_runs_in_the_runner(ldraw):
 
 
 def test_program_waits_for_the_left_button(ldraw):
-    from technik.physics.calibrate import program
-    from technik.spike.runner import make_hub, run_program
+    from robotbench.physics.calibrate import program
+    from robotbench.spike.runner import make_hub, run_program
 
     hub = make_hub(COMPACT, physics=True)
     out = io.StringIO()
@@ -93,8 +93,8 @@ def test_program_waits_for_the_left_button(ldraw):
 def test_arm_play_grows_with_backlash_and_the_fit_finds_it(ldraw):
     """The gearbox's 40-tooth output moves 0.3 degrees between its stops with 0.1 mm of
     backlash and 0.9 degrees with 0.3 mm. A fit to the play at 0.25 mm finds 0.25 mm."""
-    from technik.physics.calibrate import fit, robot, simulate
-    from technik.physics.world import Realism
+    from robotbench.physics.calibrate import fit, robot, simulate
+    from robotbench.physics.world import Realism
 
     r = robot(GEARBOX)
     plays = [simulate("arm", Realism(backlash_mm=b), r)["arm_play_deg"] for b in (0, 0.1, 0.3)]
@@ -109,8 +109,8 @@ def test_arm_play_grows_with_backlash_and_the_fit_finds_it(ldraw):
 def test_fit_recovers_known_values(ldraw):
     """Results simulated with tire grip 0.7, wheel radius scale 0.985 and turning friction
     0.004 fit back to each value within 2%, in under 60 s of CPU time."""
-    from technik.physics.calibrate import fit, robot, simulate
-    from technik.physics.world import Realism
+    from robotbench.physics.calibrate import fit, robot, simulate
+    from robotbench.physics.world import Realism
 
     r = robot(COMPACT)
     known = Realism(tire_mu=0.7, wheel_radius_scale=0.985, tire_torsion=0.004)
@@ -133,7 +133,7 @@ def test_fit_recovers_known_values(ldraw):
 
 
 def test_command_line_writes_a_program_and_a_fit(ldraw, tmp_path):
-    from technik.physics.calibrate import main, read_results
+    from robotbench.physics.calibrate import main, read_results
 
     prog = tmp_path / "calibrate.py"
     assert main(["program", str(COMPACT), "-o", str(prog)]) == 0

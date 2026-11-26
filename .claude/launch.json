@@ -34,7 +34,7 @@
       "runtimeExecutable": "uv",
       "runtimeArgs": [
         "run",
-        "technik",
+        "robotbench",
         "spike",
         "serve",
         "--model",
@@ -51,7 +51,7 @@
       "runtimeExecutable": "uv",
       "runtimeArgs": [
         "run",
-        "technik",
+        "robotbench",
         "studio",
         "--no-browser",
         "--port",

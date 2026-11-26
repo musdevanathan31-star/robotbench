@@ -19,4 +19,4 @@ jobs:
       # Runners have no GPU and no LDraw library, so render and library tests skip.
       - run: uv run --no-sync pytest -q -rs
         env:
-          TECHNIK_NO_GPU: "1"
+          ROBOTBENCH_NO_GPU: "1"

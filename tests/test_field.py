@@ -27,8 +27,8 @@ runloop.run(main())
 
 
 def _drive(world, speed: int, ms: int, right: str = "B", on_tick=None, accel: int = 1000):
-    from technik.spike.hub import VirtualHub
-    from technik.spike.runner import run_program
+    from robotbench.spike.hub import VirtualHub
+    from robotbench.spike.runner import run_program
 
     hub = VirtualHub(world.asm, world, world.env)
     if on_tick is not None:
@@ -49,7 +49,7 @@ def _drive(world, speed: int, ms: int, right: str = "B", on_tick=None, accel: in
 
 
 def test_environment_folder_reads_table_mat_areas_and_models():
-    from technik.physics.field_env import load_field_environment
+    from robotbench.physics.field_env import load_field_environment
 
     env = load_field_environment(FIELD)
     assert env.inside_mm == (2438, 1219)
@@ -67,7 +67,7 @@ def test_environment_folder_reads_table_mat_areas_and_models():
 
 
 def test_area_relation():
-    from technik.physics.field import area_relation
+    from robotbench.physics.field import area_relation
 
     area = np.array([[0, 0], [100, 0], [100, 100], [0, 100]], float)
     square = np.array([[0, 0], [10, 0], [10, 10], [0, 10]], float)
@@ -79,7 +79,7 @@ def test_area_relation():
 
 
 def test_friction_ranges_hold_their_defaults():
-    from technik.physics.world import FRICTION, Realism
+    from robotbench.physics.world import FRICTION, Realism
 
     for r in FRICTION.values():
         assert r.low <= r.default <= r.high
@@ -93,7 +93,7 @@ def test_friction_ranges_hold_their_defaults():
 @pytest.fixture(scope="module")
 def compact(ldraw):
     pytest.importorskip("mujoco")
-    from technik.physics.field import FieldWorld
+    from robotbench.physics.field import FieldWorld
 
     return FieldWorld(COMPACT, FIELD, start=(600, 300, 0))
 
@@ -129,7 +129,7 @@ def test_field_world_has_walls_mounts_and_hulls(compact):
 
 @pytest.mark.library
 def test_mat_image_reaches_the_color_sensor_and_areas_report(compact):
-    from technik.spike.hub import VirtualHub
+    from robotbench.spike.hub import VirtualHub
 
     w = compact
     w.reset(0, start=(200, 165, 0))
@@ -146,7 +146,7 @@ def test_mat_image_reaches_the_color_sensor_and_areas_report(compact):
 
 @pytest.mark.library
 def test_drawn_values_come_from_the_seed(compact):
-    from technik.physics.field import RandomChanges
+    from robotbench.physics.field import RandomChanges
 
     w = compact
     ch = RandomChanges(start_xy_mm=3, start_heading_deg=1, model_xy_mm=2, one_tire_loss=0.1)
@@ -171,8 +171,8 @@ def test_sensor_errors_come_from_their_own_generator(compact):
     hub's readings."""
     import dataclasses
 
-    from technik.physics.field import SENSOR_KEYS, RandomChanges
-    from technik.spike.hub import VirtualHub
+    from robotbench.physics.field import SENSOR_KEYS, RandomChanges
+    from robotbench.spike.hub import VirtualHub
 
     w = compact
     plain = RandomChanges(start_xy_mm=3, model_xy_mm=2, one_tire_loss=0.1)
@@ -220,7 +220,7 @@ def test_sensor_errors_come_from_their_own_generator(compact):
 def test_reset_is_fast_and_replay_is_exact(compact):
     """Reset and Replay checks: a reset takes under 1 s, and the same seed and inputs give
     the same final poses to within 0.01 mm."""
-    from technik.physics.field import RandomChanges
+    from robotbench.physics.field import RandomChanges
 
     w = compact
     ch = RandomChanges(
@@ -253,7 +253,7 @@ def test_one_wheel_slips_more(compact):
     asks for more grip than it has, so at the default 1000 deg/s² the two tires don't
     differ. The compact base drives toward -y as built, so heading 90 drives it along +x
     with its left side toward +y."""
-    from technik.physics.world import Realism
+    from robotbench.physics.world import Realism
 
     w = compact
     ends = {}
@@ -274,9 +274,9 @@ def test_table_not_level(compact):
     """With a 1.5 degree tilt the hub reads 15 decidegrees. A robot holding its motors
     stays put, a coasting robot rolls only downhill, and on a slippery mat it slides
     downhill."""
-    from technik.physics.field import RandomChanges
-    from technik.physics.world import Realism
-    from technik.spike.hub import VirtualHub
+    from robotbench.physics.field import RandomChanges
+    from robotbench.physics.world import Realism
+    from robotbench.spike.hub import VirtualHub
 
     w = compact
     d = w.reset(3, RandomChanges(tilt_deg=1.5), start=(1500, 800, 0))
@@ -334,7 +334,7 @@ def test_walls_are_wood(compact):
     """A tire on a border wall uses rubber-on-wood friction and the frame uses
     plastic-on-wood. The compact base's right tire sticks out past its frame, so driving
     it at 5 degrees into the bottom wall brings both against the wall."""
-    from technik.physics.world import FRICTION
+    from robotbench.physics.world import FRICTION
 
     w = compact
     w.reset(0, start=(600, 90, 85))
@@ -362,8 +362,8 @@ def test_robot_pushes_a_loose_piece(compact):
 def test_field_state_for_scoring(compact):
     """FieldWorld's FieldState uses environment.yaml's names: the crate's body is
     crate.base, the robot is robot, and the mat is mat."""
-    from technik.environment.state import FieldEvent, FieldState
-    from technik.physics.fieldstate import field_events
+    from robotbench.environment.state import FieldEvent, FieldState
+    from robotbench.physics.fieldstate import field_events
 
     w = compact
     w.reset(0, start=(200, 165, 0))
@@ -420,7 +420,7 @@ REPLAY = dict(
 
 
 def _replay_run(w) -> np.ndarray:
-    from technik.physics.field import RandomChanges
+    from robotbench.physics.field import RandomChanges
 
     w.reset(11, RandomChanges(**REPLAY), start=(560, 500, 90))
     _drive(w, 400, 2000)  # into the crate, which has fallen asleep by then
@@ -431,7 +431,7 @@ def _replay_run(w) -> np.ndarray:
 def test_replay_with_sleep_matches_after_a_rebuild(compact):
     """With sleep on, a run, the same run again, and the same run in a second world built
     from the same files end within 0.01 mm of each other (SIM-36)."""
-    from technik.physics.field import FieldWorld, RandomChanges
+    from robotbench.physics.field import FieldWorld, RandomChanges
 
     assert compact.sleep and compact.drawn_values()["sleep"] is True
     a = _replay_run(compact)
@@ -498,7 +498,7 @@ def test_field_body_poses_match_part_poses(compact):
 
 @pytest.mark.library
 def test_mat_argument_and_set_mat(compact):
-    from technik.physics.field import FieldWorld
+    from robotbench.physics.field import FieldWorld
 
     w = FieldWorld(compact.mech, FIELD, mat=FIELD / "mat.png", sleep=False)
     assert w.env.mat is not None and w.env.mat.origin_mm == (0.0, 1143.0)
@@ -513,8 +513,8 @@ def test_place_robot_swaps_the_robot_and_keeps_the_field(compact):
     model files again, and the crate stays where the last run left it (SIM-37)."""
     import mujoco
 
-    from technik.solve.mechanism import analyze
-    from technik.tdl.assemble import load
+    from robotbench.solve.mechanism import analyze
+    from robotbench.tdl.assemble import load
 
     w = compact
     w.reset(0, start=(560, 500, 90))
@@ -541,7 +541,7 @@ def test_place_robot_swaps_the_robot_and_keeps_the_field(compact):
 
 @pytest.mark.library
 def test_worlds_share_no_state(compact):
-    from technik.physics.field import FieldWorld, RandomChanges
+    from robotbench.physics.field import FieldWorld, RandomChanges
 
     w2 = FieldWorld(compact.mech, FIELD, RandomChanges(tilt_deg=1.5), seed=1)
     compact.reset(0, RandomChanges())
@@ -556,7 +556,7 @@ def test_worlds_share_no_state(compact):
 @pytest.fixture(scope="module")
 def adb(ldraw):
     pytest.importorskip("mujoco")
-    from technik.physics.field import FieldWorld
+    from robotbench.physics.field import FieldWorld
 
     return FieldWorld(ADB, FIELD)
 

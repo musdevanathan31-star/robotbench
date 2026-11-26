@@ -2,7 +2,7 @@
 
 import pytest
 
-from technik.ldraw import model as ldmodel
+from robotbench.ldraw import model as ldmodel
 
 pytestmark = pytest.mark.library
 

@@ -24,14 +24,14 @@ The local app comes first. Students can test the robots and attachments already 
 
 | # | Milestone | Exit criteria |
 |---|---|---|
-| M13 | Local app shell: `technik studio`, Starlette server, sessions, mesh cache, three.js scene, TDL pane, vendored web libraries. Fix the Advanced Driving Base | The Advanced Driving Base has 0 overlaps and both wheels and casters touch the floor. It loads in the browser in under 5 s, and a TDL edit re-renders in under 1 s |
+| M13 | Local app shell: `robotbench studio`, Starlette server, sessions, mesh cache, three.js scene, TDL pane, vendored web libraries. Fix the Advanced Driving Base | The Advanced Driving Base has 0 overlaps and both wheels and casters touch the floor. It loads in the browser in under 5 s, and a TDL edit re-renders in under 1 s |
 | M14 | Live runs: WebSocket streaming, run controls, hub panel, plots, current-block coloring, Python editor | The line follower on the Advanced Driving Base plays live. The time per simulated second is measured and recorded for both driving bases |
 | M15 | Contact and sensors: distance cone and force sensor in this work, plus the fixture contact in the simulation requirement, built in the physics session | The dozer on the Advanced Driving Base pushes a crate 300 mm. A pressed force sensor reads between 5 and 10 at 1 N. The three fixture checks pass |
 | M16 | FLL environments: environment format, import, mat image straightening, environment editor, launch-area and height checks, named start poses, match runs, scoring | The Competition Ready training field and one BIOGLOW mission model run from an imported environment folder, and a scored run matches a hand count |
 | M17 | Test runner: test files, variation, worker processes, report | A 20-run report for one mission, with pass rate and end-position plot, in under 2 minutes |
 | M18 | Builder: palette, connector picking, rotate options, undo, live checks, Try button, port assignment | The compact driving base, built from an empty model in the builder, places the same as `driving-base-simple.tdl.yaml` |
 | M19 | Catalog: every element in 45678 and 45681 | Every Core Set and Expansion Set build in `examples/spike/` uses only catalog parts, with no `place` statements |
-| M20 | Classroom server: `technik classroom`, accounts, storage, worker pool, job queue, sandbox, Docker image | 25 students on one 16-core server build and run the line follower at the same time. A sandboxed Python program can't open a socket or read a file outside its own folder |
+| M20 | Classroom server: `robotbench classroom`, accounts, storage, worker pool, job queue, sandbox, Docker image | 25 students on one 16-core server build and run the line follower at the same time. A sandboxed Python program can't open a socket or read a file outside its own folder |
 | M21 | Teacher view: class roster, per-student robot, program and pass rate, assigned tests | A teacher assigns a test file to a class and sees each student's pass rate |
 
 M19 can run alongside any of M14 to M18, because it's data work on the catalog and touches no app code.
@@ -57,19 +57,19 @@ The server moves from `http.server` to Starlette on uvicorn, so it can hold a We
 
 Meshes go to the browser once. The server writes one `.glb` per LDraw part and color into the cache, using the mesh code in `export/gltf.py`, and serves it at `/mesh/<part>-<color>.glb`. After that, every edit and every simulation frame sends only a transform per part instance, about 16 numbers each. The Advanced Driving Base with an attachment is under 300 instances, so a frame is under 20 KB as float32 and 30 frames per second fit easily on localhost.
 
-Vendor Blockly, three.js and the code editor into `src/technik/data/web/` instead of loading them from unpkg, because school and competition networks often block CDNs or have no internet at all.
+Vendor Blockly, three.js and the code editor into `src/robotbench/data/web/` instead of loading them from unpkg, because school and competition networks often block CDNs or have no internet at all.
 
 ## Two apps
 
-The engine and the browser client go in one package, `technik.studio`. The engine holds the session, the builder actions, run streaming and the test runner. Each app is a thin shell around it, so a fix in the engine reaches both apps.
+The engine and the browser client go in one package, `robotbench.studio`. The engine holds the session, the builder actions, run streaming and the test runner. Each app is a thin shell around it, so a fix in the engine reaches both apps.
 
 ### Local app
 
-`technik studio` starts the server on 127.0.0.1 and opens the browser. It reads and writes TDL files, programs and saved runs in a folder you pick, so your work stays in ordinary files you can put in git or copy to a USB stick. There's one user and no login, and it works offline once the LDraw library is downloaded. The browser draws the scene with WebGL, so the app itself needs no GPU on the laptop. The GPU is needed only for `render`, `instructions` and check sheets, which use pygfx.
+`robotbench studio` starts the server on 127.0.0.1 and opens the browser. It reads and writes TDL files, programs and saved runs in a folder you pick, so your work stays in ordinary files you can put in git or copy to a USB stick. There's one user and no login, and it works offline once the LDraw library is downloaded. The browser draws the scene with WebGL, so the app itself needs no GPU on the laptop. The GPU is needed only for `render`, `instructions` and check sheets, which use pygfx.
 
 ### Classroom app
 
-`technik classroom` is a separate entry point with its own Docker image for a Linux server. It adds these parts around the engine:
+`robotbench classroom` is a separate entry point with its own Docker image for a Linux server. It adds these parts around the engine:
 
 - Accounts. The teacher creates a class, and students sign in with the class code, their name from the roster and a PIN the teacher hands out. Students don't need email addresses.
 - Storage. SQLite holds accounts and run results, and each student has a folder for TDL files and programs. The server backs both up every night.
@@ -161,7 +161,7 @@ The report first runs the test once in perfect conditions, then runs it the set 
 
 A "Find what breaks it" button runs the test five times with each random change on its own, set to a lot, and lists the changes in order of how many runs failed. A line such as "One wheel slips more, 4 of 5 failed" shows the student which change the robot or program can't handle.
 
-The same runner works as `technik spike test FILE` for batch use and as a Run 20 times button in the app. Runs go to worker processes, one per CPU core.
+The same runner works as `robotbench spike test FILE` for batch use and as a Run 20 times button in the app. Runs go to worker processes, one per CPU core.
 
 ## FLL environments
 
@@ -214,7 +214,7 @@ missions:
       - {at: end, count: {bodies: seed, inside: m02-area}, points_each: 10}
 ```
 
-A model's `at: [x, y, heading]` puts the origin of its TDL file at (x, y), in millimeters from the mat's bottom-left corner, and turns the model heading degrees counterclockwise, seen from above. At heading 0 the model's LDraw +X points along the mat's long side, LDraw +Z points away from the bottom wall and LDraw -Y points up. The model's lowest point rests on the mat. The scoring's start field (`technik.environment.field.start_state`) and the simulator (`technik.physics.field_env`) both use this.
+A model's `at: [x, y, heading]` puts the origin of its TDL file at (x, y), in millimeters from the mat's bottom-left corner, and turns the model heading degrees counterclockwise, seen from above. At heading 0 the model's LDraw +X points along the mat's long side, LDraw +Z points away from the bottom wall and LDraw -Y points up. The model's lowest point rests on the mat. The scoring's start field (`robotbench.environment.field.start_state`) and the simulator (`robotbench.physics.field_env`) both use this.
 
 The table size, wall height, area outlines, model poses and point values in this example are placeholders. The real values come from each season's rulebook, field setup guide and table building instructions when the environment is made.
 

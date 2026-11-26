@@ -11,7 +11,7 @@ sys.stdout.reconfigure(encoding="utf-8")
 OUT = Path(sys.argv[1])
 EXT = (".ldr", ".mpd", ".io", ".lxf", ".lcd")
 MAX = 8 * 1024 * 1024
-UA = {"User-Agent": "technik-library-fetch"}
+UA = {"User-Agent": "robotbench-library-fetch"}
 
 DIRECT = {
     "ldraw-omr": [

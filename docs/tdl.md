@@ -30,8 +30,8 @@ connect:
 Check it and look at it:
 
 ```
-uv run technik validate gears.tdl.yaml
-uv run technik render gears.tdl.yaml --view sheet -o gears.png
+uv run robotbench validate gears.tdl.yaml
+uv run robotbench render gears.tdl.yaml --view sheet -o gears.png
 ```
 
 ## Top-level fields
@@ -53,7 +53,7 @@ Part ids use letters, digits, `_` and `-`. They can't contain `.` or `/`.
 
 ## Parts and colors
 
-`part` is a catalog name such as `beam-15`, `axle-8`, `pin-friction` or `spike-large-motor`. `uv run technik catalog list` prints all of them. A part outside the catalog can be named by its LDraw number, as `ldraw:32278`, and gets a W504 warning.
+`part` is a catalog name such as `beam-15`, `axle-8`, `pin-friction` or `spike-large-motor`. `uv run robotbench catalog list` prints all of them. A part outside the catalog can be named by its LDraw number, as `ldraw:32278`, and gets a W504 warning.
 
 Catalog names follow `<kind>-<size>[-<variant>]`. For example, `beam-3` to `beam-15` are thick straight liftarms, `beam-thin-3` is a thin one, `axle-2` to `axle-12` are axles, `axle-4-stop` has an end stop, and `gear-8`, `gear-24` and `gear-40` are spur gears.
 
@@ -61,7 +61,7 @@ Catalog names follow `<kind>-<size>[-<variant>]`. For example, `beam-3` to `beam
 
 ## Connectors
 
-A connector is a named point where another part attaches. `uv run technik catalog show beam-15` lists a part's connectors, and `uv run technik catalog sheets beam-15` draws them as labeled arrows on three views of the part.
+A connector is a named point where another part attaches. `uv run robotbench catalog show beam-15` lists a part's connectors, and `uv run robotbench catalog sheets beam-15` draws them as labeled arrows on three views of the part.
 
 Female connectors are holes. A `pin_hole` is round, so a pin or axle can turn in it, while an `axle_hole` is cross-shaped and holds an axle so it can't turn. An `antistud` is a stud receptacle on the underside of a brick, plate, tile or slope, and a `socket` is a ball cup.
 
@@ -230,7 +230,7 @@ Import paths are relative to the importing file.
 
 ## Diagnostics
 
-`technik validate` prints one line per diagnostic, giving the code, the line number, the YAML path of the statement, what is wrong and how to fix it. `--json` prints the same as JSON. The command exits with 1 if there's an error.
+`robotbench validate` prints one line per diagnostic, giving the code, the line number, the YAML path of the statement, what is wrong and how to fix it. `--json` prints the same as JSON. The command exits with 1 if there's an error.
 
 | Code | Meaning |
 |---|---|
@@ -264,6 +264,6 @@ Import paths are relative to the importing file.
 
 1. Declare the parts.
 2. Write the connections one at a time, in the order you'd build the model.
-3. Run `technik validate` after every few statements and fix the first error before the rest, since one wrong hole number often causes several later errors.
+3. Run `robotbench validate` after every few statements and fix the first error before the rest, since one wrong hole number often causes several later errors.
 4. Render with `--view sheet` and compare against the instructions or your intent.
 5. When a hole name is unclear, open the part's check sheet.

@@ -3,7 +3,7 @@ import pytest
 
 
 def test_generated_parts_are_closed_and_outward():
-    from technik.generate.parts import axle, beam, gear, pin
+    from robotbench.generate.parts import axle, beam, gear, pin
 
     for p in (beam(5), beam(3, "thin"), axle(4), axle(3, "end"), pin(), pin(length=3), gear(16)):
         assert p.volume() > 0, p.name
@@ -17,8 +17,8 @@ def test_generated_parts_are_closed_and_outward():
 
 
 def test_dat_parses_with_the_ldraw_parser():
-    from technik.generate.parts import beam
-    from technik.ldraw.parser import parse
+    from robotbench.generate.parts import beam
+    from robotbench.ldraw.parser import parse
 
     p = beam(3)
     f = parse(p.dat(), "gen-beam-3.dat")
@@ -26,7 +26,7 @@ def test_dat_parses_with_the_ldraw_parser():
 
 
 def test_gear_teeth_connector():
-    from technik.generate.parts import gear
+    from robotbench.generate.parts import gear
 
     g = gear(40)
     teeth = next(c for c in g.connectors if c.kind == "gear")
@@ -36,7 +36,7 @@ def test_gear_teeth_connector():
 def test_import_needs_a_sidecar(tmp_path):
     import trimesh
 
-    from technik.generate.parts import import_mesh
+    from robotbench.generate.parts import import_mesh
 
     stl = tmp_path / "block.stl"
     trimesh.creation.box((8, 8, 8)).export(stl)
@@ -56,8 +56,8 @@ def test_import_needs_a_sidecar(tmp_path):
 @pytest.mark.library
 def test_generated_beam_matches_32278(ldraw):
     """M11 exit criterion: a generated 15-hole beam has 32278's connectors."""
-    from technik.generate.parts import beam
-    from technik.parts.catalog import Catalog
+    from robotbench.generate.parts import beam
+    from robotbench.parts.catalog import Catalog
 
     ref = Catalog(ldraw).get("beam-15")
     gen = beam(15)

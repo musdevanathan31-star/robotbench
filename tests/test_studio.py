@@ -16,7 +16,7 @@ ADB = EXAMPLES / "spike" / "advanced-driving-base" / "robot.tdl.yaml"
 @pytest.fixture(autouse=True)
 def recent_list(tmp_path, monkeypatch):
     """Keep the recent-projects list out of the user's cache."""
-    from technik.studio import project
+    from robotbench.studio import project
 
     monkeypatch.setattr(project, "_recent_file", lambda: tmp_path / "recent.json")
 
@@ -25,7 +25,7 @@ def recent_list(tmp_path, monkeypatch):
 
 
 def test_new_project_makes_the_folders(tmp_path):
-    from technik.studio.project import FOLDERS, new_project, open_project
+    from robotbench.studio.project import FOLDERS, new_project, open_project
 
     p = new_project(tmp_path, "Team 4 runs", "empty")
     assert p.root.name == "Team 4 runs"
@@ -40,7 +40,7 @@ def test_new_project_makes_the_folders(tmp_path):
 
 
 def test_new_project_never_reuses_a_folder(tmp_path):
-    from technik.studio.project import new_project
+    from robotbench.studio.project import new_project
 
     a = new_project(tmp_path, "Team 4", "empty")
     b = new_project(tmp_path, "Team 4", "empty")
@@ -49,7 +49,7 @@ def test_new_project_never_reuses_a_folder(tmp_path):
 
 
 def test_starter_robot_copies_its_imports(tmp_path):
-    from technik.studio.project import new_project
+    from robotbench.studio.project import new_project
 
     p = new_project(tmp_path, "ADB", "advanced-driving-base")
     text = p.robot.read_text()
@@ -59,7 +59,7 @@ def test_starter_robot_copies_its_imports(tmp_path):
 
 
 def test_open_project_refuses_other_folders(tmp_path):
-    from technik.studio.project import ProjectError, new_project, open_project
+    from robotbench.studio.project import ProjectError, new_project, open_project
 
     with pytest.raises(ProjectError, match="isn't a project"):
         open_project(tmp_path)
@@ -69,7 +69,7 @@ def test_open_project_refuses_other_folders(tmp_path):
 
 
 def test_recent_projects(tmp_path):
-    from technik.studio import project
+    from robotbench.studio import project
 
     p = project.new_project(tmp_path, "One", "empty")
     rows = project.recent()
@@ -82,7 +82,7 @@ def test_recent_projects(tmp_path):
 
 
 def test_mesh_keys_round_trip():
-    from technik.studio.meshes import mesh_key, parse_key
+    from robotbench.studio.meshes import mesh_key, parse_key
 
     assert mesh_key("3713.dat", 71) == "3713-71"
     assert mesh_key("s\\3069bs01.dat", 0) == "s~3069bs01-0"
@@ -93,7 +93,7 @@ def test_mesh_keys_round_trip():
 
 
 def test_parse_cache_sees_changed_imports(tmp_path):
-    from technik.tdl.parse import parse_text
+    from robotbench.tdl.parse import parse_text
 
     sub = tmp_path / "sub.tdl.yaml"
     sub.write_text("tdl: 0.1\nparts:\n  a: {part: beam_5}\n")
@@ -110,8 +110,8 @@ def test_parse_cache_sees_changed_imports(tmp_path):
 
 @pytest.mark.library
 def test_loop_cache_places_the_same(ldraw):
-    import technik.solve.loops as loops
-    from technik.tdl.assemble import load
+    import robotbench.solve.loops as loops
+    from robotbench.tdl.assemble import load
 
     loops._SOLVED.clear()
     a = load(ADB)
@@ -126,7 +126,7 @@ def test_loop_cache_places_the_same(ldraw):
 
 @pytest.fixture(scope="module")
 def studio(ldraw, tmp_path_factory):
-    from technik.studio.app import Studio
+    from robotbench.studio.app import Studio
 
     return Studio(), tmp_path_factory.mktemp("meshes")
 
@@ -164,9 +164,9 @@ def _until(ws, kinds):
 @pytest.mark.slow
 def test_server_session(studio, clients, tmp_path):
     """Load, mesh requests, the one-tab lock, edits and the exit-criteria timings."""
-    from technik.studio.app import create_app
-    from technik.studio.meshes import MeshStore
-    from technik.studio.project import new_project
+    from robotbench.studio.app import create_app
+    from robotbench.studio.meshes import MeshStore
+    from robotbench.studio.project import new_project
 
     st, mesh_dir = studio
     st._meshes = MeshStore(st.catalog, mesh_dir)
@@ -178,7 +178,7 @@ def test_server_session(studio, clients, tmp_path):
     assert client.get("/web/studio.js").status_code == 200
     assert client.get("/api/start").json()["library"] is True
 
-    # Warm the catalog the way `technik studio PROJECT` does before the browser connects.
+    # Warm the catalog the way `robotbench studio PROJECT` does before the browser connects.
     st.prewarm(proj.root).join()
 
     t0 = time.perf_counter()
@@ -231,8 +231,8 @@ def test_server_session(studio, clients, tmp_path):
 
 @pytest.mark.library
 def test_take_over(studio, clients, tmp_path):
-    from technik.studio.app import create_app
-    from technik.studio.project import new_project
+    from robotbench.studio.app import create_app
+    from robotbench.studio.project import new_project
 
     st, _ = studio
     proj = new_project(tmp_path, "Lock", "empty")
@@ -263,8 +263,8 @@ def test_server_mode_needs_the_key(tmp_path):
     from starlette.testclient import TestClient
     from starlette.websockets import WebSocketDisconnect
 
-    from technik.studio.app import KEY_COOKIE, create_app, server_studio
-    from technik.studio.project import new_project
+    from robotbench.studio.app import KEY_COOKIE, create_app, server_studio
+    from robotbench.studio.project import new_project
 
     folder = tmp_path / "projects"
     folder.mkdir()

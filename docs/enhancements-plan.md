@@ -153,18 +153,18 @@ Tests:
 
 ## 7. Cache for the analyzed mechanism
 
-Done on November 26, 2026. `technik validate` on the ADB takes 27 s the first time and 1.2 s after that, most of it starting Python and the catalog. A hit reads the 0.44 MB entry in 10 ms. The parser already kept every imported file's path and text in `Document.deps`, and the cache stores their hashes. Vectorizing `_mj` and caching hull volumes had already landed with step 6, so this step left `physics/world.py` alone. `physics.field` and the studio still call `load`; the docstring of `tdl/cache.py` says how to switch them to `load_analyzed`.
+Done on November 26, 2026. `robotbench validate` on the ADB takes 27 s the first time and 1.2 s after that, most of it starting Python and the catalog. A hit reads the 0.44 MB entry in 10 ms. The parser already kept every imported file's path and text in `Document.deps`, and the cache stores their hashes. Vectorizing `_mj` and caching hull volumes had already landed with step 6, so this step left `physics/world.py` alone. `physics.field` and the studio still call `load`; the docstring of `tdl/cache.py` says how to switch them to `load_analyzed`.
 
 A new `tdl/cache.py` stores the analyzed mechanism, with its assembly, as a pickle (0.38 MB for the ADB, written in 11 ms and read in 8 ms). The key is a SHA-256 over:
 - a format number,
-- the source of `technik/tdl`, `solve`, `parts` and the LDraw flattener,
+- the source of `robotbench/tdl`, `solve`, `parts` and the LDraw flattener,
 - the catalog, override and gear data,
 - the generated part sidecars,
 - the LDraw library stamp,
 - the numpy and SciPy versions,
 - the main file's path and bytes.
 
-`parse_text` records the path and hash of every imported file, and a lookup rehashes them, so editing any imported file misses the cache. Writes go through a temporary file and `os.replace`. `TECHNIK_NO_CACHE=1` turns it off, and entries older than 30 days are pruned. `load()` keeps its meaning; the CLI, `FieldWorld` and the test runner call `load_analyzed()`.
+`parse_text` records the path and hash of every imported file, and a lookup rehashes them, so editing any imported file misses the cache. Writes go through a temporary file and `os.replace`. `ROBOTBENCH_NO_CACHE=1` turns it off, and entries older than 30 days are pruned. `load()` keeps its meaning; the CLI, `FieldWorld` and the test runner call `load_analyzed()`.
 
 Building a `FieldWorld` on the ADB took 7.3 s, of which `_part_inertia` is 3.7 s. 2.3 s of that comes from 699,198 calls to the per-vertex `_mj` conversion (`physics/world.py:125`, `:182`). Vectorizing `_mj` and caching each part's hull volume belong with this step.
 
@@ -244,7 +244,7 @@ Test models, all built from Technic parts:
 
 ## 10. Calibration kit for a real robot
 
-Done on November 26, 2026, in `physics/calibrate.py`, with `Realism.to_dict` and `from_dict` and the command `python -m technik.physics.calibrate program|fit`. On the compact base, results simulated with grip 0.7, radius scale 0.985 and turning friction 0.004 fit back to 0.7000, 0.98505 and 0.004003, with 13 simulated tests in 8.4 s of CPU time. The fast drive then differs from its simulation by less than 0.001 mm. On the gearbox example, an arm play simulated at 0.25 mm of backlash fits back to 0.25 mm. These parts differ from the plan.
+Done on November 26, 2026, in `physics/calibrate.py`, with `Realism.to_dict` and `from_dict` and the command `python -m robotbench.physics.calibrate program|fit`. On the compact base, results simulated with grip 0.7, radius scale 0.985 and turning friction 0.004 fit back to 0.7000, 0.98505 and 0.004003, with 13 simulated tests in 8.4 s of CPU time. The fast drive then differs from its simulation by less than 0.001 mm. On the gearbox example, an arm play simulated at 0.25 mm of backlash fits back to 0.25 mm. These parts differ from the plan.
 - The spin has three tries, and a simulated spin is the mean of 12 spins with the tire grip spread over 1% either way. One simulated spin changes by up to 0.5° between two nearly equal settings, because each tire's contact with the floor switches between one and two points as the robot leans, and that alone moved the fitted turning friction by 4%.
 - Backlash comes from the arm's play while the motor holds: you push the arm's tip gently up and down and measure the angle between its two stops. An arm lifted against gravity rests on the same tooth face the whole way, so its hold error doesn't show the backlash. The simulation pushes the arm 0.01 N m each way with gravity off.
 - The tilt angle sets the tire grip through the caster's share of the weight, taken from the simulated contact forces, because the caster slides at 0.1.

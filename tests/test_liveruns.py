@@ -44,7 +44,7 @@ runloop.run(main())
 
 @pytest.fixture(autouse=True)
 def recent_list(tmp_path, monkeypatch):
-    from technik.studio import project
+    from robotbench.studio import project
 
     monkeypatch.setattr(project, "_recent_file", lambda: tmp_path / "recent.json")
 
@@ -53,8 +53,8 @@ def recent_list(tmp_path, monkeypatch):
 
 
 def test_python_program_round_trip_through_llsp3(tmp_path):
-    from technik.studio import programs
-    from technik.studio.project import new_project
+    from robotbench.studio import programs
+    from robotbench.studio.project import new_project
 
     p = new_project(tmp_path, "P", "empty")
     programs.write_program(p.root, "spin.py", text=SPIN)
@@ -69,10 +69,10 @@ def test_python_program_round_trip_through_llsp3(tmp_path):
 
 
 def test_block_program_saves_as_llsp3_and_keeps_block_ids(tmp_path):
-    from technik.spike.blocks.model import read_llsp3
-    from technik.spike.editor import from_blockly, to_blockly
-    from technik.studio import programs
-    from technik.studio.project import new_project
+    from robotbench.spike.blocks.model import read_llsp3
+    from robotbench.spike.editor import from_blockly, to_blockly
+    from robotbench.studio import programs
+    from robotbench.studio.project import new_project
 
     p = new_project(tmp_path, "B", "empty")
     ws = _workspace()
@@ -90,7 +90,7 @@ def test_block_program_saves_as_llsp3_and_keeps_block_ids(tmp_path):
 
 
 def test_program_names_stay_in_the_programs_folder(tmp_path):
-    from technik.studio import programs
+    from robotbench.studio import programs
 
     for bad in ("../x.py", "a/b.py", "x.txt", ".hidden.py", ""):
         with pytest.raises(programs.ProgramError):
@@ -100,7 +100,7 @@ def test_program_names_stay_in_the_programs_folder(tmp_path):
 
 
 def test_python_syntax_check_names_the_line():
-    from technik.studio.programs import check_python
+    from robotbench.studio.programs import check_python
 
     assert check_python(SPIN) is None
     bad = check_python("x = (1,\ny = 2\n")
@@ -109,7 +109,7 @@ def test_python_syntax_check_names_the_line():
 
 
 def test_toolbox_uses_the_app_category_names():
-    from technik.studio.programs import toolbox
+    from robotbench.studio.programs import toolbox
 
     names = [c["name"] for c in toolbox()["contents"]]
     assert names == [
@@ -128,9 +128,9 @@ def test_toolbox_uses_the_app_category_names():
 
 def test_show_as_python_compiles_for_every_block():
     """The Python version of a program that uses every block in the table compiles."""
-    from technik.spike.blocks.model import Block, Program, Var
-    from technik.spike.blocks.spec import BLOCKS
-    from technik.studio.programs import to_python
+    from robotbench.spike.blocks.model import Block, Program, Var
+    from robotbench.spike.blocks.spec import BLOCKS
+    from robotbench.studio.programs import to_python
 
     stack = [Block("flipperevents_whenProgramStarts")]
     for spec in BLOCKS:
@@ -169,8 +169,8 @@ def test_show_as_python_compiles_for_every_block():
 
 @pytest.fixture(scope="module")
 def compact(ldraw):
-    from technik.parts.catalog import default_catalog
-    from technik.studio import live
+    from robotbench.parts.catalog import default_catalog
+    from robotbench.studio import live
 
     return live.load_robot(COMPACT, default_catalog(), None)
 
@@ -178,7 +178,7 @@ def compact(ldraw):
 def _run(
     robot, text, physics=False, seconds=3.0, speed=0.0, kind="python", workspace=None, start=None
 ):
-    from technik.studio import live
+    from robotbench.studio import live
 
     prog = live.Program("prog.py" if kind == "python" else "prog.llsp3", kind, text, workspace)
     settings = live.Settings(physics=physics, seconds=seconds, speed=speed)
@@ -225,7 +225,7 @@ def test_run_waits_for_playback_and_steps(compact):
 
 
 def test_watchdog_stops_a_loop_with_no_wait(compact, monkeypatch):
-    from technik.studio import live
+    from robotbench.studio import live
 
     monkeypatch.setattr(live, "WATCHDOG_S", 0.6)
     run = _run(compact, STUCK)
@@ -272,7 +272,7 @@ def test_python_frames_carry_the_running_line(compact):
 
 
 def test_saved_run_has_glb_trace_and_result(compact, tmp_path):
-    from technik.studio import live
+    from robotbench.studio import live
 
     run = _run(compact, SPIN, physics=True, seconds=2)
     run.begin()
@@ -287,7 +287,7 @@ def test_saved_run_has_glb_trace_and_result(compact, tmp_path):
 
 
 def test_start_position_moves_the_robot(compact):
-    from technik.studio import live
+    from robotbench.studio import live
 
     a = _run(compact, "", physics=True, seconds=0.1)
     b = _run(compact, "", physics=True, seconds=0.1, start=live.Start(200, -100, 90))
@@ -304,10 +304,10 @@ def test_start_position_moves_the_robot(compact):
 def test_adb_line_follower_plays_live(ldraw):
     """M14 exit criterion: the line follower on the Advanced Driving Base runs at 1x
     playback with the sensor on the line, and the run keeps up with real time."""
-    from technik.parts.catalog import default_catalog
-    from technik.physics.linefollow import line_distance
-    from technik.physics.world import floor_track
-    from technik.studio import live
+    from robotbench.parts.catalog import default_catalog
+    from robotbench.physics.linefollow import line_distance
+    from robotbench.physics.world import floor_track
+    from robotbench.studio import live
 
     rob = live.load_robot(ADB, default_catalog(), None)
     src = (EXAMPLES / "programs" / "adb-line-follow.py").read_text(encoding="utf-8")
@@ -337,8 +337,8 @@ def test_adb_line_follower_plays_live(ldraw):
 def test_program_tab_messages(tmp_path, ldraw):
     from starlette.testclient import TestClient
 
-    from technik.studio.app import Studio, create_app
-    from technik.studio.project import new_project
+    from robotbench.studio.app import Studio, create_app
+    from robotbench.studio.project import new_project
 
     proj = new_project(tmp_path, "Live", "compact-driving-base")
     (proj.root / "programs" / "spin.py").write_text(SPIN, encoding="utf-8")

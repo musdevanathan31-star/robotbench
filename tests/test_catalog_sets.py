@@ -104,11 +104,11 @@ def test_spike_examples_place_only_parts_that_cannot_connect():
 
 @pytest.fixture(scope="module")
 def cat(ldraw):
-    from technik.parts.catalog import Catalog
+    from robotbench.parts.catalog import Catalog
 
     c = Catalog(ldraw)
     if c.shadow is None:
-        pytest.skip("LDCad shadow library not in the cache; run `technik ldraw fetch`")
+        pytest.skip("LDCad shadow library not in the cache; run `robotbench ldraw fetch`")
     return c
 
 
@@ -162,8 +162,8 @@ def test_chicken_stands_on_one_stud(cat):
     ],
 )
 def test_converted_builds_have_no_errors_or_loose_parts(cat, path):
-    from technik.parts.catalog import Catalog
-    from technik.tdl.assemble import load
+    from robotbench.parts.catalog import Catalog
+    from robotbench.tdl.assemble import load
 
     asm = load(SPIKE / path, Catalog(cat.library, cat.shadow))
     bad = [str(d) for d in asm.diagnostics if d.severity == "error" or d.code in ("W504", "W506")]
@@ -182,8 +182,8 @@ def test_converted_builds_have_no_errors_or_loose_parts(cat, path):
 def test_stacked_bricks_sit_one_brick_height_apart(cat, path, lower, upper):
     # A brick's bottom tube is also listed as hole[i], 8 LDU above its antistud. A stud in
     # hole[i] sinks the upper brick 8 LDU, so the files join the antistuds.
-    from technik.parts.catalog import Catalog
-    from technik.tdl.assemble import load
+    from robotbench.parts.catalog import Catalog
+    from robotbench.tdl.assemble import load
 
     asm = load(SPIKE / path, Catalog(cat.library, cat.shadow))
     a, b = asm.instances[lower].matrix, asm.instances[upper].matrix

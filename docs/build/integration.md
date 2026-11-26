@@ -14,8 +14,8 @@ Each branch was merged with `git merge --no-edit` in the order below, and `refs/
 | `build/adb` | `d8b0c8e` | Clean |
 | adb verify fix `3bf6768` | `9bca41d` | Clean |
 | `build/catalog` | `7e1f2f5` | `README.md` merged automatically |
-| `build/environment` | `db5f121` | `src/technik/cli.py` merged automatically |
-| `build/testrunner` | `58b9a1e` | `src/technik/cli.py` merged automatically |
+| `build/environment` | `db5f121` | `src/robotbench/cli.py` merged automatically |
+| `build/testrunner` | `58b9a1e` | `src/robotbench/cli.py` merged automatically |
 | testrunner verify fix `d15d091` | `2f3ca1d` | Clean |
 | `build/liveruns` | `6d7572a` | `docs/virtual-environment.md` merged automatically |
 | liveruns verify fixes up to `2508556` | `dd75bde` | Clean |
@@ -27,21 +27,21 @@ The verify agents for adb, testrunner and liveruns couldn't move their `build/*`
 
 Both conflicts came from `build/liveruns` and `build/builder` editing the same lines in the shell's files. Both sides were kept.
 
-In `src/technik/studio/app.py`, the WebSocket loop had the Program tab's `program_tab.MESSAGES` branch on one side and the builder's `kind == "build"` branch on the other. The loop now has both, Program tab first. Ruff then flagged the import block, which the merge had left out of order, and `ruff check --fix` sorted it.
+In `src/robotbench/studio/app.py`, the WebSocket loop had the Program tab's `program_tab.MESSAGES` branch on one side and the builder's `kind == "build"` branch on the other. The loop now has both, Program tab first. Ruff then flagged the import block, which the merge had left out of order, and `ruff check --fix` sorted it.
 
-In `src/technik/data/web/index.html`, the help table's keyboard rows had the run shortcuts on one side and the builder shortcuts on the other. Both sets are in the table. Each side had its own Esc row, so they're now one row that reads "Stop the run in the Program tab, or put the part back in the list in the Build tab". The two Esc handlers don't clash in code: `program.js` acts only while a run is going, and `builder.js` acts only while a part is being carried.
+In `src/robotbench/data/web/index.html`, the help table's keyboard rows had the run shortcuts on one side and the builder shortcuts on the other. Both sets are in the table. Each side had its own Esc row, so they're now one row that reads "Stop the run in the Program tab, or put the part back in the list in the Build tab". The two Esc handlers don't clash in code: `program.js` acts only while a run is going, and `builder.js` acts only while a part is being carried.
 
 No test failed after the merges, so no merge fix commits were needed.
 
 ## Connections between packages
 
-Three commits connect the packages where they meet. None of them touch `src/technik/physics/`.
+Three commits connect the packages where they meet. None of them touch `src/robotbench/physics/`.
 
-`f119d05` scores test runs with `technik.environment`. `technik.environment.scoring.score_run(field, world, hub)` is the hook that `technik.testing.checks.score` already called. It returns None for a mat image, so score, total and robot-in-home checks are skipped with the reason "The field is a mat image, so there are no missions to score." For an environment folder (or its `environment.yaml`) it returns the total, the points per mission id, a list for display and the environment's name. A world whose `state()` gives a `FieldState` is scored as it stands, with its events, and the result has `in_home`. Every other world is scored on the field as it was set up, through `StaticField` with placeholder body boxes, and the result has `static_field: true`. `technik.testing.world.build` no longer refuses an environment field. It uses the environment's mat image and printed mat size, so start positions in the test file are in the environment's mat coordinates.
+`f119d05` scores test runs with `robotbench.environment`. `robotbench.environment.scoring.score_run(field, world, hub)` is the hook that `robotbench.testing.checks.score` already called. It returns None for a mat image, so score, total and robot-in-home checks are skipped with the reason "The field is a mat image, so there are no missions to score." For an environment folder (or its `environment.yaml`) it returns the total, the points per mission id, a list for display and the environment's name. A world whose `state()` gives a `FieldState` is scored as it stands, with its events, and the result has `in_home`. Every other world is scored on the field as it was set up, through `StaticField` with placeholder body boxes, and the result has `static_field: true`. `robotbench.testing.world.build` no longer refuses an environment field. It uses the environment's mat image and printed mat size, so start positions in the test file are in the environment's mat coordinates.
 
 `a3d6694` fills the Program tab's score panel. When `project.yaml` has `environment:` (a folder path, absolute or relative to the project), `ProgramTab._score` scores each finished run before `run_done` goes out. `run_done` carries `score`, and `program.js` shows the total and each mission with points, such as "T3 Markers standing 10". A missing folder shows "Environment not found", and a scoring error shows "Scoring failed" with the message. The panel clears when the next run starts. Saved runs write `environment` and `score` into `result.json`, and a replayed run shows the saved score.
 
-`41f32f6` adds the Tests tab. `src/technik/studio/tests_tab.py` handles `tests_list`, `test_run` and `test_stop`, and `src/technik/data/web/tests.js` draws the tab. The tab lists `tests/*.test.yaml` with each file's title and its last report, runs the picked test with `technik.testing.run.run_test` in a thread (the runs go to worker processes the same way as `technik spike test`), fills one cell per run as it finishes, and shows the perfect-conditions result, the random-changes pass count, the score range, one line per check, the advice line and the changes waiting for physics. The report is saved as `reports/<date>-<test>/report.json`.
+`41f32f6` adds the Tests tab. `src/robotbench/studio/tests_tab.py` handles `tests_list`, `test_run` and `test_stop`, and `src/robotbench/data/web/tests.js` draws the tab. The tab lists `tests/*.test.yaml` with each file's title and its last report, runs the picked test with `robotbench.testing.run.run_test` in a thread (the runs go to worker processes the same way as `robotbench spike test`), fills one cell per run as it finishes, and shows the perfect-conditions result, the random-changes pass count, the score range, one line per check, the advice line and the changes waiting for physics. The report is saved as `reports/<date>-<test>/report.json`.
 
 `tests/test_integration.py` covers all three. One test in it runs the line-follow example on the training camp environment for 1 s and checks it scores 10 (the two markers standing at their start, mission T3).
 
@@ -61,7 +61,7 @@ The Tests tab was also checked in Edge through Playwright at 1280x600 on a scrat
 - Whole-file undo and redo with 2 s typing steps.
 - The start screen has no Download parts library button, no native folder picker and no Locate folder for a missing project. Show project folder shows the path and doesn't open Explorer.
 - three.js, CodeMirror and Blockly load from pinned unpkg URLs. The milestone asks for vendored libraries.
-- A takeover from a second `technik studio` process rewrites the lock without telling the first server.
+- A takeover from a second `robotbench studio` process rewrites the lock without telling the first server.
 - A project opened from the start screen pays the 6 to 10 s first placement, because only a project named on the command line is prewarmed.
 - The context bar's Environment dropdown still shows "None" and is disabled. It doesn't read `project.yaml` yet, so you set the environment by editing `project.yaml`.
 - `tests/test_adb.py` checks 0 overlaps and that both wheels and both casters are within 1 mm of the robot's lowest point, and it passes here. The dozer on the ADB still has 10 overlap errors, nine inside the dozer and one at `dozer/front_ring` against `adb/front/left_post_pin_1`.
@@ -104,7 +104,7 @@ Not in these branches. It's the physics session's work.
 
 ### M19, catalog
 
-- Super Clean-Up books 1 and 2 and Track Your Packages book 2 still use a pose, because their joints don't close in the solver (`src/technik/tdl/assemble.py`).
+- Super Clean-Up books 1 and 2 and Track Your Packages book 2 still use a pose, because their joints don't close in the solver (`src/robotbench/tdl/assemble.py`).
 - The Break Dance link needs a ball joint with two free angles in the solver.
 - Going the Distance has no connector for a 1x1 round tile in the hole of a 2x2 round tile.
 - The Ideas the LEGO Way eye brick has no free hole for its pins.

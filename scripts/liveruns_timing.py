@@ -9,7 +9,7 @@ The server part runs each driving base's line follower on the line oval for 10 s
 seconds at "As fast as possible" with physics on, and for 2 simulated seconds with physics
 off, and prints the wall time per simulated second. That time counts the program, the world
 step, the sensor reads and the frame recording, and leaves out building the world.
-The browser part starts ``technik studio`` on a new Advanced Driving Base project, runs the
+The browser part starts ``robotbench studio`` on a new Advanced Driving Base project, runs the
 line follower at 1x and reports how long 30 simulated seconds took to play and how fast
 the simulation ran.
 """
@@ -40,8 +40,8 @@ SECONDS_KINEMATIC = 2.0  # the kinematic model is slow on the Advanced Driving B
 
 
 def server() -> None:
-    from technik.parts.catalog import default_catalog
-    from technik.studio import live
+    from robotbench.parts.catalog import default_catalog
+    from robotbench.studio import live
 
     cat = default_catalog()
     for name, model, program in BASES:
@@ -69,7 +69,7 @@ def browser() -> int:
     from playwright.sync_api import Error as PlaywrightError
     from playwright.sync_api import sync_playwright
 
-    from technik.studio import project as projects
+    from robotbench.studio import project as projects
 
     tmp = tempfile.mkdtemp()
     proj = projects.new_project(tmp, "Live timing", "advanced-driving-base")
@@ -78,7 +78,7 @@ def browser() -> int:
         [
             sys.executable,
             "-m",
-            "technik.cli",
+            "robotbench.cli",
             "studio",
             str(proj.root),
             "--port",

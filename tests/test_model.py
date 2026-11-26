@@ -3,7 +3,7 @@ import time
 import numpy as np
 import pytest
 
-from technik.ldraw import model as ldmodel
+from robotbench.ldraw import model as ldmodel
 
 from .conftest import DATA
 

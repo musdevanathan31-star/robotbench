@@ -4,7 +4,7 @@ Run with ``uv run --with playwright python scripts/studio_timing.py``. It needs 
 library, and uses Playwright's Chromium when it's installed and Microsoft Edge when it isn't.
 
 The script makes an Advanced Driving Base project in a temporary folder, starts
-``technik studio`` on it, opens the page in headless Chromium and reads
+``robotbench studio`` on it, opens the page in headless Chromium and reads
 ``window.studioTiming`` from ``studio.js``. It prints the time from page navigation to the
 scene drawn, then the time from each edit sent to its result drawn, and the time from the
 last keystroke (which adds the page's 500 ms wait). It exits with 1 when the load takes
@@ -23,7 +23,7 @@ import time
 from playwright.sync_api import Error as PlaywrightError
 from playwright.sync_api import sync_playwright
 
-from technik.studio import project as projects
+from robotbench.studio import project as projects
 
 LOAD_TARGET = 5.0
 EDIT_TARGET = 1.0
@@ -51,7 +51,7 @@ def main() -> int:
             [
                 sys.executable,
                 "-m",
-                "technik.cli",
+                "robotbench.cli",
                 "studio",
                 str(proj.root),
                 "--port",

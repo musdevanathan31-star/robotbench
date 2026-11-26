@@ -13,10 +13,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from technik.environment import geometry as geo
-from technik.environment.load import load
-from technik.environment.scoring import Scorer, Watcher, score
-from technik.environment.state import BodyState, FieldEvent, FieldState, MatchSetup
+from robotbench.environment import geometry as geo
+from robotbench.environment.load import load
+from robotbench.environment.scoring import Scorer, Watcher, score
+from robotbench.environment.state import BodyState, FieldEvent, FieldState, MatchSetup
 
 FOLDER = Path(__file__).parents[1] / "examples" / "environments" / "bioglow-2026"
 FLIPPED = np.diag([1.0, -1.0, -1.0])  # turned 180 degrees about x: z points down

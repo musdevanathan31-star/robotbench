@@ -1,6 +1,6 @@
 # Simulator requirements for FLL fields
 
-These requirements are for the MuJoCo simulation in `src/technik/physics/world.py`. They come from the virtual SPIKE Prime app plan in `docs/virtual-environment.md` and the UX spec in `docs/ux/studio-ux.md`. The app needs the simulation to run a SPIKE Prime robot with its attachments on an FLL Challenge field, with the mission models, game pieces and table walls, and to score the result. The app also needs the random changes from the Testing section of the plan, so students can see whether a robot and its program still work when conditions at the table differ.
+These requirements are for the MuJoCo simulation in `src/robotbench/physics/world.py`. They come from the virtual SPIKE Prime app plan in `docs/virtual-environment.md` and the UX spec in `docs/ux/studio-ux.md`. The app needs the simulation to run a SPIKE Prime robot with its attachments on an FLL Challenge field, with the mission models, game pieces and table walls, and to score the result. The app also needs the random changes from the Testing section of the plan, so students can see whether a robot and its program still work when conditions at the table differ.
 
 Requirement IDs (SIM-1 and so on) are for tracking. "Must" items block milestone M15 or M16 in the plan. "Should" items can follow.
 

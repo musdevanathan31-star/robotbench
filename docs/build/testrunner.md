@@ -1,6 +1,6 @@
 # Build notes: test runner (M17)
 
-Branch `build/testrunner`. The code is in `src/technik/testing/`, the tests in `tests/test_testing.py`, and the worked example in `examples/tests/line-follow.test.yaml`.
+Branch `build/testrunner`. The code is in `src/robotbench/testing/`, the tests in `tests/test_testing.py`, and the worked example in `examples/tests/line-follow.test.yaml`.
 
 ## Done
 
@@ -10,8 +10,8 @@ Branch `build/testrunner`. The code is in `src/technik/testing/`, the tests in `
 - `testfile.py` reads the plan's format plus the UX spec's `kind`, `attachments`, `program_start`, `referee_setup` and `variants`, and adds `name`, `seed`, `mat_size_mm` and `start.point`.
 - `world.py` is the adapter to the physics. It builds a `MujocoWorld` for a mat image or a `FieldWorld` for an environment folder with the drawn values, places the robot and reads its pose and tilt.
 - `run.py` runs one test in worker processes, one per CPU core, with one perfect-conditions run first. It also has "Find what breaks it" and replay.
-- `checks.py` has the robot end position and no-tip checks, and a score hook for `technik.environment`.
-- `command.py` is `technik spike test FILE`, registered in `cli.py` with two lines.
+- `checks.py` has the robot end position and no-tip checks, and a score hook for `robotbench.environment`.
+- `command.py` is `robotbench spike test FILE`, registered in `cli.py` with two lines.
 
 ## Test file details
 
@@ -65,7 +65,7 @@ On an environment folder, the start x and y are in the environment's mat coordin
 
 ## For the environment package
 
-The score hook calls `technik.environment.scoring.score_run(field, world, hub)` if that function exists. It should return a mapping with `total` (points) and `missions` (mission id to points), and may add `in_home` (True or False). Without it, score, total and robot-in-home checks are skipped, and the report says why.
+The score hook calls `robotbench.environment.scoring.score_run(field, world, hub)` if that function exists. It should return a mapping with `total` (points) and `missions` (mission id to points), and may add `in_home` (True or False). Without it, score, total and robot-in-home checks are skipped, and the report says why.
 
 ## Report layout
 
@@ -77,7 +77,7 @@ The score hook calls `technik.environment.scoring.score_run(field, world, hub)` 
 - `summary` holds the pass count and rate for both, the score spread (lowest, middle, highest), a pass count per check, the end positions with their spread, and `advice` when the perfect run passes and some random runs fail.
 - `find_what_breaks`, when asked for, lists each change with its failed count and its runs.
 
-`technik spike test FILE --replay N` runs run N from the report again and says whether it ends in the same place.
+`robotbench spike test FILE --replay N` runs run N from the report again and says whether it ends in the same place.
 
 ## Not done yet
 
@@ -88,7 +88,7 @@ The score hook calls `technik.environment.scoring.score_run(field, world, hub)` 
 
 ## Measured on November 25, 2026
 
-`technik spike test examples/tests/line-follow.test.yaml --find-what-breaks` on the 24-core development machine, with other sessions running:
+`robotbench spike test examples/tests/line-follow.test.yaml --find-what-breaks` on the 24-core development machine, with other sessions running:
 
 | What | Result |
 |---|---|

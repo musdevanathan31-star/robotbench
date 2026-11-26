@@ -42,8 +42,8 @@ START_MAT = (850.0, 787.0, 0.0)  # x, y mm on the mat and heading, facing east
 @pytest.fixture(scope="module")
 def sim(ldraw):
     pytest.importorskip("mujoco")
-    from technik.parts.catalog import default_catalog
-    from technik.studio import field, live
+    from robotbench.parts.catalog import default_catalog
+    from robotbench.studio import field, live
 
     rob = live.load_robot(COMPACT, default_catalog(), None)
     fe = field.physics_environment(BIOGLOW, TEAM_DOCKS)
@@ -54,7 +54,7 @@ def sim(ldraw):
 
 
 def _run(sim, seed=3, random_changes=False, seconds=4.0):
-    from technik.studio import field, live
+    from robotbench.studio import field, live
 
     ref = field.reference(sim.robot.asm, sim.robot.mech)
     start = field.start_from_mat(*START_MAT, ref)
@@ -110,7 +110,7 @@ def test_robot_pushes_a_mission_model_and_the_page_sees_it(sim):
 @pytest.mark.slow
 @pytest.mark.library
 def test_run_is_scored_from_the_field(sim):
-    from technik.environment.scoring import score_run
+    from robotbench.environment.scoring import score_run
 
     run = _run(sim)
     score = score_run(BIOGLOW, run.world)
@@ -158,9 +158,9 @@ def test_random_changes_are_drawn_and_recorded(sim, tmp_path):
 def test_event_lines():
     from types import SimpleNamespace
 
-    from technik.environment.state import FieldEvent
-    from technik.physics.fieldstate import field_events
-    from technik.studio.live import FieldSim, model_label
+    from robotbench.environment.state import FieldEvent
+    from robotbench.physics.fieldstate import field_events
+    from robotbench.studio.live import FieldSim, model_label
 
     labels = {
         "m07": model_label(None, "M07 Humongous Fungus"),
@@ -219,7 +219,7 @@ def test_event_lines():
 
 
 def test_attachments_join_the_robot_file(tmp_path):
-    from technik.studio.live import fit_text
+    from robotbench.studio.live import fit_text
 
     robot = tmp_path / "robot.tdl.yaml"
     (tmp_path / "lib").mkdir()

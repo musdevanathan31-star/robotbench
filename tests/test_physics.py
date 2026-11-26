@@ -17,9 +17,9 @@ def _turned(world, name):
 
 
 def test_mjcf_has_bodies_joints_and_gear_coupling(ldraw):
-    from technik.physics.world import IDEAL, to_mjcf
-    from technik.solve.mechanism import analyze
-    from technik.tdl.assemble import load
+    from robotbench.physics.world import IDEAL, to_mjcf
+    from robotbench.solve.mechanism import analyze
+    from robotbench.tdl.assemble import load
 
     a = load(EXAMPLES / "mechanisms" / "motor-gearbox.tdl.yaml")
     mech = analyze(a)
@@ -33,11 +33,11 @@ def test_mjcf_has_bodies_joints_and_gear_coupling(ldraw):
 
 
 def test_backlash_leaves_the_output_short_after_reversing(ldraw):
-    from technik.physics.world import IDEAL, MujocoWorld, Realism
-    from technik.solve.mechanism import analyze
-    from technik.spike.hub import VirtualHub
-    from technik.spike.runner import run_program
-    from technik.tdl.assemble import load
+    from robotbench.physics.world import IDEAL, MujocoWorld, Realism
+    from robotbench.solve.mechanism import analyze
+    from robotbench.spike.hub import VirtualHub
+    from robotbench.spike.runner import run_program
+    from robotbench.tdl.assemble import load
 
     src = "\n".join(
         [
@@ -61,7 +61,7 @@ def test_backlash_leaves_the_output_short_after_reversing(ldraw):
 
 
 def test_dynamic_motor_tracks_and_gears_turn(ldraw):
-    from technik.spike.runner import make_hub, run_program
+    from robotbench.spike.runner import make_hub, run_program
 
     hub = make_hub(EXAMPLES / "mechanisms" / "motor-gearbox.tdl.yaml", physics=True, free=False)
     src = (
@@ -76,14 +76,14 @@ def test_dynamic_motor_tracks_and_gears_turn(ldraw):
 
 
 def test_torque_limit_slows_a_stalled_motor(ldraw):
-    from technik.physics.world import MOTOR
+    from robotbench.physics.world import MOTOR
 
     stall, top = MOTOR["spike-large-motor"]
     assert stall == pytest.approx(0.25) and top == pytest.approx(1050)
 
 
 def test_mat_sampling_and_color_classes(tmp_path):
-    from technik.physics.world import Mat, line_mat
+    from robotbench.physics.world import Mat, line_mat
 
     p = line_mat(tmp_path / "m.png", size_mm=(1200, 900), line_mm=20)
     mat = Mat.load(p, (1200, 900))
@@ -95,7 +95,7 @@ def test_mat_sampling_and_color_classes(tmp_path):
 
 def test_m10_driving_base_follows_a_line(ldraw):
     """M10 exit criterion: a two-motor driving base follows a line with its color sensor."""
-    from technik.physics.linefollow import run
+    from robotbench.physics.linefollow import run
 
     src = (EXAMPLES / "programs" / "line-follow.py").read_text(encoding="utf-8")
     r = run(EXAMPLES / "spike" / "driving-base-simple.tdl.yaml", src, seconds=12)
@@ -104,7 +104,7 @@ def test_m10_driving_base_follows_a_line(ldraw):
 
 
 def test_line_distance_geometry():
-    from technik.physics.linefollow import line_distance
+    from robotbench.physics.linefollow import line_distance
 
     assert line_distance(-0.44, 0.0) == pytest.approx(0.0, abs=1e-9)  # middle of left side
     assert line_distance(0.0, 0.0) == pytest.approx(0.29, abs=1e-9)  # nearest is the top side
@@ -114,7 +114,7 @@ def test_line_distance_geometry():
 def test_advanced_driving_base_follows_a_line(ldraw):
     """The Advanced Driving Base, built from the LEGO instructions, follows the oval's
     left side and first corner with its port B color sensor."""
-    from technik.physics.linefollow import run
+    from robotbench.physics.linefollow import run
 
     src = (EXAMPLES / "programs" / "adb-line-follow.py").read_text(encoding="utf-8")
     r = run(EXAMPLES / "spike" / "advanced-driving-base" / "robot.tdl.yaml", src, seconds=12)
@@ -126,9 +126,9 @@ def test_tire_and_caster_friction_reach_the_floor_contacts(ldraw):
     """Tires and casters use their own friction on the floor, not the floor's 1.0."""
     import mujoco
 
-    from technik.physics.world import MujocoWorld, Realism
-    from technik.tdl.assemble import load
-    from technik.tdl.check import run_checks
+    from robotbench.physics.world import MujocoWorld, Realism
+    from robotbench.tdl.assemble import load
+    from robotbench.tdl.check import run_checks
 
     asm = load(EXAMPLES / "spike" / "driving-base-simple.tdl.yaml")
     w = MujocoWorld(run_checks(asm, collisions=False), realism=Realism(tire_mu=0.6, caster_mu=0.1))
@@ -153,9 +153,9 @@ runloop.run(main())
 
 
 def _compact_world(real):
-    from technik.physics.world import MujocoWorld
-    from technik.tdl.assemble import load
-    from technik.tdl.check import run_checks
+    from robotbench.physics.world import MujocoWorld
+    from robotbench.tdl.assemble import load
+    from robotbench.tdl.check import run_checks
 
     asm = load(EXAMPLES / "spike" / "driving-base-simple.tdl.yaml")
     return asm, MujocoWorld(run_checks(asm, collisions=False), realism=real)
@@ -165,9 +165,9 @@ def _compact_world(real):
 def test_straight_drive_covers_its_distance(ldraw, mu, speed):
     """A 1 m drive on 56 mm wheels covers 990 to 1002 mm at any grip and speed. The
     motor target moves smoothly through each 10 ms tick, so the tires don't slip."""
-    from technik.physics.world import Realism
-    from technik.spike.hub import VirtualHub
-    from technik.spike.runner import run_program
+    from robotbench.physics.world import Realism
+    from robotbench.spike.hub import VirtualHub
+    from robotbench.spike.runner import run_program
 
     asm, w = _compact_world(Realism(tire_mu=mu))
     p0 = w.data.qpos[:2].copy()
@@ -182,9 +182,9 @@ def test_straight_drive_covers_its_distance(ldraw, mu, speed):
 def test_spin_turn_reaches_most_of_a_turn(ldraw):
     """A spin turn worked out for 360 degrees from the 120 mm wheel spacing turns about
     340 degrees. Turning friction at the tire patch takes the rest."""
-    from technik.physics.world import Realism
-    from technik.spike.hub import VirtualHub
-    from technik.spike.runner import run_program
+    from robotbench.physics.world import Realism
+    from robotbench.spike.hub import VirtualHub
+    from robotbench.spike.runner import run_program
 
     asm, w = _compact_world(Realism())
     hub = VirtualHub(asm, w)
@@ -216,11 +216,11 @@ def _adb_drive(fold: bool):
     (mm) and the CPU seconds of world.step per simulated second."""
     import time
 
-    from technik.physics.world import MujocoWorld
-    from technik.solve.mechanism import analyze
-    from technik.spike.hub import VirtualHub
-    from technik.spike.runner import run_program
-    from technik.tdl.assemble import load
+    from robotbench.physics.world import MujocoWorld
+    from robotbench.solve.mechanism import analyze
+    from robotbench.spike.hub import VirtualHub
+    from robotbench.spike.runner import run_program
+    from robotbench.tdl.assemble import load
 
     asm = load(ADB)
     w = MujocoWorld(analyze(asm), fold_idle=fold)
@@ -244,7 +244,7 @@ def _adb_drive(fold: bool):
 def test_folded_adb_keeps_its_parts_and_drives_the_same(ldraw):
     """Folding idle bodies leaves the ADB at most 32 degrees of freedom. Every folded part
     has its host's pose, and a 1 m drive ends within 3 mm of the unfolded one."""
-    from technik.physics.world import fold_hosts
+    from robotbench.physics.world import fold_hosts
 
     folded, d_fold, _ = _adb_drive(True)
     unfolded, d_plain, _ = _adb_drive(False)

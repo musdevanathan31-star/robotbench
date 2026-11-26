@@ -14,7 +14,7 @@ LINE_TEST = EXAMPLES / "tests" / "line-follow.test.yaml"
 
 
 def test_twelve_changes_with_names_and_descriptions():
-    from technik.testing.changes import CHANGES, PRESETS
+    from robotbench.testing.changes import CHANGES, PRESETS
 
     names = [c.name for c in CHANGES]
     assert names == [
@@ -40,7 +40,7 @@ def test_twelve_changes_with_names_and_descriptions():
 
 
 def test_settings_from_a_test_file_block():
-    from technik.testing.changes import Settings
+    from robotbench.testing.changes import Settings
 
     s = Settings.from_dict(
         {
@@ -63,7 +63,7 @@ def test_settings_from_a_test_file_block():
 
 
 def test_sampler_is_seeded_and_independent_per_change():
-    from technik.testing.changes import Settings, draw
+    from robotbench.testing.changes import Settings, draw
 
     s = Settings.preset_only("practice-table")
     a, b = draw(s, 7), draw(s, 7)
@@ -83,7 +83,7 @@ def test_sampler_is_seeded_and_independent_per_change():
 
 
 def test_describe_drawn_values():
-    from technik.testing.changes import describe
+    from robotbench.testing.changes import describe
 
     assert describe("dusty_wheels", {"grip": 0.76}) == "Dusty wheels, grip 76% of normal"
     assert describe("one_wheel_slips", {"side": "left", "less": 0.2}) == (
@@ -92,7 +92,7 @@ def test_describe_drawn_values():
 
 
 def test_test_file_reads_plan_and_ux_fields(tmp_path):
-    from technik.testing.testfile import TestFileError, load
+    from robotbench.testing.testfile import TestFileError, load
 
     f = tmp_path / "m04.test.yaml"
     f.write_text(
@@ -126,7 +126,7 @@ def test_test_file_reads_plan_and_ux_fields(tmp_path):
 
 
 def test_example_line_follow_test_file_loads():
-    from technik.testing.testfile import load
+    from robotbench.testing.testfile import load
 
     spec = load(LINE_TEST)
     assert spec.model.exists() and spec.program.exists() and spec.field.exists()
@@ -153,9 +153,9 @@ def _small(tmp_path: Path, runs: int, extra: str = "") -> Path:
 
 def test_one_run_in_perfect_conditions_follows_the_line(ldraw):
     pytest.importorskip("mujoco")
-    from technik.testing.changes import Settings
-    from technik.testing.run import run_one
-    from technik.testing.testfile import load
+    from robotbench.testing.changes import Settings
+    from robotbench.testing.run import run_one
+    from robotbench.testing.testfile import load
 
     spec = load(LINE_TEST)
     r = run_one(spec, Settings.preset_only(), 0, label="perfect")
@@ -170,9 +170,9 @@ def test_report_replay_and_find_what_breaks(ldraw, tmp_path):
     """Two workers, two random runs: the report has the perfect run, both runs with their
     seeds and drawn values, and a replay of a run ends where the report says."""
     pytest.importorskip("mujoco")
-    from technik.testing import run as runner
-    from technik.testing import world as adapter
-    from technik.testing.testfile import load
+    from robotbench.testing import run as runner
+    from robotbench.testing import world as adapter
+    from robotbench.testing.testfile import load
 
     spec = load(_small(tmp_path, 2))
     report = runner.run_test(spec, workers=2)
@@ -207,7 +207,7 @@ def test_cli_spike_test_writes_a_report(ldraw, tmp_path):
     pytest.importorskip("mujoco")
     from typer.testing import CliRunner
 
-    from technik.cli import app
+    from robotbench.cli import app
 
     f = _small(tmp_path, 1)
     out = tmp_path / "report.json"
@@ -225,7 +225,7 @@ def test_cli_spike_test_writes_a_report(ldraw, tmp_path):
 
 
 def test_worker_count():
-    from technik.testing.run import pick_workers
+    from robotbench.testing.run import pick_workers
 
     assert pick_workers(3, 8) == 3
     assert pick_workers(10, 2) == 2
@@ -233,8 +233,8 @@ def test_worker_count():
 
 
 def test_checks_without_scoring_are_skipped():
-    from technik.testing.checks import evaluate
-    from technik.testing.testfile import _check
+    from robotbench.testing.checks import evaluate
+    from robotbench.testing.testfile import _check
 
     checks = [
         _check({"score": "M04", "at_least": 10}),

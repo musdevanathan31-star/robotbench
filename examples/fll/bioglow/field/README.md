@@ -1,6 +1,6 @@
 # BIOGLOW robot game field
 
-The BIOGLOW (2026-27) field definition is `examples/environments/bioglow-2026/environment.yaml`, loaded with `technik.environment`. It holds the table, the mat, the home and launch areas, the 16 mission model files with their poses, the docks, the rules and the scoring. This folder holds the tools that built the poses and drew the field from it.
+The BIOGLOW (2026-27) field definition is `examples/environments/bioglow-2026/environment.yaml`, loaded with `robotbench.environment`. It holds the table, the mat, the home and launch areas, the 16 mission model files with their poses, the docks, the rules and the scoring. This folder holds the tools that built the poses and drew the field from it.
 
 | File | What it holds |
 |---|---|
@@ -47,7 +47,7 @@ uv run python examples/fll/bioglow/field/make_field.py --docks mine=m13,farm=m14
 
 Page 2 of FIRST's wireframe sheet prints the outline of each model's base and its Dual Lock squares. `fit_poses.py` takes the outline of each model's parts that touch the floor and searches positions and headings for the closest match to the printed lines. The mean distance between the two runs from 0.1 mm (M10 spider habitat) to 5.0 mm (M03). Headings within half a degree of a multiple of 45 were rounded to it.
 
-A base with a symmetric outline fits the wireframe equally well at more than one heading. M11's base is a square set at 45 degrees, and its four headings score between 1.7 and 2.2 mm. Its heading of 315 comes from FIRST's setup photo, which matches `technik render m11.tdl.yaml --view iso` and looks north at the model, and the team's M11 video confirms it. M01, M03, M06-07 and M08-09 also match their photos. M05 was first fitted at heading 180, where its root reaches 16 mm past the north wall. Heading 0 fits the wireframe better (1.8 mm against 2.6 mm) and matches the photo, so the environment uses 0. The tree in M12 has a round base, and only headings within 5 degrees of 265 fit its Dual Lock squares. The M12 post and the three docks fit 2 to 6 times worse when turned 180 degrees, so the wireframe settles them.
+A base with a symmetric outline fits the wireframe equally well at more than one heading. M11's base is a square set at 45 degrees, and its four headings score between 1.7 and 2.2 mm. Its heading of 315 comes from FIRST's setup photo, which matches `robotbench render m11.tdl.yaml --view iso` and looks north at the model, and the team's M11 video confirms it. M01, M03, M06-07 and M08-09 also match their photos. M05 was first fitted at heading 180, where its root reaches 16 mm past the north wall. Heading 0 fits the wireframe better (1.8 mm against 2.6 mm) and matches the photo, so the environment uses 0. The tree in M12 has a round base, and only headings within 5 degrees of 265 fit its Dual Lock squares. The M12 post and the three docks fit 2 to 6 times worse when turned 180 degrees, so the wireframe settles them.
 
 fll-sim's own poses can't be reused. That project maps LDraw X to west, which draws every model as its mirror image, so its fitted headings fit the mirrored outlines. You can see this on the M01 survey stand, whose orange axle points north-east in fll-sim's layout and south-west in FIRST's setup photo.
 
@@ -65,4 +65,4 @@ uv run python examples/fll/bioglow/field/make_field.py
 
 The top view takes about a minute to draw, and `--no-image` writes only `field.tdl.yaml`.
 
-`technik render` and `technik validate` read `field.tdl.yaml`. Loading the whole field took more than 25 minutes on November 25, 2026, while each model loads alone in under 2 seconds. A field file with a few models loads in seconds and places every part within 0.001 LDU of its pose. Each model also carries the overlap and loop errors of its import (see `technik validate ../../../environments/bioglow-2026/models/m08-09.tdl.yaml`).
+`robotbench render` and `robotbench validate` read `field.tdl.yaml`. Loading the whole field took more than 25 minutes on November 25, 2026, while each model loads alone in under 2 seconds. A field file with a few models loads in seconds and places every part within 0.001 LDU of its pose. Each model also carries the overlap and loop errors of its import (see `robotbench validate ../../../environments/bioglow-2026/models/m08-09.tdl.yaml`).

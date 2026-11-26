@@ -4,7 +4,7 @@ These items belong in `src/` and are for the main library session. The field dat
 
 ## 1. Environment loader
 
-Read `environment.yaml` and build the scene: the board, four walls, a textured mat plane and every model placed by the pose convention in the file header. Areas come as `quarter_circle`, `rect` and `union`. Interchangeable models go on docks through `docks`, `on_dock` and `dock_setup`. Hook the loader into `technik spike run --physics` (for example `--field environment.yaml`) and into the studio.
+Read `environment.yaml` and build the scene: the board, four walls, a textured mat plane and every model placed by the pose convention in the file header. Areas come as `quarter_circle`, `rect` and `union`. Interchangeable models go on docks through `docks`, `on_dock` and `dock_setup`. Hook the loader into `robotbench spike run --physics` (for example `--field environment.yaml`) and into the studio.
 
 Check: `field-top.png` and a top render of the loaded scene line up within 2 mm.
 
@@ -16,7 +16,7 @@ The model files don't separate loose pieces (the M04 leaves and katydid, the M02
 
 ## 3. Load time
 
-`technik validate examples/fll/bioglow/field/field.tdl.yaml` loads 16 units with about 2,300 parts, and it ran for 25 minutes without finishing. Each model in `models/` loads alone in 0.1 to 1.9 seconds, 11 seconds for all 16, and a field file with four of them (M01 stand, M03, M12 post and M15) loads in 2.1 seconds. The time grows much faster than the part count somewhere in loading many units together.
+`robotbench validate examples/fll/bioglow/field/field.tdl.yaml` loads 16 units with about 2,300 parts, and it ran for 25 minutes without finishing. Each model in `models/` loads alone in 0.1 to 1.9 seconds, 11 seconds for all 16, and a field file with four of them (M01 stand, M03, M12 post and M15) loads in 2.1 seconds. The time grows much faster than the part count somewhere in loading many units together.
 
 ## 4. LDraw import of the fll-sim mission models
 

@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from technik.tdl.parse import parse_text, quote_refs
+from robotbench.tdl.parse import parse_text, quote_refs
 
 from .conftest import DATA
 
@@ -24,7 +24,7 @@ def test_parse_errors_have_lines():
 
 @pytest.fixture(scope="module")
 def cat(ldraw):
-    from technik.parts.catalog import Catalog
+    from robotbench.parts.catalog import Catalog
 
     c = Catalog(ldraw)
     if c.shadow is None:
@@ -33,7 +33,7 @@ def cat(ldraw):
 
 
 def asm(cat, text):
-    from technik.tdl.assemble import build
+    from robotbench.tdl.assemble import build
 
     doc, diags = parse_text(text)
     return build(doc, cat, diags)
@@ -153,7 +153,7 @@ def test_loop_gap_reported(cat):
 
 def test_failing_loop_stops_at_the_evaluation_cap(cat, monkeypatch):
     """A loop that can't close gives up after a set number of evaluations, not seconds."""
-    import technik.solve.loops as loops
+    import robotbench.solve.loops as loops
 
     calls = [0]
     replace = loops._replace
@@ -187,8 +187,8 @@ def test_loops_close_the_same_on_a_slow_clock(monkeypatch):
     import itertools
     import time
 
-    import technik.solve.loops as loops
-    from technik.tdl.assemble import load
+    import robotbench.solve.loops as loops
+    from robotbench.tdl.assemble import load
 
     ticks = itertools.count()
     monkeypatch.setattr(time, "perf_counter", lambda: next(ticks) * 100.0)
@@ -203,8 +203,8 @@ def test_unplaced_part(cat):
 
 
 def test_mpd_round_trip(cat, ldraw):
-    from technik.export.ldraw import to_mpd
-    from technik.ldraw.model import load_text
+    from robotbench.export.ldraw import to_mpd
+    from robotbench.ldraw.model import load_text
 
     a = asm(
         cat,
@@ -252,7 +252,7 @@ connect:
 
 
 def test_import_inside_an_import_builds_each_level_as_a_unit(cat, tmp_path):
-    from technik.tdl.assemble import load
+    from robotbench.tdl.assemble import load
 
     (tmp_path / "inner.tdl.yaml").write_text(
         "tdl: 0.1\nparts:\n  beam: {part: beam-5}\n  pin: {part: pin-friction}\n"
@@ -279,7 +279,7 @@ def test_import_inside_an_import_builds_each_level_as_a_unit(cat, tmp_path):
 
 
 def test_imported_file_keeps_its_place_statements(cat, tmp_path):
-    from technik.tdl.assemble import load
+    from robotbench.tdl.assemble import load
 
     (tmp_path / "inner.tdl.yaml").write_text(
         "tdl: 0.1\nparts:\n  beam: {part: beam-5}\n  loose: {part: beam-3}\n"
@@ -302,7 +302,7 @@ def test_imported_file_keeps_its_place_statements(cat, tmp_path):
 
 
 def test_file_with_only_imports_needs_no_parts(cat, tmp_path):
-    from technik.tdl.assemble import load
+    from robotbench.tdl.assemble import load
 
     (tmp_path / "inner.tdl.yaml").write_text(
         "tdl: 0.1\nparts:\n  beam: {part: beam-5}\n", encoding="utf-8"
@@ -341,7 +341,7 @@ connect:
 
 
 def test_studs_stack_plates_and_balls_hold_a_link(cat):
-    from technik.tdl.check import run_checks
+    from robotbench.tdl.check import run_checks
 
     a = asm(cat, STACK)
     run_checks(a)
@@ -403,13 +403,13 @@ def test_subassembly_order_doesnt_depend_on_string_hashing():
 
     path = EXAMPLES / "spike" / "lessons" / "break-dance" / "break-dance.tdl.yaml"
     script = (
-        "import sys\nfrom technik.tdl.assemble import load\n"
+        "import sys\nfrom robotbench.tdl.assemble import load\n"
         "a = load(sys.argv[1])\n"
         "print(sum(d.code == 'E401' for d in a.diagnostics))\n"
     )
     counts = []
     for seed in ("0", "3"):
-        env = dict(os.environ, PYTHONHASHSEED=seed, TECHNIK_NO_CACHE="1")
+        env = dict(os.environ, PYTHONHASHSEED=seed, ROBOTBENCH_NO_CACHE="1")
         out = subprocess.run(
             [sys.executable, "-c", script, str(path)],
             capture_output=True,

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from technik.environment import geometry as geo
-from technik.environment.load import EnvironmentError_, parse
-from technik.environment.schema import AllCond, Environment, JointCond, UnknownCond
+from robotbench.environment import geometry as geo
+from robotbench.environment.load import EnvironmentError_, parse
+from robotbench.environment.schema import AllCond, Environment, JointCond, UnknownCond
 
 SQUARE = [(0, 0), (100, 0), (100, 100), (0, 100)]
 # An L shape: the notch at the top right reaches into a box that sits in the corner.

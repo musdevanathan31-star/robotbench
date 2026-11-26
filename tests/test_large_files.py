@@ -12,14 +12,14 @@ N = 3000
 
 @pytest.fixture(scope="module")
 def cat(ldraw):
-    from technik.parts.catalog import Catalog
+    from robotbench.parts.catalog import Catalog
 
     return Catalog(ldraw)
 
 
 def _build(cat, text):
-    from technik.tdl.assemble import build
-    from technik.tdl.parse import parse_text
+    from robotbench.tdl.assemble import build
+    from robotbench.tdl.parse import parse_text
 
     doc, diags = parse_text(text)
     return build(doc, cat, diags)
@@ -34,8 +34,8 @@ def test_unknown_part_types_build_quickly(cat):
     places = "".join(f"  - {{place: p{k}, pose: {{pos: [{k}, 0, 0]}}}}\n" for k in range(N))
     places += "".join(f"  - {{place: b{k}, pose: {{pos: [{4 * k}, 0, 0]}}}}\n" for k in range(N))
     text = f"tdl: 0.1\nanchor: b0\nparts:\n{parts}connect:\n{places}"
-    from technik.tdl.assemble import build
-    from technik.tdl.parse import parse_text
+    from robotbench.tdl.assemble import build
+    from robotbench.tdl.parse import parse_text
 
     doc, diags = parse_text(text)
     t = time.perf_counter()
@@ -61,7 +61,7 @@ def test_unknown_id_still_reports_e105_with_suggestion(cat):
 
 
 def test_isolated_parts_analyze_to_six_dof_each(cat):
-    from technik.solve.mechanism import analyze
+    from robotbench.solve.mechanism import analyze
 
     parts = "".join(f"  b{k}: {{part: beam-3}}\n" for k in range(N))
     places = "".join(f"  - {{place: b{k}, pose: {{pos: [{4 * k}, 0, 0]}}}}\n" for k in range(N))
@@ -72,7 +72,7 @@ def test_isolated_parts_analyze_to_six_dof_each(cat):
 
 
 def _all_pairs(boxes):
-    from technik.solve.collide import DEPTH
+    from robotbench.solve.collide import DEPTH
 
     out = []
     for x in range(len(boxes)):
@@ -85,7 +85,7 @@ def _all_pairs(boxes):
 
 
 def test_box_sweep_matches_the_pair_loop():
-    from technik.solve.collide import _box_pairs
+    from robotbench.solve.collide import _box_pairs
 
     rng = np.random.default_rng(3)
     for size in (0, 1, 2, 50, 400):
@@ -97,7 +97,7 @@ def test_box_sweep_matches_the_pair_loop():
 
 
 def test_overlaps_skip_parts_without_triangles(cat, monkeypatch):
-    import technik.solve.collide as collide
+    import robotbench.solve.collide as collide
 
     a = _build(
         cat,

@@ -1,4 +1,4 @@
-"""The analyzed-model cache in technik.tdl.cache."""
+"""The analyzed-model cache in robotbench.tdl.cache."""
 
 import shutil
 import subprocess
@@ -16,32 +16,32 @@ EXAMPLES = DATA.parent.parent / "examples"
 
 @pytest.fixture(scope="module")
 def cat(ldraw):
-    from technik.parts.catalog import Catalog
+    from robotbench.parts.catalog import Catalog
 
     return Catalog(ldraw)
 
 
 @pytest.fixture
 def folder(tmp_path, monkeypatch):
-    import technik.tdl.cache as cache
+    import robotbench.tdl.cache as cache
 
     d = tmp_path / "analyzed"
     d.mkdir()
     monkeypatch.setattr(cache, "analyzed_cache_dir", lambda: d)
-    monkeypatch.delenv("TECHNIK_NO_CACHE", raising=False)
+    monkeypatch.delenv("ROBOTBENCH_NO_CACHE", raising=False)
     return d
 
 
 def _fresh(path, cat, collisions=False):
-    from technik.tdl.assemble import load
-    from technik.tdl.check import run_checks
+    from robotbench.tdl.assemble import load
+    from robotbench.tdl.check import run_checks
 
     a = load(path, cat)
     return a, run_checks(a, collisions=collisions)
 
 
 def test_hit_matches_a_fresh_load(cat, folder):
-    from technik.tdl.cache import load_analyzed
+    from robotbench.tdl.cache import load_analyzed
 
     path = EXAMPLES / "spike" / "competition" / "driving-base" / "driving-base.tdl.yaml"
     load_analyzed(path, cat)
@@ -59,7 +59,7 @@ def test_hit_matches_a_fresh_load(cat, folder):
 
 
 def test_editing_an_imported_file_misses(cat, folder, tmp_path):
-    from technik.tdl.cache import load_analyzed
+    from robotbench.tdl.cache import load_analyzed
 
     src = tmp_path / "models"
     shutil.copytree(DATA / "imports", src)
@@ -72,7 +72,7 @@ def test_editing_an_imported_file_misses(cat, folder, tmp_path):
 
 
 def test_code_data_and_options_are_in_the_key(cat, folder, monkeypatch):
-    import technik.tdl.cache as cache
+    import robotbench.tdl.cache as cache
 
     path = EXAMPLES / "mechanisms" / "gear-pair.tdl.yaml"
     cache.load_analyzed(path, cat)
@@ -85,7 +85,7 @@ def test_code_data_and_options_are_in_the_key(cat, folder, monkeypatch):
 def test_corrupt_entry_is_rewritten(cat, folder):
     import pickle
 
-    from technik.tdl.cache import load_analyzed
+    from robotbench.tdl.cache import load_analyzed
 
     path = EXAMPLES / "mechanisms" / "gear-pair.tdl.yaml"
     load_analyzed(path, cat)
@@ -97,9 +97,9 @@ def test_corrupt_entry_is_rewritten(cat, folder):
 
 
 def test_no_cache_switch(cat, folder, monkeypatch):
-    from technik.tdl.cache import load_analyzed
+    from robotbench.tdl.cache import load_analyzed
 
-    monkeypatch.setenv("TECHNIK_NO_CACHE", "1")
+    monkeypatch.setenv("ROBOTBENCH_NO_CACHE", "1")
     load_analyzed(EXAMPLES / "mechanisms" / "gear-pair.tdl.yaml", cat)
     assert list(folder.iterdir()) == []
 
@@ -109,7 +109,7 @@ def test_four_processes_write_one_key(cat, folder):
         f"""
         import sys, time
         from pathlib import Path
-        import technik.tdl.cache as cache
+        import robotbench.tdl.cache as cache
         folder = Path({str(folder)!r})
         cache.analyzed_cache_dir = lambda: folder
         path = Path({str(EXAMPLES / "mechanisms" / "gear-pair.tdl.yaml")!r})
@@ -128,6 +128,6 @@ def test_four_processes_write_one_key(cat, folder):
     errors = [p.communicate(timeout=300)[1] for p in procs]
     assert [p.returncode for p in procs] == [0, 0, 0, 0], errors
     assert not list(folder.glob("*.tmp"))
-    from technik.tdl.cache import load_analyzed
+    from robotbench.tdl.cache import load_analyzed
 
     assert load_analyzed(EXAMPLES / "mechanisms" / "gear-pair.tdl.yaml", cat)[1].dof == 1

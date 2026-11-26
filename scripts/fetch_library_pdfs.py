@@ -16,7 +16,7 @@ import yaml
 sys.stdout.reconfigure(encoding="utf-8")
 SRC, OUT, SKIP = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 MAX = 300 * 1024 * 1024
-UA = {"User-Agent": "Mozilla/5.0 (technik-library-fetch)"}
+UA = {"User-Agent": "Mozilla/5.0 (robotbench-library-fetch)"}
 skip = set(SKIP.read_text(encoding="utf-8").split()) if SKIP.exists() else set()
 
 SURVEYS = {"survey-lego-education": "lego-education", "survey-related-sets": "related-sets",

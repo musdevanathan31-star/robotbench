@@ -9,8 +9,8 @@ pytestmark = pytest.mark.library
 
 @pytest.fixture(scope="module")
 def reduction(ldraw):
-    from technik.solve.mechanism import analyze
-    from technik.tdl.assemble import load
+    from robotbench.solve.mechanism import analyze
+    from robotbench.tdl.assemble import load
 
     a = load(EXAMPLES / "reduction.tdl.yaml")
     return a, analyze(a)
@@ -18,8 +18,8 @@ def reduction(ldraw):
 
 @pytest.fixture(scope="module")
 def four_bar(ldraw):
-    from technik.solve.mechanism import analyze
-    from technik.tdl.assemble import load
+    from robotbench.solve.mechanism import analyze
+    from robotbench.tdl.assemble import load
 
     a = load(EXAMPLES / "mechanisms" / "four-bar.tdl.yaml")
     return a, analyze(a)
@@ -30,7 +30,7 @@ def _by_name(mech, frames):
 
 
 def test_reduction_output_turns_at_one_fifteenth(reduction):
-    from technik.solve.kinematics import simulate
+    from robotbench.solve.kinematics import simulate
 
     asm, mech = reduction
     fr = simulate(mech, {"motor": 1050}, seconds=1.0, fps=20)
@@ -41,7 +41,7 @@ def test_reduction_output_turns_at_one_fifteenth(reduction):
 
 
 def test_four_bar_full_turn(four_bar):
-    from technik.solve.kinematics import simulate
+    from robotbench.solve.kinematics import simulate
 
     asm, mech = four_bar
     fr = simulate(mech, {"crank_axle": 360}, seconds=1.0, fps=30)
@@ -56,8 +56,8 @@ def test_four_bar_full_turn(four_bar):
 def test_glb_has_animation(reduction, tmp_path):
     import pygltflib
 
-    from technik.export.gltf import export_glb, write_viewer
-    from technik.solve.kinematics import simulate
+    from robotbench.export.gltf import export_glb, write_viewer
+    from robotbench.solve.kinematics import simulate
 
     asm, mech = reduction
     fr = simulate(mech, {"motor": 500}, seconds=0.5, fps=10)
@@ -74,7 +74,7 @@ def test_glb_has_animation(reduction, tmp_path):
 def test_still_glb_without_frames(reduction, tmp_path):
     import pygltflib
 
-    from technik.export.gltf import export_glb
+    from robotbench.export.gltf import export_glb
 
     asm, _ = reduction
     g = pygltflib.GLTF2().load(str(export_glb(asm, tmp_path / "s.glb")))

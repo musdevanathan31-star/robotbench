@@ -26,8 +26,8 @@ runloop.run(main())
 
 
 def _run(world, program: str, seconds: float, on_tick=None):
-    from technik.spike.hub import VirtualHub
-    from technik.spike.runner import run_program
+    from robotbench.spike.hub import VirtualHub
+    from robotbench.spike.runner import run_program
 
     hub = VirtualHub(world.asm, world, world.env)
     if on_tick is not None:
@@ -70,7 +70,7 @@ def _ramp(world, name: str, torque: float, seconds: float = 0.6) -> None:
 @pytest.fixture(scope="module")
 def adb(ldraw):
     pytest.importorskip("mujoco")
-    from technik.physics.field import FieldWorld
+    from robotbench.physics.field import FieldWorld
 
     return FieldWorld(ADB, FIELD_2)
 
@@ -117,7 +117,7 @@ def test_spin_turn_is_not_stuck(adb):
 def test_contact_event_names_the_model_and_the_part(adb):
     """Driving into the Dual Lock block logs a contact with its start, end, the robot part
     and the peak force (SIM-47), and FieldEvent items carry the same."""
-    from technik.physics.fieldstate import field_events
+    from robotbench.physics.fieldstate import field_events
 
     w = adb
     w.reset(0, start=(700 - 108 - 60, 900, 0))
@@ -304,7 +304,7 @@ def test_dock_lever_lets_the_model_go(adb):
 @pytest.fixture(scope="module")
 def basket(ldraw):
     pytest.importorskip("mujoco")
-    from technik.physics.field import FieldWorld
+    from robotbench.physics.field import FieldWorld
 
     return FieldWorld(ADB_BASKET, FIELD_2)
 
@@ -339,7 +339,7 @@ def kit(ldraw):
     """The compact base on test-field-2 with a crate as equipment, 2 mm short of the Dual
     Lock block's side, and the cube as a team piece."""
     pytest.importorskip("mujoco")
-    from technik.physics.field import FieldWorld
+    from robotbench.physics.field import FieldWorld
 
     compact = EXAMPLES / "spike" / "driving-base-simple.tdl.yaml"
     return FieldWorld(
@@ -355,8 +355,8 @@ def kit(ldraw):
 def test_equipment_left_at_a_model_is_equipment_contact(kit):
     """Equipment left behind check: a released attachment part touching a mission model at
     the end is reported as equipment contact, which the No Equipment Constraint reads."""
-    from technik.environment.load import load
-    from technik.environment.scoring import Scorer
+    from robotbench.environment.load import load
+    from robotbench.environment.scoring import Scorer
 
     w = kit
     w.reset(0)
@@ -467,8 +467,8 @@ def test_robot_boxes_and_home_are_quick(kit):
 def test_place_robot_swap_renews_the_state_tables(kit):
     """After place_robot puts another robot on the field, field_state and robot_boxes
     read the new robot."""
-    from technik.solve.mechanism import analyze
-    from technik.tdl.assemble import load
+    from robotbench.solve.mechanism import analyze
+    from robotbench.tdl.assemble import load
 
     w = kit
     w.reset(0, start=(200, 165, 0))
@@ -492,9 +492,9 @@ def test_watched_condition_and_home_events(adb):
     """SIM-32 and SIM-33: turning the lever past 30 degrees logs the watched condition, so
     mission L1 scores although the lever has swung back by the end, and leaving home logs
     a home event."""
-    from technik.environment.load import load
-    from technik.environment.scoring import score
-    from technik.physics.fieldstate import field_events
+    from robotbench.environment.load import load
+    from robotbench.environment.scoring import score
+    from robotbench.physics.fieldstate import field_events
 
     w = adb
     w.reset(0, start=(200, 165, 0))
@@ -520,7 +520,7 @@ def _arm_run(w, lash: float, mode: str, load_kg: float = 0.0):
     """Turn the basket arm with backlash ``lash`` (mm per mesh): "stop" runs the front motor
     60 degrees at 500 deg/s and holds it, "reverse" runs it at 1000 deg/s and reverses after
     0.15 s. Returns the arm joint's angles (deg) per tick and state()["jerk"]."""
-    from technik.physics.world import Realism
+    from robotbench.physics.world import Realism
 
     g = w.mech.group_of[("basket/floor", "main")]
     arm = w._owners[0].bodies[g]

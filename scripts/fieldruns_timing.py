@@ -14,7 +14,7 @@ import argparse
 import time
 from pathlib import Path
 
-DEFAULT = Path.home() / "Documents" / "technik" / "projects" / "BIOGLOW 2026-27"
+DEFAULT = Path.home() / "Documents" / "robotbench" / "projects" / "BIOGLOW 2026-27"
 
 
 def main() -> None:
@@ -23,8 +23,8 @@ def main() -> None:
     ap.add_argument("--position", default="M01 push bar")
     args = ap.parse_args()
 
-    from technik.parts.catalog import default_catalog
-    from technik.studio import field, live, programs, project
+    from robotbench.parts.catalog import default_catalog
+    from robotbench.studio import field, live, programs, project
 
     root = Path(args.project)
     proj = project.open_project(root)

@@ -14,8 +14,8 @@ TRAVEL = math.pi * 15.0 / 2  # LDU for 90 degrees of a 12-tooth gear
 
 
 def _load():
-    from technik.solve.mechanism import analyze
-    from technik.tdl.assemble import load
+    from robotbench.solve.mechanism import analyze
+    from robotbench.tdl.assemble import load
 
     a = load(MODEL)
     return a, analyze(a)
@@ -27,7 +27,7 @@ def _rack_point(asm):
 
 
 def test_rack_teeth_face_and_pitch_line(ldraw):
-    from technik.parts.catalog import default_catalog
+    from robotbench.parts.catalog import default_catalog
 
     g = default_catalog().get("rack-13").gear
     assert g.gear_type == "rack" and g.radius == 0
@@ -36,7 +36,7 @@ def test_rack_teeth_face_and_pitch_line(ldraw):
 
 
 def test_pinion_meshes_with_the_rack(ldraw):
-    from technik.tdl.check import describe, run_checks
+    from robotbench.tdl.check import describe, run_checks
 
     a, _ = _load()
     mech = run_checks(a)
@@ -47,8 +47,8 @@ def test_pinion_meshes_with_the_rack(ldraw):
 
 
 def test_pinion_off_the_pitch_line_reports_e203(ldraw):
-    from technik.tdl.assemble import loads
-    from technik.tdl.check import run_checks
+    from robotbench.tdl.assemble import loads
+    from robotbench.tdl.check import run_checks
 
     # A 20-tooth gear in the same place sits too close to the rack.
     text = MODEL.read_text(encoding="utf-8").replace("gear-12-double-bevel", "gear-20-double-bevel")
@@ -62,8 +62,8 @@ def test_pinion_off_the_pitch_line_reports_e203(ldraw):
 
 
 def test_game_module_rack_has_no_overlap(ldraw):
-    from technik.tdl.assemble import load
-    from technik.tdl.check import run_checks
+    from robotbench.tdl.assemble import load
+    from robotbench.tdl.check import run_checks
 
     a = load(EXAMPLES / "spike" / "competition" / "game-module" / "game-module.tdl.yaml")
     mech = run_checks(a)
@@ -72,7 +72,7 @@ def test_game_module_rack_has_no_overlap(ldraw):
 
 
 def test_kinematics_moves_the_rack_by_the_pitch_radius(ldraw):
-    from technik.solve.kinematics import simulate
+    from robotbench.solve.kinematics import simulate
 
     a, mech = _load()
     frames = simulate(mech, {"pinion_axle": 90.0}, seconds=1.0, fps=30)
@@ -88,7 +88,7 @@ def test_kinematics_moves_the_rack_by_the_pitch_radius(ldraw):
 
 def test_mujoco_couples_the_slide_to_the_hinge(ldraw):
     mujoco = pytest.importorskip("mujoco")
-    from technik.physics.world import IDEAL, LDU, to_mjcf
+    from robotbench.physics.world import IDEAL, LDU, to_mjcf
 
     a, mech = _load()
     xml, names = to_mjcf(a, mech, real=IDEAL, floor=False)

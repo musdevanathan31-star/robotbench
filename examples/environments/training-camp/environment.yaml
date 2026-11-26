@@ -2,7 +2,7 @@
 #
 # The models come with the SPIKE Prime set and are transcribed in examples/spike/competition/.
 # The mat (mat.png) and the missions are this repository's own. Regenerate the mat with
-#   uv run python -m technik.environment.matgen examples/environments/training-camp
+#   uv run python -m robotbench.environment.matgen examples/environments/training-camp
 #
 # A model's frame on the mat: its TDL +X points along the heading, TDL +Z is to its left and
 # TDL -Y is up, the same as a robot file.
