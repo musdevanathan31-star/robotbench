@@ -1,0 +1,16 @@
+tdl: 0.1
+name: Test latch gate
+
+# A latch gate for the detent tests: an 11-hole beam lying flat as the post,
+# and a 5x7 frame on a pin through the post's end hole, one stud above it. The
+# gate turns about the upright pin. physics.yaml gives it a detent where it is
+# built, so it stays shut until it is pushed past a set torque.
+
+parts:
+  post: {part: beam-11, color: black}
+  gate: {part: frame-5x7, color: yellow}
+
+anchor: post
+
+connect:
+  - {join: [post.hole[1], gate.hole[1]]}

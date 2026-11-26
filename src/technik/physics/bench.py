@@ -1,11 +1,13 @@
 """Speed benchmark for the MuJoCo worlds.
 
     uv run --no-sync python -m technik.physics.bench [CASE ...] [--no-fold] [--no-sleep]
+        [--no-split]
 
 Each case builds a world, drives the robot 1 m straight at 500 deg/s, and prints:
 
 - build: seconds to build the world, robot analysis included.
 - nbody, nv: MuJoCo bodies and degrees of freedom.
+- ngeom, npair: MuJoCo geoms and explicit contact pairs.
 - rows: constraint rows per step (``data.nefc``), averaged over the drive.
 - run: seconds per simulated second for the whole run: the program, the hub, its sensor
   reads and ``world.step``. Everything runs on one thread, so this is the CPU time.
@@ -14,8 +16,11 @@ Each case builds a world, drives the robot 1 m straight at 500 deg/s, and prints
 
 The cases are ``compact`` (the compact driving base in ``MujocoWorld``), ``adb`` (the
 Advanced Driving Base in ``MujocoWorld``), ``adb-test-field`` (the ADB in ``FieldWorld`` on
-tests/data/environments/test-field) and ``adb-bioglow`` (the ADB in ``FieldWorld`` on
-examples/environments/bioglow-2026). Set OPENBLAS_NUM_THREADS=1 before running it, so the
+tests/data/environments/test-field), ``adb-basket`` (the ADB with the test basket of
+tests/data/robots/adb-basket.tdl.yaml in ``FieldWorld`` on tests/data/environments/test-field-2)
+and ``adb-bioglow`` (the ADB in ``FieldWorld`` on examples/environments/bioglow-2026).
+``--no-split`` gives every body one hull and the arms no contact pairs, as before
+``physics.collision``. Set OPENBLAS_NUM_THREADS=1 before running it, so the
 numbers don't depend on how many cores are free.
 """
 
@@ -33,6 +38,8 @@ ROOT = Path(__file__).resolve().parents[3]
 COMPACT = ROOT / "examples" / "spike" / "driving-base-simple.tdl.yaml"
 ADB = ROOT / "examples" / "spike" / "advanced-driving-base" / "robot.tdl.yaml"
 TEST_FIELD = ROOT / "tests" / "data" / "environments" / "test-field"
+TEST_FIELD_2 = ROOT / "tests" / "data" / "environments" / "test-field-2"
+ADB_BASKET = ROOT / "tests" / "data" / "robots" / "adb-basket.tdl.yaml"
 BIOGLOW = ROOT / "examples" / "environments" / "bioglow-2026"
 SPEED = 500  # deg/s
 
@@ -60,6 +67,7 @@ CASES = {
         Case("compact", COMPACT, "B"),
         Case("adb", ADB, "E"),
         Case("adb-test-field", ADB, "E", TEST_FIELD, (300, 200, 0)),
+        Case("adb-basket", ADB_BASKET, "E", TEST_FIELD_2, (300, 450, 0)),
         Case("adb-bioglow", ADB, "E", BIOGLOW, (250, 330, 0)),
     )
 }
@@ -85,7 +93,7 @@ def _middle(world) -> np.ndarray:
     return np.array(world.data.qpos[:2])
 
 
-def build(case: Case, fold: bool = True, sleep: bool = True):
+def build(case: Case, fold: bool = True, sleep: bool = True, split: bool = True):
     from technik.physics.world import MujocoWorld
     from technik.solve.mechanism import analyze
     from technik.tdl.assemble import load
@@ -98,17 +106,19 @@ def build(case: Case, fold: bool = True, sleep: bool = True):
 
     if not sleep:
         kw["sleep"] = False
+    if not split:
+        kw["split"] = False
     return FieldWorld(mech, case.field, start=case.start, **kw)
 
 
-def run(case: Case, fold: bool = True, sleep: bool = True) -> dict:
+def run(case: Case, fold: bool = True, sleep: bool = True, split: bool = True) -> dict:
     import mujoco
 
     from technik.spike.hub import VirtualHub
     from technik.spike.runner import run_program
 
     t = time.perf_counter()
-    w = build(case, fold, sleep)
+    w = build(case, fold, sleep, split)
     built = time.perf_counter() - t
     deg = round(1.0 / (2 * math.pi * _tire_radius(w)) * 360)
     seconds = deg / SPEED + 1.0
@@ -148,6 +158,8 @@ def run(case: Case, fold: bool = True, sleep: bool = True) -> dict:
         "build_s": built,
         "nbody": int(w.model.nbody),
         "nv": int(w.model.nv),
+        "ngeom": int(w.model.ngeom),
+        "npair": int(w.model.npair),
         "rows": spent["rows"] / max(1, spent["ticks"]),
         "run": total / sim,
         "step": spent["step"] / sim,
@@ -158,14 +170,15 @@ def run(case: Case, fold: bool = True, sleep: bool = True) -> dict:
 
 
 HEADER = (
-    f"{'case':<16}{'build s':>9}{'nbody':>7}{'nv':>6}{'rows':>7}"
+    f"{'case':<16}{'build s':>9}{'nbody':>7}{'nv':>6}{'ngeom':>7}{'npair':>7}{'rows':>7}"
     f"{'run':>7}{'step':>7}{'mj_step':>9}{'python':>8}{'drive mm':>10}"
 )
 
 
 def line(r: dict) -> str:
     return (
-        f"{r['case']:<16}{r['build_s']:>9.1f}{r['nbody']:>7}{r['nv']:>6}{r['rows']:>7.0f}"
+        f"{r['case']:<16}{r['build_s']:>9.1f}{r['nbody']:>7}{r['nv']:>6}{r['ngeom']:>7}"
+        f"{r['npair']:>7}{r['rows']:>7.0f}"
         f"{r['run']:>7.3f}{r['step']:>7.3f}{r['mj_step']:>9.3f}{r['python']:>8.3f}{r['drive_mm']:>10.1f}"
     )
 
@@ -175,6 +188,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("cases", nargs="*", help=f"cases to run: {', '.join(CASES)} (all)")
     ap.add_argument("--no-fold", action="store_true", help="keep idle bodies as their own")
     ap.add_argument("--no-sleep", action="store_true", help="turn MuJoCo sleep off")
+    ap.add_argument("--no-split", action="store_true", help="one hull per body, no arm pairs")
     args = ap.parse_args(argv)
     for name in args.cases:
         if name not in CASES:
@@ -182,7 +196,9 @@ def main(argv: list[str] | None = None) -> None:
     print("run, step, mj_step and python are seconds per simulated second.")
     print(HEADER)
     for name in args.cases or list(CASES):
-        r = run(CASES[name], fold=not args.no_fold, sleep=not args.no_sleep)
+        r = run(
+            CASES[name], fold=not args.no_fold, sleep=not args.no_sleep, split=not args.no_split
+        )
         print(line(r), flush=True)
 
 

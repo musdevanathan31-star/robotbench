@@ -1,0 +1,10 @@
+tdl: 0.1
+name: Test step
+
+# A low step for the climb test: a 15 x 11 frame with a perforated plate lying
+# flat on the mat, 8 mm high.
+
+parts:
+  plate: {part: frame-11x15-plate, color: light-bluish-gray}
+
+anchor: plate

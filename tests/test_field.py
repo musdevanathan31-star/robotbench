@@ -111,7 +111,9 @@ def test_field_world_has_walls_mounts_and_hulls(compact):
     # have none.
     assert 2 <= len(w._robot_hulls) < w.n
     barrier, crate = w._owners[1], w._owners[3]
-    assert m.body_jntnum[barrier.root] == 0  # Dual Lock: welded to the world
+    # Dual Lock: a free body held to the mat by a weld (physics.fieldmodels)
+    assert m.jnt_type[m.body_jntadr[barrier.root]] == mujoco.mjtJoint.mjJNT_FREE
+    assert w.data.eq_active[m.equality(f"{barrier.prefix}lock").id]
     assert m.jnt_type[m.body_jntadr[crate.root]] == mujoco.mjtJoint.mjJNT_FREE
     # Footprints land where the environment puts them.
     x, y, h = w.pose_of("side-barrier")
@@ -525,7 +527,8 @@ def test_wall_push_squares_the_robot(adb):
 @pytest.mark.library
 def test_hard_hits_stay_stable(adb):
     """SIM-43: at top speed into a wall, a corner and a Dual Lock model, the robot doesn't
-    pass through, doesn't launch, and overlaps by less than 1 mm."""
+    pass through, doesn't launch, and overlaps by less than 1 mm. The Dual Lock model comes
+    loose and the robot pushes it, or pushes it aside and drives on."""
     cases = [
         ((2400 - 108 - 200, 600, 0), "wall_right"),
         ((2400 - 108 - 200, 1219 - 150, 30), "corner"),
@@ -548,14 +551,22 @@ def test_hard_hits_stay_stable(adb):
         assert rec[hit, 2] > 0, f"{target}: no contact"
         assert adb.peak_overlap < 0.001, target
         assert rec[:, 1].max() < 0.01, target  # no launch: the robot rises less than 10 mm
-        # Driving flat out, the robot reaches about 0.55 m/s. A hit that threw it would
-        # make it faster than that.
-        assert rec[hit:, 0].max() < 0.6, target
         assert adb.data.warning.number.sum() == 0
         x, _, _ = adb.pose_of()
-        # The robot's hull reaches 100 mm ahead of its middle, so it can't get closer to
-        # the 7 mm barrier at x = 1200 or the wall at x = 2400 than about that.
-        assert x < (1200 - 3.6 if target == "barrier" else 2400) - 95, target
+        if target != "barrier":
+            # Driving flat out, the robot reaches about 0.55 m/s by the time it hits. A
+            # hit that threw it would make it faster than that.
+            assert rec[hit:, 0].max() < 0.6, target
+            # The robot's hull reaches 100 mm ahead of its middle, so it can't get closer
+            # to the wall at x = 2400 than about that.
+            assert x < 2400 - 95, target
+            continue
+        # The hit pulls the Dual Lock barrier loose (SIM-44), and the robot pushes it on
+        # ahead of itself at no more than its top speed, 1050 deg/s on 88 mm wheels.
+        assert "release" in [e["kind"] for e in adb.events()], target
+        assert rec[hit:, 0].max() < 1050 / 360 * math.pi * 0.088, target
+        bx, by, _ = adb.pose_of("barrier")
+        assert math.hypot(bx - 1200, by - 900) > 20, target  # pushed, or pushed aside
 
 
 @pytest.mark.slow

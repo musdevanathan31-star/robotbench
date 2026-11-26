@@ -13,17 +13,23 @@ because a robot file's origin can be anywhere on the robot.
 ``field_state`` gives the ``technik.environment.state.FieldState`` that scoring reads, with
 the body and joint names of ``environment.yaml``. ``physics.fieldstate`` builds it.
 
-Every rigid body gets one convex hull for collisions (SIM-4), simplified to at most
+Every rigid body gets a convex hull for collisions (SIM-4), simplified to at most
 ``MAX_HULL_VERTS`` vertices. A hull that lies inside another body's hull, such as a pin in
-a beam, is left out. The robot keeps its tire cylinders and caster spheres. Four
-contact classes decide what touches what:
+a beam, is left out. A hollow body, such as a basket, gets several hulls, and a
+``.collision.yaml`` file or physics.yaml can name shapes by hand (``physics.collision``).
+The robot keeps its tire cylinders and caster spheres. Five contact classes decide what
+touches what:
 
 | Class | Touches |
 |---|---|
 | floor | robot hulls, tires and casters, field hulls |
-| robot hulls | floor, field hulls and walls |
+| robot hulls | floor, field hulls, held hulls and walls |
 | tires and casters | floor, and field hulls and walls through explicit pairs |
-| field hulls and walls | floor, robot hulls, other field hulls |
+| field hulls and walls | floor, robot hulls, field hulls, held hulls |
+| held hulls (a model held by Dual Lock or a dock) | robot hulls, field hulls, held hulls |
+
+A robot arm driven by a motor touches the rest of the robot through explicit contact pairs,
+found by turning the arm through a full turn at build time (``collision.arm_pairs``).
 
 The border walls are wooden boards, as on a real FLL table, and robots can drive along them.
 A robot hull, a piece or a caster on a wall uses plastic-on-wood friction, and a tire uses
@@ -44,10 +50,16 @@ axles hold a real model together. The imported BIOGLOW models have hundreds of h
 on pins whose connections the import couldn't check. With every hinge free, the M02 model
 gave MuJoCo infinite joint speeds 2 ms into the first step.
 
-A ``dual-lock`` model's root body is welded to the world, so it doesn't move. A
-``loose`` model or piece is a free body. SIM-8 will replace the weld for Dual Lock with a
-free joint held by a weld equality that turns off above a force limit, in
-``FieldWorld._mount_xml``.
+A ``loose`` model or piece is a free body. A ``dual-lock`` or ``dock`` model is a free
+body held to the mat by a weld that lets go above a force or torque limit, and a dock's
+release lever lets go of the model on it (``physics.fieldmodels``). A ``fixed`` or ``taped``
+model is welded to the world. Joint ranges, damping, friction, return springs, detents and
+rubber bands come from the environment's physics.yaml (``field_env.read_physics``).
+
+Events (SIM-47): contact, stuck, tip, wheel-lift and snag events come from
+``physics.fieldevents``, release and latch events from ``physics.fieldmodels``, and
+condition and home events from ``watch``. ``events`` hands each out once, and
+``physics.fieldstate.field_events`` turns them into ``FieldEvent`` items.
 
 Random changes are drawn at every reset from the reset's seed, and every value is drawn
 in the same order whether its change is on or off, so turning one change on doesn't
@@ -59,8 +71,9 @@ so the BIOGLOW field has 35 MuJoCo bodies instead of about 1,600. Bodies at rest
 (MuJoCo's sleep), and the robot never does. MuJoCo doesn't check two sleeping bodies, or a
 sleeping body and the mat, for contact, so ``data.contact`` leaves those contacts out.
 ``awake_data`` and ``contact_geoms`` give all of them, and ``field_state`` reads them.
-Contacts between the robot and the field are read once per hub tick for ``peak_overlap``.
-``reset`` makes a new ``MjData``, so a replay with the same seed matches after a rebuild.
+Contacts between the robot and the field are read after every substep for the contact
+events, and once per hub tick for ``peak_overlap``. ``reset`` makes a new ``MjData``, so a
+replay with the same seed matches after a rebuild.
 """
 
 from __future__ import annotations
@@ -72,7 +85,10 @@ from pathlib import Path
 
 import numpy as np
 
+from technik.physics.collision import arm_pairs, assembly_shapes, read_collision
 from technik.physics.field_env import FieldEnvironment, load_field_environment
+from technik.physics.fieldevents import EventTracker
+from technik.physics.fieldmodels import HELD_MOUNTS, WELD, ModelMechanics, add_springs
 from technik.physics.world import (
     FRICTION,
     LDU,
@@ -87,6 +103,7 @@ from technik.physics.world import (
     group_points,
     hull_points,
     mechanism_xml,
+    set_tooth_bounce,
     tilt_angles,
 )
 
@@ -101,6 +118,10 @@ FIELD = GeomClass(contype=4, conaffinity=7, solref=HARD_SOLREF, solimp=HARD_SOLI
 # The border walls are wood. Priority 1 makes a robot hull or a piece that touches a wall use
 # the wall's friction, plastic on wood, instead of the larger of the two values.
 WALL = dataclasses.replace(FIELD, priority=1)
+# A model held by Dual Lock or a dock doesn't touch the mat until it
+# comes loose, so its weld carries its whole weight (``physics.fieldmodels``).
+HELD = dataclasses.replace(FIELD, contype=16, conaffinity=22)
+FREE_MOUNTS = ("loose", *HELD_MOUNTS)  # mounts whose root is a free body
 
 
 def _pair_material(tire: bool, wall: bool) -> str:
@@ -111,6 +132,7 @@ def _pair_material(tire: bool, wall: bool) -> str:
 
 
 TIP_DEG = 45.0  # a hub tilted further than this has tipped over (SIM-34, SIM-47)
+HUB_WINDOW = 10  # substeps over which the hub's acceleration is measured (SIM-49)
 
 
 @dataclass
@@ -161,6 +183,8 @@ class Owner:
     outline: dict = field(default_factory=dict)  # body group -> hull points for areas
     root: int = 0  # MuJoCo id of the root body
     bodies: dict = field(default_factory=dict)  # body group -> MuJoCo body id
+    # "robot", "model", "piece" (a loose game piece), "equipment" or "team-piece"
+    kind: str = "model"
 
 
 _Owner = Owner
@@ -198,6 +222,15 @@ def moving_only(mech, parts: list[str]):
     other joint is held rigid, so its bodies weld to the model's base or to the moving
     group they hang from."""
     groups = {mech.group_of[(p, "main")] for p in parts if (p, "main") in mech.group_of}
+    # A pin or axle that the moving part turns on keeps its joints too, so the part turns on
+    # the pin and the pin in the base. Folding the pin into a neighbor leaves one hinge.
+    idle = set(mech.idle)
+    for j in mech.joints:
+        a, b = mech.group_of[j.a], mech.group_of[j.b]
+        if a in groups and b in idle:
+            groups = groups | {b}
+        elif b in groups and a in idle:
+            groups = groups | {a}
     keep = [j for j in mech.joints if mech.group_of[j.a] in groups or mech.group_of[j.b] in groups]
     return dataclasses.replace(mech, joints=keep)
 
@@ -231,20 +264,53 @@ def _edges_cross(a: np.ndarray, b: np.ndarray) -> bool:
     return bool(np.any((rxs != 0) & (t >= 0) & (t <= 1) & (u >= 0) & (u <= 1)))
 
 
-def area_relation(points: np.ndarray, area: np.ndarray) -> str:
-    """ "inside", "partly" or "outside": where the outline of (N, 2) points lies against an
-    area polygon, both in the same units."""
-    from scipy.spatial import ConvexHull
+_DIRS = np.array(
+    [[math.cos(a), math.sin(a)] for a in np.linspace(0, 2 * math.pi, 64, endpoint=False)]
+)
 
-    try:
-        outline = points[ConvexHull(points).vertices]
-    except Exception:
-        outline = points
-    inside = _in_polygon(outline, area)
-    crossing = _edges_cross(outline, area)
+
+def outline(points: np.ndarray) -> np.ndarray:
+    """The convex outline of (N, 2) points, counterclockwise, for ``area_relation``. The
+    points farthest out in 64 directions are kept first, so the outline has at most 64
+    corners and lies within 0.12% of the outline's size inside the exact one. Andrew's
+    monotone chain then orders them, which is quicker than Qhull."""
+    pts = np.asarray(points, float)[:, :2]
+    if len(pts) > 64:
+        pts = pts[np.unique(np.argmax(pts @ _DIRS.T, axis=0))]
+    pts = np.unique(np.round(pts, 3), axis=0)
+    if len(pts) < 3:
+        return pts
+    p = pts.tolist()
+
+    def half(seq):
+        out: list = []
+        for q in seq:
+            while len(out) >= 2:
+                (ax, ay), (bx, by) = out[-2], out[-1]
+                if (bx - ax) * (q[1] - ay) - (by - ay) * (q[0] - ax) > 0:
+                    break
+                out.pop()
+            out.append(q)
+        return out
+
+    lower, upper = half(p), half(reversed(p))
+    return np.array(lower[:-1] + upper[:-1])
+
+
+def area_relation(points: np.ndarray, area: np.ndarray, is_outline: bool = False) -> str:
+    """ "inside", "partly" or "outside": where the outline of (N, 2) points lies against an
+    area polygon, both in the same units. With ``is_outline`` the points are already a
+    convex outline (``outline``), which saves working it out again for every area."""
+    out = points if is_outline else outline(points)
+    lo, hi = out.min(0), out.max(0)
+    alo, ahi = area.min(0), area.max(0)
+    if np.any(hi < alo) or np.any(lo > ahi):
+        return "outside"
+    inside = _in_polygon(out, area)
+    crossing = _edges_cross(out, area)
     if inside.all() and not crossing:
         return "inside"
-    if inside.any() or crossing or _in_polygon(area, outline).any():
+    if inside.any() or crossing or _in_polygon(area, out).any():
         return "partly"
     return "outside"
 
@@ -267,6 +333,17 @@ class FieldWorld(MujocoWorld):
         the mat. It replaces the environment's mat image. ``set_mat`` changes it later.
     fold_idle: fold idle bodies into their neighbors and the held-rigid parts of each
         mission model into its root body (``BuildOptions.fold_idle``).
+    split: give a hollow body, such as a basket, several hulls (``physics.collision``),
+        and give each motor-driven arm contact pairs with the rest of the robot.
+    equipment: team equipment on the field that isn't part of the robot, such as a push
+        frame the robot leaves at a model (SIM-12): name -> (TDL file, Mechanism or
+        Assembly, (x mm, y mm, heading deg)). Each is a free body whose FieldState body is
+        ``<name>`` with kind "equipment", so the No Equipment Constraint sees it.
+    team_pieces: team-built scoring pieces (SIM-13): slot -> (file in the project's pieces
+        folder, (x, y, heading)), placed like a mission model. The body is ``piece:<slot>``
+        with kind "team-piece".
+    watch: log a "condition" event whenever a watched scoring condition of the environment
+        changes, and a "home" event whenever the robot comes home or leaves (``watch``).
     sleep: let bodies at rest sleep, so a field of resting models costs little. MuJoCo
         wakes a sleeping body when something touches it. Results with sleep differ a
         little from results without it, so the setting is fixed per world and
@@ -285,6 +362,10 @@ class FieldWorld(MujocoWorld):
         mat: Mat | str | Path | None = None,
         fold_idle: bool = True,
         sleep: bool = True,
+        split: bool = True,
+        equipment: dict | None = None,
+        team_pieces: dict | None = None,
+        watch: bool = True,
     ):
         self.field = (
             environment
@@ -296,6 +377,7 @@ class FieldWorld(MujocoWorld):
         self.changes = changes or RandomChanges()
         self.fold_idle = bool(fold_idle)
         self.sleep = bool(sleep)
+        self.split = bool(split)
         mat_w, mat_h = self.field.mat_size_mm
         self.start = start or (mat_w / 2, mat_h / 2, 0.0)
         self.env = Environment(None)
@@ -306,9 +388,20 @@ class FieldWorld(MujocoWorld):
         self.seed = int(seed)
         self._loaded: dict[Path, tuple] = {}  # model file -> (assembly, mechanism)
         self._model_parts: dict[tuple, tuple[Owner, object]] = {}
+        self._extras = [
+            (str(name), "equipment", src, tuple(at))
+            for name, (src, at) in (equipment or {}).items()
+        ] + [
+            (f"piece:{slot}", "team-piece", src, tuple(at))
+            for slot, (src, at) in (team_pieces or {}).items()
+        ]
+        self._removed: dict[str, np.ndarray] = {}
+        self._watcher = None
+        self._watch_every = 25
         self._set_robot_owner(_to_mechanism(robot))
         self._owners = [self._robot] + self._field_owners()
         self._compile(find_overlaps=True)
+        self.watch(watch)
         self.reset(seed)
 
     # --- building -------------------------------------------------------------------------
@@ -318,7 +411,7 @@ class FieldWorld(MujocoWorld):
         self.asm = mech.asm
         self.n = len(mech.bodies)
         self._x0 = np.tile(np.eye(4), (self.n, 1, 1))
-        robot = Owner("robot", self.asm, mech, {}, "")
+        robot = Owner("robot", self.asm, mech, {}, "", kind="robot")
         robot.center = _footprint(self.asm, mech)
         real = self.base
         opts = BuildOptions(
@@ -331,10 +424,40 @@ class FieldWorld(MujocoWorld):
             hull=ROBOT,
             hull_friction=real.friction["plastic-plastic"],
             fold_idle=self.fold_idle,
+            split=self.split,
+            shapes=assembly_shapes(self.asm),
         )
         part = mechanism_xml(self.asm, mech, real, opts)
         robot.names = part.names
+        robot.names["arm_pairs"] = self._arm_pairs(part) if self.split else []
         self._robot, self._robot_part = robot, part
+
+    def _arm_pairs(self, part) -> list[tuple[str, str]]:
+        """Geom name pairs between the robot's motor-driven arms and the rest of the robot
+        (``collision.arm_pairs``), found on a model of the robot alone."""
+        import mujoco
+
+        names = part.names
+        xml = "\n".join(
+            [
+                '<mujoco model="robot-sweep">',
+                '  <default><geom contype="0" conaffinity="0"/></default>',
+                "  <asset>",
+                *part.assets,
+                "  </asset>",
+                "  <worldbody>",
+                *part.body,
+                "  </worldbody>",
+                "</mujoco>",
+            ]
+        )
+        model = mujoco.MjModel.from_xml_string(xml)
+        geoms = [model.geom(n).id for _g, n in names["hull_geoms"]]
+        wheels = [model.geom(n).id for n in list(names["tires"]) + names["balls"]]
+        motors = [jn for jn, _s in names["motors"].values()]
+        couplings = [(f"j{ga}", f"j{gb}") for _k, _e, _t, ga, gb, *_ in names["meshes"]]
+        found = arm_pairs(model, motors, couplings, geoms, wheels)
+        return [(model.geom(a).name, model.geom(b).name) for a, b in found]
 
     def _field_owners(self) -> list[Owner]:
         """One owner per placement, each with its MJCF part. Model files and parts are
@@ -352,12 +475,42 @@ class FieldWorld(MujocoWorld):
                 asm, mech = self._loaded[pl.file]
                 mech = moving_only(mech, pl.joints)
                 o = Owner(pl.name, asm, mech, {}, f"m{k}_", pl.mount, pl.at)
+                o.kind = "piece" if pl.mount == "loose" else "model"
                 o.center = np.array([0.0, 0.0, _footprint(asm, mech)[2]])  # TDL origin
-                part = mechanism_xml(asm, mech, self.base, self._mount_xml(o))
+                shapes = assembly_shapes(asm)
+                for mid in pl.ids:
+                    shapes.update(read_collision(self.field.model_physics(mid).get("collision")))
+                part = mechanism_xml(asm, mech, self.base, self._mount_xml(o, shapes))
                 o.names = part.names
+                springs = {}
+                for mid in pl.ids:
+                    springs.update(self.field.model_physics(mid).get("springs") or {})
+                o.names["springs"] = add_springs(o, part, springs)
                 self._model_parts[key] = (o, part)
             o, part = self._model_parts[key]
             o.at = pl.at
+            owners.append(o)
+            parts.append(part)
+        for k, (name, kind, src, at) in enumerate(self._extras):
+            key = ("extra", name, str(src) if isinstance(src, (str, Path)) else id(src))
+            if key not in self._model_parts:
+                if isinstance(src, (str, Path)):
+                    if Path(src) not in self._loaded:
+                        asm = load(src)
+                        self._loaded[Path(src)] = (asm, analyze(asm))
+                    asm, mech = self._loaded[Path(src)]
+                else:
+                    mech = _to_mechanism(src)
+                    asm = mech.asm
+                mech = moving_only(mech, [])  # equipment moves as one rigid piece
+                o = Owner(name, asm, mech, {}, f"e{k}_", "loose", at, kind=kind)
+                o.center = np.array([0.0, 0.0, _footprint(asm, mech)[2]])
+                part = mechanism_xml(asm, mech, self.base, self._mount_xml(o, assembly_shapes(asm)))
+                o.names = part.names
+                o.names["springs"] = []
+                self._model_parts[key] = (o, part)
+            o, part = self._model_parts[key]
+            o.at = at
             owners.append(o)
             parts.append(part)
         self._field_parts = parts
@@ -379,6 +532,22 @@ class FieldWorld(MujocoWorld):
         self.names = self._owners[0].names
         self._adapter = None
         self._index()
+        self._tracker = EventTracker(self)
+        self._mech = ModelMechanics(self)
+        self._geom_class = (self.model.geom_contype.copy(), self.model.geom_conaffinity.copy())
+        # The driven gear's joint of each robot gear mesh, for the backlash jerk (SIM-49).
+        mesh_dofs = []
+        for k, _en, _tn, _ga, gb, *_ in self._owners[0].names["meshes"]:
+            j = self.model.joint(f"j{gb}").id
+            mesh_dofs.append((k, int(self.model.jnt_dofadr[j])))
+        self._mesh_k = [k for k, _ in mesh_dofs]
+        self._mesh_dofs = np.array([a for _, a in mesh_dofs], int)
+        self._peaks()
+        m = self.model
+        self._owner_joints = {
+            o.name: [j for j in range(m.njnt) if m.joint(j).name.startswith(o.prefix)]
+            for o in self._owners[1:]
+        }
 
     def _root_pose(self, o: Owner, at: tuple[float, float, float]):
         """Root body position and quaternion that put the owner's ``center`` at ``at``."""
@@ -386,13 +555,13 @@ class FieldWorld(MujocoWorld):
         pos = np.array([at[0] / 1000, at[1] / 1000, 0.0]) - r @ o.center
         return pos, _quat_z(at[2])
 
-    def _mount_xml(self, o: Owner) -> BuildOptions:
+    def _mount_xml(self, o: Owner, shapes: dict | None = None) -> BuildOptions:
         pos, quat = self._root_pose(o, o.at)
         # dual-lock: the root has no joint, so it is welded to the world. SIM-8 changes this
         # to a free joint plus a weld equality that lets go above a force limit.
         return BuildOptions(
             prefix=o.prefix,
-            free=o.mount == "loose",
+            free=o.mount in FREE_MOUNTS,
             root_pos=_fmt(pos),
             root_quat=_fmt(quat),
             hulls=True,
@@ -401,9 +570,11 @@ class FieldWorld(MujocoWorld):
             switchable_lash=True,
             actuators=False,
             named=True,
-            hull=FIELD,
+            hull=HELD if o.mount in HELD_MOUNTS else FIELD,
             hull_friction=self.base.friction["plastic-plastic"],
             fold_idle=self.fold_idle,
+            split=self.split,
+            shapes=shapes,
         )
 
     def _new_data(self, model, offsets: dict | None = None):
@@ -419,15 +590,18 @@ class FieldWorld(MujocoWorld):
         for o in self._owners[1:]:
             dx, dy, dh = (offsets or {}).get(o.name, (0.0, 0.0, 0.0))
             poses[o.name] = self._root_pose(o, (o.at[0] + dx, o.at[1] + dy, o.at[2] + dh))
-            if o.mount != "loose":
+            if o.mount not in FREE_MOUNTS:
                 root = model.body(f"{o.prefix}b{o.mech.ground}").id
                 model.body_pos[root], model.body_quat[root] = poses[o.name]
         data = mujoco.MjData(model)
         for o in self._owners[1:]:
-            if o.mount == "loose":
+            if o.mount in FREE_MOUNTS:
                 pos, quat = poses[o.name]
                 adr = model.jnt_qposadr[model.joint(f"{o.prefix}root").id]
-                data.qpos[adr : adr + 3] = pos + [0, 0, 0.0002]
+                # A loose piece starts 0.2 mm above the mat and drops onto it. A held model
+                # doesn't touch the mat, so it stays where it is put.
+                lift = 0.0002 if o.mount == "loose" else 0.0
+                data.qpos[adr : adr + 3] = pos + [0, 0, lift]
                 data.qpos[adr + 3 : adr + 7] = quat
         return data
 
@@ -445,8 +619,14 @@ class FieldWorld(MujocoWorld):
             lines += ["  <asset>"] + ["    " + a for a in assets] + ["  </asset>"]
         lines += self._world_xml(parts)
         lines += self._contact_xml(exclude)
+        # A held model's weld. ``ModelMechanics.reset`` sets its anchor and pose.
+        holds = [
+            f'<weld name="{o.prefix}lock" body1="{o.prefix}b{o.mech.ground}" {WELD}/>'
+            for o in self._owners[1:]
+            if o.mount in HELD_MOUNTS
+        ]
         for tag, items in (
-            ("equality", [e for p in parts for e in p.equalities]),
+            ("equality", [e for p in parts for e in p.equalities] + holds),
             ("tendon", [e for p in parts for e in p.tendons]),
             ("actuator", [e for p in parts for e in p.actuators]),
         ):
@@ -492,10 +672,18 @@ class FieldWorld(MujocoWorld):
         """Explicit pairs for tires and casters on plastic, and excluded body pairs."""
         real = self.base
         field_geoms = list(self.WALLS) + [
-            gname for o in self._owners[1:] for gname in o.names["hulls"].values()
+            gname for o in self._owners[1:] for _g, gname in o.names["hull_geoms"]
         ]
         robot = self._owners[0].names
         pairs = []
+        # A motor-driven arm against the rest of the robot, which MuJoCo skips otherwise.
+        mu = real.friction["plastic-plastic"]
+        for a, b in robot.get("arm_pairs", []):
+            pairs.append(
+                f'<pair geom1="{a}" geom2="{b}" condim="3" '
+                f'friction="{mu} {mu} 0.005 0.0001 0.0001" '
+                f'solref="{HARD_SOLREF}" solimp="{HARD_SOLIMP}"/>'
+            )
         for gname in list(robot["tires"]) + robot["balls"]:
             for other in field_geoms:
                 mu = real.friction[_pair_material(gname in robot["tires"], other in self.WALLS)]
@@ -565,10 +753,10 @@ class FieldWorld(MujocoWorld):
         self._tires = {m.geom(g).id: iid for g, iid in names["tires"].items()}
         self._tire_size0 = {gid: m.geom_size[gid].copy() for gid in self._tires}
         self._balls = [m.geom(g).id for g in names["balls"]]
-        self._robot_hulls = [m.geom(g).id for g in names["hulls"].values()]
+        self._robot_hulls = [m.geom(g).id for _g, g in names["hull_geoms"]]
         field_ids = [m.geom(w).id for w in self.WALLS]
         for o in self._owners[1:]:
-            field_ids += [m.geom(g).id for g in o.names["hulls"].values()]
+            field_ids += [m.geom(g).id for _g, g in o.names["hull_geoms"]]
         self._field_geoms = field_ids
         self._floor = m.geom("floor").id
         robot_geoms = set(self._tires) | set(self._balls) | set(self._robot_hulls)
@@ -608,6 +796,7 @@ class FieldWorld(MujocoWorld):
                 rng.uniform(-1, 1, 3) * [ch.model_xy_mm, ch.model_xy_mm, ch.model_heading_deg]
             ).tolist()
             for o in self._owners[1:]
+            if o.kind in ("model", "piece")
         }
         tire_ids = sorted(set(self._tires.values()))
         weak = int(rng.integers(len(tire_ids))) if tire_ids else 0
@@ -683,6 +872,7 @@ class FieldWorld(MujocoWorld):
             if iid is not None:
                 mu *= r.tire(iid) / self.base.tire_mu
             m.pair_friction[i, :2] = mu
+        set_tooth_bounce(m, r.gear_restitution)
         for k, eq, tendon in self._lash:
             self._set_lash(eq, tendon, r.lash(k))
         for eq, tendon in self._model_lash:
@@ -744,9 +934,17 @@ class FieldWorld(MujocoWorld):
         dx, dy, dh = self._drawn["start_offset"]
         sx, sy, sh = self.start
         self.place_robot((sx + dx, sy + dy, sh + dh))
+        self._removed = {}
+        self.model.geom_contype[:], self.model.geom_conaffinity[:] = self._geom_class
+        self._mech.reset()
         self.time = 0.0
+        self._ticks = 0
+        self._home = None
         self.peak_overlap = 0.0
         self._events: list[dict] = []
+        self._refs: dict = {}
+        self._tracker.reset()
+        self._peaks()
         # Where every body is after the referee setup, for "in its starting position".
         self.start_xpos = self.data.xpos.copy()
         self.start_xmat = self.data.xmat.copy()
@@ -774,13 +972,14 @@ class FieldWorld(MujocoWorld):
 
         same = shape(new) == shape(self.field)
         self.field = new
+        self.watch(self._watch_on, self._watch_every)
         if not same:
             self._owners = [self._robot] + self._field_owners()
             self._compile(find_overlaps=True)
             return
         import mujoco
 
-        for o, pl in zip(self._owners[1:], new.models, strict=True):
+        for o, pl in zip(self._owners[1 : 1 + len(new.models)], new.models, strict=True):
             o.at = pl.at
         # The models moved, so check again which of them touch where they now stand.
         parts = [self._robot_part, *self._field_parts]
@@ -844,8 +1043,9 @@ class FieldWorld(MujocoWorld):
         roots = {
             o.name: (m.body_pos[o.root].copy(), m.body_quat[o.root].copy())
             for o in self._owners[1:]
-            if o.mount != "loose"
+            if o.mount not in FREE_MOUNTS
         }
+        holds = self._mech.save()
         start = {
             m.body(b).name: (self.start_xpos[b].copy(), self.start_xmat[b].copy())
             for b in range(m.nbody)
@@ -872,6 +1072,7 @@ class FieldWorld(MujocoWorld):
             qa, da = m.jnt_qposadr[j], m.jnt_dofadr[j]
             d.qpos[qa : qa + len(qp)] = qp
             d.qvel[da : da + len(qv)] = qv
+        self._mech.load(holds)
         mujoco.mj_forward(m, d)
         self.start_xpos = d.xpos.copy()
         self.start_xmat = d.xmat.copy()
@@ -900,18 +1101,55 @@ class FieldWorld(MujocoWorld):
 
     # --- stepping -------------------------------------------------------------------------
 
+    def step(self, dt: float, refs: dict[str, tuple[float, float]]) -> None:
+        """Advance dt seconds, as ``MujocoWorld.step``. The motor references are kept for
+        the snag check."""
+        self._refs = refs
+        super().step(dt, refs)
+
     def _after_tick(self) -> None:
-        """Read the contacts once per hub tick. ``peak_overlap`` is the deepest overlap
-        between the robot and the field at the end of any tick, so an overlap that comes
-        and goes within one 10 ms tick isn't seen."""
-        n = self.data.ncon
-        if n:
-            c = self.data.contact
-            g1, g2 = c.geom1[:n], c.geom2[:n]
-            rob, fld = self._is_robot, self._is_field
-            hit = (rob[g1] & fld[g2]) | (fld[g1] & rob[g2])
-            if hit.any():
-                self.peak_overlap = max(self.peak_overlap, float(-c.dist[:n][hit].min()))
+        """Read the contacts once per hub tick, for the events of ``physics.fieldevents``.
+        ``peak_overlap`` is the deepest overlap between the robot and the field at the end
+        of any tick, so an overlap that comes and goes within one 10 ms tick isn't seen."""
+        self._mech.tick()
+        self._tracker.tick()
+        if self._removed:
+            self._removed_pins()
+        self._ticks += 1
+        if self._ticks % self._watch_every == 0:
+            self._watch_tick()
+
+    def _substep(self) -> None:
+        import mujoco
+
+        mech = self._mech
+        if mech.detents:
+            mech.before_step()
+        mujoco.mj_step(self.model, self.data)
+        if mech.holds:
+            mech.after_step()
+        self._tracker.substep()
+        d = self.data
+        if len(self._mesh_dofs):
+            np.maximum(self._mesh_peak, np.abs(d.qacc[self._mesh_dofs]), out=self._mesh_peak)
+        # The root's speed change over the last HUB_WINDOW substeps: a tooth impact lasts a
+        # few ms, so one substep's change depends on where the impact falls between steps.
+        k = self._hub_k % HUB_WINDOW
+        v = d.qvel[self._root_v : self._root_v + 3]
+        if self._hub_k >= HUB_WINDOW:
+            dv = v - self._hub_v[k]
+            a = math.sqrt(float(dv @ dv)) / (HUB_WINDOW * self.model.opt.timestep)
+            if a > self._hub_peak:
+                self._hub_peak = a
+        self._hub_v[k] = v
+        self._hub_k += 1
+
+    def _peaks(self) -> None:
+        """Clear the backlash jerk peaks that ``state()["jerk"]`` reports."""
+        self._mesh_peak = np.zeros(len(self._mesh_dofs))
+        self._hub_peak = 0.0
+        self._hub_v = np.zeros((HUB_WINDOW, 3))
+        self._hub_k = 0
 
     def awake_data(self):
         """The data with everything worked out as if no body slept, for reading the state.
@@ -1077,7 +1315,17 @@ class FieldWorld(MujocoWorld):
         hub: yaw, pitch, roll and tilt in degrees. tipped: tilt past 45 degrees.
         areas: for the robot and each model or piece, "inside", "partly" or "outside"
             for each area of the environment.
-        contacts, events: empty until the contact report of SIM-31 and SIM-47.
+        contacts: each robot contact with the field going on now, with ``bodies`` (robot
+            part, field body), ``model``, ``since_s`` and ``peak_force_n`` (SIM-31).
+        stuck: the robot is stuck now (``physics.fieldevents``).
+        owners: for each mission model and piece, its ``kind`` and how far its root moved
+            (mm) and turned (degrees) from where the reset put it.
+        home: the home section holding the robot and everything it touches, or None.
+        jerk: the backlash jerk since the reset (SIM-49): ``hub_peak_mps2``, the largest
+            acceleration of the robot's root body averaged over 5 ms, and ``meshes``,
+            the largest angular acceleration (rad/s^2) of the driven gear of each robot
+            gear mesh, by mesh index.
+        events: the events not yet taken with ``events``.
         """
         d = self.data
         bodies = {"robot": self._body_pose(self._owners[0].root)}
@@ -1098,33 +1346,302 @@ class FieldWorld(MujocoWorld):
         hub = self.hub_angles()
         areas = {}
         for o in self._owners:
-            xy = self._outline_xy(o)
-            areas[o.name] = {a: area_relation(xy, poly) for a, poly in self.field.areas.items()}
+            xy = outline(self._outline_xy(o))
+            areas[o.name] = {
+                a: area_relation(xy, poly, True) for a, poly in self.field.areas.items()
+            }
         return {
             "time": self.time,
             "bodies": bodies,
             "joints": joints,
             "hub": hub,
             "tipped": hub["tilt_deg"] > TIP_DEG,
+            "stuck": self._tracker.stuck,
             "areas": areas,
-            "contacts": [],
+            "contacts": [
+                {
+                    "bodies": list(e["bodies"]),
+                    "model": e["model"],
+                    "since_s": e["time_s"],
+                    "peak_force_n": e["peak_force_n"],
+                }
+                for e in self._tracker.open.values()
+            ],
+            "owners": self._owner_moves(),
+            "home": self.robot_home(),
+            "jerk": {
+                "hub_peak_mps2": float(self._hub_peak),
+                "meshes": {k: float(v) for k, v in zip(self._mesh_k, self._mesh_peak, strict=True)},
+            },
             "events": list(self._events),
             "peak_overlap_mm": self.peak_overlap * 1000,
         }
 
-    def events(self) -> list[dict]:
-        """Events since the last call. Contact, stuck and tip events (SIM-47) go here."""
+    def _owner_moves(self) -> dict:
+        d = self.data
+        out = {}
+        for o in self._owners[1:]:
+            b = o.root
+            moved = float(np.linalg.norm(d.xpos[b] - self.start_xpos[b])) * 1000
+            r = self.start_xmat[b].reshape(3, 3).T @ d.xmat[b].reshape(3, 3)
+            turned = math.degrees(math.acos(max(-1.0, min(1.0, (np.trace(r) - 1) / 2))))
+            out[o.name] = {"kind": o.kind, "moved_mm": moved, "turned_deg": turned}
+        return out
+
+    def events(self, flush: bool = False) -> list[dict]:
+        """Events since the last call, as plain dicts (``physics.fieldevents`` lists the
+        kinds and keys). A contact is logged when it ends. ``flush`` logs the contacts still
+        going on as if they ended now, for the end of a run."""
+        if flush:
+            self._tracker.flush()
         out, self._events = self._events, []
         return out
 
-    def field_state(self):
-        """The field now as a ``technik.environment.state.FieldState``, with the body and
-        joint names of environment.yaml, for scoring (``physics.fieldstate``)."""
+    def _state_adapter(self):
         from technik.physics.fieldstate import FieldStateAdapter
 
-        if getattr(self, "_adapter", None) is None:
+        if getattr(self, "_adapter", None) is None or self._adapter.robot is not self._owners[0]:
             self._adapter = FieldStateAdapter(self)
-        return self._adapter.state()
+        return self._adapter
+
+    def field_state(self):
+        """The field now as a ``technik.environment.state.FieldState``, with the body and
+        joint names of environment.yaml, for scoring (``physics.fieldstate``). It works out
+        every body, area and contact, which takes 0.1 s or more on a full field;
+        ``robot_boxes`` and ``robot_areas`` are the fast calls for the robot alone."""
+        return self._state_adapter().state()
+
+    def robot_boxes(self) -> list:
+        """The robot's box, then the box of every mission model body, piece or piece of
+        equipment touching it, as ``technik.environment.geometry.Box`` items in mat
+        coordinates, for the home and launch rules (``rules.home_status``). It reads only
+        the robot and its contacts, so it is cheap enough for every tick."""
+        return self._state_adapter().robot_boxes()
+
+    def robot_areas(self, areas: list[str] | None = None) -> dict[str, str]:
+        """For each area of the environment, or each one named: "completely", "partly" or
+        "outside", for the robot together with everything it touches."""
+        return self._state_adapter().robot_areas(areas)
+
+    def robot_home(self) -> str | None:
+        """The home section that holds the robot and everything it touches completely
+        (SIM-33), or None."""
+        homes = [h for h in self.field.env.homes() if h in self.field.areas]
+        rel = self.robot_areas(homes)
+        return next((h for h in homes if rel.get(h) == "completely"), None)
+
+    # --- watched conditions and home ------------------------------------------------------
+
+    def watch(self, on: bool = True, every_ticks: int = 25) -> None:
+        """Check the environment's watched scoring conditions ("at any time" conditions,
+        ``scoring.watched``) and the robot's home section every ``every_ticks`` hub ticks.
+        A "condition" event (``key``, ``value``) is logged whenever a condition becomes true
+        or false again, and a "home" event (``key`` the home section, ``value``) whenever
+        the robot comes home or leaves (SIM-32, SIM-33). A condition check works out a whole
+        FieldState, so ``every_ticks`` trades speed against missing a condition that holds
+        for a shorter time. ``on=False`` stops both."""
+        from technik.environment.scoring import Watcher, watched
+
+        env = self.field.env
+        self._watch_on = bool(on)
+        self._watch_every = max(1, int(every_ticks))
+        self._watcher = Watcher(env, self.field.setup) if on and watched(env) else None
+        self._watch_home = bool(on and env.homes())
+
+    def _watch_tick(self) -> None:
+        if self._watch_home:
+            home = self.robot_home()
+            if home != self._home:
+                t = float(self.time)
+                if self._home is not None:
+                    self._events.append(
+                        {"kind": "home", "time_s": t, "key": self._home, "value": False}
+                    )
+                if home is not None:
+                    self._events.append({"kind": "home", "time_s": t, "key": home, "value": True})
+                self._home = home
+        if self._watcher is not None:
+            for e in self._watcher.observe(self.field_state()):
+                self._events.append(
+                    {"kind": "condition", "time_s": e.time_s, "key": e.key, "value": e.value}
+                )
+
+    # --- moving and removing field bodies -------------------------------------------------
+
+    def _owner(self, name: str) -> Owner:
+        o = next((o for o in self._owners[1:] if o.name == name), None)
+        if o is not None:
+            return o
+        model = name.split(".", 1)[0]
+        o = next((o for o in self._owners[1:] if o.name == model), None)
+        if o is None:
+            known = ", ".join(self.owner_names()[1:])
+            raise KeyError(f"'{name}' isn't on the field. Use one of {known}.")
+        names = {b.name for b in self._state_adapter().bodies if b.owner is o}
+        if names - {name}:
+            others = ", ".join(sorted(names - {name}))
+            raise ValueError(
+                f"'{name}' is part of the model '{o.name}', which moves as one piece with "
+                f"{others}. To move it on its own, give it its own model entry in "
+                "environment.yaml with mount: loose."
+            )
+        return o
+
+    def _free_adr(self, o: Owner) -> tuple[int, int]:
+        j = self.model.joint(f"{o.prefix}root").id
+        return int(self.model.jnt_qposadr[j]), int(self.model.jnt_dofadr[j])
+
+    def move_body(self, name: str, pose: tuple[float, float, float], start: bool = True) -> None:
+        """Move a mission model, piece or piece of equipment to pose (x mm, y mm, heading
+        deg) in the terms of its ``at``, at rest, as a referee setup does. ``name`` is a
+        model id, a piece's name, or a body name that is the whole of its model. A model
+        held by Dual Lock or a dock is held again where it now stands. With ``start``, the
+        new pose is also its start pose, for "at its start position" checks."""
+        import mujoco
+
+        o = self._owner(name)
+        m, d = self.model, self.data
+        pos, quat = self._root_pose(o, pose)
+        if o.mount in FREE_MOUNTS:
+            q, _v = self._free_adr(o)
+            d.qpos[q : q + 3] = pos + [0, 0, 0.0002 if o.mount == "loose" else 0.0]
+            d.qpos[q + 3 : q + 7] = quat
+            for j in self._owner_joints[o.name]:
+                n = 6 if m.jnt_type[j] == mujoco.mjtJoint.mjJNT_FREE else 1
+                d.qvel[m.jnt_dofadr[j] : m.jnt_dofadr[j] + n] = 0.0
+        else:
+            m.body_pos[o.root], m.body_quat[o.root] = pos, quat
+        self._fresh_data()
+        hold = next((h for h in self._mech.holds if h.owner is o), None)
+        if hold is not None and hold.active:
+            self._mech.anchor(hold)
+            mujoco.mj_forward(m, self.data)
+        if start:
+            for b in o.bodies.values():
+                self.start_xpos[b] = self.data.xpos[b]
+                self.start_xmat[b] = self.data.xmat[b]
+
+    def remove_body(self, name: str) -> None:
+        """Take a mission model, piece or piece of equipment off the field, as the referee
+        does with pieces after an interruption. It stops touching anything, a free one is
+        parked 1 m under the table, and FieldStates leave it out. ``reset`` puts it back."""
+        o = self._owner(name)
+        m = self.model
+        gids = [m.geom(g).id for _g, g in o.names["hull_geoms"]]
+        m.geom_contype[gids] = 0
+        m.geom_conaffinity[gids] = 0
+        hold = next((h for h in self._mech.holds if h.owner is o), None)
+        if hold is not None:
+            self.data.eq_active[hold.eq] = 0
+            hold.active = False
+        park = np.zeros(7)
+        if o.mount in FREE_MOUNTS:
+            q, _v = self._free_adr(o)
+            park = self.data.qpos[q : q + 7].copy()
+            park[2] = -1.0
+        self._removed[o.name] = park
+        self._fresh_data()
+
+    def removed_bodies(self) -> list[str]:
+        """The models and pieces ``remove_body`` took off the field since the last reset."""
+        return list(self._removed)
+
+    def _removed_pins(self) -> None:
+        d = self.data
+        for name, park in self._removed.items():
+            o = self._owner(name)
+            if o.mount in FREE_MOUNTS:
+                q, v = self._free_adr(o)
+                d.qpos[q : q + 7] = park
+                d.qvel[v : v + 6] = 0.0
+
+    def _fresh_data(self) -> None:
+        """A new MjData with this one's state, so bodies welded to the world that were moved
+        in the model, and sleeping bodies, are worked out again."""
+        import mujoco
+
+        m, old = self.model, self.data
+        d = mujoco.MjData(m)
+        d.time = old.time
+        d.qpos[:], d.qvel[:], d.act[:] = old.qpos, old.qvel, old.act
+        d.qfrc_applied[:], d.xfrc_applied[:] = old.qfrc_applied, old.xfrc_applied
+        d.eq_active[:] = old.eq_active
+        d.ctrl[:] = old.ctrl
+        if m.nmocap:
+            d.mocap_pos[:], d.mocap_quat[:] = old.mocap_pos, old.mocap_quat
+        self.data = d
+        self._removed_pins()
+        mujoco.mj_forward(m, d)
+
+    # --- field state between runs (SIM-37) ------------------------------------------------
+
+    def export_state(self) -> dict:
+        """The field as plain data, for ``import_state`` in this world or another one built
+        from the same environment and match setup: every mission model's, piece's and
+        equipment's joint positions and speeds, where the fixed ones stand, which holds
+        still hold, which bodies were removed, and the start poses. The robot isn't in it."""
+        m, d = self.model, self.data
+        bodies = {}
+        for o in self._owners[1:]:
+            joints = {}
+            for j in self._owner_joints[o.name]:
+                name = m.joint(j).name[len(o.prefix) :]
+                nq = {0: 7, 1: 4}.get(int(m.jnt_type[j]), 1)
+                nv = {0: 6, 1: 3}.get(int(m.jnt_type[j]), 1)
+                qa, da = m.jnt_qposadr[j], m.jnt_dofadr[j]
+                joints[name] = {
+                    "qpos": [float(v) for v in d.qpos[qa : qa + nq]],
+                    "qvel": [float(v) for v in d.qvel[da : da + nv]],
+                }
+            bodies[o.name] = {
+                "joints": joints,
+                "root": [float(v) for v in np.r_[m.body_pos[o.root], m.body_quat[o.root]]],
+                "start": {
+                    str(g): [float(v) for v in np.r_[self.start_xpos[b], self.start_xmat[b]]]
+                    for g, b in o.bodies.items()
+                },
+                "removed": o.name in self._removed,
+            }
+        return {"format": 1, "bodies": bodies, "holds": self._mech.export()}
+
+    def import_state(self, state: dict) -> None:
+        """Put the field as ``export_state`` gave it, keeping the robot where it is. Models
+        the state doesn't name stay as they are."""
+        import mujoco
+
+        if int(state.get("format", 1)) != 1:
+            raise ValueError("This field state is from a newer version of the app.")
+        m, d = self.model, self.data
+        names = {o.name: o for o in self._owners[1:]}
+        for name, b in state.get("bodies", {}).items():
+            o = names.get(name)
+            if o is None:
+                continue
+            if o.mount not in FREE_MOUNTS:
+                root = np.asarray(b["root"], float)
+                m.body_pos[o.root], m.body_quat[o.root] = root[:3], root[3:]
+            for jname, jv in b.get("joints", {}).items():
+                try:
+                    j = m.joint(o.prefix + jname).id
+                except KeyError:
+                    continue
+                qa, da = m.jnt_qposadr[j], m.jnt_dofadr[j]
+                d.qpos[qa : qa + len(jv["qpos"])] = jv["qpos"]
+                d.qvel[da : da + len(jv["qvel"])] = jv["qvel"]
+        self._fresh_data()
+        self._mech.restore(state.get("holds", {}))
+        mujoco.mj_forward(m, self.data)
+        for name, b in state.get("bodies", {}).items():
+            o = names.get(name)
+            if o is None:
+                continue
+            for g, v in b.get("start", {}).items():
+                body = o.bodies.get(int(g))
+                if body is not None:
+                    self.start_xpos[body] = v[:3]
+                    self.start_xmat[body] = v[3:]
+            if b.get("removed") and o.name not in self._removed:
+                self.remove_body(o.name)
 
     def field_events(self) -> list:
         """``events`` as ``technik.environment.state.FieldEvent`` items."""

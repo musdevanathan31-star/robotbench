@@ -1,0 +1,144 @@
+tdl: 0.1
+name: Advanced Driving Base with the test basket
+
+# The Advanced Driving Base of examples/spike/advanced-driving-base/robot.tdl.yaml
+# with the test basket of tests/data/models/test-basket.tdl.yaml on its front
+# motor (port D). The two red pins in the magenta front frame are pushed in from
+# the front, as the lift arm's instructions have them, so they hold the basket's
+# black frame. Everything else is robot.tdl.yaml unchanged.
+
+imports:
+  front: ../../../examples/spike/advanced-driving-base/front.tdl.yaml
+  right: ../../../examples/spike/advanced-driving-base/right.tdl.yaml
+  left: ../../../examples/spike/advanced-driving-base/left.tdl.yaml
+  rear: ../../../examples/spike/advanced-driving-base/rear.tdl.yaml
+  basket: ../models/test-basket.tdl.yaml
+
+parts:
+  hub: {part: spike-hub}
+  front_frame: {part: frame-7x11, color: magenta}
+  front_frame_pin_1: {part: pin-3-bush, color: red}
+  front_frame_pin_2: {part: pin-3-bush, color: red}
+  right_corner_axle: {part: axle-5, color: reddish-brown}
+  left_corner_axle: {part: axle-5, color: reddish-brown}
+  right_bush: {part: bush, color: light-bluish-gray}
+  left_bush: {part: bush, color: light-bluish-gray}
+  bottom_frame_a: {part: frame-5x7, color: black}
+  bottom_frame_b: {part: frame-5x7, color: black}
+  bottom_conn: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  bottom_pin_a1: {part: pin-friction, color: black}
+  bottom_pin_a2: {part: pin-friction, color: black}
+  bottom_pin_b1: {part: pin-friction, color: black}
+  bottom_pin_b2: {part: pin-friction, color: black}
+
+anchor: front/frame
+
+connect:
+  # step 1 (page 4): the front part from book 1
+  - {use: front, as: front, step: true}
+
+  # steps 2 to 5 (pages 5 to 8) plug the cables into the hub
+  - {step: true}
+  - {step: true}
+  - {step: true}
+  - {step: true}
+
+  # step 6 (page 9): the book 2 wheel side goes on three pins at the left end
+  # of the front frame
+  - {use: right, as: right, step: true}
+  - {insert: front/pin_c15.b, into: right/motor.left[1]}
+  - {insert: front/pin_c13.b, into: right/motor.left[2]}
+  - {insert: front/pin_d3.b, into: right/motor.left[7]}
+
+  # step 7 (page 10): the book 3 wheel side goes on three pins at the right end
+  - {use: left, as: left, step: true}
+  - {insert: front/pin_c1.b, into: left/motor.right[1]}
+  - {insert: front/pin_c3.b, into: left/motor.right[2]}
+  - {insert: front/pin_b3.b, into: left/motor.right[7]}
+
+  # step 8 (page 11): the hub sits on the front and middle pins on top of each
+  # side motor. The back pins stay free for the magenta frame in step 12.
+  - {mount: hub.bottom[1], on: left/pin_left_front.b, step: true}
+  - {mount: hub.bottom[4], on: left/pin_left_mid.b}
+  - {mount: hub.bottom[9], on: right/pin_side_front.b}
+  - {mount: hub.bottom[12], on: right/pin_side_mid.b}
+
+  # step 9 (page 12): the rear part from book 4. Its gray cross blocks go on
+  # the free ends of the blue pins in the side frames, and the black axles at
+  # the top of its posts go into the bottom row of holes in the hub's back.
+  # The rear file places its own anchor, so the pose puts it behind the hub.
+  - {use: rear, as: rear, pose: {pos: [-9, 0, 0], rot: [0, 180, -90]}, step: true}
+  - {insert: rear/frame_axle_pin_out.axle, into: hub.left[3], at: 1.5}
+  - {insert: rear/frame_axle_pin_tail.axle, into: hub.left[8], at: 1.5}
+  - {mount: rear/bracket_out_block.hole[1], on: left/pin_frame_a.c}
+  - {mount: rear/bracket_out_block.hole[4], on: left/pin_frame_b.c}
+  - {mount: rear/bracket_tail_block.hole[1], on: right/frame_pin_2.c}
+  - {mount: rear/bracket_tail_block.hole[4], on: right/frame_pin_1.c}
+
+  # step 10 (page 13): the gray bush pins in the side frames are pushed into
+  # the side holes of the rear part's magenta frame
+  - {insert: right/frame_bush_pin.b, into: rear/top_frame.hole[4], step: true}
+  - {insert: left/corner_post.b, into: rear/top_frame.hole[29]}
+
+  # step 11 (page 14): two red bush pins in a long side of the magenta frame,
+  # pushed in from the front as lift arm step 22 has them
+  - {insert: front_frame_pin_1.a, into: front_frame.hole[13], step: true}
+  - {insert: front_frame_pin_2.a, into: front_frame.hole[21]}
+
+  # step 12 (page 15): the magenta frame goes on the four pins of the front
+  # part's magenta posts and on the back pins of both side motors
+  - {mount: front_frame.hole[7], on: front/right_post_pin_2.b, step: true}
+  - {mount: front_frame.hole[11], on: front/right_post_pin_1.b}
+  - {mount: front_frame.hole[23], on: front/left_post_pin_2.b}
+  - {mount: front_frame.hole[32], on: front/left_post_pin_1.b}
+  - {mount: front_frame.hole[1], on: left/pin_left_back.b}
+  - {mount: front_frame.hole[26], on: right/pin_side_back.b}
+
+  # step 13 (page 16): a 5L axle goes down through each side brace, the front
+  # part's white cross block and the frame corner
+  - insert: left_corner_axle
+    into: [right/brace_block_2.hole[1], right/brace_beam.hole[10], right/brace_block_1.hole[1], front/block_l.hole[1], front/frame.hole[48]]
+    at: [0.5, 1.5, 2.5, 3.5, 4.5]
+    step: true
+  - insert: right_corner_axle
+    into: [left/rear_block_b.hole[1], left/rear_beam.hole[10], left/rear_block_a.hole[1], front/block_r.hole[1], front/frame.hole[11]]
+    at: [0.5, 1.5, 2.5, 3.5, 4.5]
+
+  # step 14 (page 17), model turned over: the black axles at the bottom of the
+  # rear part's posts pass through the front frame, and a bush goes on each
+  - {insert: rear/side_post_axle_pin_out.axle, into: front/frame.hole[16], at: 0.5, step: true}
+  - {insert: rear/side_post_axle_pin_tail.axle, into: front/frame.hole[32], at: 0.5}
+  - {mount: right_bush, on: rear/side_post_axle_pin_out.axle, at: 1.5}
+  - {mount: left_bush, on: rear/side_post_axle_pin_tail.axle, at: 1.5}
+
+  # step 15 (page 18)
+  - {insert: bottom_conn.pin[1], into: bottom_frame_a.hole[10], step: true}
+  - {insert: bottom_conn.pin[3], into: bottom_frame_a.hole[14]}
+
+  # step 16 (page 19)
+  - {mount: bottom_frame_b.hole[10], on: bottom_conn.pin[2], step: true}
+  - {mount: bottom_frame_b.hole[6], on: bottom_conn.pin[4]}
+
+  # step 17 (page 20): pins in the four outer corners
+  - {insert: bottom_pin_a1.a, into: bottom_frame_a.hole[5], step: true}
+  - {insert: bottom_pin_a2.a, into: bottom_frame_a.hole[20]}
+  - {insert: bottom_pin_b1.a, into: bottom_frame_b.hole[5]}
+  - {insert: bottom_pin_b2.a, into: bottom_frame_b.hole[20]}
+
+  # step 18 (page 21): the black frames go on the underside of the front frame
+  - {insert: bottom_pin_a1.b, into: front/frame.hole[19], side: "-", step: true}
+  - {insert: bottom_pin_a2.b, into: front/frame.hole[31], side: "-"}
+  - {insert: bottom_pin_b1.b, into: front/frame.hole[30], side: "-"}
+  - {insert: bottom_pin_b2.b, into: front/frame.hole[18], side: "-"}
+
+  # step 19 (page 22) turns the model over and adds no parts
+  - {step: true}
+
+  # the test basket on the red pins, its 36-tooth gear next to the front motor's gear
+  - {use: basket, as: basket, step: true}
+  - {mount: basket.hang_r, on: front_frame_pin_1.b}
+  - {mount: basket.hang_l, on: front_frame_pin_2.b}
+
+electronics:
+  hub: hub
+  ports: {A: right/motor, B: front/left_sensor, C: rear/motor, D: front/motor, E: left/motor, F: front/right_sensor}

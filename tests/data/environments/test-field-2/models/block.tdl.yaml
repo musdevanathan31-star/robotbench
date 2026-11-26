@@ -1,0 +1,19 @@
+tdl: 0.1
+name: Test Dual Lock block
+
+# A block for the Dual Lock tests: five 7-hole beams lying flat on top of each
+# other, held by two 5-stud axles through holes 1 and 7. The environment holds
+# it to the mat with Dual Lock.
+
+parts:
+  b1: {part: beam-7, color: black}
+  b2: {part: beam-7, color: black}
+  b3: {part: beam-7, color: black}
+  b4: {part: beam-7, color: black}
+  b5: {part: beam-7, color: black}
+
+anchor: b1
+
+connect:
+  - {stack: [b1.hole[1], b2.hole[1], b3.hole[1], b4.hole[1], b5.hole[1]], with: axle-5}
+  - {stack: [b1.hole[7], b2.hole[7], b3.hole[7], b4.hole[7], b5.hole[7]], with: axle-5}

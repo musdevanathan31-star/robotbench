@@ -1,0 +1,22 @@
+tdl: 0.1
+name: Test lever
+
+# A lever for the joint tests: five 15-hole beams stacked flat as a base 40 mm
+# high, held by two 5-stud axles through holes 1 and 15, and a 15-hole beam on
+# a pin through the top beam's middle hole, one stud above it. The lever turns
+# about the upright pin. As built it sticks out at a right angle to the base.
+
+parts:
+  b1: {part: beam-15, color: black}
+  b2: {part: beam-15, color: black}
+  b3: {part: beam-15, color: black}
+  b4: {part: beam-15, color: black}
+  b5: {part: beam-15, color: black}
+  lever: {part: beam-15, color: red}
+
+anchor: b1
+
+connect:
+  - {stack: [b1.hole[1], b2.hole[1], b3.hole[1], b4.hole[1], b5.hole[1]], with: axle-5}
+  - {stack: [b1.hole[15], b2.hole[15], b3.hole[15], b4.hole[15], b5.hole[15]], with: axle-5}
+  - {join: [b5.hole[8], lever.hole[1]], angle: 90}

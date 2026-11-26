@@ -1,0 +1,17 @@
+tdl: 0.1
+name: Test cube
+
+# A loose game piece for the simulator tests: three 3x3 connector blocks
+# stacked flat and held by two 3-stud pins in the middle holes of two edges, a cube about
+# 24 mm on a side.
+
+parts:
+  b1: {part: beam-3x3-block, color: red}
+  b2: {part: beam-3x3-block, color: red}
+  b3: {part: beam-3x3-block, color: red}
+
+anchor: b1
+
+connect:
+  - {stack: [b1.hole[2], b2.hole[2], b3.hole[2]], with: pin-3}
+  - {stack: [b1.hole[8], b2.hole[8], b3.hole[8]], with: pin-3}

@@ -1,0 +1,16 @@
+tdl: 0.1
+name: Test dock
+
+# A dock for the dock tests: a 7x11 frame lying flat on the mat, with a release
+# lever, a 5-hole beam on a pin in a corner hole, one stud above the frame. The
+# model on the dock stands in the frame's open middle. Turning the lever lets it
+# go.
+
+parts:
+  frame: {part: frame-7x11, color: magenta}
+  lever: {part: beam-5, color: red}
+
+anchor: frame
+
+connect:
+  - {join: [frame.hole[1], lever.hole[1]]}

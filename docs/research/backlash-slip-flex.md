@@ -144,6 +144,20 @@ For tires, set `friction="0.9 0.005 0.0001"` as a starting point and calibrate t
 
 SimStudio has a single global friction setting and a "joint friction" term in its Rust step, with no values in the README ([SimStudio](https://github.com/WorketeWorks/SimStudio-LEGO-Technic-Physics-Simulator)).
 
+## Dual Lock and gear teeth
+
+The simulation needs three values that nobody has measured for FLL parts. Each is a range with a default, like the friction values, in `physics/fieldmodels.py` and `physics/world.py`.
+
+| Value | Range | Default | Used for |
+|---|---|---|---|
+| Dual Lock release force | 8 to 25 N | 15 N, or a model's `release_n` | A Dual Lock or dock model comes loose (SIM-8) |
+| Dual Lock release torque | 0.2 to 1.0 N·m | 0.5 N·m | The same, for a twist |
+| Gear tooth restitution | 0.1 to 0.5 | 0.3 | How far gear teeth bounce back when they meet across the backlash gap (SIM-49) |
+
+To measure the release force, stick a 5x7 frame to a mat offcut with one Dual Lock patch the size the field guide gives, hook a luggage scale or a force gauge to it, and pull level with the mat until it comes off. Repeat ten times with fresh presses, and pull the other way and straight up too. For the torque, glue a 15-long beam across the frame and pull its end at a right angle with the gauge; the torque is the force times the distance from the patch's middle.
+
+To measure the restitution, hold a 36-tooth gear still on an axle, drop a second gear on a pivot arm so its teeth strike the first gear's teeth at a known speed, and film the rebound at 240 frames per second or more. The restitution is the rebound speed over the strike speed. MuJoCo takes it as the damping ratio z of the tendon limit, z = −ln e / √(π² + ln² e), with the stiff 2 ms time constant kept.
+
 ## Flex
 
 ### What to model

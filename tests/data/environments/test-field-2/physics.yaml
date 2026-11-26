@@ -1,0 +1,18 @@
+# Physics settings for the models in environment.yaml (physics.field_env.read_physics).
+models:
+  block:
+    hold: {torque_nm: 0.5}
+  lever:
+    joints:
+      arm: {range: [-100, 100], damping: 0.002, friction: 0.0005}
+    springs:
+      band: {from: b5.hole[1], to: lever.hole[5], stiffness: 40}
+  gate:
+    joints:
+      gate: {range: [-120, 120], damping: 0.005, detent: {at: [0], torque: 0.05, width: 10}}
+  dock:
+    joints:
+      lever: {range: [-90, 90], damping: 0.0005}
+    release: {joint: lever, above: 20}
+  docked:
+    hold: {force_n: 25, torque_nm: 1.0}

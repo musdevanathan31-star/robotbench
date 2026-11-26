@@ -138,7 +138,7 @@ class FieldStateAdapter:
                             self.fixed_pairs.add(frozenset((a, b)))
             # Contacts on a group no body reaches count for the model as a whole.
             whole = [entries[0].id]
-            for g, gname in o.names["hulls"].items():
+            for g, gname in o.names["hull_geoms"]:
                 geom_names[m.geom(gname).id] = owner_of[g] or whole
             for g in range(len(mech.bodies)):
                 if not owner_of[g]:
@@ -146,6 +146,18 @@ class FieldStateAdapter:
                 pts = o.outline.get(g)
                 if pts is None:
                     pts = hull_points(group_points(o.asm, mech, g), 32)
+                if pts is not None:
+                    self._points[(o.name, g)] = pts
+        # Equipment and team pieces: one body each, named after the owner.
+        for o in world._owners[1 + len(fe.models) :]:
+            groups = list(range(len(o.mech.bodies)))
+            self.bodies.append(_Body(o.name, o, groups, o.mech.ground, o.kind))
+            for _g, gname in o.names["hull_geoms"]:
+                geom_names[m.geom(gname).id] = [o.name]
+            for g in groups:
+                pts = o.outline.get(g)
+                if pts is None:
+                    pts = hull_points(group_points(o.asm, o.mech, g), 32)
                 if pts is not None:
                     self._points[(o.name, g)] = pts
         robot = world._owners[0]
@@ -186,17 +198,84 @@ class FieldStateAdapter:
         half = np.maximum((hi - lo) / 2, 0.5)
         return tuple(float(v) for v in center), r.copy(), tuple(float(v) for v in half), pts
 
+    # --- the robot and what it touches ------------------------------------------------------
+
+    def touching_robot(self, data=None) -> list[_Body]:
+        """The field bodies touching the robot now, from ``data.contact``. The robot never
+        sleeps, so its contacts are all there."""
+        d = self.world.data if data is None else data
+        n = d.ncon
+        if not n:
+            return []
+        g1, g2 = d.contact.geom1[:n], d.contact.geom2[:n]
+        names = self.geom_names
+        held: set[str] = set()
+        for a, b in zip(g1.tolist(), g2.tolist(), strict=True):
+            na, nb = names.get(a, ()), names.get(b, ())
+            if "robot" in na:
+                held.update(nb)
+            elif "robot" in nb:
+                held.update(na)
+        held -= {"robot", "mat", "wall"}
+        return [b for b in self.bodies if b.name in held]
+
+    def robot_boxes(self) -> list:
+        """The robot's box, then the box of each field body touching it, as
+        ``technik.environment.geometry.Box`` items in mat coordinates."""
+        from technik.environment.geometry import Box
+
+        d = self.world.data
+        robot = self.robot
+        c, r, half, _ = self._box(robot, list(robot.outline), robot.mech.ground, d.xpos, d.xmat)
+        out = [Box(c, half, r, "robot")]
+        for body in self.touching_robot(d):
+            c, r, half, _ = self._box(body.owner, body.groups, body.frame, d.xpos, d.xmat)
+            out.append(Box(c, half, r, body.name))
+        return out
+
+    def robot_areas(self, areas: list[str] | None = None) -> dict[str, str]:
+        """For each area, "completely", "partly" or "outside": where the robot and every
+        body touching it lie, from their outlines seen from above. "completely" needs all of
+        them completely inside, and "outside" all of them outside."""
+        from technik.physics.field import area_relation, outline
+
+        w = self.world
+        d = w.data
+        robot = self.robot
+        outlines = [self._world_points(robot, list(robot.outline), d.xpos, d.xmat)[:, :2]]
+        for body in self.touching_robot(d):
+            pts = self._world_points(body.owner, body.groups, d.xpos, d.xmat)
+            if len(pts):
+                outlines.append(pts[:, :2])
+        outlines = [outline(xy) for xy in outlines]
+        out = {}
+        for name in areas if areas is not None else list(w.field.areas):
+            poly = w.field.areas.get(name)
+            if poly is None:
+                continue
+            rel = {area_relation(xy, poly, True) for xy in outlines}
+            if rel == {"inside"}:
+                out[name] = "completely"
+            elif rel == {"outside"}:
+                out[name] = "outside"
+            else:
+                out[name] = "partly"
+        return out
+
     # --- the state --------------------------------------------------------------------------
 
     def state(self) -> FieldState:
-        from technik.physics.field import TIP_DEG, area_relation
+        from technik.physics.field import TIP_DEG, area_relation, outline
 
         w = self.world
         d = w.awake_data()  # sleeping bodies included
         st = FieldState(time_s=float(w.time), docks=dict(w.field.setup.docks))
         outlines: dict[str, np.ndarray] = {}
         lowest: dict[str, float] = {}
+        removed = set(w._removed)
         for body in self.bodies:
+            if body.owner.name in removed:
+                continue
             c, r, half, pts = self._box(body.owner, body.groups, body.frame, d.xpos, d.xmat)
             c0, r0, _, _ = self._box(
                 body.owner, body.groups, body.frame, w.start_xpos, w.start_xmat
@@ -213,7 +292,8 @@ class FieldStateAdapter:
         for j, adr, scale in self.joints:
             st.joints[j] = float(d.qpos[adr] - w.model.qpos0[adr]) * scale
         for pair in self.fixed_pairs:
-            st.contacts.add(pair)
+            if not any(n.split(".", 1)[0] in removed for n in pair):
+                st.contacts.add(pair)
         for name, z in lowest.items():
             if z <= MAT_GAP_MM:
                 st.touch(name, "mat")
@@ -225,8 +305,9 @@ class FieldStateAdapter:
                         if na != nb:
                             st.touch(na, nb)
         for name, xy in outlines.items():
+            xy = outline(xy)
             for area, poly in w.field.areas.items():
-                st.areas[(name, area)] = RELATION[area_relation(xy, poly)]
+                st.areas[(name, area)] = RELATION[area_relation(xy, poly, True)]
         held = [n for n in st.touching_any("robot") if n in outlines and n not in ("mat", "wall")]
         for home in self.homes:
             if home not in w.field.areas:
@@ -238,22 +319,46 @@ class FieldStateAdapter:
         return st
 
 
+# FieldWorld's event kinds that FieldEvent spells differently.
+KINDS = {"tip": "tipped"}
+# The key a FieldEvent carries for each kind, when the event has no "key" of its own.
+KEYS = {
+    "contact": "model",
+    "stuck": "model",
+    "snag": "model",
+    "release": "model",
+    "wheel-lift": "tire",
+    "latch": "joint",
+}
+
+
 def field_events(events: list[dict]) -> list[FieldEvent]:
     """FieldWorld's plain event dicts as FieldEvents. Keys follow FieldEvent's fields, and
-    ``time`` is accepted for ``time_s``."""
+    ``time`` is accepted for ``time_s``.
+
+    ``tip`` becomes ``tipped``. FieldEvent's kinds don't list ``wheel-lift``, ``snag``,
+    ``release`` and ``latch`` yet, so those keep FieldWorld's names. ``key`` is the model
+    for a contact, stuck, snag or release event, the tire for a wheel lift and the joint
+    for a latch, as ``physics.fieldevents`` and ``physics.fieldmodels`` describe them.
+    """
     out = []
     for e in events:
         if isinstance(e, FieldEvent):
             out.append(e)
             continue
+        kind = str(e.get("kind", "contact"))
+        key = e.get("key")
+        if key is None:
+            key = e.get(KEYS.get(kind, ""), "")
+        force = e.get("peak_force_n", e.get("force_n"))
         out.append(
             FieldEvent(
                 time_s=float(e.get("time_s", e.get("time", 0.0))),
-                kind=e.get("kind", "contact"),
-                key=str(e.get("key", "")),
+                kind=KINDS.get(kind, kind),
+                key=str(key or ""),
                 value=bool(e.get("value", True)),
                 bodies=tuple(e.get("bodies", ())),
-                peak_force_n=e.get("peak_force_n"),
+                peak_force_n=None if force is None else float(force),
                 text=str(e.get("text", "")),
             )
         )

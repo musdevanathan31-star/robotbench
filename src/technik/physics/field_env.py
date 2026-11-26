@@ -65,6 +65,13 @@ class FieldEnvironment:
     mat_image: Path | None
     areas: dict[str, np.ndarray]  # name -> (N, 2) outline, mm; areas fixed to models excluded
     models: list[Placement]
+    # The environment folder's physics.yaml, as read: per model id, collision shapes,
+    # Dual Lock and dock holds, joint settings and springs. See ``read_physics``.
+    physics: dict = field(default_factory=dict)
+
+    def model_physics(self, model_id: str) -> dict:
+        """The physics.yaml settings of one model entry, or an empty map."""
+        return dict((self.physics.get("models") or {}).get(model_id) or {})
 
     @property
     def folder(self) -> Path:
@@ -136,7 +143,46 @@ def from_loaded(loaded: Loaded, setup: MatchSetup | None = None) -> FieldEnviron
         mat_image=image,
         areas=areas,
         models=models,
+        physics=read_physics(loaded.folder),
     )
+
+
+PHYSICS_FILE = "physics.yaml"
+
+
+def read_physics(folder: Path) -> dict:
+    """The environment folder's ``physics.yaml``, or an empty map when it has none.
+
+    environment.yaml describes the game and its format is fixed, so the simulation's
+    settings for the models live next to it in ``physics.yaml``::
+
+        models:
+          lever:                         # a model id from environment.yaml
+            collision:                   # shapes, as physics.collision.read_collision
+              parts: {arm: split}
+            hold: {force_n: 15, torque_nm: 0.5}   # Dual Lock or dock release limits
+            joints:                      # by joint name from environment.yaml
+              arm:
+                range: [0, 95]           # degrees for a hinge, mm for a slide
+                damping: 0.002           # N m s per radian (N s per m for a slide)
+                friction: 0.002          # N m (N for a slide)
+                spring: {stiffness: 0.01, rest: 0}    # N m per radian, rest in degrees
+                detent: {at: [0, 90], torque: 0.05, width: 10}
+            springs:                     # rubber bands as springs (SIM-10)
+              band: {from: post.hole[1], to: arm.hole[5], stiffness: 50, rest_mm: 40}
+            release: {part: lever_pin}   # a dock's release lever
+
+    Every key is optional. ``physics.field`` documents what each setting does.
+    """
+    f = Path(folder) / PHYSICS_FILE
+    if not f.exists():
+        return {}
+    from technik.physics.collision import read_yaml_text
+
+    data = read_yaml_text(f.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        raise ValueError(f"{f} should hold a map with a 'models' key.")
+    return data
 
 
 def load_field_environment(path: str | Path, setup: MatchSetup | None = None) -> FieldEnvironment:

@@ -1,0 +1,39 @@
+environment: "0.1"
+season: Simulator test field 2
+
+# A second field for the simulator tests, with models that move: a loose cube
+# for the basket, a Dual Lock block, a low step, a lever with a rubber band, a
+# latch gate and a dock with a release lever. physics.yaml holds their joint,
+# hold and spring settings. The table and mat are the same as test-field's. A
+# model's at puts the origin of its TDL file at (x, y), in mm from the mat's
+# bottom-left corner.
+
+table: {inside_mm: [2438, 1219], wall_height_mm: 64, wall_thickness_mm: 38, mat_align: bottom-center}
+mat: {image: mat.png, size_mm: [2362, 1143]}
+areas:
+  home: [[0, 0], [400, 0], [400, 330], [0, 330]]
+  target: [[1500, 300], [1800, 300], [1800, 600], [1500, 600]]
+models:
+  - {id: cube, name: Cube, file: models/cube.tdl.yaml, at: [2200, 1050, 0], mount: loose,
+     bodies: {base: []}}
+  - {id: block, name: Dual Lock block, file: models/block.tdl.yaml, at: [700, 900, 0],
+     mount: dual-lock, release_n: 10, bodies: {base: [b1]}}
+  - {id: step, name: Step, file: models/step.tdl.yaml, at: [1000, 950, 0], mount: fixed,
+     bodies: {base: [plate]}}
+  - {id: lever, name: Lever, file: models/lever.tdl.yaml, at: [2000, 300, 0], mount: fixed,
+     bodies: {base: [b1], arm: [lever]}, joints: {arm: lever}}
+  - {id: gate, name: Latch gate, file: models/gate.tdl.yaml, at: [250, 700, 0], mount: fixed,
+     bodies: {post: [post], gate: [gate]}, joints: {gate: gate}}
+  - {id: dock, name: Dock, file: models/dock.tdl.yaml, at: [1500, 950, 0], mount: fixed,
+     bodies: {base: [frame], lever: [lever]}, joints: {lever: lever}}
+  - {id: docked, name: Docked model, file: models/docked.tdl.yaml, mount: dock,
+     bodies: {base: [b1]}}
+docks:
+  - {id: pad, name: Test dock, model: dock, accepts: [docked], default: docked}
+missions:
+  - id: L1
+    name: Lever
+    models: [lever]
+    score:
+      - {text: Lever turned past 30 degrees at any time, points: 10,
+         at_any_time: {joint: lever.arm, above: 30}}

@@ -96,6 +96,9 @@ class Realism:
         (degrees from +x, counterclockwise) it tilts toward, which is downhill.
     friction: sliding friction for the other material pairs, by FRICTION key. Only
         FieldWorld uses it, because MujocoWorld has nothing but tires and casters.
+    gear_restitution: how much of their closing speed two gear teeth keep when they meet
+        across the backlash gap (SIM-49). 0 stops them dead, as before; the default comes
+        from ``GEAR_RESTITUTION``.
     """
 
     backlash_mm: float = 0.1
@@ -112,6 +115,7 @@ class Realism:
     friction: dict[str, float] = field(
         default_factory=lambda: {k: r.default for k, r in FRICTION.items() if k != "rubber-mat"}
     )
+    gear_restitution: float = 0.3
 
     def lash(self, k: int) -> float:
         """Backlash (mm) of gear mesh k."""
@@ -129,6 +133,32 @@ class Realism:
 
 
 IDEAL = Realism(backlash_mm=0.0, tire_mu=1.0, caster_mu=0.1)
+
+# Coefficient of restitution of ABS gear teeth meeting across the backlash gap. It is
+# unmeasured; docs/research/backlash-slip-flex.md gives the range and a drop test.
+GEAR_RESTITUTION = FrictionRange(0.1, 0.5, 0.3)
+TOOTH_TIMECONST = 0.002  # s, the stiffness of teeth in contact, as the stiff limit had
+
+
+def tooth_solref(restitution: float) -> tuple[float, float]:
+    """MuJoCo solref (time constant, damping ratio) for a backlash tendon's limit, so teeth
+    that meet bounce back with the given coefficient of restitution. A damped spring keeps
+    e = exp(-pi z / sqrt(1 - z^2)) of its speed, so z = -ln e / sqrt(pi^2 + ln^2 e)."""
+    e = min(max(float(restitution), 0.0), 0.99)
+    if e <= 0:
+        return TOOTH_TIMECONST, 1.0
+    le = math.log(e)
+    return TOOTH_TIMECONST, -le / math.sqrt(math.pi**2 + le * le)
+
+
+def set_tooth_bounce(model, restitution: float) -> None:
+    """Give every backlash tendon of the model the limit of ``tooth_solref``. Backlash
+    tendons are the ones named "lash<k>", with any prefix."""
+    ref = tooth_solref(restitution)
+    for t in range(model.ntendon):
+        name = model.tendon(t).name
+        if name.rsplit("_", 1)[-1].startswith("lash") or name.startswith("lash"):
+            model.tendon_solref_lim[t] = ref
 
 
 def _mj(p: np.ndarray) -> np.ndarray:
@@ -367,6 +397,11 @@ class BuildOptions:
     tire: GeomClass = PLAIN
     hull: GeomClass = PLAIN
     hull_friction: float = 0.35
+    # split: give a body several hulls when its parts fill less than 30% of its one hull,
+    #     as ``physics.collision.body_shapes`` describes.
+    # shapes: hand-named collision shapes by part id or pattern (``collision.Shape``).
+    split: bool = False
+    shapes: dict | None = None
 
 
 @dataclass
@@ -544,6 +579,7 @@ def mechanism_xml(
         "tires": {},
         "balls": [],
         "hulls": {},
+        "hull_geoms": [],
         "hull_points": {},
         "meshes": [],
         "joints": {},
@@ -561,6 +597,16 @@ def mechanism_xml(
         if opts.skip_contained:
             for g in _contained(hulls):
                 del hulls[g]
+    # Body group -> (hull vertex arrays, primitives). One hull per body unless the body is
+    # split or a part has a hand-named shape.
+    pieces: dict[int, tuple[list, list]] = {g: ([h], []) for g, h in hulls.items()}
+    if opts.hulls and (opts.split or opts.shapes):
+        from technik.physics.collision import body_shapes
+
+        for g in hulls:
+            s = body_shapes(asm, mech, g, skip, opts.shapes, opts.split)
+            if s.hulls or s.primitives:
+                pieces[g] = (s.hulls, s.primitives)
 
     def emit(g: int, depth: int):
         b = bodies[g]
@@ -605,16 +651,32 @@ def mechanism_xml(
                         names["tires"][gname] = iid
                     elif gname:
                         names["balls"].append(gname)
-            if gi in hulls:
-                v = hulls[gi]
-                names["hulls"][gi] = f"{p}hull{gi}"
-                names["hull_points"][gi] = v
-                coords = " ".join(f"{x:.6f}" for x in v.ravel())
-                assets.append(f'<mesh name="{p}h{gi}" vertex="{coords}"/>')
-                lines.append(
-                    f'{pad}  <geom name="{p}hull{gi}" type="mesh" mesh="{p}h{gi}" '
-                    f'friction="{opts.hull_friction} 0.005 0.0001" {opts.hull.attrs()}/>'
-                )
+            if gi in pieces:
+                # The first geom of a group is "hull<g>", the others "hull<g>_<k>".
+                vs, prims = pieces[gi]
+                every = []
+                for k, v in enumerate(vs):
+                    sfx = "" if k == 0 else f"_{k}"
+                    gname = f"{p}hull{gi}{sfx}"
+                    coords = " ".join(f"{x:.6f}" for x in v.ravel())
+                    assets.append(f'<mesh name="{p}h{gi}{sfx}" vertex="{coords}"/>')
+                    lines.append(
+                        f'{pad}  <geom name="{gname}" type="mesh" mesh="{p}h{gi}{sfx}" '
+                        f'friction="{opts.hull_friction} 0.005 0.0001" {opts.hull.attrs()}/>'
+                    )
+                    names["hull_geoms"].append((gi, gname))
+                    every.append(v)
+                for k, prim in enumerate(prims):
+                    gname = f"{p}hull{gi}_p{k}"
+                    lines.append(
+                        f'{pad}  <geom name="{gname}" {prim.xml()} '
+                        f'friction="{opts.hull_friction} 0.005 0.0001" {opts.hull.attrs()}/>'
+                    )
+                    names["hull_geoms"].append((gi, gname))
+                    every.append(prim.points())
+                if every:
+                    names["hulls"][gi] = names["hull_geoms"][-len(every)][1]
+                    names["hull_points"][gi] = np.vstack(every)
         for c in b.children:
             emit(c, depth + 1)
         lines.append(f"{pad}</body>")
@@ -889,6 +951,7 @@ class MujocoWorld:
         }
         self._act = {m: self.model.actuator(f"m_{m}").id for m in self.names["motors"]}
         self.model.opt.gravity[:] = self.realism.gravity()
+        set_tooth_bounce(self.model, self.realism.gear_restitution)
         if free:
             self._settle_on_floor()
         mujoco.mj_forward(self.model, self.data)

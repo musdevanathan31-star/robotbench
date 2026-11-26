@@ -66,6 +66,8 @@ Tests:
 
 ## 3. Faster mechanism analysis
 
+Done on November 26, 2026. Across the 128 example files, dof and dof_total are unchanged, and so are the idle counts, the motor speeds and E402. The ADB's `analyze` takes 0.10 to 0.13 s instead of 1.9 s, and its motor checks and speeds take 0.25 s instead of 5.7 s, both with OpenBLAS's default threads on a loaded machine. The checks of all 128 files take 5.2 s instead of 157 s with one BLAS thread in both runs, and those of the BIOGLOW field take 0.5 s instead of 138 s. `dof_total` is `dof` plus the idle count. Two files, `m08-09` and the BIOGLOW field, merge two more bodies in the rigid-merge pass than before, because one relative-motion test sits at the 1e-7 limit (1.2e-7 before, 5.5e-8 after). Their degrees of freedom don't change. Break-dance gives E401 on some runs and not on others, with the old code and the new, because its loop closure isn't repeatable.
+
 Loading and analyzing `examples/spike/advanced-driving-base/robot.tdl.yaml` took 3.9 s for `load` and 25.4 s for `analyze` under load, and 24.5 s of that is `np.linalg.svd` over 5 calls. These come from `_nullspace` (`solve/mechanism.py:546`) and four `matrix_rank` calls in `dof()` (`:250`, `:251`, `:473`). With `OPENBLAS_NUM_THREADS=1`, `analyze` takes 4.2 s. The constraint matrix is 1417 x 996 and 0.4% non-zero, and 105 of its 166 bodies are idle pins and axles.
 
 The change, all in `mechanism.py`:
@@ -77,6 +79,8 @@ The change, all in `mechanism.py`:
 The test is that `dof`, `dof_total` and `idle` are unchanged on all 126 files, and that the ADB loads and analyzes in under 8 s on an idle machine. Folding idle bodies has to keep the merge candidates that pass through idle pins (`mechanism.py:182-194`).
 
 ## 4. The library file that hangs
+
+Done on November 26, 2026. A generated file with 3000 unknown parts, 3000 known parts and 6000 `place` statements builds in 0.5 s instead of 17 s, with 3000 E103 and no E105. Parsing it takes another 3 to 4 s. 3000 loose parts analyze to 6(n − 1) degrees of freedom. On all 83 SPIKE files the sweep returns the same overlaps as the pair loop, in the same order and with the same points.
 
 `examples/library/github-telemarkfirst--telemarkfirst.github.io/scripts-assets-fll-practice-robot-parts.tdl.yaml` has 103,510 parts and 103,510 `place` statements. Parsing its 16 MB takes about 2 minutes and finishes. The hang is in `Builder.expand` → `_st_place` (`tdl/assemble.py:632`) → `resolve` (`:255-266`). 61,711 declarations are LDraw primitives that the catalog drops with E103. Each of their `place` statements reaches the E105 branch, which sorts all 41,799 known ids and runs `difflib.get_close_matches` at 88 ms a call. That adds up to hours. Past that point, `analyze` would ask for 469 GiB for a 250,794² matrix, and collision checking would fail on 26,552 parts with no triangles.
 
@@ -110,9 +114,13 @@ E302 is checked in `_occupancy` (`tdl/assemble.py:1124-1160`) before placement, 
 
 ### Import names shared across files
 
+Done on November 26, 2026. A `use` looks its name up in the file that holds the statement first, then in the files around it. The m15 case and the two-trees case are test files in `tests/data/imports`. Before the change the first raised RecursionError and the second built the outer tree inside the forest. A subassembly that uses itself now reports E105.
+
 Import names live in one table for the whole document (`_st_use` looks them up in `doc.subassemblies`), so a name declared inside an imported file can clash with one in the file that imports it. In the BIOGLOW field, `models/m15-on-dock.tdl.yaml` imports `m15.tdl.yaml` as `m15`, and a field file that imports `m15-on-dock` as `m15` recurses until Python raises RecursionError. `m12-forest-elder` imports `tree` and `post`, so a field that also uses `tree` for another model loads the wrong one inside M12. The fix scopes each import name to the file that declares it, in `parse.py` and `assemble.py`. The Bioglow session's `make_field.py` works around it with `field-` prefixed names until then.
 
 ### Rack and pinion
+
+Done on November 26, 2026. The Game Module validates with no E301. In `tests/data/models/rack-and-pinion.tdl.yaml`, turning the 12-tooth pinion 90° moves the rack 23.562 LDU in the kinematics and 23.561 LDU in MuJoCo, against π × 15 / 2 = 23.562. The rack's pitch line sits 5 LDU out from its center line, halfway between the tooth tips (7.5) and roots (2.5), and a pinion meshes when its center is within 1.5 LDU of one pitch radius from that line. Veggie Love's sweeper rack now meshes with its gear, which takes one degree of freedom off that model. MuJoCo couples the rack only when it sits on a slide joint whose body shares a parent with the pinion's hinge body. A second slide connection on the same axle becomes point constraints in `mechanism_xml`, which stop the slide, so the test rack's axle sits in one frame hole.
 
 `rack-13` and `rack-7` are gears in `data/catalog.yaml:121-122` but have no entry in `data/gears.yaml`, so no mesh is found and the pinion's teeth inside the rack report E301 (game-module). The fix adds rack entries (travel direction, toothed face, tooth tip and root), a rack case in `_mesh` that couples the pinion's turn to the rack's travel through the existing velocity row (`mechanism.py:451`), kinematics support, and guards in the backlash, force and off-center gear checks. The simulation then needs a matching slide-to-hinge coupling in `physics/world.py`, which skips meshes that aren't between two turning joints (`world.py:525`). The rack's pitch line comes from one transcription, so the accepted distance band is an estimate.
 
@@ -145,6 +153,8 @@ Tests:
 
 ## 7. Cache for the analyzed mechanism
 
+Done on November 26, 2026. `technik validate` on the ADB takes 27 s the first time and 1.2 s after that, most of it starting Python and the catalog. A hit reads the 0.44 MB entry in 10 ms. The parser already kept every imported file's path and text in `Document.deps`, and the cache stores their hashes. Vectorizing `_mj` and caching hull volumes had already landed with step 6, so this step left `physics/world.py` alone. `physics.field` and the studio still call `load`; the docstring of `tdl/cache.py` says how to switch them to `load_analyzed`.
+
 A new `tdl/cache.py` stores the analyzed mechanism, with its assembly, as a pickle (0.38 MB for the ADB, written in 11 ms and read in 8 ms). The key is a SHA-256 over:
 - a format number,
 - the source of `technik/tdl`, `solve`, `parts` and the LDraw flattener,
@@ -168,6 +178,8 @@ Pickle runs code when it loads, which is acceptable for a cache folder the user 
 
 ## 8. Several collision shapes per attachment body
 
+Done on November 26, 2026, in `physics/collision.py`. A 5x7 frame gives 4 hulls, a 3x5 L-beam 2 and a 15-long beam 1, and the middle of the frame's opening is outside every hull. The test basket's arm body is 29% full and gets 16 hulls, the cap; the chassis is 45% full and keeps one. The basket arm has 23 contact pairs with the chassis. Driven down at 300 deg/s, it turns 39° and stops on the chassis with the front motor at its 0.18 N·m stall limit and 0.02 mm of overlap. With those pairs switched off it turns 58°, until the basket meets the mat. A loose cube carried 113 mm above the mat drops out of the tipped basket at (1654, 443), inside the target area. The environment's shapes go in a `collision:` block of a model in the new `physics.yaml`, because environment.yaml's format is closed. On the benchmark, building the ADB on the test field takes 2.3 to 3.6 s instead of 1.9 s, and the BIOGLOW field 37 s instead of 26 s, mostly the split of its models' frames; the split pieces are cached per part on disk. Running cost didn't change: the ADB with the basket ran at 0.065 s per simulated second split and 0.086 s unsplit, and BIOGLOW at 0.144 s against 0.148 s, all within the load noise.
+
 `mechanism_xml` gives each rigid body one convex hull (`physics/world.py:429-438`, at most 48 vertices). An attachment's hull is mostly empty space. The lift arm's arm body has 11 parts, its hull is 274 cm³, and its parts add up to 46 cm³. The m02 basket's 19-part body is 11% full. A loose piece can't sit in a basket whose opening is solid, so the "Carry" and "Snag" checks can't pass.
 
 The plan splits by LEGO part, which needs no new library and gives the same result on every build:
@@ -189,6 +201,10 @@ Tests:
 - A loose cube carried in the basket and tipped over the target area ends inside it.
 
 ## 9. Simulator slice 2
+
+Done on November 26, 2026, in `physics/fieldevents.py`, `physics/fieldmodels.py` and `physics/field.py`, with the test field `tests/data/environments/test-field-2` and its `physics.yaml`. Every check below passes in `tests/test_field_slice2.py`. A 5 N push on the Dual Lock block reads 5.0 N after the filter and the block stays within 0.1 mm; a 12 N push lets it go at a filtered 10.5 N, over its 10 N limit. The ADB at 200 deg/s into the block peaks at 12.6 N and pulls it loose. The latch gate stays within 5° of shut under 0.8 times its 0.05 N·m detent and opens under 1.2 times it. With a 50 g load, the basket arm overshoots its target by 3.3° with no backlash and 6.4° with 0.3 mm per mesh, and settles 2.3° from the target, inside its 2.9° of play. Reversing at 1000 deg/s jolts the hub 4.0 m/s² with no backlash, 6.1 with 0.1 mm and 6.6 with 0.6 mm, measured over 10 ms. The jolt doesn't grow steadily between close gap sizes, because the teeth rattle at 0.3 restitution; with restitution 0 it grows from 6.0 to 6.4 m/s² over gaps from 0.05 to 0.6 mm.
+
+Changes from the plan. The contact events read the contacts after every substep, so a hit shorter than a tick still counts and its peak force is the largest of any substep; the other events are checked once per tick. A held model doesn't touch the mat while it is held, so its weld carries its whole weight and the weight is taken off the weld force exactly. The weld is anchored on the mat under the model's center of mass. Joint settings, holds, springs, dock releases and collision shapes live in `physics.yaml` next to environment.yaml. Watched conditions are checked every 25 ticks by default, because each check works out a whole FieldState; `watch(every_ticks=...)` changes that. `field_state()` on BIOGLOW takes 0.03 to 0.05 s instead of 0.23 s, from a faster outline for the area tests. After the Dual Lock change, the BIOGLOW benchmark runs at 0.355 s per simulated second with the watch on and about 0.21 s with it off, against 0.144 s before slice 2, so the field stays 2.8 times faster than real time.
 
 Slice 2 covers SIM-7 to SIM-13, SIM-31 to SIM-34, SIM-37 and SIM-44 to SIM-49 in `docs/simulator-requirements.md`. Each mechanism was checked in MuJoCo 4.0.1:
 - A weld anchored at a model's footprint reads a 5 N push back as exactly −5 N.

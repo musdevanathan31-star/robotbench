@@ -1,0 +1,16 @@
+tdl: 0.1
+name: Test docked model
+
+# The model that sits on the test dock: two 3x3 connector blocks stacked flat,
+# held by two pins. Its origin is the dock's, so it stands in the middle of the
+# dock's frame.
+
+parts:
+  b1: {part: beam-3x3-block, color: white}
+  b2: {part: beam-3x3-block, color: white}
+
+anchor: b1
+
+connect:
+  - {stack: [b1.hole[2], b2.hole[2]], with: pin-friction}
+  - {stack: [b1.hole[8], b2.hole[8]], with: pin-friction}

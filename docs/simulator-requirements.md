@@ -168,6 +168,24 @@ SIM-41 (must). Run a full field with about 20 mission models and a robot with at
 | Climb and tip | A robot driven onto a model base at an angle lifts a wheel, and a tip past 45 degrees is reported |
 | Snag | An attachment arm driven into a mission model stalls at the motor's torque limit and the event names the model |
 
+### Results on November 26, 2026
+
+Measured with the tests in `tests/test_field.py`, `tests/test_collision.py` and `tests/test_field_slice2.py`, on `tests/data/environments/test-field` and `test-field-2`.
+
+| Check | Result |
+|---|---|
+| Hinged model | The ADB driving past the test lever turns it more than 30°, and its range stops it at 100° |
+| Dual Lock | 5 N reads 5.0 N and the block stays within 0.1 mm; 12 N lets it go at a filtered 10.5 N against a 10 N limit |
+| Carry | A cube carried 113 mm up in the test basket drops at (1654, 443), inside the target area |
+| Equipment left behind | A crate left as equipment against the Dual Lock block is a FieldState body of kind "equipment" touching `block.base`, which the No Equipment Constraint reads |
+| Wrong model | At top speed the ADB stays under 1 mm of overlap with the Dual Lock barrier and the test block, and both come loose |
+| Stuck | Driving into a wall is reported as stuck within 1.5 s of the first wall contact, and a spin turn in place isn't |
+| Climb and tip | Driving onto the 8 mm test step at 25° lifts a wheel; a robot set on its side is reported tipped |
+| Snag | The test basket lowered onto the Dual Lock block stalls at 0.18 N·m and the snag event names the block and the front motor |
+| Arm overshoot | With a 50 g load: 3.3° past the target with no backlash, 6.4° with 0.3 mm per mesh, settling 2.3° from the target inside 2.9° of play |
+| Reverse jerk | The hub's peak acceleration over 10 ms is 4.0 m/s² with no backlash, 6.1 with 0.1 mm and 6.6 with 0.6 mm |
+| No backlash | The gears' peak angular acceleration is more than 3 times lower with no backlash than with 0.1 or 0.6 mm |
+
 ## Out of scope
 
 Pneumatics, chains, treads, string and flexible hoses stay out of scope, as in `PLAN.md`. Cables stay hidden and don't collide.
