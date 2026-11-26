@@ -448,7 +448,7 @@ def body_words(env, name: str) -> str:
     mission = next((x for x in env.missions if x.id == m.mission), None) if mname else None
     if mname.endswith(words) and not (mission and mission.name.lower() == mname):
         return mname
-    return words
+    return re.sub(r"\blidar\b", "LiDAR", words)
 
 
 def _other_words(env, other: str) -> str:

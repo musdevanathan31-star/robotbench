@@ -704,7 +704,7 @@ class Builder:
         the imported model is the base to build on."""
         doc = self.document()
         if not re.match(r"^[A-Za-z_][\w-]*$", name):
-            return self._fail("A name uses letters, digits, '_' and '-'.")
+            return self._fail("A name can use letters, numbers, _ and -.")
         if name in doc.subassemblies or name in doc.parts:
             return self._fail(f"The model already has something named '{name}'.")
         try:

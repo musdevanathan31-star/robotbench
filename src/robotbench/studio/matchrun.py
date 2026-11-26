@@ -478,6 +478,8 @@ class MatchRun:
             rec.start_problems = list(run.launch_problems)
             for text in run.launch_problems:
                 text = re.sub(r"\s*\(robot\)$", "", text)
+                # Whole cm, rounded up, as the Program tab measures: "by 51 mm" -> "by 6 cm".
+                text = re.sub(r"\bby (\d+) mm\b", lambda m: f"by {max(1, -(-int(m[1]) // 10))} cm", text)
                 self.notes.append(f"Launch {rec.n} started {text[0].lower()}{text[1:]}.")
             self.events += list(run.world.events) if run.world is not None else []
             with run.lock:
@@ -728,7 +730,9 @@ class MatchRun:
         for n in self.env.rules.notes:
             # The rulebook's "equipment" is the robot and its attachments; students say
             # "attachments" at the table.
-            notes.append(re.sub(r"\b([Ee])quipment\b", lambda m: m[1].replace("E", "A").replace("e", "a") + "ttachments", n))
+            n = re.sub(r"\bEquipment that rests\b", "An attachment that rests", n)
+            n = re.sub(r"\b([Ee])quipment\b", lambda m: m[1].replace("E", "A").replace("e", "a") + "ttachments", n)
+            notes.append(n)
         conditions = "random changes on" if self.random_on else "no random changes"
         vname = vname[:1].lower() + vname[1:] if vname else vname
         return {

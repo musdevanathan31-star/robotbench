@@ -643,7 +643,7 @@ class ProgramTab:
             await self.send({"type": "field_none"})
             return
         if field.environment_file(folder) is None:
-            await self.send({"type": "field_error", "message": f"Environment not found: {folder}"})
+            await self.send({"type": "field_error", "message": f"The FLL field files aren't in this project. Look for them in {folder}."})
             return
         await self.send({"type": "field_loading"})
         try:
@@ -807,7 +807,7 @@ class ProgramTab:
         from robotbench.environment.scoring import environment_folder, score_run
 
         if environment_folder(path) is None:
-            run.score = {"error": "Environment not found"}
+            run.score = {"error": "The FLL field files aren't in this project."}
             return
         # The scoring reads the folder FieldWorld reads, which has the missions.
         path = self.physics_folder() or path
@@ -1026,7 +1026,7 @@ async def mat_image(request: Request) -> Response:
         folder = projects.open_project(root).environment() if root is not None else None
         info = await asyncio.to_thread(field.read_field, folder) if folder is not None else None
         if info is None or info.mat_image is None:
-            return Response("This project's environment has no mat image.", status_code=404)
+            return Response("This project's field has no mat picture.", status_code=404)
         return FileResponse(info.mat_image, headers={"Cache-Control": "no-cache"})
     if request.path_params["name"] != "line-oval":
         return Response("No such mat.", status_code=404)

@@ -54,7 +54,7 @@ def run_one(spec, settings: Settings, seed: int, index: int = 0, label: str = "r
     }
     try:
         if spec.kind == "match":
-            raise RuntimeError("Match tests need match runs from the FLL environment work (M16).")
+            raise RuntimeError("Match tests can't run yet.")
         built = adapter.build(spec, drawn, seed=seed)
         rec["applied"], rec["waiting_for_physics"] = built.applied, built.waiting
         off = drawn.get("start_position", {"x_mm": 0.0, "y_mm": 0.0, "heading_deg": 0.0})
@@ -404,7 +404,7 @@ def _notes(spec) -> list[str]:
     if spec.start.area:
         notes.append(
             f"The start area {spec.start.area} isn't checked yet. "
-            "The run uses the start x, y and heading."
+            "The run starts from the start position's spot."
         )
     if spec.start.arms:
         notes.append("Arm angles at the start aren't set yet.")

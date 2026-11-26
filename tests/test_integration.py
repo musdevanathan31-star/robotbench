@@ -77,7 +77,7 @@ def test_program_tab_scores_a_run_with_the_project_environment(tmp_path):
 
     run = SimpleNamespace(world=None, hub=None, score=None, environment=None)
     _program_tab(tmp_path, "missing-folder")._score(run)
-    assert run.score == {"error": "Environment not found"}
+    assert run.score == {"error": "The FLL field files aren't in this project."}
 
 
 def test_live_run_done_message_and_result_carry_the_score():
