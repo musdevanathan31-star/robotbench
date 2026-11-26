@@ -81,6 +81,7 @@ export class BuildUI {
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
+    setInterval(() => this.checkLow(), 700);
   }
 
   send(msg) { return this.ctx.send({ type: "build", ...msg }); }
@@ -1073,7 +1074,41 @@ export class BuildUI {
 
   // --- Checks tab ---------------------------------------------------------------------
 
+  // An attachment part lower than the robot's wheels lifts the robot off the mat in a run
+  // (live.load_robot sets the robot on its lowest point). The server's checks don't know
+  // the robot, so the page compares the attachment with the faded robot and adds a row.
+  checkLow() {
+    let cm = 0;
+    if (this.isAttachment() && this.robotGhost && this.view.model && !$("area-build").hidden) {
+      const robot = new THREE.Box3().setFromObject(this.robotGhost);
+      const model = new THREE.Box3().setFromObject(this.view.model);
+      const onRobot = !robot.isEmpty() && !model.isEmpty() &&
+        model.min.x < robot.max.x && model.max.x > robot.min.x && model.min.z < robot.max.z && model.max.z > robot.min.z;
+      const below = onRobot ? (robot.min.y - model.min.y) * 1000 : 0;
+      if (below >= 3) cm = Math.max(1, Math.round(below / 10));
+    }
+    if (cm === (this.lowCm || 0)) return;
+    this.lowCm = cm;
+    let lowest = null, lowY = Infinity;
+    if (cm) {
+      for (const [id, obj] of this.view.objects) {
+        const y = new THREE.Box3().setFromObject(obj).min.y;
+        if (y < lowY) [lowY, lowest] = [y, id.split(".")[0]];
+      }
+    }
+    this.lowRow = cm ? {
+      parts: lowest ? [lowest] : [],
+      severity: "warning",
+      message: `${(lowest && this.names[lowest]) || "Part of the attachment"} hangs ${cm} cm below the wheels.`,
+      fix: "On the mat the robot would sit on that part, and the wheels couldn't grip. Move the part up, or press ▶ next to Fit to try another way it fits.",
+    } : null;
+    if (this.serverChecks) this.showChecks(this.serverChecks, this.checksPending);
+  }
+
   showChecks(rows, pending) {
+    this.serverChecks = rows;
+    this.checksPending = pending;
+    if (this.lowRow) rows = [...rows, this.lowRow];
     this.checks = rows;
     const list = $("checks");
     list.innerHTML = "";
