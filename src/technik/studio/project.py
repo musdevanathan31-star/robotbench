@@ -58,7 +58,16 @@ STARTERS = {
     ),
     "compact-driving-base": ("Compact driving base", "spike", "driving-base-simple.tdl.yaml"),
     "empty": ("Empty", None, None),
+    "bioglow": (
+        "BIOGLOW 2026-27: Advanced Driving Base on the BIOGLOW field",
+        "spike/advanced-driving-base",
+        "robot.tdl.yaml",
+    ),
 }
+# Starters that also set up an FLL season: the robot is the Advanced Driving Base, and the
+# rest comes from these folders under examples.
+BIOGLOW = "fll/bioglow"
+BIOGLOW_FIELD = "fll/bioglow/field"
 
 
 class ProjectError(Exception):
@@ -90,6 +99,15 @@ class Project:
             if d.is_dir():
                 out += [f"{folder}/{p.name}" for p in sorted(d.glob("*.tdl.yaml"))]
         return out
+
+    def environment(self) -> Path | None:
+        """The environment folder named in project.yaml, absolute or relative to the
+        project, or None without one."""
+        env = (self.settings or {}).get("environment")
+        if not env:
+            return None
+        p = Path(str(env)).expanduser()
+        return p if p.is_absolute() else self.root / p
 
     def save_settings(self) -> None:
         _write_yaml(self.root / PROJECT_FILE, self.settings)
@@ -138,7 +156,7 @@ def _copy_starter(key: str, root: Path, name: str) -> None:
     text = src.read_text(encoding="utf-8")
     imports = _imports(text)
     if imports:
-        lib = Path("library") / key
+        lib = Path("library") / ("advanced-driving-base" if key == "bioglow" else key)
         (root / lib).mkdir(parents=True, exist_ok=True)
         for rel in imports.values():
             target = root / lib / rel
@@ -178,6 +196,85 @@ def _rewrite_imports(text: str, imports: dict[str, str], prefix: str) -> str:
     return "".join(out)
 
 
+AREA_NAMES = {"red": "launch-left", "blue": "launch-right"}
+
+
+def _seed_bioglow(root: Path, settings: dict) -> None:
+    """Set a new project up for BIOGLOW: the field, every attachment, every handout
+    program and one start position per run in handouts/missions.yaml."""
+    src = examples_dir() / BIOGLOW
+    field = examples_dir() / BIOGLOW_FIELD
+    if not (field / "environment.yaml").exists():
+        raise ProjectError(f"The BIOGLOW field isn't on this computer. It should be in {field}.")
+    for p in sorted(src.glob("*.tdl.yaml")):
+        shutil.copy2(p, root / "attachments" / p.name)
+    for p in sorted((src / "handouts" / "programs").glob("*.llsp3")):
+        shutil.copy2(p, root / "programs" / p.name)
+    missions = _yaml().load((src / "handouts" / "missions.yaml").read_text(encoding="utf-8"))
+    positions = []
+    for key, m in (missions or {}).items():
+        runs = m.get("runs") or []
+        mounts = m.get("attachments") or {}
+        for i, run in enumerate(runs, 1):
+            s = run.get("start") or {}
+            program = f"{key}_run{i}.llsp3" if len(runs) > 1 else f"{key}.llsp3"
+            atts = []
+            for f in run.get("uses") or []:
+                item = {"file": f"attachments/{f}"}
+                mount = (mounts.get(f) or {}).get("mount")
+                if mount:
+                    item["mount"] = list(mount)
+                atts.append(item)
+            pos = {
+                "name": f"{m.get('code', key.upper())} {run.get('name', i)}",
+                "area": AREA_NAMES.get(str(s.get("area")), str(s.get("area"))),
+                "x": s.get("x", 0),
+                "y": s.get("y", 0),
+                "heading": s.get("heading", 0),
+                "attachments": atts,
+            }
+            if (root / "programs" / program).exists():
+                pos["program"] = program
+            positions.append(pos)
+    write_positions(root, positions)
+    settings["environment"] = str(field.resolve())
+    settings["environment_version"] = "BIOGLOW 2026-27"
+    first = positions[0] if positions else {}
+    settings["last"] = {
+        "start_position": first.get("name"),
+        "program": first.get("program"),
+        "area": first.get("area"),
+    }
+
+
+def read_positions(root: Path) -> list[dict]:
+    """The named start positions in positions.yaml. x and y are mat millimeters of the
+    point midway between the drive wheels, heading 0 points east and 90 north."""
+    try:
+        data = _yaml().load((Path(root) / "positions.yaml").read_text(encoding="utf-8")) or {}
+    except (OSError, ValueError):
+        return []
+    rows = data.get("positions") if isinstance(data, dict) else None
+    out = []
+    for p in rows or []:
+        if isinstance(p, dict) and p.get("name"):
+            out.append(p)
+    return out
+
+
+def write_positions(root: Path, positions: list[dict]) -> None:
+    """Write positions.yaml with each position's keys in the order given."""
+    import io
+
+    from ruamel.yaml import YAML
+
+    y = YAML()
+    y.default_flow_style = False
+    buf = io.StringIO()
+    y.dump({"positions": positions}, buf)
+    (Path(root) / "positions.yaml").write_text(buf.getvalue(), encoding="utf-8")
+
+
 def new_project(parent: str | Path, name: str, robot: str = "advanced-driving-base") -> Project:
     """Make a new project folder inside ``parent`` and return it."""
     parent = Path(parent).expanduser()
@@ -197,6 +294,8 @@ def new_project(parent: str | Path, name: str, robot: str = "advanced-driving-ba
             "environment_version": None,
             "last": {"start_position": None, "program": None, "area": None},
         }
+        if robot == "bioglow":
+            _seed_bioglow(root, settings)
         _write_yaml(root / PROJECT_FILE, settings)
     except Exception:
         shutil.rmtree(root, ignore_errors=True)
@@ -264,6 +363,40 @@ def remember(root: Path) -> None:
     items.insert(0, {"path": str(root), "name": name, "opened": time.time()})
     with contextlib.suppress(OSError):
         _recent_file().write_text(json.dumps(items[:50], indent=1), encoding="utf-8")
+
+
+def _scratch(path: Path) -> bool:
+    """A folder under the system temp folder or a Temp, tmp or scratchpad folder."""
+    import tempfile
+
+    parts = {p.lower() for p in path.parts}
+    if parts & {"temp", "tmp", "scratchpad"}:
+        return True
+    try:
+        tmp = Path(tempfile.gettempdir()).resolve()
+        return tmp == path.resolve() or tmp in path.resolve().parents
+    except OSError:
+        return False
+
+
+def prune_recent() -> list[str]:
+    """Remove recent projects whose folder is gone or is a scratch folder, such as the
+    projects that tests and build checks make in temp folders. Returns the removed paths."""
+    try:
+        items = json.loads(_recent_file().read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    keep, gone = [], []
+    for it in items:
+        path = Path(str(it.get("path", "")))
+        if not str(it.get("path", "")) or not (path / PROJECT_FILE).exists() or _scratch(path):
+            gone.append(str(it.get("path", "")))
+        else:
+            keep.append(it)
+    if gone:
+        with contextlib.suppress(OSError):
+            _recent_file().write_text(json.dumps(keep, indent=1), encoding="utf-8")
+    return gone
 
 
 def forget(path: str) -> None:

@@ -17,7 +17,8 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, Response
 from starlette.routing import Route
 
-from technik.studio import live, programs
+from technik.studio import field, live, programs
+from technik.studio import project as projects
 
 MESSAGES = {
     "programs_list",
@@ -42,6 +43,9 @@ MESSAGES = {
     "start_get",
     "start_set",
     "start_line",
+    "field_get",
+    "positions_list",
+    "position_pick",
 }
 KEEP_RUNS = 10
 PUMP_S = 1 / 30
@@ -54,7 +58,15 @@ class ProgramTab:
         self.runs: deque[live.LiveRun] = deque(maxlen=KEEP_RUNS)
         self.next_run = 1
         self.start = live.Start()
-        self.mat = "plain"
+        env = sess.project.environment()
+        self.mat = "field" if env is not None else "plain"
+        # The named start position the robot is at, from positions.yaml, or None after the
+        # student moves it. The one saved in project.yaml is applied once the robot loads.
+        self.position: str | None = None
+        last = (sess.project.settings or {}).get("last") or {}
+        self._pending_position = last.get("start_position") if env is not None else None
+        self._ref: tuple[tuple, field.Reference] | None = None
+        self._field_mat: tuple[str, object] | None = None
         self._robot: tuple[tuple, live.Robot] | None = None
         self._pump: asyncio.Task | None = None
         self._robot_lock = asyncio.Lock()
@@ -193,16 +205,114 @@ class ProgramTab:
 
     # start position ------------------------------------------------------------------
 
+    def _start_message(self) -> dict:
+        out = {
+            "type": "start_pose",
+            "start": self.start.__dict__,
+            "mat": self.mat,
+            "position": self.position,
+        }
+        if self._ref is not None:
+            ref = self._ref[1]
+            out["ref"] = {"point": list(ref.point), "forward": ref.forward}
+            out["mat_pose"] = field.mat_from_start(self.start, ref)
+        return out
+
     async def on_start_get(self, msg: dict) -> None:
-        await self.send({"type": "start_pose", "start": self.start.__dict__, "mat": self.mat})
+        await self.send(self._start_message())
+        if self._pending_position:
+            name, self._pending_position = self._pending_position, None
+            asyncio.create_task(self._pick_quietly(name))
+        elif self.sess.project.environment() is not None and self._ref is None:
+            asyncio.create_task(self._send_ref())
         if msg.get("robot") and (self._preload is None or self._preload.done()):
             self._preload = asyncio.create_task(self._send_robot_info())
 
+    async def _pick_quietly(self, name: str) -> None:
+        with contextlib.suppress(Exception):
+            await self.on_position_pick({"name": name, "keep_last": True})
+
+    async def _send_ref(self) -> None:
+        with contextlib.suppress(Exception):
+            await self.reference()
+            await self.send(self._start_message())
+
     async def on_start_set(self, msg: dict) -> None:
-        self.start = live.Start.from_dict(msg.get("start"))
-        if msg.get("mat") in ("plain", "line-oval"):
+        if msg.get("mat") in ("plain", "line-oval", "field"):
             self.mat = msg["mat"]
-        await self.on_start_get({})
+        if msg.get("mat_pose") is not None:
+            p = msg["mat_pose"]
+            ref = await self.reference()
+            self.start = field.start_from_mat(
+                float(p.get("x") or 0), float(p.get("y") or 0), float(p.get("heading") or 0), ref
+            )
+        else:
+            self.start = live.Start.from_dict(msg.get("start"))
+        self.position = None
+        await self.send(self._start_message())
+
+    # field and named start positions ---------------------------------------------------
+
+    async def reference(self) -> field.Reference:
+        """The robot's start point and forward heading, for start positions in mat mm."""
+        rob = await self.robot()
+        key = self._robot[0] if self._robot else ()
+        if self._ref is None or self._ref[0] != key:
+            ref = await asyncio.to_thread(field.reference, rob.asm, rob.mech)
+            self._ref = (key, ref)
+        return self._ref[1]
+
+    def field_mat(self):
+        """The environment's mat image as a physics.world.Mat, loaded once."""
+        folder = self.environment_path()
+        if folder is None:
+            return None
+        info = field.read_field(folder)
+        key = str(info.mat_image)
+        if self._field_mat is None or self._field_mat[0] != key:
+            self._field_mat = (key, field.physics_mat(info))
+        return self._field_mat[1]
+
+    async def on_field_get(self, msg: dict) -> None:
+        folder = self.environment_path()
+        if folder is None:
+            await self.send({"type": "field_none"})
+            return
+        if field.environment_file(folder) is None:
+            await self.send({"type": "field_error", "message": f"Environment not found: {folder}"})
+            return
+        await self.send({"type": "field_loading"})
+        try:
+            scene = await asyncio.to_thread(field.studio_scene, folder, self.sess.meshes)
+        except Exception as e:
+            await self.send({"type": "field_error", "message": f"The field can't be loaded: {e}"})
+            return
+        await self.send({"type": "field", **scene})
+
+    async def on_positions_list(self, msg: dict) -> None:
+        rows = projects.read_positions(self.root)
+        await self.send({"type": "positions", "positions": rows, "position": self.position})
+
+    async def on_position_pick(self, msg: dict) -> None:
+        name = str(msg.get("name") or "")
+        pos = next((p for p in projects.read_positions(self.root) if p["name"] == name), None)
+        if pos is None:
+            raise programs.ProgramError(f"There's no start position called {name}.")
+        ref = await self.reference()
+        self.start = field.start_from_mat(
+            float(pos.get("x") or 0), float(pos.get("y") or 0), float(pos.get("heading") or 0), ref
+        )
+        if self.sess.project.environment() is not None:
+            self.mat = "field"
+        self.position = name
+        if not msg.get("keep_last"):
+            proj = self.sess.project
+            last = dict((proj.settings or {}).get("last") or {})
+            last.update(start_position=name, area=pos.get("area"))
+            proj.settings["last"] = last
+            with contextlib.suppress(OSError):
+                proj.save_settings()
+        await self.send(self._start_message())
 
     async def on_start_line(self, msg: dict) -> None:
         rob = await self.robot()
@@ -237,6 +347,11 @@ class ProgramTab:
             await self.send({"type": "run_refused", "message": f"The robot can't be loaded: {e}"})
             return
         run = live.LiveRun(rob, prog, settings, self.start, run_id=run_id)
+        if settings.mat == "field":
+            try:
+                run.field_mat = await asyncio.to_thread(self.field_mat)
+            except Exception as e:  # the run goes ahead on a plain floor
+                await self.send({"type": "program_error", "message": f"The mat can't be read: {e}"})
         self.run = run
         self.runs.append(run)
         run.begin()
@@ -274,11 +389,7 @@ class ProgramTab:
 
     def environment_path(self) -> Path | None:
         """The project's environment folder from project.yaml, or None without one."""
-        env = (self.sess.project.settings or {}).get("environment")
-        if not env:
-            return None
-        p = Path(str(env)).expanduser()
-        return p if p.is_absolute() else self.root / p
+        return self.sess.project.environment()
 
     def _score(self, run: live.LiveRun) -> None:
         """Score the finished run with technik.environment when the project has an
@@ -474,6 +585,13 @@ async def blockly_setup(request: Request) -> Response:
 
 
 async def mat_image(request: Request) -> Response:
+    if request.path_params["name"] == "field":
+        root = _root(request)
+        folder = projects.open_project(root).environment() if root is not None else None
+        info = await asyncio.to_thread(field.read_field, folder) if folder is not None else None
+        if info is None or info.mat_image is None:
+            return Response("This project's environment has no mat image.", status_code=404)
+        return FileResponse(info.mat_image, headers={"Cache-Control": "no-cache"})
     if request.path_params["name"] != "line-oval":
         return Response("No such mat.", status_code=404)
     path = await asyncio.to_thread(live.line_mat_path)

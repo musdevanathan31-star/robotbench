@@ -26,6 +26,7 @@ import json
 import math
 import subprocess
 import sys
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -88,7 +89,9 @@ def read_field(path: str | Path) -> FieldInfo:
     mat = data.get("mat") or {}
     inside = tuple(float(v) for v in table.get("inside_mm", (2362, 1143)))
     t = float(wall.get("thickness_mm", table.get("wall_thickness_mm", 38)))
-    surface = tuple(float(v) for v in table.get("surface_mm", (inside[0] + 2 * t, inside[1] + 2 * t)))
+    surface = tuple(
+        float(v) for v in table.get("surface_mm", (inside[0] + 2 * t, inside[1] + 2 * t))
+    )
     mat_size = tuple(float(v) for v in mat.get("size_mm", inside))
     if "mat_offset_mm" in table:
         offset = tuple(float(v) for v in table["mat_offset_mm"])
@@ -311,6 +314,19 @@ def scene(folder: str | Path, meshes=None, subprocess_ok: bool = True, catalog=N
     }
 
 
+_BUILD_LOCK = threading.Lock()
+
+
+def studio_scene(folder: str | Path, meshes) -> dict:
+    """``scene`` for the studio server: one build at a time in the process, then the part
+    meshes are written in a background thread so the browser's requests find them."""
+    with _BUILD_LOCK:
+        msg = scene(folder, meshes)
+    keys = {i["mesh"] for i in msg["instances"]}
+    threading.Thread(target=meshes.warm, args=(keys,), name="field-meshes", daemon=True).start()
+    return msg
+
+
 def physics_mat(info: FieldInfo):
     """The mat image as a ``physics.world.Mat`` in MuJoCo coordinates: the mat's south-west
     corner at the origin, so the image's top-left corner is at (0, mat height)."""
@@ -380,7 +396,11 @@ def mat_from_start(start, ref: Reference) -> dict:
     px, py = ref.point
     x = start.x + math.cos(a) * px - math.sin(a) * py
     y = start.y + math.sin(a) * px + math.cos(a) * py
-    return {"x": round(x, 1), "y": round(y, 1), "heading": round((start.heading + ref.forward) % 360, 1)}
+    return {
+        "x": round(x, 1),
+        "y": round(y, 1),
+        "heading": round((start.heading + ref.forward) % 360, 1),
+    }
 
 
 def _main() -> None:
