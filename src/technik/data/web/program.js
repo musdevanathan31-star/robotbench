@@ -1057,6 +1057,8 @@ function setup() {
 
   const tmp = new THREE.Matrix4();
   function applyPoses(frame) {
+    // runStarted is still loading a scene with other parts, such as an attachment.
+    if (!run.groupOf || !run.base) return;
     const g = frame.g.map((a) => tmp.clone().fromArray(a));
     for (const [id, o] of view.objects) {
       const gi = run.groupOf.get(id);
