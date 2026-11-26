@@ -100,7 +100,8 @@ models:
   - {id: m01-stand, name: M01 survey stand, mission: M01, file: models/m01-stand.tdl.yaml,
      at: [931.9, 105.6, 18], bodies: {base: [],
                lidar-map: [p32531a_1, p35480_1, p35480_3, p35480_4, pin_friction_2_1,
-                           pin_friction_2_2]}}
+                           pin_friction_2_2]},
+     joints: {lidar-map: beam_bent_4x4_1}}
   - {id: m02, name: M02 Exploding Seeds, mission: M02, file: models/m02.tdl.yaml,
      at: [635.6, 540.6, 315],
      bodies: {base: [],

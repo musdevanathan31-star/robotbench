@@ -79,7 +79,7 @@ def test_bioglow_untouched_field_scores_the_start(bioglow):
     assert _missions(w) == UNTOUCHED
     st = w.field_state()
     assert st.home == "home-left"
-    assert st.joints == {"m12.cane": 0.0, "m15.canopy": 0.0, "m15.hatch": 0.0}
+    assert st.joints == {"m01-stand.lidar-map": 0.0, "m12.cane": 0.0, "m15.canopy": 0.0, "m15.hatch": 0.0}
     # The models held by Dual Lock stay put. The M12 cane swings a little on its hinge
     # under gravity, nowhere near raised.
     w.step(0.5, {})
