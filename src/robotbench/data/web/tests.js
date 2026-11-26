@@ -57,7 +57,8 @@ function setup() {
     for (const f of files) {
       const li = el("li", { class: "row click" + (f.name === picked ? " sel" : ""), "aria-selected": String(f.name === picked) });
       li.append(el("div", { text: f.title }));
-      li.append(el("div", { class: f.error ? "fail" : "muted", text: f.error ? f.error : lastText(f.last) }));
+      const now = running && running.name === f.name ? (running.find ? "Finding what breaks it" : "Running") : null;
+      li.append(el("div", { class: f.error ? "fail" : "muted", text: f.error ? f.error : now || lastText(f.last) }));
       li.onclick = () => pick(f.name);
       ul.append(li);
     }
@@ -285,6 +286,7 @@ function setup() {
 
   function started(msg) {
     running = { name: msg.name, total: msg.total, done: 0, t0: performance.now(), find: msg.find };
+    renderList();
     if (!msg.find) {
       live = new Map();
       report = null;
@@ -663,6 +665,7 @@ function setup() {
           found = null;
         }
         live = new Map();
+        renderList();
         renderHead();
         renderForm();
         renderReport();
@@ -673,6 +676,7 @@ function setup() {
         running = null;
         if (msg.name === picked) found = msg.find;
         live = new Map();
+        renderList();
         renderHead();
         renderForm();
         renderReport();
@@ -683,6 +687,7 @@ function setup() {
           clearInterval(clock);
           if (msg.ended) running = null;
           live = new Map();
+          renderList();
           renderHead();
           renderForm();
         }
