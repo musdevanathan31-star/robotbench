@@ -953,7 +953,8 @@ function setup() {
     $("output").innerHTML = "";
     if ($("score-events")) {
       $("score-events").innerHTML = "";
-      $("score-events").dataset.n = "0";
+      $("score-events").dataset.key = "";
+      $("score-events").dataset.open = "";
     }
     $("hub-write").textContent = "";
     plotSeries.clear();
@@ -1112,25 +1113,18 @@ function setup() {
     plotMarker();
   }
 
-  // Unplanned contacts from FieldWorld, such as "Hit M07 at 12.4 s", in the score box up to
-  // the time on screen.
+  // FieldWorld events, such as "Hit M07 Humongous Fungus at 12.4 s", in the score box up to
+  // the time on screen: the first three and a button for the rest.
   function showEvents() {
     let ul = $("score-events");
     if (!ul) {
       ul = document.createElement("ul");
       ul.id = "score-events";
-      ul.className = "score-missions";
+      ul.className = "score-missions score-events";
       $("score-panel").insertBefore(ul, $("score-conditions"));
     }
     const lines = (run?.events || []).filter(([t]) => t <= play.t + 1e-9).map(([, text]) => text);
-    if (ul.dataset.n === String(lines.length)) return;
-    ul.dataset.n = String(lines.length);
-    ul.innerHTML = "";
-    for (const text of lines.slice(-6)) {
-      const li = document.createElement("li");
-      li.textContent = text;
-      ul.appendChild(li);
-    }
+    S.eventList(ul, lines);
   }
 
   function showRunning(fr) {

@@ -240,6 +240,74 @@ def test_interruption_costs_a_token(tmp_path, monkeypatch):
     assert mr.tokens.left == 4
 
 
+class FakeField:
+    """The FieldWorld calls the referee uses. Bodies that are part of a larger model
+    raise ValueError, as FieldWorld.move_body and remove_body do."""
+
+    def __init__(self, whole=()):
+        self.whole = set(whole)
+        self.moved, self.removed = {}, []
+
+    def owner_names(self):
+        return ["robot", "m02", "m04", "m14-seeds", "m14-seeds.seed-1"]
+
+    def pose_of(self, name):
+        return (500.0, 500.0, 90.0)
+
+    def _check(self, name):
+        if "." in name and name not in self.whole:
+            raise ValueError(f"'{name}' is part of a model")
+
+    def move_body(self, name, pose, start=True):
+        self._check(name)
+        self.moved[name] = pose
+
+    def remove_body(self, name):
+        self._check(name)
+        self.removed.append(name)
+
+    def removed_bodies(self):
+        return list(self.removed)
+
+
+def test_referee_setup_moves_the_bodies_it_can(tmp_path):
+    plan = _plan({"position": "M01 push bar", "comes_back_to": "home-left"})
+    plan.referee = "random"
+    mr = _match(tmp_path, plan)
+    w = FakeField(whole={"m02.stalk"})
+    mr._referee_setup(w)
+    # The stalk faces one way or the other, so it stays put or turns 180 degrees.
+    x, y, h = w.moved["m02.stalk"]
+    assert (x, y) == (500.0, 500.0) and h in (90.0, 270.0)
+    assert set(w.moved) == {"m02.stalk"}
+    assert mr.notes[0].startswith("The referee setup placed the M02 stalk")
+    assert mr.notes[1] == (
+        "The simulation can't move the M04 katydid, M04 leaf-1 and M04 leaf-2 on their own "
+        "yet, so they started at the standard spot."
+    )
+    # The same seed draws the same setup.
+    again = _match(tmp_path, plan)
+    w2 = FakeField(whole={"m02.stalk"})
+    again._referee_setup(w2)
+    assert w2.moved == w.moved
+
+
+def test_referee_takes_held_pieces(tmp_path):
+    plan = _plan({"position": "M01 push bar", "comes_back_to": "home-left"})
+    mr = _match(tmp_path, plan)
+    rec = mr._records()[0]
+    w = FakeField(whole={"m14-seeds.seed-1"})
+    # A loose seed and a model whose Dual Lock let go go to the referee. A model still held
+    # to the mat stays, and a seed that is part of a larger model can't be taken off.
+    mr.events = [{"kind": "release", "time_s": 2.0, "model": "m03"}]
+    mr._referee_takes(rec, w, ["m14-seeds.seed-1", "m03", "m07", "m14-seeds.seed-2"])
+    assert w.removed == ["m14-seeds.seed-1", "m03"]
+    assert mr.notes[0] == (
+        "Launch 1: the referee took the M14 seed-1 and M03 Flip the Rock off the field."
+    )
+    assert mr.notes[1].startswith("Launch 1: the robot held the M14 seed-2 when it was")
+
+
 def test_result_is_saved_in_results(tmp_path):
     plan = _plan(
         {"position": "M01 push bar", "comes_back_to": "home-left"},
@@ -251,6 +319,7 @@ def test_result_is_saved_in_results(tmp_path):
     mr.launches[0].run = _launch(5.0, frames=frames)
     mr.launches[0].kind, mr.launches[0].text = "home", "Back in left home at 5.0 s"
     mr.launches[0].seconds = 5.0
+    mr.launches[0].events = ["Hit M01 Drone Survey at 2.1 s", "Tipped over at 4.0 s"]
     mr.launches[1].kind, mr.launches[1].text = "not-run", "Not run"
     mr.clock = 5.0
     mr.tokens.lose("test")
@@ -262,6 +331,8 @@ def test_result_is_saved_in_results(tmp_path):
     assert saved["time_used"] == 5.0
     assert saved["launches"][0]["replay"] == "launch-1"
     assert saved["launches"][1]["replay"] is None
+    assert saved["launches"][0]["events"][1] == "Tipped over at 4.0 s"
+    assert saved["launches"][1]["events"] == []
     trace = json.loads((folder / "launch-1" / "trace.json").read_text(encoding="utf-8"))
     assert trace["frames"] == frames
     assert matchrun.list_results(tmp_path)[0]["folder"] == folder.name

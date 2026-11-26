@@ -251,17 +251,17 @@ def robot_with_attachments(robot_path: Path, attachments: tuple, root: Path) -> 
 
 def load_robot(path: Path, catalog, meshes, attachments: tuple = (), root: Path | None = None):
     """The robot from its TDL file, with ``attachments`` (``attachment_key`` form) mounted.
-    ``root`` is the project folder the attachment files are relative to."""
+    ``root`` is the project folder the attachment files are relative to. The assembly and
+    mechanism come from the analyzed-model cache (``tdl.cache.load_analyzed``) when the
+    robot and its attachment files haven't changed since the last load."""
     from technik.ldraw.colors import ColorTable, lookup
     from technik.studio.scene import PLACE_LOCK
-    from technik.tdl.assemble import load
-    from technik.tdl.check import run_checks
+    from technik.tdl.cache import load_analyzed
 
     if attachments:
         path = robot_with_attachments(path, attachments, root or Path(path).parent)
     with PLACE_LOCK:
-        asm = load(path, catalog)
-        mech = run_checks(asm, collisions=False)
+        asm, mech = load_analyzed(path, catalog, collisions=False)
     if mech is None:
         raise RuntimeError("The robot has no parts placed, so there's nothing to run.")
     table = ColorTable(catalog.library.ldconfig)
@@ -340,10 +340,8 @@ class FieldSim:
             )
         self.build_seconds = time.perf_counter() - t0
         self.world.forget_poses()
-        # "M07" for a model entry, from its mission, or its name.
-        self.labels = {
-            m.id: (getattr(m, "mission", None) or m.name) for m in environment.env.models
-        }
+        # "M07 Humongous Fungus" for each model entry, for the event lines.
+        self.labels = {m.id: model_label(m) for m in environment.env.models}
         # Field groups: (owner index, owner name, group, MuJoCo body id), and per owner the
         # inverse of the matrix the page drew it with.
         self.groups: list[tuple[int, str, int, int]] = []
@@ -396,9 +394,6 @@ class FieldSim:
         with PLACE_LOCK:
             w.place_robot(pose, attachments=None if robot is self.robot else robot.mech)
         w.forget_poses()
-        # FieldWorld keeps the scoring adapter it made for the old robot's MuJoCo model.
-        if robot is not self.robot and hasattr(w, "_adapter"):
-            w._adapter = None
         self.robot = robot
 
     def robot_center(self) -> np.ndarray:
@@ -440,27 +435,69 @@ class FieldSim:
         fg = {str(g): flat[g].tolist() for g in np.flatnonzero(apart)}
         return f, fg
 
-    def event_line(self, e) -> str | None:
-        """An unplanned-contact event as a line for Output, such as "Hit M07 at 12.4 s"."""
-        get = e.get if isinstance(e, dict) else lambda k, d=None: getattr(e, k, d)
-        kind = get("kind", "contact")
-        t = float(get("time_s", get("time", 0.0)) or 0.0)
-        if kind == "condition":
-            return None
-        what = get("model") or get("hit")
-        if not what:
-            bodies = [str(b) for b in get("bodies", ()) or () if not str(b).startswith("robot")]
-            what = bodies[0] if bodies else ""
-        what = re.split(r"[./]", str(what))[0] if what else ""
-        label = "the wall" if what.startswith("wall") else self.labels.get(what, what.upper())
-        if kind == "contact":
-            return f"Hit {label or 'a mission model'} at {t:.1f} s"
-        if kind == "stuck":
-            return f"Stuck against {label or 'something'} from {t:.1f} s"
-        if kind == "tip":
-            return None  # the run reports a tip itself
-        text = get("text")
-        return f"{text} at {t:.1f} s" if text else None
+    def event_line(self, e, ports: dict | None = None, t0: float = 0.0) -> str | None:
+        """A FieldWorld event as a short line for the score box and Output
+        (``event_line``)."""
+        return event_line(e, self.labels, ports, t0)
+
+
+def model_label(model, name: str | None = None) -> str:
+    """How an event line names a field model: "M07 Humongous Fungus" for a mission model,
+    "the mine dock" for a model whose name has no mission number."""
+    text = str(name or getattr(model, "name", "") or getattr(model, "id", ""))
+    if re.match(r"M\d", text):
+        return text
+    return "the " + text[:1].lower() + text[1:] if text else ""
+
+
+EVENT_KINDS = ("contact", "stuck", "tip", "tipped", "wheel-lift", "snag", "release", "latch")
+
+
+def event_line(e, labels: dict[str, str], ports: dict | None = None, t0: float = 0.0) -> str | None:
+    """A FieldWorld event (a dict, or a ``FieldEvent``) as a short line, such as "Hit M07
+    Humongous Fungus at 12.4 s", "Stuck against the wall from 18.0 s", "Tipped over at
+    9.1 s" or "M03 Flip the Rock came loose at 6.2 s". ``labels`` maps model ids to
+    ``model_label`` names, and ``ports`` maps motor part ids to hub ports. ``t0`` is the
+    field time the run started at, which the line's time counts from. Condition and home
+    events give None."""
+    get = e.get if isinstance(e, dict) else lambda k, d=None: getattr(e, k, d)
+    kind = str(get("kind", "contact"))
+    if kind not in EVENT_KINDS:
+        return None
+    t = max(0.0, float(get("time_s", get("time", 0.0)) or 0.0) - t0)
+    what = get("model") or get("hit")
+    if not what and kind in ("release", "latch"):
+        what = get("key") or get("joint")
+    if not what:
+        bodies = [str(b) for b in get("bodies", ()) or () if not str(b).startswith("robot")]
+        what = bodies[0] if bodies else ""
+    what = re.split(r"[./]", str(what))[0] if what else ""
+    if what in ("", "field", "mat"):
+        label = ""
+    elif what.startswith("wall"):
+        label = "the wall"
+    else:
+        label = labels.get(what) or labels.get(what.lower()) or what
+    if kind == "contact":
+        return f"Hit {label or 'a mission model'} at {t:.1f} s"
+    if kind == "stuck":
+        return f"Stuck against {label} from {t:.1f} s" if label else f"Stuck from {t:.1f} s"
+    if kind in ("tip", "tipped"):
+        return f"Tipped over at {t:.1f} s"
+    if kind == "wheel-lift":
+        return f"A wheel came off the mat at {t:.1f} s"
+    if kind == "snag":
+        motor = get("motor") or ""
+        port = (ports or {}).get(motor)
+        who = f"Motor {port}" if port else "A motor"
+        if label and label != "the wall":
+            return f"{who} caught on {label} at {t:.1f} s"
+        return f"{who} held back at {t:.1f} s"
+    if kind == "release":
+        return f"{label[:1].upper() + label[1:] or 'A model'} came loose at {t:.1f} s"
+    if kind == "latch":
+        return f"{label[:1].upper() + label[1:] or 'A model'} latch opened at {t:.1f} s"
+    return None
 
 
 class RunWorld:
@@ -492,6 +529,7 @@ class RunWorld:
         self.seed = int(seed)
         self.drawn: dict | None = None
         self.events: list = []  # FieldWorld events of the whole run, for the scoring
+        self.event_t0 = 0.0  # the field time the run starts at
         if self.field is not None:
             w = self.field.world
             changes = field_changes(settings.random_changes)
@@ -553,12 +591,13 @@ class RunWorld:
         get = getattr(self.hub_world, "field_state", None)
         return get() if callable(get) else None
 
-    def take_events(self) -> list:
+    def take_events(self, flush: bool = False) -> list:
         """FieldWorld's events since the last call. They're also kept for the scoring,
-        because ``FieldWorld.events`` gives each event once."""
+        because ``FieldWorld.events`` gives each event once. ``flush`` logs the contacts
+        still going on, for the end of a run."""
         if getattr(self, "field", None) is None:
             return []
-        new = self.field.world.events()
+        new = self.field.world.events(flush=flush)
         self.events += new
         return new
 
@@ -812,6 +851,8 @@ class LiveRun:
         self.world: RunWorld | None = None
         self.thread: threading.Thread | None = None
         self._out: list[list] = []
+        self._pending_events: list = []  # events taken at the end of the run, for _frame
+        self._seen_lines: set[str] = set()  # contact and wheel-lift lines already shown
         self._events_seen = 0
         self._last_light = None
         self._last_tick_wall = 0.0
@@ -923,10 +964,26 @@ class LiveRun:
         if res.reason == "time-limit":
             self._app_line(f"Stopped at the time limit, {self.settings.seconds:g} s")
             self._frame(force=True, final=True)
+        if res.reason != "stopped":
+            self._last_events()
         self.result = res
         self.state = "done"
 
     _no_wait_line: int | None = None
+
+    def _last_events(self) -> None:
+        """Contacts still going on when the run ends, logged as if they ended now, in one
+        more frame at the end."""
+        world = self.world
+        if world is None or getattr(world, "field", None) is None or not self.frames:
+            return
+        try:
+            new = world.take_events(flush=True)
+        except Exception:  # the events are a convenience; the run's result stands
+            return
+        if any(world.field.event_line(e) for e in new):
+            self._pending_events = new
+            self._frame(force=True, final=True)
 
     def _prepare(self) -> None:
         from technik.spike.hub import VirtualHub
@@ -1115,7 +1172,8 @@ class LiveRun:
             return
         raw = world.raw_poses()
         poses = world.poses(raw)
-        if self.tipped_at is None and world.tilt_deg(poses) > TIP_DEG:
+        # On a field, FieldWorld's tip event reports a tip.
+        if world.field is None and self.tipped_at is None and world.tilt_deg(poses) > TIP_DEG:
             self.tipped_at = hub.time
             self._app_line(f"Robot tipped over at {hub.time:.1f} s")
         g = np.round((C4 @ poses @ C4_INV).transpose(0, 2, 1).reshape(len(poses), 16), 5).tolist()
@@ -1124,11 +1182,22 @@ class LiveRun:
             frame["f"], fg = world.field.frame_entries()
             if fg:
                 frame["fg"] = fg
-            for e in world.take_events():
-                line = world.field.event_line(e)
-                if line:
-                    self._app_line(line)
-                    frame.setdefault("ev", []).append([round(hub.time, 2), line])
+            new, self._pending_events = self._pending_events + world.take_events(), []
+            for e in new:
+                if e.get("kind") == "tip" and self.tipped_at is None:
+                    self.tipped_at = float(e.get("time_s", hub.time))
+                line = world.field.event_line(e, self._motor_ports(), world.event_t0)
+                if not line:
+                    continue
+                self._app_line(line)
+                # The score box shows the first hit of each model and the first wheel lift.
+                # Repeats go to Output only.
+                if e.get("kind") in ("contact", "wheel-lift"):
+                    seen = re.sub(r" at [\d.]+ s$", "", line)
+                    if seen in self._seen_lines:
+                        continue
+                    self._seen_lines.add(seen)
+                frame.setdefault("ev", []).append([round(hub.time, 2), line])
         if self.interp is not None:
             frame["blocks"] = list(self._blocks)
         elif self.program.kind == "python" and self.state == "running":
@@ -1149,6 +1218,10 @@ class LiveRun:
             self.frames.append(frame)
             self.poses.append(raw if world.dynamic else poses)
         self._next_frame = (math.floor(hub.time / FRAME_EVERY + 1e-6) + 1) * FRAME_EVERY
+
+    def _motor_ports(self) -> dict[str, str]:
+        """Motor part id -> hub port, to name a snagged motor by its port."""
+        return {m.part_id: p for p, m in self.hub.motors.items()}
 
     def _ports(self) -> dict:
         hub = self.hub

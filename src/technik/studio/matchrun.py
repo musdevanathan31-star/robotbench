@@ -11,12 +11,15 @@ time before each launch, up to the environment's match length. At the end the fi
 scored with ``scoring.score``.
 
 The physics API this needs is checked by ``physics_ready``: ``FieldWorld.place_robot`` with
-attachments, ``reset`` with docks and variant, ``origin_pose`` and ``field_body_poses``.
+attachments, ``reset`` with docks and variant, ``origin_pose``, ``field_body_poses``,
+``robot_boxes`` and ``robot_areas`` for the home checks, and ``move_body`` and
+``remove_body`` for the referee.
 """
 
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import threading
@@ -49,7 +52,16 @@ def physics_ready() -> str | None:
         return f"The field simulation can't load: {e}"
     missing = [
         n
-        for n in ("place_robot", "origin_pose", "field_body_poses", "set_mat")
+        for n in (
+            "place_robot",
+            "origin_pose",
+            "field_body_poses",
+            "set_mat",
+            "robot_boxes",
+            "robot_areas",
+            "move_body",
+            "remove_body",
+        )
         if not hasattr(FieldWorld, n)
     ]
     place = getattr(FieldWorld, "place_robot", None)
@@ -119,6 +131,8 @@ class MatchWorld(live.RunWorld):
         self.seed = seed
         self.drawn = sim.world.drawn_values()
         self.events = []
+        # The field's clock runs on through the match, and a launch's lines count from 0.
+        self.event_t0 = float(sim.world.time)
         self.hub_world = sim.world
         self.environment = sim.world.env
         self._extra = np.eye(4)
@@ -149,9 +163,11 @@ class LaunchRun(live.LiveRun):
         # launch left them, so the motors start from the joint angles.
         w = self.world.hub_world
         for m in self.hub.motors.values():
-            if m.part_id in getattr(w, "_act", {}):
+            try:
                 a, _ = w.motor_angle(m.part_id)
-                m.position = m.measured = a
+            except KeyError:  # a motor the field world doesn't drive
+                continue
+            m.position = m.measured = a
 
     def robot_boxes(self) -> list:
         """The robot and everything it touches, as boxes for the home rules."""
@@ -174,23 +190,24 @@ class LaunchRun(live.LiveRun):
         if self.env is None or t < self._next_check - 1e-9:
             return
         self._next_check = t + CHECK_EVERY
-        boxes = self.robot_boxes()
-        st = rules.home_status(self.env, boxes)
-        here = np.array(boxes[0].center[:2])
+        w = self.world.hub_world
+        st = home_now(w, self.env)
+        here = np.array(w.pose_of("robot")[:2])
         if self._start_xy is None:
             # A robot set down partly over the home line settles a few millimeters, so it
             # has left home only once it's partly outside and has moved away from its start.
             self._start_xy = here
             if self.area:
-                bad = [c for c in rules.launch_checks(self.env, self.area, boxes[:1]) if not c.ok]
+                boxes = self.robot_boxes()[:1]
+                bad = [c for c in rules.launch_checks(self.env, self.area, boxes) if not c.ok]
                 self.launch_problems = [c.text for c in bad]
         if DEBUG and t < 0.5:
-            print("home check", self.run_id, round(t, 2), st, [(b.name, b.center) for b in boxes])
+            print("home check", self.run_id, round(t, 2), st, here)
         if st.completely_in is None:
             if np.linalg.norm(here - self._start_xy) > LEFT_MM:
                 self.left_home = True
             return
-        home = rules.launch_ended(self.env, boxes, self.left_home)
+        home = st.completely_in if self.left_home else None
         if home is not None:
             self.ended_in = home
             self._frame(force=True)
@@ -198,42 +215,24 @@ class LaunchRun(live.LiveRun):
 
 
 def robot_boxes(world) -> list:
-    """The robot and every mission model body or piece it touches now, as boxes on the mat.
+    """The robot and every mission model body or piece it touches now, as boxes on the mat
+    (``FieldWorld.robot_boxes``)."""
+    return world.robot_boxes()
 
-    ``FieldWorld.field_state`` takes 110 to 180 ms on BIOGLOW, because it works out every
-    body, every area and the contacts of sleeping bodies. The home check runs ten times per
-    simulated second and needs only the robot and what it touches, so this reads the
-    robot's box and its contacts from the state adapter's tables directly. The adapter is
-    made again after a robot swap, which builds a new MuJoCo model.
-    """
-    from technik.environment.geometry import Box
-    from technik.physics.fieldstate import FieldStateAdapter
 
-    ad = getattr(world, "_adapter", None)
-    if ad is None or ad.robot is not world._owners[0]:
-        ad = world._adapter = FieldStateAdapter(world)
-    d = world.data
-    out = []
-    robot = ad.robot
-    c, r, half, _ = ad._box(robot, list(robot.outline), robot.mech.ground, d.xpos, d.xmat)
-    out.append(Box(c, half, r, "robot"))
-    n = d.ncon
-    if n:
-        g1, g2 = d.contact.geom1[:n], d.contact.geom2[:n]
-        names = ad.geom_names
-        held: set[str] = set()
-        for a, b in zip(g1.tolist(), g2.tolist(), strict=True):
-            na, nb = names.get(a, ()), names.get(b, ())
-            if "robot" in na:
-                held.update(nb)
-            elif "robot" in nb:
-                held.update(na)
-        held -= {"robot", "mat", "wall"}
-        for body in ad.bodies:
-            if body.name in held:
-                c, r, half, _ = ad._box(body.owner, body.groups, body.frame, d.xpos, d.xmat)
-                out.append(Box(c, half, r, body.name))
-    return out
+def home_now(world, env) -> rules.HomeStatus:
+    """Where the robot and everything it touches are against the home sections, from
+    ``FieldWorld.robot_areas``, which reads only the robot and its contacts."""
+    homes = list(env.rules.home.sections or env.homes())
+    rel = world.robot_areas(homes)
+    full = next((h for h in homes if rel.get(h) == "completely"), None)
+    partly = [h for h in homes if rel.get(h, "outside") != "outside"]
+    return rules.HomeStatus(full, partly, not partly)
+
+
+def _and(items: list[str]) -> str:
+    """ "a", "a and b", "a, b and c"."""
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
 def press_plan(row: plans.LaunchRow) -> list:
@@ -271,6 +270,7 @@ class LaunchRecord:
     text: str = ""
     token_lost: bool = False
     back_in: str | None = None
+    events: list[str] = field(default_factory=list)  # event lines, "Hit M07 ... at 12.4 s"
     run: LaunchRun | None = None
 
 
@@ -425,6 +425,8 @@ class MatchRun:
                     docks=self.plan.docks or None,
                     variant=self.plan.variant,
                 )
+                if self.plan.referee == "random":
+                    self._referee_setup(w)
                 w.forget_poses()
                 w.events()
                 self.drawn = w.drawn_values()
@@ -476,6 +478,8 @@ class MatchRun:
                 text = re.sub(r"\s*\(robot\)$", "", text)
                 self.notes.append(f"Launch {rec.n} started {text[0].lower()}{text[1:]}.")
             self.events += list(run.world.events) if run.world is not None else []
+            with run.lock:
+                rec.events = [text for f in run.frames for _t, text in f.get("ev", ())]
             rec.seconds = run.result.seconds if run.result else 0.0
             self.clock = min(self.length, self.clock + rec.seconds)
             robot_at = self._ending(rec, run)
@@ -524,11 +528,104 @@ class MatchRun:
             + f". Back to {rules._section_word(back)}"
         )
         if self.env.rules.home.referee_takes_pieces and len(boxes) > 1:
-            self.notes.append(
-                f"Launch {rec.n}: pieces the robot held when it was interrupted stay on the "
-                "field. The app can't give them to the referee yet."
-            )
+            self._referee_takes(rec, run.world.hub_world, [b.name for b in boxes[1:]])
         return back
+
+    # the referee ----------------------------------------------------------------------------
+
+    def _model(self, name: str):
+        mid = name.split(".", 1)[0]
+        return next((m for m in self.env.models if m.id == mid), None)
+
+    def body_label(self, name: str) -> str:
+        """ "M04 katydid" for the body m04.katydid, the model's name for a whole model."""
+        m = self._model(name)
+        if m is None:
+            return name
+        if "." not in name:
+            return live.model_label(m)
+        return f"{m.mission or m.id.upper()} {name.split('.', 1)[1]}"
+
+    def _referee_setup(self, w) -> None:
+        """Place the referee setup's pieces at random with ``FieldWorld.move_body``. A piece
+        with ``choices`` goes to one of them, one with ``anywhere_mm`` moves up to that far
+        from its spot, and ``turn_deg`` turns it. A turn of 180 degrees means it faces one
+        way or the other, and a smaller one turns it by up to that much either way. The
+        draw comes from the match's seed."""
+        rng = np.random.default_rng([self.seed, 7])
+        moved, fixed = [], []
+        names = set(w.owner_names())
+        for piece in self.env.referee_setup:
+            name = piece.body
+            model = name if name in names else name.split(".", 1)[0]
+            if model not in names:
+                continue
+            if piece.choices:
+                ch = piece.choices[int(rng.integers(len(piece.choices)))]
+                pose = tuple(float(v) for v in ch.at)
+                how = f"at {ch.name}"
+            else:
+                x, y, h = w.pose_of(model)
+                r = float(piece.anywhere_mm or 0) * math.sqrt(float(rng.random()))
+                a = float(rng.random()) * 2 * math.pi
+                turn = float(piece.turn_deg or 0)
+                if abs(turn - 180) < 1e-6:
+                    turn = 180.0 * int(rng.integers(2))
+                elif turn:
+                    turn = float(rng.uniform(-turn, turn))
+                pose = (x + r * math.cos(a), y + r * math.sin(a), h + turn)
+                parts = []
+                if r >= 0.5:
+                    parts.append(f"moved {r:.0f} mm")
+                if abs(turn) >= 0.5:
+                    parts.append(f"turned {abs(turn):.0f} degrees")
+                how = " and ".join(parts) or "at its usual spot"
+            try:
+                w.move_body(name, pose, start=True)
+            except (KeyError, ValueError):
+                fixed.append(self.body_label(name))
+                continue
+            moved.append(f"{self.body_label(name)} {how}")
+        if moved:
+            self.notes.append("The referee setup placed the " + _and(moved) + ".")
+        if fixed:
+            one = len(fixed) == 1
+            self.notes.append(
+                f"The simulation can't move the {_and(fixed)} on {'its' if one else 'their'} "
+                f"own yet, so {'it' if one else 'they'} started at the standard spot."
+            )
+
+    def _referee_takes(self, rec: LaunchRecord, w, touching: list[str]) -> None:
+        """Rule 15: pieces the robot holds when it's interrupted go to the referee. A piece
+        is a loose model's body, a model whose Dual Lock or dock let go, or a team piece.
+        ``FieldWorld.remove_body`` takes each one off the field."""
+        released = {
+            str(e.get("model"))
+            for e in self.events
+            if isinstance(e, dict) and e.get("kind") == "release"
+        }
+        taken, stuck = [], []
+        for name in touching:
+            m = self._model(name)
+            loose = name.startswith("piece:") or (
+                m is not None and (m.mount == "loose" or m.id in released)
+            )
+            if not loose or name in w.removed_bodies():
+                continue
+            try:
+                w.remove_body(name)
+            except (KeyError, ValueError):
+                stuck.append(self.body_label(name))
+                continue
+            taken.append(self.body_label(name))
+        if taken:
+            self.notes.append(f"Launch {rec.n}: the referee took the {_and(taken)} off the field.")
+        if stuck:
+            self.notes.append(
+                f"Launch {rec.n}: the robot held the {_and(stuck)} when it was interrupted. "
+                "The simulation can't take a piece that's part of a larger model off the "
+                "field, so it stayed."
+            )
 
     # scoring and the result ----------------------------------------------------------------
 
@@ -608,10 +705,6 @@ class MatchRun:
         variant = self.plan.variant or self.env.default_variant()
         vname = next((v.name for v in self.env.variants if v.id == variant), variant)
         notes = list(self.notes)
-        if self.plan.referee == "random":
-            notes.append(
-                "The referee setup isn't simulated yet, so every piece was at its standard spot."
-            )
         if self.waiting:
             notes.append(
                 "These random changes have no effect yet: " + ", ".join(self.waiting) + "."
@@ -660,6 +753,7 @@ class MatchRun:
                     "kind": r.kind,
                     "text": r.text,
                     "token_lost": r.token_lost,
+                    "events": r.events,
                     "replay": f"launch-{r.n}" if r.run is not None and r.run.frames else None,
                 }
                 for r in self.launches

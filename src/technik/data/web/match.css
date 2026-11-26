@@ -120,6 +120,9 @@
 .mt-launches.plain { border: 0; background: transparent; overflow: visible; }
 .mt-launches.plain li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; padding: 6px 0; }
 .mt-launches.plain li button { grid-row: 1 / span 2; grid-column: 2; }
+.mt-launches.plain li .mt-events { grid-column: 1; list-style: none; margin: 2px 0 0; padding: 0; }
+.mt-launches.plain li .mt-events li { display: block; padding: 0; border: 0; min-height: 0; }
+.mt-launches.plain li .mt-events button.event-more { grid-row: auto; }
 .mt-score-box { position: absolute; top: 8px; left: 8px; z-index: 2; background: rgba(255, 255, 255, .92);
   border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; font-size: 13px; }
 

@@ -155,23 +155,67 @@ def test_random_changes_are_drawn_and_recorded(sim, tmp_path):
     assert result["random_changes"]["drawn"]["tilt_deg"] == pytest.approx(0.5)
 
 
-def test_contact_event_lines():
+def test_event_lines():
     from types import SimpleNamespace
 
-    from technik.studio.live import FieldSim
+    from technik.environment.state import FieldEvent
+    from technik.physics.fieldstate import field_events
+    from technik.studio.live import FieldSim, model_label
 
-    fake = SimpleNamespace(labels={"m07": "M07", "m06": "M06"})
-    line = FieldSim.event_line
-    assert line(fake, {"kind": "contact", "time_s": 12.43, "bodies": ["robot", "m07.base"]}) == (
-        "Hit M07 at 12.4 s"
+    labels = {
+        "m07": model_label(None, "M07 Humongous Fungus"),
+        "m03": model_label(None, "M03 Flip the Rock"),
+        "dock-mine": model_label(None, "Mine dock"),
+    }
+    fake = SimpleNamespace(labels=labels)
+
+    def line(e, ports=None):
+        return FieldSim.event_line(fake, e, ports)
+
+    assert line({"kind": "contact", "time_s": 12.43, "bodies": ["robot", "m07.base"]}) == (
+        "Hit M07 Humongous Fungus at 12.4 s"
     )
-    assert line(fake, {"kind": "contact", "time": 3.0, "model": "wall_top"}) == (
-        "Hit the wall at 3.0 s"
+    assert line({"kind": "contact", "time": 3.0, "model": "wall_top"}) == "Hit the wall at 3.0 s"
+    assert line({"kind": "contact", "time_s": 1.0, "model": "dock-mine"}) == (
+        "Hit the mine dock at 1.0 s"
     )
-    assert line(fake, {"kind": "stuck", "time_s": 18.0, "bodies": ["wall_left"]}) == (
+    assert line({"kind": "stuck", "time_s": 18.0, "bodies": ["wall_left"]}) == (
         "Stuck against the wall from 18.0 s"
     )
-    assert line(fake, {"kind": "condition", "key": "M04.0"}) is None
+    assert line({"kind": "tip", "time_s": 9.12, "tilt_deg": 50, "bodies": []}) == (
+        "Tipped over at 9.1 s"
+    )
+    assert line({"kind": "wheel-lift", "time_s": 4.0, "tire": "tire_1"}) == (
+        "A wheel came off the mat at 4.0 s"
+    )
+    snag = {"kind": "snag", "time_s": 5.2, "motor": "motor_c", "model": "m07"}
+    assert line(snag, {"motor_c": "C"}) == "Motor C caught on M07 Humongous Fungus at 5.2 s"
+    assert line({"kind": "release", "time_s": 6.2, "model": "m03", "why": "force"}) == (
+        "M03 Flip the Rock came loose at 6.2 s"
+    )
+    assert line({"kind": "latch", "time_s": 7.0, "model": "m03", "joint": "m03.flag"}) == (
+        "M03 Flip the Rock latch opened at 7.0 s"
+    )
+    # In a match the field's clock runs on, and a launch's lines count from its start.
+    hit = {"kind": "contact", "time_s": 9.8, "model": "m03"}
+    assert FieldSim.event_line(fake, hit, None, 8.2) == "Hit M03 Flip the Rock at 1.6 s"
+    assert line({"kind": "condition", "key": "M04.0"}) is None
+    assert line({"kind": "home", "key": "home-left", "value": True}) is None
+
+    # FieldEvent takes every kind FieldWorld logs, and the lines read the same from it.
+    raw = [
+        {"kind": "wheel-lift", "time_s": 1.0, "tire": "tire_1"},
+        {"kind": "snag", "time_s": 2.0, "motor": "motor_c", "model": "m07"},
+        {"kind": "release", "time_s": 3.0, "model": "m03"},
+        {"kind": "latch", "time_s": 4.0, "joint": "m03.flag"},
+        {"kind": "tip", "time_s": 5.0},
+    ]
+    evs = field_events(raw)
+    assert [e.kind for e in evs] == ["wheel-lift", "snag", "release", "latch", "tipped"]
+    assert all(isinstance(e, FieldEvent) for e in evs)
+    assert line(evs[2]) == "M03 Flip the Rock came loose at 3.0 s"
+    assert line(evs[3]) == "M03 Flip the Rock latch opened at 4.0 s"
+    assert line(evs[4]) == "Tipped over at 5.0 s"
 
 
 def test_attachments_join_the_robot_file(tmp_path):
