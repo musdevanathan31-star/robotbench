@@ -1,7 +1,7 @@
 // The FLL field in the 3D view (board, walls, mat, launch and home areas, mission models) and
-// the Field tab's launch area and start position list. The server sends the field as its own
+// the field message. The server sends the field as its own
 // message, so robot updates never touch it. Message format: docs/build/shell.md.
-// program.js places the robot at the start position in both the Program and Field tabs.
+// program.js places the robot at the start position and lists the start positions.
 
 const S = window.studio;
 const $ = (id) => document.getElementById(id);
@@ -127,74 +127,20 @@ function setup() {
     for (const fn of fv.listeners) fn("ready");
   }
 
-  // --- Field tab panel ------------------------------------------------------------------------
-
-  let active = false;
-  let positions = [];
-  let current = null; // the position name the robot is at
-  let area = null;
-
-  function renderPanel() {
-    const none = fv.state === "none" || fv.state === "error";
-    $("fd-none").hidden = !none;
-    $("fd-body").hidden = none;
-    $("fd-note").hidden = fv.state !== "ready";
-    if (fv.state === "error") $("fd-none").querySelector("p").textContent = fv.error;
-    if (!area) {
-      const cur = positions.find((p) => p.name === current);
-      area = cur ? cur.area : "launch-left";
-    }
-    document.querySelectorAll("[data-area]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.area === area)));
-    const list = $("fd-positions");
-    list.innerHTML = "";
-    const rows = positions.filter((p) => p.area === area);
-    if (!rows.length) {
-      list.innerHTML = `<li class="row"><span class="muted">No start positions in this launch area.</span></li>`;
-    }
-    for (const p of rows) {
-      const li = document.createElement("li");
-      li.className = "row click" + (p.name === current ? " sel" : "");
-      li.innerHTML = `<span></span><span class="muted"></span>`;
-      li.children[0].textContent = p.name;
-      const atts = (p.attachments || []).map((a) => (a.file || a).split("/").pop().replace(".tdl.yaml", ""));
-      li.children[1].textContent = `x ${p.x}, y ${p.y}, heading ${p.heading}` + (atts.length ? `. ${atts.join(", ")}` : "");
-      li.onclick = () => send({ type: "position_pick", name: p.name });
-      list.appendChild(li);
-    }
-    const cur = positions.find((p) => p.name === current);
-    $("fd-where").textContent = cur
-      ? `The robot is at ${cur.name}${cur.program ? `. Program ${cur.program}` : ""}.`
-      : "The robot is where you left it. Pick a start position to move it.";
-  }
-
-  document.querySelectorAll("[data-area]").forEach((b) => (b.onclick = () => {
-    area = b.dataset.area;
-    // Move the robot to the first position in that area unless it's already there.
-    const cur = positions.find((p) => p.name === current);
-    const first = positions.find((p) => p.area === area);
-    if ((!cur || cur.area !== area) && first) send({ type: "position_pick", name: first.name });
-    renderPanel();
-  }));
+  // --- messages -------------------------------------------------------------------------------
+  // Start positions are picked in the Program tab's run bar (program.js).
 
   function showEnvName() {
-    const sel = $("context").querySelector("select option");
-    if (sel && fv.info) sel.textContent = fv.info.name;
+    const el = $("menu-env");
+    if (!el) return;
+    el.textContent = fv.state === "ready" ? `${fv.info.name} field` : fv.state === "none" ? "No field. This project has no environment." : fv.state === "error" ? fv.error : "";
+    el.hidden = !el.textContent;
   }
-  function onTab(name) {
-    active = name === "field";
-    if (active) {
-      send({ type: "positions_list" });
-      renderPanel();
-      showEnvName();
-    }
-  }
-  S.onTab.push(onTab);
 
   S.handlers.push((msg) => {
     switch (msg.type) {
       case "project":
         if (fv.state === "idle" || fv.state === "error") send({ type: "field_get" });
-        send({ type: "positions_list" });
         break;
       case "field_loading":
         fv.state = "loading";
@@ -202,39 +148,20 @@ function setup() {
         $("field-loading").textContent = "Loading the field";
         break;
       case "field":
-        build(msg);
+        build(msg).then(showEnvName);
         break;
       case "field_none":
         fv.state = "none";
         $("field-loading").hidden = true;
-        if (active) renderPanel();
+        showEnvName();
         break;
       case "field_error":
         fv.state = "error";
         fv.error = msg.message;
         $("field-loading").hidden = true;
-        if (active) renderPanel();
+        showEnvName();
         for (const fn of fv.listeners) fn("error");
-        break;
-      case "positions":
-        positions = msg.positions || [];
-        current = msg.position;
-        if (active) renderPanel();
-        break;
-      case "start_pose":
-        if (msg.position !== undefined) current = msg.position;
-        if (current) {
-          const cur = positions.find((p) => p.name === current);
-          if (cur) area = cur.area;
-        }
-        if (active) renderPanel();
         break;
     }
   });
-  fv.listeners.push(() => {
-    if (!active) return;
-    renderPanel();
-    showEnvName();
-  });
-  if (document.querySelector('[data-tab="field"]')?.getAttribute("aria-selected") === "true") onTab("field");
 }
