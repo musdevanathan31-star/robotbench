@@ -34,8 +34,9 @@
 # moves the part, in degrees for a hinge and mm for a slide. The limits below ("above: 80")
 # are first values to check against the real models with "Check scoring".
 #
-# The mat image isn't included, because the mat artwork belongs to FIRST and LEGO. Add a
-# scan or a photo of your own mat with the import screen.
+# The mat image is the one the BIOGLOW mission pages use, cropped from page 2 of FIRST's field
+# setup guide (examples/fll/bioglow/handouts/img/mat.jpg). The artwork belongs to FIRST and
+# LEGO, so keep this repository private, or replace it with a scan or photo of your own mat.
 
 environment: "0.1"
 season: BIOGLOW 2026-27
@@ -47,7 +48,7 @@ update: Update 03, October 14, 2026
 # It lies against the bottom wall, centered, with 181 mm of table free on each side.
 table: {inside_mm: [2362, 1143], wall_height_mm: 64, wall_thickness_mm: 38,
         mat_align: bottom-center}
-mat: {image: null, size_mm: [2000, 1143]}
+mat: {image: ../../fll/bioglow/handouts/img/mat.jpg, size_mm: [2000, 1143]}
 
 areas:
   # Home is a quarter circle of 483 mm in each bottom corner of the mat, plus the strip of
@@ -87,8 +88,9 @@ areas:
   m14-station: {kind: scoring, name: Replantation station, model: m14.station,
                 box: {center: [0, 0, 40], size: [140, 90, 80]}}
 
-# Poses from examples/fll/bioglow/field/environment.yaml. That file also lists fit_mm, the
-# mean distance between each model's floor outline and the printed wireframe.
+# Poses fitted to FIRST's wireframe sheet with examples/fll/bioglow/field/fit_poses.py. The
+# mean distance between each model's floor outline and the printed lines is 0.1 to 5 mm, and
+# examples/fll/bioglow/field/README.md says which headings were checked against photos.
 models:
   - {id: m01, name: M01 Drone Survey, mission: M01, file: models/m01.tdl.yaml,
      at: [892.7, 143.1, 0],

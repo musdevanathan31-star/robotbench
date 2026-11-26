@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import math
 import os
+import re
 from pathlib import Path
 
 import numpy as np
@@ -103,10 +104,20 @@ def field_tdl(env: dict, env_path: Path, placed, models: dict) -> str:
         "",
         "imports:",
     ]
-    # Import names get a field- prefix: TDL import names are shared with the files they import,
-    # and m12-forest-elder and m15-on-dock import files named tree and m15 themselves.
+    # TDL import names are shared with the files they import. m12-forest-elder imports files
+    # named tree and post, and m15-on-dock one named m15, so a model id that matches a name
+    # imported inside another model gets a field- prefix. The 'as' name is always the plain id.
+    nested = set()
+    for _, path, _ in placed:
+        block = re.search(r"^imports:\n((?:[ \t]+.*\n)+)", path.read_text(encoding="utf-8"), re.M)
+        if block:
+            nested.update(re.findall(r"^[ \t]+([\w-]+):", block.group(1), re.M))
+
+    def name(mid: str) -> str:
+        return f"field-{mid}" if mid in nested else mid
+
     for mid, path, _ in placed:
-        lines.append(f"  field-{mid}: {Path(os.path.relpath(path, HERE)).as_posix()}")
+        lines.append(f"  {name(mid)}: {Path(os.path.relpath(path, HERE)).as_posix()}")
     lines += ["", "parts: {}", "", "connect:"]
     for mid, _, pose in placed:
         asm = models[mid]
@@ -114,7 +125,7 @@ def field_tdl(env: dict, env_path: Path, placed, models: dict) -> str:
         m = field_matrix(pose) @ asm.instances[a].matrix
         pos = [round(float(v) / STUD, 4) + 0.0 for v in m[:3, 3]]
         rot = euler(m[:3, :3])
-        lines.append(f"  - {{use: field-{mid}, as: {mid}, pose: {{pos: {pos}, rot: {rot}}}}}")
+        lines.append(f"  - {{use: {name(mid)}, as: {mid}, pose: {{pos: {pos}, rot: {rot}}}}}")
     return "\n".join(lines) + "\n"
 
 

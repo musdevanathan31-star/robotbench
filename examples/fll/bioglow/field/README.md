@@ -9,7 +9,7 @@ The BIOGLOW (2026-27) field definition is `examples/environments/bioglow-2026/en
 | `field-top.png` | Top view of the table at 1 pixel per mm (generated) |
 | `fit_poses.py` | Fits a model's pose to FIRST's wireframe sheet |
 | `library-requests.md` | Library work the field needed, as sent to the main session |
-| `environment.yaml`, `models/` | The first version of the field. The studio's BIOGLOW starter project still reads them, and they go away once it reads the environment folder instead |
+| `check_routes.py` (in `../handouts/`) | Checks every mission-page route against these models |
 
 ![Top view of the field](field-top.png)
 
@@ -47,7 +47,7 @@ uv run python examples/fll/bioglow/field/make_field.py --docks mine=m13,farm=m14
 
 Page 2 of FIRST's wireframe sheet prints the outline of each model's base and its Dual Lock squares. `fit_poses.py` takes the outline of each model's parts that touch the floor and searches positions and headings for the closest match to the printed lines. The mean distance between the two runs from 0.1 mm (M10 spider habitat) to 5.0 mm (M03). Headings within half a degree of a multiple of 45 were rounded to it.
 
-A base with a symmetric outline fits the wireframe equally well at more than one heading. M11's base is a square set at 45 degrees, and its four headings score between 1.7 and 2.2 mm. Its heading of 315 comes from FIRST's setup photo, which matches `technik render m11.tdl.yaml --view iso` and looks north at the model, and the team's M11 video confirms it. M01, M06-07 and M08-09 also match their photos. M03, M05, M12, the M12 post and the three docks haven't been checked against photos, so one of them may be turned 180 degrees.
+A base with a symmetric outline fits the wireframe equally well at more than one heading. M11's base is a square set at 45 degrees, and its four headings score between 1.7 and 2.2 mm. Its heading of 315 comes from FIRST's setup photo, which matches `technik render m11.tdl.yaml --view iso` and looks north at the model, and the team's M11 video confirms it. M01, M03, M06-07 and M08-09 also match their photos. M05 was first fitted at heading 180, where its root reaches 16 mm past the north wall. Heading 0 fits the wireframe better (1.8 mm against 2.6 mm) and matches the photo, so the environment uses 0. The tree in M12 has a round base, and only headings within 5 degrees of 265 fit its Dual Lock squares. The M12 post and the three docks fit 2 to 6 times worse when turned 180 degrees, so the wireframe settles them.
 
 fll-sim's own poses can't be reused. That project maps LDraw X to west, which draws every model as its mirror image, so its fitted headings fit the mirrored outlines. You can see this on the M01 survey stand, whose orange axle points north-east in fll-sim's layout and south-west in FIRST's setup photo.
 
