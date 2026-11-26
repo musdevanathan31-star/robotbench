@@ -1,0 +1,12 @@
+tdl: 0.1
+name: straight beam to straight beam with 3L pin, x-par z-par
+# Cut from github-tools-for-fll--VirtualSpike/models-2025-unknowncreature.tdl.yaml.
+
+parts:
+  beam_15_1: {part: beam-15, color: light-gray}
+  beam_1_1: {part: beam-1, color: dark-bluish-gray}
+  pin_3_friction_3: {part: pin-3-friction, color: blue}
+
+connect:
+  - {insert: pin_3_friction_3.a, into: beam_15_1.hole[14], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_3_friction_3.b, into: beam_1_1.hole[1], at: 0.5, flip: false, angle: 180}

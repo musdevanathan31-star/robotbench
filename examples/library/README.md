@@ -23,6 +23,10 @@ The downloaded LDraw files were imported on November 25, 2026 into one folder pe
 
 To re-run the import after a change to the importer or the catalog, run `uv run python scripts/import_library.py examples/library refs/library refs/library-io`. It runs each file in its own process with a 5-minute limit. `scripts/fetch_library_models.py` and `scripts/fetch_library_pdfs.py` download the source files again.
 
+## Assembly patterns
+
+`scripts/mine_patterns.py` finds the joints and part neighborhoods that recur across the connected models and writes each one as a small TDL file under `patterns/`. [patterns/PATTERNS.md](patterns/PATTERNS.md) lists them with the number of distinct designs each appears in, and `patterns/patterns.json` adds the models where each was found. The general tables group parts into families (straight beam, frame, pin, 3L pin, medium motor), and the exact tables use catalog part names. Copies of the same robot from different sources count as one design. CrispStrobe models are counted separately, because they may be generated. Re-run the script after a re-import.
+
 ## Two ways in
 
 LDraw files (`.ldr`, `.mpd`) go straight through `technik import`, which writes TDL by matching connectors. The import turns parts it can't connect into `place` statements, so each imported model needs a check with `technik validate` and `technik describe` before you trust its mechanism report.

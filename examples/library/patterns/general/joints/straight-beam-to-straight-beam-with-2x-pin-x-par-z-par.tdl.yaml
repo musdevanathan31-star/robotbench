@@ -1,0 +1,15 @@
+tdl: 0.1
+name: straight beam to straight beam with 2x pin, x-par z-par
+# Cut from github-daewonlee81-glitch--mindstorms-cad/classes-robofest27-rf-pet-toy1.tdl.yaml.
+
+parts:
+  beam_15_1: {part: beam-15, color: white}
+  beam_15_2: {part: beam-15, color: black}
+  pin_friction_2_3: {part: pin-friction-2, color: black}
+  pin_friction_2_4: {part: pin-friction-2, color: black}
+
+connect:
+  - {insert: pin_friction_2_3.b, into: beam_15_2.hole[3], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2_4.b, into: beam_15_2.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2_3.a, into: beam_15_1.hole[15], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2_4.a, into: beam_15_1.hole[13], at: 0.5, flip: true, angle: 180}

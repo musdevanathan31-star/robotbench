@@ -1,0 +1,22 @@
+tdl: 0.1
+name: spike-medium-motor with beam-15 via 2x pin-friction and spike-hub via 2x pin-friction
+# Cut from github-mrubens--fll-practice/models-src-driving-base.tdl.yaml.
+
+parts:
+  spike_hub_1: {part: spike-hub, color: white}
+  beam_15_2: {part: beam-15, color: black}
+  pin_friction_11: {part: pin-friction, color: black}
+  pin_friction_12: {part: pin-friction, color: black}
+  pin_friction_13: {part: pin-friction, color: black}
+  pin_friction_14: {part: pin-friction, color: black}
+  spike_medium_motor_2: {part: spike-medium-motor, color: white}
+
+connect:
+  - {insert: pin_friction_11.b, into: spike_hub_1.bottom[8], at: 0.45, flip: true, angle: 180}
+  - {insert: pin_friction_12.b, into: spike_hub_1.bottom[4], at: 0.45, flip: true, angle: 90}
+  - {insert: pin_friction_11.a, into: spike_medium_motor_2.right[2], at: 0.45, flip: false}
+  - {insert: pin_friction_12.a, into: spike_medium_motor_2.right[6], at: 0.45, flip: false, angle: 90}
+  - {insert: pin_friction_13.a, into: spike_medium_motor_2.right[1], at: 0.45, flip: false}
+  - {insert: pin_friction_14.a, into: spike_medium_motor_2.right[5], at: 0.45, flip: false, angle: 270}
+  - {insert: pin_friction_13.b, into: beam_15_2.hole[7], at: 0.45, flip: false}
+  - {insert: pin_friction_14.b, into: beam_15_2.hole[15], at: 0.45, flip: false, angle: 270}

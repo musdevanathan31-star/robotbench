@@ -1,0 +1,11 @@
+tdl: 0.1
+name: pin-connector-bent-4pins to straight beam with 2x direct, x-par z-perp
+# Cut from github-tools-for-fll--VirtualSpike/models-2025-eastdock.tdl.yaml.
+
+parts:
+  beam_9_1: {part: beam-9, color: black}
+  pin_connector_bent_4pins_1: {part: pin-connector-bent-4pins, color: dark-bluish-gray}
+
+connect:
+  - {insert: pin_connector_bent_4pins_1.pin[2], into: beam_9_1.hole[9], at: 0.5, flip: true}
+  - {insert: pin_connector_bent_4pins_1.pin[1], into: beam_9_1.hole[7], at: 0.5, flip: true}

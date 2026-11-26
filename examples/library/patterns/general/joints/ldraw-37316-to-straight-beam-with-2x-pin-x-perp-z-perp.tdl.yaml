@@ -1,0 +1,15 @@
+tdl: 0.1
+name: ldraw:37316 to straight beam with 2x pin, x-perp z-perp
+# Cut from github-martijas--fll-sim/apps-desktop-resources-tools-db2-distance.tdl.yaml.
+
+parts:
+  beam_7_1: {part: beam-7, color: medium-azure}
+  p37316_1: {part: ldraw:37316, color: white}
+  pin_friction_3: {part: pin-friction, color: black}
+  pin_friction_4: {part: pin-friction, color: black}
+
+connect:
+  - {insert: pin_friction_3.b, into: beam_7_1.hole[5], at: 0.5, flip: true}
+  - {insert: pin_friction_4.b, into: beam_7_1.hole[3], at: 0.5, flip: true}
+  - {insert: pin_friction_3.a, into: p37316_1.hole[1], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_friction_4.a, into: p37316_1.hole[3], at: 0.5, flip: false, angle: 270}

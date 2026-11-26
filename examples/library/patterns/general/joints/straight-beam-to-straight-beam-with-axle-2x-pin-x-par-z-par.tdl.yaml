@@ -1,0 +1,18 @@
+tdl: 0.1
+name: straight beam to straight beam with axle + 2x pin, x-par z-par
+# Cut from github-tools-for-fll--VirtualSpike/models-2025-whale.tdl.yaml.
+
+parts:
+  beam_9_3: {part: beam-9, color: white}
+  axle_5_2: {part: axle-5, color: light-bluish-gray}
+  beam_9_4: {part: beam-9, color: white}
+  pin_friction_23: {part: pin-friction, color: black}
+  pin_friction_24: {part: pin-friction, color: black}
+
+connect:
+  - {insert: pin_friction_23.b, into: beam_9_4.hole[6], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_24.b, into: beam_9_4.hole[8], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_5_2.axle, into: beam_9_4.hole[3], at: 4, flip: true, angle: 90}
+  - {insert: pin_friction_24.a, into: beam_9_3.hole[6], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_23.a, into: beam_9_3.hole[4], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_5_2.axle, into: beam_9_3.hole[1], at: 3, flip: true, angle: 90}

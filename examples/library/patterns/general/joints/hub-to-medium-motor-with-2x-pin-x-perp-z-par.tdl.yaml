@@ -1,0 +1,15 @@
+tdl: 0.1
+name: hub to medium motor with 2x pin, x-perp z-par
+# Cut from github-martijas--fll-sim/apps-desktop-resources-robots-spike-drivebase.tdl.yaml.
+
+parts:
+  spike_hub_1: {part: spike-hub, color: yellow}
+  pin_friction_2_3: {part: pin-friction-2, color: black}
+  pin_friction_2_4: {part: pin-friction-2, color: black}
+  spike_medium_motor_2: {part: spike-medium-motor, color: light-bluish-gray}
+
+connect:
+  - {insert: pin_friction_2_3.a, into: spike_hub_1.left[8], at: 0, flip: false, angle: 180}
+  - {insert: pin_friction_2_4.a, into: spike_hub_1.left[3], at: 0, flip: false}
+  - {insert: pin_friction_2_3.b, into: spike_medium_motor_2.bottom[1], at: 1, flip: true}
+  - {insert: pin_friction_2_4.b, into: spike_medium_motor_2.bottom[4], at: 1, flip: true, angle: 180}

@@ -1,0 +1,15 @@
+tdl: 0.1
+name: ldraw:64782 to straight beam with 2x pin, x-perp z-perp
+# Cut from github-tools-for-fll--VirtualSpike/models-2025-westdock.tdl.yaml.
+
+parts:
+  beam_11_1: {part: beam-11, color: dark-bluish-gray}
+  p64782_1: {part: ldraw:64782, color: black}
+  pin_friction_1: {part: pin-friction, color: black}
+  pin_friction_2: {part: pin-friction, color: black}
+
+connect:
+  - {insert: pin_friction_2.b, into: p64782_1.hole[13], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_1.b, into: p64782_1.hole[81], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_2.a, into: beam_11_1.hole[2], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_1.a, into: beam_11_1.hole[10], at: 0.5, flip: true, angle: 180}

@@ -1,0 +1,15 @@
+tdl: 0.1
+name: pin-connector-3-4pins to straight beam with 2x pin, x-perp z-perp
+# Cut from github-mrubens--fll-practice/models-src-driving-base.tdl.yaml.
+
+parts:
+  beam_3_4: {part: beam-3, color: yellow}
+  pin_connector_3_4pins_4: {part: pin-connector-3-4pins, color: light-bluish-gray}
+  pin_friction_19: {part: pin-friction, color: black}
+  pin_friction_20: {part: pin-friction, color: black}
+
+connect:
+  - {insert: pin_friction_19.b, into: pin_connector_3_4pins_4.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_20.b, into: pin_connector_3_4pins_4.hole[3], at: 0.5, flip: true}
+  - {insert: pin_friction_19.a, into: beam_3_4.hole[1], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_friction_20.a, into: beam_3_4.hole[3], at: 0.5, flip: false, angle: 90}

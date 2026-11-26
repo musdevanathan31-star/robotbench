@@ -1,0 +1,18 @@
+tdl: 0.1
+name: frame to medium motor with 3x pin, x-perp z-perp
+# Cut from github-mrubens--fll-practice/models-src-driving-base.tdl.yaml.
+
+parts:
+  spike_medium_motor_2: {part: spike-medium-motor, color: white}
+  frame_7x11_1: {part: frame-7x11, color: magenta}
+  pin_friction_4: {part: pin-friction, color: black}
+  pin_friction_5: {part: pin-friction, color: black}
+  pin_friction_6: {part: pin-friction, color: black}
+
+connect:
+  - {insert: pin_friction_4.b, into: spike_medium_motor_2.left[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_5.b, into: spike_medium_motor_2.left[3], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_6.b, into: spike_medium_motor_2.left[2], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_4.a, into: frame_7x11_1.hole[7], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_5.a, into: frame_7x11_1.hole[5], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_friction_6.a, into: frame_7x11_1.hole[11], at: 0.5, flip: false, angle: 180}

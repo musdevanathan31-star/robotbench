@@ -1,0 +1,15 @@
+tdl: 0.1
+name: frame to straight beam with 2x 3L pin, x-par z-par
+# Cut from github-mrubens--fll-practice/models-src-basket-moving.tdl.yaml.
+
+parts:
+  beam_7_1: {part: beam-7, color: magenta}
+  frame_5x7_1: {part: frame-5x7, color: black}
+  pin_3_friction_1: {part: pin-3-friction, color: blue}
+  pin_3_friction_2: {part: pin-3-friction, color: blue}
+
+connect:
+  - {insert: pin_3_friction_1.b, into: beam_7_1.hole[3], at: 1, flip: true, angle: 90}
+  - {insert: pin_3_friction_1.c, into: frame_5x7_1.hole[8], at: 1, flip: true, angle: 90}
+  - {insert: pin_3_friction_2.b, into: beam_7_1.hole[5], at: 1, flip: true, angle: 90}
+  - {insert: pin_3_friction_2.c, into: frame_5x7_1.hole[12], at: 1, flip: true, angle: 90}

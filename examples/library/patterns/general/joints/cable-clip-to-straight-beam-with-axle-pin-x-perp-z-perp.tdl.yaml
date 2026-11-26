@@ -1,0 +1,12 @@
+tdl: 0.1
+name: cable-clip to straight beam with axle pin, x-perp z-perp
+# Cut from github-kuboaki--spike_transporter/studio-spike-transporter-linemon.tdl.yaml.
+
+parts:
+  beam_11_1: {part: beam-11, color: magenta}
+  axle_pin_2: {part: axle-pin, color: tan}
+  cable_clip_2: {part: cable-clip, color: medium-azure}
+
+connect:
+  - {insert: axle_pin_2.pin, into: beam_11_1.hole[9], at: 0.5, flip: false, angle: 90}
+  - {insert: axle_pin_2.axle, into: cable_clip_2.hole[1], at: 0.5, flip: true}

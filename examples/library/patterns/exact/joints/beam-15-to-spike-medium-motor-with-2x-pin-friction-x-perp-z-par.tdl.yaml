@@ -1,0 +1,15 @@
+tdl: 0.1
+name: beam-15 to spike-medium-motor with 2x pin-friction, x-perp z-par
+# Cut from github-mrubens--fll-practice/models-src-driving-base.tdl.yaml.
+
+parts:
+  spike_medium_motor_1: {part: spike-medium-motor, color: white}
+  beam_15_1: {part: beam-15, color: black}
+  pin_friction_10: {part: pin-friction, color: black}
+  pin_friction_9: {part: pin-friction, color: black}
+
+connect:
+  - {insert: pin_friction_9.a, into: spike_medium_motor_1.left[1], at: 0.45, flip: false}
+  - {insert: pin_friction_10.a, into: spike_medium_motor_1.left[5], at: 0.45, flip: false, angle: 90}
+  - {insert: pin_friction_9.b, into: beam_15_1.hole[7], at: 0.45, flip: false}
+  - {insert: pin_friction_10.b, into: beam_15_1.hole[15], at: 0.45, flip: false, angle: 90}

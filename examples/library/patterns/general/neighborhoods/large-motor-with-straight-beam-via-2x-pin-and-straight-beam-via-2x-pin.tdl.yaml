@@ -1,0 +1,22 @@
+tdl: 0.1
+name: large motor with straight beam via 2x pin and straight beam via 2x pin
+# Cut from github-daewonlee81-glitch--mindstorms-cad/classes-robofest27-rf-robot-1.tdl.yaml.
+
+parts:
+  spike_large_motor_1: {part: spike-large-motor, color: white}
+  beam_15_1: {part: beam-15, color: black}
+  beam_15_2: {part: beam-15, color: black}
+  pin_friction_2_27: {part: pin-friction-2, color: black}
+  pin_friction_2_28: {part: pin-friction-2, color: black}
+  pin_friction_2_29: {part: pin-friction-2, color: black}
+  pin_friction_2_30: {part: pin-friction-2, color: black}
+
+connect:
+  - {insert: pin_friction_2_27.b, into: beam_15_1.hole[7], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2_28.b, into: beam_15_1.hole[9], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2_29.b, into: beam_15_2.hole[7], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2_30.b, into: beam_15_2.hole[9], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2_27.a, into: spike_large_motor_1.right[4], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_friction_2_28.a, into: spike_large_motor_1.right[3], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_friction_2_29.a, into: spike_large_motor_1.right[8], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_friction_2_30.a, into: spike_large_motor_1.right[7], at: 0.5, flip: false, angle: 270}

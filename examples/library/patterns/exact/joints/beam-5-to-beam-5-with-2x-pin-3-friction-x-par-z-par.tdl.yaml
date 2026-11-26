@@ -1,0 +1,15 @@
+tdl: 0.1
+name: beam-5 to beam-5 with 2x pin-3-friction, x-par z-par
+# Cut from github-tools-for-fll--VirtualSpike/models-2024-camerashooter.tdl.yaml.
+
+parts:
+  beam_5_1: {part: beam-5, color: white}
+  beam_5_5: {part: beam-5, color: white}
+  pin_3_friction_6: {part: pin-3-friction, color: blue}
+  pin_3_friction_7: {part: pin-3-friction, color: blue}
+
+connect:
+  - {insert: pin_3_friction_7.c, into: beam_5_1.hole[2], at: 0.5, flip: false}
+  - {insert: pin_3_friction_6.c, into: beam_5_1.hole[4], at: 0.5, flip: false}
+  - {insert: pin_3_friction_7.a, into: beam_5_5.hole[2], at: 0.5, flip: true}
+  - {insert: pin_3_friction_6.a, into: beam_5_5.hole[4], at: 0.5, flip: true}

@@ -1,0 +1,12 @@
+tdl: 0.1
+name: axle-joiner to axle-joiner with axle, x-par z-par
+# Cut from github-tools-for-fll--VirtualSpike/models-2025-changeshippinglanes.tdl.yaml.
+
+parts:
+  axle_joiner_1: {part: axle-joiner, color: yellow}
+  axle_2_1: {part: axle-2, color: black}
+  axle_joiner_3: {part: axle-joiner, color: yellow}
+
+connect:
+  - {insert: axle_2_1.axle, into: axle_joiner_1.hole[2], at: 1.5, flip: false}
+  - {insert: axle_2_1.axle, into: axle_joiner_3.hole[1], at: 0.5, flip: false}

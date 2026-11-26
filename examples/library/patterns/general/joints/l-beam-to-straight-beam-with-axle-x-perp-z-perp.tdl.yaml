@@ -1,0 +1,12 @@
+tdl: 0.1
+name: L beam to straight beam with axle, x-perp z-perp
+# Cut from github-tools-for-fll--VirtualSpike/models-2025-sonar.tdl.yaml.
+
+parts:
+  beam_11_6: {part: beam-11, color: lime}
+  axle_9_2: {part: axle-9, color: light-bluish-gray}
+  beam_L_3x5_1: {part: beam-L-3x5, color: lime}
+
+connect:
+  - {insert: axle_9_2.axle, into: beam_11_6.hole[6], at: 7.5, flip: true, angle: 90}
+  - {insert: axle_9_2.axle, into: beam_L_3x5_1.hole[5], at: 6.5, flip: false}

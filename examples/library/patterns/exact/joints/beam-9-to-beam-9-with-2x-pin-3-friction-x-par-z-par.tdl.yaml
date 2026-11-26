@@ -1,0 +1,15 @@
+tdl: 0.1
+name: beam-9 to beam-9 with 2x pin-3-friction, x-par z-par
+# Cut from brickhub/fll-solving-robot-prototype-1.tdl.yaml.
+
+parts:
+  beam_9_1: {part: beam-9, color: yellow}
+  beam_9_3: {part: beam-9, color: yellow}
+  pin_3_friction_14: {part: pin-3-friction, color: blue}
+  pin_3_friction_15: {part: pin-3-friction, color: blue}
+
+connect:
+  - {insert: pin_3_friction_14.a, into: beam_9_1.hole[9], at: 0.5, flip: false}
+  - {insert: pin_3_friction_15.a, into: beam_9_1.hole[7], at: 0.5, flip: false}
+  - {insert: pin_3_friction_14.b, into: beam_9_3.hole[3], at: 0.5, flip: false}
+  - {insert: pin_3_friction_15.b, into: beam_9_3.hole[1], at: 0.5, flip: false}

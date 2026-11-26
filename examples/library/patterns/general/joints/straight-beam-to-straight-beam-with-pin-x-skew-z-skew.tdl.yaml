@@ -1,0 +1,12 @@
+tdl: 0.1
+name: straight beam to straight beam with pin, x-skew z-skew
+# Cut from github-tools-for-fll--VirtualSpike/models-2025-unknowncreature.tdl.yaml.
+
+parts:
+  beam_15_4: {part: beam-15, color: white}
+  beam_15_9: {part: beam-15, color: white}
+  pin_1: {part: pin, color: yellow}
+
+connect:
+  - {insert: pin_1.a, into: beam_15_4.hole[1], at: 0.5, flip: false}
+  - {insert: pin_1.b, into: beam_15_9.hole[15], at: 0.5, flip: true, angle: 260.5}

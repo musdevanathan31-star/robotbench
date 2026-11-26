@@ -1,0 +1,10 @@
+tdl: 0.1
+name: H beam to ball-19 with direct, x-par z-par
+# Cut from github-martijas--fll-sim/apps-desktop-resources-robots-driving-base-3.tdl.yaml.
+
+parts:
+  ball_19_1: {part: ball-19, color: white}
+  beam_H_3x5_ball_socket_1: {part: beam-H-3x5-ball-socket, color: medium-azure}
+
+connect:
+  - {insert: ball_19_1.ball, into: beam_H_3x5_ball_socket_1.socket, at: 1.2, flip: false, angle: 270}

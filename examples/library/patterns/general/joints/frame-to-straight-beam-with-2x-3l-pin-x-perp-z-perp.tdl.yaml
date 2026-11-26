@@ -1,0 +1,15 @@
+tdl: 0.1
+name: frame to straight beam with 2x 3L pin, x-perp z-perp
+# Cut from github-tools-for-fll--VirtualSpike/models-2025-coralnursery.tdl.yaml.
+
+parts:
+  beam_3_1: {part: beam-3, color: dark-bluish-gray}
+  frame_5x7_1: {part: frame-5x7, color: light-bluish-gray}
+  pin_3_friction_1: {part: pin-3-friction, color: blue}
+  pin_3_friction_2: {part: pin-3-friction, color: blue}
+
+connect:
+  - {insert: pin_3_friction_1.c, into: frame_5x7_1.hole[19], at: 0.5, flip: false}
+  - {insert: pin_3_friction_2.c, into: frame_5x7_1.hole[17], at: 0.5, flip: false}
+  - {insert: pin_3_friction_1.b, into: beam_3_1.hole[1], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_3_friction_2.b, into: beam_3_1.hole[3], at: 0.5, flip: false, angle: 180}

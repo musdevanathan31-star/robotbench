@@ -1,0 +1,12 @@
+tdl: 0.1
+name: frame to straight beam with pin, x-par z-perp
+# Cut from github-martijas--fll-sim/apps-desktop-resources-missions-m14.tdl.yaml.
+
+parts:
+  beam_15_2: {part: beam-15, color: reddish-brown}
+  frame_7x11_1: {part: frame-7x11, color: black}
+  pin_friction_2_28: {part: pin-friction-2, color: black}
+
+connect:
+  - {insert: pin_friction_2_28.a, into: frame_7x11_1.hole[27], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_2_28.b, into: beam_15_2.hole[15], at: 0.5, flip: true, angle: 180}

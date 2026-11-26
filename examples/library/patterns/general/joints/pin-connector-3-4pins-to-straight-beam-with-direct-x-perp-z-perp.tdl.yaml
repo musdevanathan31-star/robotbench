@@ -1,0 +1,10 @@
+tdl: 0.1
+name: pin-connector-3-4pins to straight beam with direct, x-perp z-perp
+# Cut from github-tools-for-fll--VirtualSpike/models-default.tdl.yaml.
+
+parts:
+  beam_15_2: {part: beam-15, color: black}
+  pin_connector_3_4pins_2: {part: pin-connector-3-4pins, color: light-bluish-gray}
+
+connect:
+  - {insert: pin_connector_3_4pins_2.pin[2], into: beam_15_2.hole[11], at: 0.5, flip: false, angle: 90}

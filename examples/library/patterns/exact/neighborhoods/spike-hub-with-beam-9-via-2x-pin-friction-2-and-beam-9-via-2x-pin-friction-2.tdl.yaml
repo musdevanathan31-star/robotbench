@@ -1,0 +1,22 @@
+tdl: 0.1
+name: spike-hub with beam-9 via 2x pin-friction-2 and beam-9 via 2x pin-friction-2
+# Cut from github-daewonlee81-glitch--mindstorms-cad/classes-basemodel-rm-linebase-1.tdl.yaml.
+
+parts:
+  spike_hub_1: {part: spike-hub, color: white}
+  beam_9_3: {part: beam-9, color: black}
+  beam_9_4: {part: beam-9, color: black}
+  pin_friction_2_10: {part: pin-friction-2, color: black}
+  pin_friction_2_5: {part: pin-friction-2, color: black}
+  pin_friction_2_6: {part: pin-friction-2, color: black}
+  pin_friction_2_9: {part: pin-friction-2, color: black}
+
+connect:
+  - {insert: pin_friction_2_5.a, into: spike_hub_1.back[5], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_2_6.a, into: spike_hub_1.back[2], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_2_9.b, into: spike_hub_1.front[5], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2_10.b, into: spike_hub_1.front[2], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2_5.b, into: beam_9_3.hole[5], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2_6.b, into: beam_9_3.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2_9.a, into: beam_9_4.hole[5], at: 0.5, flip: true}
+  - {insert: pin_friction_2_10.a, into: beam_9_4.hole[9], at: 0.5, flip: true}

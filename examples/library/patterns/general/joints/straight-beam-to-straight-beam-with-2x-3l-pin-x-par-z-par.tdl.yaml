@@ -1,0 +1,15 @@
+tdl: 0.1
+name: straight beam to straight beam with 2x 3L pin, x-par z-par
+# Cut from github-Zylex2902--RemoteHub/site-app-bricks-veegbot.tdl.yaml.
+
+parts:
+  beam_11_1: {part: beam-11, color: white}
+  beam_3_1: {part: beam-3, color: white}
+  pin_3_friction_7: {part: pin-3-friction, color: blue}
+  pin_3_friction_8: {part: pin-3-friction, color: blue}
+
+connect:
+  - {insert: pin_3_friction_7.a, into: beam_11_1.hole[7], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_7.b, into: beam_3_1.hole[3], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_8.a, into: beam_11_1.hole[5], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_3_friction_8.b, into: beam_3_1.hole[1], at: 0.5, flip: true, angle: 270}

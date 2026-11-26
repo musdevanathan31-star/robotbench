@@ -1,0 +1,10 @@
+tdl: 0.1
+name: ldraw:32556 to straight beam with direct, x-perp z-skew
+# Cut from github-tools-for-fll--VirtualSpike/models-2025-coralnursery.tdl.yaml.
+
+parts:
+  beam_9_1: {part: beam-9, color: light-bluish-gray}
+  p32556_2: {part: ldraw:32556, color: tan}
+
+connect:
+  - {insert: p32556_2.b, into: beam_9_1.hole[9], at: 0.5, flip: true, angle: 296.5}

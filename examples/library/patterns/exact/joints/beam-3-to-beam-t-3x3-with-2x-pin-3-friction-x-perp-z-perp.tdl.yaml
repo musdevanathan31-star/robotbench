@@ -1,0 +1,15 @@
+tdl: 0.1
+name: beam-3 to beam-T-3x3 with 2x pin-3-friction, x-perp z-perp
+# Cut from github-daewonlee81-glitch--mindstorms-cad/classes-robofest27-rf-robot-1.tdl.yaml.
+
+parts:
+  beam_3_2: {part: beam-3, color: yellow}
+  beam_T_3x3_2: {part: beam-T-3x3, color: black}
+  pin_3_friction_3: {part: pin-3-friction, color: blue}
+  pin_3_friction_6: {part: pin-3-friction, color: blue}
+
+connect:
+  - {insert: pin_3_friction_3.b, into: beam_3_2.hole[1], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_3_friction_3.c, into: beam_T_3x3_2.hole[5], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_3_friction_6.b, into: beam_3_2.hole[3], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_3_friction_6.c, into: beam_T_3x3_2.hole[1], at: 0.5, flip: false, angle: 270}
