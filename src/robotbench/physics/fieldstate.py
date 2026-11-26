@@ -19,11 +19,12 @@ hinge and mm for a slide, 0 at the start. A part id written with a leading ``-``
 the sign, so the reading grows in the direction the mission moves the part.
 
 Contacts. Two bodies touch when MuJoCo reports a contact between them, sleeping bodies
-included (``FieldWorld.contact_geoms``), when they share a rigid group, or when a joint
-joins them directly. A model body touches the mat when its
-lowest point is within ``MAT_GAP_MM`` of the mat, because a model held by Dual Lock is
-welded to the world and MuJoCo reports no contacts for it. The robot is one body,
-``robot``, and the border walls are ``wall``.
+included (``FieldWorld.contact_geoms``), when they share a rigid group, when a joint joins
+them directly, or while a grip holds a loose body to the body it rests on. A model body
+touches the mat when its lowest point is within ``MAT_GAP_MM`` of the mat, because the root
+of a model held by Dual Lock doesn't touch the mat in MuJoCo. A loose body split from a
+model (``FieldWorld.loose_bodies``) has kind "piece" and touches the mat only through
+MuJoCo's contacts. The robot is one body, ``robot``, and the border walls are ``wall``.
 
 Areas. Each reported body and the robot get a relation to every outline area, from the
 outline of their parts seen from above. Areas fixed to a model are left to the scoring,
@@ -74,6 +75,7 @@ class FieldStateAdapter:
         self.bodies: list[_Body] = []
         self.joints: list[tuple[str, int, float]] = []  # name, qpos address, scale
         self.fixed_pairs: set[frozenset[str]] = set()
+        self.grip_pairs: dict[str, list[str]] = {}
         geom_names: dict[int, list[str]] = {}
         self._points: dict[tuple[str, int], np.ndarray] = {}
         for pl in fe.models:
@@ -110,7 +112,9 @@ class FieldStateAdapter:
                     name = f"{e.id}.{bname}"
                     groups = [g for g, ns in owner_of.items() if name in ns]
                     if groups:
-                        self.bodies.append(_Body(name, o, groups, first.get(name, groups[0]), kind))
+                        # A loose body split from a held model is a piece of its own.
+                        k = "piece" if name in o.loose else kind
+                        self.bodies.append(_Body(name, o, groups, first.get(name, groups[0]), k))
                 for jname, pid in e.joints.items():
                     part, sign = _parse_part(pid)
                     g = mech.group_of.get((part, "main"))
@@ -138,6 +142,9 @@ class FieldStateAdapter:
                             self.fixed_pairs.add(frozenset((a, b)))
             # Contacts on a group no body reaches count for the model as a whole.
             whole = [entries[0].id]
+            # A gripped loose body touches the body it rests on while the grip holds.
+            for name, dd in o.names.get("detached", {}).items():
+                self.grip_pairs[name] = [n for n in owner_of[dd["rests_on"]] or whole if n != name]
             for g, gname in o.names["hull_geoms"]:
                 geom_names[m.geom(gname).id] = owner_of[g] or whole
             for g in range(len(mech.bodies)):
@@ -274,7 +281,7 @@ class FieldStateAdapter:
         lowest: dict[str, float] = {}
         removed = set(w._removed)
         for body in self.bodies:
-            if body.owner.name in removed:
+            if body.owner.name in removed or body.name in removed:
                 continue
             c, r, half, pts = self._box(body.owner, body.groups, body.frame, d.xpos, d.xmat)
             c0, r0, _, _ = self._box(
@@ -292,10 +299,16 @@ class FieldStateAdapter:
         for j, adr, scale in self.joints:
             st.joints[j] = float(d.qpos[adr] - w.model.qpos0[adr]) * scale
         for pair in self.fixed_pairs:
-            if not any(n.split(".", 1)[0] in removed for n in pair):
+            if not any(n.split(".", 1)[0] in removed or n in removed for n in pair):
                 st.contacts.add(pair)
+        for h in w._mech.holds:
+            if h.grip and h.active and h.name not in removed:
+                for other in self.grip_pairs.get(h.name, []):
+                    st.touch(h.name, other)
         for name, z in lowest.items():
-            if z <= MAT_GAP_MM:
+            # A held model never touches the mat in MuJoCo, so this test stands in for it.
+            # A loose body is a free body, and MuJoCo reports its contacts with the mat.
+            if z <= MAT_GAP_MM and name not in w._loose:
                 st.touch(name, "mat")
         pairs = w.contact_geoms(d)
         if len(pairs):

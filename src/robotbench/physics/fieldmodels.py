@@ -5,15 +5,27 @@ The settings come from the environment folder's ``physics.yaml`` (``field_env.re
 and from environment.yaml's ``release_n``.
 
 Holds (SIM-8, SIM-9). A model with a ``dual-lock`` or ``dock`` mount is a free body held to
-the mat by a weld equality. The weld's anchor is on the mat under the model's center of mass,
-so the model's weight pulls straight down on it. After each 1 ms substep the weld's force
-and torque, less the model's weight, are low-pass filtered with a 10 ms time constant. A hit
-at top speed gives a 38.7 N peak over 1 ms but only 3.5 N averaged over 20 ms, and a real
-Dual Lock patch doesn't let go of a 1 ms tap. When the filtered force or torque passes the
-model's limit, the weld turns off, the model touches the mat again, and a ``release`` event
-is logged. While it is held, a model doesn't touch the mat, so the weld carries its whole
-weight and the weight can be taken off exactly. A dock model's ``release`` setting names a
-joint of the dock and a reading: past it, the model on that dock is let go.
+the mat by a weld equality. The weld's anchor is on the mat under the center of mass of the
+model's root body, so the weight of a model with no moving parts pulls straight down on it.
+After each 1 ms substep the weld's force and torque, less the model's weight, are low-pass
+filtered with a 10 ms time constant. A hit at top speed gives a 38.7 N peak over 1 ms but
+only 3.5 N averaged over 20 ms, and a real Dual Lock patch doesn't let go of a 1 ms tap.
+When the filtered force or torque passes the model's limit, the weld turns off, the model
+touches the mat again, and a ``release`` event is logged. While it is held, the model's root
+body doesn't touch the mat, so the weld carries its weight and the weight can be taken off.
+Parts that turn on the root, such as a flap or a linkage, rest on the mat, and the part of
+their weight the mat carries makes the force reading that much off. A dock model's
+``release`` setting names a joint of the dock and a reading: past it, the model on that dock
+is let go.
+
+Grips. A loose body split from a held model (``physics.yaml``'s ``loose_bodies``) is a free
+body of its own. Unless its entry says ``grip: none``, a weld to the body it rests on holds
+it where it sits, as a friction pin or a stud holds a seed or a tile, and lets go the same
+way as a Dual Lock hold: the weld's force less the body's weight, and its torque, are
+filtered, and past the grip's limit the weld turns off. A grip that lets go logs no event,
+because the body was never fastened; ``FieldWorld.state()["owners"]`` says whether it is
+still gripped. The body touches its model through its own hulls the whole time, so part of
+its weight can rest on the model, and the force reading can be off by up to that weight.
 
 Joints (SIM-7). A joint that environment.yaml names in a model's ``joints`` takes its range,
 damping, friction, return spring and detent from ``physics.yaml``, in the reading's terms:
@@ -41,6 +53,10 @@ HELD_MOUNTS = ("dual-lock", "dock")
 # measured them for the FLL mat; docs/research/backlash-slip-flex.md gives a pull test.
 HOLD_FORCE_N = FrictionRange(8.0, 25.0, 15.0)
 HOLD_TORQUE_NM = FrictionRange(0.2, 1.0, 0.5)
+# Release limits of a grip on a loose body. Nobody has measured them either; a 1 N push
+# knocks a seed off its peg or a tile off its stud in the simulation.
+GRIP_FORCE_N = FrictionRange(0.3, 3.0, 1.0)
+GRIP_TORQUE_NM = FrictionRange(0.005, 0.05, 0.02)
 HOLD_TAU_S = 0.010  # time constant of the force filter
 WELD = 'solref="0.002 1" solimp="0.99 0.999 0.0005"'
 
@@ -94,13 +110,35 @@ def add_springs(o, part, springs: dict) -> list[str]:
 
 
 class Hold:
-    """One held model: its weld, its limits, and its filtered force (N) and torque (N m),
-    which live in the arrays of ``ModelMechanics`` so a substep updates them all at once."""
+    """One held model, or one gripped loose body: its weld, its limits, and its filtered
+    force (N) and torque (N m), which live in the arrays of ``ModelMechanics`` so a substep
+    updates them all at once.
 
-    def __init__(self, mech, k, owner, eq, geoms, force_n, torque_nm, dock=None):
+    ``name`` is the model's name, or the loose body's "<model>.<body>". ``body`` is the
+    MuJoCo body held: the model's root, or the loose body. A grip (``grip``) welds the loose
+    body to the body ``on``, and a hold welds the model to the world."""
+
+    def __init__(
+        self,
+        mech,
+        k,
+        owner,
+        eq,
+        geoms,
+        force_n,
+        torque_nm,
+        dock=None,
+        name=None,
+        body=None,
+        on=None,
+    ):
         self.mech, self.k = mech, k
         self.owner, self.eq, self.geoms = owner, eq, geoms
         self.force_n, self.torque_nm, self.dock = force_n, torque_nm, dock
+        self.name = name or owner.name
+        self.body = owner.root if body is None else body
+        self.on = on
+        self.grip = on is not None
 
     def _get(name):  # noqa: N805
         return property(
@@ -153,6 +191,8 @@ class ModelMechanics:
                     else:
                         settings[k] = v
             entry = fe.env.model(pl.name)
+            loose = {g for gs in o.loose.values() for g in gs}
+            root = f"{o.prefix}b{o.mech.ground}"
             if o.mount in HELD_MOUNTS:
                 hold = settings.get("hold") or {}
                 force = hold.get("force_n", entry.release_n if entry else None)
@@ -162,10 +202,35 @@ class ModelMechanics:
                         len(self.holds),
                         o,
                         m.equality(f"{o.prefix}lock").id,
-                        [m.geom(g).id for _g, g in o.names["hull_geoms"]],
+                        # Only the root body lets go of the mat. Loose bodies and parts
+                        # that move on the root keep touching it.
+                        [
+                            m.geom(g).id
+                            for gi, g in o.names["hull_geoms"]
+                            if gi not in loose and o.names["bodies"][gi] == root
+                        ],
                         float(force if force is not None else HOLD_FORCE_N.default),
                         float(hold.get("torque_nm", HOLD_TORQUE_NM.default)),
                         dock=self._dock_of(fe, pl.name) if o.mount == "dock" else None,
+                    )
+                )
+            grips = fe.loose_settings()
+            for name, dd in o.names.get("detached", {}).items():
+                grip = (grips.get(name) or {"grip": {}})["grip"]
+                if grip is None:
+                    continue
+                self.holds.append(
+                    Hold(
+                        self,
+                        len(self.holds),
+                        o,
+                        m.equality(f"{o.prefix}grip{dd['groups'][0]}").id,
+                        [],
+                        float(grip.get("force_n", GRIP_FORCE_N.default)),
+                        float(grip.get("torque_nm", GRIP_TORQUE_NM.default)),
+                        name=name,
+                        body=m.body(dd["body"]).id,
+                        on=m.body(dd["rests_on_body"]).id,
                     )
                 )
             for mid in pl.ids:
@@ -202,7 +267,7 @@ class ModelMechanics:
             "active": np.ones(n, bool),
             "weight": np.zeros((n, 3)),
         }
-        self._roots = np.array([h.owner.root for h in self.holds], int)
+        self._roots = np.array([h.body for h in self.holds], int)
         self._limit_f = np.array([h.force_n for h in self.holds], float)
         self._limit_t = np.array([h.torque_nm for h in self.holds], float)
         self._dt = float(m.opt.timestep)
@@ -278,13 +343,30 @@ class ModelMechanics:
 
     def anchor(self, h: Hold) -> None:
         """Hold a model where it is now: its weld anchored on the mat under its center of
-        mass, the weld on, its filters cleared, and no mat contact. Run ``mj_forward``
-        first, so the poses are current."""
+        mass, the weld on, its filters cleared, and no mat contact. A grip is anchored at
+        the loose body's center of mass, on the body it rests on. Run ``mj_forward`` first,
+        so the poses are current."""
         from robotbench.physics.field import HELD
 
         m, d = self.w.model, self.w.data
-        b = h.owner.root
-        com = d.subtree_com[b]
+        b = h.body
+        if h.grip:
+            p = d.subtree_com[b].copy()
+            on = h.on
+            q1, q2 = d.xquat[b], d.xquat[on]
+            rel = np.zeros(4)
+            self.mujoco.mju_mulQuat(rel, np.array([q1[0], -q1[1], -q1[2], -q1[3]]), q2)
+            m.eq_data[h.eq, 0:3] = d.xmat[on].reshape(3, 3).T @ (p - d.xpos[on])
+            m.eq_data[h.eq, 3:6] = d.xmat[b].reshape(3, 3).T @ (p - d.xpos[b])
+            m.eq_data[h.eq, 6:10] = rel
+            d.eq_active[h.eq] = 1
+            h.active = True
+            h.force = h.torque = 0.0
+            h.weight = -float(m.body_subtreemass[b]) * np.asarray(m.opt.gravity, float)
+            return
+        # Under the root body's own center of mass, where the Dual Lock patch is, not
+        # under the parts that turn on it. For a model with no moving parts the two agree.
+        com = d.xipos[b]
         anchor = np.array([com[0], com[1], 0.0])
         r = d.xmat[b].reshape(3, 3)
         q = d.xquat[b]
@@ -371,6 +453,8 @@ class ModelMechanics:
         m, d = w.model, w.data
         d.eq_active[h.eq] = 0
         h.active = False
+        if h.grip:
+            return
         m.geom_contype[h.geoms] = FIELD.contype
         m.geom_conaffinity[h.geoms] = FIELD.conaffinity
         w._events.append(
@@ -407,7 +491,7 @@ class ModelMechanics:
         MuJoCo model is built again."""
         m = self.w.model
         return {
-            h.owner.name: (m.eq_data[h.eq].copy(), h.active, h.force, h.torque, h.weight.copy())
+            h.name: (m.eq_data[h.eq].copy(), h.active, h.force, h.torque, h.weight.copy())
             for h in self.holds
         }
 
@@ -416,12 +500,14 @@ class ModelMechanics:
 
         m, d = self.w.model, self.w.data
         for h in self.holds:
-            got = saved.get(h.owner.name)
+            got = saved.get(h.name)
             if got is None:
                 continue
             m.eq_data[h.eq] = got[0]
             h.active, h.force, h.torque, h.weight = got[1:]
             d.eq_active[h.eq] = int(h.active)
+            if h.grip:
+                continue
             cls = HELD if h.active else FIELD
             m.geom_contype[h.geoms] = cls.contype
             m.geom_conaffinity[h.geoms] = cls.conaffinity
@@ -435,7 +521,7 @@ class ModelMechanics:
         """Each hold as plain data: whether it still holds, and its weld's anchor."""
         m = self.w.model
         return {
-            h.owner.name: {"held": bool(h.active), "weld": [float(v) for v in m.eq_data[h.eq]]}
+            h.name: {"held": bool(h.active), "weld": [float(v) for v in m.eq_data[h.eq]]}
             for h in self.holds
         }
 
@@ -445,10 +531,10 @@ class ModelMechanics:
         m = self.w.model
         saved = {}
         for h in self.holds:
-            s = state.get(h.owner.name)
+            s = state.get(h.name)
             if s is None:
                 continue
             weld = np.asarray(s.get("weld", m.eq_data[h.eq]), float)
-            weight = -float(m.body_subtreemass[h.owner.root]) * np.asarray(m.opt.gravity, float)
-            saved[h.owner.name] = (weld, bool(s.get("held", True)), 0.0, 0.0, weight)
+            weight = -float(m.body_subtreemass[h.body]) * np.asarray(m.opt.gravity, float)
+            saved[h.name] = (weld, bool(s.get("held", True)), 0.0, 0.0, weight)
         self.load(saved)

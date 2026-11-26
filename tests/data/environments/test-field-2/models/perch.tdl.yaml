@@ -1,0 +1,20 @@
+tdl: 0.1
+name: Test perch
+
+# A Dual Lock model with a loose piece for the loose body tests: three 7-hole
+# beams lying flat on top of each other, held by two 3-stud axles through holes
+# 1 and 7, and a 3x3 connector block lying on the top beam's middle hole on a
+# pin. physics.yaml makes the block a loose body.
+
+parts:
+  b1: {part: beam-7, color: black}
+  b2: {part: beam-7, color: black}
+  b3: {part: beam-7, color: black}
+  cap: {part: beam-3x3-block, color: red}
+
+anchor: b1
+
+connect:
+  - {stack: [b1.hole[1], b2.hole[1], b3.hole[1]], with: axle-3}
+  - {stack: [b1.hole[7], b2.hole[7], b3.hole[7]], with: axle-3}
+  - {stack: [b3.hole[4], cap.hole[5]], with: pin}

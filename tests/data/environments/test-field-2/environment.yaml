@@ -3,10 +3,10 @@ season: Simulator test field 2
 
 # A second field for the simulator tests, with models that move: a loose cube
 # for the basket, a Dual Lock block, a low step, a lever with a rubber band, a
-# latch gate and a dock with a release lever. physics.yaml holds their joint,
-# hold and spring settings. The table and mat are the same as test-field's. A
-# model's at puts the origin of its TDL file at (x, y), in mm from the mat's
-# bottom-left corner.
+# latch gate, a dock with a release lever, and a Dual Lock perch with a loose
+# cap. physics.yaml holds their joint, hold, spring and loose body settings.
+# The table and mat are the same as test-field's. A model's at puts the origin
+# of its TDL file at (x, y), in mm from the mat's bottom-left corner.
 
 table: {inside_mm: [2438, 1219], wall_height_mm: 64, wall_thickness_mm: 38, mat_align: bottom-center}
 mat: {image: mat.png, size_mm: [2362, 1143]}
@@ -28,6 +28,8 @@ models:
      bodies: {base: [frame], lever: [lever]}, joints: {lever: lever}}
   - {id: docked, name: Docked model, file: models/docked.tdl.yaml, mount: dock,
      bodies: {base: [b1]}}
+  - {id: perch, name: Perch, file: models/perch.tdl.yaml, at: [1900, 850, 0],
+     mount: dual-lock, bodies: {base: [b1], cap: [cap, _stack3]}}
 docks:
   - {id: pad, name: Test dock, model: dock, accepts: [docked], default: docked}
 missions:

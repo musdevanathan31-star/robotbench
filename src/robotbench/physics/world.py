@@ -453,6 +453,20 @@ class BuildOptions:
     # shapes: hand-named collision shapes by part id or pattern (``collision.Shape``).
     split: bool = False
     shapes: dict | None = None
+    # detach: name -> body groups. Each entry becomes one free body of its own, beside the
+    #     root instead of under it, starting at the root's pose. Joints between its groups
+    #     and the rest are left out, and its hulls are cut where they overlap the rest's
+    #     hulls (``collision.separate``), so it can rest on the mechanism and slide off.
+    #     ``names["detached"]`` gives each one's body, free joint and groups.
+    # detach_hull: contact settings of the detached bodies' hulls; None uses ``hull``.
+    # detach_overlap: name -> how far (m) a detached body's cut hulls still overlap the
+    #     rest, so they touch from the start; ``collision.REST_OVERLAP_M`` when not given.
+    detach: dict | None = None
+    detach_hull: GeomClass | None = None
+    detach_overlap: dict | None = None
+    # moving_hull: contact settings of the hulls of every body but the root and the
+    #     detached ones; None uses ``hull``.
+    moving_hull: GeomClass | None = None
 
 
 @dataclass
@@ -614,16 +628,37 @@ def mechanism_xml(
     asm, mech: Mechanism, real: Realism | None = None, opts: BuildOptions | None = None
 ) -> MechanismXml:
     """The body tree, gear couplings and motors of one mechanism as MJCF pieces."""
+    import dataclasses
+
     real = real or Realism()
     opts = opts or BuildOptions()
     p = opts.prefix
+    # Detached bodies: group -> the body group that hosts its detached body.
+    detached = {n: sorted(set(gs)) for n, gs in (opts.detach or {}).items() if gs}
+    det_of = {g: gs[0] for gs in detached.values() for g in gs}
+    if det_of:
+        keep = [
+            j
+            for j in mech.joints
+            if mech.group_of[j.a] not in det_of and mech.group_of[j.b] not in det_of
+        ]
+        mech = dataclasses.replace(mech, joints=keep)
     host = list(range(len(mech.bodies)))
     if opts.fold_idle:
         host = fold_welded(mech, fold_hosts(mech))
+    for g, h in det_of.items():
+        host[g] = h
     members: dict[int, list[int]] = {}
     for g, h in enumerate(host):
         members.setdefault(h, []).append(g)
     bodies, loops = _tree(mech, host)
+    tops = sorted(set(det_of.values()))
+    for h in tops:
+        # A detached body has no joints left, so _tree hung it from the root.
+        parent = bodies[h].parent
+        if parent is not None and h in bodies[parent].children:
+            bodies[parent].children.remove(h)
+        bodies[h].parent = None
     names: dict = {
         "motors": {},
         "bodies": {},
@@ -635,6 +670,7 @@ def mechanism_xml(
         "meshes": [],
         "joints": {},
         "loops": [],
+        "detached": {},
     }
     lines: list[str] = []
     assets: list[str] = []
@@ -646,8 +682,12 @@ def mechanism_xml(
             if h is not None:
                 hulls[g] = h
         if opts.skip_contained:
-            for g in _contained(hulls):
-                del hulls[g]
+            # A detached body's hull can only hide hulls of its own body, and the other way
+            # round, because it moves away from the rest.
+            for h0 in [None, *tops]:
+                part = {g: v for g, v in hulls.items() if det_of.get(g) == h0}
+                for g in _contained(part):
+                    del hulls[g]
     # Body group -> (hull vertex arrays, primitives). One hull per body unless the body is
     # split or a part has a hand-named shape.
     pieces: dict[int, tuple[list, list]] = {g: ([h], []) for g, h in hulls.items()}
@@ -658,6 +698,16 @@ def mechanism_xml(
             s = body_shapes(asm, mech, g, skip, opts.shapes, opts.split)
             if s.hulls or s.primitives:
                 pieces[g] = (s.hulls, s.primitives)
+    rests: list[int | None] = [None] * len(detached)
+    if opts.hulls and detached:
+        from robotbench.physics.collision import REST_OVERLAP_M, separate
+
+        over = opts.detach_overlap or {}
+        rests = separate(
+            pieces,
+            [gs for gs in detached.values()],
+            [float(over.get(n, REST_OVERLAP_M)) for n in detached],
+        )
 
     def emit(g: int, depth: int):
         b = bodies[g]
@@ -665,12 +715,20 @@ def mechanism_xml(
         mass, com, inert = _group_inertia(asm, mech, members[g])
         for gi in members[g]:
             names["bodies"][gi] = f"{p}b{g}"
+        top = g in det_of
         frame = ' pos="0 0 0"'
-        if g == mech.ground and (opts.root_pos or opts.root_quat):
+        if (g == mech.ground or top) and (opts.root_pos or opts.root_quat):
             frame = f' pos="{opts.root_pos or "0 0 0"}" quat="{opts.root_quat or "1 0 0 0"}"'
         lines.append(f'{pad}<body name="{p}b{g}"{frame}>')
         if g == mech.ground and opts.free:
             lines.append(f'{pad}  <freejoint name="{p}root"/>')
+        if top:
+            lines.append(f'{pad}  <freejoint name="{p}loose{g}"/>')
+        hull_cls = opts.hull
+        if top and opts.detach_hull is not None:
+            hull_cls = opts.detach_hull
+        elif not top and g != mech.ground and opts.moving_hull is not None:
+            hull_cls = opts.moving_hull
         j = b.joint
         if j is not None:
             pt, ax = _mj(j.point), TO_MJ @ j.axis
@@ -713,7 +771,7 @@ def mechanism_xml(
                     assets.append(f'<mesh name="{p}h{gi}{sfx}" vertex="{coords}"/>')
                     lines.append(
                         f'{pad}  <geom name="{gname}" type="mesh" mesh="{p}h{gi}{sfx}" '
-                        f'friction="{opts.hull_friction} 0.005 0.0001" {opts.hull.attrs()}/>'
+                        f'friction="{opts.hull_friction} 0.005 0.0001" {hull_cls.attrs()}/>'
                     )
                     names["hull_geoms"].append((gi, gname))
                     every.append(v)
@@ -721,7 +779,7 @@ def mechanism_xml(
                     gname = f"{p}hull{gi}_p{k}"
                     lines.append(
                         f'{pad}  <geom name="{gname}" {prim.xml()} '
-                        f'friction="{opts.hull_friction} 0.005 0.0001" {opts.hull.attrs()}/>'
+                        f'friction="{opts.hull_friction} 0.005 0.0001" {hull_cls.attrs()}/>'
                     )
                     names["hull_geoms"].append((gi, gname))
                     every.append(prim.points())
@@ -733,6 +791,18 @@ def mechanism_xml(
         lines.append(f"{pad}</body>")
 
     emit(mech.ground, 2)
+    for (name, gs), rest in zip(detached.items(), rests, strict=True):
+        emit(gs[0], 2)
+        on = rest if rest is not None else mech.ground
+        names["detached"][name] = {
+            "body": f"{p}b{gs[0]}",
+            "joint": f"{p}loose{gs[0]}",
+            "groups": list(gs),
+            # The group it rests on, the one whose hulls it overlapped most as built, or
+            # the root when it overlapped none, and that group's MuJoCo body.
+            "rests_on": on,
+            "rests_on_body": f"{p}b{host[on]}",
+        }
     eqs, tendons = [], []
     for j in loops:
         ga, gb = host[mech.group_of[j.a]], host[mech.group_of[j.b]]

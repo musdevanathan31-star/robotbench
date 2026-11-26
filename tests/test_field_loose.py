@@ -1,0 +1,390 @@
+"""Loose bodies split from held models, the M01 linkage, and the field build cache.
+
+The perch on tests/data/environments/test-field-2 is a Dual Lock model with a gripped cap,
+for the fast checks. The BIOGLOW checks read the loose bodies' part ids from
+examples/fll/bioglow/field/pending-bodies.json, which the Bioglow session moves into
+environment.yaml's bodies, and put them into a loaded copy of the environment.
+"""
+
+from __future__ import annotations
+
+import json
+
+import numpy as np
+import pytest
+
+from .conftest import DATA
+
+EXAMPLES = DATA.parent.parent / "examples"
+FIELD_2 = DATA / "environments" / "test-field-2"
+BIOGLOW = EXAMPLES / "environments" / "bioglow-2026"
+PENDING = EXAMPLES / "fll" / "bioglow" / "field" / "pending-bodies.json"
+COMPACT = EXAMPLES / "spike" / "driving-base-simple.tdl.yaml"
+ADB = EXAMPLES / "spike" / "advanced-driving-base" / "robot.tdl.yaml"
+UNTOUCHED = {f"M{i:02d}": 0 for i in range(1, 16)} | {"M10": 20}
+
+
+def _bioglow_with_pending(setup=None):
+    """The BIOGLOW field with the loose bodies' part ids from pending-bodies.json."""
+    from robotbench.physics.field_env import load_field_environment
+
+    fe = load_field_environment(BIOGLOW, setup)
+    for mid, bodies in json.loads(PENDING.read_text(encoding="utf-8")).items():
+        entry = fe.env.model(mid)
+        for name, parts in bodies.items():
+            entry.bodies[name] = list(parts)
+    return fe
+
+
+def _rest(world, seconds: float) -> None:
+    for _ in range(int(round(seconds / 0.01))):
+        world.step(0.01, {})
+
+
+def _gripped(world, name: str) -> bool:
+    return world.state()["owners"][name]["gripped"]
+
+
+# --- settings -------------------------------------------------------------------------------
+
+
+def test_loose_settings_read_names_and_grips(tmp_path):
+    from robotbench.physics.field_env import load_field_environment
+
+    fe = load_field_environment(BIOGLOW)
+    settings = fe.loose_settings()
+    assert list(settings) == [
+        "m01.scan-marker",
+        "m02.seed-1",
+        "m02.seed-2",
+        "m02.seed-3",
+        "m04.leaf-1",
+        "m04.leaf-2",
+        "m04.katydid",
+        "tree.seed",
+        "m11.seed",
+    ]
+    assert settings["m02.seed-1"]["grip"] == {}
+    assert settings["m04.katydid"]["grip"] is None
+    # environment.yaml lists parts for the scan marker only, so far.
+    m01 = fe.placement_of("m01")
+    assert fe.loose_parts(m01) == {"m01.scan-marker": ["tile_1x1_round_3"]}
+    assert fe.loose_parts(fe.placement_of("m02")) == {}
+    fe.physics = {"loose_bodies": ["m02"]}
+    with pytest.raises(ValueError, match="<model>.<body>"):
+        fe.loose_settings()
+
+
+def test_clip_apart_cuts_a_piece_to_touch():
+    """A cube sunk 2 mm into a slab is cut back to the slab's top face, keeping the overlap
+    it is asked for, and a pin inside a hole is dropped."""
+    from robotbench.physics.collision import clip_apart
+
+    def box(lo, hi):
+        lo, hi = np.asarray(lo, float), np.asarray(hi, float)
+        corners = [(x, y, z) for x in (0, 1) for y in (0, 1) for z in (0, 1)]
+        return np.array([[(lo, hi)[c][k] for k, c in enumerate(cs)] for cs in corners])
+
+    slab = box([-0.05, -0.05, -0.01], [0.05, 0.05, 0.0])
+    cube = box([-0.01, -0.01, -0.002], [0.01, 0.01, 0.018])
+    cut, depth = clip_apart(cube, slab, keep=0.0)
+    assert depth == pytest.approx(0.002)
+    assert cut[:, 2].min() == pytest.approx(0.0, abs=1e-9)
+    assert cut[:, 2].max() == pytest.approx(0.018)
+    same, depth = clip_apart(cube + [0, 0, 0.003], slab)
+    assert depth == 0.0 and np.array_equal(same, cube + [0, 0, 0.003])
+    pin = box([-0.002, -0.002, -0.008], [0.002, 0.002, -0.001])
+    assert clip_apart(pin, slab)[0] is None
+
+
+# --- the perch on test field 2 --------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def perch(ldraw):
+    pytest.importorskip("mujoco")
+    from robotbench.physics.field import FieldWorld
+
+    return FieldWorld(COMPACT, FIELD_2, start=(300, 165, 0))
+
+
+@pytest.mark.library
+def test_perch_cap_rests_on_its_model(perch):
+    """The cap is a free body of its own, gripped where it sits, touching the perch's
+    base and nothing else, and it stays put at rest."""
+    w = perch
+    w.reset(0)
+    assert w.loose_bodies() == ["perch.cap"]
+    assert "perch.cap" in w.owner_names()
+    st = w.field_state()
+    assert st.bodies["perch.cap"].kind == "piece"
+    assert st.touching_any("perch.cap") == {"perch.base"}
+    start = np.array(w.pose_of("perch.cap"))
+    _rest(w, 0.5)
+    assert np.allclose(w.pose_of("perch.cap"), start, atol=0.05)
+    assert _gripped(w, "perch.cap")
+    assert w.field_state().touching_any("perch.cap") == {"perch.base"}
+    # The perch's own Dual Lock hold doesn't hold the cap.
+    hold = next(h for h in w._mech.holds if h.name == "perch")
+    cap = w._loose["perch.cap"]
+    assert not set(hold.geoms) & set(cap.geoms)
+
+
+@pytest.mark.library
+def test_a_push_knocks_the_cap_off_and_the_perch_stays(perch):
+    """A sideways push that rises to 3 N lets go of the grip at about 1 N, a small push
+    after that slides the cap off, the cap falls to the mat, and the perch's Dual Lock
+    holds. No release event is logged for the grip."""
+    w = perch
+    w.reset(0)
+    cap = w._loose["perch.cap"]
+    for k in range(30):
+        w.data.xfrc_applied[cap.body, 0] = 3.0 * min(1.0, (k + 1) / 10)
+        w.step(0.01, {})
+        if not _gripped(w, "perch.cap"):
+            break
+    assert not _gripped(w, "perch.cap")
+    assert k < 9  # let go before the push passed 3 N
+    w.data.xfrc_applied[cap.body, 0] = 0.02
+    _rest(w, 0.3)
+    w.data.xfrc_applied[cap.body] = 0.0
+    _rest(w, 1.0)
+    st = w.field_state()
+    assert "mat" in st.touching_any("perch.cap")
+    assert "perch.base" not in st.touching_any("perch.cap")
+    assert w.state()["owners"]["perch.cap"]["moved_mm"] > 10
+    assert next(h for h in w._mech.holds if h.name == "perch").active
+    assert not [e for e in w.events() if e["kind"] == "release"]
+    w.reset(0)
+    assert _gripped(w, "perch.cap")
+    assert w.field_state().touching_any("perch.cap") == {"perch.base"}
+
+
+@pytest.mark.library
+def test_move_remove_and_carry_the_cap(perch):
+    """move_body and remove_body take the cap by name, a move of the perch carries the
+    cap, and export_state keeps a removed cap."""
+    w = perch
+    w.reset(0)
+    x, y, h = w.pose_of("perch.cap")
+    z = w.data.xpos[w._loose["perch.cap"].body][2]
+    w.move_body("perch.cap", (x + 5, y - 4, h + 90))
+    assert w.pose_of("perch.cap") == pytest.approx((x + 5, y - 4, h + 90), abs=1e-6)
+    assert w.data.xpos[w._loose["perch.cap"].body][2] == pytest.approx(z, abs=1e-9)
+    assert w.state()["owners"]["perch.cap"]["moved_mm"] == pytest.approx(0, abs=1e-6)
+    _rest(w, 0.3)
+    assert w.pose_of("perch.cap") == pytest.approx((x + 5, y - 4, h + 90), abs=0.1)
+
+    w.reset(0)
+    px, py, ph = w.pose_of("perch")
+    w.move_body("perch", (px + 100, py, ph))
+    assert w.pose_of("perch.cap")[:2] == pytest.approx((x + 100, y), abs=1e-6)
+    _rest(w, 0.3)
+    assert w.field_state().touching_any("perch.cap") == {"perch.base"}
+
+    w.reset(0)
+    w.remove_body("perch.cap")
+    assert w.removed_bodies() == ["perch.cap"]
+    assert "perch.cap" not in w.field_state().bodies
+    saved = w.export_state()
+    w.reset(0)
+    assert "perch.cap" in w.field_state().bodies
+    w.import_state(saved)
+    assert w.removed_bodies() == ["perch.cap"]
+    _rest(w, 0.1)
+    assert w.data.xpos[w._loose["perch.cap"].body][2] < -0.5
+    w.reset(0)
+    assert w.removed_bodies() == []
+
+
+# --- BIOGLOW ----------------------------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def bioglow(ldraw):
+    pytest.importorskip("mujoco")
+    from robotbench.physics.field import FieldWorld
+
+    return FieldWorld(COMPACT, _bioglow_with_pending(), start=(250, 200, 45))
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_bioglow_loose_bodies_touch_their_model_at_reset(bioglow):
+    """Every loose body touches its own model and nothing else, stays put at rest, and
+    the untouched field still scores only the start."""
+    from robotbench.environment.scoring import score, summary
+
+    w = bioglow
+    w.reset(0)
+    names = w.loose_bodies()
+    assert names == [
+        "m01.scan-marker",
+        "m02.seed-1",
+        "m02.seed-2",
+        "m02.seed-3",
+        "m04.leaf-1",
+        "m04.leaf-2",
+        "m04.katydid",
+        "tree.seed",
+        "m11.seed",
+    ]
+    st = w.field_state()
+    for name in names:
+        model = name.split(".", 1)[0]
+        touching = st.touching_any(name)
+        assert touching, name
+        assert all(t.split(".", 1)[0] == model for t in touching), (name, touching)
+        assert st.bodies[name].kind == "piece"
+    assert st.touching_any("m02.seed-1") == {"m02.stalk"}
+    start = {n: np.array(w.pose_of(n)) for n in names}
+    _rest(w, 1.0)
+    for n in names:
+        assert np.allclose(w.pose_of(n), start[n], atol=0.1), n
+    out = summary(score(w.field.env, w.field_state(), w.field_events()))
+    assert out["missions"] == UNTOUCHED
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_bioglow_move_and_remove_the_katydid(bioglow):
+    """The referee setup moves m04.katydid by name, and a match hands it to the referee
+    with remove_body."""
+    w = bioglow
+    w.reset(0)
+    x, y, h = w.pose_of("m04.katydid")
+    w.move_body("m04.katydid", (x + 3, y - 2, h + 180))
+    nx, ny, nh = w.pose_of("m04.katydid")
+    assert (nx, ny) == pytest.approx((x + 3, y - 2), abs=1e-6)
+    assert (nh - h) % 360 == pytest.approx(180, abs=1e-6)
+    assert w.state()["owners"]["m04.katydid"]["moved_mm"] == pytest.approx(0, abs=1e-6)
+    w.remove_body("m04.katydid")
+    st = w.field_state()
+    assert "m04.katydid" not in st.bodies
+    assert "m04.leaf-1" in st.bodies
+    w.reset(0)
+    assert "m04.katydid" in w.field_state().bodies
+
+
+DRIVE = """from hub import port
+import motor_pair, runloop
+async def main():
+    motor_pair.pair(motor_pair.PAIR_1, port.A, port.{right})
+    motor_pair.move(motor_pair.PAIR_1, 0, velocity={speed})
+    await runloop.sleep_ms({ms})
+    motor_pair.stop(motor_pair.PAIR_1)
+runloop.run(main())
+"""
+
+
+def _drive(world, right: str, speed: int, ms: int) -> None:
+    from robotbench.spike.hub import VirtualHub
+    from robotbench.spike.runner import run_program
+
+    hub = VirtualHub(world.asm, world, world.env)
+    run_program(DRIVE.format(right=right, speed=speed, ms=ms), hub, seconds=ms / 1000, settle=0)
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_bioglow_robot_knocks_an_m02_seed_off_the_stalk(bioglow):
+    """The compact robot drives east along the stalk's south side. Its wheel knocks seed 1
+    off its grip, the seed drops to the mat clear of the stalk, M02 scores 10, and the M02
+    model stays on its Dual Lock."""
+    from robotbench.environment.scoring import score, summary
+
+    w = bioglow
+    w.reset(0, start=(480, 452, 90))
+    _drive(w, "B", 200, 2500)
+    _rest(w, 1.0)
+    st = w.field_state()
+    assert not _gripped(w, "m02.seed-1")
+    assert st.touching_any("m02.seed-1") == {"mat"}
+    assert _gripped(w, "m02.seed-2") and _gripped(w, "m02.seed-3")
+    assert next(h for h in w._mech.holds if h.name == "m02").active
+    hits = [e for e in w.events(flush=True) if e["kind"] == "contact"]
+    assert any(e["bodies"][1] == "m02.seed-1" for e in hits)
+    assert summary(score(w.field.env, st, w.field_events()))["missions"]["M02"] == 10
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m01_push_bar_folds_the_linkage_and_the_model_stays_held(ldraw, tmp_path, monkeypatch):
+    """The studio's "M01 push bar" start position on the BIOGLOW starting project: the
+    Advanced Driving Base with the push bar drives east at 300 deg/s. The bar pushes the
+    red sled, the axles fold and the drone rises, and M01 stays on its Dual Lock. Before
+    physics.yaml gave M01 its hinges, the bar pulled the whole model loose at 1.1 s."""
+    pytest.importorskip("mujoco")
+    from robotbench.parts.catalog import default_catalog
+    from robotbench.physics.field import FieldWorld
+    from robotbench.studio import field, live, project
+
+    monkeypatch.setattr(project, "_recent_file", lambda: tmp_path / "recent.json")
+    proj = project.new_project(tmp_path, "BIOGLOW 2026-27", "bioglow")
+    root = proj.root
+    env = proj.environment()
+    docks = field.project_docks(proj.settings, env)
+    pos = next(r for r in project.read_positions(root) if r["name"] == "M01 push bar")
+    att = live.attachment_key(pos.get("attachments"))
+    rob = live.load_robot(proj.robot, default_catalog(), None, att, root)
+    fe = field.physics_environment(field.physics_folder(env), docks)
+    w = FieldWorld(rob.mech, fe)
+    ref = field.reference(rob.asm, rob.mech)
+    start = field.start_from_mat(pos["x"], pos["y"], pos["heading"], ref)
+    w.reset(1, start=w.origin_pose(start.x, start.y, start.heading))
+    before = w.part_poses()
+    _drive(w, "E", 300, 3000)
+    after = w.part_poses()
+    events = w.events(flush=True)
+    assert not [e for e in events if e["kind"] == "release" and e["model"] == "m01"]
+    assert next(h for h in w._mech.holds if h.name == "m01").active
+    assert any(e["kind"] == "contact" and e["model"] == "m01" for e in events)
+    # Part poses are in LDU and LDraw axes: x runs along the mat and -y is up.
+    sled = (after["m01/p3032_1"] - before["m01/p3032_1"])[:3, 3] * 0.4
+    drone = (after["m01/p3020_1"] - before["m01/p3020_1"])[:3, 3] * 0.4
+    plate = (after["m01/p11213_1"] - before["m01/p11213_1"])[:3, 3] * 0.4
+    assert sled[0] > 100
+    assert -drone[1] > 20
+    assert np.linalg.norm(plate) < 1.0
+
+
+@pytest.mark.library
+def test_field_model_cache_gives_the_same_pieces(ldraw, tmp_path, monkeypatch):
+    """A second lookup reads the entry, gives the same MJCF pieces, outlines and footprint,
+    and puts the root pose in. ROBOTBENCH_NO_CACHE builds without an entry."""
+    from robotbench.physics import field, fieldcache, world
+    from robotbench.physics.world import BuildOptions, Realism
+    from robotbench.tdl.cache import load_analyzed
+
+    monkeypatch.setattr(fieldcache, "_folder", lambda: tmp_path)
+    path = FIELD_2 / "models" / "perch.tdl.yaml"
+    asm, mech = load_analyzed(path)
+    key = fieldcache.model_key(asm)
+    assert key is not None and key == fieldcache.model_key(asm, path)
+    opts = BuildOptions(prefix="m0_", free=True, root_pos="0.1 0.2 0", hulls=True, named=True)
+    first = fieldcache.mechanism_xml(asm, mech, Realism(), opts, key)
+    low = fieldcache.footprint(asm, mech, key)
+    assert np.allclose(low, field._footprint(asm, mech))
+    assert len(list(tmp_path.glob("*.pkl"))) == 2
+    built = []
+    real_build = world.mechanism_xml
+
+    def counted(*a, **k):
+        built.append(1)
+        return real_build(*a, **k)
+
+    monkeypatch.setattr(world, "mechanism_xml", counted)
+    again = fieldcache.mechanism_xml(asm, mech, Realism(), opts, key)
+    assert not built
+    assert again.body == first.body and again.assets == first.assets
+    assert again is not first and again.names["hull_geoms"] == first.names["hull_geoms"]
+    assert set(again.names["outline"]) == set(first.names["outline"])
+    assert any('pos="0.1 0.2 0"' in line for line in again.body)
+    moved = fieldcache.mechanism_xml(
+        asm, mech, Realism(), BuildOptions(**{**opts.__dict__, "root_pos": "0.5 0 0"}), key
+    )
+    assert not built and any('pos="0.5 0 0"' in line for line in moved.body)
+    monkeypatch.setenv("ROBOTBENCH_NO_CACHE", "1")
+    assert fieldcache.model_key(asm) is None
+    fieldcache.mechanism_xml(asm, mech, Realism(), opts, None)
+    assert built and len(list(tmp_path.glob("*.pkl"))) == 2

@@ -2,6 +2,7 @@
 
     uv run --no-sync python -m robotbench.physics.bench [CASE ...] [--no-fold] [--no-sleep]
         [--no-split]
+    uv run --no-sync python -m robotbench.physics.bench --build [CASE ...]
 
 Each case builds a world, drives the robot 1 m straight at 500 deg/s, and prints:
 
@@ -22,6 +23,17 @@ and ``adb-bioglow`` (the ADB in ``FieldWorld`` on examples/environments/bioglow-
 ``--no-split`` gives every body one hull and the arms no contact pairs, as before
 ``physics.collision``. Set OPENBLAS_NUM_THREADS=1 before running it, so the
 numbers don't depend on how many cores are free.
+
+``--build`` times only the building of each field case's ``FieldWorld``, robot analysis
+left out, each in a new Python process so nothing carries over in memory:
+
+- first: with ``ROBOTBENCH_NO_CACHE=1``, so the model files are analyzed and their
+  collision shapes built, as on a first build.
+- second: with the caches on, after one build that fills them, as on every later build
+  of an unchanged field.
+
+It also prints the five functions with the most time of their own in a third build, run
+under the profiler.
 """
 
 from __future__ import annotations
@@ -183,16 +195,84 @@ def line(r: dict) -> str:
     )
 
 
+def build_child(name: str, profile: bool = False) -> None:
+    """Build one field case in this process and print its build time as JSON."""
+    import cProfile
+    import io
+    import json
+    import pstats
+
+    from robotbench.physics.field import FieldWorld
+    from robotbench.tdl.cache import load_analyzed
+
+    case = CASES[name]
+    mech = load_analyzed(case.robot)[1]
+    prof = cProfile.Profile() if profile else None
+    t = time.perf_counter()
+    if prof is not None:
+        prof.enable()
+    FieldWorld(mech, case.field, start=case.start)
+    if prof is not None:
+        prof.disable()
+    out = {"build_s": time.perf_counter() - t}
+    if prof is not None:
+        buf = io.StringIO()
+        pstats.Stats(prof, stream=buf).sort_stats("tottime").print_stats(5)
+        out["profile"] = buf.getvalue()
+    print(json.dumps(out))
+
+
+def build_times(name: str) -> dict:
+    """First-build and second-build seconds of one field case, each in a new process."""
+    import json
+    import os
+    import subprocess
+    import sys
+
+    def child(no_cache: bool, profile: bool = False) -> dict:
+        env = dict(os.environ)
+        env["OPENBLAS_NUM_THREADS"] = "1"
+        if no_cache:
+            env["ROBOTBENCH_NO_CACHE"] = "1"
+        else:
+            env.pop("ROBOTBENCH_NO_CACHE", None)
+        cmd = [sys.executable, "-m", "robotbench.physics.bench", "--build-child", name]
+        if profile:
+            cmd.append("--profile")
+        res = subprocess.run(cmd, env=env, capture_output=True, text=True, check=True)
+        return json.loads(res.stdout.strip().splitlines()[-1])
+
+    first = child(True)["build_s"]
+    child(False)  # fills the caches
+    second = child(False)["build_s"]
+    profile = child(False, profile=True)
+    return {"case": name, "first_s": first, "second_s": second, "profile": profile}
+
+
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="Time the MuJoCo worlds on a 1 m drive.")
     ap.add_argument("cases", nargs="*", help=f"cases to run: {', '.join(CASES)} (all)")
     ap.add_argument("--no-fold", action="store_true", help="keep idle bodies as their own")
     ap.add_argument("--no-sleep", action="store_true", help="turn MuJoCo sleep off")
     ap.add_argument("--no-split", action="store_true", help="one hull per body, no arm pairs")
+    ap.add_argument("--build", action="store_true", help="time first and second field builds")
+    ap.add_argument("--build-child", help=argparse.SUPPRESS)
+    ap.add_argument("--profile", action="store_true", help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
+    if args.build_child:
+        build_child(args.build_child, args.profile)
+        return
     for name in args.cases:
         if name not in CASES:
             ap.error(f"{name} isn't a case. Use {', '.join(CASES)}.")
+    if args.build:
+        names = [n for n in args.cases or list(CASES) if CASES[n].field is not None]
+        print(f"{'case':<16}{'first s':>9}{'second s':>10}")
+        for name in names:
+            r = build_times(name)
+            print(f"{name:<16}{r['first_s']:>9.1f}{r['second_s']:>10.1f}", flush=True)
+            print(r["profile"].get("profile", ""), flush=True)
+        return
     print("run, step, mj_step and python are seconds per simulated second.")
     print(HEADER)
     for name in args.cases or list(CASES):

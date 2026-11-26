@@ -16,3 +16,7 @@ models:
     release: {joint: lever, above: 20}
   docked:
     hold: {force_n: 25, torque_nm: 1.0}
+
+# The perch's cap sits on a pin, held by the default grip (physics.fieldmodels).
+loose_bodies:
+  - perch.cap

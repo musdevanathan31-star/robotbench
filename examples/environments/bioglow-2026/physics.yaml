@@ -1,0 +1,32 @@
+# Physics settings for the BIOGLOW models in environment.yaml, read by
+# physics.field_env.read_physics. The format is in that function's docstring.
+
+# Pieces that sit on a held model without being fastened to it. Each becomes a free
+# body that rests on its model and falls off when the robot knocks it. FieldWorld
+# takes each body's parts from its entry in environment.yaml's bodies, so a body
+# with an empty part list stays part of its model.
+#
+# A grip holds a piece where it sits until a push of about 1 N, as a peg holds a
+# seed. The leaves and the katydid lie in the nest, so they have no grip.
+loose_bodies:
+  - m01.scan-marker
+  - m02.seed-1
+  - m02.seed-2
+  - m02.seed-3
+  - {body: m04.leaf-1, grip: none}
+  - {body: m04.leaf-2, grip: none}
+  - {body: m04.katydid, grip: none}
+  - tree.seed
+  - m11.seed
+
+models:
+  m01:
+    # The four 32-long axles hinge on pins at the red sled, the drone and the plate at
+    # the east end. environment.yaml names no M01 joints, so without this the axles
+    # are rigid and a push on the sled reaches the Dual Lock 340 mm from its anchor.
+    moving: [axle_32_1, axle_32_2, axle_32_3, axle_32_4]
+    # The Dual Lock holds the east plate, where the far axles hinge. The push bar's
+    # first hit on the sled reaches it as a twist of 0.91 N m after the 10 ms filter,
+    # through the two parallel axles, over the 0.5 N m default, which nobody has
+    # measured. 1.5 N m keeps the model held.
+    hold: {part: p11213_1, torque_nm: 1.5}

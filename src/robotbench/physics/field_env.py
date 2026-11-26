@@ -96,6 +96,49 @@ class FieldEnvironment:
         """The placement a model entry is built from, or None if it isn't on the field."""
         return next((p for p in self.models if model_id in p.ids), None)
 
+    def loose_parts(self, placement: Placement) -> dict[str, list[str]]:
+        """The loose bodies of one placement that physics.yaml's ``loose_bodies`` names, each
+        with the part ids its entry in environment.yaml's ``bodies`` lists. A loose model
+        has none, because it is a free body already, and a body that lists no parts yet is
+        left out. environment.yaml is read at the time of the call."""
+        if placement.mount == "loose":
+            return {}
+        out = {}
+        for full in self.loose_settings():
+            mid, _, bname = full.partition(".")
+            if mid not in placement.ids:
+                continue
+            entry = self.env.model(mid)
+            parts = list((entry.bodies or {}).get(bname) or []) if entry is not None else []
+            if parts:
+                out[full] = [str(p) for p in parts]
+        return out
+
+    def loose_settings(self) -> dict[str, dict]:
+        """physics.yaml's ``loose_bodies`` as "<model>.<body>" -> settings. ``grip`` is the
+        grip's ``force_n`` and ``torque_nm`` (empty for the defaults), or None for a body
+        that isn't gripped."""
+        out = {}
+        for item in self.physics.get("loose_bodies") or []:
+            conf = dict(item) if isinstance(item, dict) else {"body": item}
+            full = str(conf.get("body", ""))
+            mid, dot, bname = full.partition(".")
+            if not dot or not mid or not bname:
+                raise ValueError(
+                    f"physics.yaml: loose_bodies entry '{item}' should name a body as "
+                    "'<model>.<body>', such as m02.seed-1."
+                )
+            grip = conf.get("grip", {})
+            if grip in (None, False, "none"):
+                grip = None
+            elif not isinstance(grip, dict):
+                raise ValueError(
+                    f"physics.yaml: the grip of loose body '{full}' should be none or a map "
+                    "with force_n and torque_nm."
+                )
+            out[full] = {"grip": grip}
+        return out
+
 
 def from_loaded(loaded: Loaded, setup: MatchSetup | None = None) -> FieldEnvironment:
     """The field of a loaded environment for one match setup (docks and variant)."""
@@ -171,6 +214,18 @@ def read_physics(folder: Path) -> dict:
             springs:                     # rubber bands as springs (SIM-10)
               band: {from: post.hole[1], to: arm.hole[5], stiffness: 50, rest_mm: 40}
             release: {part: lever_pin}   # a dock's release lever
+        loose_bodies:                    # bodies of held models that come away on their own
+          - m02.seed-1                   # "<model id>.<body name>" from environment.yaml
+          - {body: m02.seed-2, grip: {force_n: 1.0, torque_nm: 0.02}}
+          - {body: m04.leaf-1, grip: none}
+
+    A loose body is a body of a model held by Dual Lock, a dock, tape or a fixed mount
+    that sits on the model without being fastened, such as a seed on a stalk. FieldWorld
+    makes it a free body of its own from the parts environment.yaml's ``bodies`` lists for
+    it (``FieldWorld.loose_bodies``). A grip holds it where it sits until a push passes
+    the grip's force or torque, as a friction pin or a stud holds a piece
+    (``physics.fieldmodels``). ``grip: none`` leaves a piece that lies on its model, such
+    as a leaf in a nest, to rest by its weight alone.
 
     Every key is optional. ``physics.field`` documents what each setting does.
     """

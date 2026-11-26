@@ -314,3 +314,51 @@ Sri made these on November 25, 2026:
 
 - The library session fixed the importer bugs that produced the hanging file's primitives and is re-importing `examples/library/`. The fix is uncommitted.
 - The app session's test-runner adapter passes the seed and drawn sensor values to the hub (step 11). Step 11 is done on the physics side. The adapter in `testing/world.py` still has to pass the run seed to `VirtualHub(seed=...)` or `FieldWorld.reset`, set `light_offset` from Different room light (as `Realism(light_offset=...)` in `build` and as a drawn value in `field_values`), and add `room_light` to `SUPPORTED` and `FIELD_SUPPORTED`. This session is already writing the adapter from `FieldWorld.state()` to `FieldState` and the merged BIOGLOW field.
+
+## After the plan
+
+### Loose bodies split from held models
+
+Done on November 26, 2026. physics.yaml's `loose_bodies` names bodies of held models that sit on the model without being fastened. BIOGLOW lists nine: `m01.scan-marker`, `m02.seed-1` to `seed-3`, `m04.leaf-1`, `m04.leaf-2`, `m04.katydid`, `tree.seed` and `m11.seed`. Each one becomes a free body with every body group that holds one of its parts, and the rest of the model stays held. If a loose body takes the model's root group, the rest of the model gets a new root. The part ids come from environment.yaml's `bodies` when the world is built, so a body with an empty list stays part of its model. Today only `m01.scan-marker` has parts there. `tests/test_field_loose.py` puts the lists from `examples/fll/bioglow/field/pending-bodies.json` into a loaded copy of the environment.
+
+Convex hulls of parts that sit on each other overlap: a tile's hull fills its stud's space, and a pin's hull lies inside its beam. `collision.separate` cuts each loose body's hulls back to the face plane that removes the least, and drops a piece thinner than 0.5 mm after the cut. Free bodies alone weren't enough. Seeds 2 and 3 fell 104 and 111 mm at the start, the tree seed 163 mm and the M11 seed 73 mm, because they hang on pegs that convex hulls can't hold. Each loose body therefore gets a grip, a weld to the body it rests on that lets go above 1 N or 0.02 N·m, filtered like a Dual Lock hold (`physics.fieldmodels`). The leaves and the katydid have `grip: none` and rest by their weight. A cut that left 0.02 mm of overlap pushed against the grip with 1 N while nothing touched the seed. Gripped bodies are therefore cut to touch with no overlap, and ungripped ones keep 0.02 mm.
+
+On BIOGLOW at reset, each loose body touches its own model and nothing else. After 3 s at rest none moves more than 0.1 mm, and the untouched field scores M10 20 and nothing else. The compact robot driving east along the stalk's south side at 200 deg/s knocks seed 1 off with its wheel. The seed lands clear of the stalk, M02 scores 10, and M02 stays on its Dual Lock. Driven north into the seed, the robot knocks it off its grip, but the seed falls against the stalk's foot and still touches it. Test field 2 has a Dual Lock perch with a gripped cap for the fast tests.
+
+`loose_bodies()` lists the names. `pose_of`, `move_body` and `remove_body` take them, `owner_names()` ends with them, and FieldStates report them with kind "piece". A loose body's pose is the middle of its footprint and its model's heading. `move_body` keeps its height on the model, and moving a model carries its loose bodies. `state()["owners"]` gives each loose body's `gripped`. A grip that lets go logs no event.
+
+### M01 drone pulled off its Dual Lock
+
+Done on November 26, 2026. The run was reproduced on a new BIOGLOW starting project: the Advanced Driving Base with the push bar of "M01 push bar", placed with `field.start_from_mat` and `origin_pose`. Before the change the model let go at 1.13 s with 4.35 N and 0.74 N·m filtered, over the 0.5 N·m limit.
+
+The bar never reaches the part environment.yaml calls the scan marker. `m01.scan-marker` lists `tile_1x1_round_3`, which the import places 11 mm above the mat, tilted 12°, more than 50 mm from every other M01 part and about 450 mm east of where the bar meets the model. The bar meets group 0, the red sled at the model's west end: `p3032_1`, two `p3039`, `brick_2x2_1`, two `p3700`, two `p3001`, four round-bottom `p2654a`, `p3010_1` and `p87079_1`. The sled is 29 mm tall, and the handout's bar runs about 32 mm up with a block under its tip to catch it, so the hit is right and only the label is wrong. The sled holds the TDL anchor part, so it was the model's root, and environment.yaml gives it no body of its own, so it reads as `m01.base`.
+
+The sled is joined to the drone, and the drone to the plate at the east end, by four 32-long axles on pins. environment.yaml names no M01 joints, so all of it was one rigid 580 mm body, and the push on the sled reached the weld. The weld was anchored under the whole model's center of mass, not under a Dual Lock patch, while the research notes define the release torque about the patch's middle. Making the sled a loose body didn't help either. The grip let go, and the free sled then drove into the rigid axles, which pulled the model loose at 1.14 s with 0.63 N·m.
+
+The fix has four parts:
+- physics.yaml gives a model `moving:` parts, whose joints are kept without a reading. M01 lists its four axles.
+- `hold: {part: ...}` names the part the Dual Lock holds, which becomes the model's root. M01 names `p11213_1`, the plate at the east end where the far axles hinge.
+- The weld is anchored under the root body's own center of mass. For a model with no moving parts this is the same point as before.
+- Only a held model's root body lets go of the mat. Parts that turn on it rest on the mat.
+
+With the fix, the same push slides the sled 422 mm east, the drone rises 239 mm, and the plate moves less than 0.001 mm. The bar's first hit, off the sled's middle, still reaches the plate through the two parallel axles as a twist of 0.91 N·m after the 10 ms filter, with or without sleep and with ideal or default realism. The default of 0.5 N·m is a guess from the research notes, whose range of 0.2 to 1.0 N·m has never been measured, so M01's hold gets `torque_nm: 1.5`. A model held by several Dual Lock squares should hold more torque than one held by a single square. The repository has no square count or positions per model, so the limit doesn't scale yet. M01 still scores 0, because `m01.drone` claims every unnamed group below it in the joint tree, the sled on the mat included.
+
+### Field build time
+
+Done on November 26, 2026. Field models and equipment load through `tdl.cache.load_analyzed`. `physics.fieldcache` keeps each model's MJCF pieces, hulls, area outlines and footprint, and the robot's, as a pickle in `<cache>/field-models`. The key is the model file's analyzed-model key, the hash of every file it imports, the source of `world.py`, `collision.py` and `fieldcache.py`, the build options without the root pose, the realism settings, and the mechanism's root and joints. The root pose goes in after the lookup. A second build of an unchanged field loads no part meshes for its models.
+
+`python -m robotbench.physics.bench --build` times each field case in a new process. The first build runs with `ROBOTBENCH_NO_CACHE=1`, and the second runs with the caches filled:
+
+| Case | First build | Second build |
+|---|---|---|
+| adb-test-field | 2.2 s | 0.3 s |
+| adb-basket | 4.0 s | 0.4 s |
+| adb-bioglow | 39.5 s | 0.9 s |
+
+In a profiled second BIOGLOW build of 1.3 s, compiling the MuJoCo model three times takes 0.25 s and reading the pickles 0.13 s. Nothing else takes more than 0.1 s. The first build still reads the per-part hole splits from the collision cache, which `ROBOTBENCH_NO_CACHE` doesn't turn off.
+
+### Work for the Bioglow and app sessions
+
+- Bioglow: move the part lists of `pending-bodies.json` into environment.yaml's `bodies`. `m11` has no `seed` body yet, so `m11.seed` needs a new entry.
+- Bioglow: `m01.scan-marker` should list the red sled's parts with `pin_1` and `pin_2`, not `tile_1x1_round_3`. The sled is pinned to the axles, so once it has a body, take `m01.scan-marker` out of physics.yaml's `loose_bodies`. Otherwise the sled comes away from its axles and the drone no longer rises. A body for the four axles keeps `m01.drone` to the drone's own parts, so "Drone no longer touching the mat" can pass.
+- App: `matchrun._referee_takes` treats a body as loose only when its model is loose or let go. Treat every name in `FieldWorld.loose_bodies()` as loose too. The referee setup already works, because `owner_names()` includes the loose bodies, so `pose_of(name)` turns a piece about its own middle.

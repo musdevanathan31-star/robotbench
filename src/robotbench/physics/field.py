@@ -26,7 +26,10 @@ touches what:
 | robot hulls | floor, field hulls, held hulls and walls |
 | tires and casters | floor, and field hulls and walls through explicit pairs |
 | field hulls and walls | floor, robot hulls, field hulls, held hulls |
-| held hulls (a model held by Dual Lock or a dock) | robot hulls, field hulls, held hulls |
+| held hulls (the root of a model held by Dual Lock or a dock) | robot, field and held hulls |
+
+A held model's other bodies, the parts that turn on its root, have field hulls, so they rest
+on the mat.
 
 A robot arm driven by a motor touches the rest of the robot through explicit contact pairs,
 found by turning the arm through a full turn at build time (``collision.arm_pairs``).
@@ -45,16 +48,28 @@ casters have priority 2 and the floor priority 1, so tire on mat uses the tire v
 plastic on mat uses the floor value. Tire on plastic uses explicit contact pairs.
 
 A mission model moves only at the joints that ``environment.yaml`` names in its ``joints``,
-the parts a mission moves. Every other joint in it is held rigid, as friction pins and
-axles hold a real model together. The imported BIOGLOW models have hundreds of hinges
-on pins whose connections the import couldn't check. With every hinge free, the M02 model
-gave MuJoCo infinite joint speeds 2 ms into the first step.
+the parts a mission moves, and at the joints of the parts physics.yaml lists under the
+model's ``moving``, which give no reading. Every other joint in it is held rigid, as
+friction pins and axles hold a real model together. The imported BIOGLOW models have
+hundreds of hinges on pins whose connections the import couldn't check. With every hinge
+free, the M02 model gave MuJoCo infinite joint speeds 2 ms into the first step.
 
 A ``loose`` model or piece is a free body. A ``dual-lock`` or ``dock`` model is a free
 body held to the mat by a weld that lets go above a force or torque limit, and a dock's
-release lever lets go of the model on it (``physics.fieldmodels``). A ``fixed`` or ``taped``
-model is welded to the world. Joint ranges, damping, friction, return springs, detents and
-rubber bands come from the environment's physics.yaml (``field_env.read_physics``).
+release lever lets go of the model on it (``physics.fieldmodels``). The hold welds the model's
+root body, the body of its TDL anchor part, or of the part physics.yaml names in the
+model's ``hold: {part: ...}``. A ``fixed`` or ``taped`` model is welded to the world. Joint
+ranges, damping, friction, return springs, detents and rubber bands come from the
+environment's physics.yaml (``field_env.read_physics``).
+
+Loose bodies. physics.yaml's ``loose_bodies`` names bodies of held models that sit on the
+model without being fastened, such as a seed on a stalk. Each becomes a free body of its
+own, with every body group that holds one of its parts, and the rest of the model stays
+held. Its hulls are cut where they overlap the model's (``collision.separate``), so it
+rests on the model and touches it from the start, and a grip holds it where it sits until
+a push passes the grip's limit (``physics.fieldmodels``). ``loose_bodies`` lists them by
+their environment names, which FieldStates, events, ``pose_of``, ``move_body`` and
+``remove_body`` use.
 
 Events (SIM-47): contact, stuck, tip, wheel-lift and snag events come from
 ``physics.fieldevents``, release and latch events from ``physics.fieldmodels``, and
@@ -65,7 +80,10 @@ Random changes are drawn at every reset from the reset's seed, and every value i
 in the same order whether its change is on or off, so turning one change on doesn't
 change the values drawn for the others.
 
-Speed. Each mechanism is built with ``BuildOptions.fold_idle``: idle pins and axles go
+Speed. The model files load through the analyzed-model cache (``tdl.cache``), and each
+model's hulls and MJCF pieces through ``physics.fieldcache``, so a second build of an
+unchanged field reads them instead of working them out. Each mechanism is built with
+``BuildOptions.fold_idle``: idle pins and axles go
 into a neighbor's body, and the held-rigid parts of a mission model go into its root body,
 so the BIOGLOW field has 35 MuJoCo bodies instead of about 1,600. Bodies at rest sleep
 (MuJoCo's sleep), and the robot never does. MuJoCo doesn't check two sleeping bodies, or a
@@ -85,6 +103,7 @@ from pathlib import Path
 
 import numpy as np
 
+from robotbench.physics import fieldcache
 from robotbench.physics.collision import arm_pairs, assembly_shapes, read_collision
 from robotbench.physics.field_env import FieldEnvironment, load_field_environment
 from robotbench.physics.fieldevents import EventTracker
@@ -102,7 +121,6 @@ from robotbench.physics.world import (
     Realism,
     group_points,
     hull_points,
-    mechanism_xml,
     set_tooth_bounce,
     tilt_angles,
 )
@@ -256,9 +274,28 @@ class Owner:
     bodies: dict = field(default_factory=dict)  # body group -> MuJoCo body id
     # "robot", "model", "piece" (a loose game piece), "equipment" or "team-piece"
     kind: str = "model"
+    # Loose bodies split from this model: environment name -> body groups.
+    loose: dict = field(default_factory=dict)
 
 
 _Owner = Owner
+
+
+@dataclass
+class LooseBody:
+    """A loose body split from a held model (``physics.yaml``'s ``loose_bodies``): a free
+    body of its own that rests on its model. Read it, don't change it."""
+
+    name: str  # environment name, "<model>.<body>"
+    owner: Owner
+    groups: list[int]
+    body: int  # MuJoCo body id
+    qadr: int  # qpos address of its free joint
+    dadr: int  # qvel address of its free joint
+    geoms: list[int]
+    # The point of the body as built (m) that a pose's (x, y) goes to: the middle of its
+    # footprint, with its lowest z.
+    center: np.ndarray
 
 
 def _quat_z(deg: float) -> np.ndarray:
@@ -282,10 +319,33 @@ def _to_mechanism(robot):
     if isinstance(robot, Mechanism):
         return robot
     if isinstance(robot, (str, Path)):
-        from robotbench.tdl.assemble import load
-
-        robot = load(robot)
+        return _load_file(robot)[1]
     return analyze(robot)
+
+
+def _load_file(path) -> tuple:
+    """(assembly, mechanism) of a TDL file, through the analyzed-model cache
+    (``tdl.cache.load_analyzed``). The mechanism's ``asm`` is the assembly."""
+    from robotbench.tdl.cache import load_analyzed
+
+    asm, mech = load_analyzed(path)
+    if mech is None:
+        raise ValueError(f"{path} places no parts.")
+    return asm, mech
+
+
+def without_loose(mech, groups) -> object:
+    """The mechanism without the joints that touch these body groups, so they come away
+    from the rest as one loose body. When they hold the root group, the group of the rest
+    with the most parts becomes the root, a pin or axle that only spins last."""
+    gs = set(groups)
+    keep = [j for j in mech.joints if mech.group_of[j.a] not in gs and mech.group_of[j.b] not in gs]
+    ground = mech.ground
+    if ground in gs:
+        idle = set(mech.idle)
+        rest = [g for g in range(len(mech.bodies)) if g not in gs]
+        ground = max(rest, key=lambda g: (g not in idle, len(mech.bodies[g]), -g))
+    return dataclasses.replace(mech, joints=keep, ground=ground)
 
 
 def moving_only(mech, parts: list[str]):
@@ -483,7 +543,9 @@ class FieldWorld(MujocoWorld):
         self.n = len(mech.bodies)
         self._x0 = np.tile(np.eye(4), (self.n, 1, 1))
         robot = Owner("robot", self.asm, mech, {}, "", kind="robot")
-        robot.center = _footprint(self.asm, mech)
+        # The robot file the mechanism was read from keys the cache, as a model file does.
+        rkey = fieldcache.model_key(self.asm)
+        robot.center = np.asarray(fieldcache.footprint(self.asm, mech, rkey), float)
         real = self.base
         opts = BuildOptions(
             free=True,
@@ -498,8 +560,9 @@ class FieldWorld(MujocoWorld):
             split=self.split,
             shapes=assembly_shapes(self.asm),
         )
-        part = mechanism_xml(self.asm, mech, real, opts)
+        part = fieldcache.mechanism_xml(self.asm, mech, real, opts, rkey)
         robot.names = part.names
+        robot.outline = dict(part.names.get("outline") or {})
         robot.names["arm_pairs"] = self._arm_pairs(part) if self.split else []
         self._robot, self._robot_part = robot, part
 
@@ -533,26 +596,46 @@ class FieldWorld(MujocoWorld):
     def _field_owners(self) -> list[Owner]:
         """One owner per placement, each with its MJCF part. Model files and parts are
         kept, so a new match setup or a new robot doesn't read or build them again."""
-        from robotbench.solve.mechanism import analyze
-        from robotbench.tdl.assemble import load
-
         owners, parts = [], []
         for k, pl in enumerate(self.field.models):
-            key = (k, pl.name, str(pl.file), pl.mount, tuple(pl.joints))
+            loose = self.field.loose_parts(pl)
+            # Parts that move: the environment's joints and physics.yaml's moving parts.
+            moving = list(pl.joints)
+            for mid in pl.ids:
+                moving += [str(p) for p in self.field.model_physics(mid).get("moving") or []]
+            key = (
+                k,
+                pl.name,
+                str(pl.file),
+                pl.mount,
+                tuple(moving),
+                tuple((n, tuple(ps)) for n, ps in loose.items()),
+                self._held_part(pl),
+            )
             if key not in self._model_parts:
                 if pl.file not in self._loaded:
-                    asm = load(pl.file)
-                    self._loaded[pl.file] = (asm, analyze(asm))
+                    self._loaded[pl.file] = _load_file(pl.file)
                 asm, mech = self._loaded[pl.file]
-                mech = moving_only(mech, pl.joints)
-                o = Owner(pl.name, asm, mech, {}, f"m{k}_", pl.mount, pl.at)
+                mech = moving_only(mech, moving)
+                held = self._held_group(mech, pl)
+                if held is not None:
+                    mech = dataclasses.replace(mech, ground=held)
+                groups = self._loose_groups(mech, loose)
+                if groups:
+                    mech = without_loose(mech, [g for gs in groups.values() for g in gs])
+                o = Owner(pl.name, asm, mech, {}, f"m{k}_", pl.mount, pl.at, loose=groups)
                 o.kind = "piece" if pl.mount == "loose" else "model"
-                o.center = np.array([0.0, 0.0, _footprint(asm, mech)[2]])  # TDL origin
+                mkey = self._model_key(pl.file, asm)
+                low = fieldcache.footprint(asm, mech, mkey)[2]
+                o.center = np.array([0.0, 0.0, low])  # TDL origin
                 shapes = assembly_shapes(asm)
                 for mid in pl.ids:
                     shapes.update(read_collision(self.field.model_physics(mid).get("collision")))
-                part = mechanism_xml(asm, mech, self.base, self._mount_xml(o, shapes))
+                part = fieldcache.mechanism_xml(
+                    asm, mech, self.base, self._mount_xml(o, shapes), mkey
+                )
                 o.names = part.names
+                o.outline = dict(part.names.get("outline") or {})
                 springs = {}
                 for mid in pl.ids:
                     springs.update(self.field.model_physics(mid).get("springs") or {})
@@ -567,16 +650,18 @@ class FieldWorld(MujocoWorld):
             if key not in self._model_parts:
                 if isinstance(src, (str, Path)):
                     if Path(src) not in self._loaded:
-                        asm = load(src)
-                        self._loaded[Path(src)] = (asm, analyze(asm))
+                        self._loaded[Path(src)] = _load_file(src)
                     asm, mech = self._loaded[Path(src)]
                 else:
                     mech = _to_mechanism(src)
                     asm = mech.asm
                 mech = moving_only(mech, [])  # equipment moves as one rigid piece
                 o = Owner(name, asm, mech, {}, f"e{k}_", "loose", at, kind=kind)
-                o.center = np.array([0.0, 0.0, _footprint(asm, mech)[2]])
-                part = mechanism_xml(asm, mech, self.base, self._mount_xml(o, assembly_shapes(asm)))
+                mkey = self._model_key(src, asm) if isinstance(src, (str, Path)) else None
+                o.center = np.array([0.0, 0.0, fieldcache.footprint(asm, mech, mkey)[2]])
+                opts = self._mount_xml(o, assembly_shapes(asm))
+                part = fieldcache.mechanism_xml(asm, mech, self.base, opts, mkey)
+                o.outline = dict(part.names.get("outline") or {})
                 o.names = part.names
                 o.names["springs"] = []
                 self._model_parts[key] = (o, part)
@@ -586,6 +671,57 @@ class FieldWorld(MujocoWorld):
             parts.append(part)
         self._field_parts = parts
         return owners
+
+    def _held_part(self, pl) -> str | None:
+        """The part physics.yaml's ``hold: {part: ...}`` names for a placement: the part
+        the Dual Lock or dock holds."""
+        for mid in pl.ids:
+            part = (self.field.model_physics(mid).get("hold") or {}).get("part")
+            if part:
+                return str(part)
+        return None
+
+    def _held_group(self, mech, pl) -> int | None:
+        """The body group of ``_held_part``, which becomes the model's root."""
+        part = self._held_part(pl)
+        if part is None:
+            return None
+        g = mech.group_of.get((part, "main"))
+        if g is None:
+            raise ValueError(
+                f"physics.yaml: model '{pl.name}' holds part '{part}', which isn't in "
+                f"{pl.file.name}."
+            )
+        return g
+
+    def _model_key(self, path, asm) -> str | None:
+        """``fieldcache.model_key`` of a model file, worked out once per world."""
+        keys = self.__dict__.setdefault("_model_keys", {})
+        path = Path(path)
+        if path not in keys:
+            keys[path] = fieldcache.model_key(asm, path)
+        return keys[path]
+
+    @staticmethod
+    def _loose_groups(mech, loose: dict) -> dict[str, list[int]]:
+        """Body groups of each loose body of a placement: every group that holds one of
+        the body's parts. A group goes to the first body that names it. A body that would
+        take every group of its model is left out, so the model keeps a root."""
+        from robotbench.physics.fieldstate import _parse_part
+
+        out: dict[str, list[int]] = {}
+        taken: set[int] = set()
+        for name, pids in loose.items():
+            gs = set()
+            for pid in pids:
+                g = mech.group_of.get((_parse_part(pid)[0], "main"))
+                if g is not None and g not in taken:
+                    gs.add(g)
+            if not gs or len(taken | gs) >= len(mech.bodies):
+                continue
+            taken |= gs
+            out[name] = sorted(gs)
+        return out
 
     def _compile(self, find_overlaps: bool) -> None:
         """Build the MuJoCo model from the owners' parts. With ``find_overlaps``, first find
@@ -642,11 +778,23 @@ class FieldWorld(MujocoWorld):
             actuators=False,
             named=True,
             hull=HELD if o.mount in HELD_MOUNTS else FIELD,
+            # Only the body the hold welds lets go of the mat. A part that turns on it,
+            # such as a flap or a linkage, rests on the mat.
+            moving_hull=FIELD,
             hull_friction=self.base.friction["plastic-plastic"],
             fold_idle=self.fold_idle,
             split=self.split,
             shapes=shapes,
+            detach=dict(o.loose) or None,
+            detach_hull=FIELD,
+            # A gripped body touches its model with no overlap, so it doesn't push on its
+            # grip (``collision.separate``).
+            detach_overlap={n: 0.0 for n in o.loose if self._gripped(n)},
         )
+
+    def _gripped(self, name: str) -> bool:
+        """Whether physics.yaml gives the loose body ``name`` a grip."""
+        return (self.field.loose_settings().get(name) or {"grip": {}})["grip"] is not None
 
     def _new_data(self, model, offsets: dict | None = None):
         """A new MjData with every mission model and piece at its ``at``, moved by its
@@ -674,6 +822,12 @@ class FieldWorld(MujocoWorld):
                 lift = 0.0002 if o.mount == "loose" else 0.0
                 data.qpos[adr : adr + 3] = pos + [0, 0, lift]
                 data.qpos[adr + 3 : adr + 7] = quat
+            # A loose body split from the model starts where it sits on the model.
+            for d in o.names.get("detached", {}).values():
+                pos, quat = poses[o.name]
+                adr = model.jnt_qposadr[model.joint(d["joint"]).id]
+                data.qpos[adr : adr + 3] = pos
+                data.qpos[adr + 3 : adr + 7] = quat
         return data
 
     def _build_xml(self, parts: list, exclude: list[tuple[str, str]]) -> str:
@@ -696,6 +850,14 @@ class FieldWorld(MujocoWorld):
             for o in self._owners[1:]
             if o.mount in HELD_MOUNTS
         ]
+        # A loose body's grip on the body it rests on (``physics.fieldmodels``).
+        for o in self._owners[1:]:
+            for name, dd in o.names.get("detached", {}).items():
+                if self._gripped(name):
+                    holds.append(
+                        f'<weld name="{o.prefix}grip{dd["groups"][0]}" body1="{dd["body"]}" '
+                        f'body2="{dd["rests_on_body"]}" {WELD}/>'
+                    )
         for tag, items in (
             ("equality", [e for p in parts for e in p.equalities] + holds),
             ("tendon", [e for p in parts for e in p.tendons]),
@@ -780,11 +942,15 @@ class FieldWorld(MujocoWorld):
         data = self._new_data(model)
         model.geom_margin[:] = 0.0005
         mujoco.mj_forward(model, data)
+        # A loose body rests on its own model, and its hulls were cut to touch it.
+        loose = {d["body"] for o in self._owners[1:] for d in o.names.get("detached", {}).values()}
         out = set()
         for c in data.contact[: data.ncon] if data.ncon else []:
             b1 = model.body(model.geom_bodyid[c.geom1]).name
             b2 = model.body(model.geom_bodyid[c.geom2]).name
             p1, p2 = b1.split("_")[0], b2.split("_")[0]
+            if p1 == p2 and (b1 in loose or b2 in loose):
+                continue
             if b1 != b2 and p1.startswith("m") and p2.startswith("m"):
                 out.add(tuple(sorted((b1, b2))))
         return sorted(out)
@@ -818,6 +984,24 @@ class FieldWorld(MujocoWorld):
         self._field_index = np.array(
             [b for o in self._owners[1:] for _g, b in sorted(o.bodies.items())], int
         )
+        self._loose: dict[str, LooseBody] = {}
+        for o in self._owners[1:]:
+            for name, dd in o.names.get("detached", {}).items():
+                j = m.joint(dd["joint"]).id
+                groups = list(dd["groups"])
+                mine = set(groups)
+                pts = np.vstack([group_points(o.asm, o.mech, g) for g in groups])
+                lo, hi = pts.min(0), pts.max(0)
+                self._loose[name] = LooseBody(
+                    name,
+                    o,
+                    groups,
+                    m.body(dd["body"]).id,
+                    int(m.jnt_qposadr[j]),
+                    int(m.jnt_dofadr[j]),
+                    [m.geom(gn).id for g, gn in o.names["hull_geoms"] if g in mine],
+                    np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]]),
+                )
         root = m.joint("root")
         self._root_q = m.jnt_qposadr[root.id]
         self._root_v = m.jnt_dofadr[root.id]
@@ -1314,11 +1498,18 @@ class FieldWorld(MujocoWorld):
         }
 
     def pose_of(self, name: str = "robot") -> tuple[float, float, float]:
-        """Where the robot or a model is now, as (x mm, y mm, heading deg) in the same
-        terms as ``place_robot`` and the environment's ``at``."""
-        o = next(o for o in self._owners if o.name == name)
-        xm = self.data.xmat[o.root].reshape(3, 3)
-        c = (self.data.xpos[o.root] + xm @ o.center) * 1000
+        """Where the robot, a model or a loose body is now, as (x mm, y mm, heading deg) in
+        the same terms as ``place_robot`` and the environment's ``at``. A loose body split
+        from a model (``loose_bodies``) gives the middle of its footprint as built, and the
+        heading of its model's frame as it moved with the body."""
+        lb = self._loose.get(name)
+        if lb is not None:
+            b, center = lb.body, lb.center
+        else:
+            o = next(o for o in self._owners if o.name == name)
+            b, center = o.root, o.center
+        xm = self.data.xmat[b].reshape(3, 3)
+        c = (self.data.xpos[b] + xm @ center) * 1000
         return float(c[0]), float(c[1]), math.degrees(math.atan2(xm[1, 0], xm[0, 0]))
 
     def robot_center(self) -> np.ndarray:
@@ -1391,8 +1582,10 @@ class FieldWorld(MujocoWorld):
         contacts: each robot contact with the field going on now, with ``bodies`` (robot
             part, field body), ``model``, ``since_s`` and ``peak_force_n`` (SIM-31).
         stuck: the robot is stuck now (``physics.fieldevents``).
-        owners: for each mission model and piece, its ``kind`` and how far its root moved
-            (mm) and turned (degrees) from where the reset put it.
+        owners: for each mission model, piece and loose body, its ``kind`` and how far its
+            root moved (mm) and turned (degrees) from where the reset put it. A loose body
+            split from a model has kind "piece", and ``gripped`` when it has a grip: whether
+            the grip still holds it.
         home: the home section holding the robot and everything it touches, or None.
         jerk: the backlash jerk since the reset (SIM-49): ``hub_peak_mps2``, the largest
             acceleration of the robot's root body averaged over 5 ms, and ``meshes``,
@@ -1453,12 +1646,16 @@ class FieldWorld(MujocoWorld):
     def _owner_moves(self) -> dict:
         d = self.data
         out = {}
-        for o in self._owners[1:]:
-            b = o.root
+        items = [(o.name, o.root, o.kind) for o in self._owners[1:]]
+        items += [(lb.name, lb.body, "piece") for lb in self._loose.values()]
+        for name, b, kind in items:
             moved = float(np.linalg.norm(d.xpos[b] - self.start_xpos[b])) * 1000
             r = self.start_xmat[b].reshape(3, 3).T @ d.xmat[b].reshape(3, 3)
             turned = math.degrees(math.acos(max(-1.0, min(1.0, (np.trace(r) - 1) / 2))))
-            out[o.name] = {"kind": o.kind, "moved_mm": moved, "turned_deg": turned}
+            out[name] = {"kind": kind, "moved_mm": moved, "turned_deg": turned}
+        for h in self._mech.holds:
+            if h.grip:
+                out[h.name]["gripped"] = bool(h.active)
         return out
 
     def events(self, flush: bool = False) -> list[dict]:
@@ -1567,13 +1764,20 @@ class FieldWorld(MujocoWorld):
     def move_body(self, name: str, pose: tuple[float, float, float], start: bool = True) -> None:
         """Move a mission model, piece or piece of equipment to pose (x mm, y mm, heading
         deg) in the terms of its ``at``, at rest, as a referee setup does. ``name`` is a
-        model id, a piece's name, or a body name that is the whole of its model. A model
-        held by Dual Lock or a dock is held again where it now stands. With ``start``, the
-        new pose is also its start pose, for "at its start position" checks."""
+        model id, a piece's name, a body name that is the whole of its model, or a loose
+        body split from a model (``loose_bodies``). A model held by Dual Lock or a dock is
+        held again where it now stands, and its loose bodies move with it. A loose body
+        takes its pose in ``pose_of``'s terms and keeps its height on the model. With
+        ``start``, the new pose is also its start pose, for "at its start position"
+        checks."""
         import mujoco
 
+        if name in self._loose:
+            self._move_loose(self._loose[name], pose, start)
+            return
         o = self._owner(name)
         m, d = self.model, self.data
+        carried = self._carry(o)
         pos, quat = self._root_pose(o, pose)
         if o.mount in FREE_MOUNTS:
             q, _v = self._free_adr(o)
@@ -1585,6 +1789,7 @@ class FieldWorld(MujocoWorld):
         else:
             m.body_pos[o.root], m.body_quat[o.root] = pos, quat
         self._fresh_data()
+        carried(pos, quat)
         hold = next((h for h in self._mech.holds if h.owner is o), None)
         if hold is not None and hold.active:
             self._mech.anchor(hold)
@@ -1594,10 +1799,81 @@ class FieldWorld(MujocoWorld):
                 self.start_xpos[b] = self.data.xpos[b]
                 self.start_xmat[b] = self.data.xmat[b]
 
+    def _carry(self, o: Owner):
+        """A function that moves the loose bodies of model o that aren't removed along with
+        its root, from where the root is now to a new root (pos, quat)."""
+        import mujoco
+
+        d = self.data
+        loose = [
+            lb for lb in self._loose.values() if lb.owner is o and lb.name not in self._removed
+        ]
+        if not loose:
+            return lambda pos, quat: None
+        r0 = d.xmat[o.root].reshape(3, 3).copy()
+        p0 = d.xpos[o.root].copy()
+        rel = []
+        for lb in loose:
+            q = d.qpos[lb.qadr : lb.qadr + 7]
+            rb = np.zeros(9)
+            mujoco.mju_quat2Mat(rb, q[3:])
+            rel.append((r0.T @ (q[:3] - p0), r0.T @ rb.reshape(3, 3)))
+
+        def move(pos, quat) -> None:
+            r1 = np.zeros(9)
+            mujoco.mju_quat2Mat(r1, np.asarray(quat, float))
+            r1 = r1.reshape(3, 3)
+            dd = self.data
+            for lb, (p, r) in zip(loose, rel, strict=True):
+                q = np.zeros(4)
+                mujoco.mju_mat2Quat(q, (r1 @ r).ravel())
+                dd.qpos[lb.qadr : lb.qadr + 3] = np.asarray(pos, float) + r1 @ p
+                dd.qpos[lb.qadr + 3 : lb.qadr + 7] = q
+                dd.qvel[lb.dadr : lb.dadr + 6] = 0.0
+            mujoco.mj_forward(self.model, dd)
+
+        return move
+
+    def _move_loose(self, lb: LooseBody, pose, start: bool) -> None:
+        import mujoco
+
+        o = lb.owner
+        # The height the body has on its model where the environment puts the model.
+        z = (self._root_pose(o, o.at)[0] + lb.center)[2]
+        r = _rot_z(pose[2])
+        pos = np.array([pose[0] / 1000, pose[1] / 1000, z]) - r @ lb.center
+        d = self.data
+        d.qpos[lb.qadr : lb.qadr + 3] = pos
+        d.qpos[lb.qadr + 3 : lb.qadr + 7] = _quat_z(pose[2])
+        d.qvel[lb.dadr : lb.dadr + 6] = 0.0
+        self._fresh_data()
+        grip = next((h for h in self._mech.holds if h.name == lb.name), None)
+        if grip is not None and grip.active:
+            self._mech.anchor(grip)
+        mujoco.mj_forward(self.model, self.data)
+        if start:
+            self.start_xpos[lb.body] = self.data.xpos[lb.body]
+            self.start_xmat[lb.body] = self.data.xmat[lb.body]
+
     def remove_body(self, name: str) -> None:
-        """Take a mission model, piece or piece of equipment off the field, as the referee
-        does with pieces after an interruption. It stops touching anything, a free one is
-        parked 1 m under the table, and FieldStates leave it out. ``reset`` puts it back."""
+        """Take a mission model, piece, piece of equipment or loose body (``loose_bodies``)
+        off the field, as the referee does with pieces after an interruption. It stops
+        touching anything, a free one is parked 1 m under the table, and FieldStates leave
+        it out. ``reset`` puts it back."""
+        lb = self._loose.get(name)
+        if lb is not None:
+            m = self.model
+            m.geom_contype[lb.geoms] = 0
+            m.geom_conaffinity[lb.geoms] = 0
+            grip = next((h for h in self._mech.holds if h.name == name), None)
+            if grip is not None:
+                self.data.eq_active[grip.eq] = 0
+                grip.active = False
+            park = self.data.qpos[lb.qadr : lb.qadr + 7].copy()
+            park[2] = -1.0
+            self._removed[name] = park
+            self._fresh_data()
+            return
         o = self._owner(name)
         m = self.model
         gids = [m.geom(g).id for _g, g in o.names["hull_geoms"]]
@@ -1616,12 +1892,25 @@ class FieldWorld(MujocoWorld):
         self._fresh_data()
 
     def removed_bodies(self) -> list[str]:
-        """The models and pieces ``remove_body`` took off the field since the last reset."""
+        """The models, pieces and loose bodies ``remove_body`` took off the field since the
+        last reset."""
         return list(self._removed)
+
+    def loose_bodies(self) -> list[str]:
+        """The environment names of the loose bodies split from held models
+        (``physics.yaml``'s ``loose_bodies``), such as "m02.seed-1". Each is a free body
+        that ``move_body``, ``remove_body`` and ``pose_of`` take by name, and FieldStates
+        report it with kind "piece"."""
+        return list(self._loose)
 
     def _removed_pins(self) -> None:
         d = self.data
         for name, park in self._removed.items():
+            lb = self._loose.get(name)
+            if lb is not None:
+                d.qpos[lb.qadr : lb.qadr + 7] = park
+                d.qvel[lb.dadr : lb.dadr + 6] = 0.0
+                continue
             o = self._owner(name)
             if o.mount in FREE_MOUNTS:
                 q, v = self._free_adr(o)
@@ -1675,7 +1964,12 @@ class FieldWorld(MujocoWorld):
                 },
                 "removed": o.name in self._removed,
             }
-        return {"format": 1, "bodies": bodies, "holds": self._mech.export()}
+        return {
+            "format": 1,
+            "bodies": bodies,
+            "holds": self._mech.export(),
+            "removed_loose": [n for n in self._removed if n in self._loose],
+        }
 
     def import_state(self, state: dict) -> None:
         """Put the field as ``export_state`` gave it, keeping the robot where it is. Models
@@ -1715,6 +2009,9 @@ class FieldWorld(MujocoWorld):
                     self.start_xmat[body] = v[3:]
             if b.get("removed") and o.name not in self._removed:
                 self.remove_body(o.name)
+        for name in state.get("removed_loose", []):
+            if name in self._loose and name not in self._removed:
+                self.remove_body(name)
 
     def field_events(self) -> list:
         """``events`` as ``robotbench.environment.state.FieldEvent`` items."""
@@ -1744,4 +2041,6 @@ class FieldWorld(MujocoWorld):
         return out
 
     def owner_names(self) -> list[str]:
-        return [o.name for o in self._owners]
+        """The robot, every mission model, piece and piece of equipment, then every loose
+        body split from a model (``loose_bodies``)."""
+        return [o.name for o in self._owners] + list(self._loose)

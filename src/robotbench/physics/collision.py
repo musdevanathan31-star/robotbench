@@ -590,6 +590,132 @@ def _drop_contained(pieces: list[np.ndarray], tol: float = 2e-4) -> list[np.ndar
     return out
 
 
+# --- a detached body resting on the rest --------------------------------------------------
+
+REST_OVERLAP_M = 2e-5  # a cut piece keeps this much overlap, so it touches from the start
+MIN_THICK_M = 5e-4  # a cut piece thinner than this along the cut is dropped
+
+
+def _reduce(v: np.ndarray, max_verts: int) -> np.ndarray:
+    """At most max_verts of the hull vertices v, farthest first, as ``hull_points`` keeps
+    them, without rounding, so the result stays inside the hull."""
+    if len(v) <= max_verts:
+        return v
+    c = v.mean(0)
+    keep = [int(np.argmax(np.linalg.norm(v - c, axis=1)))]
+    d = np.linalg.norm(v - v[keep[0]], axis=1)
+    while len(keep) < max_verts:
+        k = int(np.argmax(d))
+        keep.append(k)
+        d = np.minimum(d, np.linalg.norm(v - v[k], axis=1))
+    return v[keep]
+
+
+def _equations(pts: np.ndarray) -> np.ndarray | None:
+    from scipy.spatial import ConvexHull
+
+    try:
+        return ConvexHull(pts).equations
+    except Exception:
+        return None
+
+
+def clip_apart(
+    a: np.ndarray, b: np.ndarray, keep: float = REST_OVERLAP_M
+) -> tuple[np.ndarray | None, float]:
+    """Convex piece ``a`` (hull vertices, m) cut so it no longer overlaps convex piece ``b``,
+    and the depth cut off (m), 0 when the pieces don't overlap. The cut is the plane,
+    among the face planes of both pieces, that removes the least depth of ``a``, moved
+    ``keep`` into ``b``. A piece thinner than ``MIN_THICK_M`` after the cut is dropped, and
+    None comes back."""
+    from robotbench.physics.world import MAX_HULL_VERTS
+
+    ea, eb = _equations(a), _equations(b)
+    if ea is None or eb is None:
+        return a, 0.0
+    # Keep the side {u . x >= c}. Outside a face of b: u = n, c = -offset. Away from b
+    # behind a face of a: u = -m, c = -(min of m . b).
+    cands = [(eb[:, :3], -eb[:, 3])]
+    cands.append((-ea[:, :3], -(b @ ea[:, :3].T).min(0)))
+    us = np.vstack([u for u, _ in cands])
+    cs = np.concatenate([c for _, c in cands])
+    depth = cs - (a @ us.T).min(0)
+    k = int(np.argmin(depth))
+    if depth[k] <= 0:
+        return a, 0.0  # a face plane separates them
+    cut_depth = float(depth[k])
+    u, c = us[k], cs[k] - keep
+    s = a @ u - c
+    inside = s >= 0
+    if inside.sum() == 0:
+        return None, cut_depth
+    out = [a[inside]]
+    i, j = np.flatnonzero(inside), np.flatnonzero(~inside)
+    if len(j):
+        si, sj = s[i][:, None], s[j][None, :]
+        t = si / (si - sj)
+        cut = a[i][:, None, :] + t[..., None] * (a[j][None, :, :] - a[i][:, None, :])
+        out.append(cut.reshape(-1, 3))
+    pts = np.vstack(out)
+    if float((pts @ u).max() - (pts @ u).min()) < MIN_THICK_M:
+        return None, cut_depth
+    v = _hull_vertices(pts)
+    if len(v) < 4 or _equations(v) is None:
+        return None, cut_depth
+    return _reduce(v, MAX_HULL_VERTS), cut_depth
+
+
+def separate(
+    pieces: dict, detached: list[list[int]], overlap: list[float] | None = None
+) -> list[int | None]:
+    """Cut the hulls of each detached body where they overlap the hulls of the rest of the
+    mechanism, or of a detached body before it, in place, and return, for each detached
+    body, the group of the rest it overlapped most, or None. ``pieces`` maps a body group
+    to (hull vertex arrays, primitives), as in ``mechanism_xml``.
+
+    Hulls of parts that sit on each other overlap: a tile's hull fills the space its stud
+    goes into, and a pin's hull lies inside its beam's. A detached body that starts
+    overlapping the body under it would be pushed off at the first step, so each of its
+    hulls is cut back to the face plane that takes the least off it, keeping
+    ``REST_OVERLAP_M`` of overlap, or the body's entry in ``overlap``, so the two touch
+    from the start. A body held where it is by a weld gets 0, because any overlap would
+    push against the weld for as long as it holds. A hull that would end up
+    thinner than ``MIN_THICK_M`` is dropped, as a pin inside a hole is."""
+    det = {g for gs in detached for g in gs}
+    fixed: list[tuple[int, np.ndarray]] = []
+    for g, (vs, prims) in pieces.items():
+        if g in det:
+            continue
+        fixed += [(g, v) for v in vs] + [(g, p.points()) for p in prims]
+    rests: list[int | None] = []
+    for n, gs in enumerate(detached):
+        keep = REST_OVERLAP_M if overlap is None else overlap[n]
+        box = [(fg, f, f.min(0), f.max(0)) for fg, f in fixed]
+        mine = []
+        cut: dict[int, float] = {}
+        for g in gs:
+            if g not in pieces:
+                continue
+            vs, prims = pieces[g]
+            out = []
+            for v in vs:
+                for fg, f, lo, hi in box:
+                    if v is None:
+                        break
+                    if np.any(v.min(0) > hi) or np.any(v.max(0) < lo):
+                        continue
+                    v, depth = clip_apart(v, f, keep)
+                    if depth > 0:
+                        cut[fg] = cut.get(fg, 0.0) + depth
+                if v is not None:
+                    out.append(v)
+            pieces[g] = (out, prims)
+            mine += [(g, v) for v in out] + [(g, p.points()) for p in prims]
+        rests.append(max(cut, key=lambda k: (cut[k], -k)) if cut else None)
+        fixed += mine
+    return rests
+
+
 # --- arms against the chassis ---------------------------------------------------------------
 
 
