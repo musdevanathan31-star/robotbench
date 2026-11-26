@@ -480,6 +480,9 @@ def event_line(e, labels: dict[str, str], ports: dict | None = None, t0: float =
     else:
         label = labels.get(what) or labels.get(what.lower()) or what
     if kind == "contact":
+        if t < 0.05:
+            # Touching from the start, such as a robot placed against the wall.
+            return f"Started touching {label or 'a mission model'}"
         return f"Hit {label or 'a mission model'} at {t:.1f} s"
     if kind == "stuck":
         return f"Stuck against {label} from {t:.1f} s" if label else f"Stuck from {t:.1f} s"
@@ -1291,12 +1294,19 @@ class LiveRun:
             "start": asdict(self.start),
             "conditions": self.settings.conditions(),
             "instances": self.robot.instances,
+            "source": self._source(),
             "floor_y": self.robot.floor_y,
             "problems": self.robot.problems,
             "devices": devices(self.robot),
             "seed": self.seed,
             **self._field_info(),
         }
+
+    def _source(self) -> dict:
+        """The program as it ran, so a replay can show it."""
+        if self.program.kind == "python":
+            return {"name": self.program.name, "kind": "python", "text": self.program.text}
+        return {"name": self.program.name, "kind": "blocks", "workspace": self.program.workspace}
 
     def _field_info(self) -> dict:
         w = self.world
@@ -1369,14 +1379,43 @@ def devices(robot: Robot) -> dict:
     """Port letter to a short name for the hub panel, such as "Large motor"."""
     asm = robot.asm
     ports = ((asm.document.electronics or {}).get("ports") or {}) if asm.document else {}
+    wheels: dict[str, str] = {}
+    try:
+        from robotbench.testing.world import drive_motors
+
+        pair = drive_motors(asm, robot.mech)[:2]
+        if len(pair) == 2:  # the first drive motor in port order is the left one
+            wheels = {str(pair[0]): "left", str(pair[1]): "right"}
+    except Exception:  # no wheel names, only places
+        wheels = {}
     out = {}
     for p, iid in ports.items():
         inst = asm.instances.get(str(iid))
         if inst is None:
             continue
         name = inst.part.name.replace("spike-", "").replace("-", " ")
-        out[str(p)] = {"name": name[:1].upper() + name[1:], "id": str(iid)}
+        out[str(p)] = {
+            "name": name[:1].upper() + name[1:],
+            "id": str(iid),
+            "label": device_label(str(iid), name, wheels.get(str(iid))),
+        }
     return out
+
+
+def device_label(iid: str, name: str, wheel: str | None = None) -> str:
+    """What a student calls the part on a port: "right wheel motor", "front left color
+    sensor" or "back motor", from its place in the model and its kind."""
+    kind = "motor" if "motor" in name.lower() else name.lower()
+    if wheel:
+        return f"{wheel} wheel motor"
+    words = re.split(r"[/_.\-]+", iid.lower())
+    side = {"left": "left", "right": "right", "front": "front", "rear": "back", "back": "back"}
+    places = []
+    for w in words:
+        if w in side and side[w] not in places:
+            places.append(side[w])
+    places.sort(key=lambda w: 0 if w in ("front", "back") else 1)
+    return " ".join([*places, kind])
 
 
 def _raise_in(thread: threading.Thread, exc: type) -> None:

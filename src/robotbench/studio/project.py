@@ -287,6 +287,27 @@ def read_positions(root: Path) -> list[dict]:
     return out
 
 
+def save_position(root: Path, row: dict, keep: bool = False) -> None:
+    """Put ``row`` in positions.yaml in place of the position with its name, or at the end.
+    With ``keep``, the row's keys are merged into the saved position, and a key set to None
+    is taken out."""
+    rows = read_positions(root)
+    for i, p in enumerate(rows):
+        if p["name"] == row["name"]:
+            if keep:
+                for k, v in row.items():
+                    if v is None:
+                        p.pop(k, None)
+                    else:
+                        p[k] = v
+            else:
+                rows[i] = {k: v for k, v in row.items() if v is not None}
+            break
+    else:
+        rows.append({k: v for k, v in row.items() if v is not None})
+    write_positions(root, rows)
+
+
 def write_positions(root: Path, positions: list[dict]) -> None:
     """Write positions.yaml with each position's keys in the order given."""
     import io
