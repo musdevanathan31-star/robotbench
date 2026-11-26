@@ -12,8 +12,9 @@ from .conftest import DATA
 
 EXAMPLES = DATA.parent.parent / "examples"
 FIELD = EXAMPLES / "environments" / "bioglow-2026"
-# The older BIOGLOW field folder. It has the mat image and field.tdl.yaml, and the seeded
-# BIOGLOW project still uses it, because the merged folder has no mat image.
+# The older BIOGLOW field folder. It keeps field.tdl.yaml, which make_field.py builds from
+# FIELD. Its own environment.yaml and models/ are being removed, so the old-format test
+# skips once they're gone.
 LEGACY = EXAMPLES / "fll" / "bioglow" / "field"
 MISSIONS = EXAMPLES / "fll" / "bioglow" / "handouts" / "missions.yaml"
 
@@ -39,7 +40,7 @@ def test_read_field_bioglow():
     assert info.walls_mm == (-181.0, 0.0, 2181.0, 1143.0)
     assert info.wall_height_mm == 64 and info.wall_thickness_mm == 38
     assert info.surface_mm == (2438.0, 1219.0)
-    assert info.mat_image is None  # the mat artwork isn't in the repository
+    assert info.mat_image is not None and info.mat_image.exists()
     ids = [m[0] for m in info.models]
     assert len(ids) == 15 and len(set(ids)) == 15  # M06 and M07 share one model
     # M13 sits on the mine dock as set up in dock_setup.
@@ -81,10 +82,11 @@ def test_read_field_docks():
     assert chosen["m13"] == pytest.approx(default["m13"])
     assert chosen["m14"][:2] == pytest.approx(farm, abs=0.1)
     assert chosen["m15"][:2] != pytest.approx(default["m15"][:2], abs=1)
-    legacy = {m[0]: m[2] for m in field.read_field(LEGACY, project.BIOGLOW_DOCKS).models}
-    assert legacy["m14"][:2] == pytest.approx([1000.2, 628.2], abs=0.1)
 
 
+@pytest.mark.skipif(
+    not (LEGACY / "environment.yaml").exists(), reason="the old BIOGLOW field format is gone"
+)
 def test_read_field_legacy():
     from technik.studio import field
 
@@ -100,7 +102,7 @@ def test_mat_placement_in_mujoco():
 
     from technik.studio import field
 
-    info = field.read_field(LEGACY)
+    info = field.read_field(FIELD)
     mat = field.physics_mat(info)
     img = np.asarray(Image.open(info.mat_image).convert("RGB"), float) / 255.0
     h, w = img.shape[:2]
@@ -190,7 +192,7 @@ def test_field_scene_instances(bioglow_scene):
     assert {i["model"] for i in cold["instances"]} == {m["id"] for m in cold["models"]}
     assert all(re.match(r"^[a-z0-9_.~()+-]+-\d+$", i["mesh"]) for i in cold["instances"])
     assert cold["table"]["mat_offset_mm"] == [181.0, 0.0]
-    assert cold["mat"] == {"size_mm": [2000.0, 1143.0], "image": False}
+    assert cold["mat"] == {"size_mm": [2000.0, 1143.0], "image": True}
     # Every part sits on or above the mat: LDraw y at most a little below 0.
     ys = [_ldraw(i["m"])[1, 3] for i in cold["instances"]]
     assert max(ys) < 40  # LDU below the mat surface, for parts whose origin is in a stud
@@ -238,7 +240,7 @@ def test_bioglow_project(tmp_path):
     from technik.studio import project
 
     p = project.new_project(tmp_path, "BIOGLOW 2026-27", "bioglow")
-    assert p.environment() == LEGACY.resolve()
+    assert p.environment() == FIELD.resolve()
     atts = sorted(f.name for f in (p.root / "attachments").iterdir())
     assert atts == sorted(f.name for f in (EXAMPLES / "fll" / "bioglow").glob("*.tdl.yaml"))
     progs = sorted(f.name for f in (p.root / "programs").iterdir())
@@ -347,7 +349,7 @@ def test_field_messages_and_mat_run(tmp_path, ldraw):
             ws.send_json({"type": "field_get"})
             _until(ws, "field_loading")
             msg = _until(ws, "field", timeout=300)
-            assert len(msg["models"]) == 16 and msg["instances"]
+            assert len(msg["models"]) == 15 and msg["instances"]
             ws.send_json({"type": "position_pick", "name": "M06 rear bumper"})
             pose = _until(ws, "start_pose")
             while pose.get("position") != "M06 rear bumper":

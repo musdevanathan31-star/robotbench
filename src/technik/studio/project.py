@@ -67,7 +67,7 @@ STARTERS = {
 # Starters that also set up an FLL season: the robot is the Advanced Driving Base, and the
 # rest comes from these folders under examples.
 BIOGLOW = "fll/bioglow"
-BIOGLOW_FIELD = "fll/bioglow/field"
+BIOGLOW_FIELD = "environments/bioglow-2026"
 BIOGLOW_DOCKS = {"mine": "m13", "farm": "m14", "city": "m15"}
 
 
