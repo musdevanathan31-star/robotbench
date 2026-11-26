@@ -215,7 +215,8 @@ button[aria-pressed="true"] { background: var(--sel-bg); border-color: var(--pri
 .try-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .try-row input { width: 72px; min-height: 28px; }
 .try-row button { padding: 2px 8px; min-height: 28px; }#status-msg { min-width: 0; flex-shrink: 1; overflow: hidden; text-overflow: ellipsis; }
-.topbar { overflow: hidden; }
+.topbar { position: relative; z-index: 30; }
+#status-msg { max-width: 40vw; white-space: nowrap; }
 .toolbar button, .toolbar select { font-size: 13px; }
 .toolbar .tb-with select { max-width: 130px; }
 .chooser { border: 1px solid var(--line); border-radius: 8px; padding: 16px; width: 420px; max-height: 80vh; }
