@@ -67,7 +67,9 @@ class LaunchRow:
             position=str(d.get("position") or ""),
             comes_back_to=str(d.get("comes_back_to") or ""),
             starts=starts if starts in STARTS else "right-away",
-            buttons=[str(b) for b in d.get("buttons") or [] if str(b) in ("left", "center", "right")],
+            buttons=[
+                str(b) for b in d.get("buttons") or [] if str(b) in ("left", "center", "right")
+            ],
             change_s=max(0.0, float(d.get("change_s", DEFAULT_CHANGE_S) or 0.0)),
             seconds=None if secs in (None, "") else max(0.0, float(secs)),
             measured=bool(d.get("measured", False)),
@@ -90,7 +92,9 @@ class MatchPlan:
         rc = d.get("random_changes") or {}
         return MatchPlan(
             name=str(d.get("name") or name or "Match"),
-            launches=[LaunchRow.from_dict(x) for x in d.get("launches") or [] if isinstance(x, dict)],
+            launches=[
+                LaunchRow.from_dict(x) for x in d.get("launches") or [] if isinstance(x, dict)
+            ],
             equipment_home={str(k): str(v) for k, v in (d.get("equipment_home") or {}).items()},
             docks={str(k): str(v) for k, v in (d.get("docks") or {}).items()},
             variant=d.get("variant") or None,
@@ -114,7 +118,10 @@ class MatchPlan:
         out["docks"] = dict(self.docks)
         out["variant"] = self.variant
         out["referee"] = self.referee
-        out["random_changes"] = self.random_changes or {"preset": "perfect-conditions", "levels": {}}
+        out["random_changes"] = self.random_changes or {
+            "preset": "perfect-conditions",
+            "levels": {},
+        }
         out["one_launch_area"] = self.one_launch_area
         return out
 
@@ -313,9 +320,7 @@ def timeline(env, plan: MatchPlan) -> dict:
 
 
 def _secs_only(plan: MatchPlan) -> rules.Plan:
-    return rules.Plan(
-        [rules.Launch("", [], "stop", r.change_s, r.seconds) for r in plan.launches]
-    )
+    return rules.Plan([rules.Launch("", [], "stop", r.change_s, r.seconds) for r in plan.launches])
 
 
 # --- the starter plan ----------------------------------------------------------------------

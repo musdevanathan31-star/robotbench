@@ -327,6 +327,10 @@ class FieldSim:
 
         self.robot = robot
         self.environment = environment  # physics.field_env.FieldEnvironment
+        # The docks and variant every Program run resets to. A match resets with its own
+        # and leaves these alone, so the next Program run puts the project's back.
+        self.docks: dict | None = None
+        self.variant: str | None = None
         # The physics folder may have no mat image while the project's field does.
         own_mat = mat if environment.mat_image is None else None
         t0 = time.perf_counter()
@@ -379,6 +383,23 @@ class FieldSim:
         # For each field group, the main group of its model, and the main groups.
         self._main_of = np.array([self.owners[oi - 1]["main"] for oi, *_ in self.groups], int)
         self._mains = np.array([o["main"] for o in self.owners], int)
+
+    def use_robot(self, robot: Robot, pose: tuple[float, float, float] | None = None) -> None:
+        """Put another robot (other attachments) on the field without building it again.
+        The field keeps its state (``FieldWorld.place_robot`` with attachments)."""
+        from technik.studio.scene import PLACE_LOCK
+
+        w = self.world
+        if robot is self.robot and pose is None:
+            return
+        pose = pose or getattr(w, "start", None) or (0.0, 0.0, 0.0)
+        with PLACE_LOCK:
+            w.place_robot(pose, attachments=None if robot is self.robot else robot.mech)
+        w.forget_poses()
+        # FieldWorld keeps the scoring adapter it made for the old robot's MuJoCo model.
+        if robot is not self.robot and hasattr(w, "_adapter"):
+            w._adapter = None
+        self.robot = robot
 
     def robot_center(self) -> np.ndarray:
         """The robot's footprint middle as built, in MuJoCo meters: FieldWorld puts it at
@@ -476,7 +497,13 @@ class RunWorld:
             changes = field_changes(settings.random_changes)
             if w.env.mat is None and field_mat is not None:
                 w.set_mat(field_mat)
-            self.drawn = w.reset(self.seed, changes, start=self.field.pose_for(start))
+            self.drawn = w.reset(
+                self.seed,
+                changes,
+                start=self.field.pose_for(start),
+                docks=self.field.docks,
+                variant=self.field.variant,
+            )
             w.forget_poses()  # the reset moved every body at the same data.time
             w.events()  # nothing from before the run
             self.hub_world = w
@@ -908,14 +935,7 @@ class LiveRun:
             self.preparing = "Building the field. The first run on a field takes about a minute."
             self.field_sim = self.field_source()
             self.preparing = ""
-        self.world = RunWorld(
-            self.robot,
-            self.settings,
-            self.start,
-            self.field_mat,
-            field=self.field_sim if self.settings.mat == "field" else None,
-            seed=self.seed,
-        )
+        self.world = self.make_world()
         hub = VirtualHub(self.robot.asm, self.world.hub_world, self.world.environment)
         hub.time_limit = self.settings.seconds
         hub.frame_every = 1e9  # this run records its own frames
@@ -943,6 +963,18 @@ class LiveRun:
                 self._in_tick = False
 
         hub.tick = tick
+
+    def make_world(self) -> RunWorld:
+        """The world the run steps. A match launch overrides this to keep the field as the
+        last launch left it."""
+        return RunWorld(
+            self.robot,
+            self.settings,
+            self.start,
+            self.field_mat,
+            field=self.field_sim if self.settings.mat == "field" else None,
+            seed=self.seed,
+        )
 
     def _after_tick(self) -> None:
         hub = self.hub

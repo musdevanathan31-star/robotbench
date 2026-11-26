@@ -153,12 +153,20 @@ class ProgramTab:
         if phys is None:
             return None
         docks = self.docks()
-        key = (rob.key, str(phys), json.dumps(docks, sort_keys=True))
+        key = (str(phys), json.dumps(docks, sort_keys=True))
         with self._field_lock:
             if self._field_sim is not None and self._field_sim[0] == key:
-                return self._field_sim[1]
+                sim = self._field_sim[1]
+                if sim.robot is not rob:
+                    # Other attachments: swap the robot on the built field (seconds, not
+                    # the minute a new field world takes).
+                    sim.use_robot(rob)
+                return sim
             self._field_sim = None  # one field world at a time: each holds the whole field
-            sim = live.FieldSim(rob, field.physics_environment(phys, docks), self.field_mat())
+            env = field.physics_environment(phys, docks)
+            sim = live.FieldSim(rob, env, self.field_mat())
+            sim.docks = dict(env.setup.docks) if getattr(env, "setup", None) else docks
+            sim.variant = getattr(getattr(env, "setup", None), "variant", None)
             self._field_sim = (key, sim)
             return sim
 
