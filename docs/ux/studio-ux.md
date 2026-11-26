@@ -12,7 +12,9 @@ The BIOGLOW rules quoted here come from the Robot Game Rulebook (`refs/fll-biogl
 
 Students are FLL Challenge team members aged 9 to 16. They already use the LEGO SPIKE App, so they know word blocks, SPIKE 3 Python, ports A to F, and the hub's light matrix and buttons. Most of them haven't used a CAD program. Coaches set up environments, run tests, and read the results, and many coaches aren't engineers.
 
-The smallest layout is 1280x600 CSS pixels. A 1366x768 laptop gives the page about 1366x620 after the Windows taskbar and the browser's tab strip and address bar, and a 1920x1080 screen at 150 percent scaling gives about 1280x620. Every screen has to fit 1280x600 with no page scroll, and only lists and text panes scroll inside their regions. The largest layout described here is 1920x950, a 1920x1080 screen at 100 percent. Widths between the two stretch the 3D view first. No screen needs touch.
+The design size is a school Chromebook: a 1366x768 screen leaves about 1366x650 CSS pixels for the page after Chrome's tab strip and address bar. Every screen also has to fit 1280x600 (a 1366x768 Windows laptop, or a 1920x1080 screen at 150 percent scaling), and stay usable at 1093x520, which is the same Chromebook at 125 percent zoom. At all three sizes there's no horizontal scroll, nothing is cut off, only lists and text panes scroll inside their regions, the Program tab's 3D view covers at least 55 percent of the page with the Details panel closed, and the Blockly editor keeps its category list and a workspace at least 230 px wide. The largest layout described here is 1920x950, a 1920x1080 screen at 100 percent. Widths between stretch the 3D view first. No screen needs touch.
+
+The app runs in two ways. On its own computer, `technik studio` serves only that computer. In server mode (`technik studio --host 0.0.0.0`), a Chromebook on the same network opens the app from a link, and the projects live on the server. See "Server mode".
 
 The 3D view uses three.js in the browser, and every heavy step (placement, validation, physics, scoring, tests) runs in the Python server on the same laptop. The browser can lose its connection to the server, and every screen needs a state for that.
 
@@ -42,19 +44,21 @@ The model text pane still shows the TDL ids, because that's where a student who 
 
 ### Top-level areas
 
-The app has one start screen and five work areas inside a project. The environment editor is a sixth area that edits an environment folder, not a project.
+The app has one start screen and four tabs inside a project. Field setup is a mode of the Program tab, and the environment editor edits an environment folder, not a project.
 
-| Area | Tab label | What the student does there | Ships in |
+| Area | Where | What the student does there | Ships in |
 |---|---|---|---|
-| Start | (none) | Opens or creates a project, imports an environment, downloads the parts library | M13 |
-| Build | Build | Builds the robot, each attachment and any team-built scoring piece, assigns ports, tries motors | M13 (model text only), M18 (builder) |
-| Field | Field | Puts the robot on the field, checks launch and inspection rules, saves start positions | M16 |
-| Program | Program | Writes the program and runs it on the field, live | M14 |
-| Match | Match | Plans the launches of a 150 s match, runs it, reads the score | M16 |
-| Tests | Tests | Repeats a run or a match with random changes and reads the report | M17 |
-| Environment editor | (opened from the environment menu) | Places mission models, draws areas, enters rules and scoring | M16 |
+| Start | (no tab) | Opens or creates a project, imports an environment, downloads the parts library | M13 |
+| Program | "Program" tab, first | Picks a start position, writes the program, runs it on the field and reads the score | M14 |
+| Field setup | "Edit start positions" in the Program tab's Start list | Puts the robot on the field, checks launch and inspection rules, saves start positions | M16 |
+| Build | "Build" tab | Builds the robot, each attachment and any team-built scoring piece, assigns ports, tries motors | M13 (model text only), M18 (builder) |
+| Tests | "Tests" tab | Repeats a run or a match with random changes and reads the report | M17 |
+| Match | "Match" tab | Plans the launches of a 150 s match, runs it, reads the score | M16 |
+| Environment editor | (opened from the project menu) | Places mission models, draws areas, enters rules and scoring | M16 |
 
-The tab order follows the order a team works in: build, place, program, combine launches into a match, then test reliability. Students move back and forth, so every tab is always available, and a tab that can't do anything yet says why in its empty state.
+The Program tab comes first and opens by default, because a student's first day is spent there: pick a start position, edit the program, press Run, read the score, and run again. Build, Tests and Match follow in the order a team reaches them. Every tab is always available, and a tab that can't do anything yet says why in its empty state.
+
+Field setup was its own tab in the first drafts. Students switched between Field and Program on every attempt, because the start position is picked in one and run in the other, so the start positions moved into the Program tab's run bar. Where this document says "Field" below, it means Field setup in the Program tab.
 
 The Program tab was "Run" in the first draft. "Run" is now only the button that runs a program, so a 10-year-old who's told to "click Run" finds one thing.
 
@@ -91,42 +95,30 @@ The app writes files after every change, and there's no Save button. These rules
 
 ### Robot setup and start positions
 
-A run needs the robot, its attachments, a start position and a program. The app keeps the current choice in a context bar under the top bar, and the Field, Program, Match and Tests areas read from it. A student who changes the attachments in Field sees the same attachments in Program.
+A run needs the robot, its attachments, a start position and a program. The Program tab's run bar holds the start position, and the editor header holds the program. A start position can name its program, so picking a start position in the Start list also opens that program.
 
-A start position stores a list of attachments, not one, because real robots carry a front tool and a rear pusher at the same time. It also stores each attachment motor's angle at launch and how the program is started. Choosing a start position in the context bar switches the attachments and arm angles with it.
+A start position stores a list of attachments, not one, because real robots carry a front tool and a rear pusher at the same time. It also stores each attachment motor's angle at launch and how the program is started. Choosing a start position switches the attachments and arm angles with it.
 
 An attachment that the robot drops on the field becomes a loose body when it separates. It still counts as equipment for the No Equipment Constraint and the end-of-match checks, and it shows in the match result as "Left on the field".
 
 ### App frame
 
-| Region | Height at 1280x600 | Height at 1920x950 | Contents |
+| Region | Height at 1366x650 | Height at 1920x950 | Contents |
 |---|---|---|---|
-| Top bar | 40 px | 44 px | Project menu, area tabs, save state, simulator state, Help, and Close or Sign out where a screen has one |
-| Context bar | 36 px | 40 px | Only the choices the current tab uses. Its dropdowns are 32 px tall, the smallest click target the app uses |
-| Work area | 524 px | 866 px | The area's screen |
+| Top bar | 40 px | 44 px | Project menu, tabs, save state, simulator state when it isn't ready, Help |
+| Work area | 610 px | 906 px | The tab's screen |
 
-There's no bottom status bar, because at 1280x600 the 24 pixels are worth more to the 3D view. Status messages appear at the right end of the top bar.
+There's no context bar and no bottom status bar. Each tab holds its own choices where they're used, and status messages appear at the right end of the top bar.
 
 The top bar holds, from left to right:
 
-- "[App name]" and the project name with a menu: "New project", "Open project", "Open recent", "Show project folder", "Deleted items", "Close project".
-- The tabs "Build", "Field", "Program", "Match" and "Tests". A tab shows a red dot when its area has an error the student hasn't seen, such as a robot that fails validation.
-- The save state: "Saved", "Saving" or "2 changes not saved".
-- The simulator state: "Simulator ready", "Simulator busy" or "Simulator stopped".
-- "Help", which opens a side panel with the keyboard shortcuts and short how-to pages for each area. Help is always the second control from the right, or the last one on screens without Close or Sign out.
-- "Close" or "Sign out" at the far right, on the screens that have one.
+- "[App name]" and the project name with a menu. The menu's first line names the environment ("BIOGLOW 2026-27 field"), then "Open another project", "New project", "Show project folder" (not in server mode) and "Close project".
+- The tabs "Program", "Build", "Tests" and "Match". A tab shows a red dot when its area has an error the student hasn't seen, such as a robot that fails validation.
+- The save state: "Saved", "Saving" or "2 changes not saved". Program edits and model text edits share it.
+- The simulator state, shown only when it isn't ready: "Simulator busy" or "Simulator stopped".
+- "Help", which opens a side panel with the keyboard shortcuts and short how-to pages for each area.
 
-The context bar shows only the choices the current tab uses, so a student can't change something by accident on a tab that doesn't show it.
-
-| Tab | Context bar |
-|---|---|
-| Build | No context bar. The file picker in the Build toolbar chooses the robot, an attachment or a team-built piece |
-| Field | "Environment". Start positions and attachments are in the Field tab's own left panel |
-| Program | "Start position" (which names its attachments), "Program", "Environment" |
-| Match | "Match plan", "Environment" |
-| Tests | "Environment". The test form holds the start position and program |
-
-Each list ends with an action that jumps to the area where you make a new one ("New start position" opens Field). The environment dropdown shows the environment's version and variant, and holds "Edit environment", "Change environment" and "Import environment". Changing the environment opens a confirmation that names the new environment, says that Field, Match and Tests will use it and that start positions stay, and offers "Switch" and "Cancel". There's no robot dropdown, because a project has one robot.
+The first drafts had a context bar under the top bar with the start position, program and environment. It took 36 px from the 3D view, its environment dropdown never changed during a session, and its start position and program lists sat far from the Run button they feed. The start position moved into the run bar, the program into the editor header, and the environment name into the project menu. Changing the environment ("Edit environment", "Change environment", "Import environment") belongs in the project menu when it ships. There's no robot dropdown, because a project has one robot.
 
 "Environment" always means the imported season package (table, mat, mission models, rules and scoring). "Field" is the tab where you place the robot on that environment's field. The app uses the two words that way everywhere, and mission names exactly as the rulebook prints them, such as "M03 Flip the Rock".
 
@@ -154,7 +146,7 @@ All 3D views use the same camera controls, so a student learns them once.
 | Mouse wheel, or two-finger scroll on a trackpad | Zoom toward the cursor |
 | Double-click on a part | Center the view on that part |
 
-The view buttons ("Top", "Front", "Side", "Robot") and, in Program, "Follow robot" and "Show path" are small buttons inside the 3D view's top right corner, so they don't take toolbar width. "Robot" frames the robot from behind and above.
+A "View" menu button sits in the 3D view's top right corner. It holds "Top", "Front", "Side" and "Robot" and, in Program, the toggles "Follow robot" and "Show path", which show a check mark when on. Six buttons in a row covered the score panel at 1093 px, and one menu button doesn't. "Robot" frames the robot from behind and above.
 
 Left-drag on a robot or a model moves it only in Field and the environment editor, where moving things is the job. In Build and Program, left-drag always orbits, so students can't move a part by accident.
 
@@ -212,7 +204,7 @@ An environment can define variants for field differences that events are allowed
 | Before | Screen | What it shows |
 |---|---|---|
 | M16 (no environments or start positions) | Program | A plain floor or the Competition Ready training field. The student drags the robot directly in the 3D view to set where it starts, and the position is kept for the session only. The context bar shows "Start position" as "Where you left it" |
-| M16 | Field, Match | The tab says "Field setup arrives with environment support. Until then, drag the robot in the Program tab." |
+| M16 | Field setup, Match | The Start list shows the start positions in `positions.yaml`, and the student drags the robot in the 3D view. The Match tab says "Match planning isn't ready yet. Run one start position at a time in the Program tab." |
 | M17 | Tests | The tab says "Tests aren't available yet. Run your program several times from the Program tab." |
 | M18 (no builder) | Build | The model text pane fills the left side, with Checks, Describe and Ports on the right. The palette and toolbar aren't shown |
 
@@ -247,7 +239,9 @@ The start screen opens when the app starts with no project, and from "Close proj
 
 #### Layout
 
-At 1280x600 the screen has two columns. The left column (360 px) holds the actions, and the right column holds two lists, "Recent projects" above and "Environments" below. At 1920x950 the same columns get wider, and each project row shows a small render of its robot.
+The screen has two columns. The left column lists the projects, newest first, and ends with "Open a project from another folder", closed by default. The right column (380 px) is a "New project" panel with the project name, the starting robot and a closed "Folder" line that shows where the project will go and opens to change it. "New project" is the screen's primary button. At 1093x520 both columns fit without scrolling.
+
+In server mode the project list is every project in the server's projects folder, rows show the time of the last change instead of a folder path, and there's no "Open a project from another folder", no "Folder" line and no "Remove" button.
 
 #### Controls
 
@@ -591,49 +585,50 @@ With no environment, the field view shows a plain floor and says "Pick an enviro
 
 ### Program
 
-The Program tab is where students spend most of their time. It holds the program editor, the 3D field, the run controls, the score and the hub panel.
+The Program tab is where students spend most of their time. It holds the core path on one screen: the Start list, the program editor, Run, the 3D field and the score. Everything else is in the Details panel or a menu, closed until a student opens it.
 
-#### Layout at 1280x600
+#### Layout at 1366x650, 1280x600 and 1093x520
 
 | Region | Size | Contents |
 |---|---|---|
-| Program editor | 520 px wide, 524 px tall | Program name, "Blocks" or "Python", the editor |
-| Run bar | 760 px wide, 44 px tall | One row of run controls with the run state at its left |
-| Field view | 760 x 400 px | The field and robot. Its top row holds the score panel at the left and the view buttons at the right |
-| Hub panel | 760 x 80 px | Tabs "Hub", "Ports", "Output", "Plots" and one row of values. "Show more" opens it to 240 px over the field view |
+| Program editor | A third of the width, at least 340 px (450 px at 1366, 422 px at 1280, 360 px at 1093), full height | One header row: the program list, "Undo", "Redo" and "More". The editor fills the rest |
+| Run bar | The rest of the width, 44 px tall | "Start" list, "Run", the run state and "Details" at the right |
+| 3D view | The rest of the width and height | The field and robot. The score panel sits at its top left, the "View" menu at its top right and the timeline across its bottom |
+| Details panel | 320 px (280 px below 1200 px), closed by default | Beside the 3D view, which narrows while it's open |
+
+With the Details panel closed, the 3D view covers 58 percent of the page at 1366x650, 57 percent at 1280x600 and 56 percent at 1093x520. Blockly starts at 70 percent zoom below 1200 px and 80 percent above.
 
 The divider between the editor and the right column can be dragged. Double-clicking it gives the right column the whole width.
 
-The Blockly toolbox is a 108 px category column of buttons with 14 px color squares, and its block list closes after the student drags a block out, so the workspace keeps about 420 px when no category is open.
+The Blockly toolbox is a 108 px category column of buttons with 14 px color squares, and its block list closes after the student drags a block out.
 
 #### Layout at 1920x950
 
-| Region | Width | Contents |
-|---|---|---|
-| Program editor | 700 px | As above |
-| Run bar and field view | about 860 px | The field view is 860 x 800 px |
-| Hub panel | 360 px | Its own column, all four tabs stacked or tabbed by the student's choice |
+The editor is 700 px wide and the Details panel 380 px. The rest is as above.
 
 #### Program editor
 
-The "Program" dropdown in the context bar picks the program and has "New block program", "New Python program", "Import from SPIKE app (.llsp3)" and "Rename". The editor header has two rows: "Blocks" or "Python", "Show as Python" and "Export for SPIKE app (.llsp3)" in the first, and "Undo", "Redo" and "Go to running block" in the second. The Blocks editor uses this app's own category names, colors and block wording: "Motors", "Driving", "Lights and sound", "Sensors", "Start and wait", "Repeat and decide", "Math", "Variables" and "My blocks". The block meanings match the SPIKE word blocks so `.llsp3` files round-trip. The Python editor is a code editor with line numbers and SPIKE 3 Python completion for `hub`, `motor`, `motor_pair`, `color_sensor`, `distance_sensor` and `force_sensor`.
+The program list in the editor header picks the program. The "More" menu next to it holds "Show as Python", "Export for SPIKE app (.llsp3)", "Import from SPIKE app (.llsp3)", "New block program", "New Python program", "Rename" and one "Copy example" item per example program. While Python is shown for a block program, a "Back to blocks" button appears in the header. "Go to running block" appears in the header only during a block run. The Blocks editor uses this app's own category names, colors and block wording: "Motors", "Driving", "Lights and sound", "Sensors", "Start and wait", "Repeat and decide", "Math", "Variables" and "My blocks". The block meanings match the SPIKE word blocks so `.llsp3` files round-trip. The Python editor is a code editor with line numbers and SPIKE 3 Python completion for `hub`, `motor`, `motor_pair`, `color_sensor`, `distance_sensor` and `force_sensor`.
 
 "Show as Python" on a block program shows the Python the interpreter would run, read-only, for students learning to move from blocks to Python.
 
 #### Run bar
 
+The run bar shows only the controls that do something at that moment. Before a run it holds the Start list, "Run" and "Details". During a run, "Pause" takes Run's place and "Stop" appears. While paused, "Step" appears. After a run, "Run" and "Reset" show.
+
 | Control | What it does |
 |---|---|
-| Run state | At the left of the bar: "Ready", "Running 14.2 s", "Paused 14.2 s" or "Finished 30.0 s", in neutral gray |
-| "Run" (Ctrl+Enter) | Resets the field and the robot to the current start position and runs the program. It's the primary button until a run starts, then "Pause" takes its place |
+| "Start" list | The start positions, grouped under "Left launch area (red)" and "Right launch area (blue)". Picking one moves the robot there and opens the program it names. "Where you left it" is the first row after the student drags the robot. Disabled during a run |
+| "Run" (Ctrl+Enter) | Resets the field and the robot to the start position and runs the program. It's the primary button until a run starts, then "Pause" takes its place |
 | "Pause" / "Continue" (Ctrl+Shift+Enter) | Pauses playback and the simulation |
-| "Step" | While paused, advances one 10 ms hub tick. Its menu has "Step to next block" |
-| "Stop" (Esc) | Ends the run. The field stays as the run left it |
-| "Reset" | Puts the field and robot back to the start position |
-| "Speed" dropdown | "0.25x", "0.5x", "1x", "2x", "4x", "As fast as possible". When the simulation can't keep up, gray text after it says how fast it really runs, such as "running at 0.8x" |
-| "Run settings" | A popover with "Physics" (on or off), "Time limit (s)" (default 30), "Referee setup" ("Standard", "Random" or a setup number), the environment variant, and "Random changes" (off by default). Turning random changes on opens the Random changes panel |
-| "Save run" | Saves the run to `runs/`. The last 10 runs are kept until the project closes even without saving |
+| "Step" | Shown while paused. Advances one 10 ms hub tick. Its menu has "Step to next block" |
+| "Stop" (Esc) | Shown during a run. Ends the run. The field stays as the run left it |
+| "Reset" | Shown after a run. Puts the field and robot back to the start position, so the student can drag the robot again |
+| Run state | "Ready", "Running 14.2 s", "Paused 14.2 s" or "Finished 30.0 s", in neutral gray. When the simulation can't keep up, gray text after it says how fast it really runs, such as "running at 0.8x" |
+| "Details" | Opens and closes the Details panel |
 | Conditions text | In the score panel, "Perfect conditions" or "Random changes on, Practice table" in gray, so a student always knows which kind of run is playing |
+
+"Speed", "Run settings" and "Save run" moved from the run bar into the Details panel's Settings and Runs tabs. A first-day student runs at 1x with the default settings, and the controls she doesn't need no longer sit between her and Run.
 
 When the start position's program start is a button or force sensor press, "Run" does the presses for the student and the Output tab shows "Pressed Right, Right, Center to start". A program that waits for a press the start position doesn't give runs until the time limit, and the Output tab shows "The program is waiting for the center button. Set how the program starts in Field, or click the center button in the Hub tab."
 
@@ -657,14 +652,18 @@ The current start position is drawn as a faint outline on the mat. Mission model
 
 Clicking the force sensor in the 3D view presses it for as long as the mouse button is held. The cursor changes over the force sensor during a run so students can find it.
 
-#### Hub panel
+#### Details panel
+
+The Details panel opens beside the 3D view from "Details" in the run bar. Whether it's open is kept per browser. It opens by itself on the Output tab when a Python error or the no-wait watchdog stops a run.
 
 | Tab | Contents |
 |---|---|
-| Hub | The 5x5 light matrix, the center light color, and the left, center and right buttons, which the student can click and hold. The center button stops the program, the same as on a real hub |
-| Ports | Collapsed, one row of six cells, one per port, with the device's short name and its main value ("A left wheel, 1248°"). "Show more" opens each port's full values: angle, speed and relative position for a motor, and color, reflected light, distance or force for a sensor. A force sensor has a "Press" button |
 | Output | The program's `print` output and messages from the app, with the simulated time of each line. A Python error shows the traceback with the line number as a link to that line |
+| Hub | The 5x5 light matrix, the center light color, and the left, center and right buttons, which the student can click and hold. The center button stops the program, the same as on a real hub |
+| Ports | One cell per port with the device's name and its values: angle, speed and position for a motor, and color, reflected light, distance or force for a sensor. A force sensor has a "Press" button |
 | Plots | Up to four values ("Motor A angle", "Color sensor E reflection") plotted against time. Dragging the timeline moves a marker on the plot |
+| Settings | "Speed" ("0.25x" to "4x" and "As fast as possible"), "Time limit (s)", "Mat", "Physics", "Random changes", the start position as x, y and heading in mm, "Place on the line" on the line oval mat, and the notes about what isn't simulated yet |
+| Runs | "Save this run" and the saved runs, each with "Replay". The last 10 runs are kept until the project closes even without saving |
 
 The panel switches to the Output tab on a Python error, never on a plain `print`.
 
@@ -909,6 +908,20 @@ At 1280x600 the screen is a table of students with a filter row at the top. At 1
 
 Controls above the table are "Assign environment and test" (picks an environment and a test file, then the class or chosen students) and "Show Asha's robot to class", which names the selected student and copies that robot into every student's attachment library as a read-only file. Each row ends with an "Open project" button that shows that student's project read-only in the normal areas. The table shows the whole class without paging at 1280x600 for up to 12 students, and the search box has the placeholder "Student name". Students without a test run show "Not run yet", and a running test shows "Test running, 9 of 21 runs" in neutral gray.
 
+## Server mode
+
+`technik studio --host 0.0.0.0` lets a Chromebook on the same network open the app. The default host is 127.0.0.1, which serves only the computer it runs on. With any other host the server:
+
+- makes a random access key and prints the link with it, such as `http://192.168.1.20:8780/?key=...`. The first page load with the key sets a cookie and redirects to the same address without the key. Every request and WebSocket without the cookie gets "This page needs the link with its access key. Ask the person who started technik studio for the link." with status 403;
+- doesn't open a browser on the server;
+- prints "Anyone on this network who has the link can open these projects and run programs on this computer. Share it only with your team, and stop the server with Ctrl+C when you're done.";
+- keeps every project in one projects folder: the parent of the project given on the command line, the folder given, or `Documents\technik\projects`. The start screen lists that folder, and "New project" always creates there;
+- hides every control that asks for a folder on the server: the folder field on the start screen, "Open a project from another folder", "Remove" on project rows and "Show project folder". The server refuses `/api/open` and ignores a folder sent to `/api/new`.
+
+Programs already move through the browser: "Export for SPIKE app" downloads the `.llsp3` file, and "Import from SPIKE app" uploads one. Build's "Import model file" picks from the library on the server, so it needs no path.
+
+A Chromebook can't reach the app if the server's firewall blocks the port. Windows asks the first time Python listens on the network.
+
 ## Main flows
 
 ### A new student runs the Advanced Driving Base with the M04 fork on the BIOGLOW field
@@ -976,8 +989,12 @@ The coach has already imported the BIOGLOW environment with a photo of the team'
 | The environment is referenced by a path and isn't copied into the project | Environments hold private transcriptions that a coach keeps in one place, and a copy in every project would go out of date |
 | A start position stores a list of attachments, the arm angles and how the program starts | A launch is planned with its tools, and the launch rule and the program's button presses depend on them |
 | Block programs are saved as `.llsp3` | The SPIKE App opens them directly, and the team doesn't keep two copies of a program |
-| The smallest layout is 1280x600 CSS pixels | That covers a 1366x768 laptop and a 1920x1080 screen at 150 percent scaling |
-| No bottom status bar, and view buttons sit inside the 3D view | At 1280x600 every row of pixels is worth more to the 3D view |
+| The design size is 1366x650, and every screen also fits 1280x600 and 1093x520 | 1366x650 is what Chrome leaves on a school Chromebook. 1093x520 is the same screen at 125 percent zoom |
+| No context bar and no bottom status bar, and the view buttons are one "View" menu inside the 3D view | At 1093x520 every row of pixels is worth more to the 3D view, and six view buttons covered the score panel |
+| Start positions are picked in the Program tab's run bar, and Field setup is a mode of the Program tab | A student picks a start, runs and adjusts on every attempt, and a separate tab made her switch back and forth |
+| The Program tab is first and opens by default | It holds the whole first-day path: start position, program, Run, score |
+| The hub, ports, output, plots, run settings and saved runs are in a Details panel that starts closed | A first-day student needs none of them, and the 3D view keeps 56 to 58 percent of the page |
+| Server mode needs an access key in the link and never asks for a server path | Anyone on the school network can reach the port, and a Chromebook user can't browse the server's folders |
 | The tab is "Program", the button is "Run", and match steps are "Launches" | One word for one thing, and "launch" is the rulebook's word |
 | Run is Ctrl+Enter and Stop is Esc | F5 and F11 belong to the browser, and Space types in the Python editor |
 | A score panel is always visible in Program | The score is what a student checks after every run, and it shouldn't sit in a closed panel |
@@ -1026,6 +1043,30 @@ An adversarial review of the first draft raised 18 findings. Rule claims were ch
 | 16 | Accepted | Added the words table. The app says "Start position", "Perfect conditions", "Random changes", "Referee setup" and "Model text", uses part names in messages, and puts the Describe details behind "Details". The model text pane keeps TDL ids |
 | 17 | Accepted | Prose says "the app" and the top bar shows "[App name]". Block categories now use the app's own names and grouping |
 | 18 | Accepted | Fixed the environments empty state, defined "Add from library", removed the robot dropdown, added "Referee setup" and random changes to single runs, and stated that a jig stays in home as an obstacle and counts at inspection |
+
+### Second review, November 25, 2026
+
+Sri found the app "overwhelming" and asked for it to fit a typical Chromebook and to run as a server a Chromebook opens. The changes:
+
+| What | Before | Now |
+|---|---|---|
+| Tabs | Build, Field, Program, Match, Tests, Build first | Program, Build, Tests, Match, Program first |
+| Start positions | Field tab's left panel, by launch area | "Start" list in the Program run bar, grouped by launch area. Picking one opens its program |
+| Environment name | Context bar dropdown, disabled | First line of the project menu |
+| Program list and program actions | Context bar dropdown with New, Import, Rename and examples, plus two header rows with Show as Python and Export | Program list in the one header row, the rest in its "More" menu |
+| Step, Speed, Run settings, Save run, saved runs | Run bar | Step shows while paused. The rest is in the Details panel's Settings and Runs tabs |
+| Stop and Reset | Always in the run bar | Stop shows during a run, Reset after one |
+| Hub, Ports, Output, Plots | An 80 px strip under the 3D view with "Show more" | Details panel tabs, closed by default |
+| x, y and heading boxes | Over the 3D view's bottom left | Details panel, Settings tab |
+| View buttons, Follow robot, Show path | Six buttons in the 3D view | One "View" menu |
+| Close button | Top bar, next to Help | Removed. "Close project" is in the project menu |
+| Simulator state | Always in the top bar | Only when busy or stopped |
+| Program save state | Editor header | Top bar save state |
+| Build's Show robot, Import model file, Connectors | Toolbar | Build toolbar's "More" menu |
+| Build's "Last connection" row | Always shown, mostly disabled | Shown only while it has a fit to change |
+| Start screen | Folder field, open form and an environments list | Project list, a "New project" panel with the folder behind "Folder" |
+
+The page was checked with Playwright at 1366x650, 1280x600 and 1093x520: no horizontal scroll and no cut-off controls on any screen, and the Program tab's 3D view covers 58, 57 and 56 percent of the page. The project menu was clipped by the top bar before this change and opens now.
 
 ## Open questions
 

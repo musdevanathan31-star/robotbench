@@ -10,6 +10,11 @@ Routes:
     POST /api/open               {path} -> {token} or {error}
     POST /api/forget             {path} removes a project from the recent list
     WS   /ws?p=<token>&tab=<id>  the session, message format in docs/build/shell.md
+
+In server mode (``technik studio --host 0.0.0.0``) every request needs the access key. The
+printed link carries it as ``?key=<key>``; the first request with it gets a cookie and a
+redirect to the same address without the key. Projects then come from one projects folder
+on the server, and no request can name a folder.
 """
 
 from __future__ import annotations
@@ -18,13 +23,23 @@ import asyncio
 import contextlib
 import hashlib
 import json
+import secrets
 import threading
+from http.cookies import SimpleCookie
 from importlib import resources
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode
 
 from starlette.applications import Starlette
 from starlette.requests import Request
-from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from starlette.responses import (
+    FileResponse,
+    HTMLResponse,
+    JSONResponse,
+    PlainTextResponse,
+    RedirectResponse,
+    Response,
+)
 from starlette.routing import Mount, Route, WebSocketRoute
 from starlette.staticfiles import StaticFiles
 from starlette.websockets import WebSocket, WebSocketDisconnect
@@ -49,6 +64,51 @@ def web_dir() -> Path:
     return Path(str(resources.files("technik.data").joinpath("web")))
 
 
+KEY_COOKIE = "technik_key"
+NO_KEY = (
+    "This page needs the link with its access key. "
+    "Ask the person who started technik studio for the link."
+)
+
+
+class AccessKey:
+    """ASGI middleware for server mode: a request needs the key in its cookie, or in
+    ``?key=`` on a page load, which sets the cookie and redirects without the key."""
+
+    def __init__(self, app, key: str):
+        self.app = app
+        self.key = key
+
+    def _ok(self, value: str | None) -> bool:
+        return bool(value) and secrets.compare_digest(str(value), self.key)
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] not in ("http", "websocket"):
+            await self.app(scope, receive, send)
+            return
+        query = parse_qsl(scope.get("query_string", b"").decode("latin-1"))
+        given = next((v for k, v in query if k == "key"), None)
+        raw = b"; ".join(v for k, v in scope.get("headers") or [] if k == b"cookie")
+        jar = SimpleCookie()
+        with contextlib.suppress(Exception):
+            jar.load(raw.decode("latin-1"))
+        cookie = jar[KEY_COOKIE].value if KEY_COOKIE in jar else None
+        if scope["type"] == "http" and self._ok(given):
+            rest = urlencode([(k, v) for k, v in query if k != "key"])
+            resp = RedirectResponse(scope["path"] + (f"?{rest}" if rest else ""), status_code=303)
+            resp.set_cookie(KEY_COOKIE, self.key, httponly=True, samesite="strict")
+            await resp(scope, receive, send)
+            return
+        if self._ok(cookie):
+            await self.app(scope, receive, send)
+            return
+        if scope["type"] == "websocket":
+            await receive()  # websocket.connect
+            await send({"type": "websocket.close", "code": 4403})
+            return
+        await PlainTextResponse(NO_KEY, status_code=403)(scope, receive, send)
+
+
 def token_for(root: Path) -> str:
     return hashlib.sha1(str(Path(root).resolve()).lower().encode()).hexdigest()[:12]
 
@@ -65,6 +125,32 @@ class Studio:
         # Placements made before a browser asked, keyed by (file path, text).
         self.prewarmed: dict[tuple[str, str], object] = {}
         self._lock = threading.Lock()
+        # Server mode: the access key every request needs, and the one folder that holds
+        # every project. None when the app serves only this computer.
+        self.server_key: str | None = None
+        self.projects_dir: Path | None = None
+
+    @property
+    def server_mode(self) -> bool:
+        return self.server_key is not None
+
+    def server_projects(self) -> list[dict]:
+        """The projects in the projects folder, newest change first, for server mode."""
+        out = []
+        folder = self.projects_dir
+        if folder is None or not folder.is_dir():
+            return out
+        for p in folder.iterdir():
+            if p.is_dir() and projects.is_project(p):
+                changed = (p / projects.PROJECT_FILE).stat().st_mtime
+                with contextlib.suppress(OSError):
+                    changed = max(changed, max(f.stat().st_mtime for f in p.iterdir()))
+                out.append(
+                    {"name": p.name, "path": "", "found": True, "opened": changed,
+                     "token": self.add_root(p)}
+                )
+        out.sort(key=lambda r: -r["opened"])
+        return out
 
     @property
     def catalog(self):
@@ -102,24 +188,25 @@ class Studio:
         t = threading.Thread(target=work, name="studio-prewarm", daemon=True)
         t.start()
         with contextlib.suppress(Exception):
-            env = projects.open_project(root).environment()
+            proj = projects.open_project(root)
+            env = proj.environment()
             if env is not None:
                 threading.Thread(
                     target=self._quiet_field,
-                    args=(env,),
+                    args=(env, proj.docks()),
                     name="studio-prewarm-field",
                     daemon=True,
                 ).start()
         return t
 
-    def _quiet_field(self, folder: Path) -> None:
+    def _quiet_field(self, folder: Path, docks: dict | None = None) -> None:
         with contextlib.suppress(Exception):
-            self.field_scene(folder)
+            self.field_scene(folder, docks)
 
-    def field_scene(self, folder: Path) -> dict:
+    def field_scene(self, folder: Path, docks: dict | None = None) -> dict:
         from technik.studio import field
 
-        return field.studio_scene(folder, self.meshes)
+        return field.studio_scene(folder, self.meshes, docks)
 
     def library_ok(self) -> bool:
         try:
@@ -151,6 +238,8 @@ def create_app(studio: Studio | None = None, project_dir: Path | None = None) ->
 
     async def page(request: Request) -> Response:
         html = (web_dir() / "index.html").read_text(encoding="utf-8")
+        if st.server_mode:
+            html = html.replace("<body>", '<body data-server="1">', 1)
         return HTMLResponse(html, headers={"Cache-Control": "no-store"})
 
     async def mesh(request: Request) -> Response:
@@ -164,6 +253,19 @@ def create_app(studio: Studio | None = None, project_dir: Path | None = None) ->
 
     async def start(request: Request) -> Response:
         ok = await asyncio.to_thread(st.library_ok)
+        starters = [{"key": k, "label": v[0]} for k, v in projects.STARTERS.items()]
+        if st.server_mode:
+            return JSONResponse(
+                {
+                    "library": ok,
+                    "library_error": None,
+                    "server": True,
+                    "recent": await asyncio.to_thread(st.server_projects),
+                    "starters": starters,
+                    "default_parent": "",
+                    "opened": [],
+                }
+            )
         recent = projects.recent()
         for r in recent:
             if r["found"]:
@@ -173,7 +275,7 @@ def create_app(studio: Studio | None = None, project_dir: Path | None = None) ->
                 "library": ok,
                 "library_error": st.library_error,
                 "recent": recent,
-                "starters": [{"key": k, "label": v[0]} for k, v in projects.STARTERS.items()],
+                "starters": starters,
                 "default_parent": str(Path.home() / "Documents" / "technik" / "projects"),
                 "opened": [
                     {"token": t, "path": str(p)}
@@ -186,8 +288,10 @@ def create_app(studio: Studio | None = None, project_dir: Path | None = None) ->
     async def new(request: Request) -> Response:
         body = await request.json()
         parent = Path(str(body.get("parent") or "")).expanduser()
+        if st.server_mode:
+            parent = st.projects_dir  # a client never picks a folder on the server
         try:
-            if not parent.exists() and body.get("make_parent"):
+            if not parent.exists() and (body.get("make_parent") or st.server_mode):
                 parent.mkdir(parents=True)
             proj = await asyncio.to_thread(
                 projects.new_project,
@@ -200,6 +304,8 @@ def create_app(studio: Studio | None = None, project_dir: Path | None = None) ->
         return JSONResponse({"token": st.add_root(proj.root), "path": str(proj.root)})
 
     async def open_(request: Request) -> Response:
+        if st.server_mode:
+            return JSONResponse({"error": "Pick a project from the list."})
         body = await request.json()
         try:
             proj = await asyncio.to_thread(projects.open_project, str(body.get("path") or ""))
@@ -208,6 +314,8 @@ def create_app(studio: Studio | None = None, project_dir: Path | None = None) ->
         return JSONResponse({"token": st.add_root(proj.root), "path": str(proj.root)})
 
     async def forget(request: Request) -> Response:
+        if st.server_mode:
+            return JSONResponse({"error": "The list shows every project in the projects folder."})
         body = await request.json()
         projects.forget(str(body.get("path") or ""))
         return JSONResponse({"ok": True})
@@ -278,4 +386,14 @@ def create_app(studio: Studio | None = None, project_dir: Path | None = None) ->
     ]
     app = Starlette(routes=routes)
     app.state.studio = st
+    if st.server_mode:
+        app.add_middleware(AccessKey, key=st.server_key)
     return app
+
+
+def server_studio(projects_dir: Path, key: str | None = None) -> Studio:
+    """A Studio for server mode: projects only from ``projects_dir``, and an access key."""
+    st = Studio()
+    st.server_key = key or secrets.token_urlsafe(16)
+    st.projects_dir = Path(projects_dir).resolve()
+    return st

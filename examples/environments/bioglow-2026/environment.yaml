@@ -106,9 +106,9 @@ models:
      bodies: {nest: [], leaf-1: [], leaf-2: [], katydid: []}}
   - {id: m05, name: M05 Reaching Roots, mission: M05, file: models/m05.tdl.yaml,
      at: [403.4, 1119.2, 0], bodies: {base: []}, joints: {root: ""},
-     notes: The M05 import has no joints yet (examples/fll/bioglow/field/README.md). Heading 0
+     notes: "The M05 import has no joints yet (examples/fll/bioglow/field/README.md). Heading 0
        fits the wireframe better than 180 and matches FIRST's setup photo, and at 180 the root
-       reaches 16 mm past the north wall.}
+       reaches 16 mm past the north wall."}
   - {id: m06, name: M06 Leafcutter Frenzy, mission: M06, file: models/m06-07.tdl.yaml,
      at: [1559.8, 1025.0, 45],
      bodies: {nest: [], ant: [], fragment-1: [], fragment-2: [], fragment-3: [],

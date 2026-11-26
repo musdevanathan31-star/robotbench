@@ -512,10 +512,18 @@ export class BuildUI {
     $("tb-spin").disabled = !axes.has("spin") || (known && f.of < 2);
     $("tb-prev").disabled = $("tb-next").disabled = !known || f.of < 2;
     $("tb-fit").textContent = !axes.size ? "Fit" : known ? `Fit ${f.n} of ${f.of}` : "Fit 1 of ...";
+    this.showRow2();
   }
 
   showWith(stmtIsJoin) {
     $("tb-with-label").hidden = !stmtIsJoin;
+    this.showRow2();
+  }
+
+  // The "Last connection" row shows only while it has something to change.
+  showRow2() {
+    const off = ["tb-rotate", "tb-flip", "tb-spin", "tb-prev"].every((id) => $(id).disabled);
+    $("tb-row2").hidden = off && $("tb-with-label").hidden;
   }
 
   onFiles(msg) {
