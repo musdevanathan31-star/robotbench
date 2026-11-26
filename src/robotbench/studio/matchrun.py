@@ -70,7 +70,9 @@ def physics_ready() -> str | None:
     if "docks" not in inspect.signature(FieldWorld.reset).parameters:
         missing.append("reset(docks=)")
     if missing:
-        return "Matches can't run in this version of the app yet. Missing: " + ", ".join(missing) + "."
+        return (
+            "Matches can't run in this version of the app yet. Missing: " + ", ".join(missing) + "."
+        )
     return None
 
 
@@ -479,7 +481,9 @@ class MatchRun:
             for text in run.launch_problems:
                 text = re.sub(r"\s*\(robot\)$", "", text)
                 # Whole cm, rounded up, as the Program tab measures: "by 51 mm" -> "by 6 cm".
-                text = re.sub(r"\bby (\d+) mm\b", lambda m: f"by {max(1, -(-int(m[1]) // 10))} cm", text)
+                text = re.sub(
+                    r"\bby (\d+) mm\b", lambda m: f"by {max(1, -(-int(m[1]) // 10))} cm", text
+                )
                 self.notes.append(f"Launch {rec.n} started {text[0].lower()}{text[1:]}.")
             self.events += list(run.world.events) if run.world is not None else []
             with run.lock:
@@ -604,18 +608,22 @@ class MatchRun:
 
     def _referee_takes(self, rec: LaunchRecord, w, touching: list[str]) -> None:
         """Rule 15: pieces the robot holds when it's interrupted go to the referee. A piece
-        is a loose model's body, a model whose Dual Lock or dock let go, or a team piece.
+        is a loose model's body, a loose piece split off a held model (``loose_bodies()``,
+        such as m02.seed-1), a model whose Dual Lock or dock let go, or a team piece.
         ``FieldWorld.remove_body`` takes each one off the field."""
         released = {
             str(e.get("model"))
             for e in self.events
             if isinstance(e, dict) and e.get("kind") == "release"
         }
+        split = set(w.loose_bodies()) if hasattr(w, "loose_bodies") else set()
         taken, stuck = [], []
         for name in touching:
             m = self._model(name)
-            loose = name.startswith("piece:") or (
-                m is not None and (m.mount == "loose" or m.id in released)
+            loose = (
+                name.startswith("piece:")
+                or name in split
+                or (m is not None and (m.mount == "loose" or m.id in released))
             )
             if not loose or name in w.removed_bodies():
                 continue
@@ -731,7 +739,11 @@ class MatchRun:
             # The rulebook's "equipment" is the robot and its attachments; students say
             # "attachments" at the table.
             n = re.sub(r"\bEquipment that rests\b", "An attachment that rests", n)
-            n = re.sub(r"\b([Ee])quipment\b", lambda m: m[1].replace("E", "A").replace("e", "a") + "ttachments", n)
+            n = re.sub(
+                r"\b([Ee])quipment\b",
+                lambda m: m[1].replace("E", "A").replace("e", "a") + "ttachments",
+                n,
+            )
             notes.append(n)
         conditions = "random changes on" if self.random_on else "no random changes"
         vname = vname[:1].lower() + vname[1:] if vname else vname

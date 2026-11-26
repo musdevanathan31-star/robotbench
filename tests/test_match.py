@@ -269,6 +269,9 @@ class FakeField:
     def removed_bodies(self):
         return list(self.removed)
 
+    def loose_bodies(self):
+        return sorted(n for n in self.whole if n.startswith("m02.seed-"))
+
 
 def test_referee_setup_moves_the_bodies_it_can(tmp_path):
     plan = _plan({"position": "M01 push bar", "comes_back_to": "home-left"})
@@ -521,3 +524,14 @@ def test_first_touch_event_in_plain_words():
     assert plans.event_words("Hit M07 Humongous Fungus at 12.4 s") == (
         "Hit M07 Humongous Fungus at 12.4 s"
     )
+
+
+def test_referee_takes_a_loose_seed(tmp_path):
+    """A loose piece split off a held model goes to the referee on its own."""
+    plan = _plan({"position": "M01 push bar", "comes_back_to": "home-left"})
+    mr = _match(tmp_path, plan)
+    rec = mr._records()[0]
+    w = FakeField(whole={"m02.seed-1"})
+    mr._referee_takes(rec, w, ["m02.seed-1", "m02.stalk"])
+    assert w.removed == ["m02.seed-1"]
+    assert mr.notes[0].startswith("Launch 1: the referee took the ")
