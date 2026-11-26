@@ -262,6 +262,7 @@ class LaunchRecord:
     text: str = ""
     token_lost: bool = False
     back_in: str | None = None
+    events: list[str] = field(default_factory=list)  # event lines, "Hit M07 ... at 12.4 s"
     run: LaunchRun | None = None
 
 
@@ -467,6 +468,8 @@ class MatchRun:
                 text = re.sub(r"\s*\(robot\)$", "", text)
                 self.notes.append(f"Launch {rec.n} started {text[0].lower()}{text[1:]}.")
             self.events += list(run.world.events) if run.world is not None else []
+            with run.lock:
+                rec.events = [text for f in run.frames for _t, text in f.get("ev", ())]
             rec.seconds = run.result.seconds if run.result else 0.0
             self.clock = min(self.length, self.clock + rec.seconds)
             robot_at = self._ending(rec, run)
@@ -651,6 +654,7 @@ class MatchRun:
                     "kind": r.kind,
                     "text": r.text,
                     "token_lost": r.token_lost,
+                    "events": r.events,
                     "replay": f"launch-{r.n}" if r.run is not None and r.run.frames else None,
                 }
                 for r in self.launches

@@ -251,17 +251,17 @@ def robot_with_attachments(robot_path: Path, attachments: tuple, root: Path) -> 
 
 def load_robot(path: Path, catalog, meshes, attachments: tuple = (), root: Path | None = None):
     """The robot from its TDL file, with ``attachments`` (``attachment_key`` form) mounted.
-    ``root`` is the project folder the attachment files are relative to."""
+    ``root`` is the project folder the attachment files are relative to. The assembly and
+    mechanism come from the analyzed-model cache (``tdl.cache.load_analyzed``) when the
+    robot and its attachment files haven't changed since the last load."""
     from technik.ldraw.colors import ColorTable, lookup
     from technik.studio.scene import PLACE_LOCK
-    from technik.tdl.assemble import load
-    from technik.tdl.check import run_checks
+    from technik.tdl.cache import load_analyzed
 
     if attachments:
         path = robot_with_attachments(path, attachments, root or Path(path).parent)
     with PLACE_LOCK:
-        asm = load(path, catalog)
-        mech = run_checks(asm, collisions=False)
+        asm, mech = load_analyzed(path, catalog, collisions=False)
     if mech is None:
         raise RuntimeError("The robot has no parts placed, so there's nothing to run.")
     table = ColorTable(catalog.library.ldconfig)
@@ -589,12 +589,13 @@ class RunWorld:
         get = getattr(self.hub_world, "field_state", None)
         return get() if callable(get) else None
 
-    def take_events(self) -> list:
+    def take_events(self, flush: bool = False) -> list:
         """FieldWorld's events since the last call. They're also kept for the scoring,
-        because ``FieldWorld.events`` gives each event once."""
+        because ``FieldWorld.events`` gives each event once. ``flush`` logs the contacts
+        still going on, for the end of a run."""
         if getattr(self, "field", None) is None:
             return []
-        new = self.field.world.events()
+        new = self.field.world.events(flush=flush)
         self.events += new
         return new
 
@@ -848,6 +849,7 @@ class LiveRun:
         self.world: RunWorld | None = None
         self.thread: threading.Thread | None = None
         self._out: list[list] = []
+        self._pending_events: list = []  # events taken at the end of the run, for _frame
         self._events_seen = 0
         self._last_light = None
         self._last_tick_wall = 0.0
@@ -959,10 +961,26 @@ class LiveRun:
         if res.reason == "time-limit":
             self._app_line(f"Stopped at the time limit, {self.settings.seconds:g} s")
             self._frame(force=True, final=True)
+        if res.reason != "stopped":
+            self._last_events()
         self.result = res
         self.state = "done"
 
     _no_wait_line: int | None = None
+
+    def _last_events(self) -> None:
+        """Contacts still going on when the run ends, logged as if they ended now, in one
+        more frame at the end."""
+        world = self.world
+        if world is None or getattr(world, "field", None) is None or not self.frames:
+            return
+        try:
+            new = world.take_events(flush=True)
+        except Exception:  # the events are a convenience; the run's result stands
+            return
+        if any(world.field.event_line(e) for e in new):
+            self._pending_events = new
+            self._frame(force=True, final=True)
 
     def _prepare(self) -> None:
         from technik.spike.hub import VirtualHub
@@ -1161,7 +1179,8 @@ class LiveRun:
             frame["f"], fg = world.field.frame_entries()
             if fg:
                 frame["fg"] = fg
-            for e in world.take_events():
+            new, self._pending_events = self._pending_events + world.take_events(), []
+            for e in new:
                 if e.get("kind") == "tip" and self.tipped_at is None:
                     self.tipped_at = float(e.get("time_s", hub.time))
                 line = world.field.event_line(e, self._motor_ports())

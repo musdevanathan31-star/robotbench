@@ -935,6 +935,11 @@ function setup() {
             },
           })
         );
+      if (L.events?.length) {
+        const ul = el("ul", { class: "mt-events" });
+        S.eventList(ul, L.events);
+        li.append(ul);
+      }
       ol.append(li);
     }
     const notes = $("mt-notes");

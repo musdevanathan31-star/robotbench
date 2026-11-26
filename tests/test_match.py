@@ -251,6 +251,7 @@ def test_result_is_saved_in_results(tmp_path):
     mr.launches[0].run = _launch(5.0, frames=frames)
     mr.launches[0].kind, mr.launches[0].text = "home", "Back in left home at 5.0 s"
     mr.launches[0].seconds = 5.0
+    mr.launches[0].events = ["Hit M01 Drone Survey at 2.1 s", "Tipped over at 4.0 s"]
     mr.launches[1].kind, mr.launches[1].text = "not-run", "Not run"
     mr.clock = 5.0
     mr.tokens.lose("test")
@@ -262,6 +263,8 @@ def test_result_is_saved_in_results(tmp_path):
     assert saved["time_used"] == 5.0
     assert saved["launches"][0]["replay"] == "launch-1"
     assert saved["launches"][1]["replay"] is None
+    assert saved["launches"][0]["events"][1] == "Tipped over at 4.0 s"
+    assert saved["launches"][1]["events"] == []
     trace = json.loads((folder / "launch-1" / "trace.json").read_text(encoding="utf-8"))
     assert trace["frames"] == frames
     assert matchrun.list_results(tmp_path)[0]["folder"] == folder.name
