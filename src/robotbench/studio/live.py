@@ -222,6 +222,14 @@ def fit_text(robot_path: Path, attachments: tuple, root: Path) -> str:
         alias = f"att{k}"
         p = Path(file)
         p = (p if p.is_absolute() else Path(root) / p).resolve()
+        if not mounts:
+            # A start position that names no mount uses the attachment file's own.
+            from robotbench.studio.tdltext import mount_statements
+
+            try:
+                mounts = mount_statements(p.read_text(encoding="utf-8"))
+            except OSError:
+                mounts = []
         new_imports.append(f"  {alias}: {p.as_posix()}")
         statements.append(f"  - {{use: {alias}, as: {alias}}}")
         statements += [f"  - {re.sub(r'\bATT\b', alias, s)}" for s in mounts]

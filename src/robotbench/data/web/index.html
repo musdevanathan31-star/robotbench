@@ -126,19 +126,22 @@
       </aside>
       <div class="buildmain">
         <div class="toolbar" role="toolbar" aria-label="Build tools">
-          <label class="tb-file"><span class="sr">Editing</span><select id="file-picker" aria-label="File to edit"></select></label>
-          <button id="tb-undo" title="Ctrl+Z" disabled>Undo</button>
-          <button id="tb-redo" title="Ctrl+Y" disabled>Redo</button>
+          <label class="tb-file"><span class="sr">Editing</span><select id="file-picker" aria-label="Robot or attachment to build"></select></label>
+          <button id="tb-undo" class="tb-icon" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>&#8630;</button>
+          <button id="tb-redo" class="tb-icon" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>&#8631;</button>
+          <button id="tb-mount" hidden title="Join a hole on the attachment to a hole on the robot">Put on robot</button>
           <span class="spacer"></span>
-          <button id="tb-delete" class="danger" title="Delete" disabled>Delete part</button>
+          <button id="tb-delete" class="danger" title="Delete" disabled>Delete</button>
           <span class="menu">
             <button id="tb-more" aria-haspopup="true" aria-expanded="false">More &#9662;</button>
             <div id="tb-more-list" class="menu-list right" role="menu" hidden>
-              <button role="menuitem" id="tb-robot" aria-pressed="false" disabled>Show robot</button>
-              <button role="menuitem" id="tb-conn" aria-pressed="false" title="C">Show free connectors</button>
-              <button role="menuitem" id="tb-import">Import model file</button>
+              <button role="menuitem" id="tb-conn" aria-pressed="false" title="C">Show open holes</button>
+              <button role="menuitem" id="tb-unmount" hidden>Take it off the robot</button>
+              <button role="menuitem" id="tb-import">Copy a robot or attachment from a file</button>
+              <button role="menuitem" id="tb-text" aria-pressed="false">Show the model text (for coaches)</button>
             </div>
           </span>
+          <button id="tb-try" class="primary" title="Go to the Program tab and run from the start position">Try it on the field</button>
         </div>
         <div class="toolbar row2" id="tb-row2" role="toolbar" aria-label="Last connection" hidden>
           <span class="tb-label">Last connection</span>
@@ -155,6 +158,7 @@
         </div>
         <div class="viewslot" id="build-view">
           <div id="build-hint" class="build-hint" hidden></div>
+          <button id="tb-robot" class="view-toggle" aria-pressed="false" hidden title="Show the robot with the attachment on it">Show robot</button>
           <div id="pick-box" class="pick-box" hidden>
             <div class="pick-head"><span id="pick-title"></span><button id="pick-cancel" class="plain" title="Esc">Cancel</button></div>
             <div id="pick-canvas" class="pick-canvas"></div>
@@ -172,19 +176,19 @@
           <button role="tab" data-ptab="ports" aria-selected="false">Ports</button>
           <button role="tab" data-ptab="try" aria-selected="false">Try</button>
           <button role="tab" data-ptab="describe" aria-selected="false">Describe</button>
-          <button role="tab" data-ptab="text" aria-selected="false" id="ptab-text">Text</button>
+          <button role="tab" data-ptab="text" aria-selected="false" id="ptab-text" hidden>Text</button>
         </div>
         <div class="pbody" data-pbody="checks"><p id="checks-state" class="muted"></p><ul id="checks" class="rows" role="list"></ul></div>
         <div class="pbody" data-pbody="describe" hidden>
           <p id="describe-summary">Working out the summary.</p>
           <button id="describe-more" aria-expanded="false" aria-controls="describe-details">Details</button>
-          <pre id="describe-details" class="details" hidden></pre>
+          <ul id="describe-details" class="rows" role="list" hidden></ul>
         </div>
         <div class="pbody" data-pbody="ports" hidden>
           <div id="hub-ports" class="hub-ports" role="group" aria-label="Hub ports"></div>
-          <p id="ports-note" class="muted">Click a motor or sensor in the 3D view or in the list, then click a port letter.</p>
+          <p id="ports-note" class="muted">Click a motor or sensor in the list or on the model, then click a port letter.</p>
           <ul id="ports-problems" class="rows" role="list"></ul>
-          <h2>Devices</h2>
+          <h2>Motors and sensors</h2>
           <ul id="ports-devices" class="rows" role="list"></ul>
         </div>
         <div class="pbody" data-pbody="try" hidden>
@@ -510,15 +514,19 @@
     <tr><th>Drag the robot</th><td>Move its start position, in the Program tab when no run is on screen</td></tr>
     <tr><th>Ctrl+Z, Ctrl+Y</th><td>Undo, redo</td></tr>
     <tr><th>R, F, S</th><td>Rotate, flip or spin the last connection, when the 3D view has focus</td></tr>
-    <tr><th>C</th><td>Show every free connector</td></tr>
+    <tr><th>C</th><td>Show the open holes on the model</td></tr>
     <tr><th>T</th><td>Open the Try tab</td></tr>
     <tr><th>Delete</th><td>Delete the selected part</td></tr>
     <tr><th>Esc</th><td>Stop the run in the Program tab, or put the part back in the list in the Build tab</td></tr>
   </table>
   <h3>Adding a part</h3>
-  <p>Click a part in the list on the left. It shows in a box at the bottom left of the 3D view. Click one of its connectors there, then click a free connector on the model.</p>
-  <p>To put a pin or axle through holes already on the model, pick it from the list and click a hole on the model without picking a connector first. Holes that line up are found for you. Hold Shift to click the holes yourself, then press Enter.</p>
-  <p>The model text places the model again half a second after you stop typing. Every change is saved to the project folder, and there's no Save button.</p>
+  <p>Click a part in the list on the left. It shows in a box at the bottom left of the 3D view with its end hole picked. Click the hole on your model where that hole goes. To join the part by another hole or peg, click it in the box first.</p>
+  <p>To put a pin or axle through holes already on the model, pick it from the list and click a hole on the model. Holes that line up are found for you. Hold Shift to click the holes yourself, then press Enter.</p>
+  <p>If the new part goes through another part, press &#9654; next to Fit to try another way it fits.</p>
+  <h3>Attachments</h3>
+  <p>An attachment shows on the robot. Click Put on robot, click a hole or peg on the attachment, then click the hole on the robot where it goes. The Program tab puts the attachment on the robot the same way. Join two holes so it doesn't swing.</p>
+  <p>Try it on the field goes to the Program tab and runs the program from the start position that uses the attachment.</p>
+  <p>Every change is saved to the project folder, and there's no Save button.</p>
   <button id="help-close">Close help</button>
 </aside>
 

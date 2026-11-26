@@ -37,6 +37,7 @@ import numpy as np
 
 from robotbench.parts import connectors as cn
 from robotbench.studio import tdltext
+from robotbench.studio.buildinfo import overlapping
 from robotbench.tdl.assemble import JOINTS
 from robotbench.tdl.parse import parse_text
 
@@ -131,10 +132,13 @@ def default_with(kinds: list[str]) -> str:
 class Builder:
     """Builder state for one model file: its text, the edit history and the last connection."""
 
-    def __init__(self, text: str, place: Callable[[str], object], catalog):
+    def __init__(self, text: str, place: Callable[[str], object], catalog,
+                 avoid_overlaps: bool = True):
         self.text = text
         self.place = place
         self.catalog = catalog
+        # A new part starts on the first way it fits that doesn't go through another part.
+        self.avoid_overlaps = avoid_overlaps
         self.history = [text]
         self.pos = 0
         self.last: LastConnection | None = None
@@ -332,6 +336,14 @@ class Builder:
             self.last = None
             return self._fail(self._explain(bad[0]), _diag(bad[0]))
         self.last = last
+        if axes and self.avoid_overlaps and overlapping(self.placed(text).assembly, {pid}, limit=1):
+            # Start on the first way it fits that doesn't go through another part.
+            for f in self._fits(last, text):
+                cand = self._with_opts(text, last, f.opts)
+                if not overlapping(self.placed(cand).assembly, {pid}, limit=1):
+                    last.opts = {k: v for k, v in f.opts.items() if v not in ("+", 0)}
+                    text = cand
+                    break
         return self._done(text, part=pid)
 
     def _statement(self, new_ref, c_new, target, t_conn, at):
@@ -712,6 +724,135 @@ class Builder:
         self.last = None
         return self._done(text)
 
+    # --- an attachment on the robot ----------------------------------------------------------
+
+    def put_on_robot(
+        self,
+        conn: str,
+        target: str,
+        part: str | None = None,
+        color: str | None = None,
+        mounted: Callable | None = None,
+    ) -> Outcome:
+        """Hook this attachment onto the robot: its connector ``conn`` ("id.connector") onto
+        the robot's connector ``target`` (a reference in the robot file). With ``part``, the
+        file is empty and ``conn`` is a connector of that part, which is added first.
+
+        ``mounted(text, statements)`` places the robot with the attachment ``text`` mounted
+        by those statements, the attachment named ``att1``. The new hookup is added to the
+        file's ``mount:`` list, or replaces the list when the two don't fit together. Of the
+        sides and angles that fit, the first that keeps the attachment out of the robot is
+        used. The anchor's ``place`` pose is set to where the attachment ends up, so the file
+        stays in the robot's coordinates."""
+        if mounted is None:
+            return self._fail("The robot isn't loaded yet. Try again in a moment.")
+        text = self.text
+        if part:
+            doc = self.document()
+            if doc.parts:
+                return self._fail("The attachment already has parts. Click a hole on it first.")
+            if self._part_def(part) is None:
+                return self._fail(f"There's no part named '{part}'.")
+            pid = self._new_id(doc, part)
+            try:
+                text = tdltext.add_part(text, pid, part, color)
+            except tdltext.TextError as e:
+                return self._fail(str(e))
+            conn = f"{pid}.{conn}"
+        doc = self.document(text)
+        apid, _, cname = conn.partition(".")
+        if apid not in doc.parts or not cname:
+            return self._fail("Click a hole or peg on the attachment first.")
+        anchor = doc.anchor or next(iter(doc.parts))
+        # The anchor's place pose would hold the attachment still, and a hookup somewhere
+        # else could never close. The hookups alone place it while they're tried.
+        free = text
+        for st in doc.statements:
+            if st.kind == "place" and str(st.data.get("place")) == anchor and st.line:
+                free = tdltext.remove_item(text, st.line)
+                break
+        base = mounted(free, []).assembly
+        a_inst = base.instances.get(f"att1/{apid}")
+        c_att = a_inst.part.connector(cname) if a_inst is not None else None
+        hit = self._resolve(base, target)
+        if c_att is None or hit is None or target.startswith("att1/"):
+            return self._fail("Click a hole or peg on the robot.")
+        port = {str(v): str(k) for k, v in doc.ports.items()}.get(conn)
+        ref = f"ATT.{port}" if port else f"ATT/{conn}"
+        stmt, axes = self._statement(ref, c_att, target, hit[1], None)
+        if stmt is None:
+            return self._fail(axes)
+        errors = _errors(base)
+        ours = {i for i in base.instances if i.startswith("att1/")}
+        old = tdltext.mount_statements(text)
+        sides = ("+", "-") if "side" in axes else ("+",)
+        angles = ANGLES if "angle" in axes else (0,)
+        spins = ANGLES if "spin" in axes else (0,)
+        options = [
+            _opts_stmt(stmt, {"side": s, "angle": a, "spin": p})
+            for s, a, p in itertools.product(sides, angles, spins)
+        ]
+        groups = [([], options)]
+        if old and self._lines_up(mounted(free, old).assembly, f"att1/{apid}", cname, target):
+            # The hole is where the hookups there already put it: keep them and add this one.
+            # A loop that can't close takes the solver seconds, so only a hole that lines up
+            # is tried with them, and the solver finds the angle.
+            groups.insert(0, (old, [_opts_stmt(stmt, {"side": s}) for s in sides]))
+        best = None
+        for keep, opts in groups:
+            for st in opts:
+                stmts = keep + [tdltext.format_statement(st)]
+                res = mounted(free, stmts)
+                if _new_errors(errors, res.assembly):
+                    continue
+                hits = len(overlapping(res.assembly, ours, limit=3))
+                if best is None or hits < best[0]:
+                    best = (hits, stmts, res, keep)
+                if hits == 0:
+                    break
+            if best is not None:
+                break
+        if best is None:
+            return self._fail("The attachment can't go on there. Try another hole on the robot.")
+        _hits, stmts, res, keep = best
+        inst = res.assembly.instances.get(f"att1/{anchor}")
+        if inst is not None and inst.matrix is not None:
+            text = tdltext.set_place(text, anchor, matrix_pose(inst.matrix))
+        text = tdltext.set_mount(text, stmts)
+        self.last = None
+        message = "It's on the robot. The Program tab puts it on the robot this way."
+        if old and not keep:
+            message = "It's on the robot. The old hookup didn't fit with this one, so it's gone."
+        if len(stmts) == 1 and c_att.kind != cn.AXLE and hit[1].kind != cn.AXLE:
+            message += " To hold it steady, press Put on robot again and join a second hole."
+        return self._done(text, message, part=apid)
+
+    def _lines_up(self, asm, att: str, cname: str, target: str) -> bool:
+        """Whether the attachment's connector sits on the robot's connector's axis, within
+        about a stud along it, where the hookups already made put the attachment."""
+        inst = asm.instances.get(att)
+        hit = self._resolve(asm, target)
+        if inst is None or inst.matrix is None or hit is None:
+            return False
+        c = inst.part.connector(cname)
+        if c is None:
+            return False
+        a = inst.matrix @ c.frame()
+        b = hit[0].matrix @ hit[1].frame()
+        axis = b[:3, 2]
+        if abs(float(a[:3, 2] @ axis)) < 0.99:
+            return False
+        d = a[:3, 3] - b[:3, 3]
+        along = float(d @ axis)
+        return float(np.linalg.norm(d - along * axis)) < 2.0 and abs(along) <= cn.STUD * 1.3
+
+    def take_off_robot(self) -> Outcome:
+        """Remove the attachment's ``mount:`` list."""
+        if not tdltext.mount_statements(self.text):
+            return self._fail("The attachment isn't on the robot.")
+        self.last = None
+        return self._done(tdltext.set_mount(self.text, []), "It's off the robot.")
+
     # --- deleting --------------------------------------------------------------------------
 
     def held_by(self, pid: str) -> list[str]:
@@ -839,6 +980,27 @@ class Builder:
 
     def _explain(self, d) -> str:
         return d.message + (f" {d.fix}" if d.fix else "")
+
+
+def matrix_pose(m: np.ndarray) -> dict:
+    """A ``place`` pose ({pos: studs, rot: degrees}) for an LDraw matrix, the inverse of
+    ``tdl.assemble._euler``: rotation = Rz @ Ry @ Rx."""
+    r = np.asarray(m, float)[:3, :3]
+    ry = math.asin(max(-1.0, min(1.0, -r[2, 0])))
+    if abs(math.cos(ry)) > 1e-6:
+        rx = math.atan2(r[2, 1], r[2, 2])
+        rz = math.atan2(r[1, 0], r[0, 0])
+    else:  # straight up or down: only rx + rz or rx - rz is known
+        rx = 0.0
+        rz = math.atan2(-r[0, 1], r[1, 1])
+
+    def tidy(v: float, digits: int) -> float:
+        v = round(v, digits)
+        return 0.0 if v == 0 else v
+
+    rot = [tidy(math.degrees(a), 3) for a in (rx, ry, rz)]
+    pos = [tidy(float(v) / cn.STUD, 3) for v in np.asarray(m, float)[:3, 3]]
+    return {"pos": pos, "rot": rot}
 
 
 def _mentions(data, ids: set[str]) -> bool:

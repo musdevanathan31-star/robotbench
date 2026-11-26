@@ -58,6 +58,51 @@ def test_electronics_block():
     assert out.endswith("electronics:\n  ports:\n    A: m\n")
 
 
+def test_mount_block_and_place_pose():
+    from robotbench.studio import tdltext
+    from robotbench.tdl.parse import parse_text
+
+    text = "tdl: 0.1\nname: Hook\n\nparts:\n  hook: {part: beam-9}\n\nconnect:\n  - {insert: a.b, into: c.d}\n"
+    out = tdltext.set_mount(text, ["{insert: ATT/hook.hole[1], into: left/rear_beam.hole[6]}"])
+    assert tdltext.mount_statements(out) == ["{insert: ATT/hook.hole[1], into: left/rear_beam.hole[6]}"]
+    # The parser accepts the block and ignores it for placement.
+    doc, diags = parse_text(out)
+    assert not [d for d in diags if d.severity == "error"] and len(doc.statements) == 1
+    out2 = tdltext.set_mount(out, ["{insert: x, into: y}", {"join": ["r.hole[1]", "ATT/hook.hole[2]"]}])
+    assert tdltext.mount_statements(out2) == ["{insert: x, into: y}", "{join: [r.hole[1], ATT/hook.hole[2]]}"]
+    assert out2.count("mount:") == 1
+    assert tdltext.set_mount(out2, []).strip() == text.strip()
+    placed = tdltext.set_place(text, "hook", {"pos": [5, -4, -11], "rot": [0, 90, 0]})
+    assert parse_text(placed)[0].statements[0].data == {"place": "hook", "pose": {"pos": [5, -4, -11], "rot": [0, 90, 0]}}
+    again = tdltext.set_place(placed, "hook", {"pos": [1, 2, 3], "rot": [0, 0, 0]})
+    assert again.count("place: hook") == 1 and "pos: [1, 2, 3]" in again
+
+
+def test_matrix_pose_inverts_the_place_rotation():
+    from robotbench.studio.builder import matrix_pose
+    from robotbench.tdl.assemble import _euler
+
+    for rot in ([0, 90, 0], [0, -90, -180], [30, 45, 60], [90, 0, 90], [0, 90, 45]):
+        m = np.eye(4)
+        m[:3, :3] = _euler(np.array(rot, float))
+        m[:3, 3] = [100, -80, -220]
+        pose = matrix_pose(m)
+        assert pose["pos"] == [5, -4, -11]
+        assert np.allclose(_euler(np.array(pose["rot"])), m[:3, :3], atol=1e-6), (rot, pose)
+
+
+def test_short_labels_use_the_words_students_use():
+    from robotbench.studio.buildinfo import short_label
+
+    assert short_label("beam-9") == "Beam 9"
+    assert short_label("frame-5x7") == "Frame 5x7"
+    assert short_label("spike-hub") == "SPIKE hub"
+    assert short_label("spike-large-motor") == "Large motor"
+    assert short_label("pin-3-friction") == "Long pin"
+    assert short_label("beam-L-3x5") == "L-beam 3x5"
+    assert short_label("beam-thin-5") == "Thin beam 5"
+
+
 def test_typing_groups_undo_steps():
     from robotbench.studio.builder import Builder
 
@@ -175,7 +220,9 @@ def test_compact_base_built_in_the_builder_places_like_the_example(cat, place):
     from robotbench.studio.builder import Builder
     from robotbench.tdl.parse import parse_text
 
-    b = build_compact_base(Builder(EMPTY, place, cat))
+    # The replay is the student's actions with the plain first fit of each part, so the
+    # builder doesn't skip fits that go through other parts here.
+    b = build_compact_base(Builder(EMPTY, place, cat, avoid_overlaps=False))
     got = place(b.text).assembly
     want = place(SIMPLE.read_text()).assembly
     assert not [d for d in got.diagnostics if d.severity == "error"], b.text
@@ -249,6 +296,142 @@ def test_ports_move_and_replace(cat, place):
     assert b.document().electronics["ports"] == {"B": "sensor", "D": "motor_left"}
     assert not b.set_port("G", "sensor").ok
     assert not b.set_port("A", "frame").ok
+
+
+def test_a_new_part_starts_on_a_fit_that_goes_through_nothing(cat, place):
+    from robotbench.studio import buildinfo
+    from robotbench.studio.builder import Builder
+
+    # A beam on an inner hole of a frame lying flat goes through the frame on the plain fit.
+    plain = Builder(EMPTY, place, cat, avoid_overlaps=False)
+    plain.add_first("frame-5x7", pid="frame")
+    assert plain.connect("beam-9", "hole[1]", "frame.hole[7]", pid="beam").ok
+    assert buildinfo.overlapping(plain.placed().assembly, {"beam"})
+    b = Builder(EMPTY, place, cat)
+    b.add_first("frame-5x7", pid="frame")
+    assert b.connect("beam-9", "hole[1]", "frame.hole[7]", pid="beam").ok
+    asm = b.placed().assembly
+    assert not buildinfo.overlapping(asm, {"beam"})
+    assert b.fits()["n"] > 1
+    rows = buildinfo.checks(plain.placed().assembly)
+    assert any(r["message"] == "Beam 9 goes through Frame 5x7." for r in rows), rows
+
+
+ADB = EXAMPLES / "spike" / "advanced-driving-base"
+
+
+def _session(cat, tmp_path):
+    """A project with the Advanced Driving Base as its robot, and a session stand-in that
+    BuildTools can use."""
+    import shutil
+    from types import SimpleNamespace
+
+    from robotbench.studio import project
+    from robotbench.studio.meshes import MeshStore
+
+    root = tmp_path / "proj"
+    for f in ("attachments", "programs"):
+        (root / f).mkdir(parents=True)
+    for p in ADB.glob("*.tdl.yaml"):
+        shutil.copy2(p, root / p.name)
+    (root / "project.yaml").write_text("project: '0.1'\nname: Test\n", encoding="utf-8")
+    proj = project.Project(root.resolve(), "Test", {"last": {"start_position": "B"}})
+    return SimpleNamespace(
+        project=proj, catalog=cat, meshes=MeshStore(cat, tmp_path / "meshes"),
+        read=lambda rel: proj.path(rel).read_text(encoding="utf-8"), file="robot.tdl.yaml",
+    )
+
+
+def test_put_an_attachment_on_the_robot(cat, tmp_path):
+    from robotbench.studio import buildinfo, live, tdltext
+    from robotbench.studio.buildsession import BuildTools
+    from robotbench.studio.scene import place_text
+
+    s = _session(cat, tmp_path)
+    rel = "attachments/hook.tdl.yaml"
+    assert s.project.robot.exists()
+    s.project.path(rel).write_text(EMPTY.replace("Test", "Hook"), encoding="utf-8")
+    tools = BuildTools(s)
+    b = tools.builder(rel)
+    robot = place_text(s.read("robot.tdl.yaml"), s.project.robot, cat, s.meshes).assembly
+    holes = {c["ref"] for c in buildinfo.free_connectors(robot, True)}
+    # The robot's holes include those of its imported files: the brace beam on the right side.
+    assert {"left/rear_beam.hole[6]", "left/rear_beam.hole[7]"} <= holes
+
+    mounted, tmp = tools.mounted_placer(rel)
+    out = b.put_on_robot("hole[1]", "left/rear_beam.hole[6]", part="beam-5", mounted=mounted)
+    assert out.ok, out.message
+    first = tdltext.mount_statements(out.text)
+    assert first == ["{join: [left/rear_beam.hole[6], ATT/beam_5.hole[1]]}"]
+    assert "press Put on robot again" in out.message
+    out = b.put_on_robot("beam_5.hole[2]", "left/rear_beam.hole[7]", mounted=mounted)
+    assert out.ok, out.message
+    assert len(tdltext.mount_statements(out.text)) == 2 and "old hookup" not in out.message
+    # One that doesn't fit with the hookups there replaces them.
+    far = b.put_on_robot("beam_5.hole[3]", "right/brace_beam.hole[6]", mounted=mounted)
+    assert far.ok and "old hookup" in far.message and len(tdltext.mount_statements(far.text)) == 1
+    out = b.undo()
+    first = first[0]
+    tmp.unlink(missing_ok=True)
+    s.project.path(rel).write_text(out.text, encoding="utf-8")
+
+    # A start position that names no mount uses the file's, and the attachment sits where
+    # its file's place pose puts it.
+    text = live.fit_text(s.project.robot, ((rel, ()),), s.project.root)
+    assert first.replace("ATT", "att1") in text
+    both = place_text(text, s.project.robot, cat, s.meshes).assembly
+    alone = place_text(out.text, s.project.path(rel), cat, s.meshes).assembly
+    assert not [d for d in both.diagnostics if d.severity == "error"]
+    assert np.allclose(both.instances["att1/beam_5"].matrix, alone.instances["beam_5"].matrix, atol=1e-3)
+    # A position's own mount wins.
+    own = live.fit_text(s.project.robot, ((rel, ("{insert: x, into: y}",)),), s.project.root)
+    assert "att1/beam_5.hole[1]" not in own
+
+    out = b.take_off_robot()
+    assert out.ok and not tdltext.mount_statements(out.text)
+    assert not b.take_off_robot().ok
+
+
+def test_try_on_field_picks_a_start_position(cat, tmp_path):
+    from robotbench.studio import project
+    from robotbench.studio.buildsession import BuildTools
+
+    s = _session(cat, tmp_path)
+    root = s.project.root
+    project.write_positions(root, [
+        {"name": "A", "area": "launch-left", "x": 0, "y": 0, "heading": 0, "program": "a.py",
+         "attachments": [{"file": "attachments/one.tdl.yaml"}]},
+        {"name": "B", "area": "launch-left", "x": 0, "y": 0, "heading": 0,
+         "attachments": [{"file": "attachments/two.tdl.yaml", "mount": ["{insert: ATT.p, into: q}"]}]},
+        {"name": "C", "area": "launch-left", "x": 0, "y": 0, "heading": 0,
+         "attachments": [{"file": "attachments/one.tdl.yaml"}]},
+    ])
+    tools = BuildTools(s)
+    # The robot: the Program tab's position (here the one saved in project.yaml).
+    assert tools.field_plan("robot.tdl.yaml")["position"] == "B"
+    # An attachment: the first position that uses it, or the Program tab's when it does.
+    plan = tools.field_plan("attachments/one.tdl.yaml")
+    assert plan["position"] == "A" and plan["program"] == "a.py"
+    s.program_tab = type("T", (), {"position": "C"})()
+    assert tools.field_plan("attachments/one.tdl.yaml")["position"] == "C"
+    # No position uses it: the student picks one, and it replaces that position's attachments.
+    plan = tools.field_plan("attachments/three.tdl.yaml")
+    assert plan["position"] is None and [c["name"] for c in plan["choices"]] == ["A", "B", "C"]
+    assert plan["choices"][1]["uses"] == ["two"]
+    assert tools.use_at_position("attachments/three.tdl.yaml", "B") is None
+    rows = {p["name"]: p for p in project.read_positions(root)}
+    assert rows["B"]["attachments"] == [{"file": "attachments/three.tdl.yaml"}]
+    assert tools.field_plan("attachments/three.tdl.yaml")["position"] == "B"
+    assert tools.use_at_position("attachments/three.tdl.yaml", "Z")
+
+
+def test_device_names_say_where_and_what(cat, place):
+    from robotbench.studio import buildinfo
+
+    names = buildinfo.device_names(place(SIMPLE.read_text()).assembly)
+    # The compact base drives along -Z, with the color sensor at the front.
+    assert names == {"motor_left": "left wheel motor", "motor_right": "right wheel motor",
+                     "sensor": "front color sensor"}, names
 
 
 # --- server messages -------------------------------------------------------------------------
@@ -328,7 +511,9 @@ def test_build_messages(server):
         ws.send_json({"type": "build", "op": "describe"})
         desc = _until(ws, {"build_describe"})["describe"]
         assert desc["summary"].startswith("1 arm motor"), desc
-        assert any(line.startswith("BOM:") for line in desc["details"])
+        assert desc["details"][0].endswith("parts.")
+        assert any("not plugged in" in line for line in desc["details"]), desc
+        assert info["devices"][0]["label"].endswith("motor")
 
         ws.send_json({"type": "build", "op": "act", "action": "set_port",
                       "args": {"letter": "A", "device": "motor"}})

@@ -15,14 +15,16 @@ import re
 import threading
 from pathlib import Path
 
-from robotbench.studio import buildinfo
+from robotbench.studio import buildinfo, tdltext
 from robotbench.studio.builder import Builder
 from robotbench.studio.scene import place_text
 
 ACTIONS = {
     "add_first", "connect", "pin", "rotate", "flip", "spin", "fit", "set_with",
-    "delete_part", "set_port", "undo", "redo", "import_model",
+    "delete_part", "set_port", "undo", "redo", "import_model", "put_on_robot",
+    "take_off_robot",
 }
+ROBOT_ACTIONS = {"put_on_robot", "take_off_robot"}  # attachment files only
 ATTACHMENT = """tdl: 0.1
 name: {name}
 
@@ -144,6 +146,22 @@ class BuildTools:
             await self.import_from_library(client, str(msg.get("key", "")))
         elif op == "add_attachment":
             await self.add_attachment(client, str(msg.get("key", "")))
+        elif op == "field_plan":
+            await client.send(self.field_plan(str(msg.get("file") or self.s.file)))
+        elif op == "use_at_position":
+            from robotbench.studio import project as projects
+
+            rel = str(msg.get("file") or self.s.file)
+            problem = await asyncio.to_thread(self.use_at_position, rel, str(msg.get("name", "")))
+            if problem:
+                await client.send({"type": "field_plan", "file": rel, "position": None,
+                                   "choices": [], "message": problem})
+                return
+            tab = getattr(self.s, "program_tab", None)
+            await client.send({"type": "positions",
+                               "positions": projects.read_positions(self.s.project.root),
+                               "position": tab.position if tab is not None else None})
+            await client.send(self.field_plan(rel))
 
     async def import_from_library(self, client, key: str) -> None:
         src = library_source(key)
@@ -211,19 +229,33 @@ class BuildTools:
             await client.send({"type": "act_result", "ok": False,
                                "message": f"Unknown action '{action}'."})
             return
+        if action in ROBOT_ACTIONS and not rel.startswith("attachments/"):
+            await client.send({"type": "act_result", "action": action, "ok": False,
+                               "message": "Open an attachment to put it on the robot."})
+            return
         b = self.builder(rel)
         disk = self.s.read(rel)
         if disk != b.text:
             b.typed(disk)
         fn = getattr(b, action)
+        kwargs = _args(action, args)
+        tmp = None
+        if action == "put_on_robot":
+            kwargs["mounted"], tmp = self.mounted_placer(rel)
         try:
-            out = await asyncio.to_thread(fn, **_args(action, args))
+            out = await asyncio.to_thread(fn, **kwargs)
         except TypeError as e:
-            await client.send({"type": "act_result", "ok": False, "message": f"Bad request: {e}"})
+            await client.send({"type": "act_result", "action": action, "ok": False,
+                               "message": f"Bad request: {e}"})
             return
         except Exception as e:  # a bug in an action must not stop the session
-            await client.send({"type": "act_result", "ok": False, "message": f"That didn't work: {e}"})
+            await client.send({"type": "act_result", "action": action, "ok": False,
+                               "message": f"That didn't work: {e}"})
             return
+        finally:
+            if tmp is not None:
+                with contextlib.suppress(OSError):
+                    tmp.unlink()
         if out.changed:
             ok = await self.write(client, rel, out.text)
             if not ok:
@@ -248,6 +280,33 @@ class BuildTools:
         )
         if out.changed and b.last is not None and b.last.axes and b.last.fits is None:
             self.spawn(self._send_fits(client, b))
+
+    def mounted_placer(self, rel: str):
+        """A function that places the robot with the attachment ``rel`` mounted, from the
+        attachment's text and mount statements (``Builder.put_on_robot``), and the scratch
+        file it writes the text to. The scratch file sits next to the attachment, so the
+        attachment's own imports resolve, and its name doesn't end in .tdl.yaml, so the
+        project doesn't list it."""
+        from robotbench.studio import live
+
+        robot = self.s.project.robot
+        root = self.s.project.root
+        path = self.s.project.path(rel)
+        tmp = path.with_name(f".{path.name}.mounting")
+        cat, meshes = self.s.catalog, self.s.meshes
+        cache: dict[str, object] = {}
+
+        def mounted(text: str, statements: list[str]):
+            body = tdltext.set_mount(text, [])
+            if not tmp.exists() or tmp.read_text(encoding="utf-8") != body:
+                tmp.write_text(body, encoding="utf-8")
+            full = live.fit_text(robot, ((str(tmp), tuple(statements)),), root)
+            key = body + "\0" + full
+            if key not in cache:
+                cache[key] = place_text(full, robot, cat, meshes)
+            return cache[key]
+
+        return mounted, tmp
 
     async def _send_fits(self, client, b: Builder) -> None:
         with contextlib.suppress(Exception):
@@ -313,6 +372,9 @@ class BuildTools:
         b = self.builder(rel)
         checks = buildinfo.placement_rows(asm)
         devices = b.devices()
+        labels = buildinfo.device_names(asm)
+        for d in devices:
+            d["label"] = labels.get(d["id"]) or buildinfo.short_label(d["part"]).lower()
         motors = [d for d in devices if d["kind"] == "motor"]
         problems = []
         if len(motors) > 4:
@@ -325,6 +387,7 @@ class BuildTools:
             "history": {"undo": b.can_undo(), "redo": b.can_redo()},
             "fits": _quick_fits(b),
             "empty": not asm.instances,
+            "mounted": bool(tdltext.mount_statements(b.text)),
             "used": sorted({i.part.name for i in asm.instances.values() if not i.auto}),
             "names": {i.id: buildinfo.part_name(i) for i in asm.instances.values()},
         }
@@ -360,7 +423,7 @@ class BuildTools:
             return
         if motor not in run.motor_ids:
             await client.send({"type": "try_state", "running": None,
-                               "message": f"'{motor}' isn't a motor in this model."})
+                               "message": "That isn't a motor in this model."})
             return
         if not await asyncio.to_thread(run.can_turn, motor):
             await client.send({"type": "try_state", "running": None, "locked": motor,
@@ -415,7 +478,8 @@ class BuildTools:
         await self.s.open_file(rel)
 
     async def ghost(self, client, rel: str) -> None:
-        """The robot as a gray model behind an attachment."""
+        """The robot drawn lighter behind an attachment, and the robot's holes and pegs an
+        attachment can hook onto."""
         try:
             path = self.s.project.path(rel)
             text = self.s.read(rel)
@@ -423,7 +487,65 @@ class BuildTools:
             await client.send({"type": "ghost", "instances": [], "message": str(e)})
             return
         res = await asyncio.to_thread(place_text, text, path, self.s.catalog, self.s.meshes)
-        await client.send({"type": "ghost", "file": rel, "instances": res.instances})
+        conns = []
+        if res.assembly is not None:
+            conns = await asyncio.to_thread(buildinfo.free_connectors, res.assembly, True)
+        await client.send({"type": "ghost", "file": rel, "instances": res.instances,
+                           "connectors": conns})
+
+    # --- trying an attachment on the field --------------------------------------------------
+
+    def field_plan(self, rel: str) -> dict:
+        """The start position "Try it on the field" runs from, for the file ``rel``.
+
+        For the robot, the Program tab's start position. For an attachment, that position
+        when it uses the attachment, else the first position that does. When none does,
+        ``position`` is None and ``choices`` lists the positions the student can pick, each
+        with the attachments it uses now."""
+        from robotbench.studio import project as projects
+
+        rows = projects.read_positions(self.s.project.root)
+        tab = getattr(self.s, "program_tab", None)
+        current = tab.position if tab is not None else None
+        if current is None:
+            current = ((self.s.project.settings or {}).get("last") or {}).get("start_position")
+        by = {p["name"]: p for p in rows}
+        out = {"type": "field_plan", "file": rel, "position": None, "program": None,
+               "choices": []}
+        if not rel.startswith("attachments/"):
+            if current in by:
+                out["position"] = current
+                out["program"] = by[current].get("program")
+            return out
+        using = [p for p in rows if rel in _files_of(p)]
+        pick = by.get(current) if current in by and by[current] in using else None
+        pick = pick or (using[0] if using else None)
+        if pick is not None:
+            out["position"] = pick["name"]
+            out["program"] = pick.get("program")
+            return out
+        root = self.s.project.root
+        for p in rows:
+            names = [_attachment_label(f, root) for f in _files_of(p)]
+            out["choices"].append({"name": p["name"], "uses": names,
+                                   "current": p["name"] == current})
+        return out
+
+    def use_at_position(self, rel: str, name: str) -> str | None:
+        """Make the start position ``name`` use the attachment ``rel`` in place of the
+        attachments it had. Returns a message for the student on a problem."""
+        from robotbench.studio import project as projects
+
+        if not rel.startswith("attachments/"):
+            return "Open an attachment first."
+        root = self.s.project.root
+        rows = projects.read_positions(root)
+        pos = next((p for p in rows if p["name"] == name), None)
+        if pos is None:
+            return f"There's no start position called {name}."
+        pos["attachments"] = [{"file": rel}]
+        projects.write_positions(root, rows)
+        return None
 
 
 def library_items(kind: str) -> list[dict]:
@@ -481,6 +603,25 @@ def copy_model(src: Path, dest_dir: Path) -> Path:
     return dest_dir / src.name
 
 
+def _files_of(pos: dict) -> list[str]:
+    out = []
+    for a in pos.get("attachments") or []:
+        f = a.get("file") if isinstance(a, dict) else a
+        if f:
+            out.append(str(f))
+    return out
+
+
+def _attachment_label(rel: str, root: Path) -> str:
+    """The attachment's name: from its file's ``name:``, else 'm01 drone survey' from
+    'attachments/m01-drone-survey.tdl.yaml'."""
+    with contextlib.suppress(OSError):
+        name = _model_name(root / rel)
+        if name:
+            return name
+    return Path(rel).name.removesuffix(".tdl.yaml").replace("-", " ")
+
+
 def _model_name(path: Path) -> str:
     for line in path.read_text(encoding="utf-8").splitlines()[:5]:
         if line.startswith("name:"):
@@ -498,6 +639,7 @@ def _args(action: str, args: dict) -> dict:
         "delete_part": ("pid", "confirm"),
         "set_port": ("letter", "device"),
         "import_model": ("path", "name"),
+        "put_on_robot": ("conn", "target", "part", "color"),
     }.get(action, ())
     return {k: v for k, v in args.items() if k in allowed}
 
@@ -513,7 +655,9 @@ def _quick_fits(b: Builder) -> dict:
 
 
 def _motor_words(tools: BuildTools, motor: str) -> str:
-    for d in tools.builder(tools.s.file).devices():
+    b = tools.builder(tools.s.file)
+    for d in b.devices():
         if d["id"] == motor and d["port"]:
             return f"The motor on port {d['port']}"
-    return f"The motor '{motor}'"
+    name = buildinfo.device_names(b.placed().assembly).get(motor)
+    return f"The {name}" if name else "That motor"
