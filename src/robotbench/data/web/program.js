@@ -65,6 +65,7 @@ function setup() {
   // The start position's attachment files. Going to the Build tab opens the first one, once
   // for each attachment, so the student's own pick in Build stays until the start changes.
   let startFiles = [], openedForStart = null;
+  let replayBlocks = false, wsView = null; // a replay's block program, shown read-only
   let ranOnce = false; // the first-steps line under "No score yet" goes once a run starts
   let moving = false; // "Move robot" is on: flat top view, rulers, the turn handle
   const fv = S.fieldView;
@@ -479,6 +480,14 @@ function setup() {
   function layoutEditors() {
     const kind = prog ? prog.kind : null;
     const showPy = $("pg-show-python").getAttribute("aria-pressed") === "true";
+    $("pg-blockly-view").hidden = !replayBlocks;
+    if (replayBlocks) {
+      for (const id of ["pg-empty", "pg-blockly", "pg-python", "pg-python-view"]) $(id).hidden = true;
+      $("pg-back").hidden = false;
+      if (wsView) Blockly.svgResize(wsView);
+      updateButtons();
+      return;
+    }
     $("pg-empty").hidden = !!prog;
     $("pg-blockly").hidden = kind !== "blocks" || showPy;
     $("pg-python").hidden = kind !== "python";
@@ -493,6 +502,7 @@ function setup() {
   }
 
   async function showProgram(msg) {
+    replayBlocks = false;
     prog = { name: msg.name, kind: msg.kind };
     storeSet(key("last"), msg.name);
     $("pg-show-python").setAttribute("aria-pressed", "false");
@@ -556,6 +566,7 @@ function setup() {
   $("pg-back").onclick = () => {
     if ($("pg-back").textContent !== "Back to blocks") {
       // Leaving a replay's program: show the student's own program again.
+      replayBlocks = false;
       $("pg-back").textContent = "Back to blocks";
       $("pg-show-python").setAttribute("aria-pressed", "false");
       layoutEditors();
@@ -1435,6 +1446,13 @@ function setup() {
     if (!run || run.id !== msg.run) beginRun(msg.run);
     run.started = true;
     run.replay = msg.replay || null;
+    if (!msg.replay && replayBlocks) {
+      // A new run uses the student's own program, so the editor shows it again.
+      replayBlocks = false;
+      $("pg-back").textContent = "Back to blocks";
+      $("pg-show-python").setAttribute("aria-pressed", "false");
+      layoutEditors();
+    }
     run.instances = msg.instances;
     devices = msg.devices || devices;
     run.seconds = msg.settings.seconds;
@@ -2035,18 +2053,37 @@ function setup() {
     if (!m.missions.length) $("score-missions").innerHTML = "<li>No missions scored in this launch.</li>";
   }
   // The program as it ran in a replay, shown read-only so the student's own program is safe.
+  async function showReplayBlocks(workspace) {
+    await makeBlockly();
+    replayBlocks = true;
+    $("pg-blockly-view").hidden = false;
+    if (!wsView) {
+      wsView = Blockly.inject("pg-blockly-view", {
+        readOnly: true, zoom: { controls: true, startScale: innerWidth < 1200 ? 0.7 : 0.8 },
+        move: { scrollbars: true, drag: true, wheel: true },
+        media: "https://unpkg.com/blockly@10.4.3/media/",
+      });
+    }
+    wsView.clear();
+    Blockly.serialization.workspaces.load(workspace, wsView);
+    layoutEditors();
+  }
+
   function showReplaySource(src) {
     if (!src) {
       setFieldMsg("This saved run doesn't have its program, so the program shown is the one you have now.");
       return;
     }
+    $("pg-back").textContent = "My program";
+    $("pg-back").title = "Back to my program";
+    if (src.kind !== "python") {
+      // A block program shows as blocks that can't be changed, as it was when it ran.
+      showReplayBlocks(src.workspace || {});
+      return;
+    }
     makePython();
     $("pg-show-python").setAttribute("aria-pressed", "true");
-    if (src.kind === "python") cmView.setValue(src.text || "");
-    else {
-      cmView.setValue("Getting the blocks of the run");
-      send({ type: "program_python", workspace: src.workspace || {} });
-    }
+    cmView.setValue(src.text || "");
     $("pg-empty").hidden = true;
     $("pg-blockly").hidden = true;
     $("pg-python").hidden = true;
