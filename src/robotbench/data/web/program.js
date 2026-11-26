@@ -197,7 +197,7 @@ function setup() {
   }
 
   function onTab(name) {
-    if (name === "build" && active && startFiles.length && openedForStart !== startFiles[0]) {
+    if (name === "build" && startFiles.length && openedForStart !== startFiles[0]) {
       openedForStart = startFiles[0];
       if (S.file && S.file() !== startFiles[0]) send({ type: "open_file", file: startFiles[0] });
     }
@@ -891,6 +891,7 @@ function setup() {
     bar.classList.toggle("after-run", after);
     $("timeline").hidden = !run;
     if (!on) {
+      showBlocked();
       drawRulers();
       return;
     }
@@ -933,6 +934,7 @@ function setup() {
     $("place-outside").textContent = warn.join(" ");
     $("place-outside").hidden = !warn.length;
     $("place-wall").classList.toggle("blocked", blocked.length > 0);
+    showBlocked();
     drawRulers();
     if (moving) keepInFrame();
   }
@@ -1126,7 +1128,9 @@ function setup() {
     $("start-blocked").textContent = blocked.join(" ");
     $("start-blocked").hidden = !blocked.length;
     $("run-blocked").textContent = blocked[0] || "";
-    $("run-blocked").hidden = !blocked.length || !!run;
+    $("run-blocked").title = blocked[0] || "";
+    // The placement bar under the field says the same thing, so the run bar stays short.
+    $("run-blocked").hidden = !blocked.length || !!run || !$("place-bar").hidden;
   }
   $("start-line").onclick = () => send({ type: "start_line" });
   $("set-mat").onchange = () => {

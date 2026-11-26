@@ -25,7 +25,7 @@ code { font-size: 13px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .muted { color: var(--muted); font-size: 13px; }
 .error { color: var(--fail); min-height: 1em; margin: 4px 0; }
-.run-blocked { color: var(--fail); font-size: 13px; }
+.run-blocked { color: var(--fail); font-size: 13px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .start-box input.blocked { border-color: var(--fail); color: var(--fail); }
 .spacer { flex: 1; }
 button, select, input { font: inherit; color: var(--text); }
