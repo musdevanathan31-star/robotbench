@@ -20,7 +20,7 @@ Each file uses the coordinates of `robot.tdl.yaml`: +X is the robot's front, -Y 
 | Mission | File | Mounts on | Notes |
 |---|---|---|---|
 | M01 Drone Survey | m01-drone-survey | Right side brace, two pins | Passive. Hangs on the robot's right side, away from the front motor gear |
-| M02 Exploding Seeds | m02-exploding-seeds | Lift arm | Axle basket at the rack. The side axle also pulls down the M11 root cover |
+| M02 Exploding Seeds | m02-exploding-seeds | Lift arm | Axle basket at the rack. The M11 page uses it to lift the M11 seed for Mission 14 |
 | M03 Flip the Rock | m03-flip-the-rock | Nothing | Free push frame left at the model. Adds a cross beam the video doesn't show, so the frame can't shear |
 | M04 Lucky Leaves | m04-lucky-leaves | Lift arm | Two-prong fork. The header gives the other prong positions |
 | M05 Reaching Roots | m05-reaching-roots | Lift arm | Side axle with two round pin joiners that turn on it |
@@ -28,7 +28,7 @@ Each file uses the coordinates of `robot.tdl.yaml`: +X is the robot's front, -Y 
 | M07 Humongous Fungus | m07-humongous-fungus | Lift arm | 2x4 L-beam hook. The axle that holds it is a guess |
 | M08 Tangled | m08-tangled | Lift arm | The arm with no tool |
 | M09 Research Platform | m09-research-platform | Red pins, sticking out | Passive ramps and seed basket. Ramp slope is 53 degrees, steeper than the video's |
-| M11 Window to the Past | m11-window-to-the-past | Front frame holes 28 and 30 | Passive. Axles and angle connectors replace the video's flexible hose. The second M11 solution is m02 |
+| M11 Window to the Past | m11-window-to-the-past | Front frame holes 28 and 30 | Passive. Axles and angle connectors replace the video's flexible hose. Run 2 on the M11 page uses m02 to collect the seed |
 | M12 Forest Elder | m12-forest-elder | Lift arm | L-shaped axle hook. The video's combined differential version isn't modeled |
 | M13 Keystone Species | m13-keystone-species | Short lift arm | Two upside-down L-beams. The team's brick figure isn't included |
 | M14 Seeds of Renewal (20 points) | m14-seeds-of-renewal-a | Short lift arm | Loose seed axle in a cross block |
