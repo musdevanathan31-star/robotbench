@@ -292,7 +292,8 @@ def load_robot(path: Path, catalog, meshes, attachments: tuple = (), root: Path 
             corners = np.array(
                 [[x, y, z, 1.0] for x in bb[:, 0] for y in bb[:, 1] for z in bb[:, 2]]
             )
-            lowest = min(lowest, float((m @ corners.T)[1].min()))
+            # m acts on glTF points, so the LDU corners go to glTF meters first.
+            lowest = min(lowest, float((m @ C4 @ corners.T)[1].min()))
     problems = sum(d.severity == "error" for d in asm.diagnostics)
     floor = 0.0 if not math.isfinite(lowest) else lowest
     return Robot(asm, mech, instances, floor, problems, tuple(attachments))
