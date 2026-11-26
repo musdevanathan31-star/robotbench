@@ -33,3 +33,10 @@ def mesh_cache_dir() -> Path:
     d = cache_root() / "meshes"
     d.mkdir(parents=True, exist_ok=True)
     return d
+
+
+def analyzed_cache_dir() -> Path:
+    """Folder for analyzed models, see ``technik.tdl.cache``."""
+    d = cache_root() / "analyzed"
+    d.mkdir(parents=True, exist_ok=True)
+    return d

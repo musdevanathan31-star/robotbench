@@ -12,6 +12,7 @@ from __future__ import annotations
 import numpy as np
 
 from technik.parts import connectors as cn
+from technik.solve.mechanism import one_blas_thread
 from technik.tdl.assemble import Assembly, Connection, Placer
 
 TOL = 0.05  # LDU
@@ -104,6 +105,11 @@ def _replace(asm: Assembly, placer: Placer) -> None:
 
 
 def close_loops(asm: Assembly, placer: Placer, max_evals: int = MAX_EVALS) -> None:
+    with one_blas_thread():
+        _close_loops(asm, placer, max_evals)
+
+
+def _close_loops(asm: Assembly, placer: Placer, max_evals: int) -> None:
     from scipy.optimize import least_squares
 
     parent: dict[str, tuple[Connection, str]] = {}

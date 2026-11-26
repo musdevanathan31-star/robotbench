@@ -82,7 +82,9 @@ def _moved(mech: Mechanism, base_joints, base_meshes, poses):
         t = poses[mech.group_of[j.a]]
         joints.append(replace(j, point=t[:3, :3] @ p0 + t[:3, 3], axis=t[:3, :3] @ a0))
     meshes = []
-    for gm, (ga, ca, ua, gb, cb, ub, g_a, g_b) in zip(mech.meshes, base_meshes, strict=True):
+    for gm, (ga, ca, ua, gb, cb, ub, g_a, g_b, ra, rb) in zip(
+        mech.meshes, base_meshes, strict=True
+    ):
         ta, tb = poses[g_a], poses[g_b]
         m = _mesh(
             ga,
@@ -91,6 +93,8 @@ def _moved(mech: Mechanism, base_joints, base_meshes, poses):
             gb,
             tb[:3, :3] @ cb + tb[:3, 3],
             tb[:3, :3] @ ub,
+            ta[:3, :3] @ ra,
+            tb[:3, :3] @ rb,
         )
         if m is None:
             meshes.append(
@@ -178,6 +182,8 @@ class KinematicWorld:
                     fb[:3, 2],
                     mech.group_of[(gm.a, ga.body)],
                     mech.group_of[(gm.b, gb.body)],
+                    fa[:3, 0],
+                    fb[:3, 0],
                 )
             )
         # Hold motor housings that hang on their own outputs, as describe does.

@@ -634,8 +634,9 @@ def mechanism_xml(
                 f'<connect body1="{p}b{ga}" body2="{p}b{gb}" '
                 f'anchor="{q[0]:.6f} {q[1]:.6f} {q[2]:.6f}"/>'
             )
-    # Gear meshes between two hinged bodies on the same parent: q_a * k_a = q_b * k_b, where
-    # k is how fast each gear's pitch point moves along the tooth direction per radian.
+    # Gear meshes between two hinged or sliding bodies on the same parent: q_a * k_a = q_b * k_b,
+    # where k is how fast each gear's pitch point moves along the tooth direction per unit of
+    # its joint coordinate.
     for k, gm in enumerate(mech.meshes):
         ia, ib = asm.instances[gm.a], asm.instances[gm.b]
         ga = host[mech.group_of[(gm.a, ia.part.gear.body)]]
@@ -644,10 +645,17 @@ def mechanism_xml(
         ja, jb = ba.joint, bb.joint
         if ja is None or jb is None or ba.parent != bb.parent:
             continue
-        if ja.kind not in ("revolute", "motor") or jb.kind not in ("revolute", "motor"):
+        coupled = ("revolute", "motor", "prismatic")
+        if ja.kind not in coupled or jb.kind not in coupled:
             continue
-        ka = float(np.cross(ja.axis, gm.contact - ja.point) @ gm.tangent)
-        kb = float(np.cross(jb.axis, gm.contact - jb.point) @ gm.tangent)
+        # A rack on a slide joint moves its pitch point along the slide axis, and a slide
+        # coordinate is in meters, so its k is in LDU per meter.
+        ka, kb = (
+            float(j.axis @ gm.tangent) / LDU
+            if j.kind == "prismatic"
+            else float(np.cross(j.axis, gm.contact - j.point) @ gm.tangent)
+            for j in (ja, jb)
+        )
         if abs(ka) < 1e-9:
             continue
         lash = real.lash(k)

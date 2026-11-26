@@ -1,0 +1,13 @@
+tdl: 0.1
+name: Field with two kinds of tree
+
+imports:
+  forest: forest.tdl.yaml
+  tree: tree-tall.tdl.yaml
+
+parts:
+  mat: {part: beam-15}
+
+connect:
+  - {use: forest, as: forest, pose: {pos: [0, -4, 0]}}
+  - {use: tree, as: tree, pose: {pos: [0, -8, 0]}}

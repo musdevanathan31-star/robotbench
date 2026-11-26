@@ -8,11 +8,20 @@ import numpy as np
 
 from technik.parts import connectors as cn
 from technik.solve.collide import find_overlaps
-from technik.solve.mechanism import Mechanism, analyze, body_speeds
+from technik.solve.mechanism import (
+    Constraints,
+    Mechanism,
+    analyze,
+    body_speeds,
+    hold_rows,
+    single_blas_thread,
+    turn_row,
+)
 from technik.tdl.assemble import Assembly
 from technik.tdl.diagnostics import Diagnostic
 
 
+@single_blas_thread
 def run_checks(asm: Assembly, collisions: bool = True) -> Mechanism | None:
     """Add E203, E301, E402, W507 and W508 diagnostics to the assembly. Returns the mechanism."""
     if not asm.placed():
@@ -87,6 +96,8 @@ def _off_center_gears(asm: Assembly, mech: Mechanism) -> list[tuple[str, float]]
         gear = inst.part.gear
         if gear is None or inst.matrix is None or (inst.id, "main") not in mech.group_of:
             continue
+        if gear.gear_type == "rack":
+            continue  # a rack slides; it has no axis to turn about
         g = mech.group(inst.id)
         if g == mech.ground:
             continue
@@ -116,6 +127,8 @@ def _mesh_message(asm: Assembly, a: str, b: str) -> str:
     ga, gb = ia.part.gear, ib.part.gear
     if ga is None or gb is None:
         return f"'{a}' or '{b}' isn't a gear."
+    if "rack" in (ga.gear_type, gb.gear_type):
+        return _rack_message(ia, ib) if ga.gear_type == "rack" else _rack_message(ib, ia)
     ca = (ia.matrix @ ga.frame())[:3, 3]
     cb = (ib.matrix @ gb.frame())[:3, 3]
     dist = float(np.linalg.norm(cb - ca)) / cn.STUD
@@ -124,6 +137,34 @@ def _mesh_message(asm: Assembly, a: str, b: str) -> str:
         f"{ia.part.name} '{a}' and {ib.part.name} '{b}' don't mesh: their centers are "
         f"{dist:.2f} studs apart and {ga.teeth} + {gb.teeth} teeth need {need:.2f}."
     )
+
+
+def _rack_message(rack, gear) -> str:
+    """Why a gear and a rack named in a mesh statement don't mesh."""
+    gr, gg = rack.part.gear, gear.part.gear
+    fr = rack.matrix @ gr.frame()
+    fg = gear.matrix @ gg.frame()
+    rel = fg[:3, 3] - fr[:3, 3]
+    travel, face, axis = fr[:3, 2], fr[:3, 0], fg[:3, 2]
+    names = f"{gear.part.name} '{gear.id}' and {rack.part.name} '{rack.id}' don't mesh"
+    if abs(float(axis @ travel)) > 0.02 or abs(float(axis @ face)) > 0.02:
+        return f"{names}: the gear's axle has to run across the rack, parallel to its teeth."
+    if abs(float(rel @ travel)) > gr.length / 2:
+        return f"{names}: the gear is past the end of the rack's teeth."
+    height = float(rel @ face) / cn.STUD
+    return (
+        f"{names}: the gear's center is {height:.2f} studs from the rack's pitch line, and its "
+        f"{gg.teeth} teeth need {gg.radius / cn.STUD:.2f}."
+    )
+
+
+def _rack_pair(asm: Assembly, gm) -> str:
+    """The describe text of a rack mesh, such as 'pinion (12) -> rack, rack and pinion, 37.7 mm
+    of travel per turn'."""
+    gear, rack = (gm.a, gm.b) if asm.instances[gm.b].part.gear.gear_type == "rack" else (gm.b, gm.a)
+    g = asm.instances[gear].part.gear
+    mm = 2 * np.pi * g.radius * 0.4  # 0.4 mm per LDU
+    return f"{gear} ({g.teeth}) -> {rack}, rack and pinion, {mm:.1f} mm of travel per turn"
 
 
 def _motors(asm: Assembly) -> list[str]:
@@ -158,14 +199,11 @@ def _reachable(mech: Mechanism, start: int, skip) -> set[int]:
 
 
 def _motor_can_turn(mech: Mechanism, motor: str) -> bool:
-    from technik.solve.mechanism import _idle_rows, constraint_rows
-
-    a, _ = constraint_rows(mech)
-    if mech.idle:
-        a = np.concatenate([a, _idle_rows(mech)])
+    cons = Constraints(mech)
     for j in mech.joints:
         if j.kind == "motor" and j.a[0] == motor:
-            i, k = mech.group_of[j.a], mech.group_of[j.b]
+            i = mech.group_of[j.a]
+            extra = []
             housing_side = _reachable(mech, i, j)
             if mech.ground not in housing_side:
                 # The housing hangs from the motor's own output.
@@ -179,17 +217,11 @@ def _motor_can_turn(mech: Mechanism, motor: str) -> bool:
                     return True
                 # A bare housing counts as mounted, so a loose housing can't turn in
                 # place of a locked output.
-                hold = np.zeros((6, 6 * len(mech.bodies)))
-                hold[:, 6 * i : 6 * i + 6] = np.eye(6)
-                a = np.concatenate([a, hold])
+                extra = hold_rows(i)
             # When the housing reaches the ground without this joint, the ground already
             # holds it. Holding it as well would freeze a motor whose output carries the
             # anchor, as when two motors drive one part.
-            r = np.zeros(6 * len(mech.bodies))
-            r[6 * k : 6 * k + 3] += j.axis
-            r[6 * i : 6 * i + 3] -= j.axis
-            with_lock = np.concatenate([a, r[None]])
-            return np.linalg.matrix_rank(with_lock, 1e-7) > np.linalg.matrix_rank(a, 1e-7)
+            return cons.adds(turn_row(mech, j), extra)
     return True
 
 
@@ -227,6 +259,9 @@ def describe(asm: Assembly, mech: Mechanism | None = None) -> str:
         pairs = []
         for gm in mech.meshes:
             ta, tb = gm.teeth
+            if gm.kind == "rack":
+                pairs.append(_rack_pair(asm, gm))
+                continue
             r = tb / ta if ta else 0
             ratio = f"{r:g}:1" if r >= 1 else f"1:{1 / r:g}"
             pairs.append(f"{gm.a} ({ta}) -> {gm.b} ({tb}) {ratio}{_kind(gm.kind)}")
@@ -333,6 +368,8 @@ def robustness(asm: Assembly, mech: Mechanism, motors: list[str]) -> list[str]:
                 ga, gb = gear_group[gm.a], gear_group[gm.b]
                 if g not in (ga, gb):
                     continue
+                if gm.kind == "rack":
+                    continue  # play and separating force are worked out for turning gears
                 near, far = (gm.a, gm.b) if g == ga else (gm.b, gm.a)
                 gn, gf = gear_group[near], gear_group[far]
                 wn, wf = sp.get(gn), sp.get(gf)
@@ -376,6 +413,8 @@ def _overhang(asm: Assembly, mech: Mechanism) -> list[str]:
     lines = []
     for gm in mech.meshes:
         for gid in (gm.a, gm.b):
+            if asm.instances[gid].part.gear.gear_type == "rack":
+                continue
             mount = next((c for c in asm.connections if c.female == gid), None)
             if mount is None:
                 continue

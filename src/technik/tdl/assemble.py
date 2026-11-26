@@ -29,11 +29,12 @@ from technik.parts import connectors as cn
 from technik.parts.catalog import Catalog, PartDef, default_catalog
 from technik.parts.connectors import Connector
 from technik.tdl.diagnostics import Diagnostic
-from technik.tdl.parse import Document, PartDecl, Stmt, parse_file, parse_text
+from technik.tdl.parse import Document, PartDecl, Stmt, SubDef, parse_file, parse_text
 
 POS_TOL = 0.5  # LDU
 ANG_TOL = math.radians(0.5)
 DEFAULT_COLOR = 71  # light bluish gray
+SUGGEST_LIMIT = 20  # unknown names that get "Did you mean" suggestions
 
 JOINTS = {
     (cn.AXLE, cn.AXLE_HOLE): "fixed",
@@ -186,6 +187,34 @@ class Builder:
         self.ports: dict[str, dict[str, str]] = {}  # sub instance -> port -> "id.conn"
         self._group = 0
         self._auto = 0
+        # Ids that add_part refused for an unknown part type. E103 already names them, so
+        # statements that use them add nothing.
+        self.dropped: set[str] = set()
+        self._suggested = 0
+        self._known: dict[str, tuple[int, list[str]]] = {}  # prefix -> (count, sorted ids)
+        # Subassembly names visible to the statements being expanded, innermost last, and
+        # the subassemblies being expanded, so one that uses itself stops with an error.
+        self._scopes: list[dict[str, SubDef]] = [doc.subassemblies]
+        self._active: list[SubDef] = []
+
+    def _may_suggest(self) -> bool:
+        """True for the first SUGGEST_LIMIT unknown names. A file with thousands of unknown
+        names would otherwise spend minutes on close-match searches."""
+        self._suggested += 1
+        return self._suggested <= SUGGEST_LIMIT
+
+    def _known_ids(self, prefix: str) -> list[str]:
+        """Sorted ids declared under prefix, rebuilt only when parts were added."""
+        count = len(self.asm.instances)
+        hit = self._known.get(prefix)
+        if hit is None or hit[0] != count:
+            ids = sorted(
+                k[len(prefix) :]
+                for k in self.asm.instances
+                if k.startswith(prefix) and "/" not in k[len(prefix) :]
+            )
+            hit = self._known[prefix] = (count, ids)
+        return hit[1]
 
     # declarations
 
@@ -199,7 +228,8 @@ class Builder:
         try:
             part = self.cat.get(decl.part)
         except KeyError:
-            sugg = self.cat.suggest(decl.part)
+            self.dropped.add(iid)
+            sugg = self.cat.suggest(decl.part) if self._may_suggest() else []
             fix = (
                 f"Did you mean {', '.join(sugg)}?"
                 if sugg
@@ -254,14 +284,15 @@ class Builder:
             return self.resolve(target, "", path, line, want)
         inst = self.asm.instances.get(full)
         if inst is None:
-            known = sorted(
-                k[len(prefix) :]
-                for k in self.asm.instances
-                if k.startswith(prefix) and "/" not in k[len(prefix) :]
-            )
+            if full in self.dropped:
+                return None
             import difflib
 
-            close = difflib.get_close_matches(pid, known, n=3)
+            close = (
+                difflib.get_close_matches(pid, self._known_ids(prefix), n=3)
+                if self._may_suggest()
+                else []
+            )
             fix = f"Did you mean {', '.join(close)}?" if close else "Declare it under 'parts'."
             self.diags.append(Diagnostic("E105", path, f"Unknown part id '{pid}'.", fix, line))
             return None
@@ -678,14 +709,26 @@ class Builder:
 
     def _st_use(self, st: Stmt, prefix: str) -> None:
         name = str(st.data.get("use"))
-        sub = self.doc.subassemblies.get(name)
+        # The file that holds the statement first, then the files around it.
+        sub = next((s[name] for s in reversed(self._scopes) if name in s), None)
         if sub is None:
             self.diags.append(
                 Diagnostic(
                     "E105",
                     st.path,
                     f"Unknown subassembly '{name}'.",
-                    f"Defined: {', '.join(self.doc.subassemblies) or 'none'}.",
+                    f"Defined: {', '.join(self._scopes[-1]) or 'none'}.",
+                    st.line,
+                )
+            )
+            return
+        if any(s is sub for s in self._active):
+            self.diags.append(
+                Diagnostic(
+                    "E105",
+                    st.path,
+                    f"Subassembly '{name}' uses itself.",
+                    "Give the inner import its own name.",
                     st.line,
                 )
             )
@@ -698,7 +741,13 @@ class Builder:
         for k, v in sub.ports.items():
             # Port targets are written relative to the subassembly.
             self.ports[prefix + alias][k] = inner + v
-        self.expand(sub.statements, inner)
+        self._scopes.append(sub.scope if sub.scope is not None else self._scopes[-1])
+        self._active.append(sub)
+        try:
+            self.expand(sub.statements, inner)
+        finally:
+            self._scopes.pop()
+            self._active.pop()
         anchor = sub.anchor or next(iter(sub.parts), None)
         if anchor:
             # Every 'use' is a unit, at any depth; build_units handles nesting.

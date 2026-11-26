@@ -25,7 +25,7 @@ means the overall layout is right but many hole choices are estimates.
 | Hopper | competition/hopper | Matches | 0 | One cable clip position is approximate |
 | Dozer | competition/dozer | Close | 6 overlaps | Gear stack in steps 5 to 7 and blade beam holes in step 25 don't fit our parts |
 | Line Module | competition/line-module | Matches | 0 | None known |
-| Game Module | competition/game-module | Close | 1 overlap | Overlap is the pinion on the rack. Top panel tilts about 37 degrees; two L-beam arms point back |
+| Game Module | competition/game-module | Close | 0 | Top panel tilts about 37 degrees; two L-beam arms point back |
 | Automate It | lessons/automate-it | Incomplete | 0 | Book 2 stops at step 24 of 58; no full model |
 | Brain Game | lessons/brain-game | Close | 0 | Book 2 deck sits 10 studs up, not 7; motor position and eyes are estimates; tires left out |
 | Break Dance | lessons/break-dance | Close | 3 (E401) | Books 1 and 2 close. In the finished model one loop doesn't close, even with 16,602 solver evaluations. Leg link placed by pose; left arm hangs on one pin |
@@ -57,7 +57,6 @@ LEGO's folder names keep their spelling: `keep-ti-safe`, `rain-of-shine` and `su
   towballs. A part is still placed by pose (warning W506) when its antistuds don't line up
   with the studs below it in the transcription, or when it rests on studs at one edge only.
   The solver doesn't check placed parts.
-- The rack is not a gear, so a pinion meshing with it reports an overlap.
 - The belt wheel tire has no rim joint.
 - The solver turns a part on a ball joint only about the ball's axis, so a link between two
   towballs that sit at different heights along their axes can't close. The Break Dance link

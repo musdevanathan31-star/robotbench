@@ -76,6 +76,11 @@ class SubDef:
     ports: dict[str, str]
     anchor: str | None
     path: str
+    # The names a 'use' inside this subassembly looks up first: the subassemblies and imports
+    # of the file that defines it, or of the imported file itself. Names are scoped to the
+    # file that declares them, so an imported file's 'tree' doesn't clash with another 'tree'
+    # in the file that imports it.
+    scope: dict[str, SubDef] | None = field(default=None, repr=False, compare=False)
 
 
 @dataclass
@@ -222,6 +227,7 @@ def parse_text(text: str, source: str = "") -> tuple[Document, list[Diagnostic]]
             ports,
             str(sraw["anchor"]) if sraw.get("anchor") is not None else None,
             path,
+            doc.subassemblies,
         )
     imports = raw.get("imports") or {}
     if not isinstance(imports, dict):
@@ -264,10 +270,11 @@ def parse_text(text: str, source: str = "") -> tuple[Document, list[Diagnostic]]
         for d in sub_diags:
             d.path = f"{target.name}:{d.path}"
         diags.extend(sub_diags)
+        # Names from inside the import stay visible here unless this file declares them too.
         for k, v in sub.subassemblies.items():
             doc.subassemblies.setdefault(k, v)
         doc.subassemblies[str(iname)] = SubDef(
-            str(iname), sub.parts, sub.statements, sub.ports, sub.anchor, path
+            str(iname), sub.parts, sub.statements, sub.ports, sub.anchor, path, sub.subassemblies
         )
     doc.ports = {str(k): str(v) for k, v in (raw.get("ports") or {}).items()}
     doc.electronics = _plain(raw.get("electronics") or {})

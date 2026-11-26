@@ -185,12 +185,9 @@ def validate(
     """Check a TDL file and print diagnostics. Exits with 1 when there are errors."""
     import json
 
-    from technik.tdl.assemble import load
-    from technik.tdl.check import run_checks
+    from technik.tdl.cache import load_analyzed
 
-    asm = load(model)
-    if asm.placed():
-        run_checks(asm, collisions=collisions)
+    asm, _ = load_analyzed(model, collisions=collisions)
     diags = asm.diagnostics
     if as_json:
         typer.echo(json.dumps([d.to_dict() for d in diags], indent=1))
@@ -279,12 +276,10 @@ def describe(
     model: Annotated[Path, typer.Argument(exists=True, dir_okay=False, help="TDL file")],
 ) -> None:
     """Print a plain-text account of a TDL model: parts, bodies, motion, gears and speeds."""
-    from technik.tdl.assemble import load
+    from technik.tdl.cache import load_analyzed
     from technik.tdl.check import describe as describe_text
-    from technik.tdl.check import run_checks
 
-    asm = load(model)
-    mech = run_checks(asm, collisions=False)
+    asm, mech = load_analyzed(model)
     typer.echo(describe_text(asm, mech))
 
 

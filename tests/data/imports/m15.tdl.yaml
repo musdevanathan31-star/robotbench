@@ -1,0 +1,9 @@
+tdl: 0.1
+name: Mission model
+
+parts:
+  beam: {part: beam-5}
+  axle: {part: axle-3}
+
+connect:
+  - {insert: axle, into: beam.hole[1], at: 1.5}

@@ -1,0 +1,11 @@
+tdl: 0.1
+name: Field with the docked mission model
+
+imports:
+  m15: m15-on-dock.tdl.yaml
+
+parts:
+  mat: {part: beam-15}
+
+connect:
+  - {use: m15, as: m15, pose: {pos: [0, -4, 0]}}

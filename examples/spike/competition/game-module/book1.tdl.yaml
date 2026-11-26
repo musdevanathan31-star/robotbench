@@ -18,8 +18,7 @@ name: Game Module
 # Tiles, plates, slopes, brackets and the chicken sit on studs. The rack
 # and the azure beams of the arms only rest on other parts, so they are
 # placed with `place`.
-# The 12-tooth gear meshes with the rack; the collision check reports that
-# mesh as an overlap (E301), since it doesn't treat the rack as a gear.
+# The 12-tooth gear meshes with the rack.
 
 parts:
   # step 1: 3L pins in the baseplate

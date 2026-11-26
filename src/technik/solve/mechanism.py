@@ -17,11 +17,19 @@ constrains their relative twist:
 The anchor body is held still. The degrees of freedom are 6 * bodies minus the rank of the
 constraint matrix. Speeds come from solving the same equations with each motor's output
 turning at its set speed.
+
+Most bodies of a large robot are idle pins and axles, and its constraint matrix is mostly
+zeros. ``Constraints`` folds each idle body into the neighbor its idle row locks it to,
+splits what's left into groups of bodies joined by joints and gear meshes, and factors each
+group's small matrix once. BLAS runs on one thread here, because 24 OpenBLAS threads on
+matrices this size spend their time waiting on each other.
 """
 
 from __future__ import annotations
 
+import functools
 import math
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -33,6 +41,49 @@ BodyKey = tuple[str, str]  # (instance id, body name)
 
 MESH_TOL = 0.75  # LDU, center distance tolerance for parallel gears
 PLANE_TOL = 4.5  # LDU, offset between gear mid-planes along the axis
+RANK_TOL = 1e-7  # singular values at or below this count as zero
+# A pinion's center may sit this far (LDU) from one pitch radius off a rack's pitch line. The
+# pitch line comes from one reading of the LDraw rack meshes, so the band is an estimate.
+RACK_TOL = 1.5
+RACK_SIDE_TOL = 10.0  # LDU, pinion mid-plane from the rack's center plane: half its width
+
+_blas = None
+_blas_depth = 0
+
+
+@contextmanager
+def one_blas_thread():
+    """Run BLAS on one thread inside the block. Nested blocks cost nothing."""
+    global _blas, _blas_depth
+    if _blas_depth:
+        _blas_depth += 1
+        try:
+            yield
+        finally:
+            _blas_depth -= 1
+        return
+    if _blas is None:
+        import scipy.linalg  # noqa: F401  loads SciPy's own BLAS so the controller finds it
+        from threadpoolctl import ThreadpoolController
+
+        _blas = ThreadpoolController()
+    _blas_depth += 1
+    try:
+        with _blas.limit(limits=1, user_api="blas"):
+            yield
+    finally:
+        _blas_depth -= 1
+
+
+def single_blas_thread(fn):
+    """Decorator form of ``one_blas_thread``."""
+
+    @functools.wraps(fn)
+    def wrapper(*args, **kwargs):
+        with one_blas_thread():
+            return fn(*args, **kwargs)
+
+    return wrapper
 
 
 @dataclass
@@ -156,6 +207,7 @@ def _collinear(j1: Joint, j2: Joint) -> bool:
     return float(np.linalg.norm(off)) < 0.5
 
 
+@single_blas_thread
 def analyze(asm: Assembly, merge_rigid: bool = True) -> Mechanism:
     """Group parts into rigid bodies and find joints, gear meshes and mobility.
 
@@ -163,13 +215,9 @@ def analyze(asm: Assembly, merge_rigid: bool = True) -> Mechanism:
     against each other in any motion the mechanism allows, such as a motor housing pinned
     to a frame through two pins.
     """
-    mech = _analyze(asm, [])
+    mech, cons = _analyze(asm, [])
     if not merge_rigid or not mech.bodies:
         return mech
-    a, _ = constraint_rows(mech)
-    if mech.idle:
-        a = np.concatenate([a, _idle_rows(mech)])
-    null = _nullspace(a)
     idle = set(mech.idle)
     # Candidate pairs: bodies joined directly, and bodies joined through an idle pin or
     # axle. Idle bodies themselves never merge, so describe still lists them.
@@ -189,20 +237,13 @@ def analyze(asm: Assembly, merge_rigid: bool = True) -> Mechanism:
                 (ka, ga), (kb, gb) = near[x], near[y]
                 if ga != gb and ga not in idle and gb not in idle:
                     cands.append((ka, kb, ga, gb))
-    pairs = []
-    for ka, kb, gi, gk in cands:
-        if null.size == 0:
-            rel = 0.0
-        else:
-            rel = float(np.abs(null[6 * gk : 6 * gk + 6] - null[6 * gi : 6 * gi + 6]).max())
-        if rel < 1e-7:
-            pairs.append((ka, kb))
+    pairs = [(ka, kb) for ka, kb, gi, gk in cands if cons.relative_motion(gi, gk) < RANK_TOL]
     if not pairs:
         return mech
-    return _analyze(asm, pairs)
+    return _analyze(asm, pairs)[0]
 
 
-def _analyze(asm: Assembly, extra: list[tuple]) -> Mechanism:
+def _analyze(asm: Assembly, extra: list[tuple]) -> tuple[Mechanism, Constraints]:
     keys = [(i.id, b.name) for i in asm.placed() for b in i.part.bodies]
     mech = Mechanism(asm)
     joints = raw_joints(asm)
@@ -247,9 +288,11 @@ def _analyze(asm: Assembly, extra: list[tuple]) -> Mechanism:
         mech.ground = mech.group_of[(anchor, "main")]
     find_meshes(mech)
     mech.idle = idle_bodies(mech)
-    mech.dof_total = dof(mech, lock_idle=False)
-    mech.dof = dof(mech)
-    return mech
+    cons = Constraints(mech)
+    mech.dof = cons.dof()
+    # Each idle body adds one spin about its own axis.
+    mech.dof_total = mech.dof + len(mech.idle)
+    return mech, cons
 
 
 def idle_bodies(mech: Mechanism) -> list[int]:
@@ -264,17 +307,27 @@ def idle_bodies(mech: Mechanism) -> list[int]:
     for j in mech.joints:
         if j.connection is not None and j.connection.drive:
             driven |= {mech.group_of[j.a], mech.group_of[j.b]}
+    touching = _joints_of(mech)
     for g in range(len(mech.bodies)):
         if g == mech.ground or g in geared or g in driven:
             continue
         kinds = {mech.asm.instances[iid].part.kind for iid, _ in mech.bodies[g]}
         if not kinds <= plain:
             continue
-        js = [j for j in mech.joints if g in (mech.group_of[j.a], mech.group_of[j.b])]
+        js = [mech.joints[k] for k in touching[g]]
         if not js or any(j.kind != "revolute" for j in js):
             continue
         if all(_collinear(js[0], j) for j in js[1:]):
             out.append(g)
+    return out
+
+
+def _joints_of(mech: Mechanism) -> list[list[int]]:
+    """Indices into mech.joints of the joints that touch each body, in joint order."""
+    out: list[list[int]] = [[] for _ in mech.bodies]
+    for k, j in enumerate(mech.joints):
+        out[mech.group_of[j.a]].append(k)
+        out[mech.group_of[j.b]].append(k)
     return out
 
 
@@ -287,7 +340,7 @@ def _gears(asm: Assembly):
         if g is None:
             continue
         w = inst.matrix @ g.frame()
-        yield inst, g, w[:3, 3], w[:3, 2]
+        yield inst, g, w[:3, 3], w[:3, 2], w[:3, 0]
 
 
 def find_meshes(mech: Mechanism) -> None:
@@ -295,11 +348,11 @@ def find_meshes(mech: Mechanism) -> None:
     gears = list(_gears(asm))
     for i in range(len(gears)):
         for j in range(i + 1, len(gears)):
-            ia, ga, ca, ua = gears[i]
-            ib, gb, cb, ub = gears[j]
+            ia, ga, ca, ua, ra = gears[i]
+            ib, gb, cb, ub, rb = gears[j]
             if mech.group_of.get((ia.id, ga.body)) == mech.group_of.get((ib.id, gb.body)):
                 continue
-            m = _mesh(ga, ca, ua, gb, cb, ub)
+            m = _mesh(ga, ca, ua, gb, cb, ub, ra, rb)
             if m is not None:
                 kind, contact, tangent = m
                 mech.meshes.append(
@@ -315,7 +368,7 @@ def find_meshes(mech: Mechanism) -> None:
                 )
                 continue
             # Near miss: parallel gears in one plane, a little too far apart or too close.
-            if abs(float(ua @ ub)) > 0.999:
+            if "rack" not in (ga.gear_type, gb.gear_type) and abs(float(ua @ ub)) > 0.999:
                 d = cb - ca
                 along = float(d @ ua)
                 dist = float(np.linalg.norm(d - ua * along))
@@ -324,9 +377,17 @@ def find_meshes(mech: Mechanism) -> None:
                     mech.near_misses.append((ia.id, ib.id, dist, need))
 
 
-def _mesh(ga, ca, ua, gb, cb, ub):
-    """(kind, contact point, tangent) if two gears mesh, else None."""
+def _mesh(ga, ca, ua, gb, cb, ub, ra=None, rb=None):
+    """(kind, contact point, tangent) if two gears mesh, else None.
+
+    c is a gear's center and u its axis in world space. A rack also needs r, the world
+    direction out of its toothed face; its center lies on the pitch line and its axis
+    points along the travel."""
     types = {ga.gear_type, gb.gear_type}
+    if "rack" in types:
+        if ga.gear_type == "rack":
+            return _rack_mesh(ga, ca, ua, ra, gb, cb, ub)
+        return _rack_mesh(gb, cb, ub, rb, ga, ca, ua)
     d = cb - ca
     dot = float(ua @ ub)
     if "worm" in types:
@@ -378,6 +439,23 @@ def _mesh(ga, ca, ua, gb, cb, ub):
     return None
 
 
+def _rack_mesh(rack, rc, rt, rf, gear, gc, gu):
+    """A pinion on a rack: its axis lies across the rack and parallel to the toothed face,
+    its center sits one pitch radius out from the pitch line, within the row of teeth and
+    within the rack's width. The contact is the pinion's pitch point on the pitch line, and
+    the pinion's turn there matches the rack's travel."""
+    if rf is None or gear.gear_type not in ("spur", "double_bevel"):
+        return None
+    if abs(float(gu @ rt)) > 0.02 or abs(float(gu @ rf)) > 0.02:
+        return None
+    rel = gc - rc
+    if abs(float(rel @ rt)) > rack.length / 2 or abs(float(rel @ gu)) > RACK_SIDE_TOL:
+        return None
+    if abs(float(rel @ rf) - gear.radius) > RACK_TOL:
+        return None
+    return "rack", gc - rf * gear.radius, rt
+
+
 # --- velocity constraints ------------------------------------------------------------------
 
 
@@ -392,38 +470,26 @@ def _perp(u: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     return e1, np.cross(u, e1)
 
 
-def constraint_rows(mech: Mechanism, motors_locked: bool = False) -> tuple[np.ndarray, list]:
-    """Rows of the velocity constraint matrix and a label for each joint's block."""
-    n = len(mech.bodies)
-    rows: list[np.ndarray] = []
-    labels: list = []
+Term = tuple[int, np.ndarray]  # (body group, 6 coefficients on its twist)
+
+
+def _rows(mech: Mechanism, motors_locked: bool = False) -> list[tuple[tuple, list[Term]]]:
+    """Every velocity constraint row as (label, terms). A row touches one or two bodies."""
+    out: list[tuple[tuple, list[Term]]] = []
     scale = 1.0 / cn.STUD  # keep angular and linear terms of similar size
 
-    def blank():
-        return np.zeros(6 * n)
+    def rel_ang(i, k, e) -> list[Term]:
+        c = np.concatenate([e, np.zeros(3)])
+        return [(k, c), (i, -c)]
 
-    def rel_ang(i, j, e):
-        r = blank()
-        r[6 * j : 6 * j + 3] += e
-        r[6 * i : 6 * i + 3] -= e
-        return r
-
-    def rel_lin(i, j, p, e):
+    def rel_lin(i, k, p, e) -> list[Term]:
         # Velocity of body k at point p along e: e.v_k + e.(w_k x p) = e.v_k + w_k.(p x e)
-        r = blank()
-        pe = np.cross(p, e) * scale
-        r[6 * j : 6 * j + 3] += pe
-        r[6 * j + 3 : 6 * j + 6] += e * scale
-        r[6 * i : 6 * i + 3] -= pe
-        r[6 * i + 3 : 6 * i + 6] -= e * scale
-        return r
+        c = np.concatenate([np.cross(p, e) * scale, e * scale])
+        return [(k, c), (i, -c)]
 
     # The ground body doesn't move.
     for k in range(6):
-        r = blank()
-        r[6 * mech.ground + k] = 1.0
-        rows.append(r)
-        labels.append(("ground", None))
+        out.append((("ground", None), [(mech.ground, np.eye(6)[k])]))
     basis = np.eye(3)
     for ji, j in enumerate(mech.joints):
         i, k = mech.group_of[j.a], mech.group_of[j.b]
@@ -433,6 +499,7 @@ def constraint_rows(mech: Mechanism, motors_locked: bool = False) -> tuple[np.nd
             kind = "fixed"
         if kind == "motor":
             kind = "revolute"
+        rows: list[list[Term]] = []
         if kind == "fixed":
             for e in basis:
                 rows.append(rel_ang(i, k, e))
@@ -447,39 +514,261 @@ def constraint_rows(mech: Mechanism, motors_locked: bool = False) -> tuple[np.nd
             rows += [rel_lin(i, k, p, e1), rel_lin(i, k, p, e2)]
         elif kind == "spherical":
             rows += [rel_lin(i, k, p, e) for e in basis]
-        labels += [("joint", ji)] * (len(rows) - len(labels))
+        out += [(("joint", ji), r) for r in rows]
     for mi, gm in enumerate(mech.meshes):
         ia = mech.asm.instances[gm.a]
         ib = mech.asm.instances[gm.b]
         i = mech.group_of[(gm.a, ia.part.gear.body)]
         k = mech.group_of[(gm.b, ib.part.gear.body)]
-        rows.append(rel_lin(i, k, gm.contact, gm.tangent))
-        labels.append(("mesh", mi))
-    return np.array(rows), labels
+        out.append((("mesh", mi), rel_lin(i, k, gm.contact, gm.tangent)))
+    return out
+
+
+def _dense(terms_list: list[list[Term]], n: int) -> np.ndarray:
+    a = np.zeros((len(terms_list), 6 * n))
+    for r, terms in enumerate(terms_list):
+        for g, c in terms:
+            a[r, 6 * g : 6 * g + 6] += c
+    return a
+
+
+def constraint_rows(mech: Mechanism, motors_locked: bool = False) -> tuple[np.ndarray, list]:
+    """Rows of the velocity constraint matrix and a label for each joint's block."""
+    rows = _rows(mech, motors_locked)
+    a = _dense([t for _, t in rows], len(mech.bodies))
+    return a, [label for label, _ in rows]
+
+
+def _idle_lock(mech: Mechanism, g: int, touching: list[list[int]] | None = None) -> Term:
+    """The idle row of body g: its spin about its axis relative to the body on its first
+    joint. Returns (other body, axis)."""
+    if touching is None:
+        j = next(j for j in mech.joints if g in (mech.group_of[j.a], mech.group_of[j.b]))
+    else:
+        j = mech.joints[touching[g][0]]
+    other = mech.group_of[j.b] if mech.group_of[j.a] == g else mech.group_of[j.a]
+    return other, j.axis
 
 
 def _idle_rows(mech: Mechanism) -> np.ndarray:
     rows = []
+    touching = _joints_of(mech)
     for g in mech.idle:
-        j = next(j for j in mech.joints if g in (mech.group_of[j.a], mech.group_of[j.b]))
-        other = mech.group_of[j.b] if mech.group_of[j.a] == g else mech.group_of[j.a]
-        r = np.zeros(6 * len(mech.bodies))
-        r[6 * g : 6 * g + 3] += j.axis
-        r[6 * other : 6 * other + 3] -= j.axis
-        rows.append(r)
-    return np.array(rows).reshape(-1, 6 * len(mech.bodies))
+        other, axis = _idle_lock(mech, g, touching)
+        c = np.concatenate([axis, np.zeros(3)])
+        rows.append([(g, c), (other, -c)])
+    return _dense(rows, len(mech.bodies))
 
 
+def turn_row(mech: Mechanism, j: Joint) -> list[Term]:
+    """Terms of the row that measures how fast joint j turns: body b's spin about the axis
+    minus body a's."""
+    c = np.concatenate([j.axis, np.zeros(3)])
+    return [(mech.group_of[j.b], c), (mech.group_of[j.a], -c)]
+
+
+def hold_rows(g: int) -> list[list[Term]]:
+    """Six rows that hold body g still."""
+    return [[(g, np.eye(6)[k])] for k in range(6)]
+
+
+def _svd(a: np.ndarray):
+    """(u, s, vt, rank). The null space is vt[rank:]."""
+    r, c = a.shape
+    if r == 0:
+        return np.zeros((0, 0)), np.zeros(0), np.eye(c), 0
+    u, s, vt = np.linalg.svd(a, full_matrices=r < c)
+    return u, s, vt, int((s > RANK_TOL).sum())
+
+
+class Constraints:
+    """The velocity constraints with idle bodies locked, ready to factor group by group.
+
+    Each idle body is folded into the body its idle row locks it to, so the two share one
+    twist and the matrix loses six columns per idle body. The bodies left are split into
+    connected groups, joined by joints and gear meshes, and each group's rows form a small
+    dense matrix of their own. A group with no rows, such as a loose part, is free in all
+    six directions without any factoring.
+    """
+
+    def __init__(self, mech: Mechanism):
+        n = len(mech.bodies)
+        self.mech = mech
+        touching = _joints_of(mech)
+        parent = list(range(n))
+
+        def find(x: int) -> int:
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        for g in mech.idle:
+            other, _ = _idle_lock(mech, g, touching)
+            ra, rb = find(g), find(other)
+            if ra != rb:
+                parent[ra] = rb
+        # One class per set of bodies that share a twist. At most one body in a class isn't
+        # idle, because only idle bodies lock onto others.
+        cls_of_root: dict[int, int] = {}
+        self.cls = np.zeros(n, int)
+        for g in range(n):
+            self.cls[g] = cls_of_root.setdefault(find(g), len(cls_of_root))
+        m = len(cls_of_root)
+        rows = []
+        for _, terms in _rows(mech):
+            row = self._fold(terms)
+            if row:
+                rows.append(row)
+        # Connected groups of classes.
+        cp = list(range(m))
+
+        def cfind(x: int) -> int:
+            while cp[x] != x:
+                cp[x] = cp[cp[x]]
+                x = cp[x]
+            return x
+
+        for row in rows:
+            cs = list(row)
+            for c in cs[1:]:
+                ra, rb = cfind(cs[0]), cfind(c)
+                if ra != rb:
+                    cp[ra] = rb
+        comp_of_root: dict[int, int] = {}
+        self.comp = np.zeros(m, int)  # group of each class
+        self.local = np.zeros(m, int)  # index of the class within its group
+        self.members: list[list[int]] = []
+        for c in range(m):
+            k = comp_of_root.setdefault(cfind(c), len(comp_of_root))
+            if k == len(self.members):
+                self.members.append([])
+            self.comp[c] = k
+            self.local[c] = len(self.members[k])
+            self.members[k].append(c)
+        self.rows: list[list[dict[int, np.ndarray]]] = [[] for _ in self.members]
+        for row in rows:
+            self.rows[self.comp[next(iter(row))]].append(row)
+        self._factors: dict[int, tuple] = {}
+
+    def _fold(self, terms: list[Term]) -> dict[int, np.ndarray]:
+        """A row's terms keyed by class, with terms that cancel inside a class dropped."""
+        row: dict[int, np.ndarray] = {}
+        for g, c in terms:
+            k = int(self.cls[g])
+            row[k] = row[k] + c if k in row else c
+        return {k: c for k, c in row.items() if np.any(c)}
+
+    def _matrix(self, k: int, extra: list[dict[int, np.ndarray]] = ()) -> np.ndarray:
+        rows = self.rows[k] + list(extra)
+        a = np.zeros((len(rows), 6 * len(self.members[k])))
+        for r, row in enumerate(rows):
+            for c, coef in row.items():
+                i = 6 * int(self.local[c])
+                a[r, i : i + 6] += coef
+        return a
+
+    def _factor(self, k: int) -> tuple[int, np.ndarray]:
+        """(rank, null space basis as columns) of group k's rows."""
+        if k not in self._factors:
+            a = self._matrix(k)
+            if not len(a):
+                self._factors[k] = (0, np.eye(a.shape[1]))
+            else:
+                _, _, vt, rank = _svd(a)
+                self._factors[k] = (rank, vt[rank:].T)
+        return self._factors[k]
+
+    def dof(self) -> int:
+        """Degrees of freedom with idle bodies locked."""
+        total = 0
+        for k, cs in enumerate(self.members):
+            total += 6 * len(cs) - (self._factor(k)[0] if self.rows[k] else 0)
+        return total
+
+    def relative_motion(self, gi: int, gk: int) -> float:
+        """Largest entry of the difference between the twists of bodies gi and gk over a
+        basis of the motions the constraints allow. Zero means the two move as one."""
+        ci, ck = int(self.cls[gi]), int(self.cls[gk])
+        if ci == ck:
+            return 0.0
+        ki, kk = int(self.comp[ci]), int(self.comp[ck])
+        ni, nk = self._factor(ki)[1], self._factor(kk)[1]
+        bi = ni[6 * self.local[ci] : 6 * self.local[ci] + 6]
+        bk = nk[6 * self.local[ck] : 6 * self.local[ck] + 6]
+        if ki == kk:
+            return float(np.abs(bk - bi).max()) if bi.size else 0.0
+        return max(float(np.abs(b).max()) if b.size else 0.0 for b in (bi, bk))
+
+    def _extra(self, rows: list[list[Term]]) -> dict[int, list[dict[int, np.ndarray]]]:
+        out: dict[int, list] = {}
+        for terms in rows:
+            row = self._fold(terms)
+            if row:
+                out.setdefault(int(self.comp[next(iter(row))]), []).append(row)
+        return out
+
+    def adds(self, row: list[Term], extra: list[list[Term]] = ()) -> bool:
+        """Whether a row constrains the mechanism further once the extra rows hold."""
+        base = self._extra(list(extra))
+        with_row = self._extra([*extra, row])
+        for k, rows in with_row.items():
+            if _svd(self._matrix(k, rows))[3] > _svd(self._matrix(k, base.get(k, [])))[3]:
+                return True
+        return False
+
+    def solve(
+        self, rows: list[list[Term]], rhs: list[float]
+    ) -> tuple[np.ndarray, np.ndarray] | None:
+        """Twists of every body with the extra rows set to rhs and the constraints to zero.
+
+        Returns (twists, free): an (n, 6) array, and for each body whether its turning is
+        left free by the rows. Returns None when the rows can't all hold at once."""
+        extra: dict[int, list] = {}
+        values: dict[int, list[float]] = {}
+        for terms, v in zip(rows, rhs, strict=True):
+            row = self._fold(terms)
+            if not row:
+                if abs(v) > 1e-6:
+                    return None
+                continue
+            k = int(self.comp[next(iter(row))])
+            extra.setdefault(k, []).append(row)
+            values.setdefault(k, []).append(v)
+        m = len(self.comp)
+        x = np.zeros((m, 6))
+        free = np.zeros(m, bool)
+        sq = 0.0
+        for k, cs in enumerate(self.members):
+            idx = np.array([6 * int(self.local[c]) for c in cs])
+            if k in extra:
+                a = self._matrix(k, extra[k])
+                b = np.zeros(len(a))
+                b[len(self.rows[k]) :] = values[k]
+                u, s, vt, rank = _svd(a)
+                y = vt[:rank].T @ ((u[:, :rank].T @ b) / s[:rank])
+                sq += float(np.sum((a @ y - b) ** 2))
+                null = vt[rank:].T
+            else:
+                y = np.zeros(6 * len(cs))
+                null = self._factor(k)[1]
+            for c, i in zip(cs, idx, strict=True):
+                x[c] = y[i : i + 6]
+                free[c] = bool(null.size) and float(np.linalg.norm(null[i : i + 3])) > 1e-6
+        if math.sqrt(sq) > 1e-6:
+            return None  # the rows fight each other or the mechanism is locked
+        return x[self.cls], free[self.cls]
+
+
+@single_blas_thread
 def dof(mech: Mechanism, lock_idle: bool = True) -> int:
     if not mech.bodies:
         return 0
-    a, _ = constraint_rows(mech)
-    if lock_idle and mech.idle:
-        a = np.concatenate([a, _idle_rows(mech)])
-    rank = np.linalg.matrix_rank(a, tol=1e-7) if len(a) else 0
-    return 6 * len(mech.bodies) - int(rank)
+    d = Constraints(mech).dof()
+    return d if lock_idle else d + len(mech.idle)
 
 
+@single_blas_thread
 def body_speeds(
     mech: Mechanism, inputs: dict[str, float], held: set[int] | None = None
 ) -> dict[int, np.ndarray | None] | None:
@@ -491,7 +780,8 @@ def body_speeds(
     ``held`` so callers can say so. Returns None if the inputs fight each other.
     """
     held = held if held is not None else set()
-    out = _speeds(mech, inputs, held)
+    cons = Constraints(mech)
+    out = _speeds(cons, inputs, held)
     if out is None:
         return None
     for j in mech.joints:
@@ -500,50 +790,23 @@ def body_speeds(
             if out.get(g) is None and g not in held:
                 held.add(g)
     if held:
-        out = _speeds(mech, inputs, held)
+        out = _speeds(cons, inputs, held)
     return out
 
 
-def _speeds(mech: Mechanism, inputs: dict[str, float], held: set[int]):
-    a, labels = constraint_rows(mech)
-    if mech.idle:
-        a = np.concatenate([a, _idle_rows(mech)])
-    rows = [a]
-    rhs = [np.zeros(len(a))]
+def _speeds(cons: Constraints, inputs: dict[str, float], held: set[int]):
+    mech = cons.mech
+    rows: list[list[Term]] = []
+    rhs: list[float] = []
     for g in held:
-        r = np.zeros((6, 6 * len(mech.bodies)))
-        r[:, 6 * g : 6 * g + 6] = np.eye(6)
-        rows.append(r)
-        rhs.append(np.zeros(6))
+        rows += hold_rows(g)
+        rhs += [0.0] * 6
     for j in mech.joints:
-        if j.kind != "motor":
-            continue
-        motor = j.a[0]
-        if motor not in inputs:
-            continue
-        i, k = mech.group_of[j.a], mech.group_of[j.b]
-        r = np.zeros(6 * len(mech.bodies))
-        r[6 * k : 6 * k + 3] += j.axis
-        r[6 * i : 6 * i + 3] -= j.axis
-        rows.append(r[None])
-        rhs.append(np.array([math.radians(inputs[motor])]))
-    m = np.concatenate(rows)
-    b = np.concatenate(rhs)
-    x, *_ = np.linalg.lstsq(m, b, rcond=None)
-    if np.linalg.norm(m @ x - b) > 1e-6:
-        return None  # the inputs fight each other or the mechanism is locked
-    null = _nullspace(m)
-    out = {}
-    for g in range(len(mech.bodies)):
-        w = x[6 * g : 6 * g + 3]
-        if null.size and np.linalg.norm(null[6 * g : 6 * g + 3]) > 1e-6:
-            out[g] = None  # not determined by the inputs
-        else:
-            out[g] = np.degrees(w)
-    return out
-
-
-def _nullspace(m: np.ndarray) -> np.ndarray:
-    u, s, vt = np.linalg.svd(m)
-    rank = int((s > 1e-7).sum())
-    return vt[rank:].T
+        if j.kind == "motor" and j.a[0] in inputs:
+            rows.append(turn_row(mech, j))
+            rhs.append(math.radians(inputs[j.a[0]]))
+    got = cons.solve(rows, rhs)
+    if got is None:
+        return None
+    x, free = got
+    return {g: None if free[g] else np.degrees(x[g, :3]) for g in range(len(mech.bodies))}

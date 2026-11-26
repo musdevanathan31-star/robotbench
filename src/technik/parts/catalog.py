@@ -99,6 +99,7 @@ class Catalog:
         for name, e in self.entries.items():
             self.by_ldraw.setdefault(normalize(str(e["ldraw"]) + ".dat"), name)
         self._parts: dict[str, PartDef] = {}
+        self._suggest_memo: dict[tuple[str, int], list[str]] = {}
 
     def _load_generated(self) -> None:
         """Generated and imported parts: each <name>.dat with a <name>.connectors.yaml."""
@@ -148,7 +149,11 @@ class Catalog:
     def suggest(self, name: str, n: int = 3) -> list[str]:
         import difflib
 
-        return difflib.get_close_matches(name, list(self.entries), n=n, cutoff=0.5)
+        key = (name, n)
+        if key not in self._suggest_memo:
+            names = list(self.entries)
+            self._suggest_memo[key] = difflib.get_close_matches(name, names, n=n, cutoff=0.5)
+        return list(self._suggest_memo[key])
 
     # --- building a part ---------------------------------------------------------------
 
@@ -224,6 +229,8 @@ class Catalog:
         part.params["_bbox"] = bb
         order = list(np.argsort(-(bb[1] - bb[0]), kind="stable"))
         for c in part.connectors:
+            if c.kind == cn.GEAR and c.gear_type == "rack":
+                continue  # a rack's reference direction is its toothed face
             if c.kind in cn.FEMALE_KINDS and not c.outward:
                 # Through holes point toward -X, -Y or -Z, so a hole's positive side is the
                 # same on every part: up for a beam lying flat. Blind holes in a face keep
@@ -336,6 +343,8 @@ def _apply_overrides(conns: list[Connector], ov: dict) -> list[Connector]:
 
 def _gear_connector(g: dict, conns: list[Connector], kind: str) -> Connector:
     """Gear teeth as a connector on the axis of the gear's center hole."""
+    if g.get("type") == "rack":
+        return _rack_connector(g)
     hub_name = g.get("hub")
     hub = None
     if hub_name:
@@ -371,6 +380,29 @@ def _gear_connector(g: dict, conns: list[Connector], kind: str) -> Connector:
     if hub is not None and "center" not in hub.aliases and hub.name != "center":
         hub.aliases.append("center")
     return c
+
+
+def _rack_connector(g: dict) -> Connector:
+    """A rack's teeth: a connector in the middle of the pitch line, its axis along the
+    travel, its reference direction out of the toothed face and its length the toothed
+    length. A rack has no pitch radius."""
+    axis = np.array(g["axis"], float)
+    axis /= np.linalg.norm(axis)
+    face = np.array(g["face"], float)
+    face /= np.linalg.norm(face)
+    center = np.array(g.get("center", [0.0, 0, 0]), float)
+    center = center + face * (float(g["tip"]) + float(g["root"])) / 2
+    return Connector(
+        "teeth",
+        cn.GEAR,
+        center,
+        axis,
+        face,
+        float(g["length"]),
+        body=g.get("body", "main"),
+        teeth=int(g.get("teeth", 0)),
+        gear_type="rack",
+    )
 
 
 def _add_center_alias(conns: list[Connector]) -> None:

@@ -16,6 +16,7 @@ dependencies = [
     "ruamel-yaml>=0.18",
     "pydantic>=2.9",
     "scipy>=1.14",
+    "threadpoolctl>=3.5",
     "trimesh>=4.5",
     "manifold3d>=3.0",
     "pygltflib>=1.16",

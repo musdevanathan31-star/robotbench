@@ -18,3 +18,9 @@ gear-40: {teeth: 40, type: spur}
 worm: {teeth: 1, type: worm, pitch_radius: 10}
 turntable-28-top: {teeth: 28, type: spur}
 turntable-60-top: {teeth: 60, type: spur}
+# A rack's axis is the direction it travels and face points out of its toothed side, both in
+# part coordinates. tip and root are the distances from the part's center line to the tooth
+# tips and roots along face, in LDU, read from the LDraw meshes of 87761 and 64781. The pitch
+# line lies halfway between them. length is the toothed length along axis, 8 LDU per tooth.
+rack-7: {type: rack, teeth: 8, axis: [1, 0, 0], face: [0, -1, 0], tip: 7.5, root: 2.5, length: 64}
+rack-13: {type: rack, teeth: 22, axis: [1, 0, 0], face: [0, -1, 0], tip: 7.5, root: 2.5, length: 176}

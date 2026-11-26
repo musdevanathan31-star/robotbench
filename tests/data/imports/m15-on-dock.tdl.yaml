@@ -1,0 +1,14 @@
+tdl: 0.1
+name: Mission model on its dock
+
+# Imports m15.tdl.yaml under the name m15, the same name the field file gives this file.
+
+imports:
+  m15: m15.tdl.yaml
+
+parts:
+  dock: {part: beam-9}
+
+connect:
+  - {use: m15, as: model}
+  - {insert: model/axle, into: dock.hole[5], at: 0.5}
