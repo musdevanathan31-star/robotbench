@@ -3,11 +3,11 @@ name: survey-rover
 
 parts:
   p45601_1: {part: ldraw:45601, color: light-bluish-gray}
-  p54696p01_1: {part: ldraw:54696p01, color: light-bluish-gray}
+  spike_medium_motor_1: {part: spike-medium-motor, color: light-bluish-gray}
   pin_friction_1: {part: pin-friction, color: black}
   axle_4_1: {part: axle-4, color: black}
   wheel_56_1: {part: wheel-56, color: white}
-  p54696p01_2: {part: ldraw:54696p01, color: light-bluish-gray}
+  spike_medium_motor_2: {part: spike-medium-motor, color: light-bluish-gray}
   pin_friction_2: {part: pin-friction, color: black}
   axle_4_2: {part: axle-4, color: black}
   wheel_56_2: {part: wheel-56, color: white}
@@ -24,7 +24,7 @@ parts:
   beam_15_1: {part: beam-15, color: light-bluish-gray}
   pin_friction_3: {part: pin-friction, color: black}
   pin_friction_4: {part: pin-friction, color: black}
-  p54696p01_3: {part: ldraw:54696p01, color: light-bluish-gray}
+  spike_medium_motor_3: {part: spike-medium-motor, color: light-bluish-gray}
   pin_friction_5: {part: pin-friction, color: black}
   pin_friction_6: {part: pin-friction, color: black}
   pin_friction_7: {part: pin-friction, color: black}
@@ -42,8 +42,8 @@ connect:
   - {insert: pin_3_friction_4.a, into: p45601_1.hole[37], at: 0.5, flip: false, angle: 180}
   - {insert: pin_friction_3.b, into: p45601_1.hole[43], at: 0.5, flip: true}
   - {insert: pin_friction_4.b, into: p45601_1.hole[11], at: 0.5, flip: true}
-  - {insert: pin_friction_1.b, into: p54696p01_1.hole[11], at: 0.5, flip: true, angle: 180}
-  - {insert: pin_friction_2.a, into: p54696p01_2.hole[9], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_1.b, into: spike_medium_motor_1.bottom[3], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2.a, into: spike_medium_motor_2.bottom[2], at: 0.5, flip: false, angle: 180}
   - {insert: pin_3_friction_1.a, into: beam_H_3x5_ball_socket_1.hole[1], at: 0.5, flip: true}
   - {insert: pin_3_friction_1.b, into: beam_7_1.hole[6], at: 0.5, flip: true, angle: 180}
   - {insert: pin_3_friction_2.a, into: beam_H_3x5_ball_socket_1.hole[5], at: 0.5, flip: true}
@@ -54,16 +54,17 @@ connect:
   - {insert: pin_3_friction_4.c, into: beam_H_3x5_ball_socket_2.hole[1], at: 0.5, flip: false, angle: 180}
   - {insert: pin_friction_3.a, into: beam_15_1.hole[12], at: 0.5, flip: true}
   - {insert: pin_friction_4.a, into: beam_15_1.hole[2], at: 0.5, flip: true}
-  - {insert: axle_4_1.axle, into: p54696p01_1.hole[7], at: 0.5, flip: false, spin: 90}
-  - {insert: axle_4_2.axle, into: p54696p01_2.hole[7], at: 3.5, flip: true, spin: 270}
+  - {insert: axle_4_1.axle, into: spike_medium_motor_1.output, at: 0.5, flip: false, spin: 90}
+  - {insert: axle_4_2.axle, into: spike_medium_motor_2.output, at: 3.5, flip: true, spin: 270}
   - {insert: ball_19_1.ball, into: beam_H_3x5_ball_socket_1.socket, at: 1.2, flip: false, angle: 180}
   - {insert: ball_19_2.ball, into: beam_H_3x5_ball_socket_2.socket, at: 1.2, flip: false}
   - {insert: pin_friction_5.b, into: beam_15_1.hole[13], at: 0.5, flip: true}
   - {insert: pin_friction_6.b, into: beam_15_1.hole[15], at: 0.5, flip: true}
   - {insert: axle_4_1.axle, into: wheel_56_1.hole[5], at: 2, flip: true, spin: 90}
   - {insert: axle_4_2.axle, into: wheel_56_2.hole[5], at: 2, flip: true, spin: 90}
-  - {insert: pin_friction_5.a, into: p54696p01_3.hole[19], at: 0.5, flip: false, angle: 270}
-  - {insert: pin_friction_6.a, into: p54696p01_3.hole[20], at: 0.5, flip: false, angle: 270}
-  - {insert: pin_friction_7.b, into: p54696p01_3.hole[12], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_5.a, into: spike_medium_motor_3.back[1], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_friction_6.a, into: spike_medium_motor_3.back[2], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_friction_7.b, into: spike_medium_motor_3.output_pin[2], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_friction_8.b, into: spike_medium_motor_3.output_pin[4], at: 0.5, flip: true, angle: 270}
   - {insert: pin_friction_7.a, into: p37316_1.hole[6], at: 0.5, flip: false}
   - {insert: pin_friction_8.a, into: p37316_1.hole[4], at: 0.5, flip: false}

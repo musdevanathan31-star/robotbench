@@ -2,7 +2,7 @@ tdl: 0.1
 name: Spikeman-1
 
 parts:
-  p54696_1: {part: ldraw:54696, color: white}
+  spike_medium_motor_1: {part: spike-medium-motor, color: white}
   p23816c02_1: {part: ldraw:23816c02, color: trans-clear}
   pin_friction_1: {part: pin-friction, color: black}
   pin_friction_2: {part: pin-friction, color: black}
@@ -31,7 +31,7 @@ parts:
   pin_friction_14: {part: pin-friction, color: black}
   axle_joiner_flexible_1: {part: axle-joiner-flexible, color: rubber-black}
   beam_7_1: {part: beam-7, color: medium-azure}
-  p54696_2: {part: ldraw:54696, color: white}
+  spike_medium_motor_2: {part: spike-medium-motor, color: white}
   p23816c02_2: {part: ldraw:23816c02, color: trans-clear}
   pin_friction_15: {part: pin-friction, color: black}
   pin_friction_16: {part: pin-friction, color: black}
@@ -307,10 +307,10 @@ connect:
   - {insert: pin_friction_27.b, into: beam_11_4.hole[10], at: 0.5, flip: false, angle: 270}
   - {insert: axle_pin_4.axle, into: axle_joiner_flexible_2.hole[1], at: 0.5, flip: false, spin: 180}
   - {insert: pin_friction_28.a, into: beam_7_2.hole[7], at: 0.5, flip: true, angle: 180}
-  - {insert: pin_friction_4.b, into: p54696_1.hole[5], at: 0.5, flip: true, angle: 90}
-  - {insert: pin_friction_6.b, into: p54696_1.hole[2], at: 0.5, flip: true, angle: 90}
-  - {insert: pin_friction_18.a, into: p54696_2.hole[3], at: 0.5, flip: false, angle: 270}
-  - {insert: pin_friction_20.a, into: p54696_2.hole[1], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_friction_4.b, into: spike_medium_motor_1.right[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_6.b, into: spike_medium_motor_1.right[1], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_18.a, into: spike_medium_motor_2.left[2], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_friction_20.a, into: spike_medium_motor_2.left[1], at: 0.5, flip: false, angle: 270}
   - {insert: pin_friction_47.b, into: beam_7_4.hole[1], at: 0.5, flip: true}
   - {insert: pin_friction_48.b, into: beam_7_4.hole[3], at: 0.5, flip: true}
   - {insert: pin_friction_49.b, into: beam_7_4.hole[7], at: 0.5, flip: true}
@@ -323,20 +323,20 @@ connect:
   - {insert: pin_friction_19.b, into: beam_9_4.hole[9], at: 0.5, flip: false}
   - {insert: pin_friction_23.a, into: beam_7_2.hole[3], at: 0.5, flip: true, angle: 90}
   - {insert: pin_friction_24.a, into: beam_7_2.hole[1], at: 0.5, flip: true, angle: 90}
-  - {insert: pin_friction_1.a, into: p54696_1.hole[6], at: 0.5, flip: false}
-  - {insert: pin_friction_2.a, into: p54696_1.hole[8], at: 0.5, flip: false}
-  - {insert: pin_friction_3.b, into: p54696_1.hole[16], at: 0.5, flip: true, angle: 90}
-  - {insert: pin_friction_5.b, into: p54696_1.hole[14], at: 0.5, flip: true, angle: 90}
-  - {insert: axle_pin_1.pin, into: p54696_1.hole[11], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_friction_9.a, into: p54696_1.hole[15], at: 0.5, flip: false}
-  - {insert: pin_friction_10.a, into: p54696_1.hole[13], at: 0.5, flip: false}
-  - {insert: pin_friction_15.b, into: p54696_2.hole[8], at: 0.5, flip: true}
-  - {insert: pin_friction_16.b, into: p54696_2.hole[6], at: 0.5, flip: true}
-  - {insert: pin_friction_17.a, into: p54696_2.hole[15], at: 0.5, flip: false, angle: 270}
-  - {insert: pin_friction_19.a, into: p54696_2.hole[13], at: 0.5, flip: false, angle: 270}
-  - {insert: axle_pin_3.pin, into: p54696_2.hole[9], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_friction_23.b, into: p54696_2.hole[16], at: 0.5, flip: true}
-  - {insert: pin_friction_24.b, into: p54696_2.hole[14], at: 0.5, flip: true}
+  - {insert: pin_friction_1.a, into: spike_medium_motor_1.output_pin[1], at: 0.5, flip: false}
+  - {insert: pin_friction_2.a, into: spike_medium_motor_1.output_pin[3], at: 0.5, flip: false}
+  - {insert: pin_friction_3.b, into: spike_medium_motor_1.right[4], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_friction_5.b, into: spike_medium_motor_1.right[3], at: 0.5, flip: true, angle: 90}
+  - {insert: axle_pin_1.pin, into: spike_medium_motor_1.bottom[3], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_9.a, into: spike_medium_motor_1.left[4], at: 0.5, flip: false}
+  - {insert: pin_friction_10.a, into: spike_medium_motor_1.left[3], at: 0.5, flip: false}
+  - {insert: pin_friction_15.b, into: spike_medium_motor_2.output_pin[3], at: 0.5, flip: true}
+  - {insert: pin_friction_16.b, into: spike_medium_motor_2.output_pin[1], at: 0.5, flip: true}
+  - {insert: pin_friction_17.a, into: spike_medium_motor_2.left[4], at: 0.5, flip: false, angle: 270}
+  - {insert: pin_friction_19.a, into: spike_medium_motor_2.left[3], at: 0.5, flip: false, angle: 270}
+  - {insert: axle_pin_3.pin, into: spike_medium_motor_2.bottom[2], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_23.b, into: spike_medium_motor_2.right[4], at: 0.5, flip: true}
+  - {insert: pin_friction_24.b, into: spike_medium_motor_2.right[3], at: 0.5, flip: true}
   - {insert: pin_friction_47.a, into: beam_L_3x5_3.hole[5], at: 0.5, flip: false, angle: 270}
   - {insert: pin_friction_48.a, into: beam_L_3x5_3.hole[7], at: 0.5, flip: false, angle: 270}
   - {insert: pin_friction_49.a, into: beam_L_3x5_4.hole[5], at: 0.5, flip: true, angle: 90}

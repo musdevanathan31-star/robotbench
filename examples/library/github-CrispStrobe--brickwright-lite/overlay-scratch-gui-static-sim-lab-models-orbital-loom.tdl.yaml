@@ -31,7 +31,7 @@ parts:
   beam_11_2: {part: beam-11, color: dark-bluish-gray}
   pin_3_friction_7: {part: pin-3-friction, color: blue}
   pin_3_friction_8: {part: pin-3-friction, color: blue}
-  p54696p01_1: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_1: {part: spike-medium-motor, color: white}
   beam_9_1: {part: beam-9, color: dark-bluish-gray}
   pin_friction_7: {part: pin-friction, color: black}
   pin_friction_8: {part: pin-friction, color: black}
@@ -164,7 +164,7 @@ parts:
   beam_3_8: {part: beam-3, color: dark-bluish-gray}
   pin_3_friction_24: {part: pin-3-friction, color: blue}
   pin_friction_76: {part: pin-friction, color: black}
-  p54696p01_2: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_2: {part: spike-medium-motor, color: white}
   beam_9_3: {part: beam-9, color: dark-bluish-gray}
   pin_friction_77: {part: pin-friction, color: black}
   pin_friction_78: {part: pin-friction, color: black}
@@ -493,7 +493,7 @@ connect:
   - {place: beam_11_2, pose: {pos: [0, -1.5, 5], rot: [90, -0, 90]}}
   - {place: pin_3_friction_7, pose: {pos: [-3, -1.5, 4], rot: [-90, -90, 0]}}
   - {place: pin_3_friction_8, pose: {pos: [3, -1.5, 4], rot: [-90, -90, 0]}}
-  - {place: p54696p01_1, pose: {pos: [-5, 0.5, 0], rot: [-0, -90, 0]}}
+  - {place: spike_medium_motor_1, pose: {pos: [-5, 0.5, 0], rot: [-0, -90, 0]}}
   - {place: beam_9_1, pose: {pos: [-8, -0.5, -2], rot: [90, -0, 90]}}
   - {place: pin_friction_7, pose: {pos: [-4, -0.5, -1.5], rot: [-90, -90, 0]}}
   - {place: pin_friction_8, pose: {pos: [-6, -0.5, -1.5], rot: [-90, -90, 0]}}
@@ -626,7 +626,7 @@ connect:
   - {place: beam_3_8, pose: {pos: [8, -24.5, 4], rot: [90, -0, 90]}}
   - {place: pin_3_friction_24, pose: {pos: [8, -24.5, 4], rot: [-90, -90, 0]}}
   - {place: pin_friction_76, pose: {pos: [7, -24.5, 3.5], rot: [-90, -90, 0]}}
-  - {place: p54696p01_2, pose: {pos: [4, -25.5, 0], rot: [-180, -90, 0]}}
+  - {place: spike_medium_motor_2, pose: {pos: [4, -25.5, 0], rot: [-180, -90, 0]}}
   - {place: beam_9_3, pose: {pos: [7, -24.5, -2], rot: [90, -0, 90]}}
   - {place: pin_friction_77, pose: {pos: [3, -24.5, -1.5], rot: [-90, -90, 0]}}
   - {place: pin_friction_78, pose: {pos: [5, -24.5, -1.5], rot: [-90, -90, 0]}}

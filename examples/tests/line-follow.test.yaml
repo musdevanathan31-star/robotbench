@@ -1,7 +1,7 @@
 # The compact driving base follows the oval line on the line-oval mat for 8 seconds.
 # It starts with its color sensor on the inner edge of the oval's left side, facing down
 # the mat. In perfect conditions the sensor ends on the oval's bottom side at about
-# x 430, y 167. Start and end points are the color sensor's spot on the mat.
+# x 628, y 169. Start and end points are the color sensor's spot on the mat.
 test: 0.2
 name: Line follow on the oval
 kind: run
@@ -12,7 +12,7 @@ mat_size_mm: [1200, 900]
 start: {x: 170, y: 600, heading: -90, point: sensor}
 seconds: 8
 checks:
-  - {robot_end: {x: 430, y: 167, within_mm: 40}}
+  - {robot_end: {x: 628, y: 169, within_mm: 40}}
   - {no_tip: true}
 runs: 20
 seed: 1

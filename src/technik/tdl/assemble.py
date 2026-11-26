@@ -1121,6 +1121,25 @@ class Placer:
 # --- checks after placement ------------------------------------------------------------
 
 
+def _hole_half(part, f) -> float:
+    """Half the length (studs) of hole f that a male part can fill. Part of a brick's axle
+    hole runs through its own stud layer, which the part stacked on top fills, so two
+    stacked bricks on one axle don't overlap. That part is left out, split evenly between
+    the two ends because the station doesn't say which end is up."""
+    length = f.length
+    for s in part.connectors:
+        if s.kind != cn.STUD_KIND or abs(float(s.axis @ f.axis)) < 0.99:
+            continue
+        # The stud layer runs from the stud's base to its tip, along the hole's axis.
+        mid = float((s.center - f.center) @ f.axis)
+        span = s.length / 2
+        lo, hi = max(mid - span, -length / 2), min(mid + span, length / 2)
+        if hi > lo:
+            length -= hi - lo
+            break
+    return length / cn.STUD / 2
+
+
 def _occupancy(asm: Assembly) -> None:
     holes: dict[tuple[str, str], Connection] = {}
     male_use: dict[tuple[str, str], list[tuple[float, float, Connection]]] = defaultdict(list)
@@ -1141,7 +1160,7 @@ def _occupancy(asm: Assembly) -> None:
         else:
             holes[key] = c
         f = asm.instances[c.female].part.connector(c.female_conn)
-        half = f.length / cn.STUD / 2 if f is not None else 0.5
+        half = _hole_half(asm.instances[c.female].part, f) if f is not None else 0.5
         lo, hi = c.station - half + 0.05, c.station + half - 0.05
         for lo2, hi2, other in male_use[(c.male, c.male_conn)]:
             if lo < hi2 and lo2 < hi:

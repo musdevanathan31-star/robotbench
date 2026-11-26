@@ -120,7 +120,7 @@ parts:
   p4265c_13: {part: ldraw:4265c, color: red}
   p4265c_14: {part: ldraw:4265c, color: red}
   axle_8_1: {part: axle-8, color: black}
-  p54696p01_1: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_1: {part: spike-medium-motor, color: white}
   beam_13_1: {part: beam-13, color: orange}
   pin_friction_28: {part: pin-friction, color: black}
   pin_friction_29: {part: pin-friction, color: black}
@@ -281,7 +281,7 @@ parts:
   gear_40_21: {part: gear-40, color: blue}
   gear_40_22: {part: gear-40, color: blue}
   p4265c_26: {part: ldraw:4265c, color: red}
-  p54696p01_2: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_2: {part: spike-medium-motor, color: white}
   beam_9_4: {part: beam-9, color: orange}
   pin_friction_67: {part: pin-friction, color: black}
   pin_friction_68: {part: pin-friction, color: black}
@@ -470,7 +470,7 @@ connect:
   - {place: p4265c_13, pose: {pos: [2.55, -16, 0], rot: [-0, 90, 0]}}
   - {place: p4265c_14, pose: {pos: [4, -16, 0], rot: [-0, 90, 0]}}
   - {place: axle_8_1, pose: {pos: [0.5, -16, 0], rot: [180, -0, 180]}}
-  - {place: p54696p01_1, pose: {pos: [-5, -16, 0], rot: [0, -0, 90]}}
+  - {place: spike_medium_motor_1, pose: {pos: [-5, -16, 0], rot: [0, -0, 90]}}
   - {place: beam_13_1, pose: {pos: [0, -14, -1], rot: [-0, 90, 0]}}
   - {place: pin_friction_28, pose: {pos: [-6, -14.5, -1], rot: [90, -0, 90]}}
   - {place: pin_friction_29, pose: {pos: [-4, -14.5, -1], rot: [90, -0, 90]}}
@@ -631,7 +631,7 @@ connect:
   - {place: gear_40_21, pose: {pos: [1, -12, -4.5], rot: [0, -0, 180]}}
   - {place: gear_40_22, pose: {pos: [1, -12, -3.5], rot: [0, -0, 180]}}
   - {place: p4265c_26, pose: {pos: [1, -12, -2.75], rot: [0, -0, 180]}}
-  - {place: p54696p01_2, pose: {pos: [5, -10, 1], rot: [90, -0, 90]}}
+  - {place: spike_medium_motor_2, pose: {pos: [5, -10, 1], rot: [90, -0, 90]}}
   - {place: beam_9_4, pose: {pos: [8, -8, 0], rot: [-0, 90, 0]}}
   - {place: pin_friction_67, pose: {pos: [4, -8.5, 0], rot: [90, -0, 90]}}
   - {place: pin_friction_68, pose: {pos: [6, -8.5, 0], rot: [90, -0, 90]}}

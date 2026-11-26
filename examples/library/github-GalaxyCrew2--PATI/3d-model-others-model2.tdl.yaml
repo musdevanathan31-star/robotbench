@@ -2,11 +2,11 @@ tdl: 0.1
 name: model2
 
 parts:
-  spike_large_motor_1: {part: spike-large-motor, color: 156}
+  spike_large_motor_1: {part: spike-large-motor}
   axle_3_1: {part: axle-3, color: dark-turquoise}
   pin_3_friction_1: {part: pin-3-friction, color: light-gray}
   pin_3_friction_2: {part: pin-3-friction, color: light-gray}
-  spike_large_motor_2: {part: spike-large-motor, color: 156}
+  spike_large_motor_2: {part: spike-large-motor}
   p4459_1: {part: ldraw:4459, color: light-turquoise}
   p4459_2: {part: ldraw:4459, color: light-turquoise}
   p4459_3: {part: ldraw:4459, color: light-turquoise}
@@ -18,91 +18,91 @@ parts:
   beam_11_1: {part: beam-11, color: light-bluish-gray}
   beam_11_2: {part: beam-11, color: light-bluish-gray}
   p55422c01_dat_geom_1: {part: ldraw:55422c01.dat#geom, color: dark-turquoise}
-  pbox5_1: {part: ldraw:box5, color: -1}
-  prect3_1: {part: ldraw:rect3, color: -1}
-  prect2p_1: {part: ldraw:rect2p, color: -1}
-  p3_16cylo_1: {part: ldraw:3-16cylo, color: -1}
-  p3_16cylo_2: {part: ldraw:3-16cylo, color: -1}
-  p3_16ndis_1: {part: ldraw:3-16ndis, color: -1}
-  p3_16ndis_2: {part: ldraw:3-16ndis, color: -1}
-  prect_1: {part: ldraw:rect, color: -1}
-  prect3_2: {part: ldraw:rect3, color: -1}
-  prect3_3: {part: ldraw:rect3, color: -1}
-  prect3_4: {part: ldraw:rect3, color: -1}
-  prect3_5: {part: ldraw:rect3, color: -1}
-  prect3_6: {part: ldraw:rect3, color: -1}
-  prect2p_2: {part: ldraw:rect2p, color: -1}
-  prect_2: {part: ldraw:rect, color: -1}
-  prect_3: {part: ldraw:rect, color: -1}
-  prect3_7: {part: ldraw:rect3, color: -1}
-  prect3_8: {part: ldraw:rect3, color: -1}
-  prect2a_1: {part: ldraw:rect2a, color: -1}
-  prect_4: {part: ldraw:rect, color: -1}
-  prect3_9: {part: ldraw:rect3, color: -1}
-  prect3_10: {part: ldraw:rect3, color: -1}
-  prect2p_3: {part: ldraw:rect2p, color: -1}
-  prect3_11: {part: ldraw:rect3, color: -1}
-  prect2a_2: {part: ldraw:rect2a, color: -1}
-  prect2a_3: {part: ldraw:rect2a, color: -1}
-  prect1_1: {part: ldraw:rect1, color: -1}
-  prect2p_4: {part: ldraw:rect2p, color: -1}
-  prect2p_5: {part: ldraw:rect2p, color: -1}
-  p3_16ndis_3: {part: ldraw:3-16ndis, color: -1}
-  p3_16ndis_4: {part: ldraw:3-16ndis, color: -1}
-  p4_4cylc_1: {part: ldraw:4-4cylc, color: -1}
-  p4_4ndis_1: {part: ldraw:4-4ndis, color: -1}
-  p4_4cylc_2: {part: ldraw:4-4cylc, color: -1}
-  p4_4ndis_2: {part: ldraw:4-4ndis, color: -1}
-  p4_4cylc_3: {part: ldraw:4-4cylc, color: -1}
-  p4_4ndis_3: {part: ldraw:4-4ndis, color: -1}
-  p4_4cylc_4: {part: ldraw:4-4cylc, color: -1}
-  p4_4ndis_4: {part: ldraw:4-4ndis, color: -1}
-  prect_5: {part: ldraw:rect, color: -1}
-  prect3_12: {part: ldraw:rect3, color: -1}
-  prect3_13: {part: ldraw:rect3, color: -1}
-  prect3_14: {part: ldraw:rect3, color: -1}
-  prect3_15: {part: ldraw:rect3, color: -1}
-  prect2p_6: {part: ldraw:rect2p, color: -1}
-  prect_6: {part: ldraw:rect, color: -1}
-  prect3_16: {part: ldraw:rect3, color: -1}
-  prect3_17: {part: ldraw:rect3, color: -1}
-  prect3_18: {part: ldraw:rect3, color: -1}
-  prect3_19: {part: ldraw:rect3, color: -1}
-  prect2p_7: {part: ldraw:rect2p, color: -1}
-  prect_7: {part: ldraw:rect, color: -1}
-  prect3_20: {part: ldraw:rect3, color: -1}
-  prect3_21: {part: ldraw:rect3, color: -1}
-  prect3_22: {part: ldraw:rect3, color: -1}
-  prect3_23: {part: ldraw:rect3, color: -1}
-  prect2p_8: {part: ldraw:rect2p, color: -1}
-  prect_8: {part: ldraw:rect, color: -1}
-  prect3_24: {part: ldraw:rect3, color: -1}
-  prect3_25: {part: ldraw:rect3, color: -1}
-  prect3_26: {part: ldraw:rect3, color: -1}
-  prect3_27: {part: ldraw:rect3, color: -1}
-  prect2p_9: {part: ldraw:rect2p, color: -1}
-  ps_u9399s01_1: {part: ldraw:s/u9399s01, color: -1}
-  ps_u9399s01_2: {part: ldraw:s/u9399s01, color: -1}
-  prect2p_10: {part: ldraw:rect2p, color: -1}
-  p2_4cylo_1: {part: ldraw:2-4cylo, color: -1}
-  p2_4ndis_1: {part: ldraw:2-4ndis, color: -1}
-  p2_4chrd_1: {part: ldraw:2-4chrd, color: -1}
-  prect2p_11: {part: ldraw:rect2p, color: -1}
-  prect2p_12: {part: ldraw:rect2p, color: -1}
-  prect2p_13: {part: ldraw:rect2p, color: -1}
-  prect1_2: {part: ldraw:rect1, color: -1}
-  p4_4cylc_5: {part: ldraw:4-4cylc, color: -11}
-  p4_4cylc_6: {part: ldraw:4-4cylc, color: -11}
-  p4_4ring1_1: {part: ldraw:4-4ring1, color: -11}
-  p4_4cylc_7: {part: ldraw:4-4cylc, color: -11}
-  p4_4cylc_8: {part: ldraw:4-4cylc, color: -11}
-  p4_4ring1_2: {part: ldraw:4-4ring1, color: -11}
-  p4_4cylc_9: {part: ldraw:4-4cylc, color: -11}
-  p4_4cylc_10: {part: ldraw:4-4cylc, color: -11}
-  p4_4ring1_3: {part: ldraw:4-4ring1, color: -11}
-  p4_4cylc_11: {part: ldraw:4-4cylc, color: -11}
-  p4_4cylc_12: {part: ldraw:4-4cylc, color: -11}
-  p4_4ring1_4: {part: ldraw:4-4ring1, color: -11}
+  pbox5_1: {part: ldraw:box5}
+  prect3_1: {part: ldraw:rect3}
+  prect2p_1: {part: ldraw:rect2p}
+  p3_16cylo_1: {part: ldraw:3-16cylo}
+  p3_16cylo_2: {part: ldraw:3-16cylo}
+  p3_16ndis_1: {part: ldraw:3-16ndis}
+  p3_16ndis_2: {part: ldraw:3-16ndis}
+  prect_1: {part: ldraw:rect}
+  prect3_2: {part: ldraw:rect3}
+  prect3_3: {part: ldraw:rect3}
+  prect3_4: {part: ldraw:rect3}
+  prect3_5: {part: ldraw:rect3}
+  prect3_6: {part: ldraw:rect3}
+  prect2p_2: {part: ldraw:rect2p}
+  prect_2: {part: ldraw:rect}
+  prect_3: {part: ldraw:rect}
+  prect3_7: {part: ldraw:rect3}
+  prect3_8: {part: ldraw:rect3}
+  prect2a_1: {part: ldraw:rect2a}
+  prect_4: {part: ldraw:rect}
+  prect3_9: {part: ldraw:rect3}
+  prect3_10: {part: ldraw:rect3}
+  prect2p_3: {part: ldraw:rect2p}
+  prect3_11: {part: ldraw:rect3}
+  prect2a_2: {part: ldraw:rect2a}
+  prect2a_3: {part: ldraw:rect2a}
+  prect1_1: {part: ldraw:rect1}
+  prect2p_4: {part: ldraw:rect2p}
+  prect2p_5: {part: ldraw:rect2p}
+  p3_16ndis_3: {part: ldraw:3-16ndis}
+  p3_16ndis_4: {part: ldraw:3-16ndis}
+  p4_4cylc_1: {part: ldraw:4-4cylc}
+  p4_4ndis_1: {part: ldraw:4-4ndis}
+  p4_4cylc_2: {part: ldraw:4-4cylc}
+  p4_4ndis_2: {part: ldraw:4-4ndis}
+  p4_4cylc_3: {part: ldraw:4-4cylc}
+  p4_4ndis_3: {part: ldraw:4-4ndis}
+  p4_4cylc_4: {part: ldraw:4-4cylc}
+  p4_4ndis_4: {part: ldraw:4-4ndis}
+  prect_5: {part: ldraw:rect}
+  prect3_12: {part: ldraw:rect3}
+  prect3_13: {part: ldraw:rect3}
+  prect3_14: {part: ldraw:rect3}
+  prect3_15: {part: ldraw:rect3}
+  prect2p_6: {part: ldraw:rect2p}
+  prect_6: {part: ldraw:rect}
+  prect3_16: {part: ldraw:rect3}
+  prect3_17: {part: ldraw:rect3}
+  prect3_18: {part: ldraw:rect3}
+  prect3_19: {part: ldraw:rect3}
+  prect2p_7: {part: ldraw:rect2p}
+  prect_7: {part: ldraw:rect}
+  prect3_20: {part: ldraw:rect3}
+  prect3_21: {part: ldraw:rect3}
+  prect3_22: {part: ldraw:rect3}
+  prect3_23: {part: ldraw:rect3}
+  prect2p_8: {part: ldraw:rect2p}
+  prect_8: {part: ldraw:rect}
+  prect3_24: {part: ldraw:rect3}
+  prect3_25: {part: ldraw:rect3}
+  prect3_26: {part: ldraw:rect3}
+  prect3_27: {part: ldraw:rect3}
+  prect2p_9: {part: ldraw:rect2p}
+  ps_u9399s01_1: {part: ldraw:s/u9399s01}
+  ps_u9399s01_2: {part: ldraw:s/u9399s01}
+  prect2p_10: {part: ldraw:rect2p}
+  p2_4cylo_1: {part: ldraw:2-4cylo}
+  p2_4ndis_1: {part: ldraw:2-4ndis}
+  p2_4chrd_1: {part: ldraw:2-4chrd}
+  prect2p_11: {part: ldraw:rect2p}
+  prect2p_12: {part: ldraw:rect2p}
+  prect2p_13: {part: ldraw:rect2p}
+  prect1_2: {part: ldraw:rect1}
+  p4_4cylc_5: {part: ldraw:4-4cylc}
+  p4_4cylc_6: {part: ldraw:4-4cylc}
+  p4_4ring1_1: {part: ldraw:4-4ring1}
+  p4_4cylc_7: {part: ldraw:4-4cylc}
+  p4_4cylc_8: {part: ldraw:4-4cylc}
+  p4_4ring1_2: {part: ldraw:4-4ring1}
+  p4_4cylc_9: {part: ldraw:4-4cylc}
+  p4_4cylc_10: {part: ldraw:4-4cylc}
+  p4_4ring1_3: {part: ldraw:4-4ring1}
+  p4_4cylc_11: {part: ldraw:4-4cylc}
+  p4_4cylc_12: {part: ldraw:4-4cylc}
+  p4_4ring1_4: {part: ldraw:4-4ring1}
   pbox_1: {part: ldraw:box, color: light-turquoise}
   p53444c01_1: {part: ldraw:53444c01, color: dark-turquoise}
   bush_1: {part: bush, color: light-brown}
@@ -111,241 +111,241 @@ parts:
   pin_3_friction_3: {part: pin-3-friction, color: light-gray}
   p4459_7: {part: ldraw:4459, color: light-turquoise}
   p4459_8: {part: ldraw:4459, color: light-turquoise}
-  beam_7_1: {part: beam-7, color: 156}
+  beam_7_1: {part: beam-7}
   p4459_9: {part: ldraw:4459, color: light-turquoise}
   p4459_10: {part: ldraw:4459, color: light-turquoise}
   p4459_11: {part: ldraw:4459, color: light-turquoise}
   bush_2: {part: bush, color: light-brown}
   axle_3_2: {part: axle-3, color: dark-turquoise}
-  beam_L_3x5_1: {part: beam-L-3x5, color: 156}
+  beam_L_3x5_1: {part: beam-L-3x5}
   gear_12_double_bevel_1: {part: gear-12-double-bevel, color: light-turquoise}
   gear_36_double_bevel_1: {part: gear-36-double-bevel, color: light-turquoise}
   p4459_12: {part: ldraw:4459, color: light-turquoise}
   p39367pb01_dat_geom_1: {part: ldraw:39367pb01.dat#geom, color: light-turquoise}
-  p1_4con24_1: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_2: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_3: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_4: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_5: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_6: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_7: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_8: {part: ldraw:1-4con24, color: 156}
-  p4_4edge_1: {part: ldraw:4-4edge, color: 156}
-  p3_4edge_1: {part: ldraw:3-4edge, color: 156}
-  p1_24chrd_1: {part: ldraw:1-24chrd, color: 156}
-  p5_24edge_dat_geom_1: {part: ldraw:5-24edge.dat#geom, color: 156}
-  p4_4rin18_1: {part: ldraw:4-4rin18, color: 156}
-  p3_8edge_1: {part: ldraw:3-8edge, color: 156}
-  p3_8chrd_1: {part: ldraw:3-8chrd, color: 156}
-  p4_4edge_2: {part: ldraw:4-4edge, color: 156}
-  p3_4edge_2: {part: ldraw:3-4edge, color: 156}
-  p1_24chrd_2: {part: ldraw:1-24chrd, color: 156}
-  p5_24edge_dat_geom_2: {part: ldraw:5-24edge.dat#geom, color: 156}
-  p4_4rin18_2: {part: ldraw:4-4rin18, color: 156}
-  p3_8edge_2: {part: ldraw:3-8edge, color: 156}
-  p3_8chrd_2: {part: ldraw:3-8chrd, color: 156}
-  p1_4con28_1: {part: ldraw:1-4con28, color: -1}
-  p1_4con52_1: {part: ldraw:1-4con52, color: -1}
-  p1_4con28_2: {part: ldraw:1-4con28, color: -1}
-  p1_4con52_2: {part: ldraw:1-4con52, color: -1}
-  p1_4con52_3: {part: ldraw:1-4con52, color: -1}
-  p1_4con52_4: {part: ldraw:1-4con52, color: -1}
-  p3_4edge_3: {part: ldraw:3-4edge, color: -1}
-  p5_24edge_dat_geom_3: {part: ldraw:5-24edge.dat#geom, color: -1}
-  p3_4edge_4: {part: ldraw:3-4edge, color: -1}
-  p5_24edge_dat_geom_4: {part: ldraw:5-24edge.dat#geom, color: -1}
-  p1_4rin20_1: {part: ldraw:1-4rin20, color: -1}
-  p1_4rin20_2: {part: ldraw:1-4rin20, color: -1}
-  p3_8edge_3: {part: ldraw:3-8edge, color: -1}
-  p1_4ring3_1: {part: ldraw:1-4ring3, color: -1}
-  p1_4edge_1: {part: ldraw:1-4edge, color: -1}
-  p1_4con3_1: {part: ldraw:1-4con3, color: -1}
-  p1_4edge_2: {part: ldraw:1-4edge, color: -1}
-  p1_4con28_3: {part: ldraw:1-4con28, color: -1}
-  p1_4con52_5: {part: ldraw:1-4con52, color: -1}
-  p1_4con28_4: {part: ldraw:1-4con28, color: -1}
-  p1_4con52_6: {part: ldraw:1-4con52, color: -1}
-  p1_4con52_7: {part: ldraw:1-4con52, color: -1}
-  p1_4con52_8: {part: ldraw:1-4con52, color: -1}
-  p3_4edge_5: {part: ldraw:3-4edge, color: -1}
-  p5_24edge_dat_geom_5: {part: ldraw:5-24edge.dat#geom, color: -1}
-  p3_4edge_6: {part: ldraw:3-4edge, color: -1}
-  p5_24edge_dat_geom_6: {part: ldraw:5-24edge.dat#geom, color: -1}
-  p1_4rin20_3: {part: ldraw:1-4rin20, color: -1}
-  p1_4rin20_4: {part: ldraw:1-4rin20, color: -1}
-  p3_8edge_4: {part: ldraw:3-8edge, color: -1}
-  p1_4ring3_2: {part: ldraw:1-4ring3, color: -1}
-  p1_4edge_3: {part: ldraw:1-4edge, color: -1}
-  p1_4con3_2: {part: ldraw:1-4con3, color: -1}
-  p1_4edge_4: {part: ldraw:1-4edge, color: -1}
-  prect3_28: {part: ldraw:rect3, color: -1}
-  prect2p_14: {part: ldraw:rect2p, color: -1}
-  prect3_29: {part: ldraw:rect3, color: -1}
-  prect2p_15: {part: ldraw:rect2p, color: -1}
-  prect3_30: {part: ldraw:rect3, color: -1}
-  prect2p_16: {part: ldraw:rect2p, color: -1}
-  prect3_31: {part: ldraw:rect3, color: -1}
-  prect2p_17: {part: ldraw:rect2p, color: -1}
-  pconnhole_1: {part: ldraw:connhole, color: -1}
-  pbeamhole_1: {part: ldraw:beamhole, color: -1}
-  p1_4cylo_1: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_1: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_2: {part: ldraw:1-8ndis, color: -1}
-  prect2p_18: {part: ldraw:rect2p, color: -1}
-  p1_4cylo_2: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_3: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_4: {part: ldraw:1-8ndis, color: -1}
-  prect2p_19: {part: ldraw:rect2p, color: -1}
-  pnpeghole_1: {part: ldraw:npeghole, color: -1}
-  p1_8ndis_5: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_6: {part: ldraw:1-8ndis, color: -1}
-  p1_4edge_5: {part: ldraw:1-4edge, color: -1}
-  p1_4edge_6: {part: ldraw:1-4edge, color: -1}
-  p1_4cyli_1: {part: ldraw:1-4cyli, color: -1}
-  prect3_32: {part: ldraw:rect3, color: -1}
-  prect3_33: {part: ldraw:rect3, color: -1}
-  p1_8ndis_7: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_8: {part: ldraw:1-8ndis, color: -1}
-  p1_4cylc_1: {part: ldraw:1-4cylc, color: -1}
-  pconnhole_2: {part: ldraw:connhole, color: -1}
-  pbeamhole_2: {part: ldraw:beamhole, color: -1}
-  p1_4cylo_3: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_9: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_10: {part: ldraw:1-8ndis, color: -1}
-  prect2p_20: {part: ldraw:rect2p, color: -1}
-  p1_4cylo_4: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_11: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_12: {part: ldraw:1-8ndis, color: -1}
-  prect2p_21: {part: ldraw:rect2p, color: -1}
-  pnpeghole_2: {part: ldraw:npeghole, color: -1}
-  p1_8ndis_13: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_14: {part: ldraw:1-8ndis, color: -1}
-  p1_4edge_7: {part: ldraw:1-4edge, color: -1}
-  p1_4edge_8: {part: ldraw:1-4edge, color: -1}
-  p1_4cyli_2: {part: ldraw:1-4cyli, color: -1}
-  prect3_34: {part: ldraw:rect3, color: -1}
-  prect3_35: {part: ldraw:rect3, color: -1}
-  p1_8ndis_15: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_16: {part: ldraw:1-8ndis, color: -1}
-  p1_4cylc_2: {part: ldraw:1-4cylc, color: -1}
-  pconnhol3_1: {part: ldraw:connhol3, color: -1}
-  pbeamhole_3: {part: ldraw:beamhole, color: -1}
-  p1_4cylo_5: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_17: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_18: {part: ldraw:1-8ndis, color: -1}
-  prect2p_22: {part: ldraw:rect2p, color: -1}
-  p1_4cylo_6: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_19: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_20: {part: ldraw:1-8ndis, color: -1}
-  prect2p_23: {part: ldraw:rect2p, color: -1}
-  p1_8ndis_21: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_22: {part: ldraw:1-8ndis, color: -1}
-  p1_4edge_9: {part: ldraw:1-4edge, color: -1}
-  p1_4edge_10: {part: ldraw:1-4edge, color: -1}
-  p1_4cyli_3: {part: ldraw:1-4cyli, color: -1}
-  prect3_36: {part: ldraw:rect3, color: -1}
-  prect3_37: {part: ldraw:rect3, color: -1}
-  p1_8ndis_23: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_24: {part: ldraw:1-8ndis, color: -1}
-  p1_4cylc_3: {part: ldraw:1-4cylc, color: -1}
-  pconnhole_3: {part: ldraw:connhole, color: -1}
-  pbeamhole_4: {part: ldraw:beamhole, color: -1}
-  p1_4cylo_7: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_25: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_26: {part: ldraw:1-8ndis, color: -1}
-  prect2p_24: {part: ldraw:rect2p, color: -1}
-  p1_4cylo_8: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_27: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_28: {part: ldraw:1-8ndis, color: -1}
-  prect2p_25: {part: ldraw:rect2p, color: -1}
-  pnpeghole_3: {part: ldraw:npeghole, color: -1}
-  p1_8ndis_29: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_30: {part: ldraw:1-8ndis, color: -1}
-  p1_4edge_11: {part: ldraw:1-4edge, color: -1}
-  p1_4edge_12: {part: ldraw:1-4edge, color: -1}
-  p1_4cyli_4: {part: ldraw:1-4cyli, color: -1}
-  prect3_38: {part: ldraw:rect3, color: -1}
-  prect3_39: {part: ldraw:rect3, color: -1}
-  p1_8ndis_31: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_32: {part: ldraw:1-8ndis, color: -1}
-  p1_4cylc_4: {part: ldraw:1-4cylc, color: -1}
-  paxl3hole_1: {part: ldraw:axl3hole, color: -1}
-  p4_4cylo_1: {part: ldraw:4-4cylo, color: -1}
-  p4_4ring2_1: {part: ldraw:4-4ring2, color: -1}
-  p3_4cylo_1: {part: ldraw:3-4cylo, color: -1}
-  p3_4ring8_1: {part: ldraw:3-4ring8, color: -1}
-  p3_4ring3_1: {part: ldraw:3-4ring3, color: -1}
-  p3_4cylo_2: {part: ldraw:3-4cylo, color: -1}
-  p3_4ring8_2: {part: ldraw:3-4ring8, color: -1}
-  p3_4ring3_2: {part: ldraw:3-4ring3, color: -1}
-  p1_4ndis_1: {part: ldraw:1-4ndis, color: -1}
-  prect2p_26: {part: ldraw:rect2p, color: -1}
-  prect2p_27: {part: ldraw:rect2p, color: -1}
-  p4_4ering_1: {part: ldraw:4-4ering, color: -1}
-  p1_4ering_1: {part: ldraw:1-4ering, color: -1}
-  p1_4ering_2: {part: ldraw:1-4ering, color: -1}
-  p1_4ering_3: {part: ldraw:1-4ering, color: -1}
-  p1_6con17_1: {part: ldraw:1-6con17, color: -1}
-  p1_6con17_2: {part: ldraw:1-6con17, color: -1}
-  p1_6edge_dat_geom_1: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_1: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_2: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_1: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_3: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_1: {part: ldraw:1-6chrd, color: -1}
-  p1_6edge_dat_geom_4: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_2: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_5: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_2: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_6: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_2: {part: ldraw:1-6chrd, color: -1}
-  p1_6con17_3: {part: ldraw:1-6con17, color: -1}
-  p1_6con17_4: {part: ldraw:1-6con17, color: -1}
-  p1_6edge_dat_geom_7: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_3: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_8: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_3: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_9: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_3: {part: ldraw:1-6chrd, color: -1}
-  p1_6edge_dat_geom_10: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_4: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_11: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_4: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_12: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_4: {part: ldraw:1-6chrd, color: -1}
-  p1_6con17_5: {part: ldraw:1-6con17, color: -1}
-  p1_6con17_6: {part: ldraw:1-6con17, color: -1}
-  p1_6edge_dat_geom_13: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_5: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_14: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_5: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_15: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_5: {part: ldraw:1-6chrd, color: -1}
-  p1_6edge_dat_geom_16: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_6: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_17: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_6: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_18: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_6: {part: ldraw:1-6chrd, color: -1}
-  p1_6con17_7: {part: ldraw:1-6con17, color: -1}
-  p1_6con17_8: {part: ldraw:1-6con17, color: -1}
-  p1_6edge_dat_geom_19: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_7: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_20: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_7: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_21: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_7: {part: ldraw:1-6chrd, color: -1}
-  p1_6edge_dat_geom_22: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_8: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_23: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_8: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_24: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_8: {part: ldraw:1-6chrd, color: -1}
+  p1_4con24_1: {part: ldraw:1-4con24}
+  p1_4con24_2: {part: ldraw:1-4con24}
+  p1_4con24_3: {part: ldraw:1-4con24}
+  p1_4con24_4: {part: ldraw:1-4con24}
+  p1_4con24_5: {part: ldraw:1-4con24}
+  p1_4con24_6: {part: ldraw:1-4con24}
+  p1_4con24_7: {part: ldraw:1-4con24}
+  p1_4con24_8: {part: ldraw:1-4con24}
+  p4_4edge_1: {part: ldraw:4-4edge}
+  p3_4edge_1: {part: ldraw:3-4edge}
+  p1_24chrd_1: {part: ldraw:1-24chrd}
+  p5_24edge_dat_geom_1: {part: ldraw:5-24edge.dat#geom}
+  p4_4rin18_1: {part: ldraw:4-4rin18}
+  p3_8edge_1: {part: ldraw:3-8edge}
+  p3_8chrd_1: {part: ldraw:3-8chrd}
+  p4_4edge_2: {part: ldraw:4-4edge}
+  p3_4edge_2: {part: ldraw:3-4edge}
+  p1_24chrd_2: {part: ldraw:1-24chrd}
+  p5_24edge_dat_geom_2: {part: ldraw:5-24edge.dat#geom}
+  p4_4rin18_2: {part: ldraw:4-4rin18}
+  p3_8edge_2: {part: ldraw:3-8edge}
+  p3_8chrd_2: {part: ldraw:3-8chrd}
+  p1_4con28_1: {part: ldraw:1-4con28}
+  p1_4con52_1: {part: ldraw:1-4con52}
+  p1_4con28_2: {part: ldraw:1-4con28}
+  p1_4con52_2: {part: ldraw:1-4con52}
+  p1_4con52_3: {part: ldraw:1-4con52}
+  p1_4con52_4: {part: ldraw:1-4con52}
+  p3_4edge_3: {part: ldraw:3-4edge}
+  p5_24edge_dat_geom_3: {part: ldraw:5-24edge.dat#geom}
+  p3_4edge_4: {part: ldraw:3-4edge}
+  p5_24edge_dat_geom_4: {part: ldraw:5-24edge.dat#geom}
+  p1_4rin20_1: {part: ldraw:1-4rin20}
+  p1_4rin20_2: {part: ldraw:1-4rin20}
+  p3_8edge_3: {part: ldraw:3-8edge}
+  p1_4ring3_1: {part: ldraw:1-4ring3}
+  p1_4edge_1: {part: ldraw:1-4edge}
+  p1_4con3_1: {part: ldraw:1-4con3}
+  p1_4edge_2: {part: ldraw:1-4edge}
+  p1_4con28_3: {part: ldraw:1-4con28}
+  p1_4con52_5: {part: ldraw:1-4con52}
+  p1_4con28_4: {part: ldraw:1-4con28}
+  p1_4con52_6: {part: ldraw:1-4con52}
+  p1_4con52_7: {part: ldraw:1-4con52}
+  p1_4con52_8: {part: ldraw:1-4con52}
+  p3_4edge_5: {part: ldraw:3-4edge}
+  p5_24edge_dat_geom_5: {part: ldraw:5-24edge.dat#geom}
+  p3_4edge_6: {part: ldraw:3-4edge}
+  p5_24edge_dat_geom_6: {part: ldraw:5-24edge.dat#geom}
+  p1_4rin20_3: {part: ldraw:1-4rin20}
+  p1_4rin20_4: {part: ldraw:1-4rin20}
+  p3_8edge_4: {part: ldraw:3-8edge}
+  p1_4ring3_2: {part: ldraw:1-4ring3}
+  p1_4edge_3: {part: ldraw:1-4edge}
+  p1_4con3_2: {part: ldraw:1-4con3}
+  p1_4edge_4: {part: ldraw:1-4edge}
+  prect3_28: {part: ldraw:rect3}
+  prect2p_14: {part: ldraw:rect2p}
+  prect3_29: {part: ldraw:rect3}
+  prect2p_15: {part: ldraw:rect2p}
+  prect3_30: {part: ldraw:rect3}
+  prect2p_16: {part: ldraw:rect2p}
+  prect3_31: {part: ldraw:rect3}
+  prect2p_17: {part: ldraw:rect2p}
+  pconnhole_1: {part: ldraw:connhole}
+  pbeamhole_1: {part: ldraw:beamhole}
+  p1_4cylo_1: {part: ldraw:1-4cylo}
+  p1_8ndis_1: {part: ldraw:1-8ndis}
+  p1_8ndis_2: {part: ldraw:1-8ndis}
+  prect2p_18: {part: ldraw:rect2p}
+  p1_4cylo_2: {part: ldraw:1-4cylo}
+  p1_8ndis_3: {part: ldraw:1-8ndis}
+  p1_8ndis_4: {part: ldraw:1-8ndis}
+  prect2p_19: {part: ldraw:rect2p}
+  pnpeghole_1: {part: ldraw:npeghole}
+  p1_8ndis_5: {part: ldraw:1-8ndis}
+  p1_8ndis_6: {part: ldraw:1-8ndis}
+  p1_4edge_5: {part: ldraw:1-4edge}
+  p1_4edge_6: {part: ldraw:1-4edge}
+  p1_4cyli_1: {part: ldraw:1-4cyli}
+  prect3_32: {part: ldraw:rect3}
+  prect3_33: {part: ldraw:rect3}
+  p1_8ndis_7: {part: ldraw:1-8ndis}
+  p1_8ndis_8: {part: ldraw:1-8ndis}
+  p1_4cylc_1: {part: ldraw:1-4cylc}
+  pconnhole_2: {part: ldraw:connhole}
+  pbeamhole_2: {part: ldraw:beamhole}
+  p1_4cylo_3: {part: ldraw:1-4cylo}
+  p1_8ndis_9: {part: ldraw:1-8ndis}
+  p1_8ndis_10: {part: ldraw:1-8ndis}
+  prect2p_20: {part: ldraw:rect2p}
+  p1_4cylo_4: {part: ldraw:1-4cylo}
+  p1_8ndis_11: {part: ldraw:1-8ndis}
+  p1_8ndis_12: {part: ldraw:1-8ndis}
+  prect2p_21: {part: ldraw:rect2p}
+  pnpeghole_2: {part: ldraw:npeghole}
+  p1_8ndis_13: {part: ldraw:1-8ndis}
+  p1_8ndis_14: {part: ldraw:1-8ndis}
+  p1_4edge_7: {part: ldraw:1-4edge}
+  p1_4edge_8: {part: ldraw:1-4edge}
+  p1_4cyli_2: {part: ldraw:1-4cyli}
+  prect3_34: {part: ldraw:rect3}
+  prect3_35: {part: ldraw:rect3}
+  p1_8ndis_15: {part: ldraw:1-8ndis}
+  p1_8ndis_16: {part: ldraw:1-8ndis}
+  p1_4cylc_2: {part: ldraw:1-4cylc}
+  pconnhol3_1: {part: ldraw:connhol3}
+  pbeamhole_3: {part: ldraw:beamhole}
+  p1_4cylo_5: {part: ldraw:1-4cylo}
+  p1_8ndis_17: {part: ldraw:1-8ndis}
+  p1_8ndis_18: {part: ldraw:1-8ndis}
+  prect2p_22: {part: ldraw:rect2p}
+  p1_4cylo_6: {part: ldraw:1-4cylo}
+  p1_8ndis_19: {part: ldraw:1-8ndis}
+  p1_8ndis_20: {part: ldraw:1-8ndis}
+  prect2p_23: {part: ldraw:rect2p}
+  p1_8ndis_21: {part: ldraw:1-8ndis}
+  p1_8ndis_22: {part: ldraw:1-8ndis}
+  p1_4edge_9: {part: ldraw:1-4edge}
+  p1_4edge_10: {part: ldraw:1-4edge}
+  p1_4cyli_3: {part: ldraw:1-4cyli}
+  prect3_36: {part: ldraw:rect3}
+  prect3_37: {part: ldraw:rect3}
+  p1_8ndis_23: {part: ldraw:1-8ndis}
+  p1_8ndis_24: {part: ldraw:1-8ndis}
+  p1_4cylc_3: {part: ldraw:1-4cylc}
+  pconnhole_3: {part: ldraw:connhole}
+  pbeamhole_4: {part: ldraw:beamhole}
+  p1_4cylo_7: {part: ldraw:1-4cylo}
+  p1_8ndis_25: {part: ldraw:1-8ndis}
+  p1_8ndis_26: {part: ldraw:1-8ndis}
+  prect2p_24: {part: ldraw:rect2p}
+  p1_4cylo_8: {part: ldraw:1-4cylo}
+  p1_8ndis_27: {part: ldraw:1-8ndis}
+  p1_8ndis_28: {part: ldraw:1-8ndis}
+  prect2p_25: {part: ldraw:rect2p}
+  pnpeghole_3: {part: ldraw:npeghole}
+  p1_8ndis_29: {part: ldraw:1-8ndis}
+  p1_8ndis_30: {part: ldraw:1-8ndis}
+  p1_4edge_11: {part: ldraw:1-4edge}
+  p1_4edge_12: {part: ldraw:1-4edge}
+  p1_4cyli_4: {part: ldraw:1-4cyli}
+  prect3_38: {part: ldraw:rect3}
+  prect3_39: {part: ldraw:rect3}
+  p1_8ndis_31: {part: ldraw:1-8ndis}
+  p1_8ndis_32: {part: ldraw:1-8ndis}
+  p1_4cylc_4: {part: ldraw:1-4cylc}
+  paxl3hole_1: {part: ldraw:axl3hole}
+  p4_4cylo_1: {part: ldraw:4-4cylo}
+  p4_4ring2_1: {part: ldraw:4-4ring2}
+  p3_4cylo_1: {part: ldraw:3-4cylo}
+  p3_4ring8_1: {part: ldraw:3-4ring8}
+  p3_4ring3_1: {part: ldraw:3-4ring3}
+  p3_4cylo_2: {part: ldraw:3-4cylo}
+  p3_4ring8_2: {part: ldraw:3-4ring8}
+  p3_4ring3_2: {part: ldraw:3-4ring3}
+  p1_4ndis_1: {part: ldraw:1-4ndis}
+  prect2p_26: {part: ldraw:rect2p}
+  prect2p_27: {part: ldraw:rect2p}
+  p4_4ering_1: {part: ldraw:4-4ering}
+  p1_4ering_1: {part: ldraw:1-4ering}
+  p1_4ering_2: {part: ldraw:1-4ering}
+  p1_4ering_3: {part: ldraw:1-4ering}
+  p1_6con17_1: {part: ldraw:1-6con17}
+  p1_6con17_2: {part: ldraw:1-6con17}
+  p1_6edge_dat_geom_1: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_1: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_2: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_1: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_3: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_1: {part: ldraw:1-6chrd}
+  p1_6edge_dat_geom_4: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_2: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_5: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_2: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_6: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_2: {part: ldraw:1-6chrd}
+  p1_6con17_3: {part: ldraw:1-6con17}
+  p1_6con17_4: {part: ldraw:1-6con17}
+  p1_6edge_dat_geom_7: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_3: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_8: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_3: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_9: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_3: {part: ldraw:1-6chrd}
+  p1_6edge_dat_geom_10: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_4: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_11: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_4: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_12: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_4: {part: ldraw:1-6chrd}
+  p1_6con17_5: {part: ldraw:1-6con17}
+  p1_6con17_6: {part: ldraw:1-6con17}
+  p1_6edge_dat_geom_13: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_5: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_14: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_5: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_15: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_5: {part: ldraw:1-6chrd}
+  p1_6edge_dat_geom_16: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_6: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_17: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_6: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_18: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_6: {part: ldraw:1-6chrd}
+  p1_6con17_7: {part: ldraw:1-6con17}
+  p1_6con17_8: {part: ldraw:1-6con17}
+  p1_6edge_dat_geom_19: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_7: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_20: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_7: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_21: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_7: {part: ldraw:1-6chrd}
+  p1_6edge_dat_geom_22: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_8: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_23: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_8: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_24: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_8: {part: ldraw:1-6chrd}
   p4459_13: {part: ldraw:4459, color: light-turquoise}
   gear_28_double_bevel_1: {part: gear-28-double-bevel, color: light-brown}
   axle_5_2: {part: axle-5, color: light-brown}
   bush_3: {part: bush, color: light-brown}
-  beam_7_2: {part: beam-7, color: 156}
+  beam_7_2: {part: beam-7}
   p4459_14: {part: ldraw:4459, color: light-turquoise}
   p4459_15: {part: ldraw:4459, color: light-turquoise}
   pin_3_friction_4: {part: pin-3-friction, color: light-gray}
@@ -354,7 +354,7 @@ parts:
   p4459_17: {part: ldraw:4459, color: light-turquoise}
   p4459_18: {part: ldraw:4459, color: light-turquoise}
   gear_12_double_bevel_2: {part: gear-12-double-bevel, color: light-turquoise}
-  beam_L_3x5_2: {part: beam-L-3x5, color: 156}
+  beam_L_3x5_2: {part: beam-L-3x5}
   axle_3_3: {part: axle-3, color: dark-turquoise}
   bush_4: {part: bush, color: light-brown}
   gear_36_double_bevel_2: {part: gear-36-double-bevel, color: light-turquoise}
@@ -362,229 +362,229 @@ parts:
   p4459_19: {part: ldraw:4459, color: light-turquoise}
   p4459_20: {part: ldraw:4459, color: light-turquoise}
   p39367pb01_dat_geom_2: {part: ldraw:39367pb01.dat#geom, color: light-turquoise}
-  p1_4con24_9: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_10: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_11: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_12: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_13: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_14: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_15: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_16: {part: ldraw:1-4con24, color: 156}
-  p4_4edge_3: {part: ldraw:4-4edge, color: 156}
-  p3_4edge_7: {part: ldraw:3-4edge, color: 156}
-  p1_24chrd_3: {part: ldraw:1-24chrd, color: 156}
-  p5_24edge_dat_geom_7: {part: ldraw:5-24edge.dat#geom, color: 156}
-  p4_4rin18_3: {part: ldraw:4-4rin18, color: 156}
-  p3_8edge_5: {part: ldraw:3-8edge, color: 156}
-  p3_8chrd_3: {part: ldraw:3-8chrd, color: 156}
-  p4_4edge_4: {part: ldraw:4-4edge, color: 156}
-  p3_4edge_8: {part: ldraw:3-4edge, color: 156}
-  p1_24chrd_4: {part: ldraw:1-24chrd, color: 156}
-  p5_24edge_dat_geom_8: {part: ldraw:5-24edge.dat#geom, color: 156}
-  p4_4rin18_4: {part: ldraw:4-4rin18, color: 156}
-  p3_8edge_6: {part: ldraw:3-8edge, color: 156}
-  p3_8chrd_4: {part: ldraw:3-8chrd, color: 156}
-  p1_4con28_5: {part: ldraw:1-4con28, color: -1}
-  p1_4con52_9: {part: ldraw:1-4con52, color: -1}
-  p1_4con28_6: {part: ldraw:1-4con28, color: -1}
-  p1_4con52_10: {part: ldraw:1-4con52, color: -1}
-  p1_4con52_11: {part: ldraw:1-4con52, color: -1}
-  p1_4con52_12: {part: ldraw:1-4con52, color: -1}
-  p3_4edge_9: {part: ldraw:3-4edge, color: -1}
-  p5_24edge_dat_geom_9: {part: ldraw:5-24edge.dat#geom, color: -1}
-  p3_4edge_10: {part: ldraw:3-4edge, color: -1}
-  p5_24edge_dat_geom_10: {part: ldraw:5-24edge.dat#geom, color: -1}
-  p1_4rin20_5: {part: ldraw:1-4rin20, color: -1}
-  p1_4rin20_6: {part: ldraw:1-4rin20, color: -1}
-  p3_8edge_7: {part: ldraw:3-8edge, color: -1}
-  p1_4ring3_3: {part: ldraw:1-4ring3, color: -1}
-  p1_4edge_13: {part: ldraw:1-4edge, color: -1}
-  p1_4con3_3: {part: ldraw:1-4con3, color: -1}
-  p1_4edge_14: {part: ldraw:1-4edge, color: -1}
-  p1_4con28_7: {part: ldraw:1-4con28, color: -1}
-  p1_4con52_13: {part: ldraw:1-4con52, color: -1}
-  p1_4con28_8: {part: ldraw:1-4con28, color: -1}
-  p1_4con52_14: {part: ldraw:1-4con52, color: -1}
-  p1_4con52_15: {part: ldraw:1-4con52, color: -1}
-  p1_4con52_16: {part: ldraw:1-4con52, color: -1}
-  p3_4edge_11: {part: ldraw:3-4edge, color: -1}
-  p5_24edge_dat_geom_11: {part: ldraw:5-24edge.dat#geom, color: -1}
-  p3_4edge_12: {part: ldraw:3-4edge, color: -1}
-  p5_24edge_dat_geom_12: {part: ldraw:5-24edge.dat#geom, color: -1}
-  p1_4rin20_7: {part: ldraw:1-4rin20, color: -1}
-  p1_4rin20_8: {part: ldraw:1-4rin20, color: -1}
-  p3_8edge_8: {part: ldraw:3-8edge, color: -1}
-  p1_4ring3_4: {part: ldraw:1-4ring3, color: -1}
-  p1_4edge_15: {part: ldraw:1-4edge, color: -1}
-  p1_4con3_4: {part: ldraw:1-4con3, color: -1}
-  p1_4edge_16: {part: ldraw:1-4edge, color: -1}
-  prect3_40: {part: ldraw:rect3, color: -1}
-  prect2p_28: {part: ldraw:rect2p, color: -1}
-  prect3_41: {part: ldraw:rect3, color: -1}
-  prect2p_29: {part: ldraw:rect2p, color: -1}
-  prect3_42: {part: ldraw:rect3, color: -1}
-  prect2p_30: {part: ldraw:rect2p, color: -1}
-  prect3_43: {part: ldraw:rect3, color: -1}
-  prect2p_31: {part: ldraw:rect2p, color: -1}
-  pconnhole_4: {part: ldraw:connhole, color: -1}
-  pbeamhole_5: {part: ldraw:beamhole, color: -1}
-  p1_4cylo_9: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_33: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_34: {part: ldraw:1-8ndis, color: -1}
-  prect2p_32: {part: ldraw:rect2p, color: -1}
-  p1_4cylo_10: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_35: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_36: {part: ldraw:1-8ndis, color: -1}
-  prect2p_33: {part: ldraw:rect2p, color: -1}
-  pnpeghole_4: {part: ldraw:npeghole, color: -1}
-  p1_8ndis_37: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_38: {part: ldraw:1-8ndis, color: -1}
-  p1_4edge_17: {part: ldraw:1-4edge, color: -1}
-  p1_4edge_18: {part: ldraw:1-4edge, color: -1}
-  p1_4cyli_5: {part: ldraw:1-4cyli, color: -1}
-  prect3_44: {part: ldraw:rect3, color: -1}
-  prect3_45: {part: ldraw:rect3, color: -1}
-  p1_8ndis_39: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_40: {part: ldraw:1-8ndis, color: -1}
-  p1_4cylc_5: {part: ldraw:1-4cylc, color: -1}
-  pconnhole_5: {part: ldraw:connhole, color: -1}
-  pbeamhole_6: {part: ldraw:beamhole, color: -1}
-  p1_4cylo_11: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_41: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_42: {part: ldraw:1-8ndis, color: -1}
-  prect2p_34: {part: ldraw:rect2p, color: -1}
-  p1_4cylo_12: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_43: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_44: {part: ldraw:1-8ndis, color: -1}
-  prect2p_35: {part: ldraw:rect2p, color: -1}
-  pnpeghole_5: {part: ldraw:npeghole, color: -1}
-  p1_8ndis_45: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_46: {part: ldraw:1-8ndis, color: -1}
-  p1_4edge_19: {part: ldraw:1-4edge, color: -1}
-  p1_4edge_20: {part: ldraw:1-4edge, color: -1}
-  p1_4cyli_6: {part: ldraw:1-4cyli, color: -1}
-  prect3_46: {part: ldraw:rect3, color: -1}
-  prect3_47: {part: ldraw:rect3, color: -1}
-  p1_8ndis_47: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_48: {part: ldraw:1-8ndis, color: -1}
-  p1_4cylc_6: {part: ldraw:1-4cylc, color: -1}
-  pconnhol3_2: {part: ldraw:connhol3, color: -1}
-  pbeamhole_7: {part: ldraw:beamhole, color: -1}
-  p1_4cylo_13: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_49: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_50: {part: ldraw:1-8ndis, color: -1}
-  prect2p_36: {part: ldraw:rect2p, color: -1}
-  p1_4cylo_14: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_51: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_52: {part: ldraw:1-8ndis, color: -1}
-  prect2p_37: {part: ldraw:rect2p, color: -1}
-  p1_8ndis_53: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_54: {part: ldraw:1-8ndis, color: -1}
-  p1_4edge_21: {part: ldraw:1-4edge, color: -1}
-  p1_4edge_22: {part: ldraw:1-4edge, color: -1}
-  p1_4cyli_7: {part: ldraw:1-4cyli, color: -1}
-  prect3_48: {part: ldraw:rect3, color: -1}
-  prect3_49: {part: ldraw:rect3, color: -1}
-  p1_8ndis_55: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_56: {part: ldraw:1-8ndis, color: -1}
-  p1_4cylc_7: {part: ldraw:1-4cylc, color: -1}
-  pconnhole_6: {part: ldraw:connhole, color: -1}
-  pbeamhole_8: {part: ldraw:beamhole, color: -1}
-  p1_4cylo_15: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_57: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_58: {part: ldraw:1-8ndis, color: -1}
-  prect2p_38: {part: ldraw:rect2p, color: -1}
-  p1_4cylo_16: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_59: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_60: {part: ldraw:1-8ndis, color: -1}
-  prect2p_39: {part: ldraw:rect2p, color: -1}
-  pnpeghole_6: {part: ldraw:npeghole, color: -1}
-  p1_8ndis_61: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_62: {part: ldraw:1-8ndis, color: -1}
-  p1_4edge_23: {part: ldraw:1-4edge, color: -1}
-  p1_4edge_24: {part: ldraw:1-4edge, color: -1}
-  p1_4cyli_8: {part: ldraw:1-4cyli, color: -1}
-  prect3_50: {part: ldraw:rect3, color: -1}
-  prect3_51: {part: ldraw:rect3, color: -1}
-  p1_8ndis_63: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_64: {part: ldraw:1-8ndis, color: -1}
-  p1_4cylc_8: {part: ldraw:1-4cylc, color: -1}
-  paxl3hole_2: {part: ldraw:axl3hole, color: -1}
-  p4_4cylo_2: {part: ldraw:4-4cylo, color: -1}
-  p4_4ring2_2: {part: ldraw:4-4ring2, color: -1}
-  p3_4cylo_3: {part: ldraw:3-4cylo, color: -1}
-  p3_4ring8_3: {part: ldraw:3-4ring8, color: -1}
-  p3_4ring3_3: {part: ldraw:3-4ring3, color: -1}
-  p3_4cylo_4: {part: ldraw:3-4cylo, color: -1}
-  p3_4ring8_4: {part: ldraw:3-4ring8, color: -1}
-  p3_4ring3_4: {part: ldraw:3-4ring3, color: -1}
-  p1_4ndis_2: {part: ldraw:1-4ndis, color: -1}
-  prect2p_40: {part: ldraw:rect2p, color: -1}
-  prect2p_41: {part: ldraw:rect2p, color: -1}
-  p4_4ering_2: {part: ldraw:4-4ering, color: -1}
-  p1_4ering_4: {part: ldraw:1-4ering, color: -1}
-  p1_4ering_5: {part: ldraw:1-4ering, color: -1}
-  p1_4ering_6: {part: ldraw:1-4ering, color: -1}
-  p1_6con17_9: {part: ldraw:1-6con17, color: -1}
-  p1_6con17_10: {part: ldraw:1-6con17, color: -1}
-  p1_6edge_dat_geom_25: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_9: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_26: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_9: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_27: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_9: {part: ldraw:1-6chrd, color: -1}
-  p1_6edge_dat_geom_28: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_10: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_29: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_10: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_30: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_10: {part: ldraw:1-6chrd, color: -1}
-  p1_6con17_11: {part: ldraw:1-6con17, color: -1}
-  p1_6con17_12: {part: ldraw:1-6con17, color: -1}
-  p1_6edge_dat_geom_31: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_11: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_32: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_11: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_33: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_11: {part: ldraw:1-6chrd, color: -1}
-  p1_6edge_dat_geom_34: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_12: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_35: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_12: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_36: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_12: {part: ldraw:1-6chrd, color: -1}
-  p1_6con17_13: {part: ldraw:1-6con17, color: -1}
-  p1_6con17_14: {part: ldraw:1-6con17, color: -1}
-  p1_6edge_dat_geom_37: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_13: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_38: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_13: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_39: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_13: {part: ldraw:1-6chrd, color: -1}
-  p1_6edge_dat_geom_40: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_14: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_41: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_14: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_42: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_14: {part: ldraw:1-6chrd, color: -1}
-  p1_6con17_15: {part: ldraw:1-6con17, color: -1}
-  p1_6con17_16: {part: ldraw:1-6con17, color: -1}
-  p1_6edge_dat_geom_43: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_15: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_44: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_15: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_45: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_15: {part: ldraw:1-6chrd, color: -1}
-  p1_6edge_dat_geom_46: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_16: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_47: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_16: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_48: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_16: {part: ldraw:1-6chrd, color: -1}
+  p1_4con24_9: {part: ldraw:1-4con24}
+  p1_4con24_10: {part: ldraw:1-4con24}
+  p1_4con24_11: {part: ldraw:1-4con24}
+  p1_4con24_12: {part: ldraw:1-4con24}
+  p1_4con24_13: {part: ldraw:1-4con24}
+  p1_4con24_14: {part: ldraw:1-4con24}
+  p1_4con24_15: {part: ldraw:1-4con24}
+  p1_4con24_16: {part: ldraw:1-4con24}
+  p4_4edge_3: {part: ldraw:4-4edge}
+  p3_4edge_7: {part: ldraw:3-4edge}
+  p1_24chrd_3: {part: ldraw:1-24chrd}
+  p5_24edge_dat_geom_7: {part: ldraw:5-24edge.dat#geom}
+  p4_4rin18_3: {part: ldraw:4-4rin18}
+  p3_8edge_5: {part: ldraw:3-8edge}
+  p3_8chrd_3: {part: ldraw:3-8chrd}
+  p4_4edge_4: {part: ldraw:4-4edge}
+  p3_4edge_8: {part: ldraw:3-4edge}
+  p1_24chrd_4: {part: ldraw:1-24chrd}
+  p5_24edge_dat_geom_8: {part: ldraw:5-24edge.dat#geom}
+  p4_4rin18_4: {part: ldraw:4-4rin18}
+  p3_8edge_6: {part: ldraw:3-8edge}
+  p3_8chrd_4: {part: ldraw:3-8chrd}
+  p1_4con28_5: {part: ldraw:1-4con28}
+  p1_4con52_9: {part: ldraw:1-4con52}
+  p1_4con28_6: {part: ldraw:1-4con28}
+  p1_4con52_10: {part: ldraw:1-4con52}
+  p1_4con52_11: {part: ldraw:1-4con52}
+  p1_4con52_12: {part: ldraw:1-4con52}
+  p3_4edge_9: {part: ldraw:3-4edge}
+  p5_24edge_dat_geom_9: {part: ldraw:5-24edge.dat#geom}
+  p3_4edge_10: {part: ldraw:3-4edge}
+  p5_24edge_dat_geom_10: {part: ldraw:5-24edge.dat#geom}
+  p1_4rin20_5: {part: ldraw:1-4rin20}
+  p1_4rin20_6: {part: ldraw:1-4rin20}
+  p3_8edge_7: {part: ldraw:3-8edge}
+  p1_4ring3_3: {part: ldraw:1-4ring3}
+  p1_4edge_13: {part: ldraw:1-4edge}
+  p1_4con3_3: {part: ldraw:1-4con3}
+  p1_4edge_14: {part: ldraw:1-4edge}
+  p1_4con28_7: {part: ldraw:1-4con28}
+  p1_4con52_13: {part: ldraw:1-4con52}
+  p1_4con28_8: {part: ldraw:1-4con28}
+  p1_4con52_14: {part: ldraw:1-4con52}
+  p1_4con52_15: {part: ldraw:1-4con52}
+  p1_4con52_16: {part: ldraw:1-4con52}
+  p3_4edge_11: {part: ldraw:3-4edge}
+  p5_24edge_dat_geom_11: {part: ldraw:5-24edge.dat#geom}
+  p3_4edge_12: {part: ldraw:3-4edge}
+  p5_24edge_dat_geom_12: {part: ldraw:5-24edge.dat#geom}
+  p1_4rin20_7: {part: ldraw:1-4rin20}
+  p1_4rin20_8: {part: ldraw:1-4rin20}
+  p3_8edge_8: {part: ldraw:3-8edge}
+  p1_4ring3_4: {part: ldraw:1-4ring3}
+  p1_4edge_15: {part: ldraw:1-4edge}
+  p1_4con3_4: {part: ldraw:1-4con3}
+  p1_4edge_16: {part: ldraw:1-4edge}
+  prect3_40: {part: ldraw:rect3}
+  prect2p_28: {part: ldraw:rect2p}
+  prect3_41: {part: ldraw:rect3}
+  prect2p_29: {part: ldraw:rect2p}
+  prect3_42: {part: ldraw:rect3}
+  prect2p_30: {part: ldraw:rect2p}
+  prect3_43: {part: ldraw:rect3}
+  prect2p_31: {part: ldraw:rect2p}
+  pconnhole_4: {part: ldraw:connhole}
+  pbeamhole_5: {part: ldraw:beamhole}
+  p1_4cylo_9: {part: ldraw:1-4cylo}
+  p1_8ndis_33: {part: ldraw:1-8ndis}
+  p1_8ndis_34: {part: ldraw:1-8ndis}
+  prect2p_32: {part: ldraw:rect2p}
+  p1_4cylo_10: {part: ldraw:1-4cylo}
+  p1_8ndis_35: {part: ldraw:1-8ndis}
+  p1_8ndis_36: {part: ldraw:1-8ndis}
+  prect2p_33: {part: ldraw:rect2p}
+  pnpeghole_4: {part: ldraw:npeghole}
+  p1_8ndis_37: {part: ldraw:1-8ndis}
+  p1_8ndis_38: {part: ldraw:1-8ndis}
+  p1_4edge_17: {part: ldraw:1-4edge}
+  p1_4edge_18: {part: ldraw:1-4edge}
+  p1_4cyli_5: {part: ldraw:1-4cyli}
+  prect3_44: {part: ldraw:rect3}
+  prect3_45: {part: ldraw:rect3}
+  p1_8ndis_39: {part: ldraw:1-8ndis}
+  p1_8ndis_40: {part: ldraw:1-8ndis}
+  p1_4cylc_5: {part: ldraw:1-4cylc}
+  pconnhole_5: {part: ldraw:connhole}
+  pbeamhole_6: {part: ldraw:beamhole}
+  p1_4cylo_11: {part: ldraw:1-4cylo}
+  p1_8ndis_41: {part: ldraw:1-8ndis}
+  p1_8ndis_42: {part: ldraw:1-8ndis}
+  prect2p_34: {part: ldraw:rect2p}
+  p1_4cylo_12: {part: ldraw:1-4cylo}
+  p1_8ndis_43: {part: ldraw:1-8ndis}
+  p1_8ndis_44: {part: ldraw:1-8ndis}
+  prect2p_35: {part: ldraw:rect2p}
+  pnpeghole_5: {part: ldraw:npeghole}
+  p1_8ndis_45: {part: ldraw:1-8ndis}
+  p1_8ndis_46: {part: ldraw:1-8ndis}
+  p1_4edge_19: {part: ldraw:1-4edge}
+  p1_4edge_20: {part: ldraw:1-4edge}
+  p1_4cyli_6: {part: ldraw:1-4cyli}
+  prect3_46: {part: ldraw:rect3}
+  prect3_47: {part: ldraw:rect3}
+  p1_8ndis_47: {part: ldraw:1-8ndis}
+  p1_8ndis_48: {part: ldraw:1-8ndis}
+  p1_4cylc_6: {part: ldraw:1-4cylc}
+  pconnhol3_2: {part: ldraw:connhol3}
+  pbeamhole_7: {part: ldraw:beamhole}
+  p1_4cylo_13: {part: ldraw:1-4cylo}
+  p1_8ndis_49: {part: ldraw:1-8ndis}
+  p1_8ndis_50: {part: ldraw:1-8ndis}
+  prect2p_36: {part: ldraw:rect2p}
+  p1_4cylo_14: {part: ldraw:1-4cylo}
+  p1_8ndis_51: {part: ldraw:1-8ndis}
+  p1_8ndis_52: {part: ldraw:1-8ndis}
+  prect2p_37: {part: ldraw:rect2p}
+  p1_8ndis_53: {part: ldraw:1-8ndis}
+  p1_8ndis_54: {part: ldraw:1-8ndis}
+  p1_4edge_21: {part: ldraw:1-4edge}
+  p1_4edge_22: {part: ldraw:1-4edge}
+  p1_4cyli_7: {part: ldraw:1-4cyli}
+  prect3_48: {part: ldraw:rect3}
+  prect3_49: {part: ldraw:rect3}
+  p1_8ndis_55: {part: ldraw:1-8ndis}
+  p1_8ndis_56: {part: ldraw:1-8ndis}
+  p1_4cylc_7: {part: ldraw:1-4cylc}
+  pconnhole_6: {part: ldraw:connhole}
+  pbeamhole_8: {part: ldraw:beamhole}
+  p1_4cylo_15: {part: ldraw:1-4cylo}
+  p1_8ndis_57: {part: ldraw:1-8ndis}
+  p1_8ndis_58: {part: ldraw:1-8ndis}
+  prect2p_38: {part: ldraw:rect2p}
+  p1_4cylo_16: {part: ldraw:1-4cylo}
+  p1_8ndis_59: {part: ldraw:1-8ndis}
+  p1_8ndis_60: {part: ldraw:1-8ndis}
+  prect2p_39: {part: ldraw:rect2p}
+  pnpeghole_6: {part: ldraw:npeghole}
+  p1_8ndis_61: {part: ldraw:1-8ndis}
+  p1_8ndis_62: {part: ldraw:1-8ndis}
+  p1_4edge_23: {part: ldraw:1-4edge}
+  p1_4edge_24: {part: ldraw:1-4edge}
+  p1_4cyli_8: {part: ldraw:1-4cyli}
+  prect3_50: {part: ldraw:rect3}
+  prect3_51: {part: ldraw:rect3}
+  p1_8ndis_63: {part: ldraw:1-8ndis}
+  p1_8ndis_64: {part: ldraw:1-8ndis}
+  p1_4cylc_8: {part: ldraw:1-4cylc}
+  paxl3hole_2: {part: ldraw:axl3hole}
+  p4_4cylo_2: {part: ldraw:4-4cylo}
+  p4_4ring2_2: {part: ldraw:4-4ring2}
+  p3_4cylo_3: {part: ldraw:3-4cylo}
+  p3_4ring8_3: {part: ldraw:3-4ring8}
+  p3_4ring3_3: {part: ldraw:3-4ring3}
+  p3_4cylo_4: {part: ldraw:3-4cylo}
+  p3_4ring8_4: {part: ldraw:3-4ring8}
+  p3_4ring3_4: {part: ldraw:3-4ring3}
+  p1_4ndis_2: {part: ldraw:1-4ndis}
+  prect2p_40: {part: ldraw:rect2p}
+  prect2p_41: {part: ldraw:rect2p}
+  p4_4ering_2: {part: ldraw:4-4ering}
+  p1_4ering_4: {part: ldraw:1-4ering}
+  p1_4ering_5: {part: ldraw:1-4ering}
+  p1_4ering_6: {part: ldraw:1-4ering}
+  p1_6con17_9: {part: ldraw:1-6con17}
+  p1_6con17_10: {part: ldraw:1-6con17}
+  p1_6edge_dat_geom_25: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_9: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_26: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_9: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_27: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_9: {part: ldraw:1-6chrd}
+  p1_6edge_dat_geom_28: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_10: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_29: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_10: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_30: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_10: {part: ldraw:1-6chrd}
+  p1_6con17_11: {part: ldraw:1-6con17}
+  p1_6con17_12: {part: ldraw:1-6con17}
+  p1_6edge_dat_geom_31: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_11: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_32: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_11: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_33: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_11: {part: ldraw:1-6chrd}
+  p1_6edge_dat_geom_34: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_12: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_35: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_12: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_36: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_12: {part: ldraw:1-6chrd}
+  p1_6con17_13: {part: ldraw:1-6con17}
+  p1_6con17_14: {part: ldraw:1-6con17}
+  p1_6edge_dat_geom_37: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_13: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_38: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_13: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_39: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_13: {part: ldraw:1-6chrd}
+  p1_6edge_dat_geom_40: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_14: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_41: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_14: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_42: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_14: {part: ldraw:1-6chrd}
+  p1_6con17_15: {part: ldraw:1-6con17}
+  p1_6con17_16: {part: ldraw:1-6con17}
+  p1_6edge_dat_geom_43: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_15: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_44: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_15: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_45: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_15: {part: ldraw:1-6chrd}
+  p1_6edge_dat_geom_46: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_16: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_47: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_16: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_48: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_16: {part: ldraw:1-6chrd}
   pin_connector_3_4pins_1: {part: pin-connector-3-4pins, color: light-brown}
   pin_connector_3_4pins_2: {part: pin-connector-3-4pins, color: light-brown}
-  beam_13_1: {part: beam-13, color: 156}
-  beam_13_2: {part: beam-13, color: 156}
+  beam_13_1: {part: beam-13}
+  beam_13_2: {part: beam-13}
   axle_pin_1: {part: axle-pin, color: green}
   cross_block_1x3_1: {part: cross-block-1x3, color: blue}
   axle_5_3: {part: axle-5, color: light-brown}
@@ -600,447 +600,447 @@ parts:
   bush_6: {part: bush, color: light-brown}
   p4459_21: {part: ldraw:4459, color: light-turquoise}
   p4459_22: {part: ldraw:4459, color: light-turquoise}
-  beam_13_3: {part: beam-13, color: 156}
+  beam_13_3: {part: beam-13}
   p39367pb01_dat_geom_3: {part: ldraw:39367pb01.dat#geom, color: light-turquoise}
-  p1_4con24_17: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_18: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_19: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_20: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_21: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_22: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_23: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_24: {part: ldraw:1-4con24, color: 156}
-  p4_4edge_5: {part: ldraw:4-4edge, color: 156}
-  p3_4edge_13: {part: ldraw:3-4edge, color: 156}
-  p1_24chrd_5: {part: ldraw:1-24chrd, color: 156}
-  p5_24edge_dat_geom_13: {part: ldraw:5-24edge.dat#geom, color: 156}
-  p4_4rin18_5: {part: ldraw:4-4rin18, color: 156}
-  p3_8edge_9: {part: ldraw:3-8edge, color: 156}
-  p3_8chrd_5: {part: ldraw:3-8chrd, color: 156}
-  p4_4edge_6: {part: ldraw:4-4edge, color: 156}
-  p3_4edge_14: {part: ldraw:3-4edge, color: 156}
-  p1_24chrd_6: {part: ldraw:1-24chrd, color: 156}
-  p5_24edge_dat_geom_14: {part: ldraw:5-24edge.dat#geom, color: 156}
-  p4_4rin18_6: {part: ldraw:4-4rin18, color: 156}
-  p3_8edge_10: {part: ldraw:3-8edge, color: 156}
-  p3_8chrd_6: {part: ldraw:3-8chrd, color: 156}
-  p1_4con28_9: {part: ldraw:1-4con28, color: -1}
-  p1_4con52_17: {part: ldraw:1-4con52, color: -1}
-  p1_4con28_10: {part: ldraw:1-4con28, color: -1}
-  p1_4con52_18: {part: ldraw:1-4con52, color: -1}
-  p1_4con52_19: {part: ldraw:1-4con52, color: -1}
-  p1_4con52_20: {part: ldraw:1-4con52, color: -1}
-  p3_4edge_15: {part: ldraw:3-4edge, color: -1}
-  p5_24edge_dat_geom_15: {part: ldraw:5-24edge.dat#geom, color: -1}
-  p3_4edge_16: {part: ldraw:3-4edge, color: -1}
-  p5_24edge_dat_geom_16: {part: ldraw:5-24edge.dat#geom, color: -1}
-  p1_4rin20_9: {part: ldraw:1-4rin20, color: -1}
-  p1_4rin20_10: {part: ldraw:1-4rin20, color: -1}
-  p3_8edge_11: {part: ldraw:3-8edge, color: -1}
-  p1_4ring3_5: {part: ldraw:1-4ring3, color: -1}
-  p1_4edge_25: {part: ldraw:1-4edge, color: -1}
-  p1_4con3_5: {part: ldraw:1-4con3, color: -1}
-  p1_4edge_26: {part: ldraw:1-4edge, color: -1}
-  p1_4con28_11: {part: ldraw:1-4con28, color: -1}
-  p1_4con52_21: {part: ldraw:1-4con52, color: -1}
-  p1_4con28_12: {part: ldraw:1-4con28, color: -1}
-  p1_4con52_22: {part: ldraw:1-4con52, color: -1}
-  p1_4con52_23: {part: ldraw:1-4con52, color: -1}
-  p1_4con52_24: {part: ldraw:1-4con52, color: -1}
-  p3_4edge_17: {part: ldraw:3-4edge, color: -1}
-  p5_24edge_dat_geom_17: {part: ldraw:5-24edge.dat#geom, color: -1}
-  p3_4edge_18: {part: ldraw:3-4edge, color: -1}
-  p5_24edge_dat_geom_18: {part: ldraw:5-24edge.dat#geom, color: -1}
-  p1_4rin20_11: {part: ldraw:1-4rin20, color: -1}
-  p1_4rin20_12: {part: ldraw:1-4rin20, color: -1}
-  p3_8edge_12: {part: ldraw:3-8edge, color: -1}
-  p1_4ring3_6: {part: ldraw:1-4ring3, color: -1}
-  p1_4edge_27: {part: ldraw:1-4edge, color: -1}
-  p1_4con3_6: {part: ldraw:1-4con3, color: -1}
-  p1_4edge_28: {part: ldraw:1-4edge, color: -1}
-  prect3_52: {part: ldraw:rect3, color: -1}
-  prect2p_42: {part: ldraw:rect2p, color: -1}
-  prect3_53: {part: ldraw:rect3, color: -1}
-  prect2p_43: {part: ldraw:rect2p, color: -1}
-  prect3_54: {part: ldraw:rect3, color: -1}
-  prect2p_44: {part: ldraw:rect2p, color: -1}
-  prect3_55: {part: ldraw:rect3, color: -1}
-  prect2p_45: {part: ldraw:rect2p, color: -1}
-  pconnhole_7: {part: ldraw:connhole, color: -1}
-  pbeamhole_9: {part: ldraw:beamhole, color: -1}
-  p1_4cylo_17: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_65: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_66: {part: ldraw:1-8ndis, color: -1}
-  prect2p_46: {part: ldraw:rect2p, color: -1}
-  p1_4cylo_18: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_67: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_68: {part: ldraw:1-8ndis, color: -1}
-  prect2p_47: {part: ldraw:rect2p, color: -1}
-  pnpeghole_7: {part: ldraw:npeghole, color: -1}
-  p1_8ndis_69: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_70: {part: ldraw:1-8ndis, color: -1}
-  p1_4edge_29: {part: ldraw:1-4edge, color: -1}
-  p1_4edge_30: {part: ldraw:1-4edge, color: -1}
-  p1_4cyli_9: {part: ldraw:1-4cyli, color: -1}
-  prect3_56: {part: ldraw:rect3, color: -1}
-  prect3_57: {part: ldraw:rect3, color: -1}
-  p1_8ndis_71: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_72: {part: ldraw:1-8ndis, color: -1}
-  p1_4cylc_9: {part: ldraw:1-4cylc, color: -1}
-  pconnhole_8: {part: ldraw:connhole, color: -1}
-  pbeamhole_10: {part: ldraw:beamhole, color: -1}
-  p1_4cylo_19: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_73: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_74: {part: ldraw:1-8ndis, color: -1}
-  prect2p_48: {part: ldraw:rect2p, color: -1}
-  p1_4cylo_20: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_75: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_76: {part: ldraw:1-8ndis, color: -1}
-  prect2p_49: {part: ldraw:rect2p, color: -1}
-  pnpeghole_8: {part: ldraw:npeghole, color: -1}
-  p1_8ndis_77: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_78: {part: ldraw:1-8ndis, color: -1}
-  p1_4edge_31: {part: ldraw:1-4edge, color: -1}
-  p1_4edge_32: {part: ldraw:1-4edge, color: -1}
-  p1_4cyli_10: {part: ldraw:1-4cyli, color: -1}
-  prect3_58: {part: ldraw:rect3, color: -1}
-  prect3_59: {part: ldraw:rect3, color: -1}
-  p1_8ndis_79: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_80: {part: ldraw:1-8ndis, color: -1}
-  p1_4cylc_10: {part: ldraw:1-4cylc, color: -1}
-  pconnhol3_3: {part: ldraw:connhol3, color: -1}
-  pbeamhole_11: {part: ldraw:beamhole, color: -1}
-  p1_4cylo_21: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_81: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_82: {part: ldraw:1-8ndis, color: -1}
-  prect2p_50: {part: ldraw:rect2p, color: -1}
-  p1_4cylo_22: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_83: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_84: {part: ldraw:1-8ndis, color: -1}
-  prect2p_51: {part: ldraw:rect2p, color: -1}
-  p1_8ndis_85: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_86: {part: ldraw:1-8ndis, color: -1}
-  p1_4edge_33: {part: ldraw:1-4edge, color: -1}
-  p1_4edge_34: {part: ldraw:1-4edge, color: -1}
-  p1_4cyli_11: {part: ldraw:1-4cyli, color: -1}
-  prect3_60: {part: ldraw:rect3, color: -1}
-  prect3_61: {part: ldraw:rect3, color: -1}
-  p1_8ndis_87: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_88: {part: ldraw:1-8ndis, color: -1}
-  p1_4cylc_11: {part: ldraw:1-4cylc, color: -1}
-  pconnhole_9: {part: ldraw:connhole, color: -1}
-  pbeamhole_12: {part: ldraw:beamhole, color: -1}
-  p1_4cylo_23: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_89: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_90: {part: ldraw:1-8ndis, color: -1}
-  prect2p_52: {part: ldraw:rect2p, color: -1}
-  p1_4cylo_24: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_91: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_92: {part: ldraw:1-8ndis, color: -1}
-  prect2p_53: {part: ldraw:rect2p, color: -1}
-  pnpeghole_9: {part: ldraw:npeghole, color: -1}
-  p1_8ndis_93: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_94: {part: ldraw:1-8ndis, color: -1}
-  p1_4edge_35: {part: ldraw:1-4edge, color: -1}
-  p1_4edge_36: {part: ldraw:1-4edge, color: -1}
-  p1_4cyli_12: {part: ldraw:1-4cyli, color: -1}
-  prect3_62: {part: ldraw:rect3, color: -1}
-  prect3_63: {part: ldraw:rect3, color: -1}
-  p1_8ndis_95: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_96: {part: ldraw:1-8ndis, color: -1}
-  p1_4cylc_12: {part: ldraw:1-4cylc, color: -1}
-  paxl3hole_3: {part: ldraw:axl3hole, color: -1}
-  p4_4cylo_3: {part: ldraw:4-4cylo, color: -1}
-  p4_4ring2_3: {part: ldraw:4-4ring2, color: -1}
-  p3_4cylo_5: {part: ldraw:3-4cylo, color: -1}
-  p3_4ring8_5: {part: ldraw:3-4ring8, color: -1}
-  p3_4ring3_5: {part: ldraw:3-4ring3, color: -1}
-  p3_4cylo_6: {part: ldraw:3-4cylo, color: -1}
-  p3_4ring8_6: {part: ldraw:3-4ring8, color: -1}
-  p3_4ring3_6: {part: ldraw:3-4ring3, color: -1}
-  p1_4ndis_3: {part: ldraw:1-4ndis, color: -1}
-  prect2p_54: {part: ldraw:rect2p, color: -1}
-  prect2p_55: {part: ldraw:rect2p, color: -1}
-  p4_4ering_3: {part: ldraw:4-4ering, color: -1}
-  p1_4ering_7: {part: ldraw:1-4ering, color: -1}
-  p1_4ering_8: {part: ldraw:1-4ering, color: -1}
-  p1_4ering_9: {part: ldraw:1-4ering, color: -1}
-  p1_6con17_17: {part: ldraw:1-6con17, color: -1}
-  p1_6con17_18: {part: ldraw:1-6con17, color: -1}
-  p1_6edge_dat_geom_49: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_17: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_50: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_17: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_51: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_17: {part: ldraw:1-6chrd, color: -1}
-  p1_6edge_dat_geom_52: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_18: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_53: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_18: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_54: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_18: {part: ldraw:1-6chrd, color: -1}
-  p1_6con17_19: {part: ldraw:1-6con17, color: -1}
-  p1_6con17_20: {part: ldraw:1-6con17, color: -1}
-  p1_6edge_dat_geom_55: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_19: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_56: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_19: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_57: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_19: {part: ldraw:1-6chrd, color: -1}
-  p1_6edge_dat_geom_58: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_20: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_59: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_20: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_60: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_20: {part: ldraw:1-6chrd, color: -1}
-  p1_6con17_21: {part: ldraw:1-6con17, color: -1}
-  p1_6con17_22: {part: ldraw:1-6con17, color: -1}
-  p1_6edge_dat_geom_61: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_21: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_62: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_21: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_63: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_21: {part: ldraw:1-6chrd, color: -1}
-  p1_6edge_dat_geom_64: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_22: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_65: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_22: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_66: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_22: {part: ldraw:1-6chrd, color: -1}
-  p1_6con17_23: {part: ldraw:1-6con17, color: -1}
-  p1_6con17_24: {part: ldraw:1-6con17, color: -1}
-  p1_6edge_dat_geom_67: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_23: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_68: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_23: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_69: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_23: {part: ldraw:1-6chrd, color: -1}
-  p1_6edge_dat_geom_70: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_24: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_71: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_24: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_72: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_24: {part: ldraw:1-6chrd, color: -1}
+  p1_4con24_17: {part: ldraw:1-4con24}
+  p1_4con24_18: {part: ldraw:1-4con24}
+  p1_4con24_19: {part: ldraw:1-4con24}
+  p1_4con24_20: {part: ldraw:1-4con24}
+  p1_4con24_21: {part: ldraw:1-4con24}
+  p1_4con24_22: {part: ldraw:1-4con24}
+  p1_4con24_23: {part: ldraw:1-4con24}
+  p1_4con24_24: {part: ldraw:1-4con24}
+  p4_4edge_5: {part: ldraw:4-4edge}
+  p3_4edge_13: {part: ldraw:3-4edge}
+  p1_24chrd_5: {part: ldraw:1-24chrd}
+  p5_24edge_dat_geom_13: {part: ldraw:5-24edge.dat#geom}
+  p4_4rin18_5: {part: ldraw:4-4rin18}
+  p3_8edge_9: {part: ldraw:3-8edge}
+  p3_8chrd_5: {part: ldraw:3-8chrd}
+  p4_4edge_6: {part: ldraw:4-4edge}
+  p3_4edge_14: {part: ldraw:3-4edge}
+  p1_24chrd_6: {part: ldraw:1-24chrd}
+  p5_24edge_dat_geom_14: {part: ldraw:5-24edge.dat#geom}
+  p4_4rin18_6: {part: ldraw:4-4rin18}
+  p3_8edge_10: {part: ldraw:3-8edge}
+  p3_8chrd_6: {part: ldraw:3-8chrd}
+  p1_4con28_9: {part: ldraw:1-4con28}
+  p1_4con52_17: {part: ldraw:1-4con52}
+  p1_4con28_10: {part: ldraw:1-4con28}
+  p1_4con52_18: {part: ldraw:1-4con52}
+  p1_4con52_19: {part: ldraw:1-4con52}
+  p1_4con52_20: {part: ldraw:1-4con52}
+  p3_4edge_15: {part: ldraw:3-4edge}
+  p5_24edge_dat_geom_15: {part: ldraw:5-24edge.dat#geom}
+  p3_4edge_16: {part: ldraw:3-4edge}
+  p5_24edge_dat_geom_16: {part: ldraw:5-24edge.dat#geom}
+  p1_4rin20_9: {part: ldraw:1-4rin20}
+  p1_4rin20_10: {part: ldraw:1-4rin20}
+  p3_8edge_11: {part: ldraw:3-8edge}
+  p1_4ring3_5: {part: ldraw:1-4ring3}
+  p1_4edge_25: {part: ldraw:1-4edge}
+  p1_4con3_5: {part: ldraw:1-4con3}
+  p1_4edge_26: {part: ldraw:1-4edge}
+  p1_4con28_11: {part: ldraw:1-4con28}
+  p1_4con52_21: {part: ldraw:1-4con52}
+  p1_4con28_12: {part: ldraw:1-4con28}
+  p1_4con52_22: {part: ldraw:1-4con52}
+  p1_4con52_23: {part: ldraw:1-4con52}
+  p1_4con52_24: {part: ldraw:1-4con52}
+  p3_4edge_17: {part: ldraw:3-4edge}
+  p5_24edge_dat_geom_17: {part: ldraw:5-24edge.dat#geom}
+  p3_4edge_18: {part: ldraw:3-4edge}
+  p5_24edge_dat_geom_18: {part: ldraw:5-24edge.dat#geom}
+  p1_4rin20_11: {part: ldraw:1-4rin20}
+  p1_4rin20_12: {part: ldraw:1-4rin20}
+  p3_8edge_12: {part: ldraw:3-8edge}
+  p1_4ring3_6: {part: ldraw:1-4ring3}
+  p1_4edge_27: {part: ldraw:1-4edge}
+  p1_4con3_6: {part: ldraw:1-4con3}
+  p1_4edge_28: {part: ldraw:1-4edge}
+  prect3_52: {part: ldraw:rect3}
+  prect2p_42: {part: ldraw:rect2p}
+  prect3_53: {part: ldraw:rect3}
+  prect2p_43: {part: ldraw:rect2p}
+  prect3_54: {part: ldraw:rect3}
+  prect2p_44: {part: ldraw:rect2p}
+  prect3_55: {part: ldraw:rect3}
+  prect2p_45: {part: ldraw:rect2p}
+  pconnhole_7: {part: ldraw:connhole}
+  pbeamhole_9: {part: ldraw:beamhole}
+  p1_4cylo_17: {part: ldraw:1-4cylo}
+  p1_8ndis_65: {part: ldraw:1-8ndis}
+  p1_8ndis_66: {part: ldraw:1-8ndis}
+  prect2p_46: {part: ldraw:rect2p}
+  p1_4cylo_18: {part: ldraw:1-4cylo}
+  p1_8ndis_67: {part: ldraw:1-8ndis}
+  p1_8ndis_68: {part: ldraw:1-8ndis}
+  prect2p_47: {part: ldraw:rect2p}
+  pnpeghole_7: {part: ldraw:npeghole}
+  p1_8ndis_69: {part: ldraw:1-8ndis}
+  p1_8ndis_70: {part: ldraw:1-8ndis}
+  p1_4edge_29: {part: ldraw:1-4edge}
+  p1_4edge_30: {part: ldraw:1-4edge}
+  p1_4cyli_9: {part: ldraw:1-4cyli}
+  prect3_56: {part: ldraw:rect3}
+  prect3_57: {part: ldraw:rect3}
+  p1_8ndis_71: {part: ldraw:1-8ndis}
+  p1_8ndis_72: {part: ldraw:1-8ndis}
+  p1_4cylc_9: {part: ldraw:1-4cylc}
+  pconnhole_8: {part: ldraw:connhole}
+  pbeamhole_10: {part: ldraw:beamhole}
+  p1_4cylo_19: {part: ldraw:1-4cylo}
+  p1_8ndis_73: {part: ldraw:1-8ndis}
+  p1_8ndis_74: {part: ldraw:1-8ndis}
+  prect2p_48: {part: ldraw:rect2p}
+  p1_4cylo_20: {part: ldraw:1-4cylo}
+  p1_8ndis_75: {part: ldraw:1-8ndis}
+  p1_8ndis_76: {part: ldraw:1-8ndis}
+  prect2p_49: {part: ldraw:rect2p}
+  pnpeghole_8: {part: ldraw:npeghole}
+  p1_8ndis_77: {part: ldraw:1-8ndis}
+  p1_8ndis_78: {part: ldraw:1-8ndis}
+  p1_4edge_31: {part: ldraw:1-4edge}
+  p1_4edge_32: {part: ldraw:1-4edge}
+  p1_4cyli_10: {part: ldraw:1-4cyli}
+  prect3_58: {part: ldraw:rect3}
+  prect3_59: {part: ldraw:rect3}
+  p1_8ndis_79: {part: ldraw:1-8ndis}
+  p1_8ndis_80: {part: ldraw:1-8ndis}
+  p1_4cylc_10: {part: ldraw:1-4cylc}
+  pconnhol3_3: {part: ldraw:connhol3}
+  pbeamhole_11: {part: ldraw:beamhole}
+  p1_4cylo_21: {part: ldraw:1-4cylo}
+  p1_8ndis_81: {part: ldraw:1-8ndis}
+  p1_8ndis_82: {part: ldraw:1-8ndis}
+  prect2p_50: {part: ldraw:rect2p}
+  p1_4cylo_22: {part: ldraw:1-4cylo}
+  p1_8ndis_83: {part: ldraw:1-8ndis}
+  p1_8ndis_84: {part: ldraw:1-8ndis}
+  prect2p_51: {part: ldraw:rect2p}
+  p1_8ndis_85: {part: ldraw:1-8ndis}
+  p1_8ndis_86: {part: ldraw:1-8ndis}
+  p1_4edge_33: {part: ldraw:1-4edge}
+  p1_4edge_34: {part: ldraw:1-4edge}
+  p1_4cyli_11: {part: ldraw:1-4cyli}
+  prect3_60: {part: ldraw:rect3}
+  prect3_61: {part: ldraw:rect3}
+  p1_8ndis_87: {part: ldraw:1-8ndis}
+  p1_8ndis_88: {part: ldraw:1-8ndis}
+  p1_4cylc_11: {part: ldraw:1-4cylc}
+  pconnhole_9: {part: ldraw:connhole}
+  pbeamhole_12: {part: ldraw:beamhole}
+  p1_4cylo_23: {part: ldraw:1-4cylo}
+  p1_8ndis_89: {part: ldraw:1-8ndis}
+  p1_8ndis_90: {part: ldraw:1-8ndis}
+  prect2p_52: {part: ldraw:rect2p}
+  p1_4cylo_24: {part: ldraw:1-4cylo}
+  p1_8ndis_91: {part: ldraw:1-8ndis}
+  p1_8ndis_92: {part: ldraw:1-8ndis}
+  prect2p_53: {part: ldraw:rect2p}
+  pnpeghole_9: {part: ldraw:npeghole}
+  p1_8ndis_93: {part: ldraw:1-8ndis}
+  p1_8ndis_94: {part: ldraw:1-8ndis}
+  p1_4edge_35: {part: ldraw:1-4edge}
+  p1_4edge_36: {part: ldraw:1-4edge}
+  p1_4cyli_12: {part: ldraw:1-4cyli}
+  prect3_62: {part: ldraw:rect3}
+  prect3_63: {part: ldraw:rect3}
+  p1_8ndis_95: {part: ldraw:1-8ndis}
+  p1_8ndis_96: {part: ldraw:1-8ndis}
+  p1_4cylc_12: {part: ldraw:1-4cylc}
+  paxl3hole_3: {part: ldraw:axl3hole}
+  p4_4cylo_3: {part: ldraw:4-4cylo}
+  p4_4ring2_3: {part: ldraw:4-4ring2}
+  p3_4cylo_5: {part: ldraw:3-4cylo}
+  p3_4ring8_5: {part: ldraw:3-4ring8}
+  p3_4ring3_5: {part: ldraw:3-4ring3}
+  p3_4cylo_6: {part: ldraw:3-4cylo}
+  p3_4ring8_6: {part: ldraw:3-4ring8}
+  p3_4ring3_6: {part: ldraw:3-4ring3}
+  p1_4ndis_3: {part: ldraw:1-4ndis}
+  prect2p_54: {part: ldraw:rect2p}
+  prect2p_55: {part: ldraw:rect2p}
+  p4_4ering_3: {part: ldraw:4-4ering}
+  p1_4ering_7: {part: ldraw:1-4ering}
+  p1_4ering_8: {part: ldraw:1-4ering}
+  p1_4ering_9: {part: ldraw:1-4ering}
+  p1_6con17_17: {part: ldraw:1-6con17}
+  p1_6con17_18: {part: ldraw:1-6con17}
+  p1_6edge_dat_geom_49: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_17: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_50: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_17: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_51: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_17: {part: ldraw:1-6chrd}
+  p1_6edge_dat_geom_52: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_18: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_53: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_18: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_54: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_18: {part: ldraw:1-6chrd}
+  p1_6con17_19: {part: ldraw:1-6con17}
+  p1_6con17_20: {part: ldraw:1-6con17}
+  p1_6edge_dat_geom_55: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_19: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_56: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_19: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_57: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_19: {part: ldraw:1-6chrd}
+  p1_6edge_dat_geom_58: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_20: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_59: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_20: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_60: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_20: {part: ldraw:1-6chrd}
+  p1_6con17_21: {part: ldraw:1-6con17}
+  p1_6con17_22: {part: ldraw:1-6con17}
+  p1_6edge_dat_geom_61: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_21: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_62: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_21: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_63: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_21: {part: ldraw:1-6chrd}
+  p1_6edge_dat_geom_64: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_22: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_65: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_22: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_66: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_22: {part: ldraw:1-6chrd}
+  p1_6con17_23: {part: ldraw:1-6con17}
+  p1_6con17_24: {part: ldraw:1-6con17}
+  p1_6edge_dat_geom_67: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_23: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_68: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_23: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_69: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_23: {part: ldraw:1-6chrd}
+  p1_6edge_dat_geom_70: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_24: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_71: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_24: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_72: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_24: {part: ldraw:1-6chrd}
   p39367pb01_dat_geom_4: {part: ldraw:39367pb01.dat#geom, color: light-turquoise}
-  p1_4con24_25: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_26: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_27: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_28: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_29: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_30: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_31: {part: ldraw:1-4con24, color: 156}
-  p1_4con24_32: {part: ldraw:1-4con24, color: 156}
-  p4_4edge_7: {part: ldraw:4-4edge, color: 156}
-  p3_4edge_19: {part: ldraw:3-4edge, color: 156}
-  p1_24chrd_7: {part: ldraw:1-24chrd, color: 156}
-  p5_24edge_dat_geom_19: {part: ldraw:5-24edge.dat#geom, color: 156}
-  p4_4rin18_7: {part: ldraw:4-4rin18, color: 156}
-  p3_8edge_13: {part: ldraw:3-8edge, color: 156}
-  p3_8chrd_7: {part: ldraw:3-8chrd, color: 156}
-  p4_4edge_8: {part: ldraw:4-4edge, color: 156}
-  p3_4edge_20: {part: ldraw:3-4edge, color: 156}
-  p1_24chrd_8: {part: ldraw:1-24chrd, color: 156}
-  p5_24edge_dat_geom_20: {part: ldraw:5-24edge.dat#geom, color: 156}
-  p4_4rin18_8: {part: ldraw:4-4rin18, color: 156}
-  p3_8edge_14: {part: ldraw:3-8edge, color: 156}
-  p3_8chrd_8: {part: ldraw:3-8chrd, color: 156}
-  p1_4con28_13: {part: ldraw:1-4con28, color: -1}
-  p1_4con52_25: {part: ldraw:1-4con52, color: -1}
-  p1_4con28_14: {part: ldraw:1-4con28, color: -1}
-  p1_4con52_26: {part: ldraw:1-4con52, color: -1}
-  p1_4con52_27: {part: ldraw:1-4con52, color: -1}
-  p1_4con52_28: {part: ldraw:1-4con52, color: -1}
-  p3_4edge_21: {part: ldraw:3-4edge, color: -1}
-  p5_24edge_dat_geom_21: {part: ldraw:5-24edge.dat#geom, color: -1}
-  p3_4edge_22: {part: ldraw:3-4edge, color: -1}
-  p5_24edge_dat_geom_22: {part: ldraw:5-24edge.dat#geom, color: -1}
-  p1_4rin20_13: {part: ldraw:1-4rin20, color: -1}
-  p1_4rin20_14: {part: ldraw:1-4rin20, color: -1}
-  p3_8edge_15: {part: ldraw:3-8edge, color: -1}
-  p1_4ring3_7: {part: ldraw:1-4ring3, color: -1}
-  p1_4edge_37: {part: ldraw:1-4edge, color: -1}
-  p1_4con3_7: {part: ldraw:1-4con3, color: -1}
-  p1_4edge_38: {part: ldraw:1-4edge, color: -1}
-  p1_4con28_15: {part: ldraw:1-4con28, color: -1}
-  p1_4con52_29: {part: ldraw:1-4con52, color: -1}
-  p1_4con28_16: {part: ldraw:1-4con28, color: -1}
-  p1_4con52_30: {part: ldraw:1-4con52, color: -1}
-  p1_4con52_31: {part: ldraw:1-4con52, color: -1}
-  p1_4con52_32: {part: ldraw:1-4con52, color: -1}
-  p3_4edge_23: {part: ldraw:3-4edge, color: -1}
-  p5_24edge_dat_geom_23: {part: ldraw:5-24edge.dat#geom, color: -1}
-  p3_4edge_24: {part: ldraw:3-4edge, color: -1}
-  p5_24edge_dat_geom_24: {part: ldraw:5-24edge.dat#geom, color: -1}
-  p1_4rin20_15: {part: ldraw:1-4rin20, color: -1}
-  p1_4rin20_16: {part: ldraw:1-4rin20, color: -1}
-  p3_8edge_16: {part: ldraw:3-8edge, color: -1}
-  p1_4ring3_8: {part: ldraw:1-4ring3, color: -1}
-  p1_4edge_39: {part: ldraw:1-4edge, color: -1}
-  p1_4con3_8: {part: ldraw:1-4con3, color: -1}
-  p1_4edge_40: {part: ldraw:1-4edge, color: -1}
-  prect3_64: {part: ldraw:rect3, color: -1}
-  prect2p_56: {part: ldraw:rect2p, color: -1}
-  prect3_65: {part: ldraw:rect3, color: -1}
-  prect2p_57: {part: ldraw:rect2p, color: -1}
-  prect3_66: {part: ldraw:rect3, color: -1}
-  prect2p_58: {part: ldraw:rect2p, color: -1}
-  prect3_67: {part: ldraw:rect3, color: -1}
-  prect2p_59: {part: ldraw:rect2p, color: -1}
-  pconnhole_10: {part: ldraw:connhole, color: -1}
-  pbeamhole_13: {part: ldraw:beamhole, color: -1}
-  p1_4cylo_25: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_97: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_98: {part: ldraw:1-8ndis, color: -1}
-  prect2p_60: {part: ldraw:rect2p, color: -1}
-  p1_4cylo_26: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_99: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_100: {part: ldraw:1-8ndis, color: -1}
-  prect2p_61: {part: ldraw:rect2p, color: -1}
-  pnpeghole_10: {part: ldraw:npeghole, color: -1}
-  p1_8ndis_101: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_102: {part: ldraw:1-8ndis, color: -1}
-  p1_4edge_41: {part: ldraw:1-4edge, color: -1}
-  p1_4edge_42: {part: ldraw:1-4edge, color: -1}
-  p1_4cyli_13: {part: ldraw:1-4cyli, color: -1}
-  prect3_68: {part: ldraw:rect3, color: -1}
-  prect3_69: {part: ldraw:rect3, color: -1}
-  p1_8ndis_103: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_104: {part: ldraw:1-8ndis, color: -1}
-  p1_4cylc_13: {part: ldraw:1-4cylc, color: -1}
-  pconnhole_11: {part: ldraw:connhole, color: -1}
-  pbeamhole_14: {part: ldraw:beamhole, color: -1}
-  p1_4cylo_27: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_105: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_106: {part: ldraw:1-8ndis, color: -1}
-  prect2p_62: {part: ldraw:rect2p, color: -1}
-  p1_4cylo_28: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_107: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_108: {part: ldraw:1-8ndis, color: -1}
-  prect2p_63: {part: ldraw:rect2p, color: -1}
-  pnpeghole_11: {part: ldraw:npeghole, color: -1}
-  p1_8ndis_109: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_110: {part: ldraw:1-8ndis, color: -1}
-  p1_4edge_43: {part: ldraw:1-4edge, color: -1}
-  p1_4edge_44: {part: ldraw:1-4edge, color: -1}
-  p1_4cyli_14: {part: ldraw:1-4cyli, color: -1}
-  prect3_70: {part: ldraw:rect3, color: -1}
-  prect3_71: {part: ldraw:rect3, color: -1}
-  p1_8ndis_111: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_112: {part: ldraw:1-8ndis, color: -1}
-  p1_4cylc_14: {part: ldraw:1-4cylc, color: -1}
-  pconnhol3_4: {part: ldraw:connhol3, color: -1}
-  pbeamhole_15: {part: ldraw:beamhole, color: -1}
-  p1_4cylo_29: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_113: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_114: {part: ldraw:1-8ndis, color: -1}
-  prect2p_64: {part: ldraw:rect2p, color: -1}
-  p1_4cylo_30: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_115: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_116: {part: ldraw:1-8ndis, color: -1}
-  prect2p_65: {part: ldraw:rect2p, color: -1}
-  p1_8ndis_117: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_118: {part: ldraw:1-8ndis, color: -1}
-  p1_4edge_45: {part: ldraw:1-4edge, color: -1}
-  p1_4edge_46: {part: ldraw:1-4edge, color: -1}
-  p1_4cyli_15: {part: ldraw:1-4cyli, color: -1}
-  prect3_72: {part: ldraw:rect3, color: -1}
-  prect3_73: {part: ldraw:rect3, color: -1}
-  p1_8ndis_119: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_120: {part: ldraw:1-8ndis, color: -1}
-  p1_4cylc_15: {part: ldraw:1-4cylc, color: -1}
-  pconnhole_12: {part: ldraw:connhole, color: -1}
-  pbeamhole_16: {part: ldraw:beamhole, color: -1}
-  p1_4cylo_31: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_121: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_122: {part: ldraw:1-8ndis, color: -1}
-  prect2p_66: {part: ldraw:rect2p, color: -1}
-  p1_4cylo_32: {part: ldraw:1-4cylo, color: -1}
-  p1_8ndis_123: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_124: {part: ldraw:1-8ndis, color: -1}
-  prect2p_67: {part: ldraw:rect2p, color: -1}
-  pnpeghole_12: {part: ldraw:npeghole, color: -1}
-  p1_8ndis_125: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_126: {part: ldraw:1-8ndis, color: -1}
-  p1_4edge_47: {part: ldraw:1-4edge, color: -1}
-  p1_4edge_48: {part: ldraw:1-4edge, color: -1}
-  p1_4cyli_16: {part: ldraw:1-4cyli, color: -1}
-  prect3_74: {part: ldraw:rect3, color: -1}
-  prect3_75: {part: ldraw:rect3, color: -1}
-  p1_8ndis_127: {part: ldraw:1-8ndis, color: -1}
-  p1_8ndis_128: {part: ldraw:1-8ndis, color: -1}
-  p1_4cylc_16: {part: ldraw:1-4cylc, color: -1}
-  paxl3hole_4: {part: ldraw:axl3hole, color: -1}
-  p4_4cylo_4: {part: ldraw:4-4cylo, color: -1}
-  p4_4ring2_4: {part: ldraw:4-4ring2, color: -1}
-  p3_4cylo_7: {part: ldraw:3-4cylo, color: -1}
-  p3_4ring8_7: {part: ldraw:3-4ring8, color: -1}
-  p3_4ring3_7: {part: ldraw:3-4ring3, color: -1}
-  p3_4cylo_8: {part: ldraw:3-4cylo, color: -1}
-  p3_4ring8_8: {part: ldraw:3-4ring8, color: -1}
-  p3_4ring3_8: {part: ldraw:3-4ring3, color: -1}
-  p1_4ndis_4: {part: ldraw:1-4ndis, color: -1}
-  prect2p_68: {part: ldraw:rect2p, color: -1}
-  prect2p_69: {part: ldraw:rect2p, color: -1}
-  p4_4ering_4: {part: ldraw:4-4ering, color: -1}
-  p1_4ering_10: {part: ldraw:1-4ering, color: -1}
-  p1_4ering_11: {part: ldraw:1-4ering, color: -1}
-  p1_4ering_12: {part: ldraw:1-4ering, color: -1}
-  p1_6con17_25: {part: ldraw:1-6con17, color: -1}
-  p1_6con17_26: {part: ldraw:1-6con17, color: -1}
-  p1_6edge_dat_geom_73: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_25: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_74: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_25: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_75: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_25: {part: ldraw:1-6chrd, color: -1}
-  p1_6edge_dat_geom_76: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_26: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_77: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_26: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_78: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_26: {part: ldraw:1-6chrd, color: -1}
-  p1_6con17_27: {part: ldraw:1-6con17, color: -1}
-  p1_6con17_28: {part: ldraw:1-6con17, color: -1}
-  p1_6edge_dat_geom_79: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_27: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_80: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_27: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_81: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_27: {part: ldraw:1-6chrd, color: -1}
-  p1_6edge_dat_geom_82: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_28: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_83: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_28: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_84: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_28: {part: ldraw:1-6chrd, color: -1}
-  p1_6con17_29: {part: ldraw:1-6con17, color: -1}
-  p1_6con17_30: {part: ldraw:1-6con17, color: -1}
-  p1_6edge_dat_geom_85: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_29: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_86: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_29: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_87: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_29: {part: ldraw:1-6chrd, color: -1}
-  p1_6edge_dat_geom_88: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_30: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_89: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_30: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_90: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_30: {part: ldraw:1-6chrd, color: -1}
-  p1_6con17_31: {part: ldraw:1-6con17, color: -1}
-  p1_6con17_32: {part: ldraw:1-6con17, color: -1}
-  p1_6edge_dat_geom_91: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_31: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_92: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_31: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_93: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_31: {part: ldraw:1-6chrd, color: -1}
-  p1_6edge_dat_geom_94: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6rin19_32: {part: ldraw:1-6rin19, color: -1}
-  p1_6edge_dat_geom_95: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6con16_32: {part: ldraw:1-6con16, color: -1}
-  p1_6edge_dat_geom_96: {part: ldraw:1-6edge.dat#geom, color: -1}
-  p1_6chrd_32: {part: ldraw:1-6chrd, color: -1}
+  p1_4con24_25: {part: ldraw:1-4con24}
+  p1_4con24_26: {part: ldraw:1-4con24}
+  p1_4con24_27: {part: ldraw:1-4con24}
+  p1_4con24_28: {part: ldraw:1-4con24}
+  p1_4con24_29: {part: ldraw:1-4con24}
+  p1_4con24_30: {part: ldraw:1-4con24}
+  p1_4con24_31: {part: ldraw:1-4con24}
+  p1_4con24_32: {part: ldraw:1-4con24}
+  p4_4edge_7: {part: ldraw:4-4edge}
+  p3_4edge_19: {part: ldraw:3-4edge}
+  p1_24chrd_7: {part: ldraw:1-24chrd}
+  p5_24edge_dat_geom_19: {part: ldraw:5-24edge.dat#geom}
+  p4_4rin18_7: {part: ldraw:4-4rin18}
+  p3_8edge_13: {part: ldraw:3-8edge}
+  p3_8chrd_7: {part: ldraw:3-8chrd}
+  p4_4edge_8: {part: ldraw:4-4edge}
+  p3_4edge_20: {part: ldraw:3-4edge}
+  p1_24chrd_8: {part: ldraw:1-24chrd}
+  p5_24edge_dat_geom_20: {part: ldraw:5-24edge.dat#geom}
+  p4_4rin18_8: {part: ldraw:4-4rin18}
+  p3_8edge_14: {part: ldraw:3-8edge}
+  p3_8chrd_8: {part: ldraw:3-8chrd}
+  p1_4con28_13: {part: ldraw:1-4con28}
+  p1_4con52_25: {part: ldraw:1-4con52}
+  p1_4con28_14: {part: ldraw:1-4con28}
+  p1_4con52_26: {part: ldraw:1-4con52}
+  p1_4con52_27: {part: ldraw:1-4con52}
+  p1_4con52_28: {part: ldraw:1-4con52}
+  p3_4edge_21: {part: ldraw:3-4edge}
+  p5_24edge_dat_geom_21: {part: ldraw:5-24edge.dat#geom}
+  p3_4edge_22: {part: ldraw:3-4edge}
+  p5_24edge_dat_geom_22: {part: ldraw:5-24edge.dat#geom}
+  p1_4rin20_13: {part: ldraw:1-4rin20}
+  p1_4rin20_14: {part: ldraw:1-4rin20}
+  p3_8edge_15: {part: ldraw:3-8edge}
+  p1_4ring3_7: {part: ldraw:1-4ring3}
+  p1_4edge_37: {part: ldraw:1-4edge}
+  p1_4con3_7: {part: ldraw:1-4con3}
+  p1_4edge_38: {part: ldraw:1-4edge}
+  p1_4con28_15: {part: ldraw:1-4con28}
+  p1_4con52_29: {part: ldraw:1-4con52}
+  p1_4con28_16: {part: ldraw:1-4con28}
+  p1_4con52_30: {part: ldraw:1-4con52}
+  p1_4con52_31: {part: ldraw:1-4con52}
+  p1_4con52_32: {part: ldraw:1-4con52}
+  p3_4edge_23: {part: ldraw:3-4edge}
+  p5_24edge_dat_geom_23: {part: ldraw:5-24edge.dat#geom}
+  p3_4edge_24: {part: ldraw:3-4edge}
+  p5_24edge_dat_geom_24: {part: ldraw:5-24edge.dat#geom}
+  p1_4rin20_15: {part: ldraw:1-4rin20}
+  p1_4rin20_16: {part: ldraw:1-4rin20}
+  p3_8edge_16: {part: ldraw:3-8edge}
+  p1_4ring3_8: {part: ldraw:1-4ring3}
+  p1_4edge_39: {part: ldraw:1-4edge}
+  p1_4con3_8: {part: ldraw:1-4con3}
+  p1_4edge_40: {part: ldraw:1-4edge}
+  prect3_64: {part: ldraw:rect3}
+  prect2p_56: {part: ldraw:rect2p}
+  prect3_65: {part: ldraw:rect3}
+  prect2p_57: {part: ldraw:rect2p}
+  prect3_66: {part: ldraw:rect3}
+  prect2p_58: {part: ldraw:rect2p}
+  prect3_67: {part: ldraw:rect3}
+  prect2p_59: {part: ldraw:rect2p}
+  pconnhole_10: {part: ldraw:connhole}
+  pbeamhole_13: {part: ldraw:beamhole}
+  p1_4cylo_25: {part: ldraw:1-4cylo}
+  p1_8ndis_97: {part: ldraw:1-8ndis}
+  p1_8ndis_98: {part: ldraw:1-8ndis}
+  prect2p_60: {part: ldraw:rect2p}
+  p1_4cylo_26: {part: ldraw:1-4cylo}
+  p1_8ndis_99: {part: ldraw:1-8ndis}
+  p1_8ndis_100: {part: ldraw:1-8ndis}
+  prect2p_61: {part: ldraw:rect2p}
+  pnpeghole_10: {part: ldraw:npeghole}
+  p1_8ndis_101: {part: ldraw:1-8ndis}
+  p1_8ndis_102: {part: ldraw:1-8ndis}
+  p1_4edge_41: {part: ldraw:1-4edge}
+  p1_4edge_42: {part: ldraw:1-4edge}
+  p1_4cyli_13: {part: ldraw:1-4cyli}
+  prect3_68: {part: ldraw:rect3}
+  prect3_69: {part: ldraw:rect3}
+  p1_8ndis_103: {part: ldraw:1-8ndis}
+  p1_8ndis_104: {part: ldraw:1-8ndis}
+  p1_4cylc_13: {part: ldraw:1-4cylc}
+  pconnhole_11: {part: ldraw:connhole}
+  pbeamhole_14: {part: ldraw:beamhole}
+  p1_4cylo_27: {part: ldraw:1-4cylo}
+  p1_8ndis_105: {part: ldraw:1-8ndis}
+  p1_8ndis_106: {part: ldraw:1-8ndis}
+  prect2p_62: {part: ldraw:rect2p}
+  p1_4cylo_28: {part: ldraw:1-4cylo}
+  p1_8ndis_107: {part: ldraw:1-8ndis}
+  p1_8ndis_108: {part: ldraw:1-8ndis}
+  prect2p_63: {part: ldraw:rect2p}
+  pnpeghole_11: {part: ldraw:npeghole}
+  p1_8ndis_109: {part: ldraw:1-8ndis}
+  p1_8ndis_110: {part: ldraw:1-8ndis}
+  p1_4edge_43: {part: ldraw:1-4edge}
+  p1_4edge_44: {part: ldraw:1-4edge}
+  p1_4cyli_14: {part: ldraw:1-4cyli}
+  prect3_70: {part: ldraw:rect3}
+  prect3_71: {part: ldraw:rect3}
+  p1_8ndis_111: {part: ldraw:1-8ndis}
+  p1_8ndis_112: {part: ldraw:1-8ndis}
+  p1_4cylc_14: {part: ldraw:1-4cylc}
+  pconnhol3_4: {part: ldraw:connhol3}
+  pbeamhole_15: {part: ldraw:beamhole}
+  p1_4cylo_29: {part: ldraw:1-4cylo}
+  p1_8ndis_113: {part: ldraw:1-8ndis}
+  p1_8ndis_114: {part: ldraw:1-8ndis}
+  prect2p_64: {part: ldraw:rect2p}
+  p1_4cylo_30: {part: ldraw:1-4cylo}
+  p1_8ndis_115: {part: ldraw:1-8ndis}
+  p1_8ndis_116: {part: ldraw:1-8ndis}
+  prect2p_65: {part: ldraw:rect2p}
+  p1_8ndis_117: {part: ldraw:1-8ndis}
+  p1_8ndis_118: {part: ldraw:1-8ndis}
+  p1_4edge_45: {part: ldraw:1-4edge}
+  p1_4edge_46: {part: ldraw:1-4edge}
+  p1_4cyli_15: {part: ldraw:1-4cyli}
+  prect3_72: {part: ldraw:rect3}
+  prect3_73: {part: ldraw:rect3}
+  p1_8ndis_119: {part: ldraw:1-8ndis}
+  p1_8ndis_120: {part: ldraw:1-8ndis}
+  p1_4cylc_15: {part: ldraw:1-4cylc}
+  pconnhole_12: {part: ldraw:connhole}
+  pbeamhole_16: {part: ldraw:beamhole}
+  p1_4cylo_31: {part: ldraw:1-4cylo}
+  p1_8ndis_121: {part: ldraw:1-8ndis}
+  p1_8ndis_122: {part: ldraw:1-8ndis}
+  prect2p_66: {part: ldraw:rect2p}
+  p1_4cylo_32: {part: ldraw:1-4cylo}
+  p1_8ndis_123: {part: ldraw:1-8ndis}
+  p1_8ndis_124: {part: ldraw:1-8ndis}
+  prect2p_67: {part: ldraw:rect2p}
+  pnpeghole_12: {part: ldraw:npeghole}
+  p1_8ndis_125: {part: ldraw:1-8ndis}
+  p1_8ndis_126: {part: ldraw:1-8ndis}
+  p1_4edge_47: {part: ldraw:1-4edge}
+  p1_4edge_48: {part: ldraw:1-4edge}
+  p1_4cyli_16: {part: ldraw:1-4cyli}
+  prect3_74: {part: ldraw:rect3}
+  prect3_75: {part: ldraw:rect3}
+  p1_8ndis_127: {part: ldraw:1-8ndis}
+  p1_8ndis_128: {part: ldraw:1-8ndis}
+  p1_4cylc_16: {part: ldraw:1-4cylc}
+  paxl3hole_4: {part: ldraw:axl3hole}
+  p4_4cylo_4: {part: ldraw:4-4cylo}
+  p4_4ring2_4: {part: ldraw:4-4ring2}
+  p3_4cylo_7: {part: ldraw:3-4cylo}
+  p3_4ring8_7: {part: ldraw:3-4ring8}
+  p3_4ring3_7: {part: ldraw:3-4ring3}
+  p3_4cylo_8: {part: ldraw:3-4cylo}
+  p3_4ring8_8: {part: ldraw:3-4ring8}
+  p3_4ring3_8: {part: ldraw:3-4ring3}
+  p1_4ndis_4: {part: ldraw:1-4ndis}
+  prect2p_68: {part: ldraw:rect2p}
+  prect2p_69: {part: ldraw:rect2p}
+  p4_4ering_4: {part: ldraw:4-4ering}
+  p1_4ering_10: {part: ldraw:1-4ering}
+  p1_4ering_11: {part: ldraw:1-4ering}
+  p1_4ering_12: {part: ldraw:1-4ering}
+  p1_6con17_25: {part: ldraw:1-6con17}
+  p1_6con17_26: {part: ldraw:1-6con17}
+  p1_6edge_dat_geom_73: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_25: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_74: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_25: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_75: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_25: {part: ldraw:1-6chrd}
+  p1_6edge_dat_geom_76: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_26: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_77: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_26: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_78: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_26: {part: ldraw:1-6chrd}
+  p1_6con17_27: {part: ldraw:1-6con17}
+  p1_6con17_28: {part: ldraw:1-6con17}
+  p1_6edge_dat_geom_79: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_27: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_80: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_27: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_81: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_27: {part: ldraw:1-6chrd}
+  p1_6edge_dat_geom_82: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_28: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_83: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_28: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_84: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_28: {part: ldraw:1-6chrd}
+  p1_6con17_29: {part: ldraw:1-6con17}
+  p1_6con17_30: {part: ldraw:1-6con17}
+  p1_6edge_dat_geom_85: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_29: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_86: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_29: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_87: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_29: {part: ldraw:1-6chrd}
+  p1_6edge_dat_geom_88: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_30: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_89: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_30: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_90: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_30: {part: ldraw:1-6chrd}
+  p1_6con17_31: {part: ldraw:1-6con17}
+  p1_6con17_32: {part: ldraw:1-6con17}
+  p1_6edge_dat_geom_91: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_31: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_92: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_31: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_93: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_31: {part: ldraw:1-6chrd}
+  p1_6edge_dat_geom_94: {part: ldraw:1-6edge.dat#geom}
+  p1_6rin19_32: {part: ldraw:1-6rin19}
+  p1_6edge_dat_geom_95: {part: ldraw:1-6edge.dat#geom}
+  p1_6con16_32: {part: ldraw:1-6con16}
+  p1_6edge_dat_geom_96: {part: ldraw:1-6edge.dat#geom}
+  p1_6chrd_32: {part: ldraw:1-6chrd}
   p4265c_7: {part: ldraw:4265c, color: dark-turquoise}
   p4265c_8: {part: ldraw:4265c, color: dark-turquoise}
   p4265c_9: {part: ldraw:4265c, color: dark-turquoise}
@@ -1055,7 +1055,7 @@ parts:
   cross_block_1x3_5: {part: cross-block-1x3, color: blue}
   p4459_23: {part: ldraw:4459, color: light-turquoise}
   p4459_24: {part: ldraw:4459, color: light-turquoise}
-  frame_11x15_1: {part: frame-11x15, color: 156}
+  frame_11x15_1: {part: frame-11x15}
   pin_connector_bent_4pins_1: {part: pin-connector-bent-4pins, color: light-brown}
   pin_connector_bent_4pins_2: {part: pin-connector-bent-4pins, color: light-brown}
   p4459_25: {part: ldraw:4459, color: light-turquoise}
@@ -1078,7 +1078,7 @@ parts:
   pin_3_friction_8: {part: pin-3-friction, color: light-gray}
   frame_7x11_1: {part: frame-7x11, color: light-bluish-gray}
   frame_7x11_2: {part: frame-7x11, color: light-bluish-gray}
-  p54696c01_1: {part: ldraw:54696c01, color: 156}
+  p54696c01_1: {part: ldraw:54696c01}
   p4459_35: {part: ldraw:4459, color: light-turquoise}
   p4459_36: {part: ldraw:4459, color: light-turquoise}
   p4459_37: {part: ldraw:4459, color: light-turquoise}
@@ -1131,17 +1131,17 @@ parts:
   p4459_66: {part: ldraw:4459, color: light-turquoise}
   pin_3_friction_11: {part: pin-3-friction, color: light-gray}
   pin_3_friction_12: {part: pin-3-friction, color: light-gray}
-  beam_7_3: {part: beam-7, color: 156}
-  beam_7_4: {part: beam-7, color: 156}
+  beam_7_3: {part: beam-7}
+  beam_7_4: {part: beam-7}
   beam_11_6: {part: beam-11, color: light-bluish-gray}
   axle_pin_3_long_axle_5: {part: axle-pin-3-long-axle, color: light-turquoise}
   p4459_67: {part: ldraw:4459, color: light-turquoise}
   p4459_68: {part: ldraw:4459, color: light-turquoise}
   p4459_69: {part: ldraw:4459, color: light-turquoise}
-  beam_7_5: {part: beam-7, color: 156}
+  beam_7_5: {part: beam-7}
   p4459_70: {part: ldraw:4459, color: light-turquoise}
   p4459_71: {part: ldraw:4459, color: light-turquoise}
-  beam_7_6: {part: beam-7, color: 156}
+  beam_7_6: {part: beam-7}
   pin_connector_3_4pins_4: {part: pin-connector-3-4pins, color: light-brown}
   pin_connector_3_4pins_5: {part: pin-connector-3-4pins, color: light-brown}
   spike_distance_sensor_1: {part: spike-distance-sensor, color: light-turquoise}
@@ -1174,8 +1174,8 @@ parts:
   cable_clip_5: {part: cable-clip, color: brown}
   cable_clip_6: {part: cable-clip, color: brown}
   cable_clip_7: {part: cable-clip, color: light-gray}
-  cable_clip_8: {part: cable-clip, color: 156}
-  cable_clip_9: {part: cable-clip, color: 156}
+  cable_clip_8: {part: cable-clip}
+  cable_clip_9: {part: cable-clip}
 
 anchor: spike_large_motor_1
 

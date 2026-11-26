@@ -142,7 +142,7 @@ parts:
   pin_friction_55: {part: pin-friction, color: black}
   pin_with_hole_16: {part: pin-with-hole, color: dark-bluish-gray}
   pin_friction_56: {part: pin-friction, color: black}
-  p54696p01_1: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_1: {part: spike-medium-motor, color: white}
   p48496_3: {part: ldraw:48496, color: dark-bluish-gray}
   beam_3_1: {part: beam-3, color: orange}
   pin_friction_57: {part: pin-friction, color: black}
@@ -172,16 +172,16 @@ parts:
   pin_friction_65: {part: pin-friction, color: black}
   pin_friction_66: {part: pin-friction, color: black}
 
-anchor: p54696p01_1
+anchor: spike_medium_motor_1
 
 connect:
-  - {insert: pin_friction_47.a, into: p54696p01_1.hole[5], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_friction_48.a, into: p54696p01_1.hole[16], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_friction_49.a, into: p54696p01_1.hole[23], at: 0.5, flip: false, angle: 180}
-  - {insert: pin_friction_52.a, into: p54696p01_1.hole[3], at: 0.5, flip: false}
-  - {insert: pin_friction_53.a, into: p54696p01_1.hole[15], at: 0.5, flip: false}
-  - {insert: pin_friction_54.a, into: p54696p01_1.hole[21], at: 0.5, flip: false}
-  - {insert: axle_4_1.axle, into: p54696p01_1.hole[7], at: 0.5, flip: false, spin: 90}
+  - {insert: pin_friction_47.a, into: spike_medium_motor_1.right[2], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_48.a, into: spike_medium_motor_1.right[4], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_49.a, into: spike_medium_motor_1.right[6], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_52.a, into: spike_medium_motor_1.left[2], at: 0.5, flip: false}
+  - {insert: pin_friction_53.a, into: spike_medium_motor_1.left[4], at: 0.5, flip: false}
+  - {insert: pin_friction_54.a, into: spike_medium_motor_1.left[6], at: 0.5, flip: false}
+  - {insert: axle_4_1.axle, into: spike_medium_motor_1.output, at: 0.5, flip: false, spin: 90}
   - {insert: pin_friction_47.b, into: beam_13_6.hole[3], at: 0.5, flip: false, angle: 180}
   - {insert: pin_friction_48.b, into: beam_13_6.hole[5], at: 0.5, flip: false, angle: 180}
   - {insert: pin_friction_49.b, into: beam_13_6.hole[11], at: 0.5, flip: false, angle: 180}
@@ -397,4 +397,4 @@ connect:
   - {insert: pin_friction_65.a, into: p45601_1.hole[12], at: 0.5, flip: false}
   - {insert: pin_friction_64.a, into: p45601_1.hole[34], at: 0.5, flip: false}
   - {insert: pin_friction_66.a, into: p45601_1.hole[44], at: 0.5, flip: false}
-  - {place: p54696p01_1, pose: {pos: [4, -6, 0], rot: [0, -0, 180]}}
+  - {place: spike_medium_motor_1, pose: {pos: [4, -6, 0], rot: [0, -0, 180]}}

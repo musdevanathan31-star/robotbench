@@ -19,7 +19,7 @@ parts:
   pin_3_friction_2: {part: pin-3-friction, color: black}
   pin_friction_5: {part: pin-friction, color: black}
   pin_friction_6: {part: pin-friction, color: black}
-  p54696p01_1: {part: ldraw:54696p01, color: light-bluish-gray}
+  spike_medium_motor_1: {part: spike-medium-motor, color: light-bluish-gray}
   turntable_28_base_1: {part: turntable-28-base, color: dark-bluish-gray}
   axle_3_1: {part: axle-3, color: black}
   gear_8_1: {part: gear-8, color: light-bluish-gray}
@@ -47,11 +47,11 @@ parts:
   pin_friction_8: {part: pin-friction, color: black}
   p92693c01_1: {part: ldraw:92693c01, color: orange}
   gear_12_bevel_1: {part: gear-12-bevel, color: black}
-  p54696p01_2: {part: ldraw:54696p01, color: light-bluish-gray}
+  spike_medium_motor_2: {part: spike-medium-motor, color: light-bluish-gray}
   pin_3_friction_7: {part: pin-3-friction, color: black}
   pin_3_friction_8: {part: pin-3-friction, color: black}
   gear_16_1: {part: gear-16, color: light-bluish-gray}
-  p54696p01_3: {part: ldraw:54696p01, color: light-bluish-gray}
+  spike_medium_motor_3: {part: spike-medium-motor, color: light-bluish-gray}
   axle_10_1: {part: axle-10, color: black}
   bush_2: {part: bush, color: red}
   p4265c_5: {part: ldraw:4265c, color: light-bluish-gray}
@@ -90,11 +90,11 @@ connect:
   - {insert: pin_friction_4.b, into: beam_15_4.hole[1], at: 0.5, flip: true, angle: 315}
   - {insert: axle_pin_friction_1.axle, into: cross_block_1x3_pins_1.hole[1], at: 0.5, flip: false, spin: 270}
   - {insert: axle_pin_friction_2.axle, into: cross_block_1x3_pins_2.hole[1], at: 0.5, flip: false, spin: 90}
-  - {insert: pin_3_friction_1.c, into: p54696p01_1.hole[1], at: 0.5, flip: true}
-  - {insert: pin_3_friction_2.c, into: p54696p01_1.hole[3], at: 0.5, flip: true}
+  - {insert: pin_3_friction_1.c, into: spike_medium_motor_1.left[1], at: 0.5, flip: true}
+  - {insert: pin_3_friction_2.c, into: spike_medium_motor_1.left[2], at: 0.5, flip: true}
   - {insert: pin_friction_5.a, into: cross_block_1x3_pins_1.hole[3], at: 0.5, flip: true}
   - {insert: pin_friction_6.a, into: cross_block_1x3_pins_2.hole[3], at: 0.5, flip: false, angle: 180}
-  - {insert: axle_3_1.axle, into: p54696p01_1.hole[7], at: 2.5, flip: true, spin: 270}
+  - {insert: axle_3_1.axle, into: spike_medium_motor_1.output, at: 2.5, flip: true, spin: 270}
   - {insert: pin_friction_5.b, into: turntable_28_base_1.hole[2], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_6.b, into: turntable_28_base_1.hole[1], at: 0.5, flip: true, angle: 180}
   - {insert: axle_3_1.axle, into: gear_8_1.hole[1], at: 0.5, flip: true}
@@ -122,11 +122,11 @@ connect:
   - {place: pin_friction_8, pose: {pos: [4.5, -8.5, 3], rot: [0, -0, 0]}}
   - {place: p92693c01_1, pose: {pos: [0, -7.5, 3], rot: [124.674, -0, 0]}}
   - {place: gear_12_bevel_1, pose: {pos: [0.75, -7.5, 3], rot: [-0, -90, 0]}}
-  - {place: p54696p01_2, pose: {pos: [6, -9.5, 3], rot: [0, -0, 90]}}
+  - {place: spike_medium_motor_2, pose: {pos: [6, -9.5, 3], rot: [0, -0, 90]}}
   - {place: pin_3_friction_7, pose: {pos: [-5, -13.5, 3], rot: [0, -0, 0]}}
   - {place: pin_3_friction_8, pose: {pos: [-5, -11.5, 3], rot: [0, -0, 0]}}
   - {place: gear_16_1, pose: {pos: [9, -7.5, 3], rot: [-0, 90, 0]}}
-  - {place: p54696p01_3, pose: {pos: [-7, -12.5, 3], rot: [0, -0, -90]}}
+  - {place: spike_medium_motor_3, pose: {pos: [-7, -12.5, 3], rot: [0, -0, -90]}}
   - {place: axle_10_1, pose: {pos: [-6, -14.5, 3], rot: [0, -0, 0]}}
   - {place: bush_2, pose: {pos: [-3, -14.5, 3], rot: [-0, 90, 0]}}
   - {place: p4265c_5, pose: {pos: [-2.25, -14.5, 3], rot: [-0, 90, 0]}}

@@ -587,7 +587,7 @@ connect:
   - {insert: p42924_16.a, into: beam_15_3.hole[15], at: 0.5, flip: true, angle: 180}
   - {insert: p42924_16.b, into: beam_1_20.hole[1], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_2_73.a, into: frame_5x7_1.hole[7], at: 0.5, flip: true, angle: 270}
-  - {insert: p3633_5.stud[3], into: p80674_2.hole[1], at: 0.244, flip: true}
+  - {insert: p3633_5.stud[3], into: p80674_2.hole[1], at: 0.2, flip: true}
   - {insert: p3626c_3.stud[1], into: p61506_1.antistud[1], at: 0.1, flip: false, angle: 270}
   - {insert: p3626c_1.stud[1], into: p2514_1.antistud[1], at: 0.1, flip: false, angle: 270}
   - {insert: pin_friction_2_60.a, into: beam_15_4.hole[5], at: 0.5, flip: true, angle: 180}

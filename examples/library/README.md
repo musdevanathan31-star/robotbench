@@ -19,7 +19,7 @@ The instruction PDFs, plus a few `.zip`, `.lxf` and `.mpd` files listed alongsid
 
 ## Imported models
 
-The downloaded LDraw files were imported on November 25, 2026 into one folder per source under `examples/library/`. Each Studio `.io` file holds an LDraw copy of its model as `model.ldr`. Those copies were extracted to `refs/library-io/` and imported with a `studio-` prefix. [INDEX.md](INDEX.md) lists all 439 distinct models with their part counts, the share of parts joined by connectors, and the error count. 237 of them import with no errors and at least 70% of their parts connected. `import-report.json` holds the raw numbers, and five CrispStrobe files that took longer than 5 minutes each are listed there as failures.
+The downloaded LDraw files were imported on November 25, 2026 into one folder per source under `examples/library/`. Each Studio `.io` file holds an LDraw copy of its model as `model.ldr`. Those copies were extracted to `refs/library-io/` and imported with a `studio-` prefix. [INDEX.md](INDEX.md) lists all 444 distinct models with their part counts, the share of parts joined by connectors, and the error count. 248 of them import with no errors and at least 70% of their parts connected. `import-report.json` holds the raw numbers. Regenerate the index with `python scripts/library_index.py` after a re-import.
 
 To re-run the import after a change to the importer or the catalog, run `uv run python scripts/import_library.py examples/library refs/library refs/library-io`. It runs each file in its own process with a 5-minute limit. `scripts/fetch_library_models.py` and `scripts/fetch_library_pdfs.py` download the source files again.
 

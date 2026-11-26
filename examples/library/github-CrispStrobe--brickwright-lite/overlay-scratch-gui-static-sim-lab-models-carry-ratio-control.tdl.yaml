@@ -28,7 +28,7 @@ parts:
   pin_1: {part: pin, color: black}
   beam_thin_6_1: {part: beam-thin-6, color: yellow}
   axle_5_1: {part: axle-5, color: black}
-  p54696p01_1: {part: ldraw:54696p01, color: white}
+  spike_medium_motor_1: {part: spike-medium-motor, color: white}
   p3004_1: {part: ldraw:3004, color: light-bluish-gray}
   p3004_2: {part: ldraw:3004, color: light-bluish-gray}
   p3004_3: {part: ldraw:3004, color: light-bluish-gray}
@@ -307,16 +307,16 @@ connect:
   - {insert: p3036_1.stud[20], into: p4263_1.hole[1], at: 0.2, flip: false}
   - {insert: p3023b_3.stud[2], into: p3023b_4.antistud[2], at: 0.1, flip: false}
   - {insert: p3023b_3.stud[3], into: p3023b_4.antistud[3], at: 0.1, flip: false}
-  - {insert: pin_friction_2.b, into: p54696p01_1.hole[21], at: 0.5, flip: true}
+  - {insert: pin_friction_2.b, into: spike_medium_motor_1.left[6], at: 0.5, flip: true}
   - {insert: p3023b_7.stud[2], into: p3023b_8.antistud[2], at: 0.1, flip: false}
   - {insert: p3023b_7.stud[3], into: p3023b_8.antistud[3], at: 0.1, flip: false}
-  - {insert: pin_friction_4.a, into: p54696p01_1.hole[23], at: 0.5, flip: false}
+  - {insert: pin_friction_4.a, into: spike_medium_motor_1.right[6], at: 0.5, flip: false}
   - {insert: axle_5_1.axle, into: p4263_1.hole[2], at: 4.8, flip: true, angle: 90}
   - {insert: p3023b_4.stud[2], into: p32000_2.antistud[2], at: 0.1, flip: false}
   - {insert: p3023b_4.stud[3], into: p32000_2.antistud[1], at: 0.1, flip: false}
-  - {insert: p3704_1.axle, into: p54696p01_1.hole[7], at: 1.65, flip: true}
-  - {insert: pin_friction_1.b, into: p54696p01_1.hole[17], at: 0.5, flip: true}
-  - {insert: pin_friction_3.a, into: p54696p01_1.hole[18], at: 0.5, flip: false}
+  - {insert: p3704_1.axle, into: spike_medium_motor_1.output, at: 1.65, flip: true}
+  - {insert: pin_friction_1.b, into: spike_medium_motor_1.left[5], at: 0.5, flip: true}
+  - {insert: pin_friction_3.a, into: spike_medium_motor_1.right[5], at: 0.5, flip: false}
   - {insert: p3023b_8.stud[2], into: p32000_4.antistud[2], at: 0.1, flip: false}
   - {insert: p3023b_8.stud[3], into: p32000_4.antistud[1], at: 0.1, flip: false}
   - {insert: axle_5_1.axle, into: beam_thin_6_1.hole[1], at: 0.9, flip: true, angle: 78.463}
