@@ -251,6 +251,9 @@ def _seed_bioglow(root: Path, settings: dict) -> None:
     # the referee's starting choice, and with them the M14 and M15 runs drive to the wrong
     # dock.
     settings["docks"] = dict(BIOGLOW_DOCKS)
+    from technik.studio.match import seed_starter
+
+    seed_starter(root, missions, BIOGLOW_DOCKS)
     first = positions[0] if positions else {}
     settings["last"] = {
         "start_position": first.get("name"),
