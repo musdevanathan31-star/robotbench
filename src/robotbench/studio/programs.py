@@ -64,10 +64,23 @@ def list_examples() -> list[dict]:
     if not d.is_dir():
         return []
     return [
-        {"name": p.name, "kind": kind_of(p.name)}
+        {"name": p.name, "kind": kind_of(p.name), "label": EXAMPLE_LABELS.get(p.name, _label(p))}
         for p in sorted(d.iterdir())
         if p.is_file() and kind_of(p.name)
     ]
+
+
+# What the More menu calls each example program.
+EXAMPLE_LABELS = {
+    "adb-line-follow.py": "Follow a line (Advanced Driving Base)",
+    "line-follow.py": "Follow a line",
+    "turn-360.py": "Turn all the way around",
+}
+
+
+def _label(p: Path) -> str:
+    words = p.stem.replace("-", " ").replace("_", " ").strip()
+    return words[:1].upper() + words[1:]
 
 
 def program_path(root: Path, name: str) -> Path:

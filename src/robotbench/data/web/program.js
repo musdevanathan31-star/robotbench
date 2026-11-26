@@ -57,7 +57,22 @@ function setup() {
   let position = null; // the named start position the robot is at
   let positions = [];
   let blocked = []; // messages: the robot is inside a wall or a mission model at the start
+  // Where the robot is in its launch area: placement.Measure.message() from the server,
+  // such as {text: "5 cm from the bottom wall, 10 cm from the red line", facing, wall_cm,
+  // line_cm, turn, rulers, outside}. Null off the environment mat.
+  let measure = null;
+  let startArea = null, startAreas = [], startKit = [], startProgram = null;
+  let moving = false; // "Move robot" is on: flat top view, rulers, the turn handle
   const fv = S.fieldView;
+
+  // The robot the Program tab draws, from the server's program_robot message: robot.tdl.yaml
+  // with the start position's attachments, never the file open in the Build tab. A run puts
+  // its own robot here.
+  const progModel = new THREE.Group();
+  let progObjects = new Map(); // instance id -> Object3D
+  let progKey = null; // the key of the robot drawn, or null for a run's robot
+  let progMsg = null; // the last program_robot message
+  let progLoading = null;
 
   // --- the field: mat, floor grid, start outline, path ------------------------------------
 
@@ -77,6 +92,44 @@ function setup() {
   const pathLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x1d5fbf }));
   pathLine.visible = false;
   field.add(pathLine);
+  field.add(progModel);
+
+  // Build the drawn robot from instances {id, part, mesh, m}. The old robot stays on screen
+  // until every mesh is loaded.
+  async function setRobot(instances, floor, key) {
+    const keys = [...new Set(instances.map((i) => i.mesh))];
+    const loaded = new Map();
+    await Promise.all(keys.map(async (k) => loaded.set(k, await view.template(k))));
+    const objects = new Map();
+    const next = new THREE.Group();
+    for (const inst of instances) {
+      const o = loaded.get(inst.mesh).clone();
+      o.matrixAutoUpdate = false;
+      o.matrix.fromArray(inst.m);
+      o.userData = { id: inst.id, part: inst.part };
+      next.add(o);
+      objects.set(inst.id, o);
+    }
+    progModel.clear();
+    for (const o of [...next.children]) progModel.add(o);
+    progObjects = objects;
+    progKey = key;
+    bases = new Map(instances.map((i) => [i.id, new THREE.Matrix4().fromArray(i.m)]));
+    floorY = floor;
+  }
+  function showProgramRobot() {
+    if (!progMsg || (run && run.groupOf) || progKey === progMsg.key) return;
+    const msg = progMsg;
+    progLoading = setRobot(msg.instances, msg.floor_y, msg.key).then(() => {
+      progLoading = null;
+      if (!run) showStart();
+      showPlacement();
+    });
+  }
+  // The Build tab's model shares the 3D view. The Program tab hides it and draws its own.
+  function hideBuildModel() {
+    if (view.model) view.model.visible = !active;
+  }
 
   const viewButtons = $("view-list");
   const followBtn = document.createElement("button");
@@ -146,7 +199,6 @@ function setup() {
     if (before && before !== name) savedCams[before] = camState();
     if ((active || onField) && !before) {
       savedCams.other = camState();
-      captureBases();
       view.grid.visible = false;
     }
     if (active && !was) {
@@ -160,11 +212,13 @@ function setup() {
       else showFrame(true);
       send({ type: "programs_list" });
       send({ type: "positions_list" });
-      send({ type: "start_get", robot: true });
+      send({ type: "start_get", robot: true, have: progKey });
     } else if (!active && was) {
       field.visible = false;
       followBtn.hidden = pathBtn.hidden = true;
+      if (moving) setMoving(false);
     }
+    hideBuildModel();
     if (onField && !wasField) {
       // The Field tab shows the robot at its start position on the environment's field.
       if (savedCams.field) setCam(savedCams.field);
@@ -174,7 +228,6 @@ function setup() {
     }
     showEnvField();
     if (!active && !onField && before) {
-      restoreBases();
       view.grid.visible = true;
       if (savedCams.other) setCam(savedCams.other);
     }
@@ -189,7 +242,7 @@ function setup() {
     floorGrid.visible = !(active && mat === "field");
     // With physics on, runs on the field use FieldWorld, and mission models block the robot.
     const note = $("pg-field-note");
-    note.textContent = "With physics off, mission models don't block the robot.";
+    note.textContent = "With Mission models push back off, the robot drives through the mission models.";
     note.hidden = !(mat === "field" && fv.state === "ready" && !$("set-physics").checked);
   }
   if (fv) {
@@ -204,12 +257,15 @@ function setup() {
       if (onField && !savedCams.field) fv.frame();
       if (active && mat === "field" && !savedCams.program) frameField();
       renderContext();
+      showPlacement();
     });
   }
   S.onTab.push(onTab);
 
+  let fieldFramed = false; // the view has shown the whole FLL field once
   function frameField() {
     // The whole mat when there is one, otherwise the robot's start position.
+    fieldFramed = onEnvMat();
     if (onEnvMat()) return fv.frame();
     const onMat = mat === "line-oval";
     const c = onMat ? new THREE.Vector3(0, 0, 0) : new THREE.Vector3(start.x / 1000, 0, -start.y / 1000);
@@ -247,10 +303,14 @@ function setup() {
         groups.set(label, g);
         ps.appendChild(g);
       }
-      add(groups.get(label), p.name, p.name);
+      add(groups.get(label), p.name, p.warning ? `${p.name} (sticks out of the launch area)` : p.name);
+      const o = groups.get(label).lastChild;
+      o.title = [p.place, p.warning].filter(Boolean).join(". ");
     }
     ps.value = position && positions.some((p) => p.name === position) ? position : "";
     ps.disabled = !positions.length || !!(run && !run.done);
+    const cur = positions.find((p) => p.name === ps.value);
+    ps.title = cur ? [cur.place, cur.warning].filter(Boolean).join(". ") : "";
     ps.onchange = () => {
       const pos = positions.find((p) => p.name === ps.value);
       if (!pos) return;
@@ -274,7 +334,7 @@ function setup() {
     for (const e of examples) {
       const btn = document.createElement("button");
       btn.setAttribute("role", "menuitem");
-      btn.textContent = `Copy example ${e.name}`;
+      btn.textContent = `Example: ${(e.label || e.name).replace(/^./, (c) => c.toLowerCase())}`;
       btn.onclick = () => {
         $("pg-more-list").hidden = true;
         send({ type: "program_copy_example", name: e.name });
@@ -478,7 +538,16 @@ function setup() {
     }
     layoutEditors();
   };
-  $("pg-back").onclick = () => $("pg-show-python").onclick();
+  $("pg-back").onclick = () => {
+    if ($("pg-back").textContent !== "Back to blocks") {
+      // Leaving a replay's program: show the student's own program again.
+      $("pg-back").textContent = "Back to blocks";
+      $("pg-show-python").setAttribute("aria-pressed", "false");
+      layoutEditors();
+      return;
+    }
+    $("pg-show-python").onclick();
+  };
   $("pg-goto").onclick = () => {
     const ids = currentFrame()?.blocks || [];
     if (ws && ids.length) ws.centerOnBlock(ids[0]);
@@ -523,12 +592,16 @@ function setup() {
         send({ type: "programs_list" });
         send({ type: "positions_list" });
         // A tab restored at page load asked before the socket was open, so ask again.
-        send({ type: "start_get", robot: active || onField });
+        send({ type: "start_get", robot: active || onField, have: progKey });
         break;
       case "scene":
-      case "transforms":
-        captureBases(msg);
-        if (active) run ? showFrame(true) : showStart();
+        // The Build tab drew its file. The Program tab keeps drawing its own robot.
+        hideBuildModel();
+        break;
+      case "program_robot":
+        progMsg = msg;
+        startKit = msg.attachments || [];
+        showProgramRobot();
         break;
       case "programs": {
         files = msg.files;
@@ -572,14 +645,22 @@ function setup() {
         if (msg.ref) ref = msg.ref;
         if (msg.position !== undefined) position = msg.position;
         blocked = msg.blocked || [];
+        measure = msg.measure || null;
+        startArea = msg.area || null;
+        startAreas = msg.areas || startAreas;
+        startKit = msg.attachments || startKit;
+        startProgram = msg.program || null;
         if (msg.drag) dragReply();
         $("set-mat").value = mat;
+        // The server put the robot on the FLL mat after the view was framed for a plain floor.
+        if (active && !run && onEnvMat() && !fieldFramed && !moving) frameField();
         showStartInputs();
         showBlocked();
         updateButtons();
         showEnvField();
         if (!run) showStart();
         renderContext();
+        showPlacement();
         break;
       case "positions":
         positions = msg.positions || [];
@@ -626,7 +707,7 @@ function setup() {
     for (const e of examples) {
       const li = document.createElement("li");
       li.className = "row click";
-      li.textContent = e.name;
+      li.textContent = e.label || e.name;
       li.onclick = () => send({ type: "program_copy_example", name: e.name });
       list.appendChild(li);
     }
@@ -643,25 +724,8 @@ function setup() {
 
   // --- robot poses ------------------------------------------------------------------------
 
-  function captureBases(msg) {
-    if (msg && msg.type === "scene") {
-      bases = new Map(msg.instances.map((i) => [i.id, new THREE.Matrix4().fromArray(i.m)]));
-    } else if (msg && msg.type === "transforms") {
-      for (const [id, m] of Object.entries(msg.m)) bases.set(id, new THREE.Matrix4().fromArray(m));
-    } else if (!bases.size) {
-      for (const [id, o] of view.objects) bases.set(id, o.matrix.clone());
-    }
-    let low = Infinity;
-    if (view.model) {
-      restoreBases();
-      view.model.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(view.model);
-      if (!box.isEmpty()) low = box.min.y;
-    }
-    if (Number.isFinite(low)) floorY = low;
-  }
   function restoreBases() {
-    for (const [id, o] of view.objects) {
+    for (const [id, o] of progObjects) {
       const b = bases.get(id);
       if (b) o.matrix.copy(b);
     }
@@ -669,7 +733,7 @@ function setup() {
 
   function applyStart() {
     const s = startMatrix(start);
-    for (const [id, o] of view.objects) {
+    for (const [id, o] of progObjects) {
       const b = bases.get(id);
       if (b) o.matrix.multiplyMatrices(s, b);
     }
@@ -684,10 +748,10 @@ function setup() {
 
   function drawOutline() {
     // The robot's footprint at the start position, as a faint rectangle on the mat.
-    if (!view.model) return;
+    if (!progObjects.size) return;
     restoreBases();
-    view.model.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(view.model);
+    progModel.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(progModel);
     if (run && run.groupOf) showFrame(true);
     else applyStart();
     if (box.isEmpty()) return;
@@ -700,25 +764,318 @@ function setup() {
   }
 
   function showStartInputs() {
-    // On the environment mat the numbers are the point between the wheels in mat millimeters,
-    // the way start positions and the mission pages give them.
-    const p = mat === "field" && ref ? matPose(start) : start;
-    $("start-x").value = Math.round(p.x);
-    $("start-y").value = Math.round(p.y);
-    $("start-h").value = Math.round(p.heading);
     $("start-line").hidden = mat !== "line-oval";
-    $("start-wall").hidden = !onEnvMat();
     $("start-label").textContent = position ? `At ${position}` : "Where you left it";
   }
-  function startFromInputs() {
-    const typed = { x: +$("start-x").value || 0, y: +$("start-y").value || 0, heading: +$("start-h").value || 0 };
-    start = mat === "field" && ref ? startFromMat(typed) : typed;
+
+  // --- placing the robot: the placement bar, rulers and the turn handle --------------------
+  // While no run is on screen, a bar on the field says where the robot is, in the words of
+  // the mission handouts ("5 cm from the bottom wall, 10 cm from the red line"). Move robot
+  // turns on the flat top view, the dashed rulers, the turn handle and the typed numbers.
+
+  const rulers = new THREE.Group();
+  field.add(rulers);
+  const rulerMat = new THREE.LineDashedMaterial({ color: 0x123f80, dashSize: 0.012, gapSize: 0.008 });
+  const faceMat = new THREE.LineBasicMaterial({ color: 0x123f80 });
+  const turnHandle = new THREE.Mesh(
+    new THREE.CircleGeometry(0.022, 32),
+    new THREE.MeshBasicMaterial({ color: 0x1d5fbf, transparent: true, opacity: 0.85, depthTest: false })
+  );
+  turnHandle.rotation.x = -Math.PI / 2;
+  turnHandle.renderOrder = 5;
+  const handleRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.012, 0.016, 32),
+    new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false })
+  );
+  handleRing.position.z = 0.0005;
+  handleRing.renderOrder = 6;
+  turnHandle.add(handleRing);
+  turnHandle.visible = false;
+  field.add(turnHandle);
+  const labelBox = $("ruler-labels");
+  let labels = []; // [{el, at: Vector3}]
+  const at3 = (x, y, h = 0.003) => new THREE.Vector3(x / 1000, h, -y / 1000);
+
+  // The robot's reach from the point between its wheels, for placing the turn handle.
+  function robotReach() {
+    if (!progObjects.size) return 0.15;
+    restoreBases();
+    progModel.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(progModel);
+    applyStart();
+    progModel.updateMatrixWorld(true);
+    if (box.isEmpty()) return 0.15;
+    const c = ref ? new THREE.Vector3(ref.point[0] / 1000, 0, -ref.point[1] / 1000) : new THREE.Vector3();
+    let r = 0;
+    for (const x of [box.min.x, box.max.x]) for (const z of [box.min.z, box.max.z]) r = Math.max(r, Math.hypot(x - c.x, z - c.z));
+    return r;
+  }
+
+  function drawRulers() {
+    rulers.clear();
+    labels = [];
+    labelBox.innerHTML = "";
+    const show = active && !run && (moving || drag) && onEnvMat() && measure && ref;
+    turnHandle.visible = !!(active && !run && moving && ref);
+    if (turnHandle.visible) {
+      const m = matPose(start);
+      const a = (m.heading * Math.PI) / 180;
+      const r = robotReach() * 1000 + 40;
+      turnHandle.position.copy(at3(m.x + Math.cos(a) * r, m.y + Math.sin(a) * r, 0.004));
+      const face = [at3(m.x, m.y), at3(m.x + Math.cos(a) * (r - 22), m.y + Math.sin(a) * (r - 22))];
+      rulers.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(face), faceMat));
+    }
+    if (!show) return;
+    for (const r of measure.rulers) {
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([at3(...r.from), at3(...r.to)]), rulerMat);
+      line.computeLineDistances();
+      rulers.add(line);
+      const el = document.createElement("span");
+      el.className = "ruler-label";
+      el.textContent = `${r.cm} cm`;
+      labelBox.appendChild(el);
+      labels.push({ el, at: at3((r.from[0] + r.to[0]) / 2, (r.from[1] + r.to[1]) / 2) });
+    }
+  }
+  function placeLabels() {
+    if (!labels.length) return;
+    const host = labelBox.getBoundingClientRect();
+    const r = canvas.getBoundingClientRect();
+    for (const l of labels) {
+      const p = l.at.clone().project(view.camera);
+      l.el.style.left = `${((p.x + 1) / 2) * r.width + r.left - host.left}px`;
+      l.el.style.top = `${((1 - p.y) / 2) * r.height + r.top - host.top}px`;
+      l.el.hidden = p.z > 1;
+    }
+  }
+
+  function areaLabel(name) {
+    const a = startAreas.find((x) => x.name === name);
+    const side = /right/.test(name) ? "Right" : /left/.test(name) ? "Left" : "";
+    return a ? `${side} launch area (${a.line.replace(" line", "")})` : name;
+  }
+
+  function showPlacement() {
+    const bar = $("place-bar");
+    const on = active && !run && !!progObjects.size && (onEnvMat() || mat !== "field");
+    bar.hidden = !on;
+    $("timeline").hidden = !run;
+    if (!on) {
+      drawRulers();
+      return;
+    }
+    const m = onEnvMat() ? measure : null;
+    const txt = $("place-text");
+    if (m) txt.textContent = `${m.text[0].toUpperCase()}${m.text.slice(1)}. ${m.facing}.`;
+    else if (onEnvMat()) txt.textContent = "Measuring where the robot is";
+    else txt.textContent = "Drag the robot to move it.";
+    $("place-move").setAttribute("aria-pressed", String(moving));
+    $("place-move").hidden = moving;
+    $("place-edit").hidden = !moving;
+    $("place-hint").hidden = !moving;
+    for (const id of ["place-wall-group", "place-line-group", "place-push-wall", "place-push-line", "place-save"]) $(id).hidden = !m;
+    if (m) {
+      const typing = document.activeElement;
+      if (typing !== $("place-wall")) $("place-wall").value = m.wall_cm;
+      if (typing !== $("place-line")) $("place-line").value = m.line_cm;
+      $("place-line-label").textContent = m.line.replace(/^./, (c) => c.toUpperCase());
+      $("place-push-line").textContent = `Push back to the ${m.line}`;
+      // The arrows point the way the robot moves in the top view: in the left area the red
+      // line is on the left, in the right area the blue line is on the right.
+      const right = /right/.test(m.area);
+      const near = `1 cm closer to the ${m.line}`, far = `1 cm farther from the ${m.line}`;
+      $("place-line-left").dataset.by = right ? "1" : "-1";
+      $("place-line-right").dataset.by = right ? "-1" : "1";
+      $("place-line-left").title = right ? far : near;
+      $("place-line-right").title = right ? near : far;
+      $("place-line-left").setAttribute("aria-label", $("place-line-left").title);
+      $("place-line-right").setAttribute("aria-label", $("place-line-right").title);
+    }
+    if (document.activeElement !== $("place-turn")) $("place-turn").value = m ? m.turn : Math.round(start.heading);
+    const warn = [...blocked, ...(m && m.outside ? [m.outside] : [])];
+    $("place-outside").textContent = warn.join(" ");
+    $("place-outside").hidden = !warn.length;
+    $("place-wall").classList.toggle("blocked", blocked.length > 0);
+    drawRulers();
+    if (moving) keepInFrame();
+  }
+
+  function setMoving(on) {
+    if (on === moving) return;
+    moving = on;
+    if (on) {
+      savedCams.beforeMove = { cam: camState(), flat: view.flat };
+      view.setFlat(true, false);
+      view.controls.enableRotate = false;
+      view.controls.zoomToCursor = false;
+      showPlacement();
+      frameTop();
+    } else {
+      view.controls.enableRotate = true;
+      view.controls.zoomToCursor = true;
+      $("place-save-form").hidden = true;
+      const b = savedCams.beforeMove;
+      if (b && active) {
+        view.setFlat(b.flat, false);
+        setCam(b.cam);
+      }
+    }
+    showPlacement();
+  }
+  $("place-move").onclick = () => setMoving(true);
+  $("place-done").onclick = () => setMoving(false);
+
+  // The flat top view of the launch area: the bottom wall, the edge line and the robot.
+  function frameTop() {
+    const pts = [];
+    if (progObjects.size) {
+      progModel.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(progModel);
+      if (!box.isEmpty()) pts.push([box.min.x * 1000, -box.min.z * 1000], [box.max.x * 1000, -box.max.z * 1000]);
+    }
+    const area = onEnvMat() && measure ? (fv.info.areas || []).find((a) => a.name === measure.area) : null;
+    if (area) {
+      for (const line of area.lines) for (const p of line) pts.push(p);
+      pts.push([measure.rulers[1].to[0], -40]);
+    }
+    if (!pts.length) return frameField();
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const [x, y] of pts) {
+      x0 = Math.min(x0, x);
+      x1 = Math.max(x1, x);
+      y0 = Math.min(y0, y);
+      y1 = Math.max(y1, y);
+    }
+    const pad = 80;
+    const c = new THREE.Vector3((x0 + x1) / 2000, 0, -(y0 + y1) / 2000);
+    // Room at the bottom for the placement bar, and at the top left for the score box.
+    const r = canvas.getBoundingClientRect();
+    const aspect = r.width / Math.max(1, r.height);
+    const w = (x1 - x0 + 2 * pad) / 1000, h = (y1 - y0 + 2 * pad) / 1000;
+    const barShare = Math.min(0.5, ($("place-bar").offsetHeight || 0) / Math.max(1, r.height));
+    const half = Math.max(h / 2 / (1 - barShare), w / 2 / aspect);
+    c.z += half * barShare; // the area sits above the bar
+    const d = half / Math.tan((view.persp.fov * Math.PI) / 360);
+    view.controls.target.copy(c);
+    view.camera.position.set(c.x, d, c.z + 0.0001);
+    view.camera.near = d / 200;
+    view.camera.far = d * 50;
+    view.camera.zoom = 1;
+    view.camera.updateProjectionMatrix();
+  }
+  // Keep the robot on screen after a move: frame the area again when it leaves the view.
+  function keepInFrame() {
+    if (drag || !progObjects.size) return;
+    progModel.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(progModel);
+    if (box.isEmpty()) return;
+    const barTop = 1 - 2 * (($("place-bar").offsetHeight || 0) / Math.max(1, canvas.clientHeight));
+    for (const x of [box.min.x, box.max.x]) {
+      for (const z of [box.min.z, box.max.z]) {
+        const p = new THREE.Vector3(x, 0, z).project(view.camera);
+        if (Math.abs(p.x) > 0.97 || p.y > 0.97 || p.y < barTop) return frameTop();
+      }
+    }
+  }
+  // View > Top in the Program tab frames the launch area, and the other views frame the
+  // Program tab's robot, not the Build tab's model.
+  const preset = view.preset.bind(view);
+  view.preset = (name) => {
+    if (active && name === "top" && onEnvMat()) return frameTop();
+    if (active && ["robot", "front", "side", "top"].includes(name)) return frameRobot(name);
+    return preset(name);
+  };
+  function frameRobot(name) {
+    if (!progObjects.size) return frameField();
+    progModel.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(progModel);
+    const c = box.getCenter(new THREE.Vector3());
+    const r = Math.max(0.25, box.getSize(new THREE.Vector3()).length() * 1.6);
+    const dirs = {
+      top: new THREE.Vector3(0, 1, 0.0001),
+      front: new THREE.Vector3(0, 0.25, 1),
+      side: new THREE.Vector3(1, 0.25, 0),
+      robot: new THREE.Vector3(-0.6, 0.9, 0.8),
+    };
+    const d = dirs[name].clone().normalize();
+    view.controls.target.copy(c);
+    view.camera.position.copy(c).addScaledVector(d, r);
+    view.camera.near = r / 200;
+    view.camera.far = r * 50;
+    view.camera.zoom = 1;
+    view.camera.updateProjectionMatrix();
+  }
+
+  function sendMeasure(m) {
+    position = null;
+    send({ type: "start_measure", ...m });
+  }
+  $("place-wall").onchange = () => sendMeasure({ wall_cm: +$("place-wall").value || 0 });
+  $("place-line").onchange = () => sendMeasure({ line_cm: +$("place-line").value || 0 });
+  $("place-turn").onchange = () => turnTo(+$("place-turn").value || 0);
+  for (const b of document.querySelectorAll("[data-nudge]")) {
+    b.onclick = () => {
+      if (!measure) return;
+      const by = +b.dataset.by;
+      if (b.dataset.nudge === "wall") sendMeasure({ wall_cm: measure.wall_cm + by });
+      else sendMeasure({ line_cm: measure.line_cm + by });
+    };
+  }
+  for (const b of document.querySelectorAll("[data-turn]")) {
+    b.onclick = () => turnTo((measure && onEnvMat() ? measure.turn : Math.round(start.heading)) + +b.dataset.turn);
+  }
+  function turnTo(t) {
+    if (onEnvMat() && measure) return sendMeasure({ turn: t });
+    // Off the FLL mat the robot turns about the point between its wheels.
+    if (ref) {
+      const m = matPose(start);
+      start = startFromMat({ x: m.x, y: m.y, heading: t + ref.forward });
+    } else start = { ...start, heading: t };
     position = null;
     send({ type: "start_set", start, mat });
-    if (!run) showStart();
+    showStart();
+    showPlacement();
   }
-  ["start-x", "start-y", "start-h"].forEach((id) => ($(id).onchange = startFromInputs));
-  $("start-wall").onclick = () => send({ type: "start_push_wall" });
+  $("place-push-wall").onclick = () => send({ type: "start_push_wall", to: "bottom" });
+  $("place-push-line").onclick = () => send({ type: "start_push_wall", to: "line" });
+
+  // Save as start position: a name, the launch area and the program. The attachments on the
+  // robot are kept.
+  $("place-save").onclick = () => {
+    const f = $("place-save-form");
+    if (!f.hidden) {
+      f.hidden = true;
+      return;
+    }
+    $("ps-name").value = position || "";
+    const area = $("ps-area");
+    area.innerHTML = "";
+    for (const a of startAreas) area.append(new Option(areaLabel(a.name), a.name));
+    area.value = measure ? measure.area : startArea || "";
+    const pick = $("ps-program");
+    pick.innerHTML = "";
+    pick.append(new Option("No program", ""));
+    for (const x of files) pick.append(new Option(x.name.replace(/\.(llsp3|py)$/i, ""), x.name));
+    pick.value = prog ? prog.name : startProgram || "";
+    $("ps-kit").textContent = startKit.length ? `Attachments: ${startKit.join(", ")}` : "No attachments";
+    f.hidden = false;
+    checkReplace();
+    $("ps-name").focus();
+  };
+  function checkReplace() {
+    $("ps-replace").hidden = !positions.some((p) => p.name === $("ps-name").value.trim());
+  }
+  $("ps-name").oninput = checkReplace;
+  $("ps-area").onchange = () => sendMeasure({ area: $("ps-area").value });
+  $("ps-cancel").onclick = () => ($("place-save-form").hidden = true);
+  $("place-save-form").onsubmit = (e) => {
+    e.preventDefault();
+    const name = $("ps-name").value.trim();
+    if (!name) return;
+    send({ type: "position_save", name, area: $("ps-area").value, program: $("ps-program").value });
+    $("place-save-form").hidden = true;
+    setFieldMsg(`Saved the start position ${name}`, true);
+  };
 
   // The server checks the start against the walls and the mission models. While the robot
   // is inside one, the messages show in red and Run waits.
@@ -727,7 +1084,6 @@ function setup() {
     $("start-blocked").hidden = !blocked.length;
     $("run-blocked").textContent = blocked[0] || "";
     $("run-blocked").hidden = !blocked.length || !!run;
-    for (const id of ["start-x", "start-y", "start-h"]) $(id).classList.toggle("blocked", blocked.length > 0);
   }
   $("start-line").onclick = () => send({ type: "start_line" });
   $("set-mat").onchange = () => {
@@ -757,10 +1113,14 @@ function setup() {
     return ray.ray.intersectPlane(floor, hit) ? hit : null;
   }
   canvas.addEventListener("pointerdown", (e) => {
-    if (!(active || onField) || run || e.button !== 0 || e.shiftKey || !view.model) return;
+    if (!(active || onField) || run || e.button !== 0 || e.shiftKey || !progObjects.size) return;
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), view.camera);
-    if (!ray.intersectObject(view.model, true).length) return;
+    if (moving && ray.intersectObject(turnHandle, true).length) {
+      startTurnDrag(e);
+      return;
+    }
+    if (!ray.intersectObject(progModel, true).length) return;
     const p = floorPoint(e);
     if (!p) return;
     drag = { from: p, x: start.x, y: start.y, heading: start.heading, field: false, last: null };
@@ -768,10 +1128,24 @@ function setup() {
     canvas.setPointerCapture(e.pointerId);
     e.stopImmediatePropagation();
   }, { capture: true });
+  // The turn handle: the robot turns about the point between its wheels to face the pointer.
+  function startTurnDrag(e) {
+    const c = matPose(start);
+    drag = { turn: true, center: c, x: start.x, y: start.y, heading: start.heading, field: false, last: null };
+    view.controls.enabled = false;
+    canvas.setPointerCapture(e.pointerId);
+    e.stopImmediatePropagation();
+  }
   canvas.addEventListener("pointermove", (e) => {
     if (!drag) return;
     const p = floorPoint(e);
     if (!p) return;
+    if (drag.turn) {
+      const c = drag.center;
+      const h = Math.round((Math.atan2(-p.z * 1000 - c.y, p.x * 1000 - c.x) * 180) / Math.PI);
+      dragTo(startFromMat({ x: c.x, y: c.y, heading: h }));
+      return;
+    }
     dragTo({ x: drag.x + (p.x - drag.from.x) * 1000, y: drag.y - (p.z - drag.from.z) * 1000, heading: drag.heading });
   });
   canvas.addEventListener("pointerup", () => {
@@ -780,6 +1154,7 @@ function setup() {
     drag = null;
     view.controls.enabled = true;
     if (!onServer) send({ type: "start_set", start, mat });
+    showPlacement();
   });
   canvas.addEventListener("wheel", (e) => {
     if (!drag) return;
@@ -799,6 +1174,7 @@ function setup() {
       start = { ...start, ...s };
       showStartInputs();
       showStart();
+      showPlacement();
       return;
     }
     drag.field = true;
@@ -845,7 +1221,7 @@ function setup() {
   for (const id of ["set-physics", "set-seconds", "set-mat", "set-random"]) {
     $(id).addEventListener("change", () => {
       storeSet(key("settings"), settings());
-      $("score-conditions").textContent = $("set-random").checked ? "Random changes on" : "Perfect conditions";
+      $("score-conditions").textContent = $("set-random").checked ? "Random changes on" : "No random changes";
       showEnvField();
     });
   }
@@ -864,6 +1240,12 @@ function setup() {
     });
   }
   popover($("run-step-menu"), $("run-step-list"));
+  $("score-conditions").onclick = () => {
+    showDetails(true);
+    showHubTab("settings");
+    $("set-random").focus();
+  };
+  $("run-back-match").onclick = () => S.showTab("match");
 
   function renderRuns(rows) {
     const el = $("runs-list");
@@ -936,7 +1318,9 @@ function setup() {
   }
   function resetRun() {
     run = null;
+    $("run-back-match").hidden = true;
     endRunUi();
+    showProgramRobot();
     if (fv) fv.setRun(null); // the mission models go back where they're drawn
     showBlocked();
     play.t = 0;
@@ -945,6 +1329,7 @@ function setup() {
     pathLine.geometry = new THREE.BufferGeometry();
     setState("Ready");
     showStart();
+    showPlacement();
     updateTimeline();
     updateButtons();
   }
@@ -1006,6 +1391,8 @@ function setup() {
     $("hub-write").textContent = "";
     plotSeries.clear();
     setState("Preparing the run");
+    if (moving) setMoving(false);
+    showPlacement();
     showBlocked();
     S.simState("busy");
     updateButtons();
@@ -1020,10 +1407,11 @@ function setup() {
     run.seconds = msg.settings.seconds;
     run.kind = msg.kind;
     floorY = msg.floor_y;
-    // The robot as the run placed it. A different layout (another file on screen in Build)
-    // gets the run's own scene.
-    const same = msg.instances.every((i) => view.objects.has(i.id)) && msg.instances.length === view.objects.size;
-    if (!same) await view.setScene(msg.instances.map((i) => ({ id: i.id, part: i.part, mesh: i.mesh, m: i.m })));
+    // The robot as the run placed it, drawn in place of the start position's robot when its
+    // parts differ (a run without physics has no attachments).
+    if (progLoading) await progLoading;
+    const same = msg.instances.every((i) => progObjects.has(i.id)) && msg.instances.length === progObjects.size;
+    if (!same) await setRobot(msg.instances, msg.floor_y, null);
     run.groupOf = new Map(msg.instances.map((i) => [i.id, i.group]));
     run.base = new Map(msg.instances.map((i) => [i.id, new THREE.Matrix4().fromArray(i.m)]));
     bases = new Map([...run.base].map(([id, m]) => [id, m.clone()]));
@@ -1031,6 +1419,9 @@ function setup() {
     $("tl-range").max = String(msg.settings.seconds + 0.3);
     if (msg.problems) addOutput(0, `The robot has ${msg.problems} problems. Results may be wrong. Open Build to see them.`, "app");
     if (msg.replay) addOutput(0, `Replaying the saved run ${msg.replay}`, "app");
+    run.match = msg.replay_match || null;
+    $("run-back-match").hidden = !run.match;
+    if (msg.replay) showReplaySource(msg.source);
     matMesh.visible = msg.settings.mat === "line-oval";
     if (msg.settings.mat !== mat) {
       mat = msg.settings.mat;
@@ -1082,6 +1473,7 @@ function setup() {
     }
     run.wallPerSim = msg.t ? msg.wall / msg.t : 0;
     showScore(msg.score);
+    if (run.match && !(msg.score && msg.score.list)) showLaunchScore(run.match);
     lastDoneRun = run;
     S.simState("ready");
     showState();
@@ -1127,7 +1519,7 @@ function setup() {
     // runStarted is still loading a scene with other parts, such as an attachment.
     if (!run.groupOf || !run.base) return;
     const g = frame.g.map((a) => tmp.clone().fromArray(a));
-    for (const [id, o] of view.objects) {
+    for (const [id, o] of progObjects) {
       const gi = run.groupOf.get(id);
       const b = run.base.get(id);
       if (gi === undefined || !b) continue;
@@ -1205,6 +1597,7 @@ function setup() {
 
   function tickPlayback(now) {
     requestAnimationFrame(tickPlayback);
+    placeLabels();
     if (!run || !run.started) return;
     const frames = run.frames;
     const last = frames.length ? frames[frames.length - 1].t : 0;
@@ -1271,7 +1664,7 @@ function setup() {
     $("tl-played").style.width = `${Math.min(100, (play.t / max) * 100)}%`;
     if (!scrubbing) $("tl-range").value = String(play.t);
     $("tl-played-text").textContent = `Played ${play.t.toFixed(1)} s`;
-    $("tl-sim-text").textContent = `Simulated ${sim.toFixed(1)} s`;
+    $("tl-sim-text").textContent = `Ready up to ${sim.toFixed(1)} s`;
     $("tl-legend").hidden = !run || sim - play.t < 0.05;
     $("tl-range").disabled = !run || !(run.done || play.paused);
   }
@@ -1363,8 +1756,9 @@ function setup() {
       cell.dataset.port = p;
       cell.innerHTML = `<b>${p}</b> <span class="pshort"></span> <span class="pval"></span><div class="pname"></div><div class="pmore muted"></div>`;
       cell.querySelector(".pshort").textContent = dev ? (/motor/i.test(dev.name) ? "Motor" : dev.name.split(" ")[0]) : "Empty";
-      cell.querySelector(".pname").textContent = dev ? `${dev.name}, ${dev.id}` : "Nothing on this port";
-      cell.title = dev ? `${dev.name}, ${dev.id}` : "Nothing on this port";
+      const said = dev ? dev.label || dev.name : "";
+      cell.querySelector(".pname").textContent = dev ? said[0].toUpperCase() + said.slice(1) : "Nothing on this port";
+      cell.title = dev ? `${dev.name} on port ${p}` : "Nothing on this port";
       if (dev && /force/i.test(dev.name)) {
         const b = document.createElement("button");
         b.textContent = "Press";
@@ -1395,9 +1789,14 @@ function setup() {
     const el = $("output");
     const row = document.createElement("div");
     row.className = "out " + (kind || "print");
+    const when = kind === "app" ? /^(.*) (?:at|from) ([\d.]+) s$/.exec(String(text)) : null;
+    if (when) {
+      text = when[1];
+      t = +when[2];
+    }
     const time = document.createElement("span");
     time.className = "out-t";
-    time.textContent = `${Number(t).toFixed(2)} s`;
+    time.textContent = `${Number(t).toFixed(when ? 1 : 2)} s`;
     const body = document.createElement("span");
     body.className = "out-text";
     // A traceback line names the program line; clicking it goes there.
@@ -1532,7 +1931,7 @@ function setup() {
     },
     clear() {
       $("score-none").hidden = false;
-      $("score-none").textContent = fv && fv.info ? "No score yet" : "No environment, so there's no score.";
+      $("score-none").textContent = fv && fv.info ? "No score yet" : "This project has no FLL field, so there's no score.";
       $("score-total").hidden = true;
       $("score-missions").innerHTML = "";
     },
@@ -1547,6 +1946,75 @@ function setup() {
       return;
     }
     S.score.set(score.total, score.list.map((m) => ({ name: `${m.id} ${m.name}`, points: m.points })));
+    showMissionChecks(score.list);
+  }
+
+  // The missions this start position is for (its name starts with them, such as "M01 push
+  // bar"), each with what it needs and whether the run did it, so a 0 says why.
+  function showMissionChecks(list) {
+    const ul = $("score-missions");
+    const ids = new Set((position || startProgram || "").toUpperCase().match(/M\d\d/g) || []);
+    const mine = list.filter((m) => ids.has(m.id));
+    for (const m of mine) {
+      if (m.points) continue;
+      const li = document.createElement("li");
+      li.textContent = `${m.id} ${m.name} 0`;
+      ul.prepend(li);
+    }
+    for (const m of mine) {
+      const head = [...ul.children].find((li) => li.textContent.startsWith(`${m.id} `));
+      const sub = document.createElement("ul");
+      sub.className = "score-checks";
+      const conds = (m.conditions || []).filter((c) => c.scored !== false);
+      if (m.not_scored) conds.length = 0;
+      for (const c of conds) {
+        const li = document.createElement("li");
+        li.className = c.passed ? "ok" : "no";
+        li.textContent = `${c.passed ? "Done" : "Not done"}: ${c.text}`;
+        sub.appendChild(li);
+      }
+      if (m.zeroed) {
+        const li = document.createElement("li");
+        li.className = "no";
+        li.textContent = m.zeroed;
+        sub.appendChild(li);
+      }
+      if (m.not_scored) {
+        const li = document.createElement("li");
+        li.textContent = m.not_scored;
+        sub.appendChild(li);
+      }
+      if (head && sub.children.length) head.appendChild(sub);
+    }
+  }
+
+  // A launch of a saved match: the missions it scored, from the match result.
+  function showLaunchScore(m) {
+    const pts = m.missions.reduce((a, x) => a + x.points, 0);
+    S.score.set(pts, m.missions.map((x) => ({ name: `${x.id} ${x.name}`, points: x.points })));
+    $("score-total").textContent = `Launch ${m.launch} scored ${pts}`;
+    if (!m.missions.length) $("score-missions").innerHTML = "<li>No missions scored in this launch.</li>";
+  }
+  // The program as it ran in a replay, shown read-only so the student's own program is safe.
+  function showReplaySource(src) {
+    if (!src) {
+      setFieldMsg("This saved run doesn't have its program, so the program shown is the one you have now.");
+      return;
+    }
+    makePython();
+    $("pg-show-python").setAttribute("aria-pressed", "true");
+    if (src.kind === "python") cmView.setValue(src.text || "");
+    else {
+      cmView.setValue("Getting the blocks of the run");
+      send({ type: "program_python", workspace: src.workspace || {} });
+    }
+    $("pg-empty").hidden = true;
+    $("pg-blockly").hidden = true;
+    $("pg-python").hidden = true;
+    $("pg-python-view").hidden = false;
+    $("pg-back").hidden = false;
+    $("pg-back").textContent = "Back to my program";
+    cmView.refresh();
   }
 
   // --- divider between the editor and the right column -----------------------------------

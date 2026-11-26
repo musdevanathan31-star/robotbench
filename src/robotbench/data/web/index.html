@@ -200,10 +200,10 @@
       <div class="pg-editor" id="pg-editor">
         <div class="pg-head">
           <label class="pg-pick"><span class="sr">Program</span><select id="pg-program" aria-label="Program"></select></label>
-          <button id="pg-undo">Undo</button>
-          <button id="pg-redo">Redo</button>
+          <button id="pg-undo" title="Undo" aria-label="Undo">&#8630;</button>
+          <button id="pg-redo" title="Redo" aria-label="Redo">&#8631;</button>
           <button id="pg-back" hidden>Back to blocks</button>
-          <button id="pg-goto" hidden>Go to running block</button>
+          <button id="pg-goto" hidden title="Scroll to the block that is running">Show block</button>
           <span class="spacer"></span>
           <span class="menu">
             <button id="pg-more" aria-haspopup="true" aria-expanded="false">More &#9662;</button>
@@ -241,7 +241,7 @@
           <button id="run-go" class="primary" title="Ctrl+Enter">Run</button>
           <button id="run-pause" class="primary" title="Ctrl+Shift+Enter" hidden>Pause</button>
           <span class="menu" id="run-step-wrap" hidden>
-            <button id="run-step" title="One 10 ms hub tick">Step</button><button id="run-step-menu" aria-haspopup="true" aria-expanded="false" aria-label="More step choices">&#9662;</button>
+            <button id="run-step" title="Run the program a tiny bit">Step</button><button id="run-step-menu" aria-haspopup="true" aria-expanded="false" aria-label="More step choices">&#9662;</button>
             <span id="run-step-list" class="menu-list" role="menu" hidden>
               <button role="menuitem" id="run-step-block">Step to next block</button>
             </span>
@@ -259,15 +259,59 @@
             <div class="score" id="score-panel">
               <div id="score-total" class="score-total" hidden></div>
               <ul id="score-missions" class="score-missions"></ul>
-              <div id="score-none">No environment, so there's no score.</div>
-              <div id="score-conditions" class="muted">Perfect conditions</div>
+              <div id="score-none">This project has no FLL field, so there's no score.</div>
+              <button id="score-conditions" class="linkish" type="button" title="Choose random changes, such as gear play and tire slip">No random changes</button>
+              <button id="run-back-match" type="button" class="linkish" hidden>Back to the match result</button>
             </div>
             <div id="field-msg" class="field-msg" hidden></div>
-            <div id="wait-note" class="wait-note" hidden>Waiting for the simulation</div>
+            <div id="wait-note" class="wait-note" hidden>Getting the run ready</div>
+            <div id="ruler-labels" class="ruler-labels" aria-hidden="true"></div>
+            <div id="place-bar" class="place-bar" role="group" aria-label="Where the robot starts" hidden>
+              <div class="place-row">
+                <span id="place-text" class="place-text"></span>
+                <span class="spacer"></span>
+                <button id="place-move" aria-pressed="false" title="Drag the robot on the mat, or type how far it is from the wall and the line">Move robot</button>
+              </div>
+              <div id="place-edit" class="place-edit" hidden>
+                <span class="place-group" id="place-wall-group">
+                  <label for="place-wall">Bottom wall</label>
+                  <input type="number" id="place-wall" step="1" inputmode="numeric"> cm
+                  <button data-nudge="wall" data-by="-1" title="1 cm closer to the bottom wall" aria-label="1 cm closer to the bottom wall">&#9660;</button><button data-nudge="wall" data-by="1" title="1 cm farther from the bottom wall" aria-label="1 cm farther from the bottom wall">&#9650;</button>
+                </span>
+                <span class="place-group" id="place-line-group">
+                  <label for="place-line" id="place-line-label">Red line</label>
+                  <input type="number" id="place-line" step="1" inputmode="numeric"> cm
+                  <button data-nudge="line" data-dir="-1" id="place-line-left">&#9664;</button><button data-nudge="line" data-dir="1" id="place-line-right">&#9654;</button>
+                </span>
+                <span class="place-group">
+                  <label for="place-turn">Turned</label>
+                  <input type="number" id="place-turn" step="1" inputmode="numeric" title="Degrees to the left of facing along the wall. A turn to the right is below 0."> &deg;
+                  <button data-turn="1" title="Turn left 1&deg;">&#8634; 1&deg;</button><button data-turn="-1" title="Turn right 1&deg;">&#8635; 1&deg;</button><button data-turn="15" title="Turn left 15&deg;">&#8634; 15&deg;</button><button data-turn="-15" title="Turn right 15&deg;">&#8635; 15&deg;</button>
+                </span>
+                <span class="place-group">
+                  <button id="place-push-wall" title="Turn the robot square and slide it down until it touches the bottom wall">Push to the bottom wall</button>
+                  <button id="place-push-line">Push back to the red line</button>
+                </span>
+                <span class="place-group">
+                  <button id="place-save">Save as start position</button>
+                  <button id="place-done" class="primary">Done</button>
+                </span>
+              </div>
+              <p id="place-hint" class="place-hint muted" hidden>Drag the robot to move it. Drag the round handle to turn it.</p>
+              <p id="place-outside" class="place-warn" role="alert" hidden></p>
+              <form id="place-save-form" class="place-save" hidden>
+                <label>Name <input id="ps-name" required maxlength="80"></label>
+                <label>Launch area <select id="ps-area"></select></label>
+                <label>Program <select id="ps-program"></select></label>
+                <p id="ps-kit" class="muted"></p>
+                <p id="ps-replace" class="muted" hidden>A start position with this name is already saved. Saving replaces it.</p>
+                <span class="place-group"><button type="submit" class="primary">Save</button><button type="button" id="ps-cancel">Cancel</button></span>
+              </form>
+            </div>
             <div class="timeline" id="timeline">
               <div class="tl-track"><div class="tl-sim" id="tl-sim"></div><div class="tl-played" id="tl-played"></div></div>
               <input type="range" id="tl-range" min="0" max="30" step="0.01" value="0" aria-label="Time in the run">
-              <span class="tl-legend" id="tl-legend" hidden><span class="key played"></span><span id="tl-played-text">Played 0.0 s</span> <span class="key sim"></span><span id="tl-sim-text">Simulated 0.0 s</span></span>
+              <span class="tl-legend" id="tl-legend" hidden><span class="key played"></span><span id="tl-played-text">Played 0.0 s</span> <span class="key sim"></span><span id="tl-sim-text">Ready up to 0.0 s</span></span>
             </div>
           </div>
           <aside class="hubpanel" id="hubpanel" aria-label="Details" hidden>
@@ -315,23 +359,17 @@
                 <select id="set-mat">
                   <option value="plain">Plain floor</option>
                   <option value="line-oval">Line oval, 1200 x 900 mm</option>
-                  <option value="field" id="mat-field" hidden>Environment mat</option>
+                  <option value="field" id="mat-field" hidden>FLL mat</option>
                 </select>
               </label>
-              <label class="check"><input type="checkbox" id="set-physics" checked> Physics</label>
+              <label class="check"><input type="checkbox" id="set-physics" checked> Mission models push back</label>
               <label class="check"><input type="checkbox" id="set-random"> Random changes (gear play and tire slip)</label>
               <h2>Start position</h2>
               <p class="muted" id="start-label">Where you left it</p>
-              <div class="start-box" id="start-box">
-                <label>x (mm) <input type="number" id="start-x" step="1"></label>
-                <label>y (mm) <input type="number" id="start-y" step="1"></label>
-                <label>Heading <input type="number" id="start-h" step="1"></label>
-              </div>
               <p id="start-blocked" class="error" role="alert" hidden></p>
-              <button id="start-wall" hidden title="Turn the robot square to the table and slide it until it touches the nearest wall">Push against the wall</button>
               <button id="start-line" hidden>Place on the line</button>
-              <p class="muted">Drag the robot in the 3D view to move it. Referee setup and environment variants aren't ready yet.</p>
-              <p id="pg-field-note" class="muted" hidden>Mission models don't block the robot yet.</p>
+              <p class="muted">Press Move robot on the field to move or turn the robot.</p>
+              <p id="pg-field-note" class="muted" hidden>With this off, the robot drives through the mission models.</p>
             </div>
             <div class="hbody" data-hbody="runs" hidden>
               <button id="run-save" disabled>Save this run</button>

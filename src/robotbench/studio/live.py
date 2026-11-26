@@ -90,7 +90,7 @@ class Settings:
         return s
 
     def conditions(self) -> str:
-        return "Random changes on" if self.random_changes else "Perfect conditions"
+        return "Random changes on" if self.random_changes else "No random changes"
 
 
 def field_changes(on: bool):

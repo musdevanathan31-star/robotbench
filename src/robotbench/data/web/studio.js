@@ -395,7 +395,7 @@ function projectScreen() {
   function simState(state) {
     const el = $("sim-state");
     el.hidden = state === "ready";
-    el.innerHTML = `<span class="filled"></span>${state === "busy" ? "Simulator busy" : state === "stopped" ? "Simulator stopped" : "Simulator ready"}`;
+    el.innerHTML = `<span class="filled"></span>${state === "busy" ? "Working" : state === "stopped" ? "Stopped" : "Ready"}`;
   }
   // Event lines ("Hit M07 Humongous Fungus at 12.4 s") in a list: the first three, then a
   // "4 more" button that shows the rest. ul.dataset.open keeps the list open.
