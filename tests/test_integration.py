@@ -50,7 +50,7 @@ def test_test_runner_score_hook_uses_environment_scoring():
     scored, why = score(SimpleNamespace(field=CAMP), built)
     assert why is None and scored["total"] == 10
     scored, why = score(SimpleNamespace(field=EXAMPLES / "mats" / "line-oval.png"), built)
-    assert scored is None and "mat image" in why
+    assert scored is None and "no missions" in why
     checks = [_check({"total": 10}), _check({"score": "T3", "at_least": 15})]
     res = evaluate(
         checks, {"x_mm": 0, "y_mm": 0}, 0.0, score(SimpleNamespace(field=CAMP), built)[0], None

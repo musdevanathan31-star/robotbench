@@ -176,3 +176,27 @@ Branch `gaps/merged`: `gaps/build`, `gaps/placement` and `gaps/matchtests` merge
 
 - A test file made before an attachment had a `mount:` block keeps its copied mount in the file, though runs now use the attachment file's. Editing a test doesn't show which one is used.
 - During the run started from Try it on the field at 1093x520 the camera framed the robot close up instead of the whole mat.
+
+## words
+
+Branch `gaps/merged`. The word sweep over every string a student sees.
+
+### Done
+
+- `tests/test_ui_words.py` reads index.html (text, `title`, `aria-label`, `placeholder`, `alt`, `label`), the string literals in `data/web/*.js` that read as words, the Blockly blocks and toolbox, and the Build part names and groups. It fails on overlap, collision, body, geometry, orthographic, simulation, physics, pose, TDL, seed, variant, equipment, referee setup, connector, instance and mesh. Comments and identifiers such as `set-physics` pass. Mission text with "seed" comes from the server, so the test doesn't see it.
+- Build: the "Connectors" part group is "Joiners and bushes". Pin connectors and angle connectors have plain names ("Block 1x3 with 4 pins", "Angle joiner 6, 90°"). The pin list beside Fit, the color list ("light gray", "light blue") and the attachment files ("M01 drone survey") show names, not file or catalog names. "Pick a connector that fits" is "Pick a hole or peg that fits". A name error says "letters, numbers, _ and -".
+- Program: the program list shows "m01" and "m01 (Python)" with no file endings. Port names come from the Build tab's `buildinfo.device_names`, so both tabs say "back arm motor". The distance sensor reads in cm, and a motor's speed reads "° each second". Blocks the app can't run say "this block doesn't work in the app yet". "Line oval, 120 x 90 cm". Help says "Turn the view" and "Slide the view".
+- Messages: "The app can't load the field", "Matches can't run in this version of the app yet", "The FLL field files aren't in this project", "This project's field has no mat picture", "This mat has no missions to score", "Tests always set up the mission models exactly, on the usual field", "Match tests can't run yet". Rule notes from environment.yaml say "attachments" for the rulebook's "equipment". "Launch 3 started outside the launch area by 6 cm" uses whole cm. "The LiDAR map didn't flip over."
+- Screenshots of every screen at 1093x520 and 1366x650, with the strings each screen showed, are in the session's `gaps-shots/words` folder.
+
+### Left
+
+- The random change details in a test run ("0.3 mm left, 1.1 mm down", "0.09 mm of wiggle per gear") keep mm, as coach numbers.
+- Program file names the team typed ("m11_run1") show as typed.
+- Blockly's own aria label "Blockly Workspace" comes from the Blockly library.
+- Test file format errors ("A check must be a mapping") are for coaches who edit the test text.
+- In the Tests tab, the test list row still said "Not run yet" right after a run finished, and the end-position plot was blank in the 1093x520 screenshot taken as the run ended.
+
+### Physics problems seen (not fixed here)
+
+- "Launch 3 started outside the launch area" for M09 ramps comes from the one box around the whole robot (`FieldWorld.robot_boxes()[0]`), as the placement section says.
