@@ -8,8 +8,10 @@
 #
 # A grip holds a piece where it sits until a push of about 1 N, as a peg holds a
 # seed. The leaves and the katydid lie in the nest, so they have no grip.
+#
+# The M01 scan marker is not on this list: it is the red sled that slides east on the
+# four axles listed under models below, so it stays joined to M01.
 loose_bodies:
-  - m01.scan-marker
   - m02.seed-1
   - m02.seed-2
   - m02.seed-3

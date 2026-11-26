@@ -54,7 +54,6 @@ def test_loose_settings_read_names_and_grips(tmp_path):
     fe = load_field_environment(BIOGLOW)
     settings = fe.loose_settings()
     assert list(settings) == [
-        "m01.scan-marker",
         "m02.seed-1",
         "m02.seed-2",
         "m02.seed-3",
@@ -66,10 +65,14 @@ def test_loose_settings_read_names_and_grips(tmp_path):
     ]
     assert settings["m02.seed-1"]["grip"] == {}
     assert settings["m04.katydid"]["grip"] is None
-    # The scan marker is the red sled at M01's west end, with its two pins.
-    m01 = fe.placement_of("m01")
-    assert fe.loose_parts(m01) == {"m01.scan-marker": ["p3032_1", "pin_1", "pin_2"]}
-    assert sorted(fe.loose_parts(fe.placement_of("m02"))) == ["m02.seed-1", "m02.seed-2", "m02.seed-3"]
+    # The scan marker, the red sled at M01's west end, slides on M01's axles, so it
+    # stays part of M01.
+    assert fe.loose_parts(fe.placement_of("m01")) == {}
+    assert sorted(fe.loose_parts(fe.placement_of("m02"))) == [
+        "m02.seed-1",
+        "m02.seed-2",
+        "m02.seed-3",
+    ]
     fe.physics = {"loose_bodies": ["m02"]}
     with pytest.raises(ValueError, match="<model>.<body>"):
         fe.loose_settings()
@@ -219,7 +222,6 @@ def test_bioglow_loose_bodies_touch_their_model_at_reset(bioglow):
     w.reset(0)
     names = w.loose_bodies()
     assert names == [
-        "m01.scan-marker",
         "m02.seed-1",
         "m02.seed-2",
         "m02.seed-3",
@@ -309,7 +311,7 @@ def test_bioglow_robot_knocks_an_m02_seed_off_the_stalk(bioglow):
 
 @pytest.mark.slow
 @pytest.mark.library
-def test_m01_push_bar_folds_the_linkage_and_the_model_stays_held(ldraw, tmp_path, monkeypatch):
+def test_m01_push_bar_folds_the_linkage_and_scores(ldraw, tmp_path, monkeypatch):
     """The studio's "M01 push bar" start position on the BIOGLOW starting project: the
     Advanced Driving Base with the push bar drives east at 300 deg/s. The bar pushes the
     red sled, the axles fold and the drone rises, and M01 stays on its Dual Lock. Before
@@ -346,6 +348,13 @@ def test_m01_push_bar_folds_the_linkage_and_the_model_stays_held(ldraw, tmp_path
     assert sled[0] > 100
     assert -drone[1] > 20
     assert np.linalg.norm(plate) < 1.0
+    # The drone is off the mat, so M01 scores.
+    from robotbench.environment.load import load
+    from robotbench.environment.scoring import score, summary
+
+    loaded = load(field.physics_folder(env))
+    result = summary(score(loaded.env, w.field_state(), w.field_events()))
+    assert result["missions"]["M01"] == 20
 
 
 @pytest.mark.library
