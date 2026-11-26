@@ -183,7 +183,10 @@ function setup() {
     const on = onField || (active && mat === "field");
     fv.show(on);
     floorGrid.visible = !(active && mat === "field");
-    $("pg-field-note").hidden = !(mat === "field" && fv.state === "ready");
+    // With physics on, runs on the field use FieldWorld, and mission models block the robot.
+    const note = $("pg-field-note");
+    note.textContent = "With physics off, mission models don't block the robot.";
+    note.hidden = !(mat === "field" && fv.state === "ready" && !$("set-physics").checked);
   }
   if (fv) {
     fv.listeners.push((state) => {
@@ -567,7 +570,8 @@ function setup() {
         if (!run) buildPortCells();
         break;
       case "run_preparing":
-        beginRun(msg.run);
+        if (!run || run.id !== msg.run) beginRun(msg.run);
+        if (msg.message) setState(msg.message);
         break;
       case "run_refused":
         endRunUi();
@@ -783,6 +787,7 @@ function setup() {
     $(id).addEventListener("change", () => {
       storeSet(key("settings"), settings());
       $("score-conditions").textContent = $("set-random").checked ? "Random changes on" : "Perfect conditions";
+      showEnvField();
     });
   }
 
@@ -968,6 +973,8 @@ function setup() {
       showEnvField();
     }
     if (msg.start) start = msg.start;
+    run.field = msg.field || null;
+    if (fv) fv.setRun(run.field);
     drawOutline();
     buildPortCells();
     play.wall = performance.now();
@@ -1057,6 +1064,7 @@ function setup() {
       if (gi === undefined || !b) continue;
       o.matrix.multiplyMatrices(g[gi], b);
     }
+    if (run.field && fv) fv.applyRun(frame);
   }
 
   function robotCenter(frame) {

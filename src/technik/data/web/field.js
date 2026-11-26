@@ -40,6 +40,40 @@ function setup() {
     },
   });
 
+  // Mission models in a run. run_started's `field` names each model's field groups, and a
+  // frame's `f` (model index) and `fg` (field group) hold glTF transforms from where the
+  // model is drawn to where it is now. Models a frame leaves out are where they're drawn.
+  fv.models = [];
+  fv.runField = null;
+  fv.setRun = (info) => {
+    fv.runField = info || null;
+    const byName = new Map((info?.models || []).map((m, k) => [m.model, [k, m]]));
+    for (const o of fv.models) {
+      const u = o.userData;
+      const hit = byName.get(u.model);
+      if (!hit) {
+        u.owner = u.fgroup = undefined;
+        continue;
+      }
+      const [k, m] = hit;
+      const bid = u.id.slice(u.model.length + 1);
+      u.owner = String(k);
+      u.fgroup = String(m.parts[bid] ?? m.main);
+    }
+    fv.applyRun(null);
+  };
+  const fm = new THREE.Matrix4();
+  fv.applyRun = (frame) => {
+    const f = (fv.runField && frame && frame.f) || {};
+    const fg = (fv.runField && frame && frame.fg) || {};
+    for (const o of fv.models) {
+      const u = o.userData;
+      const a = u.fgroup !== undefined ? fg[u.fgroup] || f[u.owner] : undefined;
+      if (a) o.matrix.multiplyMatrices(fm.fromArray(a), u.base);
+      else o.matrix.copy(u.base);
+    }
+  };
+
   function walls(t) {
     const [ox, oy] = t.mat_offset_mm;
     return [-ox, -oy, t.inside_mm[0] - ox, t.inside_mm[1] - oy];
@@ -112,14 +146,17 @@ function setup() {
     for (const m of tableMeshes(msg)) group.add(m);
     const models = new THREE.Group();
     models.name = "models";
+    fv.models = [];
     for (const inst of msg.instances) {
       const o = loaded.get(inst.mesh).clone();
       o.matrixAutoUpdate = false;
       o.matrix.fromArray(inst.m);
-      o.userData = { id: inst.id, part: inst.part, model: inst.model };
+      o.userData = { id: inst.id, part: inst.part, model: inst.model, base: o.matrix.clone() };
       models.add(o);
+      fv.models.push(o);
     }
     group.add(models);
+    fv.runField = null;
     note.hidden = true;
     fv.info = msg;
     fv.state = "ready";
@@ -138,7 +175,8 @@ function setup() {
     const none = fv.state === "none" || fv.state === "error";
     $("fd-none").hidden = !none;
     $("fd-body").hidden = none;
-    $("fd-note").hidden = fv.state !== "ready";
+    // Mission models block the robot in runs with physics on (FieldWorld), the default.
+    $("fd-note").hidden = true;
     if (fv.state === "error") $("fd-none").querySelector("p").textContent = fv.error;
     if (!area) {
       const cur = positions.find((p) => p.name === current);

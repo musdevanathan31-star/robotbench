@@ -218,9 +218,7 @@ def read_field(path: str | Path, docks: dict | None = None) -> FieldInfo:
             m = inter.get(str(mid))
             if m is None or site not in sites or "on_dock" not in m:
                 continue
-            pose = _compose(
-                [float(v) for v in sites[site]["at"]], [float(v) for v in m["on_dock"]]
-            )
+            pose = _compose([float(v) for v in sites[site]["at"]], [float(v) for v in m["on_dock"]])
             models.append((str(mid), folder / m["file"], pose))
     return FieldInfo(
         folder=folder,
