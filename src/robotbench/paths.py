@@ -1,7 +1,7 @@
 """Cache locations. Override the cache root with the ROBOTBENCH_CACHE environment variable.
 
 The package was called technik until November 26, 2026. The old TECHNIK_* environment
-variables still work, and an existing technik cache folder is moved to the new name."""
+variables still work, and an existing technik cache folder is used where it is."""
 
 from __future__ import annotations
 
@@ -23,13 +23,11 @@ def cache_root() -> Path:
     else:
         root = Path(user_cache_dir("robotbench", appauthor=False))
         old = Path(user_cache_dir("technik", appauthor=False))
+        # Use an existing technik cache where it is. Moving it isn't safe: a process started
+        # by a packaged Windows app writes to its own copy of AppData, so a move there hides
+        # the files from every other process.
         if not root.exists() and old.exists():
-            try:
-                old.parent.mkdir(parents=True, exist_ok=True)
-                root.parent.mkdir(parents=True, exist_ok=True)
-                os.replace(old, root)
-            except OSError:
-                root = old
+            root = old
     root.mkdir(parents=True, exist_ok=True)
     return root
 
