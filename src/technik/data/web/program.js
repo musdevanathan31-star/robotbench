@@ -184,7 +184,10 @@ function setup() {
     const on = onField || (active && mat === "field");
     fv.show(on);
     floorGrid.visible = !(active && mat === "field");
-    $("pg-field-note").hidden = !(mat === "field" && fv.state === "ready");
+    // With physics on, runs on the field use FieldWorld, and mission models block the robot.
+    const note = $("pg-field-note");
+    note.textContent = "With physics off, mission models don't block the robot.";
+    note.hidden = !(mat === "field" && fv.state === "ready" && !$("set-physics").checked);
   }
   if (fv) {
     fv.listeners.push((state) => {
@@ -580,7 +583,9 @@ function setup() {
         if (!run) buildPortCells();
         break;
       case "run_preparing":
-        beginRun(msg.run);
+        if (!run || run.id !== msg.run) beginRun(msg.run);
+        // Such as "Building the field", shown in the score box while the run waits.
+        if (msg.message) $("score-none").textContent = msg.message;
         break;
       case "run_refused":
         endRunUi();
@@ -796,6 +801,7 @@ function setup() {
     $(id).addEventListener("change", () => {
       storeSet(key("settings"), settings());
       $("score-conditions").textContent = $("set-random").checked ? "Random changes on" : "Perfect conditions";
+      showEnvField();
     });
   }
 
@@ -945,6 +951,10 @@ function setup() {
     lastShown = -1;
     stepping = false;
     $("output").innerHTML = "";
+    if ($("score-events")) {
+      $("score-events").innerHTML = "";
+      $("score-events").dataset.n = "0";
+    }
     $("hub-write").textContent = "";
     plotSeries.clear();
     setState("Preparing the run");
@@ -978,6 +988,9 @@ function setup() {
       showEnvField();
     }
     if (msg.start) start = msg.start;
+    run.field = msg.field || null;
+    if (fv) fv.setRun(run.field);
+    S.score.clear(); // drops "Building the field" from the score box
     drawOutline();
     buildPortCells();
     play.wall = performance.now();
@@ -988,6 +1001,7 @@ function setup() {
     if (!run || run.id !== msg.run) return;
     for (const f of msg.frames) {
       if (f.out) for (const [t, text, kind] of f.out) addOutput(t, text, kind);
+      if (f.ev) (run.events ||= []).push(...f.ev);
       run.frames.push(f);
       addPlotPoints(f);
     }
@@ -1061,6 +1075,8 @@ function setup() {
 
   const tmp = new THREE.Matrix4();
   function applyPoses(frame) {
+    // runStarted is still loading a scene with other parts, such as an attachment.
+    if (!run.groupOf || !run.base) return;
     const g = frame.g.map((a) => tmp.clone().fromArray(a));
     for (const [id, o] of view.objects) {
       const gi = run.groupOf.get(id);
@@ -1068,6 +1084,7 @@ function setup() {
       if (gi === undefined || !b) continue;
       o.matrix.multiplyMatrices(g[gi], b);
     }
+    if (run.field && fv) fv.applyRun(frame);
   }
 
   function robotCenter(frame) {
@@ -1091,7 +1108,29 @@ function setup() {
     }
     showHub(fr);
     showRunning(fr);
+    showEvents();
     plotMarker();
+  }
+
+  // Unplanned contacts from FieldWorld, such as "Hit M07 at 12.4 s", in the score box up to
+  // the time on screen.
+  function showEvents() {
+    let ul = $("score-events");
+    if (!ul) {
+      ul = document.createElement("ul");
+      ul.id = "score-events";
+      ul.className = "score-missions";
+      $("score-panel").insertBefore(ul, $("score-conditions"));
+    }
+    const lines = (run?.events || []).filter(([t]) => t <= play.t + 1e-9).map(([, text]) => text);
+    if (ul.dataset.n === String(lines.length)) return;
+    ul.dataset.n = String(lines.length);
+    ul.innerHTML = "";
+    for (const text of lines.slice(-6)) {
+      const li = document.createElement("li");
+      li.textContent = text;
+      ul.appendChild(li);
+    }
   }
 
   function showRunning(fr) {

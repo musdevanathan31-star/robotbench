@@ -74,6 +74,7 @@ class Settings:
     mat: str = "plain"  # plain, line-oval, or field for the project's environment mat
     random_changes: bool = False
     speed: float = 1.0  # playback speed, 0 for as fast as possible
+    seed: int | None = None  # the random changes' seed; None draws one for the run
 
     @staticmethod
     def from_dict(d: dict | None) -> Settings:
@@ -84,10 +85,39 @@ class Settings:
         s.mat = d.get("mat") if d.get("mat") in ("line-oval", "field") else "plain"
         s.random_changes = bool(d.get("random_changes", False))
         s.speed = max(0.0, float(d.get("speed", s.speed) or 0.0))
+        if d.get("seed") not in (None, ""):
+            s.seed = int(d["seed"])
         return s
 
     def conditions(self) -> str:
         return "Random changes on" if self.random_changes else "Perfect conditions"
+
+
+def field_changes(on: bool):
+    """The FieldWorld random changes for the Run settings' "Random changes" switch: every
+    change FieldWorld has, at its "A little" setting from ``testing.changes``."""
+    from technik.physics.field import RandomChanges
+    from technik.testing.changes import A_LITTLE, BY_KEY
+
+    if not on:
+        return RandomChanges()
+
+    def n(key: str) -> dict:
+        return BY_KEY[key].numbers[A_LITTLE]
+
+    lo, hi = n("wobbly_gears")["backlash_mm"]
+    return RandomChanges(
+        start_xy_mm=n("start_position")["distance_mm"],
+        start_heading_deg=n("start_position")["heading_deg"],
+        model_xy_mm=n("mission_models")["distance_mm"],
+        model_heading_deg=n("mission_models")["heading_deg"],
+        tire_grip=n("dusty_wheels")["grip"],
+        one_tire_loss=n("one_wheel_slips")["less"],
+        tilt_deg=n("table_not_level")["tilt_deg"],
+        motor_scale=n("low_battery")["level"],
+        backlash_mm=(lo, hi),
+        wheel_radius_scale=1.0 - n("worn_tires")["smaller"],
+    )
 
 
 @dataclass
@@ -134,14 +164,101 @@ class Robot:
     instances: list[dict]  # {id, part, mesh, group, m}
     floor_y: float  # lowest point of the placed robot, glTF meters
     problems: int  # error diagnostics
+    # The attachments mounted for the run, as (file, mount statements), and a key that
+    # changes when the robot's files or the attachments change.
+    attachments: tuple = ()
+    key: tuple = ()
 
 
-def load_robot(path: Path, catalog, meshes) -> Robot:
+def attachment_key(attachments) -> tuple:
+    """A hashable form of a start position's ``attachments`` list."""
+    out = []
+    for a in attachments or []:
+        if isinstance(a, str):
+            a = {"file": a}
+        out.append((str(a.get("file") or ""), tuple(str(s) for s in a.get("mount") or [])))
+    return tuple(out)
+
+
+def fit_text(robot_path: Path, attachments: tuple, root: Path) -> str:
+    """The robot with the attachments mounted, as one TDL file that can live anywhere.
+
+    Each attachment is imported as ``att1``, ``att2`` and so on, placed with ``use``, and
+    held by its mount statements from positions.yaml, where ``ATT`` names the attachment.
+    The robot's own imports become absolute paths. This is what
+    ``examples/fll/bioglow/handouts/make_handouts.py`` does to render a robot with its
+    attachments.
+    """
+    # TDL statements such as "{insert: a.b, into: c.hole[6]}" aren't plain YAML, so the file
+    # is edited as text: the imports block and the end of the connect block.
+    lines = Path(robot_path).read_text(encoding="utf-8").splitlines()
+    base = Path(robot_path).resolve().parent
+
+    def block(key: str) -> tuple[int, int] | None:
+        """(line of "key:", line after the block's last line), for a top-level key."""
+        start = next((i for i, ln in enumerate(lines) if ln.rstrip() == f"{key}:"), None)
+        if start is None:
+            return None
+        end = start + 1
+        last = start + 1
+        while end < len(lines) and (not lines[end].strip() or lines[end][:1] in " \t#-"):
+            if lines[end].strip() and not lines[end].lstrip().startswith("#"):
+                last = end + 1
+            end += 1
+        return start, last
+
+    imp = block("imports")
+    if imp is None:
+        at = next((i for i, ln in enumerate(lines) if ln.startswith("parts:")), len(lines))
+        lines[at:at] = ["imports:"]
+        imp = (at, at + 1)
+    for i in range(imp[0] + 1, imp[1]):
+        m = re.match(r"^(\s+[\w.-]+):\s*(\S.*?)\s*$", lines[i])
+        if m and not m.group(2).startswith("#"):
+            p = Path(m.group(2).strip("'\""))
+            lines[i] = f"{m.group(1)}: {(p if p.is_absolute() else base / p).as_posix()}"
+    new_imports, statements = [], []
+    for k, (file, mounts) in enumerate(attachments, 1):
+        alias = f"att{k}"
+        p = Path(file)
+        p = (p if p.is_absolute() else Path(root) / p).resolve()
+        new_imports.append(f"  {alias}: {p.as_posix()}")
+        statements.append(f"  - {{use: {alias}, as: {alias}}}")
+        statements += [f"  - {re.sub(r'\bATT\b', alias, s)}" for s in mounts]
+    lines[imp[0] + 1 : imp[0] + 1] = new_imports
+    con = block("connect")
+    if con is None:
+        lines += ["connect:"] + statements
+    else:
+        lines[con[1] : con[1]] = statements
+    return "\n".join(lines) + "\n"
+
+
+def robot_with_attachments(robot_path: Path, attachments: tuple, root: Path) -> Path:
+    """``fit_text`` written to the cache, named by its hash, for ``load_robot``."""
+    import hashlib
+
+    from technik.paths import cache_root
+
+    text = fit_text(robot_path, attachments, root)
+    h = hashlib.sha1(text.encode()).hexdigest()[:16]
+    p = cache_root() / "studio-runs" / f"robot-{h}.tdl.yaml"
+    if not p.exists():
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+    return p
+
+
+def load_robot(path: Path, catalog, meshes, attachments: tuple = (), root: Path | None = None):
+    """The robot from its TDL file, with ``attachments`` (``attachment_key`` form) mounted.
+    ``root`` is the project folder the attachment files are relative to."""
     from technik.ldraw.colors import ColorTable, lookup
     from technik.studio.scene import PLACE_LOCK
     from technik.tdl.assemble import load
     from technik.tdl.check import run_checks
 
+    if attachments:
+        path = robot_with_attachments(path, attachments, root or Path(path).parent)
     with PLACE_LOCK:
         asm = load(path, catalog)
         mech = run_checks(asm, collisions=False)
@@ -177,7 +294,8 @@ def load_robot(path: Path, catalog, meshes) -> Robot:
             )
             lowest = min(lowest, float((m @ corners.T)[1].min()))
     problems = sum(d.severity == "error" for d in asm.diagnostics)
-    return Robot(asm, mech, instances, 0.0 if not math.isfinite(lowest) else lowest, problems)
+    floor = 0.0 if not math.isfinite(lowest) else lowest
+    return Robot(asm, mech, instances, floor, problems, tuple(attachments))
 
 
 def line_mat_path() -> Path:
@@ -191,21 +309,192 @@ def line_mat_path() -> Path:
     return p
 
 
+class FieldSim:
+    """A ``physics.field.FieldWorld`` for live runs: the robot with its attachments on the
+    project's field. Building one takes 30 to 60 s for BIOGLOW, so the Program tab keeps it
+    and ``RunWorld`` resets it before each run.
+
+    It also works out what the page needs to move the field's mission models: one entry
+    per rigid body ("field group") of every model, and the transform from the pose the
+    page drew the model at (``studio.field.field_matrix`` of the model's ``at``) to the
+    body's pose now.
+    """
+
+    def __init__(self, robot: Robot, environment, mat=None):
+        from technik.physics.world import IDEAL, LDU, TO_MJ
+        from technik.studio.field import field_matrix
+        from technik.studio.scene import PLACE_LOCK
+
+        self.robot = robot
+        self.environment = environment  # physics.field_env.FieldEnvironment
+        t0 = time.perf_counter()
+        with PLACE_LOCK:
+            self.world = _fast_world_class(field=True)(robot.mech, environment, realism=IDEAL)
+        self.build_seconds = time.perf_counter() - t0
+        if mat is not None and self.world.env.mat is None:
+            # The physics folder may have no mat image while the project's field does.
+            self.world.env.mat = mat
+        self.world.forget_poses()
+        # "M07" for a model entry, from its mission, or its name.
+        self.labels = {
+            m.id: (getattr(m, "mission", None) or m.name) for m in environment.env.models
+        }
+        c = np.eye(4)
+        c[:3, :3] = TO_MJ * LDU
+        self._c, self._ci = c, np.linalg.inv(c)
+        # Field groups: (owner index, owner name, group, MuJoCo body id), and per owner the
+        # inverse of the matrix the page drew it with.
+        self.groups: list[tuple[int, str, int, int]] = []
+        self.owners: list[dict] = []
+        owners = self.world._owners  # FieldWorld has no public per-body list yet
+        for oi, o in enumerate(owners[1:], 1):
+            counts: dict[int, int] = {}
+            parts: dict[str, int] = {}
+            for inst in o.asm.placed():
+                if inst.hidden:
+                    continue
+                for body in inst.part.bodies:
+                    g = o.mech.group_of.get((inst.id, body.name), o.mech.ground)
+                    bid = inst.id if body.name == "main" else f"{inst.id}.{body.name}"
+                    parts[bid] = g
+                    counts[g] = counts.get(g, 0) + 1
+            first = len(self.groups)
+            index = {}
+            for g, b in sorted(o.bodies.items()):
+                index[g] = len(self.groups)
+                self.groups.append((oi, o.name, g, b))
+            main = max(counts, key=counts.get) if counts else o.mech.ground
+            self.owners.append(
+                {
+                    "model": o.name,
+                    "first": first,
+                    "end": len(self.groups),
+                    "main": index.get(main, first),
+                    "parts": {
+                        bid: index[g] for bid, g in parts.items() if g != main and g in index
+                    },
+                    "drawn_inv": np.linalg.inv(field_matrix(list(o.at))),
+                }
+            )
+        self._bodies = np.array([b for *_, b in self.groups], int)
+        self._drawn_inv = np.array(
+            [self.owners[oi - 1]["drawn_inv"] for oi, *_ in self.groups]
+        ).reshape(-1, 4, 4)
+        # For each field group, the main group of its model, and the main groups.
+        self._main_of = np.array([self.owners[oi - 1]["main"] for oi, *_ in self.groups], int)
+        self._mains = np.array([o["main"] for o in self.owners], int)
+
+    def robot_center(self) -> np.ndarray:
+        """The robot's footprint middle as built, in MuJoCo meters: FieldWorld puts it at
+        the (x, y) of a pose."""
+        return np.asarray(self.world._owners[0].center, float)
+
+    def pose_for(self, start: Start) -> tuple[float, float, float]:
+        """The FieldWorld pose (footprint middle, heading) for a ``Start``, which moves the
+        robot's model origin."""
+        c = self.robot_center()
+        a = math.radians(start.heading)
+        x = start.x + 1000 * (math.cos(a) * c[0] - math.sin(a) * c[1])
+        y = start.y + 1000 * (math.sin(a) * c[0] + math.cos(a) * c[1])
+        return (x, y, start.heading)
+
+    def field_message(self) -> dict:
+        """What the page needs to map its field instances to field groups."""
+        return {
+            "models": [
+                {"model": o["model"], "main": o["main"], "parts": o["parts"]} for o in self.owners
+            ],
+            "groups": len(self.groups),
+        }
+
+    def field_poses(self) -> np.ndarray:
+        """For each field group, the glTF transform from the drawn pose to the pose now."""
+        d = self.world.data
+        cur = np.zeros((len(self._bodies), 4, 4))
+        cur[:, :3, :3] = d.xmat[self._bodies].reshape(-1, 3, 3)
+        cur[:, :3, 3] = d.xpos[self._bodies]
+        cur[:, 3, 3] = 1.0
+        return C4 @ (self._ci @ cur @ self._c) @ self._drawn_inv @ C4_INV
+
+    def frame_entries(self) -> tuple[dict, dict]:
+        """``f`` (model index -> matrix for every body of the model) and ``fg`` (field group
+        -> matrix, for bodies that moved apart from their model's main body), leaving out
+        the ones still where the page drew them."""
+        if not len(self.groups):
+            return {}, {}
+        poses = self.field_poses()
+        flat = np.round(poses.transpose(0, 2, 1).reshape(len(poses), 16), 5)
+        eye = np.eye(4).T.ravel()
+        moved = np.abs(flat[self._mains] - eye).max(axis=1) > 2e-5
+        apart = np.abs(flat - flat[self._main_of]).max(axis=1) > 2e-5
+        f = {str(k): flat[self._mains[k]].tolist() for k in np.flatnonzero(moved)}
+        fg = {str(g): flat[g].tolist() for g in np.flatnonzero(apart)}
+        return f, fg
+
+    def event_line(self, e) -> str | None:
+        """An unplanned-contact event as a line for Output, such as "Hit M07 at 12.4 s"."""
+        get = e.get if isinstance(e, dict) else lambda k, d=None: getattr(e, k, d)
+        kind = get("kind", "contact")
+        t = float(get("time_s", get("time", 0.0)) or 0.0)
+        if kind == "condition":
+            return None
+        what = get("model") or get("hit")
+        if not what:
+            bodies = [str(b) for b in get("bodies", ()) or () if not str(b).startswith("robot")]
+            what = bodies[0] if bodies else ""
+        what = re.split(r"[./]", str(what))[0] if what else ""
+        label = "the wall" if what.startswith("wall") else self.labels.get(what, what.upper())
+        if kind == "contact":
+            return f"Hit {label or 'a mission model'} at {t:.1f} s"
+        if kind == "stuck":
+            return f"Stuck against {label or 'something'} from {t:.1f} s"
+        if kind == "tip":
+            return None  # the run reports a tip itself
+        text = get("text")
+        return f"{text} at {t:.1f} s" if text else None
+
+
 class RunWorld:
     """The world a run steps: MuJoCo or the kinematic model, behind one interface.
 
     ``hub_world`` is what ``VirtualHub`` steps. ``poses()`` gives one pose per rigid body in
     LDraw axes with the start move included, the same frame ``MujocoWorld.poses`` uses.
+
+    With a ``FieldSim`` and physics on, the hub world is its FieldWorld: it's reset with
+    ``seed`` and the run's random changes, and the robot is set down at the start.
     """
 
-    def __init__(self, robot: Robot, settings: Settings, start: Start, field_mat=None):
+    def __init__(
+        self,
+        robot: Robot,
+        settings: Settings,
+        start: Start,
+        field_mat=None,
+        field: FieldSim | None = None,
+        seed: int = 0,
+    ):
         from technik.physics.world import IDEAL, Environment, Mat, Realism
 
         self.robot = robot
         self.start = start
         self.environment = None
         self.dynamic = settings.physics
-        if settings.physics:
+        self.field = field if settings.physics else None
+        self.seed = int(seed)
+        self.drawn: dict | None = None
+        self.events: list = []  # FieldWorld events of the whole run, for the scoring
+        if self.field is not None:
+            w = self.field.world
+            changes = field_changes(settings.random_changes)
+            if w.env.mat is None and field_mat is not None:
+                w.env.mat = field_mat
+            self.drawn = w.reset(self.seed, changes, start=self.field.pose_for(start))
+            w.forget_poses()  # the reset moved every body at the same data.time
+            w.events()  # nothing from before the run
+            self.hub_world = w
+            self.environment = w.env
+            self._extra = np.eye(4)
+        elif settings.physics:
             from technik.studio.scene import PLACE_LOCK
 
             mat = None
@@ -249,9 +538,24 @@ class RunWorld:
         get = getattr(self.hub_world, "field_state", None)
         return get() if callable(get) else None
 
+    def take_events(self) -> list:
+        """FieldWorld's events since the last call. They're also kept for the scoring,
+        because ``FieldWorld.events`` gives each event once."""
+        if getattr(self, "field", None) is None:
+            return []
+        new = self.field.world.events()
+        self.events += new
+        return new
+
     def field_events(self) -> list:
-        get = getattr(self.hub_world, "field_events", None)
-        return get() if callable(get) else []
+        """Every event of the run as ``FieldEvent`` items, for ``scoring.score_run``."""
+        if getattr(self, "field", None) is None:  # also a RunWorld made without __init__
+            get = getattr(self.hub_world, "field_events", None)
+            return get() if callable(get) else []
+        from technik.physics.fieldstate import field_events
+
+        self.take_events()
+        return field_events(self.events)
 
     def raw_poses(self) -> np.ndarray:
         """Body poses as the hub world gives them, for the .glb."""
@@ -277,19 +581,24 @@ class RunWorld:
         return None
 
 
-_FAST_WORLD = None
+_FAST_WORLD: dict = {}
 
 
-def _fast_world_class():
-    """``MujocoWorld`` with its body poses computed once per physics step and with numpy
-    on all bodies at once. The hub, the sensors and the frame recording each ask for the
-    poses, and ``MujocoWorld.poses`` inverts one matrix per body on every call."""
-    global _FAST_WORLD
-    if _FAST_WORLD is not None:
-        return _FAST_WORLD
+def _fast_world_class(field: bool = False):
+    """``MujocoWorld``, or ``FieldWorld`` with ``field``, with its robot's body poses
+    computed once per physics step and with numpy on all bodies at once. The hub, the
+    sensors and the frame recording each ask for the poses, and ``MujocoWorld.poses``
+    inverts one matrix per body on every call."""
+    if field in _FAST_WORLD:
+        return _FAST_WORLD[field]
     from technik.physics.world import LDU, TO_MJ, MujocoWorld
 
-    class FastPosesWorld(MujocoWorld):
+    if field:
+        from technik.physics.field import FieldWorld as base
+    else:
+        base = MujocoWorld
+
+    class FastPosesWorld(base):
         def forget_poses(self) -> None:
             self._pose_key = None
             ids = [self.model.body(f"b{g}").id for g in range(self.n)]
@@ -319,7 +628,7 @@ def _fast_world_class():
                 self._pose_key = key
             return self._pose_cache
 
-    _FAST_WORLD = FastPosesWorld
+    _FAST_WORLD[field] = FastPosesWorld
     return FastPosesWorld
 
 
@@ -475,6 +784,11 @@ class LiveRun:
     score: dict | None = None
     # The environment's mat as a physics.world.Mat, used when settings.mat is "field".
     field_mat: object = None
+    # The FieldSim for a project with an environment, used when physics is on, or a
+    # function that gets it, called in the run's thread because a build takes a minute.
+    field_sim: FieldSim | None = None
+    field_source: object = None
+    preparing: str = ""  # what the run is waiting for while it prepares
 
     def __post_init__(self):
         self.ctl = Control(self.settings.speed)
@@ -493,6 +807,8 @@ class LiveRun:
         self.interp = None
         self.tipped_at: float | None = None
         self.buttons: set[str] = set()
+        seed = self.settings.seed
+        self.seed = int(seed) if seed is not None else int(np.random.default_rng().integers(2**31))
 
     # control from the server -------------------------------------------------------------
 
@@ -600,7 +916,18 @@ class LiveRun:
     def _prepare(self) -> None:
         from technik.spike.hub import VirtualHub
 
-        self.world = RunWorld(self.robot, self.settings, self.start, self.field_mat)
+        if self.field_sim is None and callable(self.field_source):
+            self.preparing = "Building the field. The first run on a field takes about a minute."
+            self.field_sim = self.field_source()
+            self.preparing = ""
+        self.world = RunWorld(
+            self.robot,
+            self.settings,
+            self.start,
+            self.field_mat,
+            field=self.field_sim if self.settings.mat == "field" else None,
+            seed=self.seed,
+        )
         hub = VirtualHub(self.robot.asm, self.world.hub_world, self.world.environment)
         hub.time_limit = self.settings.seconds
         hub.frame_every = 1e9  # this run records its own frames
@@ -773,6 +1100,15 @@ class LiveRun:
             self._app_line(f"Robot tipped over at {hub.time:.1f} s")
         g = np.round((C4 @ poses @ C4_INV).transpose(0, 2, 1).reshape(len(poses), 16), 5).tolist()
         frame = {"t": round(hub.time, 4), "g": g, "ports": self._ports()}
+        if world.field is not None:
+            frame["f"], fg = world.field.frame_entries()
+            if fg:
+                frame["fg"] = fg
+            for e in world.take_events():
+                line = world.field.event_line(e)
+                if line:
+                    self._app_line(line)
+                    frame.setdefault("ev", []).append([round(hub.time, 2), line])
         if self.interp is not None:
             frame["blocks"] = list(self._blocks)
         elif self.program.kind == "python" and self.state == "running":
@@ -864,7 +1200,15 @@ class LiveRun:
             "floor_y": self.robot.floor_y,
             "problems": self.robot.problems,
             "devices": devices(self.robot),
+            "seed": self.seed,
+            **self._field_info(),
         }
+
+    def _field_info(self) -> dict:
+        w = self.world
+        if w is None or w.field is None:
+            return {"field": None}
+        return {"field": w.field.field_message(), "drawn": w.drawn}
 
     def done_message(self) -> dict:
         r = self.result or Result()
@@ -916,7 +1260,12 @@ class LiveRun:
             "start": asdict(self.start),
             "environment": self.environment,
             "score": self.score,
-            "random_changes": {"on": self.settings.random_changes},
+            "random_changes": {
+                "on": self.settings.random_changes,
+                "seed": self.seed,
+                "drawn": self.world.drawn if self.world is not None else None,
+            },
+            "field_world": self.world is not None and self.world.field is not None,
         }
         (folder / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
         return folder

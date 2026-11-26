@@ -3,8 +3,9 @@
 The field is read from an environment folder through ``technik.physics.field_env``, in the
 format of ``examples/environments/bioglow-2026`` (older folders in the format of
 ``examples/fll/bioglow/field`` are still read): ``environment.yaml`` gives the table, the
-mat, the launch and home areas and a pose ``at: [x, y, heading]`` for each mission model file. The pose puts the model's TDL
-origin at (x, y) mm on the mat, with LDraw +X east, +Z north and -Y up at heading 0, and
+mat, the launch and home areas and a pose ``at: [x, y, heading]`` for each mission model
+file. The pose puts the model's TDL origin at (x, y) mm on the mat, with LDraw +X east, +Z
+north and -Y up at heading 0, and
 heading turning counterclockwise seen from above. Interchangeable models sit on docks.
 
 Coordinates in the studio use the mat's south-west corner as the origin:
@@ -55,6 +56,10 @@ class FieldInfo:
     areas: dict = field(default_factory=dict)  # name -> area spec from environment.yaml
     models: list = field(default_factory=list)  # (id, file, [x, y, heading])
     docks: dict = field(default_factory=dict)  # dock id -> model id, as the project chose
+    # The folder technik.environment and FieldWorld read. For a folder in the older format
+    # it's another folder, and its models replace the ones in this folder's environment.yaml,
+    # so the field on screen is the field the physics simulates.
+    physics: Path | None = None
 
     @property
     def walls_mm(self) -> tuple[float, float, float, float]:
@@ -75,6 +80,94 @@ def _compose(dock: list[float], local: list[float]) -> list[float]:
     lx, ly, lh = local
     c, s = math.cos(math.radians(h)), math.sin(math.radians(h))
     return [x + c * lx - s * ly, y + s * lx + c * ly, (h + lh) % 360]
+
+
+# The dock choice of a team when the project doesn't name one. For BIOGLOW, the handouts and
+# the team videos put M13 on the mine dock, M14 on the farm dock and M15 on the city dock.
+# The environment's own defaults (city M14, farm M15) are the referee's starting choice.
+SEASON_DOCKS = {"BIOGLOW 2026-27": {"mine": "m13", "farm": "m14", "city": "m15"}}
+
+_PHYSICS: dict[tuple, Path | None] = {}
+
+
+def _season(f: Path) -> str | None:
+    from ruamel.yaml import YAML
+
+    try:
+        data = YAML(typ="safe").load(f.read_text(encoding="utf-8")) or {}
+    except Exception:  # an unreadable file has no season
+        return None
+    s = data.get("season") if isinstance(data, dict) else None
+    return str(s) if s else None
+
+
+def _loads(folder: Path) -> bool:
+    from technik.environment.load import load
+
+    try:
+        load(folder)
+    except Exception:  # not in the technik.environment format
+        return False
+    return True
+
+
+def physics_folder(path: str | Path) -> Path | None:
+    """The environment folder FieldWorld and the scoring read for a project's environment.
+
+    That's the folder itself when technik.environment can read it. The older format of
+    ``examples/fll/bioglow/field`` can't be read that way, and its models and poses were
+    merged into ``examples/environments/bioglow-2026``. So for a folder in the older format,
+    this returns the folder in ``examples/environments`` with the same season, or None.
+    """
+    f = environment_file(path)
+    if f is None:
+        return None
+    key = (str(f.resolve()), f.stat().st_mtime_ns)
+    if key in _PHYSICS:
+        return _PHYSICS[key]
+    out = None
+    if _loads(f.parent):
+        out = f.parent
+    else:
+        from technik.studio.project import examples_dir
+
+        season = _season(f)
+        for cand in sorted((examples_dir() / "environments").glob("*/environment.yaml")):
+            if season and _season(cand) == season and _loads(cand.parent):
+                out = cand.parent
+                break
+    _PHYSICS[key] = out
+    return out
+
+
+def project_docks(settings: dict | None, folder: str | Path | None) -> dict | None:
+    """The project's dock choice (dock id -> model id): ``docks`` in project.yaml, or the
+    season's team choice in ``SEASON_DOCKS`` for a project made before that setting, or
+    None."""
+    docks = (settings or {}).get("docks")
+    if isinstance(docks, dict) and docks:
+        return {str(k): str(v) for k, v in docks.items()}
+    f = environment_file(folder) if folder is not None else None
+    season = _season(f) if f is not None else None
+    return dict(SEASON_DOCKS[season]) if season in SEASON_DOCKS else None
+
+
+def match_setup(physics: Path, docks: dict | None):
+    """A ``MatchSetup`` with the environment's default variant and these docks over the
+    environment's default docks."""
+    from technik.environment.load import load
+    from technik.environment.state import MatchSetup
+
+    env = load(physics).env
+    merged = env.default_docks() | {str(k): str(v) for k, v in (docks or {}).items()}
+    return MatchSetup(docks=merged, variant=env.default_variant())
+
+
+def physics_environment(physics: Path, docks: dict | None = None):
+    """The ``physics.field_env.FieldEnvironment`` of a folder for these docks."""
+    from technik.physics.field_env import load_field_environment
+
+    return load_field_environment(physics, match_setup(physics, docks))
 
 
 def read_field(path: str | Path, docks: dict | None = None) -> FieldInfo:
@@ -123,6 +216,7 @@ def read_field(path: str | Path, docks: dict | None = None) -> FieldInfo:
         areas=areas,
         models=[(p.name, p.file, [float(v) for v in p.at]) for p in loaded.models],
         docks=docks,
+        physics=loaded.folder,
     )
 
 
@@ -160,19 +254,13 @@ def _read_field_legacy(f: Path, docks: dict | None = None) -> FieldInfo:
     image = folder / mat["image"] if mat.get("image") else None
     if image is not None and not image.exists():
         image = None
-    models = []
-    for m in data.get("models") or []:
-        mid = str(m.get("id") or m.get("name") or Path(m["file"]).name.split(".")[0])
-        at = [float(v) for v in m["at"]] + [0.0] * (3 - len(m["at"]))
-        models.append((mid, folder / m["file"], at[:3]))
-    inter = {str(m["id"]): m for m in data.get("interchangeable") or []}
-    sites = data.get("docks") or {}
-    for site, mid in {**(data.get("dock_setup") or {}), **(docks or {})}.items():
-        m = inter.get(str(mid))
-        if m is None or site not in sites:
-            continue
-        pose = _compose([float(v) for v in sites[site]["at"]], [float(v) for v in m["on_dock"]])
-        models.append((str(mid), folder / m["file"], pose))
+    physics = physics_folder(folder)
+    if physics is not None:
+        # One entry per physical model from the folder FieldWorld reads, named its way.
+        fe = physics_environment(physics, docks)
+        models = [(p.name, p.file, [float(v) for v in p.at]) for p in fe.models]
+    else:
+        models = _legacy_models(data, folder, docks)
     return FieldInfo(
         folder=folder,
         name=str(data.get("season") or data.get("name") or folder.name),
@@ -186,7 +274,25 @@ def _read_field_legacy(f: Path, docks: dict | None = None) -> FieldInfo:
         areas=dict(data.get("areas") or {}),
         models=models,
         docks=dict(docks or {}),
+        physics=physics,
     )
+
+
+def _legacy_models(data: dict, folder: Path, docks: dict | None) -> list:
+    models = []
+    for m in data.get("models") or []:
+        mid = str(m.get("id") or m.get("name") or Path(m["file"]).name.split(".")[0])
+        at = [float(v) for v in m["at"]] + [0.0] * (3 - len(m["at"]))
+        models.append((mid, folder / m["file"], at[:3]))
+    inter = {str(m["id"]): m for m in data.get("interchangeable") or []}
+    sites = data.get("docks") or {}
+    for site, mid in {**(data.get("dock_setup") or {}), **(docks or {})}.items():
+        m = inter.get(str(mid))
+        if m is None or site not in sites:
+            continue
+        pose = _compose([float(v) for v in sites[site]["at"]], [float(v) for v in m["on_dock"]])
+        models.append((str(mid), folder / m["file"], pose))
+    return models
 
 
 def field_matrix(pose: list[float]) -> np.ndarray:
@@ -385,6 +491,8 @@ def scene(
         "models": data["models"],
         "seconds": data["seconds"],
         "cached": data["cached"],
+        "physics": str(info.physics) if info.physics else None,
+        "docks": info.docks,
     }
 
 

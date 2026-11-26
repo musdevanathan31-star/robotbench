@@ -130,11 +130,11 @@ A frame is `{t, g, ports, blocks | line, light, write, out}`. `g` holds one 4x4 
 
 ## Environment mat and start positions
 
-With an environment in `project.yaml`, Run settings' "Mat" has a third choice, "<environment name> mat" (value `field`), and it's the default. The MuJoCo world's origin is then the mat's south-west corner. `studio.field.physics_mat` loads the mat image as a `physics.world.Mat` with `origin_mm` at (0, mat height), and `RunWorld` passes it to `physics.world.Environment`, so the color sensor reads the mat image at its spot on the mat. Mission models aren't in the MuJoCo world.
+With an environment in `project.yaml`, Run settings' "Mat" has a third choice, "<environment name> mat" (value `field`), and it's the default. The MuJoCo world's origin is then the mat's south-west corner. `studio.field.physics_mat` loads the mat image as a `physics.world.Mat` with `origin_mm` at (0, mat height), and `RunWorld` passes it to `physics.world.Environment`, so the color sensor reads the mat image at its spot on the mat. With physics off this is the whole world. With physics on, the run uses `FieldWorld` with the mission models (docs/build/fieldruns.md).
 
 A start position in `positions.yaml` gives `x`, `y` (mat mm) and `heading` (0 east, 90 north) of the point midway between the drive wheels, the way `examples/fll/bioglow/handouts/missions.yaml` gives them. `studio.field.reference` finds that point and the forward heading on the placed robot: the first drive motor in port order is the left one, as in SPIKE movement pairs, so forward is (left wheel - right wheel) x up. For the Advanced Driving Base that's (-32, 0) mm and 0 degrees, the same direction `testing.world.forward` finds by driving the robot. `start_from_mat` and `mat_from_start` convert between that pose and `live.Start`. On the environment mat the start box shows and takes the wheel-midpoint pose in mat mm.
 
-A row also holds `area`, `attachments` (each `{file, mount}`) and `program`. Runs don't put the attachments on the robot yet.
+A row also holds `area`, `attachments` (each `{file, mount}`) and `program`. A run with physics on the environment's mat mounts them on the robot with their mount statements (docs/build/fieldruns.md).
 
 The Program tab's context bar lists the start positions. The project's `last.start_position` is applied when the page first asks for the start.
 
@@ -145,8 +145,8 @@ The run's thread never waits for real time. Before each tick it waits while the 
 ## Notes for the environment package (M16)
 
 - The score panel is `window.studio.score.set(total, [{name, points}])` and `window.studio.score.clear()`. Missions at 0 are left out.
-- `RunWorld` in `live.py` is where `FieldWorld` goes. A frame needs one pose per rigid body, so the field models' bodies can be added to `instances` and `g` the same way.
-- `result.json` has `environment` and `score` set to `null` for now.
+- `RunWorld` in `live.py` builds on `FieldWorld` through `FieldSim` (docs/build/fieldruns.md). The field models' poses go in each frame as `f` and `fg`, separate from the robot's `g`.
+- `result.json` has `environment` and `score` after a run on an environment, and `random_changes` with the seed and the drawn values.
 - Start positions are `live.Start(x, y, heading)` in mm and degrees, applied to the robot as placed in its model file. M16's start positions can replace the session start and the "Where you left it" context bar entry.
 
 ## Notes for the physics session

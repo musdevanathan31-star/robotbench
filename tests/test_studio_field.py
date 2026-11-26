@@ -93,7 +93,22 @@ def test_read_field_legacy():
     info = field.read_field(LEGACY)
     assert info.inside_mm == (2362.0, 1143.0) and info.mat_offset_mm == (181.0, 0.0)
     assert info.mat_image is not None and info.mat_image.exists()
-    assert len(info.models) == 16
+    # The models come from the folder FieldWorld reads, one per physical model with
+    # FieldWorld's names, so a live run can move them. M06 and M07 are one model.
+    assert info.physics is not None and info.physics.name == "bioglow-2026"
+    ids = [m[0] for m in info.models]
+    assert len(ids) == 15 and "m06" in ids and "m07" not in ids and "tree" in ids
+
+
+def test_project_docks():
+    """project.yaml's docks, or the team's BIOGLOW choice for a project without them."""
+    from technik.studio import field
+
+    team = {"mine": "m13", "farm": "m14", "city": "m15"}
+    assert field.project_docks({}, LEGACY) == team
+    assert field.project_docks({}, FIELD) == team
+    assert field.project_docks({"docks": {"city": "m14"}}, FIELD) == {"city": "m14"}
+    assert field.physics_folder(FIELD) == FIELD
 
 
 def test_mat_placement_in_mujoco():

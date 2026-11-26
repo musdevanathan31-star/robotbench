@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import json
+import threading
 from collections import deque
 from datetime import datetime
 from pathlib import Path
@@ -71,6 +73,13 @@ class ProgramTab:
         self._pump: asyncio.Task | None = None
         self._robot_lock = asyncio.Lock()
         self._preload: asyncio.Task | None = None
+        # The robot with a start position's attachments, by (files, attachments), and the
+        # one FieldSim kept for the robot on the field. Building one takes about a minute
+        # for BIOGLOW, so it's built ahead when a start position is picked.
+        self._run_robots: dict[tuple, live.Robot] = {}
+        self._field_sim: tuple[tuple, live.FieldSim] | None = None
+        self._field_lock = threading.Lock()
+        self._warm: asyncio.Task | None = None
 
     @property
     def root(self) -> Path:
@@ -96,8 +105,77 @@ class ProgramTab:
                 rob = await asyncio.to_thread(
                     live.load_robot, self.sess.project.robot, self.sess.catalog, self.sess.meshes
                 )
+                rob.key = (key, ())
                 self._robot = (key, rob)
             return self._robot[1]
+
+    def attachments(self) -> tuple:
+        """The attachments of the start position the robot is at, or none after the student
+        moves the robot."""
+        if self.position is None:
+            return ()
+        rows = projects.read_positions(self.root)
+        pos = next((p for p in rows if p["name"] == self.position), None)
+        return live.attachment_key((pos or {}).get("attachments"))
+
+    async def run_robot(self, attachments: tuple) -> live.Robot:
+        """The robot with these attachments mounted, for a run."""
+        if not attachments:
+            return await self.robot()
+        async with self._robot_lock:
+            key = (self._robot_key(), attachments)
+            rob = self._run_robots.get(key)
+            if rob is None:
+                rob = await asyncio.to_thread(
+                    live.load_robot,
+                    self.sess.project.robot,
+                    self.sess.catalog,
+                    self.sess.meshes,
+                    attachments,
+                    self.root,
+                )
+                rob.key = key
+                # Keep the last two, so going back and forth between positions is quick.
+                while len(self._run_robots) >= 2:
+                    self._run_robots.pop(next(iter(self._run_robots)))
+                self._run_robots[key] = rob
+            return rob
+
+    def physics_folder(self) -> Path | None:
+        """The environment folder FieldWorld reads for this project, or None."""
+        env = self.environment_path()
+        return field.physics_folder(env) if env is not None else None
+
+    def field_sim(self, rob: live.Robot) -> live.FieldSim | None:
+        """The FieldSim for this robot on the project's field, built now if needed. Runs
+        in a worker thread. None when the project has no environment FieldWorld can read."""
+        phys = self.physics_folder()
+        if phys is None:
+            return None
+        docks = self.docks()
+        key = (rob.key, str(phys), json.dumps(docks, sort_keys=True))
+        with self._field_lock:
+            if self._field_sim is not None and self._field_sim[0] == key:
+                return self._field_sim[1]
+            self._field_sim = None  # one field world at a time: each holds the whole field
+            sim = live.FieldSim(rob, field.physics_environment(phys, docks), self.field_mat())
+            self._field_sim = (key, sim)
+            return sim
+
+    async def warm_field(self) -> None:
+        """Load the robot with the start position's attachments and build its field world
+        in the background, so the first run doesn't wait for it."""
+        if self.physics_folder() is None or self.mat != "field":
+            return
+        if self._warm is not None and not self._warm.done():
+            return
+
+        async def warm():
+            with contextlib.suppress(Exception):
+                rob = await self.run_robot(self.attachments())
+                await asyncio.to_thread(self.field_sim, rob)
+
+        self._warm = asyncio.create_task(warm())
 
     async def _send_robot_info(self) -> None:
         """Load the robot ahead of the first run and tell the page what's on each port."""
@@ -227,6 +305,8 @@ class ProgramTab:
             asyncio.create_task(self._send_ref())
         if msg.get("robot") and (self._preload is None or self._preload.done()):
             self._preload = asyncio.create_task(self._send_robot_info())
+            if not self._pending_position:
+                await self.warm_field()
 
     async def _pick_quietly(self, name: str) -> None:
         with contextlib.suppress(Exception):
@@ -284,7 +364,7 @@ class ProgramTab:
         await self.send({"type": "field_loading"})
         try:
             scene = await asyncio.to_thread(
-                field.studio_scene, folder, self.sess.meshes, self.sess.project.docks()
+                field.studio_scene, folder, self.sess.meshes, self.docks()
             )
         except Exception as e:
             await self.send({"type": "field_error", "message": f"The field can't be loaded: {e}"})
@@ -315,6 +395,7 @@ class ProgramTab:
             with contextlib.suppress(OSError):
                 proj.save_settings()
         await self.send(self._start_message())
+        await self.warm_field()
 
     async def on_start_line(self, msg: dict) -> None:
         rob = await self.robot()
@@ -343,8 +424,12 @@ class ProgramTab:
         run_id = self.next_run
         self.next_run += 1
         await self.send({"type": "run_preparing", "run": run_id})
+        on_field = settings.mat == "field" and self.physics_folder() is not None
         try:
-            rob = await self.robot()
+            if on_field and settings.physics:
+                rob = await self.run_robot(self.attachments())
+            else:
+                rob = await self.robot()
         except Exception as e:
             await self.send({"type": "run_refused", "message": f"The robot can't be loaded: {e}"})
             return
@@ -354,6 +439,8 @@ class ProgramTab:
                 run.field_mat = await asyncio.to_thread(self.field_mat)
             except Exception as e:  # the run goes ahead on a plain floor
                 await self.send({"type": "program_error", "message": f"The mat can't be read: {e}"})
+        if on_field and settings.physics:
+            run.field_source = lambda: self.field_sim(rob)
         self.run = run
         self.runs.append(run)
         run.begin()
@@ -362,9 +449,15 @@ class ProgramTab:
     async def _pump_frames(self, run: live.LiveRun) -> None:
         sent = 0
         announced = False
+        told = ""
         while True:
             await asyncio.sleep(PUMP_S)
             if run.state == "preparing":
+                if run.preparing and run.preparing != told:
+                    told = run.preparing
+                    await self.send(
+                        {"type": "run_preparing", "run": run.run_id, "message": run.preparing}
+                    )
                 continue
             if not announced and (run.frames or run.state == "done"):
                 await self.send(run.started_message())
@@ -389,6 +482,10 @@ class ProgramTab:
                 await self.send(run.done_message())
                 return
 
+    def docks(self) -> dict | None:
+        """The project's dock choice, or the season's team choice (``field.project_docks``)."""
+        return field.project_docks(self.sess.project.settings, self.environment_path())
+
     def environment_path(self) -> Path | None:
         """The project's environment folder from project.yaml, or None without one."""
         env = (self.sess.project.settings or {}).get("environment")
@@ -408,6 +505,8 @@ class ProgramTab:
         if environment_folder(path) is None:
             run.score = {"error": "Environment not found"}
             return
+        # The scoring reads the folder FieldWorld reads, which has the missions.
+        path = self.physics_folder() or path
         try:
             run.score = score_run(path, run.world, run.hub)
         except Exception as e:

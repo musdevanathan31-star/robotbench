@@ -151,10 +151,35 @@ The `field` message:
 | `instances` | `[{id, model, part, mesh, m}]`, the same format as `scene` instances. `id` is `<model id>/<instance id>` |
 | `models` | `[{id, parts, errors, seconds}]`, one per model file |
 | `seconds`, `cached` | Time to get the instances, and whether they came from the disk cache |
+| `physics` | The environment folder FieldWorld reads, or null (see "Mission models in runs") |
+| `docks` | The dock choice the models are placed with, dock id to model id |
 
 `field.js` draws the field in its own three.js group, separate from the robot's instances, so `scene` and `transforms` never touch it: a 19 mm board, four walls, the mat image on a plane at y = 0, the area outlines and the model parts. It shows "Loading the field" while the server builds and the parts load. `window.studio.fieldView` has `show(on)`, `frame()`, `state` and `info`. The Field tab shows the field, and the Program tab shows it when the mat is the environment's.
 
-Mission models are drawn only. The robot drives through them, and the run view says "Mission models don't block the robot yet." Contact with them is the physics session's work.
+## Mission models in runs
+
+With physics on, a run on the environment's mat uses the physics session's `FieldWorld` (docs/build/fieldruns.md), and mission models block the robot and move with it. With physics off they're drawn only, and Run settings says "With physics off, mission models don't block the robot."
+
+The models on screen come from the folder `FieldWorld` reads, so their names, files and poses match the simulation. That's the project's environment folder when `technik.environment` can read it. The older studio format of `examples/fll/bioglow/field` can't be read that way, so for it the field takes its models from the folder in `examples/environments` with the same season, `bioglow-2026`, and keeps the table, mat image and area outlines of the project's folder. There's one entry per physical model, named as `FieldWorld` names it (`m06` holds M06 and M07, `tree` holds M08 and M09), and the interchangeable models sit on the project's docks: `docks:` in `project.yaml`, or for a BIOGLOW project made before that setting the team choice of M13 on the mine dock, M14 on the farm dock and M15 on the city dock.
+
+`run_started` has `field` when the run uses `FieldWorld`, and null otherwise:
+
+| Field | Meaning |
+|---|---|
+| `models` | `[{model, main, parts}]`, one per field instance `model`, in `FieldWorld`'s order. `main` is the field group of most of the model's parts. `parts` maps a part body id (the instance id after `<model>/`) to its field group, only for the parts outside `main` |
+| `groups` | The number of field groups, one per rigid body of every model |
+
+Each frame of such a run has two more maps, in the same glTF matrix format as `g`:
+
+| Field | Meaning |
+|---|---|
+| `f` | Model index (its place in `models`, as a string) to the transform from where the field message drew the model to where its main body is now |
+| `fg` | Field group (as a string) to its own transform, only for groups that moved apart from their model's main body, such as a hinged part or a loose piece |
+| `ev` | `[[t, text]]`, unplanned contacts in this frame, such as "Hit M07 at 12.4 s". The page lists them in the score box |
+
+The page draws each field instance at `fg[group]`, else `f[model]`, times the matrix from the field message, and at the field message's matrix when the frame has neither. So every frame is complete, and dragging the timeline shows the field at that moment. The models stay where the last frame shown put them until the next run starts, and that run's first frame puts them back where the reset put them. A model still where it's drawn costs nothing in a frame. On BIOGLOW a frame carries the 15 models' `f` entries, about 2 KB, because `FieldWorld` lowers each model to rest on the mat.
+
+`field.js` keeps the instances in `fieldView.models`, with `fieldView.setRun(field)` and `fieldView.applyRun(frame)`. `program.js` calls them from `runStarted` and `applyPoses`.
 
 ## The one-tab lock
 
@@ -177,7 +202,7 @@ These are small and change no results. The packages that merge `build/shell` get
 
 ## Notes for the physics session
 
-The shell doesn't use the physics code yet. Live runs (M14) will need `world.poses()` from SIM-38 keyed by TDL instance id and body, in LDraw coordinates, so the server can convert them with `gltf_matrix` and send them as `transforms`.
+Live runs send body poses in `run_frames` (docs/build/liveruns.md) and field model poses as described in "Mission models in runs", not as `transforms` messages.
 
 ## Testing
 
