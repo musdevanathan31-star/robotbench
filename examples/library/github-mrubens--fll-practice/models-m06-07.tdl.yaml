@@ -80,7 +80,7 @@ parts:
   gear_12_double_bevel_1: {part: gear-12-double-bevel, color: black}
   p6541_2: {part: ldraw:6541, color: tan}
   p32000_1: {part: ldraw:32000, color: white}
-  p15068_1: {part: ldraw:15068, color: white}
+  brick_curved_2x2_1: {part: brick-curved-2x2, color: white}
   p5907_1: {part: ldraw:5907, color: white}
   p5907_2: {part: ldraw:5907, color: white}
   p6111_1: {part: ldraw:6111, color: white}
@@ -130,7 +130,7 @@ parts:
   p11477_2: {part: ldraw:11477, color: tan}
   p11477_3: {part: ldraw:11477, color: tan}
   p11477_4: {part: ldraw:11477, color: tan}
-  p15068_2: {part: ldraw:15068, color: white}
+  brick_curved_2x2_2: {part: brick-curved-2x2, color: white}
   p3832_2: {part: ldraw:3832, color: tan}
   p50950_3: {part: ldraw:50950, color: white}
   p3040b_6: {part: ldraw:3040b, color: tan}
@@ -147,7 +147,7 @@ parts:
   p3040b_11: {part: ldraw:3040b, color: tan}
   p3040b_12: {part: ldraw:3040b, color: tan}
   p3040b_13: {part: ldraw:3040b, color: tan}
-  p15068_3: {part: ldraw:15068, color: white}
+  brick_curved_2x2_3: {part: brick-curved-2x2, color: white}
   p50950_4: {part: ldraw:50950, color: white}
   p50950_5: {part: ldraw:50950, color: white}
   p50950_6: {part: ldraw:50950, color: white}
@@ -497,8 +497,10 @@ connect:
   - {insert: p3020_1.stud[5], into: p3009_1.antistud[6], at: 0.1, flip: false, angle: 270}
   - {insert: p30592_2.stud[3], into: p3009_1.antistud[2], at: 0.1, flip: false, angle: 270}
   - {insert: p30592_2.stud[4], into: p3009_1.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p6541_1.stud[1], into: brick_curved_2x2_1.antistud[4], at: 0.1, flip: false, angle: 180}
   - {insert: axle_5_stop_1.axle, into: p6541_1.hole[1], at: 0.5, flip: false}
   - {insert: axle_6_1.axle, into: p6541_2.hole[1], at: 0.5, flip: true}
+  - {insert: p6541_2.stud[1], into: brick_curved_2x2_1.antistud[3], at: 0.1, flip: false, angle: 90}
   - {insert: p60479_2.stud[13], into: tile_1x1_round_5.antistud[1], at: 0.1, flip: false}
   - {insert: p60479_2.stud[15], into: tile_1x1_round_4.antistud[1], at: 0.1, flip: false}
   - {insert: p60479_2.stud[18], into: tile_1x1_round_3.antistud[1], at: 0.1, flip: false}
@@ -597,7 +599,6 @@ connect:
   - {place: p2654a_2, pose: {pos: [-7.579, -0.4, 4.732], rot: [0, -0, 0]}}
   - {place: p50950_1, pose: {pos: [4.007, -3.6, 0.197], rot: [0, -44.9995, 0]}}
   - {place: p50950_2, pose: {pos: [6.128, -3.6, 2.318], rot: [0, -44.9995, 0]}}
-  - {place: p15068_1, pose: {pos: [-3.579, -3.6, 8.732], rot: [180, -0, 180]}}
   - {place: p5907_1, pose: {pos: [6.921, -5.6, 7.232], rot: [0, -0, 0]}}
   - {place: p5907_2, pose: {pos: [6.921, -5.6, 8.232], rot: [180, -0, 180]}}
   - {place: p2540_1, pose: {pos: [-7.579, -2.4, 6.232], rot: [180, -0, 180]}}
@@ -630,7 +631,7 @@ connect:
   - {place: p11477_2, pose: {pos: [-0.079, -6.8, 10.732], rot: [180, -0, 180]}}
   - {place: p11477_3, pose: {pos: [4.921, -6.8, 10.732], rot: [180, -0, 180]}}
   - {place: p11477_4, pose: {pos: [6.921, -6.8, 10.732], rot: [180, -0, 180]}}
-  - {place: p15068_2, pose: {pos: [2.421, -6.8, 10.732], rot: [180, -0, 180]}}
+  - {place: brick_curved_2x2_2, pose: {pos: [2.421, -6.8, 10.732], rot: [180, -0, 180]}}
   - {place: p3832_2, pose: {pos: [2.421, -6.8, 6.732], rot: [0, -0, 0]}}
   - {place: p50950_3, pose: {pos: [-2.079, -8, 5.232], rot: [0, -0, 0]}}
   - {place: p3040b_6, pose: {pos: [-1.079, -8, 9.232], rot: [180, -0, 180]}}
@@ -647,7 +648,7 @@ connect:
   - {place: p3040b_11, pose: {pos: [0.921, -8, 7.232], rot: [0, -0, 0]}}
   - {place: p3040b_12, pose: {pos: [3.921, -8, 7.232], rot: [0, -0, 0]}}
   - {place: p3040b_13, pose: {pos: [5.921, -8, 7.232], rot: [0, -0, 0]}}
-  - {place: p15068_3, pose: {pos: [2.421, -6.8, 5.732], rot: [0, -0, 0]}}
+  - {place: brick_curved_2x2_3, pose: {pos: [2.421, -6.8, 5.732], rot: [0, -0, 0]}}
   - {place: p50950_4, pose: {pos: [-0.079, -8, 5.232], rot: [0, -0, 0]}}
   - {place: p50950_5, pose: {pos: [4.921, -8, 5.232], rot: [0, -0, 0]}}
   - {place: p50950_6, pose: {pos: [6.921, -8, 5.232], rot: [0, -0, 0]}}

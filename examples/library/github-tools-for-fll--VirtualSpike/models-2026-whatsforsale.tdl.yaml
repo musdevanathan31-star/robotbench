@@ -72,8 +72,8 @@ parts:
   pin_3: {part: pin, color: light-bluish-gray}
   p3036_1: {part: ldraw:3036, color: light-bluish-gray}
   p3036_2: {part: ldraw:3036, color: light-bluish-gray}
-  p3034_1: {part: ldraw:3034, color: tan}
-  p3034_2: {part: ldraw:3034, color: tan}
+  plate_2x8_1: {part: plate-2x8, color: tan}
+  plate_2x8_2: {part: plate-2x8, color: tan}
   p3069b_1: {part: ldraw:3069b, color: tan}
   p3024_1: {part: ldraw:3024, color: green}
   p3070b_1: {part: ldraw:3070b, color: lime}
@@ -257,8 +257,8 @@ connect:
   - {place: p64648_1, pose: {pos: [0.601, -3.657, -3], rot: [-90, -0, -105]}}
   - {place: p3036_1, pose: {pos: [7.995, -6.666, 3], rot: [0.0001, -0.0001, 49.9999]}}
   - {place: p3036_2, pose: {pos: [7.995, -6.666, -3], rot: [0.0001, -0.0001, 49.9999]}}
-  - {place: p3034_1, pose: {pos: [7.046, -7.175, -0], rot: [-50, 90, 0]}}
-  - {place: p3034_2, pose: {pos: [8.331, -5.643, -0], rot: [-50, 90, 0]}}
+  - {place: plate_2x8_1, pose: {pos: [7.046, -7.175, -0], rot: [-50, 90, 0]}}
+  - {place: plate_2x8_2, pose: {pos: [8.331, -5.643, -0], rot: [-50, 90, 0]}}
   - {place: p3069b_1, pose: {pos: [6.694, -8.839, -0], rot: [50, -90, 0]}}
   - {place: p3024_1, pose: {pos: [7.98, -7.306, 3.5], rot: [0.0001, -0.0001, 49.9999]}}
   - {place: p3070b_1, pose: {pos: [9.908, -5.008, -3.5], rot: [0.0001, -0.0001, 49.9999]}}

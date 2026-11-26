@@ -25,8 +25,10 @@ from technik.paths import mesh_cache_dir
 MESH_VERSION = 3
 SMOOTH_ANGLE_DEG = 30.0
 WELD_TOLERANCE = 1e-3  # LDU
-# Coiled cables on Powered Up and SPIKE electronics. Hidden until cable routing exists.
-CABLE_SUBFILES = frozenset({"u9218c01.dat"})
+# Cables on Powered Up and SPIKE electronics: the coiled cable, and the ribbon segment that
+# Studio and other editors repeat hundreds of times to draw a routed cable. Hidden until
+# cable routing exists.
+CABLE_SUBFILES = frozenset({"u9218c01.dat", "u9218.dat"})
 
 
 @dataclass
@@ -122,14 +124,44 @@ class Resolver:
     def kind(self, name: str) -> Kind | None:
         name = normalize(name)
         if name not in self._kinds:
-            if name in self.local:
+            lib_entry = self.library.find(name) if self.library is not None else None
+            if name in self.local and lib_entry is not None and lib_entry.kind is not Kind.MODEL:
+                # A bundle that embeds copies of library parts and primitives: trust the
+                # library's kind, since the copies often lose their headers.
+                self._kinds[name] = lib_entry.kind
+            elif name in self.local:
                 f = self.get(name)
-                self._kinds[name] = Kind.PART if f is not None and f.is_part else Kind.MODEL
-            elif self.library is not None and (e := self.library.find(name)) is not None:
-                self._kinds[name] = e.kind
+                self._kinds[name] = Kind.PART if self._local_is_part(f) else Kind.MODEL
+            elif lib_entry is not None:
+                self._kinds[name] = lib_entry.kind
             else:
                 self._kinds[name] = None
         return self._kinds[name]
+
+    def _local_is_part(self, f: LDrawFile | None) -> bool:
+        """Whether a file embedded in an MPD is a part definition rather than a submodel.
+
+        OMR files mark embedded parts with an !LDRAW_ORG Part header. Studio and LDCad
+        exports often leave the header out, so a file that draws with primitives or
+        subparts directly, or has its own triangles and references no library part, also
+        counts as a part. Submodels reference parts and other submodels only.
+        """
+        if f is None:
+            return False
+        if f.is_part:
+            return True
+        lib_kinds = set()
+        for ref in f.refs:
+            rn = normalize(ref.name)
+            if rn in self.local:
+                continue
+            if self.library is not None and (e := self.library.find(rn)) is not None:
+                lib_kinds.add(e.kind)
+        if lib_kinds & {Kind.PRIMITIVE, Kind.SUBPART}:
+            return True
+        return bool(f.tris.size) and Kind.PART not in lib_kinds and not any(
+            normalize(r.name) in self.local for r in f.refs
+        )
 
     def text(self, name: str) -> str | None:
         name = normalize(name)

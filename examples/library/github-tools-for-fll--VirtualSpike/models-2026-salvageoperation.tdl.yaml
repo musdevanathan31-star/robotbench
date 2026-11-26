@@ -59,8 +59,8 @@ parts:
   p3022_4: {part: ldraw:3022, color: reddish-brown}
   p63868_1: {part: ldraw:63868, color: reddish-brown}
   p63868_2: {part: ldraw:63868, color: reddish-brown}
-  p15068_1: {part: ldraw:15068, color: reddish-brown}
-  p15068_2: {part: ldraw:15068, color: reddish-brown}
+  brick_curved_2x2_1: {part: brick-curved-2x2, color: reddish-brown}
+  brick_curved_2x2_2: {part: brick-curved-2x2, color: reddish-brown}
   p3020_1: {part: ldraw:3020, color: reddish-brown}
   p60478_1: {part: ldraw:60478, color: reddish-brown}
   p60478_2: {part: ldraw:60478, color: reddish-brown}
@@ -71,7 +71,7 @@ parts:
   p60477_1: {part: ldraw:60477, color: reddish-brown}
   p90258_1: {part: ldraw:90258, color: dark-orange}
   p3023b_3: {part: ldraw:3023b, color: dark-orange}
-  p15068_3: {part: ldraw:15068, color: reddish-brown}
+  brick_curved_2x2_3: {part: brick-curved-2x2, color: reddish-brown}
   p54200_1: {part: ldraw:54200, color: reddish-brown}
   p54200_2: {part: ldraw:54200, color: reddish-brown}
   p60477_2: {part: ldraw:60477, color: reddish-brown}
@@ -161,16 +161,16 @@ connect:
   - {insert: p3666_1.stud[6], into: p3033_1.antistud[5], at: 0.1, flip: false, angle: 180}
   - {insert: p3033_1.stud[32], into: p54200_1.antistud[1], at: 0.1, flip: false}
   - {insert: p3033_1.stud[11], into: p3023b_3.antistud[3], at: 0.1, flip: false, angle: 180}
-  - {insert: p3033_1.stud[1], into: p15068_3.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: p3033_1.stud[1], into: brick_curved_2x2_3.antistud[2], at: 0.1, flip: false, angle: 180}
   - {insert: p3023b_1.stud[3], into: p3033_1.antistud[51], at: 0.1, flip: false, angle: 180}
   - {insert: p3033_1.stud[8], into: p60477_3.antistud[2], at: 0.1, flip: false, angle: 90}
   - {insert: p3033_1.stud[18], into: p60477_3.antistud[3], at: 0.1, flip: false, angle: 90}
   - {insert: p3033_1.stud[28], into: p60477_3.antistud[4], at: 0.1, flip: false, angle: 90}
   - {insert: p3033_1.stud[38], into: p54200_2.antistud[1], at: 0.1, flip: false}
-  - {insert: p3033_1.stud[9], into: p15068_2.antistud[1], at: 0.1, flip: false, angle: 180}
-  - {insert: p3033_1.stud[10], into: p15068_2.antistud[2], at: 0.1, flip: false, angle: 180}
-  - {insert: p3033_1.stud[20], into: p63868_1.antistud[2], at: 0.1, flip: false, angle: 180}
-  - {insert: p3033_1.stud[19], into: p63868_1.antistud[3], at: 0.1, flip: false, angle: 180}
+  - {insert: p3033_1.stud[9], into: brick_curved_2x2_2.antistud[1], at: 0.1, flip: false, angle: 180}
+  - {insert: p3033_1.stud[10], into: brick_curved_2x2_2.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: p3033_1.stud[19], into: brick_curved_2x2_2.antistud[3], at: 0.1, flip: false, angle: 180}
+  - {insert: p3033_1.stud[20], into: brick_curved_2x2_2.antistud[4], at: 0.1, flip: false, angle: 180}
   - {insert: p26599_2.stud[9], into: p3033_1.antistud[19], at: 0.1, flip: false, angle: 90}
   - {insert: p26599_2.stud[5], into: p3033_1.antistud[29], at: 0.1, flip: false, angle: 90}
   - {insert: p26599_2.stud[6], into: p3033_1.antistud[39], at: 0.1, flip: false, angle: 90}
@@ -181,8 +181,8 @@ connect:
   - {insert: p26599_2.stud[8], into: p3033_1.antistud[50], at: 0.1, flip: false, angle: 90}
   - {insert: p3033_1.stud[49], into: p63868_2.antistud[3], at: 0.1, flip: false, angle: 180}
   - {insert: p3033_1.stud[50], into: p63868_2.antistud[2], at: 0.1, flip: false, angle: 180}
-  - {insert: p3033_1.stud[59], into: p15068_1.antistud[2], at: 0.1, flip: false}
-  - {insert: p3033_1.stud[60], into: p15068_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p3033_1.stud[59], into: brick_curved_2x2_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p3033_1.stud[60], into: brick_curved_2x2_1.antistud[1], at: 0.1, flip: false}
   - {insert: p3023b_2.stud[2], into: p3033_1.antistud[59], at: 0.1, flip: false, angle: 180}
   - {insert: p3023b_2.stud[3], into: p3033_1.antistud[60], at: 0.1, flip: false, angle: 180}
   - {insert: p26599_1.stud[8], into: p3033_1.antistud[41], at: 0.1, flip: false, angle: 90}
@@ -202,18 +202,12 @@ connect:
   - {insert: p3008_1.stud[1], into: p3666_1.antistud[9], at: 0.1, flip: false, angle: 180}
   - {insert: p3022_3.stud[4], into: p3666_1.antistud[11], at: 0.1, flip: false, angle: 90}
   - {insert: p3022_3.stud[2], into: p3666_1.antistud[10], at: 0.1, flip: false, angle: 90}
-  - {insert: p3023b_3.stud[2], into: p15068_3.antistud[3], at: 0.1, flip: false}
-  - {insert: p3023b_3.stud[3], into: p15068_3.antistud[4], at: 0.1, flip: false}
   - {insert: p30036_1.stud[11], into: p3023b_3.antistud[2], at: 0.1, flip: false}
-  - {insert: p30036_1.stud[12], into: p15068_3.antistud[1], at: 0.1, flip: false}
+  - {insert: p30036_1.stud[12], into: brick_curved_2x2_3.antistud[1], at: 0.1, flip: false}
   - {insert: p3023b_1.stud[2], into: p30036_1.antistud[7], at: 0.1, flip: false}
   - {insert: p3022_1.stud[3], into: p3023b_1.antistud[2], at: 0.1, flip: false, angle: 90}
-  - {insert: p63868_1.stud[3], into: p15068_2.antistud[3], at: 0.1, flip: false}
-  - {insert: p63868_1.stud[2], into: p15068_2.antistud[4], at: 0.1, flip: false}
   - {insert: p77765_3.b, into: p26599_2.hole[2], at: 0.5, flip: true, angle: 90}
   - {insert: p77765_3.a, into: p26599_2.hole[1], at: 0.5, flip: true, angle: 90}
-  - {insert: p63868_2.stud[2], into: p15068_1.antistud[3], at: 0.1, flip: false, angle: 180}
-  - {insert: p63868_2.stud[3], into: p15068_1.antistud[4], at: 0.1, flip: false, angle: 180}
   - {insert: p3022_4.stud[1], into: p3023b_2.antistud[2], at: 0.1, flip: false, angle: 90}
   - {insert: p3022_4.stud[3], into: p3023b_2.antistud[3], at: 0.1, flip: false, angle: 90}
   - {insert: p77765_2.a, into: p26599_1.hole[2], at: 0.5, flip: false, angle: 90}
@@ -397,6 +391,7 @@ connect:
   - {insert: p10247_8.stud[2], into: p3032_3.antistud[12], at: 0.1, flip: false}
   - {insert: p10247_8.stud[5], into: p3032_3.antistud[5], at: 0.1, flip: false}
   - {insert: p10247_8.stud[3], into: p3032_3.antistud[11], at: 0.1, flip: false}
+  - {place: p63868_1, pose: {pos: [-1.916, -5.75, -4.5], rot: [-0, 90, 0]}}
   - {place: p3020_1, pose: {pos: [-0.416, -5.35, -7.5], rot: [0, -0, 0]}}
   - {place: p60478_1, pose: {pos: [-1.916, -5.75, -7.5], rot: [-0, -90, 0]}}
   - {place: p60478_2, pose: {pos: [1.084, -5.75, -7.5], rot: [-0, -90, 0]}}

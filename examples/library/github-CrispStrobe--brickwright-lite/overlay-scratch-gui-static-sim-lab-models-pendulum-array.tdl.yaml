@@ -18,10 +18,10 @@ parts:
   beam_15_3: {part: beam-15, color: orange}
   pin_friction_7: {part: pin-friction, color: black}
   pin_friction_8: {part: pin-friction, color: black}
-  p15100_1: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_with_hole_1: {part: pin-with-hole, color: dark-bluish-gray}
   pin_1: {part: pin, color: light-bluish-gray}
   beam_7_1: {part: beam-7, color: red}
-  p15100_2: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_with_hole_2: {part: pin-with-hole, color: dark-bluish-gray}
   pin_2: {part: pin, color: light-bluish-gray}
   beam_13_1: {part: beam-13, color: blue}
   beam_15_4: {part: beam-15, color: dark-bluish-gray}
@@ -53,7 +53,7 @@ parts:
   beam_15_12: {part: beam-15, color: orange}
   pin_friction_25: {part: pin-friction, color: black}
   pin_friction_26: {part: pin-friction, color: black}
-  p15100_3: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_with_hole_3: {part: pin-with-hole, color: dark-bluish-gray}
   pin_3: {part: pin, color: light-bluish-gray}
   beam_11_2: {part: beam-11, color: yellow}
 
@@ -80,16 +80,16 @@ connect:
   - {insert: pin_friction_2.a, into: p54696p01_1.hole[9], at: 0.5, flip: false, angle: 180}
   - {insert: pin_friction_17.b, into: beam_15_8.hole[3], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_18.b, into: beam_15_8.hole[1], at: 0.5, flip: true, angle: 180}
-  - {insert: p15100_1.pin, into: beam_15_2.hole[2], at: 0.5, flip: true, angle: 90}
-  - {insert: p15100_2.pin, into: beam_15_3.hole[14], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_with_hole_1.pin, into: beam_15_2.hole[2], at: 0.5, flip: true, angle: 90}
+  - {insert: pin_with_hole_2.pin, into: beam_15_3.hole[14], at: 0.5, flip: true, angle: 90}
   - {insert: pin_friction_19.a, into: beam_15_11.hole[14], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_20.a, into: beam_15_11.hole[12], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_1.b, into: beam_11_1.hole[7], at: 0.5, flip: true, angle: 270}
   - {insert: pin_friction_2.b, into: beam_11_1.hole[5], at: 0.5, flip: true, angle: 270}
   - {insert: pin_friction_17.a, into: beam_15_9.hole[14], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_18.a, into: beam_15_9.hole[12], at: 0.5, flip: true, angle: 180}
-  - {insert: pin_1.a, into: p15100_1.hole[1], at: 0.5, flip: true}
-  - {insert: pin_2.a, into: p15100_2.hole[1], at: 0.5, flip: true}
+  - {insert: pin_1.a, into: pin_with_hole_1.hole[1], at: 0.5, flip: true}
+  - {insert: pin_2.a, into: pin_with_hole_2.hole[1], at: 0.5, flip: true}
   - {insert: pin_friction_22.b, into: beam_15_11.hole[2], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_24.b, into: beam_15_11.hole[4], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_3.a, into: beam_11_1.hole[3], at: 0.5, flip: true, angle: 270}
@@ -116,12 +116,12 @@ connect:
   - {insert: pin_friction_10.b, into: beam_15_4.hole[15], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_11.b, into: beam_15_5.hole[5], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_12.b, into: beam_15_5.hole[15], at: 0.5, flip: true, angle: 180}
-  - {insert: p15100_3.pin, into: beam_15_12.hole[1], at: 0.5, flip: true, angle: 270}
+  - {insert: pin_with_hole_3.pin, into: beam_15_12.hole[1], at: 0.5, flip: true, angle: 270}
   - {insert: pin_friction_13.a, into: beam_15_4.hole[2], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_15.a, into: beam_15_4.hole[14], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_14.a, into: beam_15_5.hole[2], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_16.a, into: beam_15_5.hole[14], at: 0.5, flip: true, angle: 180}
-  - {insert: pin_3.a, into: p15100_3.hole[1], at: 0.5, flip: true}
+  - {insert: pin_3.a, into: pin_with_hole_3.hole[1], at: 0.5, flip: true}
   - {insert: pin_friction_13.b, into: beam_15_6.hole[5], at: 0.5, flip: true, angle: 270}
   - {insert: pin_friction_15.b, into: beam_15_7.hole[5], at: 0.5, flip: true, angle: 270}
   - {insert: pin_friction_14.b, into: beam_15_6.hole[11], at: 0.5, flip: true, angle: 270}

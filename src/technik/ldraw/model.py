@@ -94,6 +94,8 @@ def load_text(
                 )
             instances.append(Instance(geo_name, color, m, step or 0, path))
         for ref in f.refs:
+            if normalize(ref.name) in resolver.skip:
+                continue
             kind = resolver.kind(ref.name)
             if kind is None:
                 resolver.missing.add(ref.name)

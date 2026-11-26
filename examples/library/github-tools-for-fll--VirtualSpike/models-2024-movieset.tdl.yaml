@@ -85,7 +85,7 @@ parts:
   p6141_1: {part: ldraw:6141, color: black}
   p572a_1: {part: ldraw:572a, color: black}
   p572a_2: {part: ldraw:572a, color: black}
-  p_flexiblesubmodel_rope_copy_8_geom_1: {part: ldraw:__flexiblesubmodel_rope copy 8#geom, color: black}
+  p_flexiblesubmodel_rope_co_1: {part: ldraw:__flexiblesubmodel_rope co, color: black}
   p3021_1: {part: ldraw:3021, color: black}
   p3700_1: {part: ldraw:3700, color: black}
   p48171_1: {part: ldraw:48171, color: black}
@@ -210,7 +210,7 @@ connect:
   - {place: beam_1_1, pose: {pos: [-1.021, -5.296, 0], rot: [0, -0, 0]}}
   - {place: p64681_1, pose: {pos: [-2.021, -6.296, 0], rot: [-90, -0, 180]}}
   - {place: p572a_2, pose: {pos: [-7, -1.196, 0], rot: [0, -0, 0]}}
-  - {place: p_flexiblesubmodel_rope_copy_8_geom_1, pose: {pos: [-27.5, -0.4, 0.5], rot: [0, -0, 0]}}
+  - {place: p_flexiblesubmodel_rope_co_1, pose: {pos: [-27.5, -0.4, 0.5], rot: [0, -0, 0]}}
   - {place: p4740_1, pose: {pos: [-45, -1.5, 0], rot: [0, -0, -90]}}
   - {place: beam_3x3_block_2, pose: {pos: [-40.5, 0.75, -0], rot: [-0, -90, 0]}}
   - {place: pin_friction_17, pose: {pos: [-39.5, 0.75, -1.5], rot: [-0, -90, 0]}}

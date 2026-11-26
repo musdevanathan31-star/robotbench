@@ -17,6 +17,12 @@ The instruction PDFs, plus a few `.zip`, `.lxf` and `.mpd` files listed alongsid
 | `survey-books.yaml` | 30 | Books and free guides: Isogawa's 10 idea books, Kmiec's Technic Builder's Guide, the Valk and Benedettelli MINDSTORMS books, two Packt SPIKE Prime and Robot Inventor books, and free material from Sariel, PrimeLessons and Pybricks. The No Starch titles sell as DRM-free PDFs for $14.99 to $27.99. None comes with LDraw or Studio files. |
 | `survey-digital-models.yaml` | 65 | LDraw, Studio and Mecabricks files from the LDraw OMR, BrickHub, Bricksafe, GitHub, Rebrickable and Mecabricks. 38 are LDraw files, and 38 are free with a direct URL. |
 
+## Imported models
+
+The downloaded LDraw files were imported on November 25, 2026 into one folder per source under `examples/library/`. Each Studio `.io` file holds an LDraw copy of its model as `model.ldr`. Those copies were extracted to `refs/library-io/` and imported with a `studio-` prefix. [INDEX.md](INDEX.md) lists all 439 distinct models with their part counts, the share of parts joined by connectors, and the error count. 237 of them import with no errors and at least 70% of their parts connected. `import-report.json` holds the raw numbers, and five CrispStrobe files that took longer than 5 minutes each are listed there as failures.
+
+To re-run the import after a change to the importer or the catalog, run `uv run python scripts/import_library.py examples/library refs/library refs/library-io`. It runs each file in its own process with a 5-minute limit. `scripts/fetch_library_models.py` and `scripts/fetch_library_pdfs.py` download the source files again.
+
 ## Two ways in
 
 LDraw files (`.ldr`, `.mpd`) go straight through `technik import`, which writes TDL by matching connectors. The import turns parts it can't connect into `place` statements, so each imported model needs a check with `technik validate` and `technik describe` before you trust its mechanism report.

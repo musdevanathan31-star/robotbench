@@ -13,7 +13,7 @@ parts:
   brick_2x2_5: {part: brick-2x2, color: light-bluish-gray}
   brick_2x2_6: {part: brick-2x2, color: light-bluish-gray}
   brick_2x2_round_1: {part: brick-2x2-round, color: dark-bluish-gray}
-  p3001_1: {part: ldraw:3001, color: white}
+  brick_2x4_1: {part: brick-2x4, color: white}
   p3010_1: {part: ldraw:3010, color: white}
   p3065_1: {part: ldraw:3065, color: trans-light-blue}
   p3005_1: {part: ldraw:3005, color: white}
@@ -77,10 +77,10 @@ connect:
   - {insert: brick_2x2_2.stud[2], into: brick_2x2_4.antistud[2], at: 0.1, flip: false}
   - {insert: brick_2x2_2.stud[3], into: brick_2x2_4.antistud[3], at: 0.1, flip: false}
   - {insert: brick_2x2_2.stud[4], into: brick_2x2_4.antistud[4], at: 0.1, flip: false}
-  - {insert: brick_2x2_round_1.stud[1], into: p3001_1.antistud[2], at: 0.1, flip: false}
-  - {insert: brick_2x2_round_1.stud[2], into: p3001_1.antistud[3], at: 0.1, flip: false}
-  - {insert: brick_2x2_round_1.stud[3], into: p3001_1.antistud[6], at: 0.1, flip: false}
-  - {insert: brick_2x2_round_1.stud[4], into: p3001_1.antistud[7], at: 0.1, flip: false}
+  - {insert: brick_2x2_round_1.stud[1], into: brick_2x4_1.antistud[2], at: 0.1, flip: false}
+  - {insert: brick_2x2_round_1.stud[2], into: brick_2x4_1.antistud[3], at: 0.1, flip: false}
+  - {insert: brick_2x2_round_1.stud[3], into: brick_2x4_1.antistud[6], at: 0.1, flip: false}
+  - {insert: brick_2x2_round_1.stud[4], into: brick_2x4_1.antistud[7], at: 0.1, flip: false}
   - {insert: p3795_1.stud[5], into: brick_2x2_1.antistud[4], at: 0.1, flip: false}
   - {insert: p3795_1.stud[6], into: brick_2x2_1.antistud[3], at: 0.1, flip: false}
   - {insert: p3795_1.stud[11], into: brick_2x2_1.antistud[2], at: 0.1, flip: false}
@@ -89,14 +89,14 @@ connect:
   - {insert: p3795_1.stud[2], into: brick_2x2_2.antistud[3], at: 0.1, flip: false}
   - {insert: p3795_1.stud[7], into: brick_2x2_2.antistud[2], at: 0.1, flip: false}
   - {insert: p3795_1.stud[8], into: brick_2x2_2.antistud[1], at: 0.1, flip: false}
-  - {insert: p3001_1.stud[1], into: p3010_1.antistud[4], at: 0.1, flip: false}
-  - {insert: p3001_1.stud[2], into: p3010_1.antistud[3], at: 0.1, flip: false}
-  - {insert: p3001_1.stud[3], into: p3010_1.antistud[2], at: 0.1, flip: false}
-  - {insert: p3001_1.stud[4], into: p3010_1.antistud[1], at: 0.1, flip: false}
-  - {insert: p3001_1.stud[5], into: p3005_2.antistud[1], at: 0.1, flip: false}
-  - {insert: p3001_1.stud[6], into: p3065_1.antistud[2], at: 0.1, flip: false}
-  - {insert: p3001_1.stud[7], into: p3065_1.antistud[1], at: 0.1, flip: false}
-  - {insert: p3001_1.stud[8], into: p3005_1.antistud[1], at: 0.1, flip: false}
+  - {insert: brick_2x4_1.stud[1], into: p3010_1.antistud[4], at: 0.1, flip: false}
+  - {insert: brick_2x4_1.stud[2], into: p3010_1.antistud[3], at: 0.1, flip: false}
+  - {insert: brick_2x4_1.stud[3], into: p3010_1.antistud[2], at: 0.1, flip: false}
+  - {insert: brick_2x4_1.stud[4], into: p3010_1.antistud[1], at: 0.1, flip: false}
+  - {insert: brick_2x4_1.stud[5], into: p3005_2.antistud[1], at: 0.1, flip: false}
+  - {insert: brick_2x4_1.stud[6], into: p3065_1.antistud[2], at: 0.1, flip: false}
+  - {insert: brick_2x4_1.stud[7], into: p3065_1.antistud[1], at: 0.1, flip: false}
+  - {insert: brick_2x4_1.stud[8], into: p3005_1.antistud[1], at: 0.1, flip: false}
   - {insert: p3010_1.stud[1], into: p3020_1.antistud[4], at: 0.1, flip: false}
   - {insert: p3010_1.stud[2], into: p3020_1.antistud[3], at: 0.1, flip: false}
   - {insert: p3010_1.stud[3], into: p3020_1.antistud[2], at: 0.1, flip: false}

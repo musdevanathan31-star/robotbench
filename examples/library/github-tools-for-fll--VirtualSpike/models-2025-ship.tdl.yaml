@@ -73,7 +73,7 @@ parts:
   panel_3x11_2: {part: panel-3x11, color: white}
   axle_pin_friction_2: {part: axle-pin-friction, color: blue}
   p2387_1: {part: ldraw:2387, color: light-bluish-gray}
-  p15100_1: {part: ldraw:15100, color: black}
+  pin_with_hole_1: {part: pin-with-hole, color: black}
   beam_3_3: {part: beam-3, color: black}
   pin_friction_17: {part: pin-friction, color: black}
   pin_friction_18: {part: pin-friction, color: black}
@@ -268,7 +268,7 @@ connect:
   - {insert: pin_friction_19.b, into: p2391_1.hole[3], at: 0.5, flip: true}
   - {insert: pin_3_friction_16.b, into: p2391_1.hole[2], at: 0.5, flip: true}
   - {insert: pin_3_friction_15.b, into: p2391_1.hole[4], at: 0.5, flip: true}
-  - {insert: p15100_1.pin, into: beam_3_3.hole[2], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_with_hole_1.pin, into: beam_3_3.hole[2], at: 0.5, flip: false, angle: 90}
   - {insert: p89678_2.pin, into: p2438_1.hole[3], at: 0.5, flip: true, angle: 90}
   - {insert: pin_3_friction_14.a, into: p2438_1.hole[1], at: 0.5, flip: false, angle: 180}
   - {insert: pin_3_friction_13.a, into: p2438_1.hole[2], at: 0.5, flip: false, angle: 180}
@@ -291,7 +291,7 @@ connect:
   - {insert: pin_3_friction_23.b, into: beam_9_4.hole[1], at: 0.5, flip: true, angle: 269.36}
   - {insert: pin_friction_6.b, into: beam_11_1.hole[7], at: 0.5, flip: false, angle: 269.999}
   - {insert: pin_friction_5.b, into: beam_11_1.hole[5], at: 0.5, flip: false, angle: 269.999}
-  - {insert: pin_friction_19.a, into: p15100_1.hole[1], at: 0.5, flip: false}
+  - {insert: pin_friction_19.a, into: pin_with_hole_1.hole[1], at: 0.5, flip: false}
   - {insert: pin_3_friction_16.a, into: beam_5_3.hole[3], at: 0.5, flip: true, angle: 180}
   - {insert: pin_3_friction_16.c, into: beam_5_4.hole[3], at: 0.5, flip: true, angle: 180}
   - {insert: pin_3_friction_15.c, into: beam_5_4.hole[1], at: 0.5, flip: true, angle: 180}

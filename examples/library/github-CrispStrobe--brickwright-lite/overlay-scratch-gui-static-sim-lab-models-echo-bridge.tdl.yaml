@@ -3,11 +3,11 @@ name: echo-bridge
 
 parts:
   p3703_1: {part: ldraw:3703, color: black}
-  p32557_1: {part: ldraw:32557, color: dark-bluish-gray}
+  cross_block_2x3_1: {part: cross-block-2x3, color: dark-bluish-gray}
   pin_friction_1: {part: pin-friction, color: black}
   pin_friction_2: {part: pin-friction, color: black}
   p3703_2: {part: ldraw:3703, color: black}
-  p32557_2: {part: ldraw:32557, color: dark-bluish-gray}
+  cross_block_2x3_2: {part: cross-block-2x3, color: dark-bluish-gray}
   pin_friction_3: {part: pin-friction, color: black}
   pin_friction_4: {part: pin-friction, color: black}
   beam_11_1: {part: beam-11, color: black}
@@ -126,16 +126,16 @@ connect:
   - {insert: pin_friction_6.b, into: beam_15_1.hole[12], at: 0.5, flip: true}
   - {insert: pin_friction_7.b, into: beam_15_1.hole[14], at: 0.5, flip: true}
   - {insert: pin_friction_8.b, into: beam_15_1.hole[15], at: 0.5, flip: true}
-  - {insert: pin_friction_9.b, into: p32557_1.hole[1], at: 0.5, flip: true}
-  - {insert: pin_friction_10.b, into: p32557_1.hole[2], at: 0.5, flip: true}
+  - {insert: pin_friction_9.b, into: cross_block_2x3_1.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_10.b, into: cross_block_2x3_1.hole[2], at: 0.5, flip: true}
   - {insert: pin_friction_25.b, into: beam_11_3.hole[1], at: 0.5, flip: true, angle: 270}
   - {insert: pin_friction_27.b, into: beam_11_5.hole[1], at: 0.5, flip: true, angle: 270}
   - {insert: pin_3_friction_1.a, into: beam_15_1.hole[1], at: 0.5, flip: true}
   - {insert: pin_3_friction_2.a, into: beam_15_1.hole[2], at: 0.5, flip: true}
   - {insert: pin_3_friction_3.a, into: beam_15_1.hole[4], at: 0.5, flip: true}
   - {insert: pin_friction_31.a, into: beam_15_1.hole[8], at: 0.5, flip: true}
-  - {insert: pin_friction_1.b, into: p32557_1.hole[3], at: 0.5, flip: false, angle: 90}
-  - {insert: pin_friction_2.b, into: p32557_1.hole[4], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_friction_1.b, into: cross_block_2x3_1.hole[3], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_friction_2.b, into: cross_block_2x3_1.hole[4], at: 0.5, flip: false, angle: 90}
   - {insert: pin_3_friction_7.b, into: beam_11_3.hole[10], at: 0.5, flip: true, angle: 270}
   - {insert: pin_3_friction_9.b, into: beam_11_5.hole[10], at: 0.5, flip: true, angle: 270}
   - {insert: pin_3_friction_1.b, into: beam_15_3.hole[5], at: 0.5, flip: true, angle: 270}
@@ -206,8 +206,8 @@ connect:
   - {insert: pin_friction_12.b, into: beam_15_2.hole[12], at: 0.5, flip: true}
   - {insert: pin_friction_13.b, into: beam_15_2.hole[14], at: 0.5, flip: true}
   - {insert: pin_friction_14.b, into: beam_15_2.hole[15], at: 0.5, flip: true}
-  - {insert: pin_friction_15.b, into: p32557_2.hole[1], at: 0.5, flip: true}
-  - {insert: pin_friction_16.b, into: p32557_2.hole[2], at: 0.5, flip: true}
+  - {insert: pin_friction_15.b, into: cross_block_2x3_2.hole[1], at: 0.5, flip: true}
+  - {insert: pin_friction_16.b, into: cross_block_2x3_2.hole[2], at: 0.5, flip: true}
   - {insert: pin_3_friction_5.a, into: beam_15_2.hole[2], at: 0.5, flip: true}
   - {insert: pin_3_friction_6.a, into: beam_15_2.hole[4], at: 0.5, flip: true}
   - {insert: pin_3_friction_5.c, into: beam_L_3x5_2.hole[4], at: 0.5, flip: true, angle: 180}
@@ -218,8 +218,8 @@ connect:
   - {insert: axle_pin_friction_2.pin, into: beam_15_5.hole[3], at: 0.5, flip: true, angle: 90}
   - {insert: pin_friction_45.a, into: beam_15_5.hole[14], at: 0.5, flip: true}
   - {insert: axle_5_1.axle, into: beam_15_5.hole[15], at: 1.5, flip: true, angle: 90}
-  - {insert: pin_friction_3.a, into: p32557_2.hole[3], at: 0.5, flip: false, angle: 90}
-  - {insert: pin_friction_4.a, into: p32557_2.hole[4], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_friction_3.a, into: cross_block_2x3_2.hole[3], at: 0.5, flip: false, angle: 90}
+  - {insert: pin_friction_4.a, into: cross_block_2x3_2.hole[4], at: 0.5, flip: false, angle: 90}
   - {insert: pin_3_friction_5.b, into: beam_3_2.hole[1], at: 0.5, flip: true}
   - {insert: pin_3_friction_6.b, into: beam_3_2.hole[3], at: 0.5, flip: true}
   - {insert: pin_friction_35.b, into: beam_5_3.hole[2], at: 0.5, flip: true, angle: 270}

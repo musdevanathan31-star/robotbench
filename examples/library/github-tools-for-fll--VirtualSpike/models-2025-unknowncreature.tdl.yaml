@@ -109,7 +109,7 @@ parts:
   angle_connector_2_1: {part: angle-connector-2, color: white}
   axle_8_1: {part: axle-8, color: black}
   beam_15_9: {part: beam-15, color: white}
-  p15100_1: {part: ldraw:15100, color: light-gray}
+  pin_with_hole_1: {part: pin-with-hole, color: light-gray}
   axle_pin_3: {part: axle-pin, color: tan}
   plate_2x2_round_axle_5: {part: plate-2x2-round-axle, color: white}
   plate_2x2_round_axle_6: {part: plate-2x2-round-axle, color: white}
@@ -257,7 +257,7 @@ connect:
   - {insert: plate_2x2_round_axle_1.stud[3], into: plate_2x2_round_axle_2.antistud[3], at: 0.1, flip: false}
   - {insert: plate_2x2_round_axle_1.stud[1], into: plate_2x2_round_axle_2.antistud[1], at: 0.1, flip: false}
   - {insert: plate_2x2_round_axle_1.stud[2], into: plate_2x2_round_axle_2.antistud[2], at: 0.1, flip: false}
-  - {insert: p15100_1.pin, into: beam_15_9.hole[1], at: 0.5, flip: true, angle: 0.5}
+  - {insert: pin_with_hole_1.pin, into: beam_15_9.hole[1], at: 0.5, flip: true, angle: 0.5}
   - {insert: axle_pin_3.pin, into: beam_15_9.hole[14], at: 0.5, flip: true, angle: 270}
   - {insert: p89678_6.pin, into: beam_15_9.hole[9], at: 0.5, flip: false, angle: 90}
   - {insert: pin_3_friction_18.a, into: beam_15_5.hole[15], at: 0.5, flip: false, angle: 90}

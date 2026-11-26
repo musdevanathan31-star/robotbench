@@ -90,7 +90,7 @@ parts:
   pin_3_friction_1: {part: pin-3-friction, color: blue}
   beam_1_1: {part: beam-1, color: light-bluish-gray}
   p50304_2: {part: ldraw:50304, color: dark-bluish-gray}
-  p3034_1: {part: ldraw:3034, color: dark-bluish-gray}
+  plate_2x8_1: {part: plate-2x8, color: dark-bluish-gray}
   p3035_1: {part: ldraw:3035, color: dark-bluish-gray}
   p3035_2: {part: ldraw:3035, color: dark-bluish-gray}
   p3022_3: {part: ldraw:3022, color: medium-azure}
@@ -182,8 +182,8 @@ parts:
   beam_11_9: {part: beam-11, color: reddish-brown}
   pin_2: {part: pin, color: light-bluish-gray}
   pin_3: {part: pin, color: light-bluish-gray}
-  p15100_1: {part: ldraw:15100, color: dark-bluish-gray}
-  p15100_2: {part: ldraw:15100, color: dark-bluish-gray}
+  pin_with_hole_1: {part: pin-with-hole, color: dark-bluish-gray}
+  pin_with_hole_2: {part: pin-with-hole, color: dark-bluish-gray}
   pin_friction_37: {part: pin-friction, color: black}
   pin_friction_38: {part: pin-friction, color: black}
   p11947_1: {part: ldraw:11947, color: light-bluish-gray}
@@ -203,7 +203,7 @@ parts:
   pin_friction_41: {part: pin-friction, color: black}
   pin_friction_42: {part: pin-friction, color: black}
   p11947_2: {part: ldraw:11947, color: light-bluish-gray}
-  p3034_2: {part: ldraw:3034, color: light-bluish-gray}
+  plate_2x8_2: {part: plate-2x8, color: light-bluish-gray}
   p3037_1: {part: ldraw:3037, color: light-bluish-gray}
   p3622_1: {part: ldraw:3622, color: light-bluish-gray}
   p87087_1: {part: ldraw:87087, color: light-bluish-gray}
@@ -474,7 +474,7 @@ connect:
   - {place: pin_3_friction_1, pose: {pos: [-5.982, -8.436, 5], rot: [-53, -90, 0]}}
   - {place: beam_1_1, pose: {pos: [-5.982, -8.436, 5], rot: [90, -0, -53]}}
   - {place: p50304_2, pose: {pos: [-5.798, -10.176, -0.5], rot: [180, -0, 127]}}
-  - {place: p3034_1, pose: {pos: [-7.302, -8.179, -0.5], rot: [53, 90, 0]}}
+  - {place: plate_2x8_1, pose: {pos: [-7.302, -8.179, -0.5], rot: [53, 90, 0]}}
   - {place: p3035_1, pose: {pos: [-9.108, -5.783, -0.5], rot: [-53, -90, 0]}}
   - {place: p3035_2, pose: {pos: [-11.515, -2.589, -0.5], rot: [-53, -90, 0]}}
   - {place: p3022_3, pose: {pos: [-6.381, -8.737, 1.5], rot: [0, -0, -53]}}
@@ -566,8 +566,8 @@ connect:
   - {place: beam_11_9, pose: {pos: [6.477, -6.423, 6], rot: [90, -0, 174]}}
   - {place: pin_2, pose: {pos: [7, -1.45, 5.5], rot: [90, -90, 0]}}
   - {place: pin_3, pose: {pos: [7, -1.45, -5.5], rot: [90, -90, 0]}}
-  - {place: p15100_1, pose: {pos: [7, -1.45, -5], rot: [90, -0, 90]}}
-  - {place: p15100_2, pose: {pos: [7, -1.45, 5], rot: [90, -0, 90]}}
+  - {place: pin_with_hole_1, pose: {pos: [7, -1.45, -5], rot: [90, -0, 90]}}
+  - {place: pin_with_hole_2, pose: {pos: [7, -1.45, 5], rot: [90, -0, 90]}}
   - {place: pin_friction_37, pose: {pos: [6.686, -4.433, 5.5], rot: [84, -90, 0]}}
   - {place: pin_friction_38, pose: {pos: [6.582, -5.428, 5.5], rot: [84, -90, 0]}}
   - {place: p11947_1, pose: {pos: [6.895, -2.444, 5], rot: [90, -0, -6]}}
@@ -587,7 +587,7 @@ connect:
   - {place: pin_friction_41, pose: {pos: [7, -2.95, -2], rot: [90, -0, 90]}}
   - {place: pin_friction_42, pose: {pos: [7, -2.95, -3], rot: [90, -0, 90]}}
   - {place: p11947_2, pose: {pos: [7, -3.45, -5], rot: [0, -0, 0]}}
-  - {place: p3034_2, pose: {pos: [7.9, -0.95, -1], rot: [-90, 90, 0]}}
+  - {place: plate_2x8_2, pose: {pos: [7.9, -0.95, -1], rot: [-90, 90, 0]}}
   - {place: p3037_1, pose: {pos: [9.1, -0.45, -3], rot: [-90, 90, 0]}}
   - {place: p3622_1, pose: {pos: [9.1, -0.45, 0.5], rot: [-90, 90, 0]}}
   - {place: p87087_1, pose: {pos: [9.1, -0.45, 2.5], rot: [180, -0, -90]}}

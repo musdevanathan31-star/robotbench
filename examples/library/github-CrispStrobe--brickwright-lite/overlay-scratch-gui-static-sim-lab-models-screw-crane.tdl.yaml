@@ -20,10 +20,10 @@ parts:
   beam_5_1: {part: beam-5, color: dark-bluish-gray}
   pin_3_friction_3: {part: pin-3-friction, color: black}
   pin_3_friction_4: {part: pin-3-friction, color: black}
-  p15100_1: {part: ldraw:15100, color: light-bluish-gray}
+  pin_with_hole_1: {part: pin-with-hole, color: light-bluish-gray}
   pin_3_friction_5: {part: pin-3-friction, color: black}
   beam_9_1: {part: beam-9, color: dark-bluish-gray}
-  p15100_2: {part: ldraw:15100, color: light-bluish-gray}
+  pin_with_hole_2: {part: pin-with-hole, color: light-bluish-gray}
   pin_3_friction_6: {part: pin-3-friction, color: black}
   beam_9_2: {part: beam-9, color: light-bluish-gray}
   beam_15_1: {part: beam-15, color: dark-bluish-gray}
@@ -76,10 +76,10 @@ connect:
   - {place: beam_5_1, pose: {pos: [0, -6.5, 7], rot: [90, -0, 90]}}
   - {place: pin_3_friction_3, pose: {pos: [1, -6.5, 6], rot: [-0, -90, 0]}}
   - {place: pin_3_friction_4, pose: {pos: [-1, -6.5, 6], rot: [-0, -90, 0]}}
-  - {place: p15100_1, pose: {pos: [3, -6.5, 3], rot: [90, -0, 0]}}
+  - {place: pin_with_hole_1, pose: {pos: [3, -6.5, 3], rot: [90, -0, 0]}}
   - {place: pin_3_friction_5, pose: {pos: [3, -6.5, 4], rot: [-0, -90, 0]}}
   - {place: beam_9_1, pose: {pos: [4, -9.5, 3], rot: [-90, -90, 0]}}
-  - {place: p15100_2, pose: {pos: [-3, -6.5, 3], rot: [90, -0, 180]}}
+  - {place: pin_with_hole_2, pose: {pos: [-3, -6.5, 3], rot: [90, -0, 180]}}
   - {place: pin_3_friction_6, pose: {pos: [-3, -6.5, 4], rot: [-0, -90, 0]}}
   - {place: beam_9_2, pose: {pos: [-4, -9.5, 3], rot: [-90, -90, 0]}}
   - {place: beam_15_1, pose: {pos: [2.5, -14.46, -3.72], rot: [180, 16.2602, 90]}}

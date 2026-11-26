@@ -35,7 +35,8 @@ def test_loose_geometry_becomes_a_part(minilib):
 
 
 @pytest.mark.library
-@pytest.mark.parametrize("name,count", [("42037-1.mpd", 498), ("42075-1.mpd", 717)])
+# 42075 embeds its rope as a 200-segment file with no header; it loads as one part.
+@pytest.mark.parametrize("name,count", [("42037-1.mpd", 498), ("42075-1.mpd", 518)])
 def test_omr_models_load(ldraw, name, count):
     t = time.perf_counter()
     m = ldmodel.load(DATA / "omr" / name, library=ldraw)
