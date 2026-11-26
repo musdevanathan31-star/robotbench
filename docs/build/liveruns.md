@@ -94,6 +94,8 @@ These changes are outside the three modules.
 | `start_get` | `robot` | Answered with `start_pose`. With `robot: true` the server also loads the robot and sends `robot_info` |
 | `start_set` | `start` `{x, y, heading}`, `mat` | Sets the start position (mm and degrees) and the mat |
 | `start_line` | | Puts the color sensor on the line oval |
+| `start_move` | `to` `{x, y, heading}` | A drag step on the environment mat, in mat mm. The robot moves from its start toward `to` and stops where it first touches a wall or a mission model (`studio.placement.clear_along`). Answered with `start_pose` and `drag: true` |
+| `start_push_wall` | | Turns the robot to the nearest 90 degrees and slides it against the nearest wall. Answered with `start_pose` |
 | `positions_list` | | Answered with `positions` |
 | `position_pick` | `name` | Moves the start to a named start position from `positions.yaml`, sets the mat to `field` and saves the name as `last.start_position` in `project.yaml`. Answered with `start_pose` |
 | `run_start` | `name`, `kind`, `text` or `workspace`, `settings`, `start` | Starts a run. `settings` is `{physics, seconds, mat, random_changes, speed}`, and `speed` 0 is "As fast as possible" |
@@ -117,7 +119,7 @@ These changes are outside the three modules.
 | `program_saved` | `name`, `id`, `check` | |
 | `program_python` | `text` | The Python version of a block program |
 | `program_error` | `message` | Shown over the field view |
-| `start_pose` | `start`, `mat`, `position`, `ref`, `mat_pose` | `position` is the named start position the robot is at, or null. With an environment, `ref` is `{point, forward}`, the robot's start point (midway between the drive wheels, mm) and forward heading as placed, and `mat_pose` is the start as that point and heading in mat mm |
+| `start_pose` | `start`, `mat`, `position`, `ref`, `mat_pose` | `position` is the named start position the robot is at, or null. With an environment, `ref` is `{point, forward}`, the robot's start point (midway between the drive wheels, mm) and forward heading as placed, and `mat_pose` is the start as that point and heading in mat mm. `blocked` lists a message for each wall or mission model the robot or its attachment is inside at this start, such as "The robot is inside the south wall. Move it 12 mm away." While it isn't empty the page disables Run and `run_start` is answered with `run_refused` |
 | `positions` | `positions`, `position` | The rows of `positions.yaml` |
 | `robot_info` | `devices`, `floor_y`, `problems` | `devices` maps a port to `{name, id}` |
 | `run_preparing` | `run` | The server is building the world |
