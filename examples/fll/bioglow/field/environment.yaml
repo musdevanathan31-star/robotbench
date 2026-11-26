@@ -1,6 +1,10 @@
+# The first version of the BIOGLOW field. The maintained one is
+# examples/environments/bioglow-2026/environment.yaml, which make_field.py reads. This file and
+# models/ stay only while src/technik/studio/project.py (BIOGLOW_FIELD), studio/field.py and
+# physics/field_env.py read this folder, and go away once they read the environment folder.
+#
 # FIRST LEGO League Challenge BIOGLOW 2026-27 robot game field, in the environment format of
-# docs/virtual-environment.md (FLL environments). make_field.py turns it into field.tdl.yaml and
-# field-top.png.
+# docs/virtual-environment.md (FLL environments).
 #
 # Mat frame: millimeters, origin at the mat's south-west corner (the corner inside the red launch
 # area), x east along the south wall, y north, z up. The mat surface is z = 0.
