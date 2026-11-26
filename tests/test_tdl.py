@@ -389,3 +389,33 @@ connect:
     )
     assert "E302" not in codes(a)
     assert not [d for d in a.diagnostics if d.severity == "error"]
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_subassembly_order_doesnt_depend_on_string_hashing():
+    """A unit's parts are placed in the file's order. When they came from a set, the
+    finished Break Dance model closed its loops under some PYTHONHASHSEED values and not
+    others."""
+    import os
+    import subprocess
+    import sys
+
+    path = EXAMPLES / "spike" / "lessons" / "break-dance" / "break-dance.tdl.yaml"
+    script = (
+        "import sys\nfrom technik.tdl.assemble import load\n"
+        "a = load(sys.argv[1])\n"
+        "print(sum(d.code == 'E401' for d in a.diagnostics))\n"
+    )
+    counts = []
+    for seed in ("0", "3"):
+        env = dict(os.environ, PYTHONHASHSEED=seed, TECHNIK_NO_CACHE="1")
+        out = subprocess.run(
+            [sys.executable, "-c", script, str(path)],
+            capture_output=True,
+            text=True,
+            env=env,
+            check=True,
+        )
+        counts.append(int(out.stdout.strip().splitlines()[-1]))
+    assert counts == [0, 0]

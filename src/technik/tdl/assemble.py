@@ -984,7 +984,10 @@ class Placer:
             p: a for p, a in units.items() if not any(q != p and p.startswith(q) for q in units)
         }
         for prefix, anchor in outer.items():
-            members = {i for i in inst if i.startswith(prefix)}
+            # A list in the file's order, not a set: the unit's placement order follows it, and
+            # a set's order changes with Python's string hashing from one run to the next.
+            order = [i for i in inst if i.startswith(prefix)]
+            members = dict.fromkeys(order)
             if anchor not in members:
                 continue
             # Build the unit as it validates alone: every part keeps the 'place' its own file

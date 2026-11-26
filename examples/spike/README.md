@@ -28,7 +28,7 @@ means the overall layout is right but many hole choices are estimates.
 | Game Module | competition/game-module | Close | 0 | Top panel tilts about 37 degrees; two L-beam arms point back |
 | Automate It | lessons/automate-it | Incomplete | 0 | Book 2 stops at step 24 of 58; no full model |
 | Brain Game | lessons/brain-game | Close | 0 | Book 2 deck sits 10 studs up, not 7; motor position and eyes are estimates; tires left out |
-| Break Dance | lessons/break-dance | Close | 3 (E401) | Books 1 and 2 close. In the finished model one loop doesn't close, even with 16,602 solver evaluations. Leg link placed by pose; left arm hangs on one pin |
+| Break Dance | lessons/break-dance | Close | 0 | Leg link placed by pose; left arm hangs on one pin |
 | Broken | lessons/broken | Close | 2 overlaps | Base L-beam hits the side arm block; rubber band not modeled |
 | Coach | lessons/coach | Close | 0 | Eye tiles not modeled; eyebrow angles approximate |
 | Design for Someone | lessons/design-for-someone | Matches | 0 | None known |
