@@ -189,3 +189,5 @@ connect:
   - {insert: p42924_2.c, into: p32524_2.hole[7], at: 0.5, flip: false, angle: 90}
   - {insert: p3705_1.axle, into: p32524_1.hole[1], at: 2.5, flip: true, angle: 189.133}
   - {insert: p3705_1.axle, into: p32524_2.hole[1], at: 0.5, flip: true, angle: 189.133}
+  # The root arm's hinge: the 4L axle also runs through the tree's top hole (instructions step 33).
+  - {insert: p3705_1.axle, into: p32271_2.hole[9], at: 1.5, flip: true}

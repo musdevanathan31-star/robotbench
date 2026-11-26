@@ -82,6 +82,7 @@ def test_bioglow_untouched_field_scores_the_start(bioglow):
     assert st.joints == {
         "m01-stand.lidar-map": 0.0,
         "m03.flag": 0.0,
+        "m05.root": 0.0,
         "m12.cane": 0.0,
         "m15.canopy": 0.0,
         "m15.hatch": 0.0,
