@@ -200,3 +200,29 @@ Branch `gaps/merged`. The word sweep over every string a student sees.
 ### Physics problems seen (not fixed here)
 
 - "Launch 3 started outside the launch area" for M09 ramps comes from the one box around the whole robot (`FieldWorld.robot_boxes()[0]`), as the placement section says.
+## final
+
+Branch `gaps/merged`. The second walk-through of the first walk-through's flows, on port 8798 at 1366x650 and 1093x520. Screenshots are in the session's `gaps-shots/final` folder, one per step.
+
+### Done
+
+- Build opens the attachment of the Program tab's start position, from any tab, once per attachment. Before this, the student had to pick it in the file list (2 clicks).
+- The Program tab saves its camera before the Build tab frames its model. Try it on the field showed a close-up of the wall and the FLL logo at 1366 and 1093 before this.
+- After a run the placement bar stays above the timeline ("The run started 5 cm from the bottom wall, ..."), and Move robot resets the run and opens the top view in one click. Before this, Move robot was hidden until Reset.
+- The score box hides while the robot is being placed, so it doesn't cover the launch area in the top view.
+- "Pick a start and press Run. Click Build to change the attachment, or Move robot to move the robot." shows under "No score yet" until the first run, with "Show me the steps". Help starts with "Trying a mission", six steps for the loop.
+- An attachment part lower than the wheels: the Build Checks list says "Beam 9 hangs 4 cm below the wheels." and marks the part, and the Program tab's placement bar says "The attachment hangs 4 cm below the wheels, so the robot sits on it and the wheels can't grip the mat. Move that part up in Build." The first fit of Beam 9 on the M01 attachment did this with "No problems found", and the run reported "A wheel came off the mat at 0.0 s".
+- A replay from a match result shows the block program as read-only blocks. Before this it showed the Python version with comments about deg/s.
+- The test list says "Running" while a test runs, not "Not run yet".
+- A blocked robot's message shows in the placement bar only. In the run bar at 1093 it squeezed the Start list to "Where you l" and slid under Run.
+
+### Left
+
+- The first fit the Build tab picks for a new part can hang below the wheels; the student sees the Checks row and presses ▶. Picking a fit that stays above the wheels needs the robot in `buildsession`'s fit choice.
+- The score box after a run covers about half the mat at 1093x520 when a mission lists its conditions.
+- The start screen lists the project the server started with at the top, but doesn't open it.
+
+### Physics problems seen (not fixed here)
+
+- M01 push bar still gets stuck against the M01 survey stand at 4.6 to 5.5 s, so M01 scores 0 in the Program tab and the test ("a mission model that touches the robot or an attachment when the match ends can't score").
+- The match plan marks M03 push frame and M09 ramps "This start is outside the launch area" from `FieldWorld.robot_boxes()[0]`, while the Program tab's part-by-part measure puts both inside.

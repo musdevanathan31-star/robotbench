@@ -566,6 +566,18 @@ Until Field setup ships, placing happens on the Program tab's field. While no ru
 
 Dashed rulers with cm labels run from the robot's edges to the wall and the line. A robot inside a wall or a model shows "The robot is in the bottom wall. Move it up 9 cm." and Run waits. A robot partly out of the launch area shows "The back of the robot is 5 cm past the red line. Move it back into the launch area." or "The fork is 8 cm past the curved line of the launch area. Move it back toward the corner." Run still works, and the warning also shows in the Start list and under the match plan row.
 
+After a run the bar stays on screen above the timeline and says where the run started ("The run started 5 cm from the bottom wall, ..."). Move robot puts the robot back at its start and opens the top view in one click. The score box hides while the robot is being placed.
+
+When an attachment reaches more than 3 mm below the robot's own lowest point, the bar says "The attachment hangs 4 cm below the wheels, so the robot sits on it and the wheels can't grip the mat. Move that part up in Build." The Build tab's Checks list names the part ("Beam 9 hangs 4 cm below the wheels.") while the attachment shows on the faded robot. A run sets the robot on its lowest point (`live.load_robot`), so such a part lifts the wheels.
+
+#### The build, run and move loop
+
+Going to the Build tab opens the attachment of the Program tab's start position, once for each attachment, so a file the student picks in Build stays open until another start is picked. Try it on the field runs it from that start. The Program tab keeps its own camera when the Build tab frames its model. Before the first run of the page, the score box says "Pick a start and press Run. Click Build to change the attachment, or Move robot to move the robot." with a "Show me the steps" link to Help, which lists the loop in six steps.
+
+The loop "change the attachment, change the program, run, move the robot, run again" from the Program tab takes 9 clicks: Build, a part in the list, a hole on the attachment, Try it on the field, a number in a block (then typing), Run, Move robot, an arrow button, Run. Searching the part list and pressing ▶ for another fit add to that when needed.
+
+A replay from a match result or a test shows a block program as blocks that can't be changed. "My program" goes back to the student's own blocks, and so does pressing Run.
+
 #### Launch checks
 
 The right panel lists the launch rule and two app checks with "OK" or a problem:
