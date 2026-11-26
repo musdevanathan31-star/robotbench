@@ -1,9 +1,17 @@
 """A robot on an FLL field in MuJoCo: the mat, the border walls, mission models and pieces.
 
-``FieldWorld`` builds one MuJoCo model from a robot and an environment folder. The world
-frame is the mat frame of ``physics.field_env``, in meters: the origin is the mat's
-bottom-left corner, x runs along the long side, y away from the bottom wall, z up, and
-the mat surface is the floor at z = 0.
+``FieldWorld`` builds one MuJoCo model from a robot and an environment folder, which it reads
+with ``technik.environment.load.load`` through ``physics.field_env``. The world frame is the
+mat frame, in meters: the origin is the mat's bottom-left corner, x runs along the long
+side, y away from the bottom wall, z up, and the mat surface is the floor at z = 0.
+
+A mission model's ``at`` puts the origin of its TDL file at (x, y), with its lowest point on
+the mat (``physics.field_env`` has the details). ``pose_of`` reports models in the same
+terms. The robot's start pose puts the middle of the robot's footprint at (x, y) instead,
+because a robot file's origin can be anywhere on the robot.
+
+``field_state`` gives the ``technik.environment.state.FieldState`` that scoring reads, with
+the body and joint names of ``environment.yaml``. ``physics.fieldstate`` builds it.
 
 Every rigid body gets one convex hull for collisions (SIM-4), simplified to at most
 ``MAX_HULL_VERTS`` vertices. A hull that lies inside another body's hull, such as a pin in
@@ -22,12 +30,19 @@ A robot hull, a piece or a caster on a wall uses plastic-on-wood friction, and a
 rubber-on-wood friction.
 
 Robot parts never touch each other, as in ``MujocoWorld`` (SIM-5). Within one mission model or
-piece, bodies joined by a loop joint and bodies whose hulls overlap as built don't touch.
+piece, bodies joined by a loop joint don't touch. Bodies of mission models and pieces whose
+hulls overlap where the environment places them don't touch, in one model or across two.
 Parent and child bodies never touch, which is MuJoCo's default.
 
 Friction (SIM-6) comes from ``world.FRICTION`` through ``Realism.friction``. Tires and
 casters have priority 2 and the floor priority 1, so tire on mat uses the tire value and
 plastic on mat uses the floor value. Tire on plastic uses explicit contact pairs.
+
+A mission model moves only at the joints that ``environment.yaml`` names in its ``joints``,
+the parts a mission moves. Every other joint in it is held rigid, as friction pins and
+axles hold a real model together. The imported BIOGLOW models have hundreds of hinges
+on pins whose connections the import couldn't check. With every hinge free, the M02 model
+gave MuJoCo infinite joint speeds 2 ms into the first step.
 
 A ``dual-lock`` model's root body is welded to the world, so it doesn't move. A
 ``loose`` model or piece is a free body. SIM-8 will replace the weld for Dual Lock with a
@@ -130,7 +145,9 @@ class _Owner:
     prefix: str
     mount: str = "robot"
     at: tuple[float, float, float] = (0.0, 0.0, 0.0)
-    center: np.ndarray = field(default_factory=lambda: np.zeros(3))  # footprint middle, m
+    # The point of the mechanism as built (m) that a pose's (x, y) goes to, with its lowest
+    # z: the footprint middle for the robot, the TDL origin for a model.
+    center: np.ndarray = field(default_factory=lambda: np.zeros(3))
     outline: dict = field(default_factory=dict)  # body group -> hull points for areas
     root: int = 0  # MuJoCo id of the root body
     bodies: dict = field(default_factory=dict)  # body group -> MuJoCo body id
@@ -161,6 +178,15 @@ def _to_mechanism(robot):
 
         robot = load(robot)
     return analyze(robot)
+
+
+def moving_only(mech, parts: list[str]):
+    """The mechanism with only the joints of the rigid groups that hold these parts. Every
+    other joint is held rigid, so its bodies weld to the model's base or to the moving
+    group they hang from."""
+    groups = {mech.group_of[(p, "main")] for p in parts if (p, "main") in mech.group_of}
+    keep = [j for j in mech.joints if mech.group_of[j.a] in groups or mech.group_of[j.b] in groups]
+    return dataclasses.replace(mech, joints=keep)
 
 
 def _footprint(asm, mech) -> np.ndarray:
@@ -221,6 +247,8 @@ class FieldWorld(MujocoWorld):
         middle of the robot's footprint goes to (x, y), and heading turns the robot
         counterclockwise from how it is built in its TDL file. The default is the middle
         of the mat.
+    setup: the match setup (docks and variant) for an environment folder. The default is
+        the environment's default docks and variant.
     """
 
     def __init__(
@@ -231,13 +259,14 @@ class FieldWorld(MujocoWorld):
         seed: int = 0,
         start: tuple[float, float, float] | None = None,
         realism: Realism | None = None,
+        setup=None,
     ):
         import mujoco
 
         self.field = (
             environment
             if isinstance(environment, FieldEnvironment)
-            else load_field_environment(environment)
+            else load_field_environment(environment, setup)
         )
         self.mech = _to_mechanism(robot)
         self.asm = self.mech.asm
@@ -276,16 +305,20 @@ class FieldWorld(MujocoWorld):
         robot = _Owner("robot", self.asm, self.mech, {}, "")
         robot.center = _footprint(self.asm, self.mech)
         owners = [robot]
+        loaded: dict[Path, tuple] = {}
         for k, pl in enumerate(self.field.models):
-            asm = load(pl.file)
-            mech = analyze(asm)
+            if pl.file not in loaded:
+                asm = load(pl.file)
+                loaded[pl.file] = (asm, analyze(asm))
+            asm, mech = loaded[pl.file]
+            mech = moving_only(mech, pl.joints)
             o = _Owner(pl.name, asm, mech, {}, f"m{k}_", pl.mount, pl.at)
-            o.center = _footprint(asm, mech)
+            o.center = np.array([0.0, 0.0, _footprint(asm, mech)[2]])  # TDL origin
             owners.append(o)
         return owners
 
     def _root_pose(self, o: _Owner, at: tuple[float, float, float]):
-        """Root body position and quaternion that put the owner's footprint at ``at``."""
+        """Root body position and quaternion that put the owner's ``center`` at ``at``."""
         r = _rot_z(at[2])
         pos = np.array([at[0] / 1000, at[1] / 1000, 0.0]) - r @ o.center
         return pos, _quat_z(at[2])
@@ -415,7 +448,8 @@ class FieldWorld(MujocoWorld):
         return ["  <contact>"] + ["    " + c for c in contact] + ["  </contact>"]
 
     def _overlapping(self, model) -> list[tuple[str, str]]:
-        """Body pairs of one mission model or piece whose hulls touch as built."""
+        """Body pairs of mission models and pieces whose hulls touch as built, within one
+        model or between two, so models placed close together don't start pushed apart."""
         import mujoco
 
         data = mujoco.MjData(model)
@@ -426,7 +460,7 @@ class FieldWorld(MujocoWorld):
             b1 = model.body(model.geom_bodyid[c.geom1]).name
             b2 = model.body(model.geom_bodyid[c.geom2]).name
             p1, p2 = b1.split("_")[0], b2.split("_")[0]
-            if b1 != b2 and p1 == p2 and p1.startswith("m"):
+            if b1 != b2 and p1.startswith("m") and p2.startswith("m"):
                 out.add(tuple(sorted((b1, b2))))
         return sorted(out)
 
@@ -591,9 +625,15 @@ class FieldWorld(MujocoWorld):
         seed: int | None = None,
         changes: RandomChanges | None = None,
         start: tuple[float, float, float] | None = None,
+        values: dict | None = None,
     ) -> dict:
         """Put the field back to its start state with new random changes, and return the
-        values drawn. The same seed and changes give the same world."""
+        values drawn. The same seed and changes give the same world.
+
+        values: drawn values to use instead of the ones the seed gives, with the keys of
+            ``drawn_values``. ``model_offsets`` and ``tire_mu`` replace only the models and
+            tires they name. The test runner draws its own values and passes them here.
+        """
         import mujoco
 
         if changes is not None:
@@ -603,6 +643,13 @@ class FieldWorld(MujocoWorld):
         if seed is not None:
             self.seed = int(seed)
         self._drawn = self._draw(self.seed, self.changes)
+        for key, v in (values or {}).items():
+            if key not in self._drawn:
+                raise KeyError(f"{key} isn't a drawn value. Use one of {', '.join(self._drawn)}.")
+            if key in ("model_offsets", "tire_mu"):
+                self._drawn[key].update({k: v[k] for k in v if k in self._drawn[key]})
+            else:
+                self._drawn[key] = v
         self._apply(self._drawn)
         mujoco.mj_resetData(self.model, self.data)
         for o in self._owners[1:]:
@@ -621,6 +668,9 @@ class FieldWorld(MujocoWorld):
         self.time = 0.0
         self.peak_overlap = 0.0
         self._events: list[dict] = []
+        # Where every body is after the referee setup, for "in its starting position".
+        self.start_xpos = self.data.xpos.copy()
+        self.start_xmat = self.data.xmat.copy()
         return self.drawn_values()
 
     def drawn_values(self) -> dict:
@@ -800,6 +850,21 @@ class FieldWorld(MujocoWorld):
         """Events since the last call. Contact, stuck and tip events (SIM-47) go here."""
         out, self._events = self._events, []
         return out
+
+    def field_state(self):
+        """The field now as a ``technik.environment.state.FieldState``, with the body and
+        joint names of environment.yaml, for scoring (``physics.fieldstate``)."""
+        from technik.physics.fieldstate import FieldStateAdapter
+
+        if getattr(self, "_adapter", None) is None:
+            self._adapter = FieldStateAdapter(self)
+        return self._adapter.state()
+
+    def field_events(self) -> list:
+        """``events`` as ``technik.environment.state.FieldEvent`` items."""
+        from technik.physics.fieldstate import field_events
+
+        return field_events(self.events())
 
     def part_poses(self) -> dict[str, np.ndarray]:
         """World transform (LDU, LDraw axes) of every part instance, keyed "robot/<id>" or

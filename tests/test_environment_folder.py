@@ -117,12 +117,12 @@ def test_bioglow_placeholder_start_field():
     loaded = load(BIOGLOW)
     st = start_state(loaded, measure=False)
     assert st.bodies["m04.katydid"].start_position == st.bodies["m04.katydid"].position
-    # Dock models sit at their dock.
-    assert st.bodies["m13.platform"].position[:2] == pytest.approx((1888, 1030))
+    # Dock models sit at their dock, at the dock poses fitted to the wireframe sheet.
+    assert st.bodies["m13.platform"].position[:2] == pytest.approx((1888.5, 1036.2))
     other = start_state(
         loaded, MatchSetup(docks={"mine": "m15", "city": "m13", "farm": "m14"}), measure=False
     )
-    assert other.bodies["m13.platform"].position[:2] == pytest.approx((1281, 90))
+    assert other.bodies["m13.platform"].position[:2] == pytest.approx((1280.1, 90.8))
     by = {m.id: m.points for m in score(loaded.env, st).missions}
     assert by["M10"] == 20
 

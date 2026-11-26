@@ -239,6 +239,16 @@ class RunWorld:
         d.qpos[3:7] = _quat_mul(qh, q)
         mujoco.mj_forward(m, d)
 
+    def field_state(self):
+        """The field state for scoring when the hub world is a ``physics.field.FieldWorld``,
+        or None, which makes ``scoring.score_run`` score the field as set up."""
+        get = getattr(self.hub_world, "field_state", None)
+        return get() if callable(get) else None
+
+    def field_events(self) -> list:
+        get = getattr(self.hub_world, "field_events", None)
+        return get() if callable(get) else []
+
     def raw_poses(self) -> np.ndarray:
         """Body poses as the hub world gives them, for the .glb."""
         return np.array(self.hub_world.poses)

@@ -8,10 +8,27 @@
 #   Table Building Instructions (fll-challenge-bioglow-table-building-instructions.pdf)
 #   Wireframe and path diagram (fll-challenge-bioglow-wireframe-grid.pdf)
 #
-# The mission models aren't transcribed yet. Each model entry names the TDL file it will
-# have and is marked transcribed: false. Model positions, area outlines and the scoring
-# boxes fixed to models were measured from the wireframe diagram, which prints a 200 mm
-# grid, and are good to about 10 mm. Place each model with two marks once its file exists.
+# This file merges two BIOGLOW definitions. The table and mat sizes, the home areas, the
+# mission model files in models/ and their poses come from the field in
+# examples/fll/bioglow/field, whose README says how the poses were fitted to FIRST's
+# wireframe sheet. The scoring, the rules, the launch areas, the scoring areas, the docks'
+# default models and the body and joint names come from this folder's first version.
+#
+# Mat coordinates are mm from the mat's bottom left corner (the corner in the left launch
+# area), x along the bottom wall and y away from it. A model's at: [x, y, heading] puts the
+# origin of its TDL file at (x, y) and turns it heading degrees counterclockwise, seen from
+# above. At heading 0 the model's LDraw +X points along +x, +Z along +y and -Y up, and the
+# model's lowest point rests on the mat.
+#
+# models/m12-forest-elder.tdl.yaml joins the tree (m12.tdl.yaml) and the post
+# (m12-post.tdl.yaml) at their fitted poses, so M12 is one model. models/m15-on-dock.tdl.yaml
+# puts M15 where it sits on a dock. M06 and M07 share models/m06-07.tdl.yaml, and the
+# simulator builds it once.
+#
+# Bodies and joints list TDL part ids. They are filled for M10 and M12 so far. The
+# simulator leaves out a body with no part ids, so the conditions on it don't pass yet. A
+# body called base holds every part no other body names. A joint's part id may start with
+# "-" to reverse the sign of its reading.
 #
 # Joint readings are 0 at the model's start position and grow in the direction the mission
 # moves the part, in degrees for a hinge and mm for a slide. The limits below ("above: 80")
@@ -25,19 +42,29 @@ season: BIOGLOW 2026-27
 version: 1
 update: Update 03, October 14, 2026
 
-# Inside size 93 x 45 in (2362 x 1143 mm), walls 2.5 to 4 in tall and up to 2 in thick.
-# The mat sits against the bottom wall, centered, with about 181 mm free on each side and a
-# 9 mm gap at the top wall, so the mat is about 2000 x 1134 mm.
+# Inside size 2362 x 1143 mm (93 x 45 in), walls 64 mm tall and 38 mm thick, from the table
+# building instructions. The mat is 2000 x 1143 mm, from the wireframe sheet's 200 mm grid.
+# It lies against the bottom wall, centered, with 181 mm of table free on each side.
 table: {inside_mm: [2362, 1143], wall_height_mm: 64, wall_thickness_mm: 38,
         mat_align: bottom-center}
-mat: {image: null, size_mm: [2000, 1134]}
+mat: {image: null, size_mm: [2000, 1143]}
 
 areas:
-  # Home is a quarter circle in each bottom corner, out to the outer edge of the colored
-  # arc (485 mm). The launch area is the inside of the thin arc under the ruler band
-  # (455 mm).
-  home-left: {kind: home, arc: {center: [0, 0], radius: 485, from_deg: 0, to_deg: 90}}
-  home-right: {kind: home, arc: {center: [2000, 0], radius: 485, from_deg: 90, to_deg: 180}}
+  # Home is a quarter circle of 483 mm in each bottom corner of the mat, plus the strip of
+  # table beside the mat on that side, wall to wall.
+  home-left: {kind: home, points: [[-181, 0], [483, 0], [482, 31.6], [478.9, 63], [473.7, 94.2],
+    [466.5, 125], [457.4, 155.3], [446.2, 184.8], [433.2, 213.6], [418.3, 241.5], [401.6, 268.3],
+    [383.2, 294], [363.1, 318.5], [341.5, 341.5], [318.5, 363.1], [294, 383.2], [268.3, 401.6],
+    [241.5, 418.3], [213.6, 433.2], [184.8, 446.2], [155.3, 457.4], [125, 466.5], [94.2, 473.7],
+    [63, 478.9], [31.6, 482], [0, 483], [0, 1143], [-181, 1143]]}
+  home-right: {kind: home, points: [[2181, 0], [2181, 1143], [2000, 1143], [2000, 483],
+    [1968.4, 482], [1937, 478.9], [1905.8, 473.7], [1875, 466.5], [1844.7, 457.4],
+    [1815.2, 446.2], [1786.4, 433.2], [1758.5, 418.3], [1731.7, 401.6], [1706, 383.2],
+    [1681.5, 363.1], [1658.5, 341.5], [1636.9, 318.5], [1616.8, 294], [1598.4, 268.3],
+    [1581.7, 241.5], [1566.8, 213.6], [1553.8, 184.8], [1542.6, 155.3], [1533.5, 125],
+    [1526.3, 94.2], [1521.1, 63], [1518, 31.6], [1517, 0]]}
+  # The launch area is the inside of the thin arc under the ruler band (455 mm), measured
+  # from the wireframe diagram.
   launch-left: {kind: launch, home: home-left,
                 arc: {center: [0, 0], radius: 455, from_deg: 0, to_deg: 90}}
   launch-right: {kind: launch, home: home-right,
@@ -60,61 +87,67 @@ areas:
   m14-station: {kind: scoring, name: Replantation station, model: m14.station,
                 box: {center: [0, 0, 40], size: [140, 90, 80]}}
 
+# Poses from examples/fll/bioglow/field/environment.yaml. That file also lists fit_mm, the
+# mean distance between each model's floor outline and the printed wireframe.
 models:
-  - {id: m01, name: M01 Drone Survey, mission: M01, file: models/m01-drone-survey.tdl.yaml,
-     at: [1153, 60, 0], transcribed: false,
+  - {id: m01, name: M01 Drone Survey, mission: M01, file: models/m01.tdl.yaml,
+     at: [892.7, 143.1, 0],
      bodies: {base: [], drone: [], lidar-map: [], scan-marker: []}}
-  - {id: m02, name: M02 Exploding Seeds, mission: M02, file: models/m02-exploding-seeds.tdl.yaml,
-     at: [636, 538, 0], transcribed: false,
+  - {id: m01-stand, name: M01 survey stand, mission: M01, file: models/m01-stand.tdl.yaml,
+     at: [931.9, 105.6, 18], bodies: {base: []}}
+  - {id: m02, name: M02 Exploding Seeds, mission: M02, file: models/m02.tdl.yaml,
+     at: [635.6, 540.6, 315],
      bodies: {base: [], stalk: [], seed-1: [], seed-2: [], seed-3: []},
      notes: Three seeds hang from the stalk in the field setup guide photo.}
-  - {id: m03, name: M03 Flip the Rock, mission: M03, file: models/m03-flip-the-rock.tdl.yaml,
-     at: [75, 646, 90], transcribed: false, bodies: {base: [], rock: []}, joints: {flag: ""}}
-  - {id: m04, name: M04 Lucky Leaves, mission: M04, file: models/m04-lucky-leaves.tdl.yaml,
-     at: [125, 1020, 45], transcribed: false,
+  - {id: m03, name: M03 Flip the Rock, mission: M03, file: models/m03.tdl.yaml,
+     at: [74.5, 661.9, 190.5], bodies: {base: [], rock: []}, joints: {flag: ""}}
+  - {id: m04, name: M04 Lucky Leaves, mission: M04, file: models/m04.tdl.yaml,
+     at: [101.3, 1041.6, 225],
      bodies: {nest: [], leaf-1: [], leaf-2: [], katydid: []}}
-  - {id: m05, name: M05 Reaching Roots, mission: M05, file: models/m05-reaching-roots.tdl.yaml,
-     at: [404, 1100, 0], transcribed: false, bodies: {base: []}, joints: {root: ""}}
-  - {id: m06, name: M06 Leafcutter Frenzy, mission: M06,
-     file: models/m06-leafcutter-frenzy.tdl.yaml, at: [1517, 1070, 0], transcribed: false,
+  - {id: m05, name: M05 Reaching Roots, mission: M05, file: models/m05.tdl.yaml,
+     at: [402.7, 1080.7, 180], bodies: {base: []}, joints: {root: ""},
+     notes: The M05 import has no joints yet (examples/fll/bioglow/field/README.md).}
+  - {id: m06, name: M06 Leafcutter Frenzy, mission: M06, file: models/m06-07.tdl.yaml,
+     at: [1559.8, 1025.0, 45],
      bodies: {nest: [], ant: [], fragment-1: [], fragment-2: [], fragment-3: [],
               fragment-4: []},
      notes: The number of leaf fragments is to be checked against bags 8 to 10.}
-  - {id: m07, name: M07 Humongous Fungus, mission: M07,
-     file: models/m07-humongous-fungus.tdl.yaml, at: [1586, 1056, 0], transcribed: false,
-     bodies: {base: []}, joints: {mycelium: ""}}
-  - {id: tree, name: M08 and M09 tree, mission: M08, file: models/m08-m09-tree.tdl.yaml,
-     at: [571, 1070, 0], transcribed: false,
+  - {id: m07, name: M07 Humongous Fungus, mission: M07, file: models/m06-07.tdl.yaml,
+     at: [1559.8, 1025.0, 45], bodies: {base: []}, joints: {mycelium: ""},
+     notes: M06 and M07 are one model on the field.}
+  - {id: tree, name: M08 and M09 tree, mission: M08, file: models/m08-09.tdl.yaml,
+     at: [577.1, 1069.7, 0],
      bodies: {trunk: [], vine: [], seed: []}, joints: {platform: "", camera-trap: ""},
      notes: One model from bags 11 to 15 serves missions 8 and 9.}
-  - {id: m10-spider, name: M10 spider habitat, mission: M10,
-     file: models/m10-spider-habitat.tdl.yaml, at: [749, 1050, 0], mount: loose,
-     transcribed: false, bodies: {habitat: []}}
-  - {id: m10-snail, name: M10 snail habitat, mission: M10,
-     file: models/m10-snail-habitat.tdl.yaml, at: [1060, 750, 0], mount: loose,
-     transcribed: false, bodies: {habitat: []}}
-  - {id: m11, name: M11 Window to the Past, mission: M11,
-     file: models/m11-window-to-the-past.tdl.yaml, at: [1405, 597, 45], transcribed: false,
-     bodies: {base: [], root-cover: []}, joints: {root-cover: ""}}
+  - {id: m10-spider, name: M10 spider habitat, mission: M10, file: models/m10b.tdl.yaml,
+     at: [1110.1, 787.0, 45], bodies: {habitat: [beam_2_axle_1]}}
+  - {id: m10-snail, name: M10 snail habitat, mission: M10, file: models/m10a.tdl.yaml,
+     at: [769.1, 1085.7, 240.25], bodies: {habitat: [beam_bent_3x7_2]}}
+  - {id: m11, name: M11 Window to the Past, mission: M11, file: models/m11.tdl.yaml,
+     at: [1390.4, 579.2, 315],
+     bodies: {base: [], root-cover: []}, joints: {root-cover: ""},
+     notes: The base is a square at 45 degrees. Heading 315 matches FIRST's setup photo.}
   - {id: m12, name: M12 Forest Elder, mission: M12, file: models/m12-forest-elder.tdl.yaml,
-     at: [1937, 755, 0], transcribed: false,
-     bodies: {tree: [], cane: [], post: [], support-tie: []}, joints: {cane: ""}}
-  - {id: dock-mine, name: Mine dock, file: models/dock-mine.tdl.yaml, at: [1888, 1030, 30],
+     at: [1939.1, 758.8, 266.75],
+     bodies: {tree: [tree/p74611_1], cane: [tree/angle_connector_1_1],
+              post: [post/beam_bent_double_1], support-tie: []},
+     joints: {cane: tree/angle_connector_1_1}}
+  - {id: dock-mine, name: Mine dock, file: models/dock-mine.tdl.yaml, at: [1888.5, 1036.2, 45],
      transcribed: false, bodies: {base: []}}
-  - {id: dock-city, name: City dock, file: models/dock-city.tdl.yaml, at: [1281, 90, 90],
+  - {id: dock-city, name: City dock, file: models/dock-city.tdl.yaml, at: [1280.1, 90.8, 90],
      transcribed: false, bodies: {base: []}}
-  - {id: dock-farm, name: Farm dock, file: models/dock-farm.tdl.yaml, at: [1005, 627, 90],
+  - {id: dock-farm, name: Farm dock, file: models/dock-farm.tdl.yaml, at: [1000.2, 628.2, 90],
      transcribed: false, bodies: {base: []}}
-  - {id: m13, name: M13 Keystone Species, mission: M13, file: models/m13-keystone-species.tdl.yaml,
-     mount: dock, transcribed: false, bodies: {platform: []}, joints: {young-trees: ""}}
-  - {id: m14, name: M14 Seeds of Renewal, mission: M14, file: models/m14-seeds-of-renewal.tdl.yaml,
-     mount: dock, transcribed: false, bodies: {station: []}}
+  - {id: m13, name: M13 Keystone Species, mission: M13, file: models/m13.tdl.yaml,
+     mount: dock, bodies: {platform: []}, joints: {young-trees: ""}}
+  - {id: m14, name: M14 Seeds of Renewal, mission: M14, file: models/m14.tdl.yaml,
+     mount: dock, bodies: {station: []}}
   - {id: m14-seeds, name: M14 seeds, mission: M14, file: models/m14-seeds.tdl.yaml,
      mount: loose, transcribed: false,
      bodies: {seed-1: [], seed-2: [], seed-3: [], seed-4: []},
      notes: Loose seeds the team places in home. The number is to be checked against bag 21.}
   - {id: m15, name: M15 Biocentric Architecture, mission: M15,
-     file: models/m15-biocentric-architecture.tdl.yaml, mount: dock, transcribed: false,
+     file: models/m15-on-dock.tdl.yaml, mount: dock,
      bodies: {building: [], hatch: []},
      joints: {canopy: "", skylight: "", hatch: ""}}
 

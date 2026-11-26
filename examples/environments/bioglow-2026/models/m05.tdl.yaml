@@ -1,0 +1,168 @@
+# Mission 5 Reaching Roots, BIOGLOW 2026-27 field.
+# Source: m05.ldr from github.com/martijas/fll-sim (apps/desktop/resources/missions), which
+# rebuilds the mission models from FIRST's BIOGLOW building instructions. That repository
+# states no license, and the models are FIRST and LEGO designs, so keep this folder private.
+# The library import of M05 moves 63 of its 77 parts (axles at 36.87 degrees and loops
+# that don't close), so this file places every part where the LDraw file has it. It has
+# no joints until the import is fixed.
+# Model coordinates are LDraw (LDU, -Y up). environment.yaml gives the pose on the mat.
+tdl: 0.1
+name: m05
+
+parts:
+  p64179_1: {part: "ldraw:64179", color: 71}
+  p61332_1: {part: "ldraw:61332", color: 0}
+  p61332_2: {part: "ldraw:61332", color: 0}
+  p61332_3: {part: "ldraw:61332", color: 0}
+  p39793_1: {part: "ldraw:39793", color: 72}
+  p61332_4: {part: "ldraw:61332", color: 0}
+  p61332_5: {part: "ldraw:61332", color: 0}
+  p32271_1: {part: "ldraw:32271", color: 70}
+  p43093_1: {part: "ldraw:43093", color: 1}
+  p61332_6: {part: "ldraw:61332", color: 0}
+  p42924_1: {part: "ldraw:42924", color: 1}
+  p18654_1: {part: "ldraw:18654", color: 70}
+  p60483_1: {part: "ldraw:60483", color: 2}
+  p32062_1: {part: "ldraw:32062", color: 4}
+  p43093_2: {part: "ldraw:43093", color: 1}
+  p42195_1: {part: "ldraw:42195", color: 84}
+  p43093_3: {part: "ldraw:43093", color: 1}
+  p32271_2: {part: "ldraw:32271", color: 70}
+  p32316_1: {part: "ldraw:32316", color: 70}
+  p61332_7: {part: "ldraw:61332", color: 0}
+  p61332_8: {part: "ldraw:61332", color: 0}
+  p65826_1: {part: "ldraw:65826", color: 4}
+  p24866_1: {part: "ldraw:24866", color: 353}
+  p65249_1: {part: "ldraw:65249", color: 15}
+  p32271_3: {part: "ldraw:32271", color: 70}
+  p43093_4: {part: "ldraw:43093", color: 1}
+  p61332_9: {part: "ldraw:61332", color: 0}
+  p60483_2: {part: "ldraw:60483", color: 2}
+  p32062_2: {part: "ldraw:32062", color: 4}
+  p64179_2: {part: "ldraw:64179", color: 71}
+  p61332_10: {part: "ldraw:61332", color: 0}
+  p39793_2: {part: "ldraw:39793", color: 72}
+  p61332_11: {part: "ldraw:61332", color: 0}
+  p61332_12: {part: "ldraw:61332", color: 0}
+  p32316_2: {part: "ldraw:32316", color: 70}
+  p65826_2: {part: "ldraw:65826", color: 4}
+  p65826_3: {part: "ldraw:65826", color: 4}
+  p65826_4: {part: "ldraw:65826", color: 4}
+  p65826_5: {part: "ldraw:65826", color: 4}
+  p65826_6: {part: "ldraw:65826", color: 4}
+  p65826_7: {part: "ldraw:65826", color: 4}
+  p11212_1: {part: "ldraw:11212", color: 2}
+  p3298_1: {part: "ldraw:3298", color: 70}
+  p3002_1: {part: "ldraw:3002", color: 70}
+  p3021_1: {part: "ldraw:3021", color: 70}
+  p3004_1: {part: "ldraw:3004", color: 70}
+  p3573_1: {part: "ldraw:3573", color: 70}
+  p85984_1: {part: "ldraw:85984", color: 2}
+  p85984_2: {part: "ldraw:85984", color: 2}
+  p30099_1: {part: "ldraw:30099", color: 70}
+  p3623_1: {part: "ldraw:3623", color: 70}
+  p11477_1: {part: "ldraw:11477", color: 2}
+  p54200_1: {part: "ldraw:54200", color: 70}
+  p32524_1: {part: "ldraw:32524", color: 2}
+  p42924_2: {part: "ldraw:42924", color: 1}
+  p42924_3: {part: "ldraw:42924", color: 1}
+  p18654_2: {part: "ldraw:18654", color: 70}
+  p18654_3: {part: "ldraw:18654", color: 70}
+  p32316_3: {part: "ldraw:32316", color: 70}
+  p39888_1: {part: "ldraw:39888", color: 19}
+  p11214_1: {part: "ldraw:11214", color: 72}
+  p61332_13: {part: "ldraw:61332", color: 0}
+  p32524_2: {part: "ldraw:32524", color: 2}
+  p42195_2: {part: "ldraw:42195", color: 4}
+  p4519_1: {part: "ldraw:4519", color: 14}
+  p3713_1: {part: "ldraw:3713", color: 4}
+  p32474_1: {part: "ldraw:32474", color: 4}
+  p32291_1: {part: "ldraw:32291", color: 10}
+  p32062_3: {part: "ldraw:32062", color: 4}
+  p25214_1: {part: "ldraw:25214", color: 70}
+  p32062_4: {part: "ldraw:32062", color: 4}
+  p59900_1: {part: "ldraw:59900", color: 70}
+  p87747_1: {part: "ldraw:87747", color: 70}
+  p3705_1: {part: "ldraw:3705", color: 0}
+  p42195_3: {part: "ldraw:42195", color: 4}
+  p32062_5: {part: "ldraw:32062", color: 4}
+  p32474_2: {part: "ldraw:32474", color: 4}
+
+connect:
+  - {place: p64179_1, pose: {pos: [2.0, -3.5, 0.0], rot: [90.0, -90.0, 0.0]}}
+  - {place: p61332_1, pose: {pos: [2.0, -1.0, 0.0], rot: [90.0, 0.0, -90.0]}}
+  - {place: p61332_2, pose: {pos: [1.5, -0.5, -2.0], rot: [-90.0, 0.0, 0.0]}}
+  - {place: p61332_3, pose: {pos: [1.5, -2.5, -2.0], rot: [-90.0, 0.0, 0.0]}}
+  - {place: p39793_1, pose: {pos: [0.0, -1.5, -2.0], rot: [90.0, 0.0, 0.0]}}
+  - {place: p61332_4, pose: {pos: [-1.55, -0.5, -2.0], rot: [90.0, 0.0, 180.0]}}
+  - {place: p61332_5, pose: {pos: [-1.55, -2.5, -2.0], rot: [-90.0, 0.0, 180.0]}}
+  - {place: p32271_1, pose: {pos: [1.0, -4.5, -2.0], rot: [90.0, -90.0, 0.0]}}
+  - {place: p43093_1, pose: {pos: [1.5, -4.5, -2.0], rot: [90.0, 0.0, 180.0]}}
+  - {place: p61332_6, pose: {pos: [1.5, -6.5, -2.0], rot: [90.0, 0.0, 0.0]}}
+  - {place: p42924_1, pose: {pos: [0.0, -7.5, -2.0], rot: [90.0, 0.0, 0.0]}}
+  - {place: p18654_1, pose: {pos: [0.0, -7.5, -2.0], rot: [0.0, 0.0, 90.0]}}
+  - {place: p60483_1, pose: {pos: [2.0, -11.7, -0.4], rot: [0.0, 53.1301, 90.0]}}
+  - {place: p32062_1, pose: {pos: [1.5, -11.7, -0.4], rot: [-143.1301, 0.0, 0.0]}}
+  - {place: p43093_2, pose: {pos: [1.5, -10.9, 0.2], rot: [-36.8699, 0.0, 180.0]}}
+  - {place: p42195_1, pose: {pos: [0.0, -10.9, 0.2], rot: [90.0, -53.1301, -90.0]}}
+  - {place: p43093_3, pose: {pos: [-1.5, -10.9, 0.2], rot: [126.8699, 0.0, 0.0]}}
+  - {place: p32271_2, pose: {pos: [0.0, -10.5, -2.0], rot: [180.0, -27.0006, 90.0]}}
+  - {place: p32316_1, pose: {pos: [1.0, -8.23, -6.455], rot: [180.0, -27.0006, 90.0]}}
+  - {place: p61332_7, pose: {pos: [0.5, -9.138, -4.673], rot: [-152.9993, 0.0, 0.0]}}
+  - {place: p61332_8, pose: {pos: [0.5, -7.7761, -7.346], rot: [-152.9993, 0.0, 0.0]}}
+  - {place: p65826_1, pose: {pos: [1.5, -7.3221, -8.237], rot: [27.0007, 0.0, 0.0]}}
+  - {place: p24866_1, pose: {pos: [1.0, -7.3221, -8.237], rot: [0.0, 27.0006, -90.0]}}
+  - {place: p65249_1, pose: {pos: [0.0, -10.5, -2.0], rot: [152.9993, 0.0, 180.0]}}
+  - {place: p32271_3, pose: {pos: [-1.0, -4.5, -2.0], rot: [90.0, -90.0, 0.0]}}
+  - {place: p43093_4, pose: {pos: [-1.5, -4.5, -2.0], rot: [90.0, 0.0, 0.0]}}
+  - {place: p61332_9, pose: {pos: [-1.5, -6.5, -2.0], rot: [90.0, 0.0, 0.0]}}
+  - {place: p60483_2, pose: {pos: [-2.0, -11.7, -0.4], rot: [0.0, 53.1301, 90.0]}}
+  - {place: p32062_2, pose: {pos: [-1.5, -11.7, -0.4], rot: [-143.1301, 0.0, 0.0]}}
+  - {place: p64179_2, pose: {pos: [-2.0, -3.5, 0.0], rot: [90.0, -90.0, 0.0]}}
+  - {place: p61332_10, pose: {pos: [-2.0, -1.0, 0.0], rot: [90.0, 0.0, -90.0]}}
+  - {place: p39793_2, pose: {pos: [0.0, -0.5, 0.0], rot: [0.0, 0.0, 0.0]}}
+  - {place: p61332_11, pose: {pos: [-1.0, -1.0, 0.0], rot: [0.0, 0.0, -90.0]}}
+  - {place: p61332_12, pose: {pos: [1.0, -1.0, 0.0], rot: [0.0, 0.0, -90.0]}}
+  - {place: p32316_2, pose: {pos: [0.0, -1.5, 0.0], rot: [0.0, 90.0, 0.0]}}
+  - {place: p65826_2, pose: {pos: [2.0, -1.5, -2.5], rot: [-90.0, 90.0, 0.0]}}
+  - {place: p65826_3, pose: {pos: [2.0, -3.5, -2.5], rot: [-90.0, 90.0, 0.0]}}
+  - {place: p65826_4, pose: {pos: [2.0, -5.5, -2.5], rot: [-90.0, 90.0, 0.0]}}
+  - {place: p65826_5, pose: {pos: [-2.0, -1.5, -2.5], rot: [-90.0, 90.0, 0.0]}}
+  - {place: p65826_6, pose: {pos: [0.0, -2.5, -2.5], rot: [90.0, 90.0, 0.0]}}
+  - {place: p65826_7, pose: {pos: [0.0, -0.5, -2.5], rot: [90.0, 90.0, 0.0]}}
+  - {place: p11212_1, pose: {pos: [-1.0, -1.5, -2.6], rot: [90.0, 0.0, 180.0]}}
+  - {place: p3298_1, pose: {pos: [-1.5, -0.5, -3.8], rot: [90.0, 0.0, 180.0]}}
+  - {place: p3002_1, pose: {pos: [1.0, -1.0, -3.8], rot: [90.0, 0.0, 180.0]}}
+  - {place: p3021_1, pose: {pos: [1.5, -1.5, -2.6], rot: [90.0, 0.0, -90.0]}}
+  - {place: p3004_1, pose: {pos: [1.5, -0.5, -5.0], rot: [90.0, 0.0, 180.0]}}
+  - {place: p3573_1, pose: {pos: [-0.5, -0.5, -7.0], rot: [90.0, 0.0, -90.0]}}
+  - {place: p85984_1, pose: {pos: [0.5, -2.5, -2.6], rot: [90.0, 0.0, 180.0]}}
+  - {place: p85984_2, pose: {pos: [0.5, -1.5, -3.8], rot: [90.0, 0.0, 180.0]}}
+  - {place: p30099_1, pose: {pos: [2.0, -0.5, -7.4], rot: [90.0, 0.0, -90.0]}}
+  - {place: p3623_1, pose: {pos: [2.0, -4.5, -2.6], rot: [90.0, 0.0, -90.0]}}
+  - {place: p11477_1, pose: {pos: [2.0, -5.0, -2.6], rot: [90.0, 0.0, 180.0]}}
+  - {place: p54200_1, pose: {pos: [2.0, -0.5, -7.4], rot: [90.0, 0.0, 180.0]}}
+  - {place: p32524_1, pose: {pos: [-1.0, -4.829, -4.8523], rot: [0.0, 19.0019, 90.0]}}
+  - {place: p42924_2, pose: {pos: [0.0, -3.8522, -2.0157], rot: [70.9979, 0.0, 0.0]}}
+  - {place: p42924_3, pose: {pos: [0.0, -4.829, -4.8523], rot: [70.9979, 0.0, 0.0]}}
+  - {place: p18654_2, pose: {pos: [0.0, -3.8522, -2.0157], rot: [0.0, -70.9967, 90.0]}}
+  - {place: p18654_3, pose: {pos: [0.0, -4.829, -4.8523], rot: [0.0, -70.9967, 90.0]}}
+  - {place: p32316_3, pose: {pos: [0.0, -6.5034, -3.9068], rot: [90.0, -90.0, 0.0]}}
+  - {place: p39888_1, pose: {pos: [0.0, -4.5034, -3.9068], rot: [90.0, 0.0, 0.0]}}
+  - {place: p11214_1, pose: {pos: [0.0, -8.5034, -3.9068], rot: [90.0, 0.0, 180.0]}}
+  - {place: p61332_13, pose: {pos: [0.5, -7.5034, -3.9068], rot: [90.0, 0.0, 180.0]}}
+  - {place: p32524_2, pose: {pos: [1.0, -4.829, -4.8523], rot: [0.0, 19.0019, 90.0]}}
+  - {place: p42195_2, pose: {pos: [-2.0, -8.5034, -3.9068], rot: [0.0, -90.0, 0.0]}}
+  - {place: p4519_1, pose: {pos: [-4.0, -8.5034, -3.9068], rot: [180.0, 0.0, 180.0]}}
+  - {place: p3713_1, pose: {pos: [-4.0, -8.5034, -3.9068], rot: [0.0, -90.0, 0.0]}}
+  - {place: p32474_1, pose: {pos: [-5.0, -8.5034, -3.9068], rot: [180.0, 0.0, 90.0]}}
+  - {place: p32291_1, pose: {pos: [1.0, -8.0034, -4.9068], rot: [90.0, 0.0, -90.0]}}
+  - {place: p32062_3, pose: {pos: [1.0, -9.0034, -4.9068], rot: [90.0, 0.0, -90.0]}}
+  - {place: p25214_1, pose: {pos: [1.0, -10.5034, -4.9068], rot: [180.0, 0.0, -90.0]}}
+  - {place: p32062_4, pose: {pos: [1.0, -10.5034, -6.4068], rot: [0.0, -90.0, 0.0]}}
+  - {place: p59900_1, pose: {pos: [1.0, -10.5034, -7.6068], rot: [90.0, 0.0, 180.0]}}
+  - {place: p87747_1, pose: {pos: [1.0, -10.5034, -7.8068], rot: [90.0, 0.0, 0.0]}}
+  - {place: p3705_1, pose: {pos: [-0.5, -5.8057, -7.6889], rot: [-80.1308, 0.0, 180.0]}}
+  - {place: p42195_3, pose: {pos: [-3.0, -5.8057, -7.6889], rot: [90.0, 80.1303, -90.0]}}
+  - {place: p32062_5, pose: {pos: [-4.5, -5.8057, -7.6889], rot: [-80.1308, 0.0, 180.0]}}
+  - {place: p32474_2, pose: {pos: [-5.0, -5.8057, -7.6889], rot: [0.0, 80.1303, -90.0]}}

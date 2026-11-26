@@ -470,12 +470,12 @@ def summary(match: MatchScore) -> dict:
 def score_run(field_path, world=None, hub=None) -> dict | None:
     """Score the field at the end of a run. None when the field isn't an environment.
 
-    A world whose ``state()`` gives a FieldState (the FieldWorld of SIM-38) is scored as it
-    stands, with its ``events()``. Any other world is scored on the field as it was set up
-    at the start of the match, with placeholder boxes for the model bodies: the MuJoCo
-    world of a live run or a test has no mission models, and ``physics.field.FieldWorld``
-    reports a plain dict that nothing converts to a FieldState yet. ``in_home`` is in the
-    result only when the world gives a FieldState.
+    A world whose ``field_state()`` or ``state()`` gives a FieldState is scored as it
+    stands, with its ``field_events()`` or ``events()``. ``physics.field.FieldWorld`` has
+    ``field_state``. Any other world is scored on the field as it was set up at the start
+    of the match, with placeholder boxes for the model bodies: the MuJoCo world of a run on
+    a mat image has no mission models. ``in_home`` is in the result only when the world
+    gives a FieldState.
     """
     from technik.environment.field import StaticField
     from technik.environment.load import load
@@ -484,9 +484,11 @@ def score_run(field_path, world=None, hub=None) -> dict | None:
     if folder is None:
         return None
     loaded = load(folder)
-    state = world.state() if callable(getattr(world, "state", None)) else None
+    get_state = getattr(world, "field_state", None) or getattr(world, "state", None)
+    get_events = getattr(world, "field_events", None) or getattr(world, "events", None)
+    state = get_state() if callable(get_state) else None
     if isinstance(state, FieldState):
-        events = world.events() if callable(getattr(world, "events", None)) else []
+        events = get_events() if callable(get_events) else []
         out = summary(score(loaded.env, state, events))
         out["in_home"] = state.home is not None
     else:

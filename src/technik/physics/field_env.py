@@ -1,13 +1,25 @@
-"""The parts of an FLL environment folder that FieldWorld reads.
+"""The parts of an FLL environment that FieldWorld builds, read through technik.environment.
 
-This reads only what the simulation needs from ``environment.yaml``: the table, the mat,
-the areas, and the models with their poses and mounts. The full format, with rules and
-scoring, is in the "FLL environments" section of ``docs/virtual-environment.md``.
+``technik.environment.load.load`` reads and checks ``environment.yaml``. This module turns
+the loaded environment into what the simulation needs: the table, the mat, the outline
+areas and one placement per mission model that is transcribed and placed. The format is in
+the "FLL environments" section of ``docs/virtual-environment.md`` and in
+``docs/build/environment.md``.
 
 Every position is in mat coordinates, in millimeters: the origin is the mat's bottom-left
-corner, x runs along the mat's long side and y runs away from the bottom wall. A model's
-``at: [x, y, heading]`` puts the middle of the model's footprint (as built in its TDL
-file) at (x, y) and turns it heading degrees counterclockwise, seen from above.
+corner, x runs along the mat's long side and y runs away from the bottom wall.
+
+A model's ``at: [x, y, heading]`` puts the origin of the model's TDL file at (x, y) on the
+mat and turns the model heading degrees counterclockwise, seen from above. At heading 0 the
+model's LDraw +X points along +x, LDraw +Z along +y and LDraw -Y up. The model is lowered
+or raised so its lowest point rests on the mat. This is the convention of the BIOGLOW field
+in ``examples/fll/bioglow/field`` and of ``technik.environment.field.start_state``.
+
+A model on a dock takes its dock's pose, and a variant can move a model, as
+``technik.environment.field.model_pose`` decides for the match setup. Model entries that
+name the same file at the same pose are one physical model: ``FieldWorld`` builds it once,
+and each entry names its own bodies and joints in it. BIOGLOW uses this for M06 and M07,
+which share one model.
 """
 
 from __future__ import annotations
@@ -17,32 +29,55 @@ from pathlib import Path
 
 import numpy as np
 
-MOUNTS = ("dual-lock", "loose", "dock")
+from technik.environment.load import Loaded, load
+from technik.environment.state import MatchSetup
+
+WELDED = ("dual-lock", "fixed", "taped", "dock")  # mounts that hold a model to the mat
 
 
 @dataclass
 class Placement:
-    """One mission model or game piece on the field."""
+    """One mission model or game piece on the field.
+
+    ``name`` is the id of the first model entry that uses it, and ``ids`` lists every
+    entry built from it. ``mount`` is the entry's mount: "loose" is a free body, and every
+    other mount is held to the mat. ``joints`` lists the part ids the entries' ``joints``
+    name, the parts that move.
+    """
 
     name: str
     file: Path
     at: tuple[float, float, float]  # x mm, y mm, heading deg
     mount: str = "dual-lock"
-    vary: dict = field(default_factory=dict)  # referee start variation, not used yet
+    ids: list[str] = field(default_factory=list)
+    joints: list[str] = field(default_factory=list)
 
 
 @dataclass
 class FieldEnvironment:
-    folder: Path
-    name: str
+    loaded: Loaded
+    setup: MatchSetup
     inside_mm: tuple[float, float]  # inside of the border walls
     wall_height_mm: float
     wall_thickness_mm: float
     mat_size_mm: tuple[float, float]
     mat_offset_mm: tuple[float, float]  # mat's bottom-left corner from the walls' inside one
     mat_image: Path | None
-    areas: dict[str, np.ndarray]  # name -> (N, 2) outline, mm
+    areas: dict[str, np.ndarray]  # name -> (N, 2) outline, mm; areas fixed to models excluded
     models: list[Placement]
+
+    @property
+    def folder(self) -> Path:
+        return self.loaded.folder
+
+    @property
+    def env(self):
+        """The environment as ``technik.environment.schema.Environment``."""
+        return self.loaded.env
+
+    @property
+    def name(self) -> str:
+        return self.loaded.env.season
 
     @property
     def walls_mm(self) -> tuple[float, float, float, float]:
@@ -50,68 +85,63 @@ class FieldEnvironment:
         ox, oy = self.mat_offset_mm
         return (-ox, -oy, self.inside_mm[0] - ox, self.inside_mm[1] - oy)
 
-
-def _mat_offset(table: dict, inside: tuple[float, float], mat: tuple[float, float]):
-    if "mat_offset_mm" in table:
-        x, y = table["mat_offset_mm"]
-        return float(x), float(y)
-    align = str(table.get("mat_align", "bottom-center"))
-    dx = (inside[0] - mat[0]) / 2
-    if align == "bottom-center":
-        return dx, 0.0
-    if align == "center":
-        return dx, (inside[1] - mat[1]) / 2
-    if align == "bottom-left":
-        return 0.0, 0.0
-    raise ValueError(f"Unknown mat_align {align!r}. Use bottom-center, center or bottom-left.")
+    def placement_of(self, model_id: str) -> Placement | None:
+        """The placement a model entry is built from, or None if it isn't on the field."""
+        return next((p for p in self.models if model_id in p.ids), None)
 
 
-def load_field_environment(path: str | Path) -> FieldEnvironment:
-    """Read an environment folder, or its environment.yaml file."""
-    from ruamel.yaml import YAML
+def from_loaded(loaded: Loaded, setup: MatchSetup | None = None) -> FieldEnvironment:
+    """The field of a loaded environment for one match setup (docks and variant)."""
+    from technik.environment.field import model_pose
 
-    path = Path(path)
-    if path.is_dir():
-        path = path / "environment.yaml"
-    folder = path.parent
-    data = YAML(typ="safe").load(path.read_text(encoding="utf-8")) or {}
-    table = data.get("table") or {}
-    mat = data.get("mat") or {}
-    inside = tuple(float(v) for v in table.get("inside_mm", (2438, 1219)))
-    mat_size = tuple(float(v) for v in mat.get("size_mm", inside))
-    image = folder / mat["image"] if mat.get("image") else None
+    env = loaded.env
+    setup = setup or MatchSetup(docks=env.default_docks(), variant=env.default_variant())
+    image = loaded.path(env.mat.image) if env.mat.image else None
     if image is not None and not image.exists():
         image = None  # the mat image is supplied by the user and may be missing
     areas = {
-        str(k): np.asarray(v, float).reshape(-1, 2) for k, v in (data.get("areas") or {}).items()
+        name: np.asarray(a.points, float).reshape(-1, 2)
+        for name, a in env.areas.items()
+        if a.points is not None
     }
+    variant = next((v for v in env.variants if v.id == setup.variant), None)
     models: list[Placement] = []
-    seen: dict[str, int] = {}
-    for key, default_mount in (("models", "dual-lock"), ("pieces", "loose")):
-        for item in data.get(key) or []:
-            file = folder / item["file"]
-            name = str(item.get("name") or file.name.split(".")[0])
-            seen[name] = seen.get(name, 0) + 1
-            if seen[name] > 1:
-                name = f"{name}-{seen[name]}"
-            mount = str(item.get("mount", default_mount))
-            if mount not in MOUNTS:
-                raise ValueError(f"{file.name}: mount {mount!r} isn't one of {', '.join(MOUNTS)}.")
-            x, y, *h = (float(v) for v in item["at"])
-            models.append(
-                Placement(
-                    name, file, (x, y, h[0] if h else 0.0), mount, dict(item.get("vary") or {})
-                )
-            )
+    for m in env.models:
+        f = loaded.path(m.file)
+        pose = model_pose(loaded, m, setup)
+        if not m.transcribed or pose is None or not f.exists():
+            continue
+        mount = m.mount
+        for ch in variant.changes if variant else []:
+            if ch.model == m.id and ch.mount is not None:
+                mount = ch.mount
+        at = (float(pose[0]), float(pose[1]), float(pose[2]))
+        same = next(
+            (p for p in models if p.file.resolve() == f.resolve() and np.allclose(p.at, at)), None
+        )
+        moving = [str(pid).strip().lstrip("-").strip() for pid in m.joints.values() if pid]
+        if same is not None:
+            same.ids.append(m.id)
+            same.joints += moving
+            continue
+        models.append(Placement(m.id, f, at, mount, [m.id], moving))
     return FieldEnvironment(
-        folder=folder,
-        name=str(data.get("season") or data.get("name") or folder.name),
-        inside_mm=inside,
-        wall_height_mm=float(table.get("wall_height_mm", 64)),
-        wall_thickness_mm=float(table.get("wall_thickness_mm", 38)),
-        mat_size_mm=mat_size,
-        mat_offset_mm=_mat_offset(table, inside, mat_size),
+        loaded=loaded,
+        setup=setup,
+        inside_mm=tuple(float(v) for v in env.table.inside_mm),
+        wall_height_mm=float(env.table.wall_height_mm),
+        wall_thickness_mm=float(env.table.wall_thickness_mm),
+        mat_size_mm=tuple(float(v) for v in env.mat.size_mm),
+        mat_offset_mm=env.mat_offset(),
         mat_image=image,
         areas=areas,
         models=models,
     )
+
+
+def load_field_environment(path: str | Path, setup: MatchSetup | None = None) -> FieldEnvironment:
+    """Read an environment folder, or its environment.yaml file."""
+    path = Path(path)
+    if path.is_file():
+        path = path.parent
+    return from_loaded(load(path), setup)

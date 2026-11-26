@@ -214,6 +214,8 @@ missions:
       - {at: end, count: {bodies: seed, inside: m02-area}, points_each: 10}
 ```
 
+A model's `at: [x, y, heading]` puts the origin of its TDL file at (x, y), in millimeters from the mat's bottom-left corner, and turns the model heading degrees counterclockwise, seen from above. At heading 0 the model's LDraw +X points along the mat's long side, LDraw +Z points away from the bottom wall and LDraw -Y points up. The model's lowest point rests on the mat. The scoring's start field (`technik.environment.field.start_state`) and the simulator (`technik.physics.field_env`) both use this.
+
 The table size, wall height, area outlines, model poses and point values in this example are placeholders. The real values come from each season's rulebook, field setup guide and table building instructions when the environment is made.
 
 ### Copyright and distribution

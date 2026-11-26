@@ -1,9 +1,10 @@
-environment: 0.1
+environment: "0.1"
 season: Simulator test field
 
 # A field for the simulator tests, with models written for them. The table and mat use
 # the usual FLL sizes. Mat coordinates are in millimeters from the mat's bottom-left
-# corner.
+# corner. A model's at puts the origin of its TDL file at (x, y). Both models here are
+# built around their origin, so that is also the middle of their footprint.
 
 table: {inside_mm: [2438, 1219], wall_height_mm: 64, wall_thickness_mm: 38, mat_align: bottom-center}
 mat: {image: mat.png, size_mm: [2362, 1143]}
@@ -11,6 +12,9 @@ areas:
   home: [[0, 0], [400, 0], [400, 330], [0, 330]]
   target: [[1500, 300], [1800, 300], [1800, 600], [1500, 600]]
 models:
-  - {file: models/barrier.tdl.yaml, at: [1200, 900, 0], mount: dual-lock}
-  - {file: models/barrier.tdl.yaml, name: side-barrier, at: [2000, 700, 90], mount: dual-lock}
-  - {file: models/crate.tdl.yaml, at: [800, 500, 0], mount: loose}
+  - {id: barrier, name: Barrier, file: models/barrier.tdl.yaml, at: [1200, 900, 0],
+     mount: dual-lock}
+  - {id: side-barrier, name: Side barrier, file: models/barrier.tdl.yaml, at: [2000, 700, 90],
+     mount: dual-lock}
+  - {id: crate, name: Crate, file: models/crate.tdl.yaml, at: [800, 500, 0], mount: loose,
+     bodies: {base: []}}

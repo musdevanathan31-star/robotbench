@@ -300,6 +300,54 @@ def test_robot_pushes_a_loose_piece(compact):
 
 
 @pytest.mark.library
+def test_field_state_for_scoring(compact):
+    """FieldWorld's FieldState uses environment.yaml's names: the crate's body is
+    crate.base, the robot is robot, and the mat is mat."""
+    from technik.environment.state import FieldEvent, FieldState
+    from technik.physics.fieldstate import field_events
+
+    w = compact
+    w.reset(0, start=(200, 165, 0))
+    w.step(0.2, {})
+    st = w.field_state()
+    assert isinstance(st, FieldState)
+    assert set(st.bodies) == {"crate.base", "robot"}
+    crate = st.bodies["crate.base"]
+    assert crate.kind == "piece" and crate.position[:2] == pytest.approx((800, 500), abs=1)
+    assert crate.start_position[:2] == pytest.approx((800, 500), abs=1)
+    assert st.touching("crate.base", "mat") and st.touching("robot", "mat")
+    assert st.areas[("robot", "home")] == "completely"
+    assert st.areas[("crate.base", "target")] == "outside"
+    assert st.home == "home" and not st.tipped
+    assert w.field_events() == []
+    ev = field_events([{"time": 1.5, "kind": "tipped", "bodies": ["robot"]}])
+    assert ev == [FieldEvent(1.5, "tipped", bodies=("robot",))]
+    w.reset(0)
+
+
+@pytest.mark.library
+def test_reset_takes_drawn_values(compact):
+    """Values passed to reset replace the drawn ones and come back from drawn_values."""
+    w = compact
+    tires = sorted(set(w._tires.values()))
+    values = {
+        "tire_mu": {tires[0]: 0.5},
+        "tilt_deg": 1.0,
+        "tilt_toward_deg": 90.0,
+        "model_offsets": {"crate": [5.0, -5.0, 2.0]},
+    }
+    d = w.reset(4, values=values)
+    assert d["tire_mu"][tires[0]] == 0.5 and d["tire_mu"][tires[1]] == pytest.approx(0.85)
+    assert w.realism.tire(tires[0]) == 0.5
+    assert w.model.opt.gravity[1] > 0.1  # tilted toward +y
+    x, y, h = w.pose_of("crate")
+    assert (x, y, h) == pytest.approx((805, 495, 2), abs=0.01)
+    with pytest.raises(KeyError):
+        w.reset(4, values={"sticky": 1})
+    w.reset(0)
+
+
+@pytest.mark.library
 def test_worlds_share_no_state(compact):
     from technik.physics.field import FieldWorld, RandomChanges
 

@@ -35,7 +35,7 @@ def run_one(spec, settings: Settings, seed: int, index: int = 0, label: str = "r
     from technik.testing import world as adapter
 
     t0 = time.perf_counter()
-    drawn = draw(settings, seed)
+    drawn = draw(settings, seed, adapter.mission_models(spec))
     rec: dict = {
         "index": index,
         "label": label,
@@ -243,7 +243,7 @@ def run_test(
         "file": str(spec.path) if spec.path else None,
         "inputs": _inputs(spec),
         "random_changes": spec.settings.summary(),
-        "waiting_for_physics": _waiting(spec.settings),
+        "waiting_for_physics": _waiting(spec.settings, spec),
         "notes": _notes(spec),
         "perfect": perfect_rec,
         "runs": random_recs,
@@ -265,7 +265,7 @@ def find_what_breaks(
     from technik.testing import world as adapter
 
     t0 = time.perf_counter()
-    can = adapter.supported()
+    can = adapter.supported(spec)
     keys = [c.key for c in CHANGES if c.available and c.key in can]
     jobs = []
     for n, key in enumerate(keys):
@@ -392,10 +392,10 @@ def _spread(ends: list[dict]) -> dict | None:
     }
 
 
-def _waiting(settings: Settings) -> list[str]:
+def _waiting(settings: Settings, spec=None) -> list[str]:
     from technik.testing import world as adapter
 
-    can = adapter.supported()
+    can = adapter.supported(spec)
     return [BY_KEY[k].name for k, v in settings.levels.items() if v != OFF and k not in can]
 
 

@@ -1,0 +1,17 @@
+# Mission 15 Biocentric Architecture on a dock, BIOGLOW 2026-27 field.
+# Built from m15.tdl.yaml in this folder, a copy of the file in the BIOGLOW field,
+# examples/fll/bioglow/field. The model sits at x 13.3 mm, y 6.7 mm and heading 180
+# degrees in the dock's frame, so this file's origin is the dock's pose.
+# Model coordinates are LDraw (LDU, -Y up). environment.yaml gives the pose on the mat.
+tdl: 0.1
+name: m15-on-dock
+
+imports:
+  m15: m15.tdl.yaml
+
+parts: {}
+
+anchor: m15/p3028_1
+
+connect:
+  - {use: m15, as: m15, pose: {pos: [-2.5075, -1.6, 0.0355], rot: [0.0, -90.0, 0.0]}}

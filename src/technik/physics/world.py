@@ -173,6 +173,9 @@ def _tree(mech: Mechanism) -> tuple[dict[int, Body], list]:
     return bodies, loops
 
 
+_HULL_VOLUME: dict[tuple[str, int], float] = {}
+
+
 def _part_inertia(asm, iid: str, bname: str, cat):
     """Mass (kg), center (m, MuJoCo world) and inertia about the center (kg m^2)."""
     inst = asm.instances[iid]
@@ -180,18 +183,24 @@ def _part_inertia(asm, iid: str, bname: str, cat):
     mesh = cat.meshes.get(body.ldraw)
     m = inst.matrix @ body.matrix
     pts = mesh.positions.astype(float) @ m[:3, :3].T + m[:3, 3]
-    pm = np.array([_mj(p) for p in pts]) if len(pts) else np.zeros((1, 3))
+    pm = (pts @ TO_MJ.T) * LDU if len(pts) else np.zeros((1, 3))
     lo, hi = pm.min(0), pm.max(0)
     ext = np.maximum(hi - lo, 1e-4)
     if inst.part.name in MASS_KG:
         mass = MASS_KG[inst.part.name] * (0.85 if bname == "main" else 0.15)
     else:
-        try:
-            from scipy.spatial import ConvexHull
+        # The hull's volume doesn't change when the part turns or moves, so it is kept per
+        # mesh. A model with a thousand parts uses a few dozen meshes.
+        key = (body.ldraw, len(pts))
+        vol = _HULL_VOLUME.get(key)
+        if vol is None:
+            try:
+                from scipy.spatial import ConvexHull
 
-            vol = ConvexHull(pm).volume
-        except Exception:
-            vol = float(np.prod(ext))
+                vol = ConvexHull(pm).volume
+            except Exception:
+                vol = float(np.prod(ext))
+            _HULL_VOLUME[key] = vol
         mass = max(vol * ABS_DENSITY * FILL, 1e-4)
     c = (lo + hi) / 2
     inertia = (
@@ -346,14 +355,45 @@ def hull_points(pts: np.ndarray, max_verts: int = MAX_HULL_VERTS) -> np.ndarray 
     return v
 
 
-def _inside(points: np.ndarray, hull: np.ndarray, tol: float = 5e-4) -> bool:
+def _inside(points: np.ndarray, hull: np.ndarray, tol: float = 5e-4, eq=None) -> bool:
     from scipy.spatial import ConvexHull
 
-    try:
-        eq = ConvexHull(hull).equations
-    except Exception:
-        return False
+    if eq is None:
+        try:
+            eq = ConvexHull(hull).equations
+        except Exception:
+            return False
     return bool(np.all(points @ eq[:, :3].T + eq[:, 3] <= tol))
+
+
+def _contained(hulls: dict[int, np.ndarray], tol: float = 5e-4) -> list[int]:
+    """Bodies whose hull lies inside another body's hull, smallest first, as the hulls are
+    removed one at a time. A box test picks the candidates, so a model with hundreds of
+    bodies runs the exact test only on the pairs whose boxes nest."""
+    from scipy.spatial import ConvexHull
+
+    keys = sorted(hulls, key=lambda g: np.ptp(hulls[g], axis=0).prod())
+    lo = {g: hulls[g].min(0) for g in keys}
+    hi = {g: hulls[g].max(0) for g in keys}
+    eqs: dict[int, np.ndarray | None] = {}
+    alive = set(keys)
+    out = []
+    for g in keys:
+        for o in keys:
+            if o == g or o not in alive:
+                continue
+            if np.any(lo[g] < lo[o] - tol) or np.any(hi[g] > hi[o] + tol):
+                continue
+            if o not in eqs:
+                try:
+                    eqs[o] = ConvexHull(hulls[o]).equations
+                except Exception:
+                    eqs[o] = None
+            if eqs[o] is not None and _inside(hulls[g], hulls[o], tol, eqs[o]):
+                alive.discard(g)
+                out.append(g)
+                break
+    return out
 
 
 def _primitives(
@@ -433,9 +473,8 @@ def mechanism_xml(
             if h is not None:
                 hulls[g] = h
         if opts.skip_contained:
-            for g in sorted(hulls, key=lambda g: np.ptp(hulls[g], axis=0).prod()):
-                if any(o != g and _inside(hulls[g], hulls[o]) for o in hulls):
-                    del hulls[g]
+            for g in _contained(hulls):
+                del hulls[g]
 
     def emit(g: int, depth: int):
         b = bodies[g]

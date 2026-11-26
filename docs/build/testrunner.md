@@ -8,14 +8,14 @@ Branch `build/testrunner`. The code is in `src/technik/testing/`, the tests in `
 - The sampler `draw(settings, seed)` returns the values it drew. Each change has its own generator seeded from the run seed and the change key, so turning one change off doesn't change another's values.
 - A run draws a value between the normal condition and the setting's number. At A lot, Dusty wheels gives a grip from 70% to 100% of normal, and Start position a bit off gives up to 10 mm in a random direction and up to 3 degrees either way. Wobbly gears draws a backlash inside a range.
 - `testfile.py` reads the plan's format plus the UX spec's `kind`, `attachments`, `program_start`, `referee_setup` and `variants`, and adds `name`, `seed`, `mat_size_mm` and `start.point`.
-- `world.py` is the adapter to the physics. It builds a `MujocoWorld` with a `Realism` from the drawn values, places the robot and reads its pose and tilt.
+- `world.py` is the adapter to the physics. It builds a `MujocoWorld` for a mat image or a `FieldWorld` for an environment folder with the drawn values, places the robot and reads its pose and tilt.
 - `run.py` runs one test in worker processes, one per CPU core, with one perfect-conditions run first. It also has "Find what breaks it" and replay.
 - `checks.py` has the robot end position and no-tip checks, and a score hook for `technik.environment`.
 - `command.py` is `technik spike test FILE`, registered in `cli.py` with two lines.
 
 ## Test file details
 
-Paths are relative to the test file. When `field` is an image file, it's a mat lying flat and centered on the world origin, with its printed size in `mat_size_mm` (default 1200 x 900). An environment folder or file is refused until the field world exists.
+Paths are relative to the test file. When `field` is an image file, it's a mat lying flat and centered on the world origin, with its printed size in `mat_size_mm` (default 1200 x 900). When it's an environment folder or its `environment.yaml`, the run uses that environment's table, mat and mission models, and `mat_size_mm` becomes the environment's mat size.
 
 Mat coordinates are millimeters from the mat's bottom-left corner, x to the right and y up. A start `heading` of 0 faces the robot along +x, and 90 faces it along +y.
 
@@ -27,7 +27,9 @@ The robot's forward direction comes from driving it for 0.4 s in a separate worl
 
 ## Random changes and the current physics
 
-Three changes have an effect now, through `MujocoWorld` and `Realism`:
+The changes that have an effect depend on the field.
+
+On a mat image, `world.build` makes a `MujocoWorld` with a `Realism`, and three changes have an effect:
 
 | Change | How it's applied |
 |---|---|
@@ -35,18 +37,31 @@ Three changes have an effect now, through `MujocoWorld` and `Realism`:
 | Dusty wheels | `tire_mu` is 0.85 times the drawn grip, for every tire |
 | Wobbly gears | `backlash_mm` is the drawn value, for every gear mesh |
 
-The other nine are drawn and recorded with each run, and the report lists them under `waiting_for_physics`. "Find what breaks it" runs only the three changes that have an effect and lists the rest as "waiting for physics" or, for Bendy beams, "not available yet".
+On an FLL environment folder, `world.build` makes a `physics.field.FieldWorld` with the walls, the mat and the mission models, and resets it with the drawn values (`world.field_values`). Each worker process builds the world once per robot and environment and resets it for every run, because a full BIOGLOW field takes minutes to build. Eight changes have an effect:
 
-Perfect conditions means `backlash_mm` 0 and `tire_mu` 0.85. The `spike run --physics` default has 0.1 mm of backlash, so the two differ.
+| Change | How it's applied |
+|---|---|
+| Start position a bit off | The robot is placed at the start plus the drawn offset |
+| Mission models moved a bit | Each model's drawn offset, as FieldWorld's `model_offsets`. `world.mission_models` gives the names the runner draws for |
+| Dusty wheels | Every tire's friction is 0.85 times the drawn grip |
+| One wheel slips more | The tires on the drawn side, left or right of the robot's forward direction, lose the drawn fraction of their grip |
+| Table not level | The gravity tilts by the drawn angle toward the drawn direction |
+| Low battery | Every motor's stall torque and top speed are scaled by the drawn level |
+| Wobbly gears | Every gear mesh gets the drawn backlash |
+| Worn tires | Every wheel's radius is scaled by 1 minus the drawn amount |
+
+The other changes are drawn and recorded with each run, and the report lists them under `waiting_for_physics`: Dusty mat, Bumpy mat and Different room light on both kinds of field, and the five above on a mat image. Bendy beams isn't available yet. "Find what breaks it" runs only the changes that have an effect on the test's field (`world.supported(spec)`) and lists the rest as "waiting for physics" or, for Bendy beams, "not available yet".
+
+Perfect conditions means no backlash and a tire friction of 0.85. The `spike run --physics` default has 0.1 mm of backlash, so the two differ.
 
 The wobbly gears ranges, 0.05 to 0.1 mm for A little and 0.2 to 0.3 mm for A lot, are placeholders. No measured backlash exists for LEGO gears.
 
+On an environment folder, the start x and y are in the environment's mat coordinates, and the robot is set down on the mat with `FieldWorld.place_robot`. The score comes from `FieldWorld.field_state`, so moved models and turned joints count.
+
 ## For the physics session
 
-- `world.build` is the one place that creates a world. When `FieldWorld` (SIM-38) exists, build it there with the drawn values and the field, and return the keys it applied. `world.supported()` must then return those keys.
-- One wheel slips more needs a friction per tire (SIM-21), and Low battery needs a scale on stall torque and top speed (SIM-25). `MOTOR` in `physics/world.py` is a module-level table, so the runner doesn't change it.
+- Dusty mat needs friction patches on the mat, Bumpy mat needs a mat surface with waves, and Different room light needs an offset on the color sensor's readings.
 - The runner needs a tip report (SIM-34). It measures the hub's lean from upright every tick for now.
-- The runner sets the robot's free joint directly (`qpos[0:7]`) to place it, as `physics.world.place` does. A `place_robot` call (SIM-38) would replace that.
 
 ## For the environment package
 
