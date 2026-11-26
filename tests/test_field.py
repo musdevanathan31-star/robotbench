@@ -165,6 +165,58 @@ def test_drawn_values_come_from_the_seed(compact):
 
 
 @pytest.mark.library
+def test_sensor_errors_come_from_their_own_generator(compact):
+    """Sensor errors come from ``default_rng([seed, 30])``, so turning them on leaves the
+    other drawn values alone. They land in drawn_values, the world's Realism and the
+    hub's readings."""
+    import dataclasses
+
+    from technik.physics.field import SENSOR_KEYS, RandomChanges
+    from technik.spike.hub import VirtualHub
+
+    w = compact
+    plain = RandomChanges(start_xy_mm=3, model_xy_mm=2, one_tire_loss=0.1)
+    a = w.reset(5, plain)
+    assert {k: a[k] for k in SENSOR_KEYS} == {
+        "gyro_bias_dps": 0.0,
+        "gyro_scale": 1.0,
+        "gyro_noise_dps": 0.0,
+        "reflection_noise": 0.0,
+        "light_offset": 0.0,
+        "distance_bias_mm": 0.0,
+        "distance_noise_mm": 0.0,
+    }
+    noisy = dataclasses.replace(
+        plain,
+        gyro_bias_dps=0.04,
+        gyro_scale_error=0.005,
+        gyro_noise_dps=0.07,
+        reflection_noise=1.0,
+        room_light=3.0,
+        distance_bias_mm=5.0,
+        distance_noise_mm=3.0,
+    )
+    assert w.reset(6, noisy) != w.reset(5, noisy)
+    b = w.reset(5, noisy)
+    assert {k: v for k, v in b.items() if k not in SENSOR_KEYS} == {
+        k: v for k, v in a.items() if k not in SENSOR_KEYS
+    }
+    assert abs(b["gyro_bias_dps"]) <= 0.04 and abs(b["gyro_scale"] - 1) <= 0.005
+    assert abs(b["light_offset"]) <= 3 and abs(b["distance_bias_mm"]) <= 5
+    assert (b["gyro_noise_dps"], b["reflection_noise"], b["distance_noise_mm"]) == (
+        0.07,
+        1.0,
+        3.0,
+    )
+    assert w.realism.light_offset == b["light_offset"]
+    assert w.reset(5, noisy, values={"light_offset": 10.0})["light_offset"] == 10.0
+    hub = VirtualHub(w.asm, w, w.env)
+    assert hub.sensor_model._seed() == 5
+    assert w.realism.light_offset == 10.0
+    w.reset(0, RandomChanges())
+
+
+@pytest.mark.library
 def test_reset_is_fast_and_replay_is_exact(compact):
     """Reset and Replay checks: a reset takes under 1 s, and the same seed and inputs give
     the same final poses to within 0.01 mm."""

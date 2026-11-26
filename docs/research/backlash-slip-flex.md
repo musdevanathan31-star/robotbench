@@ -309,6 +309,47 @@ Measure each pair with a tilt test on a board that you can raise at one end:
 
 Do the plastic pairs with both a clean mat and one that has been used for a season, because dust and wear change the result.
 
+## Sensor errors
+
+The simulated hub reads its gyro, color sensors and distance sensors exactly unless `Realism` sets an error (`physics/world.py`), and `spike.hub.SensorModel` applies the errors. `RandomChanges` in `physics/field.py` draws them at each reset from a second generator, `default_rng([seed, 30])`, so the values drawn for the other changes don't move. `field.SENSOR_ERRORS` holds the two settings below. November 2026.
+
+| Effect | Small setting | Large setting | Basis |
+|---|---|---|---|
+| Gyro bias after calibration | ±0.04 deg/s, about 2.4° per minute | ±0.1 deg/s | LSM6DS3 datasheet: the zero-rate level changes by 0.05 deg/s per °C. A Pybricks user measured an offset that moved from 0.98 to 0.94 deg/s in 5 minutes. |
+| Gyro scale error | ±0.5% | ±1%, 3.6° per turn | Pybricks notes that each hub reports a slightly different angle for a full turn and lets you set a correction per hub. |
+| Gyro rate noise | 0.05 deg/s | 0.05 deg/s | LSM6DS3 datasheet: rate noise density 7 mdeg/s per √Hz, over the 50 Hz bandwidth of a 100 Hz reading. Over 60 s it moves the yaw by about 0.05°. |
+| Reflection noise | 1 point | 1 point | No published figure. The calibration kit measures it. |
+| Room-light offset | ±3 points | ±10 points | The same numbers as Different room light in `testing/changes.py`. |
+| Distance bias | ±5 mm | ±20 mm | LEGO distance sensor fact sheet: ±20 mm over 50 to 2000 mm. |
+| Distance noise | 3 mm | 3 mm | An estimate inside the fact sheet's ±20 mm. |
+
+A bias or offset is drawn uniformly between minus and plus its setting. A scale error gives a scale between 1 minus and 1 plus its setting. Noise settings are standard deviations and aren't drawn.
+
+The gyro error builds up in the yaw. Each 10 ms tick the hub adds the bias, the scale error times the real yaw change of that tick, and the rate noise to a yaw error, and `motion_sensor.tilt_angles()` adds the yaw error to the true yaw. `reset_yaw` takes the error in, the way a real hub's reset does, and the error keeps growing from there. `motion_sensor.angular_velocity()` returns the hub body's real roll, pitch and yaw rates in decidegrees per second, with the scale applied to all three and the bias added to the yaw rate.
+
+Sensor noise comes from a generator keyed on the seed, a stream number and the tick, so two reads in one tick return the same value, as they do on a sensor that updates at 100 Hz, and a replay with the same seed reads the same numbers. A reflection reading adds the offset and the noise to the true reflection, rounds to a whole number and stays between 0 and 100. A distance reading adds the bias and the noise to the true distance and reads -1 outside 50 to 2000 mm. Color and RGBI readings stay exact.
+
+## Calibration kit
+
+`physics/calibrate.py` writes a SPIKE 3 Python program for one robot and fits the simulation to what that program measures on the real robot. The program fills in the ports, the wheel diameter and the wheel spacing from the TDL file and waits for a press of the hub's left button before each test. Run it with `python -m technik.physics.calibrate program robot.tdl.yaml -o calibrate.py`, and fit with `python -m technik.physics.calibrate fit robot.tdl.yaml results.yaml -o realism.yaml`. The module's docstring lists the tests and the results file format.
+
+| Test | What you do | What it sets |
+|---|---|---|
+| Tilt board, 10 tries | Put the robot on a board covered with FLL mat, wheel axles pointing up and down the slope, motors holding. Raise one end slowly and press the left button when the robot slides. The hub prints its tilt. | `tire_mu` |
+| Drive 1 m at 250 deg/s, 3 tries | Measure each distance with a tape. | `wheel_radius_scale` |
+| Top speed for 1 s | Put the robot on a box with its wheels free. The hub prints each motor's speed. | `motor_speed_scale` |
+| Spin 360° at 300 deg/s, 3 tries | Mark the heading and measure each turn. The hub prints its own yaw turn. | `tire_torsion`, `gyro_scale` |
+| Raise an arm 90°, hold, then drop | Push the arm's tip gently up and down while the motor holds and measure the angle between the two stops. | `backlash_mm` |
+| Stand still for 60 s | Don't touch the robot. The hub prints its yaw. | `gyro_bias_dps` |
+| 100 reflection readings on white and on black | Put the color sensor over each color. The hub prints the mean and standard deviation. | `light_offset`, `reflection_noise` |
+| Drive 1 m at 750 deg/s, 3 tries | Measure each distance. | Nothing; the fit reports it as a check |
+
+The fit sets one value at a time, in the order of the table. Tire grip comes straight from the tilt angle θ. The robot slides when tan θ reaches the mean friction of its contacts weighted by the load on each, so the tire grip is (tan θ − s × caster friction) / (1 − s), where s is the caster's share of the robot's weight in the simulation. The next four values are each solved with the secant method on simulations of the same test, with 2 to 8 simulations each. The gyro and reflection values come straight from the printed readings.
+
+A single simulated spin changes by up to 0.5° between two nearly equal settings, because each tire's contact with the floor switches between one and two points as the robot leans. A simulated spin is therefore the mean of 12 spins with the tire grip spread over 1% either way. The simulation can't coast a motor, because the hub keeps driving a stopped motor along its slowing speed profile, so the fit records the arm drop and doesn't use it.
+
+On the compact driving base, results simulated with tire grip 0.7, wheel radius scale 0.985 and turning friction 0.004 fit back to 0.7000, 0.98505 and 0.004003, with 13 simulated tests in 8.4 s of CPU time. The fast drive then differs from its simulation by less than 0.001 mm.
+
 ## Sources
 
 - Air et al., paper on LEGO bricks as a benchmarking tool for 3D printers, DESIGN 2024, University of Strathclyde. https://strathprints.strath.ac.uk/89604/1/play-well-print-well-using-lego-bricks-as-an-intuitive-benchmarking-tool-for-3d-printers.pdf
@@ -319,6 +360,7 @@ Do the plastic pairs with both a clean mat and one that has been used for a seas
 - FLLCasts, "Gears skipping a tooth, a common problem". https://fllcasts.com/tutorials/457-improving-fll-robot-game-gears-skipping-a-tooth-common-problem
 - Hackaday, "LEGO wheels and tracks benchmarked for your pleasure", May 4, 2021. https://hackaday.com/2021/05/04/lego-wheels-and-tracks-benchmarked-for-your-pleasure
 - Brick Experiment Channel, "33 Lego wheels/tracks on wood (worst to best)". https://www.youtube.com/watch?v=cDpcdVf39kA
+- LEGO Education, SPIKE Prime distance sensor 45604 technical fact sheet (±20 mm over 50 to 2000 mm). https://cdn.shopify.com/s/files/1/0539/2056/3365/files/SPIKE_Prime_Tech_fact_sheet_Distance_Sensor_45604.pdf
 - LDraw parts library, primitives `p/axle.dat` and `p/beamhole.dat`, CC BY 4.0. https://library.ldraw.org/
 - LEGO Group, materials page. https://www.lego.com/en-us/sustainability/product-safety/materials
 - LUGNET, "Backlash in Lego gear trains", January 2001. https://news.lugnet.com/technic/?n=3616&t=f
@@ -333,7 +375,10 @@ Do the plastic pairs with both a clean mat and one that has been used for a seas
 - PASCO, material properties of polymer used for blue beams. https://pasco.com/support/knowledge-base/49
 - Philo (Philippe Hurbain), traction test page (not readable by the fetch tool, HTTP 403). https://philohome.com/traction/traction.htm
 - Pybricks, Motor class documentation. https://docs.pybricks.com/en/latest/pupdevices/motor.html
+- Pybricks, Prime Hub documentation (IMU and heading correction). https://docs.pybricks.com/en/latest/hubs/primehub.html
 - Rambling Brick, "What if they introduced a new Technic pin and nobody noticed?", January 27, 2021. https://ramblingbrick.com/2021/01/27/what-if-they-introduced-a-new-technic-pin-and-nobody-noticed/
+- STMicroelectronics, LSM6DS3 datasheet, DocID026899 Rev 10 (zero-rate level change with temperature, rate noise density). https://docs.arduino.cc/resources/datasheets/LSM6DS3-datasheet.pdf
+- Pybricks discussion 675, yaw rate offset measured from 0.98 to 0.94 deg/s over 5 minutes. https://github.com/orgs/pybricks/discussions/675
 - Sariel (Paweł Kmieć), "Gears tutorial". https://sariel.pl/2009/09/gears-tutorial/
 - SimStudio LEGO Technic Physics Simulator. https://github.com/WorketeWorks/SimStudio-LEGO-Technic-Physics-Simulator
 - University of Florida design lab, friction coefficients between wheel materials and concrete. https://web.mae.ufl.edu/designlab/Class%20Projects/Background%20Information/Friction%20coefficients.htm

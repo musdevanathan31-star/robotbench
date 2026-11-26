@@ -244,6 +244,14 @@ Test models, all built from Technic parts:
 
 ## 10. Calibration kit for a real robot
 
+Done on November 26, 2026, in `physics/calibrate.py`, with `Realism.to_dict` and `from_dict` and the command `python -m technik.physics.calibrate program|fit`. On the compact base, results simulated with grip 0.7, radius scale 0.985 and turning friction 0.004 fit back to 0.7000, 0.98505 and 0.004003, with 13 simulated tests in 8.4 s of CPU time. The fast drive then differs from its simulation by less than 0.001 mm. On the gearbox example, an arm play simulated at 0.25 mm of backlash fits back to 0.25 mm. These parts differ from the plan.
+- The spin has three tries, and a simulated spin is the mean of 12 spins with the tire grip spread over 1% either way. One simulated spin changes by up to 0.5° between two nearly equal settings, because each tire's contact with the floor switches between one and two points as the robot leans, and that alone moved the fitted turning friction by 4%.
+- Backlash comes from the arm's play while the motor holds: you push the arm's tip gently up and down and measure the angle between its two stops. An arm lifted against gravity rests on the same tooth face the whole way, so its hold error doesn't show the backlash. The simulation pushes the arm 0.01 N m each way with gravity off.
+- The tilt angle sets the tire grip through the caster's share of the weight, taken from the simulated contact forces, because the caster slides at 0.1.
+- The top-speed run lifts the wheels off the table and prints each motor's speed over the last 0.5 s.
+- The arm drop is printed and recorded but not fitted, because the simulated hub keeps driving a coasting motor along its slowing speed profile.
+- The spin also sets the gyro scale, the still test the gyro bias, and the reflection readings the room-light offset and the reflection noise.
+
 `physics/calibrate.py` writes a SPIKE Python program for a given robot, with ports, wheel diameter and wheel spacing filled in, and fits the simulation to what that program measures on the real robot. The program uses only what the runner supports, and each test waits for a press of the hub's left button. The tests:
 - Drive 1 m at 250 and 750 deg/s, three tries each.
 - Spin 360° at 300 deg/s.
@@ -265,6 +273,8 @@ The fast drive is only compared, not fitted. The gyro and color results go to st
 The fit test builds a measured file from known values (grip 0.7, radius scale 0.985, turning friction 0.004). It checks that the fit recovers each value within 2% in under 60 s of CPU time.
 
 ## 11. Gyro error and sensor noise
+
+Done on November 26, 2026. 60 s standing still reads 2.4° of yaw at 0.04 deg/s and exactly 0 with the defaults. A spin with a 1.01 scale reads 3.4° more than the 340° the robot turns. Reflection reads with 1 point of noise stay whole numbers from 0 to 100 and average within 0.4 of the true value plus the offset. The same seed gives the same reads, and two reads in one tick agree. `field.SENSOR_ERRORS` holds the small and large settings of the table below, and the research notes have the method and sources. The hub's `SensorModel` keys its noise on the seed, a stream (the yaw rate, a reflection port or a distance port) and the tick. `VirtualHub(seed=...)` sets the seed; without it the hub uses the world's `seed`. `Environment.read(..., "distance_mm")` gives the true distance before the range limits, so the bias can move a reading in or out of range. Every existing test passes with the defaults.
 
 `tilt_angles` (`spike/hub.py:334-352`) is the true hub pose rounded to tenths of a degree. `angular_velocity()` returns zero, and reflection and distance are exact. Motor positions are already whole degrees.
 
@@ -303,4 +313,4 @@ Sri made these on November 25, 2026:
 ## Work for other sessions
 
 - The library session fixed the importer bugs that produced the hanging file's primitives and is re-importing `examples/library/`. The fix is uncommitted.
-- The app session's test-runner adapter passes the seed and drawn sensor values to the hub (step 11). This session is already writing the adapter from `FieldWorld.state()` to `FieldState` and the merged BIOGLOW field.
+- The app session's test-runner adapter passes the seed and drawn sensor values to the hub (step 11). Step 11 is done on the physics side. The adapter in `testing/world.py` still has to pass the run seed to `VirtualHub(seed=...)` or `FieldWorld.reset`, set `light_offset` from Different room light (as `Realism(light_offset=...)` in `build` and as a drawn value in `field_values`), and add `room_light` to `SUPPORTED` and `FIELD_SUPPORTED`. This session is already writing the adapter from `FieldWorld.state()` to `FieldState` and the merged BIOGLOW field.

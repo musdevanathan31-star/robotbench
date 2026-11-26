@@ -61,7 +61,8 @@ class _Motion:
         return (0, 0, 981)
 
     def angular_velocity(self, raw_unfiltered=False):
-        return (0, 0, 0)
+        # Decidegrees per second: roll, pitch and yaw rate.
+        return current().angular_velocity()
 
     def up_face(self):
         return self.TOP

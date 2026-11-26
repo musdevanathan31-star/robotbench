@@ -225,6 +225,100 @@ class Sensor:
     forced: float | None = None  # a value set by a script, used when no world model exists
 
 
+class SensorModel:
+    """Errors of the hub's gyro and of its color and distance sensors, from the world's
+    ``Realism`` (``gyro_*``, ``reflection_noise``, ``light_offset``, ``distance_*``). With
+    the default Realism every reading is exact and no random number is drawn.
+
+    The yaw error grows each tick by the gyro bias, the scale error times the real yaw
+    change, and the rate noise, and ``VirtualHub.tilt_angles`` adds it to the yaw. The
+    noise comes from a generator keyed on (seed, stream, tick), so two reads in one tick
+    agree, as they do on a sensor that updates at 100 Hz. Stream 0 is the yaw rate, 1 and 2
+    the roll and pitch rates, 10 plus the port index a reflection reading and 20 plus the
+    port index a distance reading.
+
+    seed: the key's seed. None takes the world's ``seed``, or 0 when the world has none.
+    """
+
+    def __init__(self, hub: VirtualHub, seed: int | None = None):
+        self.hub = hub
+        self.seed = seed
+        self.yaw_error = 0.0  # degrees
+        self._last_yaw: float | None = None
+
+    @property
+    def realism(self):
+        return getattr(self.hub.world, "realism", None)
+
+    def _seed(self) -> int:
+        s = self.seed if self.seed is not None else getattr(self.hub.world, "seed", 0)
+        return int(s or 0) % 2**32
+
+    def normal(self, stream: int, tick: int | None = None) -> float:
+        """A standard normal number for a stream at a tick, the current tick by default."""
+        t = self.hub.ticks if tick is None else tick
+        return float(np.random.default_rng([self._seed(), int(stream), int(t)]).standard_normal())
+
+    def gyro_on(self) -> bool:
+        r = self.realism
+        return r is not None and (
+            r.gyro_bias_dps != 0 or r.gyro_scale != 1 or r.gyro_noise_dps != 0
+        )
+
+    def before_tick(self) -> None:
+        if self._last_yaw is None and self.gyro_on():
+            self._last_yaw = self.hub.true_yaw()
+
+    def after_tick(self) -> None:
+        """Add this tick's gyro error to the yaw error."""
+        if not self.gyro_on():
+            return
+        r = self.realism
+        yaw = self.hub.true_yaw()
+        last = yaw if self._last_yaw is None else self._last_yaw
+        self._last_yaw = yaw
+        turned = (yaw - last + 180.0) % 360.0 - 180.0
+        rate = r.gyro_bias_dps
+        if r.gyro_noise_dps:
+            rate += r.gyro_noise_dps * self.normal(0)
+        self.yaw_error += (r.gyro_scale - 1.0) * turned + rate * TICK
+
+    def rates(self, true_rates: np.ndarray) -> np.ndarray:
+        """(roll, pitch, yaw) rates (deg/s) as the gyro reads them."""
+        r = self.realism
+        if r is None or not self.gyro_on():
+            return true_rates
+        out = np.asarray(true_rates, float) * r.gyro_scale
+        out[2] += r.gyro_bias_dps
+        if r.gyro_noise_dps:
+            out += r.gyro_noise_dps * np.array([self.normal(1), self.normal(2), self.normal(0)])
+        return out
+
+    def read(self, sensor: Sensor, what: str):
+        """A sensor reading from the environment with the errors added."""
+        env, r = self.hub.env, self.realism
+        if r is None or what not in ("reflection", "distance"):
+            return env.read(self.hub, sensor, what)
+        k = PORTS.index(sensor.port) if sensor.port in PORTS else 0
+        if what == "reflection":
+            v = env.read(self.hub, sensor, what)
+            if r.light_offset == 0 and r.reflection_noise == 0:
+                return v
+            x = float(v) + r.light_offset
+            if r.reflection_noise:
+                x += r.reflection_noise * self.normal(10 + k)
+            return int(min(100, max(0, round(x))))
+        if r.distance_bias_mm == 0 and r.distance_noise_mm == 0:
+            return env.read(self.hub, sensor, what)
+        d = env.read(self.hub, sensor, "distance_mm")
+        if d is None or d < 0:
+            return -1
+        x = float(d) + r.distance_bias_mm
+        if r.distance_noise_mm:
+            x += r.distance_noise_mm * self.normal(20 + k)
+        return -1 if x < 50 or x > 2000 else int(round(x))
+
+
 @dataclass
 class Trace:
     times: list[float] = field(default_factory=list)
@@ -235,11 +329,22 @@ class Trace:
 
 
 class VirtualHub:
-    def __init__(self, asm=None, world=None, environment=None, frame_every: float = 1 / 30):
+    """seed: the seed of the sensor noise (``SensorModel``). None takes the world's seed."""
+
+    def __init__(
+        self,
+        asm=None,
+        world=None,
+        environment=None,
+        frame_every: float = 1 / 30,
+        seed: int | None = None,
+    ):
         self.asm = asm
         self.world = world
         self.env = environment
         self.time = 0.0
+        self.ticks = 0
+        self.sensor_model = SensorModel(self, seed)
         self.motors: dict[str, Motor] = {}
         self.sensors: dict[str, Sensor] = {}
         self.trace = Trace()
@@ -284,6 +389,7 @@ class VirtualHub:
 
     def tick(self) -> None:
         before = {p: m.position for p, m in self.motors.items()}
+        self.sensor_model.before_tick()
         for m in self.motors.values():
             m.tick(TICK)
         if self.world is not None and getattr(self.world, "dynamic", False):
@@ -300,6 +406,8 @@ class VirtualHub:
             inputs = {m.part_id: -(m.position - before[p]) / TICK for p, m in self.motors.items()}
             self.world.step(TICK, inputs)
         self.time += TICK
+        self.ticks += 1
+        self.sensor_model.after_tick()
         self.trace.times.append(self.time)
         for p, m in self.motors.items():
             self.trace.motors[p].append(m.encoder)
@@ -321,7 +429,7 @@ class VirtualHub:
         if s.forced is not None:
             return s.forced
         if self.env is not None:
-            return self.env.read(self, s, what)
+            return self.sensor_model.read(s, what)
         return {
             "color": -1,
             "reflection": 0,
@@ -331,25 +439,58 @@ class VirtualHub:
             "rgbi": (0, 0, 0, 0),
         }.get(what, 0)
 
-    def tilt_angles(self) -> tuple[int, int, int]:
-        """(yaw, pitch, roll) in decidegrees from the hub body's orientation."""
+    def _hub_part(self) -> str | None:
         if self.world is None or self.asm is None:
-            return (0, 0, 0)
+            return None
         hubs = [i.id for i in self.asm.placed() if i.part.kind == "hub"]
-        if not hubs:
+        return hubs[0] if hubs else None
+
+    def _hub_rotation(self) -> np.ndarray | None:
+        """The hub's rotation from how it was built, in LDraw axes, or None without a hub."""
+        hub = self._hub_part()
+        if hub is None:
+            return None
+        if hasattr(self.world, "hub_rotation"):
+            # A field world measures against its tilted gravity, like the hub's own sensor.
+            return self.world.hub_rotation(hub)
+        return self.world.body_pose(hub)[:3, :3] @ np.linalg.inv(
+            self.asm.instances[hub].matrix[:3, :3]
+        )
+
+    def true_yaw(self) -> float:
+        """The hub's real yaw in degrees, without the gyro error or ``reset_yaw``."""
+        r = self._hub_rotation()
+        if r is None:
+            return 0.0
+        from technik.physics.world import tilt_angles
+
+        return tilt_angles(r)[0]
+
+    def tilt_angles(self) -> tuple[int, int, int]:
+        """(yaw, pitch, roll) in decidegrees from the hub body's orientation, with the
+        gyro's yaw error (``SensorModel``) added."""
+        r = self._hub_rotation()
+        if r is None:
             return (0, 0, 0)
         from technik.physics.world import tilt_angles
 
-        if hasattr(self.world, "hub_rotation"):
-            # A field world measures against its tilted gravity, like the hub's own sensor.
-            r = self.world.hub_rotation(hubs[0])
-        else:
-            r = self.world.body_pose(hubs[0])[:3, :3] @ np.linalg.inv(
-                self.asm.instances[hubs[0]].matrix[:3, :3]
-            )
         yaw, pitch, roll = tilt_angles(r)
         yaw -= self.yaw_offset
+        if self.sensor_model.yaw_error:
+            yaw = (yaw + self.sensor_model.yaw_error + 180.0) % 360.0 - 180.0
         return (int(round(yaw * 10)), int(round(pitch * 10)), int(round(roll * 10)))
+
+    def angular_velocity(self) -> tuple[int, int, int]:
+        """(x, y, z) rates in decidegrees per second: roll, pitch and yaw rate of the hub,
+        with the signs of ``tilt_angles`` and the gyro's errors applied. A world without
+        dynamics reads (0, 0, 0)."""
+        r = self._hub_rotation()
+        if r is None or not hasattr(self.world, "angular_velocity"):
+            return (0, 0, 0)
+        w = r.T @ self.world.angular_velocity(self._hub_part())  # in the hub's built axes
+        # Yaw turns about LDraw +Y, pitch about +X and roll about +Z (tilt_angles).
+        rates = self.sensor_model.rates(np.array([w[2], w[0], w[1]], float))
+        return tuple(int(round(v * 10)) for v in rates)
 
     # --- scheduler -----------------------------------------------------------------------
 

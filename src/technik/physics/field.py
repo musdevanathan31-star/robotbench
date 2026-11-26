@@ -150,6 +150,19 @@ class RandomChanges:
         mesh (SIM-26). None keeps the Realism value.
     wheel_radius_scale: scale on every wheel's radius (SIM-27).
     contact_friction: draw every material pair's friction from its FRICTION range (SIM-6).
+
+    Sensor errors are drawn from a second generator, ``default_rng([seed, 30])``, so the
+    values above don't move when one of these is turned on. A bias or offset is drawn
+    uniformly between minus and plus its setting, and a scale between 1 minus and 1 plus
+    it. Noise settings are standard deviations and are used as they are.
+
+    gyro_bias_dps: the yaw reading's drift rate (deg/s).
+    gyro_scale_error: fraction by which the yaw reading's turn differs from the real turn.
+    gyro_noise_dps: rate noise on each 10 ms gyro reading (deg/s).
+    reflection_noise: noise on each reflection reading, in points.
+    room_light: points added to every reflection reading.
+    distance_bias_mm: constant error of every distance reading.
+    distance_noise_mm: noise on each distance reading.
     """
 
     start_xy_mm: float = 0.0
@@ -163,6 +176,64 @@ class RandomChanges:
     backlash_mm: tuple[float, float] | None = None
     wheel_radius_scale: float = 1.0
     contact_friction: bool = False
+    gyro_bias_dps: float = 0.0
+    gyro_scale_error: float = 0.0
+    gyro_noise_dps: float = 0.0
+    reflection_noise: float = 0.0
+    room_light: float = 0.0
+    distance_bias_mm: float = 0.0
+    distance_noise_mm: float = 0.0
+
+
+# The small and large settings of the sensor errors, as RandomChanges fields. The sources
+# are in docs/research/backlash-slip-flex.md, under "Sensor errors".
+SENSOR_ERRORS = {
+    "small": {
+        "gyro_bias_dps": 0.04,
+        "gyro_scale_error": 0.005,
+        "gyro_noise_dps": 0.05,
+        "reflection_noise": 1.0,
+        "room_light": 3.0,
+        "distance_bias_mm": 5.0,
+        "distance_noise_mm": 3.0,
+    },
+    "large": {
+        "gyro_bias_dps": 0.1,
+        "gyro_scale_error": 0.01,
+        "gyro_noise_dps": 0.05,
+        "reflection_noise": 1.0,
+        "room_light": 10.0,
+        "distance_bias_mm": 20.0,
+        "distance_noise_mm": 3.0,
+    },
+}
+
+# Realism fields of the sensor errors, as FieldWorld's drawn values.
+SENSOR_KEYS = (
+    "gyro_bias_dps",
+    "gyro_scale",
+    "gyro_noise_dps",
+    "reflection_noise",
+    "light_offset",
+    "distance_bias_mm",
+    "distance_noise_mm",
+)
+
+
+def draw_sensors(seed: int, ch: RandomChanges, base: Realism) -> dict:
+    """The sensor errors of one reset, from ``default_rng([seed, 30])``. Every value is
+    drawn whether its change is on or off, in a fixed order."""
+    rng = np.random.default_rng([int(seed) % 2**32, 30])
+    u = rng.uniform(-1.0, 1.0, 4)
+    return {
+        "gyro_bias_dps": base.gyro_bias_dps + float(u[0]) * ch.gyro_bias_dps,
+        "gyro_scale": base.gyro_scale * (1.0 + float(u[1]) * ch.gyro_scale_error),
+        "gyro_noise_dps": base.gyro_noise_dps + ch.gyro_noise_dps,
+        "reflection_noise": base.reflection_noise + ch.reflection_noise,
+        "light_offset": base.light_offset + float(u[2]) * ch.room_light,
+        "distance_bias_mm": base.distance_bias_mm + float(u[3]) * ch.distance_bias_mm,
+        "distance_noise_mm": base.distance_noise_mm + ch.distance_noise_mm,
+    }
 
 
 @dataclass
@@ -835,6 +906,7 @@ class FieldWorld(MujocoWorld):
             "backlash_mm": lash,
             "wheel_radius_scale": base.wheel_radius_scale * ch.wheel_radius_scale,
             "friction": friction,
+            **draw_sensors(seed, ch, base),
         }
 
     def _apply(self, d: dict) -> None:
@@ -849,6 +921,7 @@ class FieldWorld(MujocoWorld):
             gravity_tilt_deg=d["tilt_deg"],
             gravity_tilt_toward_deg=d["tilt_toward_deg"],
             friction=dict(d["friction"]),
+            **{k: float(d[k]) for k in SENSOR_KEYS},
         )
         r = self.realism
         m.opt.gravity[:] = r.gravity()

@@ -23,6 +23,7 @@ LEGO fact sheets: stall torque at standstill, falling to zero at the no-load spe
 
 from __future__ import annotations
 
+import copy
 import math
 from collections import deque
 from dataclasses import dataclass, field
@@ -99,6 +100,19 @@ class Realism:
     gear_restitution: how much of their closing speed two gear teeth keep when they meet
         across the backlash gap (SIM-49). 0 stops them dead, as before; the default comes
         from ``GEAR_RESTITUTION``.
+
+    The sensor fields below are read by the hub's ``SensorModel`` (``spike/hub.py``). All of
+    them default to an exact sensor. ``docs/research/backlash-slip-flex.md`` gives the
+    ranges and their sources.
+
+    gyro_bias_dps: rate (deg/s) the yaw reading gains while the hub stands still.
+    gyro_scale: the yaw reading's turn per real turn, 1.01 for a hub that reads 363.6
+        degrees for a full turn.
+    gyro_noise_dps: standard deviation (deg/s) of the rate noise on each 10 ms reading.
+    reflection_noise: standard deviation, in points, of each reflection reading.
+    light_offset: points added to every reflection reading by the room light.
+    distance_noise_mm, distance_bias_mm: standard deviation and constant error of each
+        distance reading.
     """
 
     backlash_mm: float = 0.1
@@ -116,6 +130,43 @@ class Realism:
         default_factory=lambda: {k: r.default for k, r in FRICTION.items() if k != "rubber-mat"}
     )
     gear_restitution: float = 0.3
+    gyro_bias_dps: float = 0.0
+    gyro_scale: float = 1.0
+    gyro_noise_dps: float = 0.0
+    reflection_noise: float = 0.0
+    light_offset: float = 0.0
+    distance_noise_mm: float = 0.0
+    distance_bias_mm: float = 0.0
+
+    def to_dict(self) -> dict:
+        """Every field as plain numbers, lists and dicts, for a YAML or JSON file."""
+        import dataclasses
+
+        return copy.deepcopy(dataclasses.asdict(self))
+
+    @staticmethod
+    def from_dict(data: dict) -> Realism:
+        """A Realism from ``to_dict`` output. Fields the dict leaves out keep their
+        defaults, and an unknown key raises KeyError."""
+        import dataclasses
+
+        names = {f.name for f in dataclasses.fields(Realism)}
+        bad = sorted(set(data) - names)
+        if bad:
+            raise KeyError(f"{', '.join(bad)} isn't a Realism field.")
+        return Realism(**copy.deepcopy(dict(data)))
+
+    def sensors_exact(self) -> bool:
+        """True when every sensor field has its exact default."""
+        return (
+            self.gyro_bias_dps == 0
+            and self.gyro_scale == 1
+            and self.gyro_noise_dps == 0
+            and self.reflection_noise == 0
+            and self.light_offset == 0
+            and self.distance_noise_mm == 0
+            and self.distance_bias_mm == 0
+        )
 
     def lash(self, k: int) -> float:
         """Backlash (mm) of gear mesh k."""
@@ -902,6 +953,10 @@ class Environment:
             )
         if sensor.kind == "distance":
             d = w.ray(pos, fwd)
+            if what == "distance_mm":
+                # The true distance before the sensor's range limits, for the hub's
+                # SensorModel, or None when the ray hits nothing.
+                return None if d is None else d * 1000.0
             if d is None or d < 0.05 or d > 2.0:
                 return -1
             return int(round(d * 1000))
@@ -1077,6 +1132,18 @@ class MujocoWorld:
         cur[:3, :3] = self.data.xmat[b].reshape(3, 3)
         cur[:3, 3] = self.data.xpos[b]
         return ci @ cur @ x0_inv[g] @ c @ inst.matrix @ inst.part.body(body).matrix
+
+    def angular_velocity(self, iid: str, body: str = "main") -> np.ndarray:
+        """Angular velocity (deg/s) of the body that holds a part, in LDraw world axes."""
+        import mujoco
+
+        b = self.body_id(self.mech.group_of[(iid, body)])
+        res = np.zeros(6)
+        mujoco.mj_objectVelocity(self.model, self.data, mujoco.mjtObj.mjOBJ_BODY, b, res, 0)
+        w = res[:3]
+        if hasattr(self, "_up_rotation"):
+            w = self._up_rotation() @ w  # a field world measures against tilted gravity
+        return np.degrees(TO_MJ.T @ w)
 
     def sensor_ray(self, iid: str) -> tuple[np.ndarray, np.ndarray]:
         """Sensor face position (m) and looking direction in MuJoCo world coordinates.
