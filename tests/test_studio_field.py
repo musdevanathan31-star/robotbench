@@ -36,11 +36,21 @@ def test_read_field_bioglow():
     assert info.walls_mm == (-181.0, 0.0, 2181.0, 1143.0)
     assert info.wall_height_mm == 64 and info.wall_thickness_mm == 38
     assert info.mat_image is not None and info.mat_image.exists()
+    # The models come from examples/environments/bioglow-2026, the folder FieldWorld reads,
+    # one per physical model with FieldWorld's names. M06 and M07 are one model.
+    assert info.physics is not None and info.physics.name == "bioglow-2026"
     ids = [m[0] for m in info.models]
-    assert len(ids) == 16 and len(set(ids)) == 16
-    # M13 sits on the mine dock as set up in dock_setup.
-    m13 = next(m for m in info.models if m[0] == "m13")
-    assert m13[2] == pytest.approx([1888.5, 1036.2, 45.0])
+    assert len(ids) == 15 and len(set(ids)) == 15
+    assert "m06" in ids and "m07" not in ids and "tree" in ids
+    # The team's dock choice: M13 on the mine dock, M14 on the farm dock, M15 on the city dock.
+    assert info.docks == {"mine": "m13", "farm": "m14", "city": "m15"}
+    poses = {m[0]: m[2] for m in info.models}
+    assert poses["m13"] == pytest.approx([1888.5, 1036.2, 45.0])
+    assert poses["m14"] == pytest.approx([1000.2, 628.2, 90.0])
+    assert poses["m15"] == pytest.approx([1280.1, 90.8, 90.0])
+    # The environment's own defaults put M14 on the city dock.
+    city = field.read_field(FIELD, {"mine": "m13", "city": "m14", "farm": "m15"})
+    assert {m[0]: m[2] for m in city.models}["m14"] == pytest.approx([1280.1, 90.8, 90.0])
 
 
 def test_area_outlines():
@@ -146,7 +156,7 @@ def test_field_scene_instances(bioglow_scene):
     cold, warm = bioglow_scene
     assert not cold["cached"] and warm["cached"]
     assert warm["instances"] == cold["instances"]
-    assert len(cold["models"]) == 16
+    assert len(cold["models"]) == 15  # one per physical model, as FieldWorld builds them
     assert all(m["parts"] > 0 for m in cold["models"])
     parts = sum(m["parts"] for m in cold["models"])
     assert len(cold["instances"]) >= parts > 2000
@@ -174,7 +184,8 @@ def test_field_scene_matches_field_tdl(bioglow_scene):
     checked = 0
     for c in connect:
         mid = c["use"]
-        if mid not in ("m01", "m03", "m12-post", "m15", "m13"):
+        # M12 is one model with its post now, and M15 sits on the city dock (team docks).
+        if mid not in ("m01", "m03", "m13"):
             continue
         asm = load(FIELD / "models" / f"{mid}.tdl.yaml")
         anchor = asm.anchor or next(i.id for i in asm.instances.values() if i.matrix is not None)
@@ -183,7 +194,7 @@ def test_field_scene_matches_field_tdl(bioglow_scene):
         assert m[:3, 3] / 20 == pytest.approx(c["pose"]["pos"], abs=1e-3)
         assert m[:3, :3] == pytest.approx(_rot(*c["pose"]["rot"]), abs=1e-3)
         checked += 1
-    assert checked == 5
+    assert checked == 3
 
 
 # --- the BIOGLOW starting project ---------------------------------------------------------
@@ -303,7 +314,7 @@ def test_field_messages_and_mat_run(tmp_path, ldraw):
             ws.send_json({"type": "field_get"})
             _until(ws, "field_loading")
             msg = _until(ws, "field", timeout=300)
-            assert len(msg["models"]) == 16 and msg["instances"]
+            assert len(msg["models"]) == 15 and msg["instances"]
             ws.send_json({"type": "position_pick", "name": "M06 rear bumper"})
             pose = _until(ws, "start_pose")
             while pose.get("position") != "M06 rear bumper":

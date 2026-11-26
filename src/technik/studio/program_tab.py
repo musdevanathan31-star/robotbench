@@ -283,7 +283,9 @@ class ProgramTab:
             return
         await self.send({"type": "field_loading"})
         try:
-            scene = await asyncio.to_thread(field.studio_scene, folder, self.sess.meshes)
+            scene = await asyncio.to_thread(
+                field.studio_scene, folder, self.sess.meshes, self.docks()
+            )
         except Exception as e:
             await self.send({"type": "field_error", "message": f"The field can't be loaded: {e}"})
             return
@@ -386,6 +388,10 @@ class ProgramTab:
                 await asyncio.to_thread(self._score, run)
                 await self.send(run.done_message())
                 return
+
+    def docks(self) -> dict | None:
+        """The project's dock choice, or the season's team choice (``field.project_docks``)."""
+        return field.project_docks(self.sess.project.settings, self.environment_path())
 
     def environment_path(self) -> Path | None:
         """The project's environment folder from project.yaml, or None without one."""
