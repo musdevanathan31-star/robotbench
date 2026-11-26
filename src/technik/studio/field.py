@@ -97,7 +97,9 @@ def read_field(path: str | Path, docks: dict | None = None) -> FieldInfo:
     try:
         raw = load(f.parent)
     except EnvironmentError_:
-        return _read_field_legacy(f, docks)
+        if _is_legacy(f):
+            return _read_field_legacy(f, docks)
+        raise
     chosen = {**raw.env.default_docks(), **docks}
     loaded = from_loaded(raw, MatchSetup(docks=chosen, variant=raw.env.default_variant()))
     env = loaded.env
@@ -122,6 +124,18 @@ def read_field(path: str | Path, docks: dict | None = None) -> FieldInfo:
         models=[(p.name, p.file, [float(v) for v in p.at]) for p in loaded.models],
         docks=docks,
     )
+
+
+def _is_legacy(f: Path) -> bool:
+    """True for an environment.yaml in the older format, which places docked models with
+    ``interchangeable`` and ``dock_setup``."""
+    from ruamel.yaml import YAML
+
+    try:
+        data = YAML(typ="safe").load(f.read_text(encoding="utf-8")) or {}
+    except Exception:
+        return False
+    return isinstance(data, dict) and ("interchangeable" in data or "dock_setup" in data)
 
 
 def _read_field_legacy(f: Path, docks: dict | None = None) -> FieldInfo:
