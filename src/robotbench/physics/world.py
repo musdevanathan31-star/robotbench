@@ -470,6 +470,9 @@ class BuildOptions:
     hulls: bool = False
     primitives: bool = True
     skip_contained: bool = False
+    # With skip_contained, keep the hulls of parts that turn or slide on a joint of their own.
+    # Mission models set it: their moving parts start inside other hulls and move out.
+    keep_moving_hulls: bool = False
     switchable_lash: bool = False
     actuators: bool = True
     named: bool = False
@@ -580,10 +583,13 @@ def _inside(points: np.ndarray, hull: np.ndarray, tol: float = 5e-4, eq=None) ->
     return bool(np.all(points @ eq[:, :3].T + eq[:, 3] <= tol))
 
 
-def _contained(hulls: dict[int, np.ndarray], tol: float = 5e-4) -> list[int]:
+def _contained(
+    hulls: dict[int, np.ndarray], tol: float = 5e-4, keep: set[int] | frozenset = frozenset()
+) -> list[int]:
     """Bodies whose hull lies inside another body's hull, smallest first, as the hulls are
     removed one at a time. A box test picks the candidates, so a model with hundreds of
-    bodies runs the exact test only on the pairs whose boxes nest."""
+    bodies runs the exact test only on the pairs whose boxes nest. Bodies in ``keep`` are
+    never removed, though they can still hide others."""
     from scipy.spatial import ConvexHull
 
     keys = sorted(hulls, key=lambda g: np.ptp(hulls[g], axis=0).prod())
@@ -593,6 +599,8 @@ def _contained(hulls: dict[int, np.ndarray], tol: float = 5e-4) -> list[int]:
     alive = set(keys)
     out = []
     for g in keys:
+        if g in keep:
+            continue
         for o in keys:
             if o == g or o not in alive:
                 continue
@@ -716,11 +724,28 @@ def mechanism_xml(
             if h is not None:
                 hulls[g] = h
         if opts.skip_contained:
+            # A part that turns or slides on a joint of its own keeps its hull even when it
+            # starts inside another body's hull: it moves out of it, and the hull around it
+            # may be split into parts later. M13's young tree beam_7_7 lost every collision
+            # shape this way and fell through its frame. Pins and axles that only join
+            # others are idle and can still be left out.
+            idle = set(mech.idle)
+            movers = (
+                {
+                    mech.group_of[k]
+                    for j in mech.joints
+                    if j.kind not in ("fixed", "motor")
+                    for k in (j.a, j.b)
+                }
+                - idle
+                if opts.keep_moving_hulls
+                else set()
+            )
             # A detached body's hull can only hide hulls of its own body, and the other way
             # round, because it moves away from the rest.
             for h0 in [None, *tops]:
                 part = {g: v for g, v in hulls.items() if det_of.get(g) == h0}
-                for g in _contained(part):
+                for g in _contained(part, keep=movers):
                     del hulls[g]
     # Body group -> (hull vertex arrays, primitives). One hull per body unless the body is
     # split or a part has a hand-named shape.
