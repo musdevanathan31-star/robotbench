@@ -241,3 +241,35 @@ def test_attachments_join_the_robot_file(tmp_path):
         "  - {insert: att1.hook, into: c.hole[7]}",
     ]
     assert lines.index("electronics:") > i + 2
+
+
+def test_lift_arm_mount_pushes_the_red_pins_in(tmp_path):
+    """A mount on the red pins' back ends (the lift arm) inserts them by end a, as Lift Arm
+    step 22 does. A mount on end a (the M09 ramps) keeps them sticking out."""
+    from robotbench.studio.live import fit_text, pushed_through
+
+    robot = tmp_path / "robot.tdl.yaml"
+    robot.write_text(
+        "tdl: 0.1\nparts:\n  hub: {part: spike-hub}\nconnect:\n"
+        '  - {insert: front_frame_pin_1.b, into: front_frame.hole[13], side: "-", step: true}\n'
+        '  - {insert: front_frame_pin_2.b, into: front_frame.hole[21], side: "-"}\n'
+        "  - {insert: right/frame_bush_pin.b, into: rear/top_frame.hole[4]}\n",
+        encoding="utf-8",
+    )
+    arm = ("{mount: ATT.hang_r, on: front_frame_pin_1.b}",
+           "{mount: ATT.hang_l, on: front_frame_pin_2.b}")
+    text = fit_text(robot, (("arm.tdl.yaml", arm),), tmp_path)
+    assert "  - {insert: front_frame_pin_1.a, into: front_frame.hole[13], step: true}" in text
+    assert "  - {insert: front_frame_pin_2.a, into: front_frame.hole[21]}" in text
+    assert "  - {insert: right/frame_bush_pin.b, into: rear/top_frame.hole[4]}" in text
+    ramps = ("{mount: ATT.hang_l, on: front_frame_pin_2.a}",)
+    text = fit_text(robot, (("ramps.tdl.yaml", ramps),), tmp_path)
+    assert 'front_frame_pin_2.b, into: front_frame.hole[21], side: "-"}' in text
+    # The attachment's own ends never change the robot.
+    src = robot.read_text(encoding="utf-8")
+    assert pushed_through(src, ("{mount: att1.b, on: c.hole[1]}",)) == src
+    # A pin inserted from the + side flips to the - side.
+    plus = "  - {insert: p.b, into: f.hole[1]}\n"
+    assert pushed_through(plus, ("{mount: ATT.x, on: p.b}",)) == (
+        '  - {insert: p.a, into: f.hole[1], side: "-"}\n'
+    )
