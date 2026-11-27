@@ -176,6 +176,51 @@ def test_went_wrong_puts_a_tip_first_and_shows_two_causes():
     assert out[0]["text"] == "The robot tipped over at 4.2 s."
 
 
+def _wall(t0, t1, part="att1.beam_3", wall="wall_bottom"):
+    """A FieldWorld wall contact as the run logs it (``live.event_parts``)."""
+    from robotbench.studio.live import event_line, event_parts
+
+    e = {"kind": "contact", "time_s": t0, "end_s": t1, "model": wall, "robot_part": part,
+         "bodies": [f"robot.{part}", f"{wall}.wall"]}
+    return {**event_parts(e, {}), "line": event_line(e, {})}
+
+
+def test_a_push_bar_sliding_along_the_wall_is_no_hit_and_no_cause():
+    from robotbench.studio.live import group_events, sort_walls
+    from robotbench.studio.preview import went_wrong
+
+    # The robot drives 500 mm east in 6 s along the bottom wall, and the push bar on its
+    # right edge touches the wall the whole way, in three contacts.
+    n = 180
+    frames = _frames(n, lambda s: s * 500.0, lambda s: s * 500.0 / K, lambda s: s * 500.0 / K)
+    log = [_wall(0.4, 2.0), _wall(2.1, 4.0), _wall(4.2, 5.8)]
+    log = sort_walls(log, frames, "The push bar")
+    lines = [line for _t, line in group_events(log)]
+    assert lines == ["The push bar slid along the bottom wall from 0.4 to 5.8 s."]
+    assert not any(line.startswith("Hit") for line in lines)
+    assert went_wrong(frames, log, _geo(), ("A", "B"), preview_end=(500.0, 0.0, 0.0)) == []
+
+
+def test_a_wall_counts_when_the_robot_stops_or_turns_away():
+    from robotbench.studio.live import sort_walls
+    from robotbench.studio.preview import went_wrong
+
+    # The robot stops against the bottom wall: a hit, and the stuck event is the cause.
+    still = _frames(60, lambda s: 0.0, lambda s: s * 300.0, lambda s: s * 300.0)
+    log = sort_walls([_wall(0.5, 2.0, part="frame_1")], still)
+    assert log[0]["line"] == "Hit the bottom wall at 0.5 s"
+    stuck = log + [_ev(1.0, "stuck", "the wall", "Stuck against the wall from 1.0 s")]
+    assert went_wrong(still, stuck)[0]["kind"] == "stuck"
+    # The wall turns the robot 30 degrees away from the drive path's end.
+    frames = _frames(60, lambda s: s * 100.0, lambda s: s * 100.0 / K, lambda s: s * 100.0 / K)
+    frames[-1]["g"] = [_g(100.0, 0.0, 30.0)]
+    out = went_wrong(frames, log, _geo(), ("A", "B"), preview_end=(300.0, 0.0, 0.0))
+    assert out[0]["text"] == (
+        "The robot ended 20 cm from where the drive path said it would, "
+        "because the bottom wall turned it 30°."
+    )
+
+
 # --- the last runs, kept -------------------------------------------------------------------
 
 

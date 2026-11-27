@@ -514,7 +514,7 @@ class ProgramTab:
         mission number, such as "The push bar" for "M01 push bar"."""
         import re
 
-        name = re.sub(r"^M\d+\s+", "", self.position or "")
+        name = re.sub(r"^M\d+\s+", "", self.position or getattr(self, "came_from", None) or "")
         name = re.sub(r"\s*\(.*\)$", "", name).strip()
         return f"The {name}" if name else "The attachment"
 
@@ -1061,6 +1061,7 @@ class ProgramTab:
             # The start position the robot was moved from, which names a moved start.
             "from_position": self.came_from if self.position is None else None,
             "attachments": self.attachment_labels(),
+            "attachment_name": self.attachment_name(),
             "measure": dict(self.measure) if self.measure else None,
             "random_changes": list(RANDOM_NAMES) if settings.random_changes else [],
         }
@@ -1092,7 +1093,7 @@ class ProgramTab:
                     run.robot, geo, run.program, run.start, mat, run.settings.seconds
                 )
                 if path.get("points"):
-                    end = tuple(path["points"][-1])
+                    end = (*path["points"][-1], path.get("end_heading"))
         causes = preview.went_wrong(
             run.frames, run.event_log, geo, drive, labels, texts, end
         )

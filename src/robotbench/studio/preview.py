@@ -374,6 +374,7 @@ SLIP_MIN_DEG = 40.0  # a wheel slipped when its turn moved the robot this much l
 SLIP_SHARE = 0.10  # ... and at least this share of its whole turn
 ARM_MIN_DEG = 4.0  # an arm motor this far from its goal stopped short
 END_MIN_MM = 50.0  # the robot ended this far from the preview's end
+WALL_TURN_DEG = 15.0  # a wall turned the robot this far from the preview's heading
 
 # The order causes are shown in: the first one or two found are the most useful.
 CAUSE_ORDER = ("tip", "stuck", "end", "slip", "arm")
@@ -599,18 +600,35 @@ def went_wrong(
         if end is not None:
             off = math.hypot(end[0] - preview_end[0], end[1] - preview_end[1])
             if off >= END_MIN_MM:
+                # A wall counts only when it turned the robot well away from the path: the
+                # robot or an attachment sliding along a wall is planned (the M01 push bar).
                 hit = next(
                     (
                         e
                         for e in events
-                        if e.get("kind") == "contact" and e.get("label") and float(e["t"]) >= 0.05
+                        if e.get("kind") == "contact"
+                        and e.get("label")
+                        and not e.get("wall")
+                        and not str(e["label"]).endswith("wall")
+                        and float(e["t"]) >= 0.05
                     ),
                     None,
                 )
+                walls = [
+                    e for e in events
+                    if e.get("kind") == "slide" or (e.get("kind") == "contact" and e.get("wall"))
+                ]
+                turned = 0.0
+                if len(preview_end) > 2 and preview_end[2] is not None and frames[-1].get("g"):
+                    h = mat_heading(frames[-1]["g"][0], geo.forward)
+                    turned = abs((h - float(preview_end[2]) + 180.0) % 360.0 - 180.0)
                 cm = int(round(off / 10.0))
                 if hit is not None:
                     why = f", because it bumped {_short(hit['label'])}"
                     t = float(hit["t"])
+                elif walls and turned >= WALL_TURN_DEG:
+                    why = f", because {walls[0]['label']} turned it {int(round(turned))}°"
+                    t = float(walls[0]["t"])
                 elif slips:
                     why = ", because a wheel slipped"
                     t = found["slip"]["t"]

@@ -516,7 +516,86 @@ def event_parts(e, labels: dict[str, str], t0: float = 0.0) -> dict:
         label = "the wall"
     else:
         label = labels.get(what) or labels.get(what.lower()) or what
-    return {"kind": "tip" if kind == "tipped" else kind, "t": t, "label": label}
+    out = {"kind": "tip" if kind == "tipped" else kind, "t": t, "label": label}
+    if kind == "contact":
+        end = get("end_s")
+        out["end"] = round(max(t, float(end) - t0), 3) if end is not None else t
+        out["part"] = str(get("robot_part") or "")
+        if what.startswith("wall"):
+            out["wall"] = what
+    return out
+
+
+# Which wall a wall contact names, as the launch area numbers say it.
+WALL_NAMES = {
+    "wall_bottom": "the bottom wall",
+    "wall_top": "the top wall",
+    "wall_left": "the left wall",
+    "wall_right": "the right wall",
+}
+SLIDE_MIN_MM = 20.0  # the robot moved this far along the wall while it touched it
+SLIDE_GAP_S = 0.5  # wall contacts closer than this make one slide
+
+
+def _robot_xy(frames: list[dict], t: float) -> tuple[float, float] | None:
+    """The robot's place on the mat (mm) in the frame at or before ``t``: the first rigid
+    body's origin, which is enough to tell how far it moved."""
+    best = None
+    for f in frames:
+        if f["t"] > t + 1e-6:
+            break
+        best = f
+    if best is None and frames:
+        best = frames[0]
+    if best is None or not best.get("g"):
+        return None
+    g = best["g"][0]
+    return float(g[12]) * 1000.0, -float(g[14]) * 1000.0
+
+
+def sort_walls(log: list[dict], frames: list[dict], attachment: str = "The attachment") -> list[dict]:
+    """The event log with its wall contacts sorted out. A contact during which the robot
+    kept moving along the wall is a slide, not a hit: the M01 push bar is built to slide
+    along the bottom wall. Slides of the same part on the same wall, less than
+    ``SLIDE_GAP_S`` apart, become one ``slide`` item, "The push bar slid along the bottom
+    wall from 0.4 to 5.8 s.", which is never a cause in "What went wrong". A wall contact
+    where the robot didn't move along the wall stays a contact, named by its wall."""
+    out: list[dict] = []
+    slides: list[dict] = []
+    for e in log:
+        if e.get("kind") != "contact" or not e.get("wall"):
+            out.append(e)
+            continue
+        wall = WALL_NAMES.get(e["wall"], "the wall")
+        a, b = _robot_xy(frames, e["t"]), _robot_xy(frames, e.get("end", e["t"]))
+        along = 0.0
+        if a is not None and b is not None:
+            k = 0 if e["wall"] in ("wall_bottom", "wall_top") else 1
+            along = abs(b[k] - a[k])
+        if along >= SLIDE_MIN_MM:
+            who = attachment if re.match(r"att\d*[./]", e.get("part") or "") else "The robot"
+            slides.append({"who": who, "wall": wall, "t": e["t"], "end": e.get("end", e["t"])})
+            continue
+        line = str(e.get("line") or "").replace("the wall", wall)
+        out.append({**e, "label": wall, "line": line})
+    merged: list[dict] = []
+    for s in sorted(slides, key=lambda x: x["t"]):
+        last = next((m for m in reversed(merged) if m["who"] == s["who"] and m["wall"] == s["wall"]), None)
+        if last is not None and s["t"] - last["end"] < SLIDE_GAP_S:
+            last["end"] = max(last["end"], s["end"])
+        else:
+            merged.append(dict(s))
+    for m in merged:
+        out.append(
+            {
+                "kind": "slide",
+                "t": round(m["t"], 2),
+                "label": m["wall"],
+                "line": f"{m['who']} slid along {m['wall']} from {m['t']:.1f} to {m['end']:.1f} s.",
+            }
+        )
+    out.sort(key=lambda x: float(x.get("t") or 0.0))
+    return out
 
 
 # Event kinds that repeat during a run and are grouped into one line, such as "Hit M01 Drone
@@ -1068,6 +1147,11 @@ class LiveRun:
             self._frame(force=True, final=True)
         if res.reason != "stopped":
             self._last_events()
+        with self.lock:
+            frames = list(self.frames)
+        self.event_log = sort_walls(
+            self.event_log, frames, self.meta.get("attachment_name") or "The attachment"
+        )
         self.result = res
         self.state = "done"
 
@@ -1296,6 +1380,11 @@ class LiveRun:
                     continue
                 parts = event_parts(e, world.field.labels, world.event_t0)
                 self.event_log.append({**parts, "t": round(parts["t"], 2), "line": line})
+                # A wall contact may be a planned slide along the wall (the M01 push bar),
+                # which only the frames after it can tell. The end of the run sorts them out
+                # (``sort_walls``), so none shows as a hit while the run plays.
+                if parts.get("wall"):
+                    continue
                 # Output and the score box show the first hit of each model and the first
                 # wheel lift as it happens. The end of the run sends every event grouped
                 # ("Hit M01 Drone Survey 14 times, 1.3 to 6.4 s", ``group_events``).
