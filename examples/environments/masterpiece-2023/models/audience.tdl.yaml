@@ -1,0 +1,23 @@
+tdl: 0.1
+name: Audience
+
+parts:
+  p3815c01_1: {part: ldraw:3815c01, color: orange}
+  p973_1: {part: ldraw:973, color: orange}
+  p3818_1: {part: ldraw:3818, color: orange}
+  p3819_1: {part: ldraw:3819, color: orange}
+  p3820_1: {part: ldraw:3820, color: orange}
+  p3820_2: {part: ldraw:3820, color: orange}
+  p3626b_1: {part: ldraw:3626b, color: orange}
+
+anchor: p973_1
+
+connect:
+  - {insert: p3815c01_1.pin[4], into: p973_1.hole[2], at: 0.275, flip: false}
+  - {insert: p3815c01_1.pin[1], into: p973_1.hole[1], at: 0.275, flip: false}
+  - {insert: p973_1.pin, into: p3626b_1.hole[1], at: 0.5, flip: false}
+  - {place: p3818_1, pose: {pos: [-0.779, -0.45, 1.155], rot: [-90, 9.7706, 0]}}
+  - {place: p3819_1, pose: {pos: [0.774, -0.45, 1.156], rot: [-90, -9.8268, 0]}}
+  - {place: p3820_1, pose: {pos: [-1.186, -0.925, 0.261], rot: [-45.7582, 2.8077, -6.9004]}}
+  - {place: p3820_2, pose: {pos: [1.182, -0.95, 0.263], rot: [-45.4298, -6.8774, 2.9577]}}
+  - {place: p973_1, pose: {pos: [0, -0.45, 1.6], rot: [-90, -0, 0]}}

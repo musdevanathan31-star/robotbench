@@ -1,0 +1,161 @@
+tdl: 0.1
+name: CameraTrack
+
+parts:
+  p11203_1: {part: ldraw:11203, color: white}
+  plate_2x16_1: {part: plate-2x16, color: white}
+  plate_2x16_2: {part: plate-2x16, color: white}
+  p11203_2: {part: ldraw:11203, color: white}
+  plate_2x16_3: {part: plate-2x16, color: white}
+  p11203_3: {part: ldraw:11203, color: white}
+  p11203_4: {part: ldraw:11203, color: white}
+  plate_2x16_4: {part: plate-2x16, color: white}
+  p11203_5: {part: ldraw:11203, color: white}
+  plate_2x16_5: {part: plate-2x16, color: white}
+  p11203_6: {part: ldraw:11203, color: white}
+  p3023b_1: {part: ldraw:3023b, color: white}
+  brick_2x2_1: {part: brick-2x2, color: white}
+  p3023b_2: {part: ldraw:3023b, color: light-bluish-gray}
+  p32000_1: {part: ldraw:32000, color: white}
+  p32000_2: {part: ldraw:32000, color: white}
+  pin_3_friction_1: {part: pin-3-friction, color: blue}
+  axle_pin_3_1: {part: axle-pin-3, color: red}
+  beam_L_2x4_1: {part: beam-L-2x4, color: white}
+  p25059_1: {part: ldraw:25059, color: light-bluish-gray}
+  p3022_1: {part: ldraw:3022, color: white}
+  plate_2x2_round_axle_1: {part: plate-2x2-round-axle, color: white}
+  tile_2x2_round_hole_1: {part: tile-2x2-round-hole, color: white}
+  axle_2_1: {part: axle-2, color: red}
+  axle_joiner_flexible_1: {part: axle-joiner-flexible, color: black}
+  brick_2x2_2: {part: brick-2x2, color: white}
+  brick_2x2_3: {part: brick-2x2, color: white}
+  p25059_2: {part: ldraw:25059, color: light-bluish-gray}
+  p25059_3: {part: ldraw:25059, color: light-bluish-gray}
+  p3068b_1: {part: ldraw:3068b, color: light-aqua}
+  p3068b_2: {part: ldraw:3068b, color: medium-azure}
+  p30145_1: {part: ldraw:30145, color: white}
+  brick_2x2_4: {part: brick-2x2, color: white}
+  p3023b_3: {part: ldraw:3023b, color: white}
+  brick_2x2_5: {part: brick-2x2, color: white}
+  p3023b_4: {part: ldraw:3023b, color: light-bluish-gray}
+  p34738_1: {part: ldraw:34738, color: light-bluish-gray}
+  p34738_2: {part: ldraw:34738, color: light-bluish-gray}
+  p3068b_3: {part: ldraw:3068b, color: blue}
+  p3068b_4: {part: ldraw:3068b, color: blue}
+  p3068b_5: {part: ldraw:3068b, color: blue}
+  beam_bent_4x6_1: {part: beam-bent-4x6, color: orange}
+  pin_friction_1: {part: pin-friction, color: black}
+  pin_friction_2: {part: pin-friction, color: black}
+  beam_bent_4x6_2: {part: beam-bent-4x6, color: orange}
+  pin_1: {part: pin, color: light-bluish-gray}
+
+anchor: plate_2x2_round_axle_1
+
+connect:
+  - {insert: p3022_1.stud[1], into: plate_2x2_round_axle_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p3022_1.stud[2], into: plate_2x2_round_axle_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p3022_1.stud[3], into: plate_2x2_round_axle_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p3022_1.stud[4], into: plate_2x2_round_axle_1.antistud[4], at: 0.1, flip: false}
+  - {insert: plate_2x2_round_axle_1.stud[1], into: tile_2x2_round_hole_1.antistud[4], at: 0.1, flip: false}
+  - {insert: plate_2x2_round_axle_1.stud[2], into: tile_2x2_round_hole_1.antistud[3], at: 0.1, flip: false}
+  - {insert: plate_2x2_round_axle_1.stud[3], into: tile_2x2_round_hole_1.antistud[2], at: 0.1, flip: false}
+  - {insert: plate_2x2_round_axle_1.stud[4], into: tile_2x2_round_hole_1.antistud[1], at: 0.1, flip: false}
+  - {insert: axle_2_1.axle, into: plate_2x2_round_axle_1.hole[1], at: 0.119, flip: false, spin: 90}
+  - {insert: p3023b_2.stud[2], into: p3022_1.antistud[3], at: 0.1, flip: false, angle: 90}
+  - {insert: p3023b_2.stud[3], into: p3022_1.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p25059_1.stud[5], into: p3022_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p25059_1.stud[6], into: p3022_1.antistud[4], at: 0.1, flip: false}
+  - {insert: axle_2_1.axle, into: axle_joiner_flexible_1.hole[1], at: 1.222, flip: true, spin: 270}
+  - {insert: brick_2x2_1.stud[2], into: p3023b_2.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: brick_2x2_1.stud[4], into: p3023b_2.antistud[3], at: 0.1, flip: false, angle: 270}
+  - {insert: p25059_1.stud[3], into: p3068b_1.antistud[4], at: 0.1, flip: false}
+  - {insert: p25059_1.stud[4], into: p3068b_1.antistud[2], at: 0.1, flip: false}
+  - {insert: plate_2x16_3.stud[1], into: brick_2x2_1.antistud[3], at: 0.1, flip: false}
+  - {insert: plate_2x16_3.stud[17], into: brick_2x2_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p3023b_1.stud[2], into: brick_2x2_1.antistud[2], at: 0.1, flip: false, angle: 90}
+  - {insert: p3023b_1.stud[3], into: brick_2x2_1.antistud[4], at: 0.1, flip: false, angle: 90}
+  - {insert: p25059_2.stud[5], into: p3068b_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p25059_2.stud[6], into: p3068b_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p11203_2.stud[2], into: plate_2x16_3.antistud[16], at: 0.1, flip: false}
+  - {insert: p11203_2.stud[4], into: plate_2x16_3.antistud[32], at: 0.1, flip: false}
+  - {insert: p11203_3.stud[1], into: plate_2x16_3.antistud[1], at: 0.1, flip: false}
+  - {insert: p11203_3.stud[3], into: plate_2x16_3.antistud[17], at: 0.1, flip: false}
+  - {insert: plate_2x16_3.stud[16], into: p32000_1.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: plate_2x16_3.stud[32], into: p32000_1.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: p11203_3.stud[2], into: p3023b_1.antistud[3], at: 0.1, flip: false, angle: 270}
+  - {insert: p11203_3.stud[4], into: p3023b_1.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: p25059_2.stud[3], into: p3068b_2.antistud[4], at: 0.1, flip: false}
+  - {insert: p25059_2.stud[4], into: p3068b_2.antistud[2], at: 0.1, flip: false}
+  - {insert: p11203_2.stud[1], into: plate_2x16_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p11203_2.stud[3], into: plate_2x16_1.antistud[17], at: 0.1, flip: false}
+  - {insert: pin_3_friction_1.b, into: p32000_1.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: axle_pin_3_1.b, into: p32000_1.hole[2], at: 0.5, flip: false, angle: 270}
+  - {insert: p25059_3.stud[5], into: p3068b_2.antistud[3], at: 0.1, flip: false}
+  - {insert: p25059_3.stud[6], into: p3068b_2.antistud[1], at: 0.1, flip: false}
+  - {insert: p11203_1.stud[2], into: plate_2x16_1.antistud[16], at: 0.1, flip: false}
+  - {insert: p11203_1.stud[4], into: plate_2x16_1.antistud[32], at: 0.1, flip: false}
+  - {insert: plate_2x16_1.stud[1], into: p32000_2.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: plate_2x16_1.stud[16], into: brick_2x2_2.antistud[4], at: 0.1, flip: false}
+  - {insert: plate_2x16_1.stud[17], into: p32000_2.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: plate_2x16_1.stud[32], into: brick_2x2_2.antistud[2], at: 0.1, flip: false}
+  - {insert: pin_3_friction_1.c, into: p32000_2.hole[1], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_3_friction_1.a, into: beam_L_2x4_1.hole[2], at: 0.5, flip: false}
+  - {insert: axle_pin_3_1.a, into: p32000_2.hole[2], at: 0.5, flip: false, angle: 270}
+  - {insert: axle_pin_3_1.axle, into: beam_L_2x4_1.hole[1], at: 0.5, flip: true, spin: 270}
+  - {insert: p25059_3.stud[3], into: p3068b_5.antistud[4], at: 0.1, flip: false}
+  - {insert: p25059_3.stud[4], into: p3068b_5.antistud[2], at: 0.1, flip: false}
+  - {insert: p11203_1.stud[1], into: plate_2x16_2.antistud[1], at: 0.1, flip: false}
+  - {insert: p11203_1.stud[3], into: plate_2x16_2.antistud[17], at: 0.1, flip: false}
+  - {insert: plate_2x16_2.stud[1], into: brick_2x2_2.antistud[3], at: 0.1, flip: false}
+  - {insert: plate_2x16_2.stud[17], into: brick_2x2_2.antistud[1], at: 0.1, flip: false}
+  - {insert: pin_1.b, into: beam_L_2x4_1.hole[4], at: 0.5, flip: true, angle: 306.87}
+  - {insert: p34738_1.stud[1], into: p3068b_5.antistud[3], at: 0.1, flip: false}
+  - {insert: p34738_1.stud[2], into: p3068b_5.antistud[1], at: 0.1, flip: false}
+  - {insert: plate_2x16_2.stud[16], into: brick_2x2_3.antistud[4], at: 0.1, flip: false}
+  - {insert: plate_2x16_2.stud[32], into: brick_2x2_3.antistud[2], at: 0.1, flip: false}
+  - {insert: p11203_4.stud[2], into: plate_2x16_2.antistud[16], at: 0.1, flip: false}
+  - {insert: p11203_4.stud[4], into: plate_2x16_2.antistud[32], at: 0.1, flip: false}
+  - {insert: pin_1.a, into: beam_bent_4x6_2.hole[8], at: 0.5, flip: true, angle: 334.87}
+  - {insert: brick_2x2_3.stud[1], into: p34738_1.antistud[2], at: 0.1, flip: false}
+  - {insert: brick_2x2_3.stud[3], into: p34738_1.antistud[1], at: 0.1, flip: false}
+  - {insert: brick_2x2_4.stud[2], into: p34738_1.antistud[4], at: 0.1, flip: false}
+  - {insert: brick_2x2_4.stud[4], into: p34738_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p34738_1.stud[3], into: p3068b_4.antistud[4], at: 0.1, flip: false}
+  - {insert: p34738_1.stud[4], into: p3068b_4.antistud[2], at: 0.1, flip: false}
+  - {insert: plate_2x16_4.stud[1], into: brick_2x2_3.antistud[3], at: 0.1, flip: false}
+  - {insert: plate_2x16_4.stud[17], into: brick_2x2_3.antistud[1], at: 0.1, flip: false}
+  - {insert: p11203_4.stud[1], into: plate_2x16_4.antistud[1], at: 0.1, flip: false}
+  - {insert: p11203_4.stud[3], into: plate_2x16_4.antistud[17], at: 0.1, flip: false}
+  - {insert: pin_friction_1.b, into: beam_bent_4x6_2.hole[2], at: 0.5, flip: true, angle: 180}
+  - {insert: pin_friction_2.b, into: beam_bent_4x6_2.hole[6], at: 0.5, flip: true, angle: 180}
+  - {insert: p30145_1.stud[1], into: brick_2x2_4.antistud[1], at: 0.1, flip: false}
+  - {insert: p30145_1.stud[2], into: brick_2x2_4.antistud[2], at: 0.1, flip: false}
+  - {insert: p30145_1.stud[3], into: brick_2x2_4.antistud[3], at: 0.1, flip: false}
+  - {insert: p30145_1.stud[4], into: brick_2x2_4.antistud[4], at: 0.1, flip: false}
+  - {insert: brick_2x2_4.stud[1], into: p34738_2.antistud[3], at: 0.1, flip: false, angle: 180}
+  - {insert: brick_2x2_4.stud[3], into: p34738_2.antistud[4], at: 0.1, flip: false, angle: 180}
+  - {insert: p34738_2.stud[3], into: p3068b_4.antistud[1], at: 0.1, flip: false, angle: 180}
+  - {insert: p34738_2.stud[4], into: p3068b_4.antistud[3], at: 0.1, flip: false, angle: 180}
+  - {insert: p11203_5.stud[2], into: plate_2x16_4.antistud[16], at: 0.1, flip: false}
+  - {insert: p11203_5.stud[4], into: plate_2x16_4.antistud[32], at: 0.1, flip: false}
+  - {insert: pin_friction_1.a, into: beam_bent_4x6_1.hole[2], at: 0.5, flip: false, angle: 180}
+  - {insert: pin_friction_2.a, into: beam_bent_4x6_1.hole[6], at: 0.5, flip: false, angle: 180}
+  - {insert: brick_2x2_5.stud[2], into: p34738_2.antistud[1], at: 0.1, flip: false, angle: 180}
+  - {insert: brick_2x2_5.stud[4], into: p34738_2.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: p34738_2.stud[1], into: p3068b_3.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: p34738_2.stud[2], into: p3068b_3.antistud[4], at: 0.1, flip: false, angle: 180}
+  - {insert: p11203_5.stud[1], into: plate_2x16_5.antistud[1], at: 0.1, flip: false}
+  - {insert: p11203_5.stud[3], into: plate_2x16_5.antistud[17], at: 0.1, flip: false}
+  - {insert: plate_2x16_5.stud[16], into: brick_2x2_5.antistud[4], at: 0.1, flip: false}
+  - {insert: plate_2x16_5.stud[32], into: brick_2x2_5.antistud[2], at: 0.1, flip: false}
+  - {insert: p3023b_3.stud[2], into: brick_2x2_5.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p3023b_3.stud[3], into: brick_2x2_5.antistud[3], at: 0.1, flip: false, angle: 90}
+  - {insert: brick_2x2_5.stud[1], into: p3023b_4.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: brick_2x2_5.stud[3], into: p3023b_4.antistud[3], at: 0.1, flip: false, angle: 270}
+  - {insert: p3023b_4.stud[2], into: p3068b_3.antistud[1], at: 0.1, flip: false, angle: 90}
+  - {insert: p3023b_4.stud[3], into: p3068b_3.antistud[3], at: 0.1, flip: false, angle: 90}
+  - {insert: p11203_6.stud[2], into: plate_2x16_5.antistud[16], at: 0.1, flip: false}
+  - {insert: p11203_6.stud[4], into: plate_2x16_5.antistud[32], at: 0.1, flip: false}
+  - {insert: p11203_6.stud[1], into: p3023b_3.antistud[3], at: 0.1, flip: false, angle: 270}
+  - {insert: p11203_6.stud[3], into: p3023b_3.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {place: plate_2x2_round_axle_1, pose: {pos: [40, -3.297, -0.5], rot: [0, -0, 0]}}

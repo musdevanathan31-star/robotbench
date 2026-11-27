@@ -1,0 +1,195 @@
+# FLL Challenge UNEARTHED 2025-26 robot game.
+#
+# Mission names, scoring and rules come from the UNEARTHED Robot Game Rulebook
+# (fll-challenge-unearthed-rgr.pdf in refs/library-pdf/related-sets/
+# fll-mission-model/unearthed-element-and-prepack-overview/fll-challenge-unearthed-
+# guidebooks.zip), missions on pages 8 to 12 and rules on pages 13 to 18. The
+# season's Challenge Updates aren't in refs/.
+#
+# Mat coordinates are mm from the mat's bottom left corner (the corner in the left launch
+# area), x along the bottom wall and y away from it. A model's at: [x, y, heading] puts the
+# origin of its model file at (x, y) and turns it heading degrees counterclockwise, seen from
+# above. The model's lowest point rests on the mat.
+#
+# The positions come from VirtualSpike's models/2026/field.json, turned into mat mm by
+# robotbench.environment.virtualspike.pose. The model files in models/ are copies of this
+# repository's imports of VirtualSpike's LDraw files
+# (examples/library/github-tools-for-fll--VirtualSpike/), which keep each file's origin.
+#
+# Every model is one piece (bodies: {base: []}) and has no joints yet, so no mission is
+# scored yet. Each mission's notes list its scoring from the rulebook, where there is one.
+#
+# There's no mat image. The mat art belongs to FIRST and LEGO, and VirtualSpike's license
+# covers its own code, not the art, so add a scan or a photo of your own mat in the editor.
+# See README.md.
+
+environment: "0.1"
+season: UNEARTHED 2025-26
+version: 1
+
+# Inside size 93 x 45 in (2362 x 1143 mm), as VirtualSpike builds the table.
+# VirtualSpike gives the mat as 78.74 x 44.92 in (2000 x 1141 mm), and it's taken as the table's 1143 mm here.
+table: {inside_mm: [2362, 1143], wall_height_mm: 64, wall_thickness_mm: 38,
+        mat_align: bottom-center}
+mat: {image: null, size_mm: [2000, 1143]}
+
+areas:
+  # Home is a quarter circle of 483 mm in each bottom corner of the mat, plus the strip
+  # of table beside the mat on that side, wall to wall. The radius was measured on the red
+  # and blue arcs of VirtualSpike's mat image (482 to 489 mm).
+  home-left: {kind: home, points: [[-181, 0], [483, 0], [482, 31.6], [478.9, 63], [473.7, 94.2], [466.5, 125], [457.4, 155.3], [446.2, 184.8], [433.2, 213.6], [418.3, 241.5], [401.6, 268.3], [383.2, 294], [363.1, 318.5], [341.5, 341.5], [318.5, 363.1], [294, 383.2], [268.3, 401.6], [241.5, 418.3], [213.6, 433.2], [184.8, 446.2], [155.3, 457.4], [125, 466.5], [94.2, 473.7], [63, 478.9], [31.6, 482], [0, 483], [0, 1143], [-181, 1143]]}
+  home-right: {kind: home, points: [[2181, 0], [2181, 1143], [2000, 1143], [2000, 483], [1968.4, 482], [1937, 478.9], [1905.8, 473.7], [1875, 466.5], [1844.7, 457.4], [1815.2, 446.2], [1786.4, 433.2], [1758.5, 418.3], [1731.7, 401.6], [1706, 383.2], [1681.5, 363.1], [1658.5, 341.5], [1636.9, 318.5], [1616.8, 294], [1598.4, 268.3], [1581.7, 241.5], [1566.8, 213.6], [1553.8, 184.8], [1542.6, 155.3], [1533.5, 125], [1526.3, 94.2], [1521.1, 63], [1518, 31.6], [1517, 0]]}
+  launch-left: {kind: launch, home: home-left,
+                arc: {center: [0, 0], radius: 483, from_deg: 0, to_deg: 90}}
+  launch-right: {kind: launch, home: home-right,
+                 arc: {center: [2000, 0], radius: 483, from_deg: 90, to_deg: 180}}
+
+models:
+  - {id: m01, name: "M01 Surface Brushing", mission: M01, file: models/surfacebrushing.tdl.yaml, at: [62, 722.4, 0], bodies: {base: []}}
+  - {id: m02, name: "M02 Map Reveal", mission: M02, file: models/mapreveal.tdl.yaml, at: [74.9, 1080.3, 315], bodies: {base: []}}
+  - {id: m03-04, name: "M03 and M04 mine", mission: M03, file: models/mineshaftexplorer.tdl.yaml, at: [649.2, 1057.4, 180], bodies: {base: []},
+     notes: "VirtualSpike also places a second mine 747 mm past the top wall, on the opposing table. This field leaves it out."}
+  - {id: m05, name: "M05 Who Lived Here?", mission: M05, file: models/wholivedhere.tdl.yaml, at: [1604.5, 1073.4, 270], bodies: {base: []}}
+  - {id: m06, name: "M06 Forge", mission: M06, file: models/forge.tdl.yaml, at: [1850.1, 996.7, 315], bodies: {base: []}}
+  - {id: m07, name: "M07 Heavy Lifting", mission: M07, file: models/heavylifting.tdl.yaml, at: [1934.2, 1074.7, 44.5], bodies: {base: []}}
+  - {id: m08, name: "M08 Silo", mission: M08, file: models/silo.tdl.yaml, at: [1890.5, 671.3, 0], bodies: {base: []}}
+  - {id: m09, name: "M09 What's on Sale?", mission: M09, file: models/whatsforsale.tdl.yaml, at: [1396, 613.9, 135], bodies: {base: []}}
+  - {id: m10, name: "M10 Tip the Scales", mission: M10, file: models/tipthescales.tdl.yaml, at: [1238.3, 595.1, 90], bodies: {base: []}}
+  - {id: m11, name: "M11 Angler Artifacts", mission: M11, file: models/anglerartifacts.tdl.yaml, at: [1116.1, 108.7, 180], bodies: {base: []}}
+  - {id: m12, name: "M12 Salvage Operation", mission: M12, file: models/salvageoperation.tdl.yaml, at: [851.9, 108.5, 0], bodies: {base: []}}
+  - {id: m13, name: "M13 Statue Rebuild", mission: M13, file: models/statuerebuild.tdl.yaml, at: [804.4, 660.7, 314.9], bodies: {base: []}}
+  - {id: m14-forum-1, name: "M14 forum, part 1", mission: M14, file: models/forum1.tdl.yaml, at: [640.1, 547.6, 90], bodies: {base: []}}
+  - {id: m14-forum-2, name: "M14 forum, part 2", mission: M14, file: models/forum2.tdl.yaml, at: [512.3, 651.8, 201.7], bodies: {base: []}}
+  - {id: m15-flag-1, name: "M15 flag 1", mission: M15, file: models/sitemarker.tdl.yaml, at: [-92.2, 571.5, 0], mount: loose, bodies: {base: []}}
+  - {id: m15-flag-2, name: "M15 flag 2", mission: M15, file: models/sitemarker.tdl.yaml, at: [-92.2, 520.7, 0], mount: loose, bodies: {base: []}}
+  - {id: m15-flag-3, name: "M15 flag 3", mission: M15, file: models/sitemarker.tdl.yaml, at: [-92.2, 469.9, 0], mount: loose, bodies: {base: []}}
+
+rules:
+  # From the robot game rulebook, pages 8, 12, 14 and 15.
+  match_seconds: 150
+  inspection:
+    height_limit_mm: 305
+    all_in_launch_areas: true
+    one_launch_area_points: 20
+    controllers: 1
+    motors: 4
+    sensor_types: [force, color, distance, gyro]
+  launch: {robot_in_launch_area: true, moved_objects_in_launch_area: true}
+  home:
+    sections: [home-left, home-right]
+    no_handing_between_sections: true
+    interruption_costs_token: true
+    stop_in_place_free: true
+    referee_takes_pieces: true
+  precision_tokens:
+    start: 6
+    points: {0: 0, 1: 10, 2: 15, 3: 25, 4: 35, 5: 50, 6: 50}
+  notes:
+    - Equipment can be stored in the areas left and right of the mat, about 171 by 1143 mm.
+    - Teams may not separate the Dual Lock, take models apart or break a model.
+
+missions:
+  - id: M01
+    name: "Surface Brushing"
+    models: [m01]
+    notes: >-
+      Not scored yet. Rulebook scoring: Each soil deposit completely cleared, touching the mat 10. Archaeologist's brush not touching the dig site 10.
+    score: []
+
+  - id: M02
+    name: "Map Reveal"
+    models: [m02]
+    notes: >-
+      Not scored yet. Rulebook scoring: Each topsoil section completely cleared 10.
+    score: []
+
+  - id: M03
+    name: "Mineshaft Explorer"
+    models: [m03-04]
+    notes: >-
+      Not scored yet. Rulebook scoring: Your team's minecart on the opposing team's field 30, bonus 10 if the opposing team's minecart is on your team's field. The minecart must pass completely through the mineshaft entry.
+    score: []
+
+  - id: M04
+    name: "Careful Recovery"
+    models: [m03-04]
+    notes: >-
+      Not scored yet. Rulebook scoring: Precious artifact not touching the mine 30. Both support structures standing 10.
+    score: []
+
+  - id: M05
+    name: "Who Lived Here?"
+    models: [m05]
+    notes: >-
+      Not scored yet. Rulebook scoring: Structure floor completely upright 30.
+    score: []
+
+  - id: M06
+    name: "Forge"
+    models: [m06]
+    notes: >-
+      Not scored yet. Rulebook scoring: Each ore block not touching the forge 10.
+    score: []
+
+  - id: M07
+    name: "Heavy Lifting"
+    models: [m07]
+    notes: >-
+      Not scored yet. Rulebook scoring: Millstone no longer touching its base 30.
+    score: []
+
+  - id: M08
+    name: "Silo"
+    models: [m08]
+    notes: >-
+      Not scored yet. Rulebook scoring: Each preserved piece outside the silo 10.
+    score: []
+
+  - id: M09
+    name: "What's on Sale?"
+    models: [m09]
+    notes: >-
+      Not scored yet. Rulebook scoring: Roof completely raised 20. Market wares raised 10.
+    score: []
+
+  - id: M10
+    name: "Tip the Scales"
+    models: [m10]
+    notes: >-
+      Not scored yet. Rulebook scoring: Scale tipped and touching the mat 20. Scale pan completely removed 10.
+    score: []
+
+  - id: M11
+    name: "Angler Artifacts"
+    models: [m11]
+    notes: >-
+      Not scored yet. Rulebook scoring: Artifacts raised above the ground layer 20, bonus 10 if the crane flag is at least partly lowered.
+    score: []
+
+  - id: M12
+    name: "Salvage Operation"
+    models: [m12]
+    notes: >-
+      Not scored yet. Rulebook scoring: Sand completely cleared (the pull activator past the line on the mat) 20. Ship completely raised 10.
+    score: []
+
+  - id: M13
+    name: "Statue Rebuild"
+    models: [m13]
+    notes: >-
+      Not scored yet. Rulebook scoring: Statue completely raised 30.
+    score: []
+
+  - id: M14
+    name: "Forum"
+    models: [m14-forum-1, m14-forum-2]
+    notes: >-
+      Not scored yet. Rulebook scoring: Each artifact touching the mat and at least partly in the forum 5: brush, topsoil, precious artifact, opposing team's minecart, ore with fossilized artifact, millstone, scale pan.
+    score: []
+
+  - id: M15
+    name: "Site Marking"
+    models: [m15-flag-1, m15-flag-2, m15-flag-3]
+    notes: >-
+      Not scored yet. Rulebook scoring: Each site with a flag at least partly inside and touching the mat 10. The sites are outlined on the mat wireframe.
+    score: []

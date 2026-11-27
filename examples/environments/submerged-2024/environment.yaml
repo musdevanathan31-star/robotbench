@@ -1,0 +1,203 @@
+# FLL Challenge SUBMERGED 2024-25 robot game.
+#
+# Mission names, scoring and rules come from the SUBMERGED Robot Game Rulebook
+# (FLL_Challenge RGR_SUBMERGED Digital.pdf in refs/library-pdf/related-sets/
+# fll-mission-model/submerged-element-and-prepack-overview/submerged-challenge-
+# guidebooks.zip), missions on pages 9 to 13 and rules on pages 14 to 19. The
+# season's Challenge Updates aren't in refs/.
+#
+# Mat coordinates are mm from the mat's bottom left corner (the corner in the left launch
+# area), x along the bottom wall and y away from it. A model's at: [x, y, heading] puts the
+# origin of its model file at (x, y) and turns it heading degrees counterclockwise, seen from
+# above. The model's lowest point rests on the mat.
+#
+# The positions come from VirtualSpike's models/2025/field.json, turned into mat mm by
+# robotbench.environment.virtualspike.pose. The model files in models/ are copies of this
+# repository's imports of VirtualSpike's LDraw files
+# (examples/library/github-tools-for-fll--VirtualSpike/), which keep each file's origin.
+#
+# Every model is one piece (bodies: {base: []}) and has no joints yet, so no mission is
+# scored yet. Each mission's notes list its scoring from the rulebook, where there is one.
+#
+# There's no mat image. The mat art belongs to FIRST and LEGO, and VirtualSpike's license
+# covers its own code, not the art, so add a scan or a photo of your own mat in the editor.
+# See README.md.
+
+environment: "0.1"
+season: SUBMERGED 2024-25
+version: 1
+
+# Inside size 93 x 45 in (2362 x 1143 mm), as VirtualSpike builds the table.
+# VirtualSpike gives the mat as 79.19 x 45.18 in (2011 x 1148 mm), and it's cut to the table's 1143 mm here.
+table: {inside_mm: [2362, 1143], wall_height_mm: 64, wall_thickness_mm: 38,
+        mat_align: bottom-center}
+mat: {image: null, size_mm: [2011, 1143]}
+
+areas:
+  # Home is a quarter circle of 483 mm in each bottom corner of the mat, plus the strip
+  # of table beside the mat on that side, wall to wall. The radius was measured on the red
+  # and blue arcs of VirtualSpike's mat image (482 to 489 mm).
+  home-left: {kind: home, points: [[-175.5, 0], [483, 0], [482, 31.6], [478.9, 63], [473.7, 94.2], [466.5, 125], [457.4, 155.3], [446.2, 184.8], [433.2, 213.6], [418.3, 241.5], [401.6, 268.3], [383.2, 294], [363.1, 318.5], [341.5, 341.5], [318.5, 363.1], [294, 383.2], [268.3, 401.6], [241.5, 418.3], [213.6, 433.2], [184.8, 446.2], [155.3, 457.4], [125, 466.5], [94.2, 473.7], [63, 478.9], [31.6, 482], [0, 483], [0, 1143], [-175.5, 1143]]}
+  home-right: {kind: home, points: [[2186.5, 0], [2186.5, 1143], [2011, 1143], [2011, 483], [1979.4, 482], [1948, 478.9], [1916.8, 473.7], [1886, 466.5], [1855.7, 457.4], [1826.2, 446.2], [1797.4, 433.2], [1769.5, 418.3], [1742.7, 401.6], [1717, 383.2], [1692.5, 363.1], [1669.5, 341.5], [1647.9, 318.5], [1627.8, 294], [1609.4, 268.3], [1592.7, 241.5], [1577.8, 213.6], [1564.8, 184.8], [1553.6, 155.3], [1544.5, 125], [1537.3, 94.2], [1532.1, 63], [1529, 31.6], [1528, 0]]}
+  launch-left: {kind: launch, home: home-left,
+                arc: {center: [0, 0], radius: 483, from_deg: 0, to_deg: 90}}
+  launch-right: {kind: launch, home: home-right,
+                 arc: {center: [2011, 0], radius: 483, from_deg: 90, to_deg: 180}}
+
+models:
+  - {id: m01, name: "M01 Coral Nursery", mission: M01, file: models/coralnursery.tdl.yaml, at: [88.8, 760.7, 0], bodies: {base: []}}
+  - {id: m02, name: "M02 Shark", mission: M02, file: models/shark.tdl.yaml, at: [101.5, 1031.2, 270], bodies: {base: []}}
+  - {id: m03, name: "M03 Coral Reef", mission: M03, file: models/coralreef.tdl.yaml, at: [526.7, 1053.6, 0], bodies: {base: []}}
+  - {id: m03-segment-1, name: "M03 reef segment 1", mission: M03, file: models/coral1.tdl.yaml, at: [1698.6, 699.5, 0], mount: loose, bodies: {base: []}}
+  - {id: m03-segment-2, name: "M03 reef segment 2", mission: M03, file: models/coral2.tdl.yaml, at: [431.7, 548.6, 0], mount: loose, bodies: {base: []}}
+  - {id: m03-segment-3, name: "M03 reef segment 3", mission: M03, file: models/coral3.tdl.yaml, at: [332.6, 699.5, 0], mount: loose, bodies: {base: []}}
+  - {id: m05, name: "M05 shipwreck front", mission: M05, file: models/wreckfront.tdl.yaml, at: [878.7, 609.6, 50], bodies: {base: []}}
+  - {id: m06-07, name: "M06 and M07 shipwreck back", mission: M06, file: models/wreckback.tdl.yaml, at: [751.7, 632.5, 0], bodies: {base: []}}
+  - {id: m08, name: "M08 Artificial Habitat", mission: M08, file: models/artificialhabitat.tdl.yaml, at: [1135.8, 204.5, 180], bodies: {base: []}}
+  - {id: m09, name: "M09 Unexpected Encounter", mission: M09, file: models/unknowncreature.tdl.yaml, at: [1369.7, 629.5, 135], bodies: {base: []}}
+  - {id: m10, name: "M10 submersible", mission: M10, file: models/submarine.tdl.yaml, at: [958.6, 1182.4, 315], bodies: {base: []},
+     notes: "VirtualSpike puts it 38 mm past the top wall, where the two tables meet."}
+  - {id: m11, name: "M11 Sonar Discovery", mission: M11, file: models/sonar.tdl.yaml, at: [1455.8, 1028.7, 90], bodies: {base: []}}
+  - {id: m12, name: "M12 whale", mission: M12, file: models/whale.tdl.yaml, at: [1935.4, 1054.1, 135], bodies: {base: []}}
+  - {id: m12-krill-1, name: "M12 krill 1", mission: M12, file: models/krill.tdl.yaml, at: [1780.7, 899.4, 315], mount: loose, bodies: {base: []}}
+  - {id: m12-krill-2, name: "M12 krill 2", mission: M12, file: models/krill.tdl.yaml, at: [1612.8, 824.5, 225], mount: loose, bodies: {base: []}}
+  - {id: m12-krill-3, name: "M12 krill 3", mission: M12, file: models/krill.tdl.yaml, at: [1603.6, 548.6, 315], mount: loose, bodies: {base: []}}
+  - {id: m12-krill-4, name: "M12 krill 4", mission: M12, file: models/krill.tdl.yaml, at: [800.7, 550.4, 315], mount: loose, bodies: {base: []}}
+  - {id: m12-krill-5, name: "M12 krill 5", mission: M12, file: models/krill.tdl.yaml, at: [415.7, 821.4, 270], mount: loose, bodies: {base: []}}
+  - {id: m13, name: "M13 Change Shipping Lanes", mission: M13, file: models/changeshippinglanes.tdl.yaml, at: [1848.7, 699.5, 135], bodies: {base: []}}
+  - {id: m14-water, name: "M14 water sample", mission: M14, file: models/watersample.tdl.yaml, at: [507.9, 747.5, 0], mount: loose, bodies: {base: []}}
+  - {id: m14-seabed, name: "M14 seabed sample", mission: M14, file: models/seabedsample.tdl.yaml, at: [899.8, 1084.6, 0], bodies: {base: []}}
+  - {id: m14-plankton, name: "M14 plankton sample", mission: M14, file: models/planktonsample.tdl.yaml, at: [1957.7, 839.5, 270], bodies: {base: []}}
+  - {id: m15-west-dock, name: "M15 west dock", mission: M15, file: models/westdock.tdl.yaml, at: [568.8, 70.6, 0], bodies: {base: []}}
+  - {id: m15-vessel, name: "M15 research vessel", mission: M15, file: models/ship.tdl.yaml, at: [642, 74.4, 0], bodies: {base: []}}
+  - {id: m15-east-dock, name: "M15 east dock", mission: M15, file: models/eastdock.tdl.yaml, at: [1459.6, 69.6, 180], bodies: {base: []}}
+
+rules:
+  # From the robot game rulebook, pages 9, 13 and 15 to 18.
+  match_seconds: 150
+  inspection:
+    height_limit_mm: 305
+    all_in_launch_areas: true
+    one_launch_area_points: 20
+    controllers: 1
+    motors: 4
+    sensor_types: [force, color, distance, gyro]
+  launch: {robot_in_launch_area: true, moved_objects_in_launch_area: true}
+  home:
+    sections: [home-left, home-right]
+    no_handing_between_sections: true
+    interruption_costs_token: true
+    stop_in_place_free: true
+    referee_takes_pieces: true
+  precision_tokens:
+    start: 6
+    points: {0: 0, 1: 10, 2: 15, 3: 25, 4: 35, 5: 50, 6: 50}
+  notes:
+    - Equipment can be stored in the areas left and right of the mat, about 171 by 1143 mm.
+    - Teams may not separate the Dual Lock, take models apart or break a model.
+
+missions:
+  - id: M01
+    name: "Coral Nursery"
+    models: [m01]
+    notes: >-
+      Not scored yet. Rulebook scoring: Coral tree hanging on the coral tree support 20, bonus 10 if the bottom of the coral tree is in its holder. Coral buds flipped up 20.
+    score: []
+
+  - id: M02
+    name: "Shark"
+    models: [m02]
+    notes: >-
+      Not scored yet. Rulebook scoring: Shark no longer touching the cave 20. Shark touching the mat and at least partly in the shark habitat 10.
+    score: []
+
+  - id: M03
+    name: "Coral Reef"
+    models: [m03, m03-segment-1, m03-segment-2, m03-segment-3]
+    notes: >-
+      Not scored yet. Rulebook scoring: Coral reef flipped up, not touching the mat 20. Each reef segment standing upright, outside home and touching the mat 5.
+    score: []
+
+  - id: M04
+    name: "Scuba Diver"
+    models: [m01, m03]
+    notes: >-
+      Not scored yet. Rulebook scoring: Scuba diver no longer touching the coral nursery 20. Scuba diver hanging on the coral reef support 20.
+    score: []
+
+  - id: M05
+    name: "Angler Fish"
+    models: [m05]
+    notes: >-
+      Not scored yet. Rulebook scoring: Angler fish latched within the shipwreck 30.
+    score: []
+
+  - id: M06
+    name: "Raise the Mast"
+    models: [m06-07]
+    notes: >-
+      Not scored yet. Rulebook scoring: Shipwreck's mast completely raised 30.
+    score: []
+
+  - id: M07
+    name: "Kraken's Treasure"
+    models: [m06-07]
+    notes: >-
+      Not scored yet. Rulebook scoring: Treasure chest completely outside the kraken's nest 20.
+    score: []
+
+  - id: M08
+    name: "Artificial Habitat"
+    models: [m08]
+    notes: >-
+      Not scored yet. Rulebook scoring: Each artificial habitat stack segment completely flat and upright 10.
+    score: []
+
+  - id: M09
+    name: "Unexpected Encounter"
+    models: [m09]
+    notes: >-
+      Not scored yet. Rulebook scoring: Unknown creature released 20. Unknown creature at least partly in the cold seep 10.
+    score: []
+
+  - id: M10
+    name: "Send Over the Submersible"
+    models: [m10]
+    notes: >-
+      Not scored yet. Rulebook scoring: Your team's yellow flag down 30. Submersible clearly closer to the opposing field 10.
+    score: []
+
+  - id: M11
+    name: "Sonar Discovery"
+    models: [m11]
+    notes: >-
+      Not scored yet. Rulebook scoring: One whale revealed 20, bonus 10 if both whales are revealed.
+    score: []
+
+  - id: M12
+    name: "Feed the Whale"
+    models: [m12, m12-krill-1, m12-krill-2, m12-krill-3, m12-krill-4, m12-krill-5]
+    notes: >-
+      Not scored yet. Rulebook scoring: Each krill at least partly in the whale's mouth 10.
+    score: []
+
+  - id: M13
+    name: "Change Shipping Lanes"
+    models: [m13]
+    notes: >-
+      Not scored yet. Rulebook scoring: Ship in the new shipping lane, touching the mat 20.
+    score: []
+
+  - id: M14
+    name: "Sample Collection"
+    models: [m14-water, m14-seabed, m14-plankton, m06-07]
+    notes: >-
+      Not scored yet. Rulebook scoring: Water sample completely outside the water sample area 5. Seabed sample no longer touching the seabed 10. Plankton sample no longer touching the kelp forest 10. A piece of the trident no longer touching the shipwreck 20, bonus 10 if both pieces are no longer touching it.
+    score: []
+
+  - id: M15
+    name: "Research Vessel"
+    models: [m15-west-dock, m15-vessel, m15-east-dock]
+    notes: >-
+      Not scored yet. Rulebook scoring: Each sample at least partly in the research vessel's cargo area 5, each trident part 5, the treasure chest 5. The port's latch at least partly in the research vessel's loop 20.
+    score: []
