@@ -9,12 +9,13 @@ name: Short lift arm (SPIKE Prime ADB)
 # It keeps steps 1 to 17 of LEGO's lift arm instructions
 # (lift-arm-bi-pdf-book1of1.pdf) except the 9 beam: the black 5x7 frame, the
 # magenta block, the yellow joiners, the blue pins, the drive axle with its
-# 36- and 12-tooth gears, the yellow T-beams, the pivot axle with the red stop
-# and the two tan 20-tooth gears, and the two upper bent beams. It leaves out
-# steps 18 to 21 (the lower bent beams and the rack). A black 7 beam takes
-# the 9 beam's place between the bent beams, on the same two pins. The
-# statements are copied from lift-arm.tdl.yaml, not imported, so a change to
-# one file doesn't move the other.
+# 36- and 12-tooth gears, the yellow T-beams, the pivot axle with its two tan
+# 20-tooth gears, red stop and two gray bushes, and the two upper bent beams.
+# It leaves out steps 18 to 21 (the lower bent beams and the rack). A black 7
+# beam takes the 9 beam's place between the bent beams, on the same two pins.
+# The statements are copied from lift-arm.tdl.yaml, not imported, so a change
+# to one file doesn't move the other. The pivot axle order and the missing
+# half bush on the drive axle are as described in lift-arm.tdl.yaml.
 #
 # Coordinates are robot.tdl.yaml's: +X is the robot's front, -Y is up, +Z is
 # the robot's left. Mounting and drive are the lift arm's: the frame lies in
@@ -51,11 +52,13 @@ parts:
   # steps 9 to 15: pivot axle, gears and upper arm
   pivot: {part: axle-9, color: light-bluish-gray}
   stop: {part: cross-block-1x3-pins, color: red}
-  stop_pin: {part: pin-friction, color: black}
+  stop_pin: {part: pin-towball, color: black}
   pivot_gear: {part: gear-20-double-bevel, color: tan}
   pivot_gear_2: {part: gear-20-double-bevel, color: tan}
   upper_a: {part: beam-bent-4x6, color: black}
   upper_b: {part: beam-bent-4x6, color: black}
+  pivot_bush_1: {part: bush, color: light-bluish-gray}
+  pivot_bush_2: {part: bush, color: light-bluish-gray}
   # the short reach, in place of the 9 beam
   reach: {part: beam-7, color: black}
 
@@ -79,9 +82,9 @@ connect:
   - {mount: joiner_1.hole[2], on: end_pin_l1.c}
   - {mount: joiner_2.hole[2], on: end_pin_l2.c}
   # steps 5 to 7: drive axle down through the block's center hole
-  - {insert: drive_axle, into: block.hole[5], at: 1.75, step: true}
-  - {mount: drive_bevel, on: drive_axle, at: 0.75}
-  - {mount: drive_gear, on: drive_axle, at: 2.75}
+  - {insert: drive_axle, into: block.hole[5], at: 1.5, step: true}
+  - {mount: drive_bevel, on: drive_axle, at: 0.5}
+  - {mount: drive_gear, on: drive_axle, at: 2.5}
   # steps 8 and 17: T-beams on the blue pins sticking out of the frame ends
   - {mount: post_r.hole[1], on: end_pin_r1.a, step: true}
   - {mount: post_r.hole[5], on: end_pin_r2.a}
@@ -90,12 +93,14 @@ connect:
   # steps 9 to 15: pivot axle through the tops of the T-beams. angle: 90 holds
   # the 7 beam level.
   - {insert: pivot, into: [post_r.hole[2], post_l.hole[2]], at: [0.5, 8.5], angle: 90, step: true}
-  - {mount: stop.hole[1], on: pivot, at: 4.25, spin: 270}
-  - {insert: stop_pin.a, into: stop.hole[3]}
-  - {mount: pivot_gear_2, on: pivot, at: 1.75}
-  - {mount: pivot_gear, on: pivot, at: 2.75}
-  - {mount: upper_a.hole[9], on: pivot, at: 5.5, spin: 270}
-  - {mount: upper_b.hole[9], on: pivot, at: 7.5, spin: 270}
+  - {mount: stop.hole[1], on: pivot, at: 4.5, spin: 270}
+  - {insert: stop_pin.pin, into: stop.hole[3]}
+  - {mount: pivot_gear_2, on: pivot, at: 1.5}
+  - {mount: pivot_gear, on: pivot, at: 2.5}
+  - {mount: upper_a.hole[9], on: pivot, at: 3.5, spin: 270}
+  - {mount: upper_b.hole[9], on: pivot, at: 5.5, spin: 270}
+  - {mount: pivot_bush_1, on: pivot, at: 6.5}
+  - {mount: pivot_bush_2, on: pivot, at: 7.5}
   # the 7 beam on the two pins that hold the 9 beam in step 15
   - {stack: [upper_a.hole[5], reach.hole[1], upper_b.hole[5]], with: pin-3-friction}
   - {stack: [upper_a.hole[3], reach.hole[3], upper_b.hole[3]], with: pin-3-friction}
