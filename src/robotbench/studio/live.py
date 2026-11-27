@@ -1440,6 +1440,7 @@ class LiveRun:
         try:
             with RUN_LOCK:
                 self._prepare()
+                self._start_arm()
                 self.state = "running"
                 self._last_tick_wall = time.perf_counter()
                 self._frame(force=True)
@@ -1534,6 +1535,21 @@ class LiveRun:
                 self._in_tick = False
 
         hub.tick = tick
+
+    def _start_arm(self) -> None:
+        """Turn the arm to the start position's arm_start before the program starts and zero
+        its motor (``missionrun.start_arm``). What it did goes in ``meta["arm"]``."""
+        if self.meta.get("arm_start") is None:
+            return
+        from robotbench.studio.missionrun import start_arm
+
+        try:
+            done = start_arm(self)
+        except Exception as e:  # the run goes ahead with the arm where the file puts it
+            traceback.print_exc()
+            done = {"error": str(e)}
+        if done is not None:
+            self.meta["arm"] = done
 
     def make_world(self) -> RunWorld:
         """The world the run steps. A match launch overrides this to keep the field as the
