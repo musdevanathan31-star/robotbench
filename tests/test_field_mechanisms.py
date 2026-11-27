@@ -106,3 +106,21 @@ def test_tree_camera_trap_deploys_onto_its_stop(bioglow):
     w.step(1.0, {})
     assert 50 < w.field_state().joints["tree.camera-trap"] < 62
     assert _missions(w)["M09"] == 10
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_tree_platform_slides_up_the_trunk(bioglow):
+    """The research platform's collar slides up the trunk (book 07, steps 74 and 75). A
+    2 N lift takes it to the top of its 60 mm travel, where it stays after the lift
+    stops, and M09 scores the raised platform."""
+    w = bioglow
+    w.reset(0)
+    w.step(1.0, {})
+    assert abs(w.field_state().joints["tree.platform"]) < 2
+    assert _missions(w)["M09"] == 0
+    assert _push(w, "tree.platform", 2.0) > 57
+    w.step(1.0, {})
+    assert w.field_state().joints["tree.platform"] > 57
+    # The collar's arm passes the camera trap on its way up and can tip it too.
+    assert _missions(w)["M09"] >= 10
