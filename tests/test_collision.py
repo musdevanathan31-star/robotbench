@@ -63,6 +63,28 @@ def test_read_collision_shapes():
 # --- catalog parts --------------------------------------------------------------------------
 
 
+def test_sidecar_next_to_an_imported_file(ldraw, tmp_path):
+    """A .collision.yaml next to an imported file names that file's parts, under the name
+    the main file imports it as."""
+    from robotbench.physics.collision import Shape, assembly_shapes
+    from robotbench.tdl.assemble import load
+
+    (tmp_path / "arm.tdl.yaml").write_text(
+        "tdl: 0.1\nname: Arm\nparts:\n  b: {part: beam-9}\nanchor: b\n", encoding="utf-8"
+    )
+    (tmp_path / "arm.collision.yaml").write_text(
+        "parts:\n  b: {capsule: [hole[1], hole[9]], radius_mm: 4}\n", encoding="utf-8"
+    )
+    main = tmp_path / "robot.tdl.yaml"
+    main.write_text(
+        "tdl: 0.1\nname: Robot\nparts:\n  base: {part: beam-9}\nimports:\n  arm: arm.tdl.yaml\n"
+        "anchor: base\nconnect:\n  - {use: arm, as: att1, pose: {pos: [0, -20, 0]}}\n",
+        encoding="utf-8",
+    )
+    shapes = assembly_shapes(load(main))
+    assert shapes == {"att1/b": Shape("capsule", ["hole[1]", "hole[9]"], 4.0)}
+
+
 @pytest.mark.library
 def test_frames_and_bent_beams_split_along_their_holes(ldraw):
     """A 5x7 frame gives its 4 sides, an L-beam its 2 legs and a 15-long beam 1 hull, and

@@ -475,9 +475,9 @@ class VirtualHub:
         from robotbench.physics.world import tilt_angles
 
         yaw, pitch, roll = tilt_angles(r)
-        yaw -= self.yaw_offset
-        if self.sensor_model.yaw_error:
-            yaw = (yaw + self.sensor_model.yaw_error + 180.0) % 360.0 - 180.0
+        # Wrapped into -180..180 on every read, as the hub reports it. After reset_yaw near
+        # 180 degrees, an unwrapped reading ran past 180 and gyro turns ended early or ran on.
+        yaw = (yaw - self.yaw_offset + self.sensor_model.yaw_error + 180.0) % 360.0 - 180.0
         return (int(round(yaw * 10)), int(round(pitch * 10)), int(round(roll * 10)))
 
     def angular_velocity(self) -> tuple[int, int, int]:

@@ -346,7 +346,9 @@ def assembly_shapes(asm) -> dict[str, Shape]:
             inner = prefix + str(st.data.get("as") or name) + "/"
             inner_scopes = scopes + [sub.scope] if getattr(sub, "scope", None) else scopes
             walk(sub.statements, inner, inner_scopes, depth + 1)
-            f = _sidecar(Path(sub.path)) if sub.path else None
+            # An import's SubDef.path is its place in the YAML ("imports.arm"); the file it
+            # was read from is SubDef.file.
+            f = _sidecar(Path(sub.file)) if getattr(sub, "file", "") else None
             if f is not None and f.exists():
                 for k, s in read_collision(_read_yaml(f)).items():
                     out[inner + k] = s
