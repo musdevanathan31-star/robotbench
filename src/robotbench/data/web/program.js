@@ -700,7 +700,7 @@ function setup() {
         else refusedText = "";
         renderContext();
         showPlacement();
-        if (!run) requestPreview();
+        if (!run) requestPreview(msg.nudge ? 0 : 30);
         break;
       case "path_preview":
         previewReply(msg);
@@ -1402,7 +1402,7 @@ function setup() {
       previewGroup.add(band(d.left, d.right, PREVIEW_COLOR, 0.12, 0.0012));
       const edge = new THREE.LineBasicMaterial({ color: PREVIEW_COLOR, transparent: true, opacity: 0.45 });
       for (const side of [d.left, d.right]) previewGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(side.map(lift(0.0014))), edge));
-      previewGroup.add(ribbon(d.points, 7, PREVIEW_COLOR, 0.95, 0.0018));
+      previewGroup.add(ribbon(d.points, 11, PREVIEW_COLOR, 0.95, 0.0018));
       previewGroup.add(arrows(d.points, PREVIEW_COLOR, 0.0022));
     }
     if (d.end && d.end.length > 2) {
@@ -2013,7 +2013,7 @@ function setup() {
       const last = pts[pts.length - 1];
       if (!last || Math.hypot(q[0] - last[0], q[1] - last[1]) > 2) pts.push(q);
     }
-    const r = ribbon(pts, 7, REAL_COLOR, 0.95, 0.0024);
+    const r = ribbon(pts, 5, REAL_COLOR, 0.95, 0.0024);
     if (r) realGroup.add(r);
     if (pts.length > 1) realGroup.add(arrows(pts, REAL_COLOR, 0.0026));
   }

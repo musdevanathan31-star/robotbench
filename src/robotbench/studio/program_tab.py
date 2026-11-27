@@ -651,7 +651,12 @@ class ProgramTab:
     def _preview_mat(self):
         """The mat the color sensor reads in a preview: the FLL mat, the line oval, or none."""
         if self.mat == "field":
-            return self.field_mat()
+            # field_mat reads the field files each time to check the mat picture, which
+            # takes longer than the preview itself, so the preview keeps the mat it got.
+            key = (str(self.environment_path()), json.dumps(self.docks(), sort_keys=True))
+            if getattr(self, "_preview_field_mat", (None,))[0] != key:
+                self._preview_field_mat = (key, self.field_mat())
+            return self._preview_field_mat[1]
         if self.mat == "line-oval":
             if self._line_mat is None:
                 from robotbench.physics.world import Mat
