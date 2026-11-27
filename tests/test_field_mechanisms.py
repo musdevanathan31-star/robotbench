@@ -89,3 +89,20 @@ def test_m05_root_extends_and_its_links_stay_put(bioglow):
     # The claw lever turns with the root: its distance from the root's body stays the same.
     claw_root = np.linalg.norm(claw0 - root0)
     assert np.linalg.norm(at("p32316_3") - at("p32524_1")) == pytest.approx(claw_root, abs=1e-3)
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_tree_camera_trap_deploys_onto_its_stop(bioglow):
+    """The camera trap turns on a free tan pin (book 07, step 5). It stays set untouched,
+    and a small push tips it over onto the curved brick 56 degrees on, which scores."""
+    w = bioglow
+    w.reset(0)
+    w.step(1.0, {})
+    assert abs(w.field_state().joints["tree.camera-trap"]) < 1
+    assert _missions(w)["M09"] == 0
+    reading = _push(w, "tree.camera-trap", 0.05)
+    assert 50 < reading < 62  # held by the stop, not spun round
+    w.step(1.0, {})
+    assert 50 < w.field_state().joints["tree.camera-trap"] < 62
+    assert _missions(w)["M09"] == 10

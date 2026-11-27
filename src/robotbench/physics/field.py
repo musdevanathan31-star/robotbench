@@ -353,6 +353,37 @@ def without_loose(mech, groups) -> object:
     return dataclasses.replace(mech, joints=keep, ground=ground)
 
 
+def add_slides(asm, mech, slides: dict, model: str = ""):
+    """The mechanism with a slide joint for each entry of physics.yaml's ``slides``: the
+    group holding ``part`` slides on the group holding ``on`` along ``axis`` (the model's
+    LDraw frame), through the part's origin. A collar that slides up a trunk, or an insert
+    between two rails, has no TDL connector that gives this, so the environment declares
+    it. The slide's range and friction go under ``joints`` like any other joint, in mm."""
+    from robotbench.solve.mechanism import Joint
+
+    joints = list(mech.joints)
+    for name, s in slides.items():
+        part, on = str(s["part"]), str(s["on"])
+        for pid in (part, on):
+            if (pid, "main") not in mech.group_of:
+                raise ValueError(
+                    f"physics.yaml: slide '{name}' of '{model}' names '{pid}', "
+                    "which isn't in the model."
+                )
+        if mech.group_of[(part, "main")] == mech.group_of[(on, "main")]:
+            raise ValueError(
+                f"physics.yaml: slide '{name}' of '{model}': '{part}' and '{on}' "
+                "are one rigid group."
+            )
+        axis = np.asarray(s.get("axis", [0, -1, 0]), float)
+        axis = axis / np.linalg.norm(axis)
+        point = np.asarray(asm.instances[part].matrix[:3, 3], float)
+        joints.append(
+            Joint("prismatic", (on, "main"), (part, "main"), point, axis, label=f"slide {name}")
+        )
+    return dataclasses.replace(mech, joints=joints)
+
+
 def moving_only(mech, parts: list[str]):
     """The mechanism with only the joints of the rigid groups that hold these parts. Every
     other joint is held rigid, so its bodies weld to the model's base or to the moving
@@ -659,14 +690,18 @@ class FieldWorld(MujocoWorld):
             loose = self.field.loose_parts(pl)
             # Parts that move: the environment's joints and physics.yaml's moving parts.
             moving = list(pl.joints)
+            slides: dict = {}
             for mid in pl.ids:
                 moving += [str(p) for p in self.field.model_physics(mid).get("moving") or []]
+                slides.update(self.field.model_physics(mid).get("slides") or {})
+            moving += [str(s["part"]) for s in slides.values()]
             key = (
                 k,
                 pl.name,
                 str(pl.file),
                 pl.mount,
                 tuple(moving),
+                repr(sorted((n, sorted(s.items())) for n, s in slides.items())),
                 tuple((n, tuple(ps)) for n, ps in loose.items()),
                 self._held_part(pl),
             )
@@ -674,6 +709,8 @@ class FieldWorld(MujocoWorld):
                 if pl.file not in self._loaded:
                     self._loaded[pl.file] = _load_file(pl.file)
                 asm, mech = self._loaded[pl.file]
+                if slides:
+                    mech = add_slides(asm, mech, slides, pl.name)
                 held = self._held_group(mech, pl)
                 if held is not None:
                     mech = dataclasses.replace(mech, ground=held)

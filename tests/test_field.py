@@ -653,3 +653,51 @@ def test_robot_part_boxes_lie_inside_the_robot_box(compact):
     for b in parts:
         local = (b.corners() - np.asarray(whole.center)) @ rot
         assert np.all(np.abs(local) <= np.asarray(whole.half) + 1.0), b.name
+
+
+@pytest.mark.library
+def test_physics_yaml_slide_joint(ldraw, tmp_path):
+    """physics.yaml's ``slides`` gives a prismatic joint between two groups that no TDL
+    connector joins: the slider moves along the axis when pushed that way, and stays put
+    when pushed across it."""
+    import shutil
+
+    from robotbench.physics.field import FieldWorld
+
+    env = tmp_path / "field"
+    shutil.copytree(FIELD, env)
+    (env / "models" / "rail.tdl.yaml").write_text(
+        "tdl: 0.1\nname: Rail\nparts:\n  rail: {part: beam-15}\n  slider: {part: beam-5}\n"
+        "anchor: rail\nconnect:\n"
+        "  - {place: slider, pose: {pos: [0, -2, 0], rot: [0, 0, 0]}}\n",
+        encoding="utf-8",
+    )
+    text = (env / "environment.yaml").read_text(encoding="utf-8")
+    text = text.replace(
+        "models:\n",
+        "models:\n  - {id: rail, name: Rail, file: models/rail.tdl.yaml, at: [600, 900, 0],\n"
+        "     mount: dual-lock}\n",
+        1,
+    )
+    (env / "environment.yaml").write_text(text, encoding="utf-8")
+    (env / "physics.yaml").write_text(
+        "models:\n  rail:\n    slides:\n      run: {part: slider, on: rail, axis: [1, 0, 0]}\n",
+        encoding="utf-8",
+    )
+    w = FieldWorld(COMPACT, env, start=(300, 300, 0))
+    o = next(o for o in w.field_models() if o.name == "rail")
+    assert any(j.kind == "prismatic" for j in o.mech.joints)
+    moved = {}
+    for force in ([0.5, 0, 0, 0, 0, 0], [0, 0.5, 0, 0, 0, 0]):
+        w.reset(0, start=(300, 300, 0))
+        w.step(0.05, {})
+        b = o.bodies[o.mech.group_of[("slider", "main")]]
+        x0 = w.data.xpos[b].copy()
+        for _ in range(30):
+            w.data.xfrc_applied[b] = force
+            w.step(0.01, {})
+        w.data.xfrc_applied[b] = 0
+        moved[force[0] > 0] = (w.data.xpos[b] - x0) * 1000
+    along, across = moved[True], moved[False]
+    assert along[0] > 5 and abs(along[1]) < 0.5
+    assert np.linalg.norm(across) < 0.5

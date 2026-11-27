@@ -228,6 +228,8 @@ def read_physics(folder: Path) -> dict:
             springs:                     # rubber bands as springs (SIM-10)
               band: {from: post.hole[1], to: arm.hole[5], stiffness: 50, rest_mm: 40}
             release: {part: lever_pin}   # a dock's release lever
+            slides:                      # slide joints no TDL connector gives
+              collar: {part: collar_beam, on: trunk_beam, axis: [0, -1, 0]}   # LDraw axis
         duallock:                        # Dual Lock squares under a held model
           lever:
             side_mm: 17

@@ -144,3 +144,25 @@ def test_distance_noise_and_range(ldraw):
     hub.world.realism = Realism()
     hub.env = Wall(500.0)
     assert SensorModel(hub).read(s, "distance") == 500
+
+
+@pytest.mark.library
+def test_yaw_wraps_after_a_reset_near_180():
+    """The hub reports yaw in -180..180 on every read. A robot that resets its yaw at -170
+    degrees and turns to 170 reads -20, not 340, with the gyro error model off."""
+    import math
+
+    from robotbench.physics.world import Realism
+
+    hub = _hub(Realism())
+
+    def turned(deg):
+        a = math.radians(deg)
+        # yaw = atan2(r[0, 2], r[2, 2]): a turn about LDraw +Y.
+        return np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]])
+
+    hub._hub_rotation = lambda: turned(170.0)
+    hub.yaw_offset = -170.0
+    assert hub.tilt_angles()[0] == -200
+    hub.yaw_offset = 170.0
+    assert hub.tilt_angles()[0] == 0

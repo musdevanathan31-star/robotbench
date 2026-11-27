@@ -83,6 +83,9 @@ class SubDef:
     # file that declares them, so an imported file's 'tree' doesn't clash with another 'tree'
     # in the file that imports it.
     scope: dict[str, SubDef] | None = field(default=None, repr=False, compare=False)
+    # The file an import was read from, so files kept next to it (a .collision.yaml) can be
+    # found. Empty for a subassembly written inside a file.
+    file: str = ""
 
 
 @dataclass
@@ -276,7 +279,14 @@ def parse_text(text: str, source: str = "") -> tuple[Document, list[Diagnostic]]
         for k, v in sub.subassemblies.items():
             doc.subassemblies.setdefault(k, v)
         doc.subassemblies[str(iname)] = SubDef(
-            str(iname), sub.parts, sub.statements, sub.ports, sub.anchor, path, sub.subassemblies
+            str(iname),
+            sub.parts,
+            sub.statements,
+            sub.ports,
+            sub.anchor,
+            path,
+            sub.subassemblies,
+            file=str(target),
         )
     doc.ports = {str(k): str(v) for k, v in (raw.get("ports") or {}).items()}
     doc.electronics = _plain(raw.get("electronics") or {})
