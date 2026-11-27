@@ -38,6 +38,8 @@ import pickle
 import tempfile
 from pathlib import Path
 
+import numpy as np
+
 FORMAT = 1
 POS = "@root-pos@"
 QUAT = "@root-quat@"
@@ -97,7 +99,18 @@ def model_key(asm, path=None) -> str | None:
 
 def _key(key: str, mech, real, opts) -> str:
     h = hashlib.sha256()
-    joints = sorted((j.a, j.b, j.kind) for j in mech.joints)
+    # Each joint's axis and point too: a slide declared in physics.yaml changes only those
+    # when its axis is edited, and the old model was served from the cache.
+    joints = sorted(
+        (
+            j.a,
+            j.b,
+            j.kind,
+            tuple(np.round(np.asarray(j.axis, float), 6)),
+            tuple(np.round(np.asarray(j.point, float), 4)),
+        )
+        for j in mech.joints
+    )
     for part in (key, repr(opts), repr(real), f"ground {mech.ground} joints {joints}"):
         h.update(part.encode())
         h.update(b"\0")

@@ -326,3 +326,18 @@ def test_m13_insert_slides_down_and_raises_the_trees(bioglow):
     assert w.field_state().joints["m13.insert"] > 15
     assert all(a > 20 for a in angles().values())
     assert w.field_state().joints["m13.young-trees"] > 25
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m07_lever_stays_put_and_the_trap_rests_on_its_base(bioglow):
+    """The web trap's 15L slides under the web base (book 06, steps 87 to 90) and the trap
+    rests on the base, cocked (step 91). Untouched, neither moves. Pulling the 15L doesn't
+    flip the trap yet: as imported, the trap sits jammed against the base."""
+    w = bioglow
+    w.reset(0)
+    w.step(2.0, {})
+    st = w.field_state()
+    assert abs(st.joints["m07.lever"]) < 1
+    assert abs(st.joints["m07.mycelium"]) < 2
+    assert _missions(w)["M07"] == 0

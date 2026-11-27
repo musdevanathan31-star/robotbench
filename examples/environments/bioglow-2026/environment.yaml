@@ -235,7 +235,7 @@ models:
        abdomen, eyes, legs and leaf, whose clips and hollow studs TDL doesn't join, so it
        rides the sled as a gripped loose body."}
   - {id: m07, name: M07 Humongous Fungus, mission: M07, file: models/m06-07.tdl.yaml,
-     at: [1559.8, 1025.0, 45], bodies: {base: []}, joints: {mycelium: beam_5_2},
+     at: [1559.8, 1025.0, 45], bodies: {base: []}, joints: {mycelium: beam_5_2, lever: beam_15_1},
      notes: M06 and M07 are one model on the field.}
   - {id: tree, name: M08 and M09 tree, mission: M08, file: models/m08-09.tdl.yaml,
      at: [577.1, 1069.7, 0],
