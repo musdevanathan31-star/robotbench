@@ -16,7 +16,7 @@ Branch `build/liveruns`, built on `build/shell`. This file records what's done, 
 - Python errors stop the run, open the Output tab with the traceback, and mark the line. A syntax error marks the line before the run and turns Run off. A program that uses an empty port gets "The program uses a motor on port C, and nothing is on port C. Assign it in Build, Ports." A robot that tips over gets "Robot tipped over at 12.4 s" in Output.
 - Until environments land, the student drags the robot on the mat to set where it starts, or types x, y and heading. The mouse wheel turns the robot while it's dragged. The start position is kept for the session. Run settings has "Mat" with "Plain floor" and "Line oval, 1200 x 900 mm", and "Place on the line" puts the color sensor on the oval the way `physics.linefollow.run` does.
 - "Save run" writes `runs/<date>-<time>-<program>/` with `run.glb`, `trace.json` and `result.json`. The ▾ next to it lists saved runs, and picking one replays it from `trace.json`. The server keeps the last 10 runs in memory.
-- "Follow robot" and "Show path" in the 3D view.
+- "Follow robot" and "Show the drive path" in the 3D view.
 
 ### Left for later packages or a later pass
 
@@ -97,6 +97,8 @@ These changes are outside the three modules.
 | `start_move` | `to` `{x, y, heading}` | A drag step on the environment mat, in mat mm. The robot moves from its start toward `to` and stops where it first touches a wall or a mission model (`studio.placement.clear_along`). Answered with `start_pose` and `drag: true` |
 | `start_push_wall` | `to` | `bottom`: turns the robot to the nearest 90 degrees and slides it against the bottom wall. `line`: slides it along the wall until its nearest edge is on the launch area's edge line, inside the area. Without `to`: squares it and slides it against the nearest wall. Answered with `start_pose` |
 | `start_measure` | `wall_cm`, `line_cm`, `turn`, `area` | Typed numbers and arrow buttons. `wall_cm` and `line_cm` put the robot's nearest edge that many cm from the bottom wall and from the edge line (red or blue). `turn` turns it to that many degrees left of facing along the wall and keeps both distances. `area` picks the launch area the numbers are measured in. Answered with `start_pose` |
+| `start_nudge` | `dx`, `dy`, `turn` | A key press in Move robot. `dx` and `dy` move the point between the wheels that many mm east and north on the mat. `turn` turns the robot that many degrees to the left, keeping both distances like the turn buttons on the FLL mat, or about the point between the wheels off it. A move that would put the robot inside a wall or a mission model it wasn't already inside doesn't happen. Answered with `start_pose` with `nudge: true` and `refused`, the reason when it didn't move, such as "The robot would go into the bottom wall, so it didn't move." |
+| `path_preview` | `id`, `name`, `kind`, `text` or `workspace`, `settings` | Where the robot will drive with this program from the start on screen, with no mission models or walls in the way (`studio.preview`). The newest request wins while one is being worked out. Answered with `path_preview` |
 | `positions_list` | | Answered with `positions` |
 | `position_pick` | `name` | Moves the start to a named start position from `positions.yaml`, sets the mat to `field` and saves the name as `last.start_position` in `project.yaml`. The position's attachments, program and launch area stay with the robot when it moves afterward. Writes the position's `place` and `warning` into `positions.yaml` when they changed. Answered with `start_pose` and `program_robot` |
 | `position_save` | `name`, `area`, `program` | Saves the start on screen in `positions.yaml` as `{name, area, x, y, heading, attachments, program, place, warning}`, replacing a position with that name. `attachments` are the ones on the robot. Answered with `positions` and `start_pose` |
@@ -125,6 +127,7 @@ These changes are outside the three modules.
 | `program_robot` | `key`, `instances`, `floor_y`, `attachments` | The robot the Program tab draws: robot.tdl.yaml with the start position's attachments, never the Build tab's file. The bare robot comes first while the one with attachments loads |
 | `positions` | `positions`, `position` | The rows of `positions.yaml` |
 | `robot_info` | `devices`, `floor_y`, `problems` | `devices` maps a port to `{name, id, label}`, where `label` is what a student calls it, such as "right wheel motor" |
+| `path_preview` | `id`, `points`, `t`, `left`, `right`, `end`, `end_heading`, `seconds`, `reason`, `ms`, `start`, or `none`, or `busy` | `points` is the path of the point between the wheels in mat mm, one point every 3 mm or 2 degrees, `t` the time of each, `left` and `right` the robot's leftmost and rightmost points at each, and `end` the robot's outline at the end. `reason` is how the program ended (`finished`, `time-limit`, `stopped`, `error` or `no-wait`) and `ms` how long the preview took. `none` is a message when there's no path to show, and `busy` means a run holds the program lock, so the page asks again |
 | `run_preparing` | `run` | The server is building the world |
 | `run_refused` | `message`, `line` | The run didn't start |
 | `run_started` | `run`, `program`, `kind`, `settings`, `start`, `conditions`, `instances`, `source`, `floor_y`, `problems`, `devices`, `replay`, `replay_match` | `instances` are `{id, part, mesh, group, m}`: the placed matrix and the rigid body it belongs to. `source` is the program as it ran, which a replay shows read-only. `replay_match` is `{launch, name, missions}` for a launch of a saved match, the missions that launch scored |
@@ -142,6 +145,18 @@ A start position in `positions.yaml` gives `x`, `y` (mat mm) and `heading` (0 ea
 A row also holds `area`, `attachments` (each `{file, mount}`) and `program`. A run with physics on the environment's mat mounts them on the robot with their mount statements (docs/build/fieldruns.md).
 
 The Program tab's context bar lists the start positions. The project's `last.start_position` is applied when the page first asks for the start.
+
+## Drive path preview
+
+`studio/preview.py` runs the program on a `VirtualHub` like a live run (`PreviewRun` is a `LiveRun`), but the hub's world is `DriveWorld`: the robot's pose on the mat, moved only by its two drive wheels. Each tick it reads how far each drive motor turned, works out how far each wheel rolled, and moves the point between the wheels forward by the average and turns the robot by the difference over the track width. Mission models, walls, tire slip and every other contact are left out. Arm motors run and take their time but don't move the robot. The color sensor reads the mat image at its spot through `physics.world.Environment.read`, and the distance sensor sees nothing. A program that never ends previews its first 30 s, or the Run settings' time when that is shorter, and a preview that takes more than 3 s of wall time is cut short.
+
+The wheel numbers come from the assembly: the drive motors and wheels of `testing.world.drive_motors`, each wheel's radius from its largest wheel or tire part, and the motor joint's axis. A SPIKE angle is clockwise positive and the output turns by minus that angle about the joint's axis, so a wheel's middle moves `-angle * r * (axis x up)`. For the BIOGLOW robot that's 88 mm wheels 144 mm apart.
+
+`KinematicWorld` wasn't used because it moves the mechanism's parts but not the robot over the floor, and a tick of a large model can take seconds. A MuJoCo world with only the floor takes seconds to build for each robot with attachments and runs at a few times real time.
+
+M01 push bar's 8.2 s program previews in 9 to 25 ms on the BIOGLOW robot with its attachment, and up to 135 ms while the field world builds in the background. In the browser a key press shows the new path 80 to 150 ms later: about 50 ms for `start_nudge` (the wall and model check and the launch area numbers), and 30 to 50 ms for `path_preview`.
+
+The page draws the preview in orange: a strip along the path of the point between the wheels with small arrow heads every 12 cm, a faint band between the robot's leftmost and rightmost points, and a dashed outline of the robot at the end. After a run the real path of the point between the wheels is drawn in blue on top, narrower, with a one-line legend under the field. View > "Show the drive path" turns both off; it's on by default and kept per browser.
 
 ## Pacing
 

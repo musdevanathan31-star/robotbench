@@ -517,14 +517,22 @@ def _outside(robot, polys, launch: Launch, y0, turn, names, line_mm) -> str | No
         )
     area = [tuple(p) for p in launch.poly]
     worst, owner = 0.0, "robot"
-    for poly, o in zip(polys, robot.owner, strict=True):
-        p = poly.copy()
-        # Leave out what the wall message or the line message covers.
-        p[:, 1] = np.maximum(p[:, 1], max(y0, float(launch.poly[:, 1].min())))
-        if launch.side > 0:
-            p[:, 0] = np.maximum(p[:, 0], launch.line_x)
-        else:
-            p[:, 0] = np.minimum(p[:, 0], launch.line_x)
+    if not polys:
+        return None
+    allp = np.concatenate(polys).copy()
+    which = np.repeat(np.arange(len(polys)), [len(p) for p in polys])
+    # Leave out what the wall message or the line message covers.
+    allp[:, 1] = np.maximum(allp[:, 1], max(y0, float(launch.poly[:, 1].min())))
+    if launch.side > 0:
+        allp[:, 0] = np.maximum(allp[:, 0], launch.line_x)
+    else:
+        allp[:, 0] = np.minimum(allp[:, 0], launch.line_x)
+    # Points well inside the area can't be outside it; only the rest go through the exact
+    # test. This keeps a key press in Move robot quick for a 250-part robot.
+    out = ~_well_inside(allp, launch.poly)
+    for k in np.unique(which[out]):
+        o = robot.owner[int(k)]
+        p = allp[out & (which == k)]
         d = geo.outside_by([tuple(q) for q in p], area)
         if d > worst:
             worst, owner = d, o
@@ -534,6 +542,25 @@ def _outside(robot, polys, launch: Launch, y0, turn, names, line_mm) -> str | No
         f"{who(owner, False)} is {_cm_up(worst)} cm past the curved line of the launch area. "
         "Move it back toward the corner."
     )
+
+
+def _well_inside(pts: np.ndarray, poly: np.ndarray, margin: float = 0.01) -> np.ndarray:
+    """For each point (n, 2), True when it's inside the polygon (even-odd rule) and more
+    than ``margin`` mm from every edge."""
+    a = np.asarray(poly, float)
+    b = np.roll(a, -1, axis=0)
+    x, y = pts[:, 0:1], pts[:, 1:2]
+    ay, by = a[:, 1][None], b[:, 1][None]
+    ax, bx = a[:, 0][None], b[:, 0][None]
+    crosses = (ay > y) != (by > y)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        xs = ax + (y - ay) * (bx - ax) / (by - ay)
+    inside = (np.sum(crosses & (x < xs), axis=1) % 2) == 1
+    e = b - a
+    ll = np.maximum((e**2).sum(1), 1e-12)[None]
+    t = np.clip(((x - ax) * e[:, 0][None] + (y - ay) * e[:, 1][None]) / ll, 0.0, 1.0)
+    d = np.hypot(ax + t * e[:, 0][None] - x, ay + t * e[:, 1][None] - y).min(axis=1)
+    return inside & (d > margin)
 
 
 def moved_to(m: Measure, launch: Launch, mat_pose: dict, wall_cm=None, line_cm=None) -> dict:

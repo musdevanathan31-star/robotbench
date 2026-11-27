@@ -226,3 +226,27 @@ Branch `gaps/merged`. The second walk-through of the first walk-through's flows,
 
 - M01 push bar still gets stuck against the M01 survey stand at 4.6 to 5.5 s, so M01 scores 0 in the Program tab and the test ("a mission model that touches the robot or an attachment when the match ends can't score").
 - The match plan marks M03 push frame and M09 ramps "This start is outside the launch area" from `FieldWorld.robot_boxes()[0]`, while the Program tab's part-by-part measure puts both inside.
+
+## positioning
+
+Branch `worktree-agent-ad67a8615351dd6ef`. Message details and the drive model are in docs/build/liveruns.md, under "Drive path preview".
+
+### Done
+
+- Keys in Move robot: the arrows move the robot 1 cm, and 5 cm with Shift. Q turns it 1° to the left and E 1° to the right, 15° with Shift. Enter opens Save as start position, and Esc is Done. The arrows move it along the mat as the top view shows it (up is away from the bottom wall), the same directions as the cm boxes, so the robot's own forward needs no marker.
+- The keys work only while the field has focus. Move robot gives it focus, and so does a click on the field. Keys typed in the block editor don't move the robot.
+- A click on the robot, without dragging it, starts Move robot.
+- A key press that would put the robot inside a wall or a mission model doesn't move it, and the bar says why: "The attachment would go into the bottom wall, so it didn't move."
+- The hint under the buttons reads "Drag the robot, or press the arrows to move it 1 cm (Shift: 5 cm). Q and E turn it 1° (Shift: 15°). Enter saves the spot. Esc is Done." It shows at 1093 px too, in 12 px type.
+- The drive path preview is drawn whenever no run is going, in Move robot and before Run. It updates after each move, turn or program change. The line under it reads "Where the robot will drive (it drives through models in this preview)". View > Show the drive path turns it off.
+- After a run, the blue path the robot drove is drawn over the orange preview, with "Where the robot drove." and "Where it would drive with no models in the way." under the field. For M01 push bar the preview drives 67 cm east, turns around and comes back, and the real robot keeps going east past the M01 model.
+- Move robot frames the start of the drive path too, up to 60 cm from the robot.
+- `placement.measure` checks the curved line of the launch area in one numpy pass over all of the robot's points, which took it from 51 ms to 1.3 ms for the BIOGLOW robot with the M01 push bar (256 parts).
+- Browser check on port 8801 at 1366x650 and 1093x520 on a copy of the BIOGLOW project, with screenshots of the preview, the keys moving the robot while the path follows, a key press refused at the bottom wall, and the real path against the preview after a run.
+
+### Left
+
+- At 1093x520 the score box after a run covers most of both paths. The flat view from above shows them, but a student has to scroll or close the score box.
+- A key held down repeats faster than the server answers, so moves queue up and add together. Each answer still checks the walls and models.
+- During a drag on the FLL mat the path follows the robot about 100 ms behind.
+- Programs that wait on the distance sensor or a force sensor see nothing in the preview, so the path of a program that drives until it sees a wall goes on to the time limit.
