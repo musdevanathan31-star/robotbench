@@ -36,7 +36,11 @@ robotbench = "robotbench.cli:app"
 technik = "robotbench.cli:app"
 
 [dependency-groups]
-dev = ["pytest>=8.3", "ruff>=0.9"]
+dev = [
+    "imageio-ffmpeg>=0.8.1",
+    "pytest>=8.3",
+    "ruff>=0.9",
+]
 # The optional extras, installed by default for local work so `uv run` keeps them. CI skips
 # this group with --no-group full.
 full = ["bpy==5.3.*", "mcp>=2.0", "mujoco>=4.0"]
