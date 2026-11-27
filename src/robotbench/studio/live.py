@@ -172,16 +172,88 @@ class Robot:
     # How far the attachments reach below the robot's own lowest point, in mm. The run sets
     # the robot on its lowest point, so an attachment that hangs lower lifts the wheels.
     hangs_below_mm: float = 0.0
+    # The free bodies the run puts on the field with the robot: team equipment and team
+    # pieces (``Extra``), each placed where it stands against the robot at the start.
+    extras: tuple = ()
 
 
-def attachment_key(attachments) -> tuple:
-    """A hashable form of a start position's ``attachments`` list."""
+@dataclass(frozen=True)
+class TeamPiece:
+    """A team piece a start position carries, from its ``pieces`` list in positions.yaml:
+    ``{slot: keystone-species, file: pieces/keystone-species.tdl.yaml}``. The slot is the
+    environment's ``team_pieces`` id. ``on`` names the robot part the piece rests on, such
+    as "reach". Without it, the run finds the part right under the piece."""
+
+    slot: str
+    on: str = ""
+
+
+@dataclass(frozen=True)
+class Extra:
+    """A free body a run puts on the field next to the robot.
+
+    Team equipment is an attachment with ``mount: []`` in positions.yaml and no ``mount:``
+    in its file, such as M03's push frame: the robot pushes it and leaves it at a model.
+    A team piece is a ``TeamPiece``. Both files use the robot file's axes, so a file's
+    origin goes where the robot file's origin is at the start, and the body starts where
+    the file draws it against the robot.
+    """
+
+    name: str  # the FieldWorld body: the attachment's name, or "piece:<slot>"
+    kind: str  # "equipment" or "team-piece"
+    file: str  # absolute path of the TDL file
+    on: str = ""  # the robot part whose start pose the body follows; "" for the robot
+
+
+def attachment_key(attachments, pieces=None) -> tuple:
+    """A hashable form of a start position's ``attachments`` and ``pieces`` lists. Each
+    attachment is (file, mount statements), or (file, None) for one with ``mount: []``,
+    which the robot pushes but doesn't carry. Each team piece is (file, ``TeamPiece``)."""
     out = []
     for a in attachments or []:
         if isinstance(a, str):
             a = {"file": a}
-        out.append((str(a.get("file") or ""), tuple(str(s) for s in a.get("mount") or [])))
+        file = str(a.get("file") or "")
+        if "mount" in a and a["mount"] is not None and not a["mount"]:
+            out.append((file, None))
+        else:
+            out.append((file, tuple(str(s) for s in a.get("mount") or [])))
+    for p in pieces or []:
+        if not isinstance(p, dict) or not p.get("file") or not p.get("slot"):
+            continue
+        out.append((str(p["file"]), TeamPiece(str(p["slot"]), str(p.get("on") or ""))))
     return tuple(out)
+
+
+def _resolve(file: str, root: Path) -> Path:
+    p = Path(file)
+    return (p if p.is_absolute() else Path(root) / p).resolve()
+
+
+def split_attachments(attachments: tuple, root: Path) -> tuple[tuple, list[tuple]]:
+    """``attachment_key`` entries split into those mounted on the robot, as (file, mount
+    statements) for ``fit_text``, and the free bodies, as (name, kind, file, TeamPiece or
+    None). An attachment with ``mount: []`` whose file has its own ``mount:`` block is
+    mounted with it, as ``fit_text`` mounts every attachment."""
+    from robotbench.studio.tdltext import mount_statements
+
+    mounted, free = [], []
+    for file, mounts in attachments:
+        if isinstance(mounts, TeamPiece):
+            free.append((f"piece:{mounts.slot}", "team-piece", str(_resolve(file, root)), mounts))
+            continue
+        if mounts is None:
+            try:
+                own = mount_statements(_resolve(file, root).read_text(encoding="utf-8"))
+            except OSError:
+                own = []
+            if not own:
+                name = Path(file).name.removesuffix(".tdl.yaml")
+                free.append((name, "equipment", str(_resolve(file, root)), None))
+                continue
+            mounts = ()
+        mounted.append((file, tuple(mounts)))
+    return tuple(mounted), free
 
 
 def fit_text(robot_path: Path, attachments: tuple, root: Path) -> str:
@@ -300,8 +372,10 @@ def load_robot(path: Path, catalog, meshes, attachments: tuple = (), root: Path 
     from robotbench.studio.scene import PLACE_LOCK
     from robotbench.tdl.cache import load_analyzed
 
-    if attachments:
-        path = robot_with_attachments(path, attachments, root or Path(path).parent)
+    root = root or Path(path).parent
+    mounted, free = split_attachments(tuple(attachments), root)
+    if mounted:
+        path = robot_with_attachments(path, mounted, root)
     with PLACE_LOCK:
         asm, mech = load_analyzed(path, catalog, collisions=False)
     if mech is None:
@@ -337,9 +411,95 @@ def load_robot(path: Path, catalog, meshes, attachments: tuple = (), root: Path 
     problems = sum(d.severity == "error" for d in asm.diagnostics)
     floor = 0.0 if not math.isfinite(lowest) else lowest
     below = 0.0
-    if attachments and math.isfinite(lowest_own) and math.isfinite(lowest):
+    if mounted and math.isfinite(lowest_own) and math.isfinite(lowest):
         below = max(0.0, (lowest_own - lowest) * 1000.0)
-    return Robot(asm, mech, instances, floor, problems, tuple(attachments), hangs_below_mm=below)
+    extras = []
+    for name, kind, file, piece in free:
+        on = ""
+        if piece is not None:
+            on = piece.on or resting_part(asm, catalog, file)
+        extras.append(Extra(name, kind, file, on))
+    return Robot(
+        asm,
+        mech,
+        instances,
+        floor,
+        problems,
+        tuple(attachments),
+        hangs_below_mm=below,
+        extras=tuple(extras),
+    )
+
+
+def part_box(catalog, inst) -> np.ndarray | None:
+    """The placed part's box in its model's LDraw axes (LDU), as [min xyz, max xyz]."""
+    lo, hi = np.full(3, np.inf), np.full(3, -np.inf)
+    for body in inst.part.bodies:
+        try:
+            bb = np.array(catalog.meshes.get(body.ldraw).bbox, float)
+        except Exception:
+            continue
+        corners = np.array([[x, y, z, 1.0] for x in bb[:, 0] for y in bb[:, 1] for z in bb[:, 2]])
+        w = (inst.matrix @ body.matrix @ corners.T)[:3]
+        lo, hi = np.minimum(lo, w.min(1)), np.maximum(hi, w.max(1))
+    return np.array([lo, hi]) if np.isfinite(lo).all() else None
+
+
+def resting_part(robot_asm, catalog, piece_file: str) -> str:
+    """The id of the robot part a team piece rests on at the start: of the parts under the
+    piece's footprint whose top is no more than 1 mm above the piece's bottom, the highest.
+    "" when no part is under it, and the piece then follows the robot's main body."""
+    from robotbench.studio.scene import PLACE_LOCK
+    from robotbench.tdl.cache import load_analyzed
+
+    with PLACE_LOCK:
+        pasm, _ = load_analyzed(Path(piece_file), catalog, collisions=False)
+    boxes = [b for i in pasm.placed() if not i.hidden and (b := part_box(catalog, i)) is not None]
+    if not boxes:
+        return ""
+    lo = np.min([b[0] for b in boxes], axis=0)
+    hi = np.max([b[1] for b in boxes], axis=0)
+    bottom = hi[1]  # LDraw -y is up, so the piece's bottom is its largest y
+    best, best_gap = "", math.inf
+    for inst in robot_asm.placed():
+        if inst.hidden:
+            continue
+        b = part_box(catalog, inst)
+        if b is None:
+            continue
+        if b[1][0] <= lo[0] or b[0][0] >= hi[0] or b[1][2] <= lo[2] or b[0][2] >= hi[2]:
+            continue
+        gap = b[0][1] - bottom  # the part's top below the piece's bottom, in LDU
+        if gap >= -2.5 and gap < best_gap:
+            best, best_gap = str(inst.id), gap
+    return best
+
+
+# Where the free bodies of a field wait for a run that carries them: west of the mat's left
+# wall, one every 400 mm from 200 mm north of the bottom wall.
+PARK_WEST_MM = 400.0
+PARK_FIRST_MM = 200.0
+PARK_STEP_MM = 400.0
+
+
+def extras_union(*groups) -> tuple:
+    """The ``Extra`` items of every group, each once, in a fixed order."""
+    out = {}
+    for group in groups:
+        for e in group or ():
+            out.setdefault(e.name, e)
+    return tuple(out[k] for k in sorted(out))
+
+
+def position_extras(root: Path, positions: list[dict]) -> tuple:
+    """The equipment and team pieces of every start position, as ``Extra`` items without
+    the part each rests on: enough to build a field that has them all."""
+    out = []
+    for pos in positions or []:
+        key = attachment_key(pos.get("attachments"), pos.get("pieces"))
+        for name, kind, file, _piece in split_attachments(key, root)[1]:
+            out.append(Extra(name, kind, file))
+    return extras_union(out)
 
 
 def line_mat_path() -> Path:
@@ -364,12 +524,24 @@ class FieldSim:
     body's pose now.
     """
 
-    def __init__(self, robot: Robot, environment, mat=None):
+    def __init__(self, robot: Robot, environment, mat=None, extras=()):
         from robotbench.physics.world import IDEAL
         from robotbench.studio.field import field_matrix
         from robotbench.studio.scene import PLACE_LOCK
 
         self.robot = robot
+        # Every free body any run on this field can carry: the robot's own and ``extras``,
+        # the ones of the project's other start positions. Each waits off the mat, west of
+        # the left wall, until a run that carries it puts it next to the robot.
+        self.extras = extras_union(robot.extras, extras)
+        equipment, pieces = {}, {}
+        x0, y0 = environment.walls_mm[0], environment.walls_mm[1]
+        for k, e in enumerate(self.extras):
+            park = (x0 - PARK_WEST_MM, y0 + PARK_FIRST_MM + PARK_STEP_MM * k, 0.0)
+            if e.kind == "team-piece":
+                pieces[e.name.removeprefix("piece:")] = (e.file, park)
+            else:
+                equipment[e.name] = (e.file, park)
         self.environment = environment  # physics.field_env.FieldEnvironment
         # The docks and variant every Program run resets to. A match resets with its own
         # and leaves these alone, so the next Program run puts the project's back.
@@ -380,12 +552,20 @@ class FieldSim:
         t0 = time.perf_counter()
         with PLACE_LOCK:
             self.world = _fast_world_class(field=True)(
-                robot.mech, environment, realism=IDEAL, mat=own_mat
+                robot.mech,
+                environment,
+                realism=IDEAL,
+                mat=own_mat,
+                equipment=equipment or None,
+                team_pieces=pieces or None,
             )
         self.build_seconds = time.perf_counter() - t0
         self.world.forget_poses()
         # "M07 Humongous Fungus" for each model entry, for the event lines.
         self.labels = {m.id: model_label(m) for m in environment.env.models}
+        slots = {s.id: s.name for s in getattr(environment.env, "team_pieces", None) or []}
+        for e in self.extras:
+            self.labels[e.name] = extra_label(e, slots)
         # Field groups: (owner index, owner name, group, MuJoCo body id), and per owner the
         # inverse of the matrix the page drew it with.
         self.groups: list[tuple[int, str, int, int]] = []
@@ -440,6 +620,59 @@ class FieldSim:
         w.forget_poses()
         self.robot = robot
 
+    def has_extras(self, extras) -> bool:
+        """Whether every one of these free bodies is on this field."""
+        have = {(e.name, e.file) for e in self.extras}
+        return all((e.name, e.file) in have for e in extras)
+
+    def place_extras(self, robot: Robot | None = None) -> None:
+        """Put the robot's equipment and team pieces where they stand against it now, at
+        rest, as their start poses. A file uses the robot file's axes, so its origin goes
+        where the robot file's origin is now, turned with the robot part it follows. A
+        piece of equipment is set down on the mat there. A team piece keeps its height,
+        0.2 mm above the part it rests on, so it starts resting on the attachment."""
+        import mujoco
+
+        from robotbench.physics.world import LDU, TO_MJ
+
+        robot = robot or self.robot
+        if not robot.extras:
+            return
+        w = self.world
+        w.forget_poses()
+        poses = np.array(w.poses)
+        c = np.eye(4)
+        c[:3, :3] = TO_MJ * LDU
+        ci = np.linalg.inv(c)
+        owners = {o.name: o for o in w.field_models()}
+        for e in robot.extras:
+            o = owners.get(e.name)
+            if o is None:
+                raise RuntimeError(f"{e.name} isn't on the field. Build the field again.")
+            g = robot.mech.group_of.get((e.on, "main"), robot.mech.ground) if e.on else None
+            if g is None:
+                g = robot.mech.ground
+            # The file's origin frame in MuJoCo world axes: poses[g] maps the robot as built
+            # (LDraw, LDU) to where that body is now.
+            t = c @ poses[g] @ ci
+            yaw = math.degrees(math.atan2(t[1, 0], t[0, 0]))
+            w.move_body(e.name, (t[0, 3] * 1000.0, t[1, 3] * 1000.0, yaw))
+            if e.kind != "team-piece":
+                continue
+            m, d = w.model, w.data
+            j = m.joint(f"{o.prefix}root").id
+            qa, da = int(m.jnt_qposadr[j]), int(m.jnt_dofadr[j])
+            quat = np.zeros(4)
+            mujoco.mju_mat2Quat(quat, np.ascontiguousarray(t[:3, :3]).ravel())
+            d.qpos[qa : qa + 3] = t[:3, 3] + [0.0, 0.0, 0.0002]
+            d.qpos[qa + 3 : qa + 7] = quat
+            d.qvel[da : da + 6] = 0.0
+            mujoco.mj_forward(m, d)
+            for b in o.bodies.values():
+                w.start_xpos[b] = d.xpos[b]
+                w.start_xmat[b] = d.xmat[b]
+        w.forget_poses()
+
     def robot_center(self) -> np.ndarray:
         """The robot's footprint middle as built, in MuJoCo meters: FieldWorld puts it at
         the (x, y) of a pose."""
@@ -481,8 +714,31 @@ class FieldSim:
 
     def event_line(self, e, ports: dict | None = None, t0: float = 0.0) -> str | None:
         """A FieldWorld event as a short line for the score box and Output
-        (``event_line``)."""
+        (``event_line``). The robot touching its own equipment or team piece gives no
+        line: it pushes the one and carries the other."""
+        extras = getattr(self, "extras", ())  # a stand-in FieldSim may have none
+        if extras:
+            get = e.get if isinstance(e, dict) else lambda k, d=None: getattr(e, k, d)
+            if str(get("kind", "contact")) in ("contact", "stuck", "snag"):
+                what = get("model") or get("hit")
+                if not what:
+                    bodies = [str(b) for b in get("bodies", ()) or ()]
+                    what = next((b for b in bodies if not b.startswith("robot")), "")
+                if re.split(r"[./]", str(what or ""))[0] in {x.name for x in extras}:
+                    return None
         return event_line(e, self.labels, ports, t0)
+
+
+def extra_label(e: Extra, slots: dict[str, str] | None = None) -> str:
+    """How an event line names a piece of equipment ("the M03 flip the rock attachment")
+    or a team piece ("your keystone species")."""
+    if e.kind == "team-piece":
+        slot = e.name.removeprefix("piece:")
+        name = (slots or {}).get(slot) or slot.replace("-", " ")
+        return f"your {name[:1].lower() + name[1:]}"
+    words = Path(e.file).name.removesuffix(".tdl.yaml").replace("-", " ").replace("_", " ")
+    words = re.sub(r"^m(\d+)\b", lambda m: f"M{m.group(1)}", words)
+    return f"the {words} attachment"
 
 
 def model_label(model, name: str | None = None) -> str:
@@ -746,6 +1002,7 @@ class RunWorld:
                 docks=self.field.docks,
                 variant=self.field.variant,
             )
+            self.field.place_extras(robot)
             w.forget_poses()  # the reset moved every body at the same data.time
             w.events()  # nothing from before the run
             self.hub_world = w
