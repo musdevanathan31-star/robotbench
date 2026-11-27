@@ -349,9 +349,9 @@ def test_m13_keystone_species(env):
     plat = st.bodies["m13.platform"].position
     st.add(BodyState("piece:keystone-species", (plat[0], plat[1], 80), kind="team-piece"))
     assert points(env, st, "M13") == 30
-    st.joints["m13.young-trees"] = 55  # a full push down
+    st.joints["m13.young-trees"] = 28  # a full push down
     assert points(env, st, "M13") == 30
-    st.joints["m13.young-trees"] = 30  # half a push
+    st.joints["m13.young-trees"] = 16  # half a push
     assert points(env, st, "M13") == 0
     st.joints["m13.young-trees"] = 0
     assert points(env, st, "M13") == 0

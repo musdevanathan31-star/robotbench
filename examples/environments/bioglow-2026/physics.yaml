@@ -108,8 +108,43 @@ models:
       # mat; the mat stops it, so the top of the range only bounds a wild swing.
       root-cover:
         range: [0, 110]
-  m15:
+  m13:
+    # The insert slides up and down between pairs of 7L liftarms on the rectangle (book
+    # 11, steps 34 to 36), and the four young trees turn on free pins in its frame and
+    # lean on the rectangle's end frames. The model is built with the insert up, as at the
+    # start, and the trees leaning where they rest then. Pushing a handle down lowers the
+    # insert and stands the trees up.
+    slides:
+      insert: {part: p64782_1, on: frame_7x11_1, axis: [0, 1, 0]}
+    moving: [beam_7_6, beam_7_7, beam_7_8]
     joints:
+      # mm down from the start. The handles travel 16 mm between the rectangle's lower 9L
+      # and upper 15L liftarms. The thin liftarms' fit in their guides holds the insert
+      # where it is pushed to.
+      insert:
+        range: [0, 16]
+        friction: 1.0
+      # Degrees up from the start lean. The insert's full 16 mm stands beam_7_5 up about
+      # 29 degrees, so the stop at 35 lets a full push through and keeps a hard slam on the
+      # insert from flinging the trees over (50 N sent them to about 111 degrees). -5 lets
+      # them settle against the end frames.
+      young-trees:
+        range: [-5, 35]
+  m15:
+    # The garden skylight is a sliding assembly whose rails run in grooved bricks on top
+    # of the building (book 13, steps 41 to 52). It starts pulled out the back, its red
+    # frame overhanging the building (field setup guide, page 15), and pushed in its
+    # black tile slides under the front wall's 1x8 brick.
+    slides:
+      skylight: {part: m15/p10202_1, on: m15/p2653_1, axis: [0, 0, 1]}
+    joints:
+      # mm in from the start. 32 mm is an estimate from the setup photo and the step 51
+      # and 52 pictures: the red frame overhangs about 4 studs, and pushed in all the way
+      # it ends flush, with the tile fully under the front wall, as built.
+      # The rails' fit in the grooves holds the skylight where it is pushed to.
+      skylight:
+        range: [0, 32]
+        friction: 0.3
       # The nesting canopy is a 4x10 plate on two plate hinges at the building's left edge
       # (book 13, steps 64 to 71). It turns straight off the model's root, so it drooped
       # 7 degrees into the building and flipped over to 224 under a push. 0 is closed on
