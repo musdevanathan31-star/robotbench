@@ -12,7 +12,11 @@ After the merges, `make_handouts.py` regenerated the pages. Only the M02, M08, M
 
 ## Tests
 
-`tests/test_preview.py` checked the M01 preview against the old route, which turned left twice. The M01 branch changed the route to 66 cm east and 66 cm straight back, so the test now expects heading 0 and a 6.1 s program.
+`tests/test_preview.py` checked the M01 preview against the old route, which turned left twice. The M01 branch changed the route to 66 cm east and 66 cm straight back, so the test now expects heading 0 and a 6.1 s program. `tests/test_studio_field.py` expected the old M06 start, (1670, 110) facing north. The M06 branch moved it to (1750, 232) facing south, and the test now expects that. With both changes, `uv run pytest -q` passes: 593 passed, 1 skipped.
+
+## Videos
+
+`uv run robotbench mission video` rendered all 17 seed 1 runs into the scratchpad folder `mission-videos-final`. Other sessions write videos with the same names into that folder, and one of them replaced the M03 video during the first render, so check a video's length against the run before using it.
 
 ## Final runs
 
