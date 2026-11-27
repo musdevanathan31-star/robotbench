@@ -664,7 +664,7 @@ The timeline under the 3D view shows simulated time from 0 to the time limit. Af
 
 #### Score panel
 
-The score panel sits on the field view's top left. It shows "Score 45" at 20 px and then each mission with points by its rulebook name, such as "M04 Lucky Leaves 10", with missions at 0 left out. A "Mission details" button next to it opens the mission list with each condition's result. With no environment, the panel says "No environment, so there's no score."
+The score panel sits on the field view's top left. It shows "Score 45" at 20 px and then each mission with points by its rulebook name, such as "M04 Lucky Leaves 10", with missions at 0 left out, and the first two things the robot hit. A "Show why" link under the missions opens what each mission of the start position needs, done or not, and lists that start's missions that scored 0. It starts closed on every run. The panel is never taller than 40% of the field view and scrolls inside itself, so it stays clear of the launch areas at 1093x520. With no environment, the panel says "No environment, so there's no score."
 
 #### Runs slower than real time
 

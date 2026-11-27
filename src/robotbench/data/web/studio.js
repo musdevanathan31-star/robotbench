@@ -397,9 +397,9 @@ function projectScreen() {
     el.hidden = state === "ready";
     el.innerHTML = `<span class="filled"></span>${state === "busy" ? "Working" : state === "stopped" ? "Stopped" : "Ready"}`;
   }
-  // Event lines ("Hit M07 Humongous Fungus at 12.4 s") in a list: the first three, then a
-  // "4 more" button that shows the rest. ul.dataset.open keeps the list open.
-  function eventList(ul, lines) {
+  // Event lines ("Hit M07 Humongous Fungus at 12.4 s") in a list: the first ones (three by
+  // default), then a "4 more" button that shows the rest. ul.dataset.open keeps the list open.
+  function eventList(ul, lines, first = 3) {
     // A contact is reported when it ends, so order the lines by the time they name.
     const when = (s) => parseFloat((s.match(/([\d.]+) s$/) || [])[1] || "0");
     lines = [...lines].sort((a, b) => when(a) - when(b));
@@ -408,13 +408,13 @@ function projectScreen() {
     if (ul.dataset.key === key) return;
     ul.dataset.key = key;
     ul.innerHTML = "";
-    const shown = open || lines.length <= 4 ? lines : lines.slice(0, 3);
+    const shown = open || lines.length <= first + 1 ? lines : lines.slice(0, first);
     for (const text of shown) {
       const li = document.createElement("li");
       li.textContent = text;
       ul.appendChild(li);
     }
-    if (shown.length < lines.length || (open && lines.length > 4)) {
+    if (shown.length < lines.length || (open && lines.length > first + 1)) {
       const li = document.createElement("li");
       const b = document.createElement("button");
       b.type = "button";
@@ -423,7 +423,7 @@ function projectScreen() {
       b.setAttribute("aria-expanded", String(open));
       b.onclick = () => {
         ul.dataset.open = open ? "" : "1";
-        eventList(ul, lines);
+        eventList(ul, lines, first);
       };
       li.appendChild(b);
       ul.appendChild(li);
