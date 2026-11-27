@@ -485,6 +485,8 @@ class BuildOptions:
     # Split a body whose parts fill less than this share of its hull (physics.collision).
     # None uses collision.SPLIT_FILL.
     split_fill: float | None = None
+    # Hulls per split body at most (physics.collision). None uses collision.MAX_PIECES.
+    max_pieces: int | None = None
     # detach: name -> body groups. Each entry becomes one free body of its own, beside the
     #     root instead of under it, starting at the root's pose. Joints between its groups
     #     and the rest are left out, and its hulls are cut where they overlap the rest's
@@ -727,7 +729,9 @@ def mechanism_xml(
         from robotbench.physics.collision import body_shapes
 
         for g in hulls:
-            s = body_shapes(asm, mech, g, skip, opts.shapes, opts.split, opts.split_fill)
+            s = body_shapes(
+                asm, mech, g, skip, opts.shapes, opts.split, opts.split_fill, opts.max_pieces
+            )
             if s.hulls or s.primitives:
                 pieces[g] = (s.hulls, s.primitives)
     rests: list[int | None] = [None] * len(detached)

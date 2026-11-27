@@ -40,6 +40,10 @@ SPLIT_FILL = 0.30  # a body whose parts fill less of its hull than this is split
 # with an attachment bolted on is one rigid body about 40% full, and its single hull reached
 # past the robot's real shape far enough to catch the M01 survey stand in a turn.
 ROBOT_SPLIT_FILL = 0.90
+# The robot gets finer hulls too: 16 merged hulls over a 104-part chassis filled open space
+# that the lift arm's stop pin swings through, and stopped the arm at 62 degrees up when
+# the build reaches 90. With 32 it reaches 88, at no measurable cost in speed.
+ROBOT_MAX_PIECES = 32
 MAX_PIECES = 16  # hulls per body at most
 SPLIT_KINDS = ("beam", "frame")  # part kinds that split along their holes
 HOLE_KINDS = ("pin_hole", "axle_hole")
@@ -513,6 +517,7 @@ def body_shapes(
     shapes: dict[str, Shape] | None = None,
     split: bool = True,
     split_fill: float | None = None,
+    max_pieces: int | None = None,
 ) -> BodyShapes:
     """The collision shapes of body group g: one hull, or several when the body's parts
     fill less than ``SPLIT_FILL`` of that hull or a part is named ``split``. Parts of the
@@ -558,7 +563,7 @@ def body_shapes(
         out.hulls = [body]
         return out
     pieces = _drop_contained([p for it in items for p in it])
-    cap = max(1, MAX_PIECES - len(out.primitives))
+    cap = max(1, (max_pieces or MAX_PIECES) - len(out.primitives))
     merged = merge_pieces(pieces, cap=cap, touch=0.0005)
     for p in merged:
         h = hull_points(p)

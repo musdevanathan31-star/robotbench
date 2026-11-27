@@ -105,6 +105,7 @@ import numpy as np
 
 from robotbench.physics import fieldcache
 from robotbench.physics.collision import (
+    ROBOT_MAX_PIECES,
     ROBOT_SPLIT_FILL,
     arm_pairs,
     assembly_shapes,
@@ -647,6 +648,7 @@ class FieldWorld(MujocoWorld):
             fold_idle=self.fold_idle,
             split=self.split,
             split_fill=ROBOT_SPLIT_FILL,
+            max_pieces=ROBOT_MAX_PIECES,
             shapes=assembly_shapes(self.asm),
         )
         part = fieldcache.mechanism_xml(self.asm, mech, real, opts, rkey)

@@ -217,7 +217,9 @@ def test_arm_stops_on_the_chassis(basket):
         free, _ = lower()
     finally:
         m.pair_gap[arm_pairs] = gap
-    assert free > turned + 10
+    # With finer robot hulls (ROBOT_MAX_PIECES) the free arm's basket meets the mat at about
+    # 46 degrees, past the 39 degree stop on the chassis.
+    assert free > turned + 5
     w.reset(0)
 
 
