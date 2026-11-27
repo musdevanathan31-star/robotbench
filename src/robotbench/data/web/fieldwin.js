@@ -266,11 +266,26 @@ function showScore() {
     for (const m of score.list) if (m.points) line(missions, `${m.id} ${m.name} ${m.points}`);
   }
   const causes = (done && done.went_wrong) || [];
+  const key = causes.map((c) => c.text).join("|");
+  if (wrong.dataset.key !== key) {
+    wrong.dataset.key = key;
+    wrong.innerHTML = "";
+    if (causes.length) {
+      const h = document.createElement("div");
+      h.className = "wrong-head";
+      h.textContent = "What went wrong";
+      wrong.appendChild(h);
+      for (const c of causes) {
+        const d = document.createElement("div");
+        d.textContent = c.text;
+        wrong.appendChild(d);
+      }
+    }
+  }
   wrong.hidden = !causes.length;
-  wrong.textContent = causes.length ? `What went wrong: ${causes.map((c) => c.text).join(" ")}` : "";
   const t = playT();
   const lines = done && done.events ? done.events : (run && run.events) || [];
-  for (const [at, text] of lines) if (at <= t + 1e-9) line(events, text);
+  if (!compare) for (const [at, text] of lines) if (at <= t + 1e-9) line(events, text);
   showLegend();
 }
 function showLegend() {
@@ -389,12 +404,13 @@ async function onMessage(msg) {
         if (S.fieldView) S.fieldView.setRun(null);
         showStart();
         showScore();
-      } else if (msg.compare === false && compare) {
-        compare = null;
-        ghost.clear();
-        clearGroup(ghostPath);
-        showScore();
       }
+      break;
+    case "compare_stop":
+      compare = null;
+      ghost.clear();
+      clearGroup(ghostPath);
+      showScore();
       break;
   }
 }
@@ -460,6 +476,13 @@ const waitField = setInterval(() => {
     S.fieldView.frame();
   });
 }, 50);
+
+// For scripts that check the page.
+window.fieldWindow = {
+  get state() {
+    return { run: run && { id: run.id, frames: run.frames.length, done: run.done }, compare: compare && compare.name, clock, t: playT() };
+  },
+};
 
 resize();
 connect();

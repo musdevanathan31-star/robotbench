@@ -1715,6 +1715,7 @@ function setup() {
     $("score-fold").hidden = true;
     $("score-panel").classList.remove("folded");
     $("score-compare-last").hidden = true;
+    $("run-real").textContent = "";
     sendClock(true);
     $("run-back-match").hidden = true;
     endRunUi();
@@ -2060,6 +2061,8 @@ function setup() {
       ws.highlightBlock(null);
       for (const id of fr.blocks) ws.highlightBlock(id, true);
       ws.centerOnBlock(fr.blocks[fr.blocks.length - 1]);
+      // The "Running" label goes next to the block where centering put it.
+      setTimeout(() => run && fr && showRunning(fr), 80);
     } else if (fr && fr.blocks && fr.blocks.length && wsView && replayBlocks) {
       wsView.centerOnBlock(fr.blocks[fr.blocks.length - 1]);
     } else if (fr && fr.line && cm && prog?.kind === "python") {
@@ -2070,7 +2073,7 @@ function setup() {
     }
   }
 
-  // On a short field (under 600 px, such as 1093x520) the score box after a run folds to one
+  // On a short field (under 500 px, such as 1093x520) the score box after a run folds to one
   // line, "Score 20. What went wrong: stuck on M03 at 1.5 s", so it doesn't cover the paths.
   // Clicking the line opens the box and closes it again.
   function foldScore(auto) {
@@ -2082,7 +2085,7 @@ function setup() {
     if (total) parts.push(`${total}.`);
     if (causes.length) parts.push(`What went wrong: ${causes[0].short}`);
     const text = parts.join(" ");
-    const short = $("program-view").clientHeight < 600;
+    const short = $("program-view").clientHeight < 500;
     btn.hidden = !(run && run.done && text && short);
     btn.textContent = text;
     if (btn.hidden) {
@@ -2151,6 +2154,7 @@ function setup() {
     $("score-compare").hidden = false;
     $("score-compare-last").hidden = true;
     $("score-panel").classList.remove("folded");
+    $("score-panel").classList.add("comparing");
     showGhost();
     showPathNote();
     sendClock(true);
@@ -2162,8 +2166,9 @@ function setup() {
     ghostObjects = new Map();
     clearGroup(ghostGroup);
     $("score-compare").hidden = true;
+    $("score-panel").classList.remove("comparing");
     if (had) showPathNote();
-    if (had && tell) sendClock(true);
+    if (had && tell) send({ type: "compare_stop" });
   }
   function drawGhostPath() {
     clearGroup(ghostGroup);
@@ -2243,8 +2248,13 @@ function setup() {
     $("pg-away-text").textContent = awayMode === "hidden" ? "The field is in its own window." : "The field is also in its own window.";
     $("pg-away-hide").hidden = awayMode === "hidden";
     $("pg-away-show").hidden = awayMode === "normal";
+    const mode = `${viewWindows > 0}:${awayMode}`;
+    if (mode === showAway.mode) return;
+    showAway.mode = mode;
     layoutEditors();
     view.resize();
+    // The field view changed size: show the whole field in it again.
+    if (active && !moving) setTimeout(frameField, 60);
   }
   $("pg-away-hide").onclick = () => {
     awayMode = "hidden";
@@ -2264,7 +2274,7 @@ function setup() {
     const last = run && run.frames.length ? run.frames.at(-1).t : 0;
     const moving = !!(run && run.started && !play.paused && !play.hold && !scrubbing && play.speed > 0 &&
       (run.done ? play.t < last - 1e-6 : !play.waiting));
-    send({ type: "view_clock", run: run ? run.id : null, t: play.t, playing: moving, speed: play.speed || 1, compare: !!compare });
+    send({ type: "view_clock", run: run ? run.id : null, t: play.t, playing: moving, speed: play.speed || 1 });
   }
 
   function showRunning(fr) {
@@ -2283,7 +2293,7 @@ function setup() {
         const host = $("pg-editor").getBoundingClientRect();
         label.style.left = `${r.right - host.left + 6}px`;
         label.style.top = `${r.top - host.top}px`;
-        label.hidden = r.bottom < host.top || r.top > host.bottom;
+        label.hidden = r.bottom < host.top || r.top > host.bottom || r.right + 60 > host.right;
       } else label.hidden = true;
     }
     if (fr.line !== undefined && cm && prog?.kind === "python") {
@@ -2342,7 +2352,8 @@ function setup() {
     else if (run.done) {
       const r = run.result.reason;
       const playing = play.t < (run.frames.at(-1)?.t || 0) - 1e-6;
-      if (playing) setState(`Playing ${t} s`);
+      if (playing && play.hold) setState(`Paused ${t} s`);
+      else if (playing) setState(`Playing ${t} s`);
       else if (r === "stopped") setState(`Stopped ${t} s`);
       else if (r === "error" || r === "no-wait") setState(`Stopped by an error at ${t} s`);
       else setState(`Finished ${t} s`);
@@ -2520,7 +2531,7 @@ function setup() {
     row.dataset.t = String(t);
     const time = document.createElement("span");
     time.className = "out-t";
-    time.textContent = `${Number(t).toFixed(when ? 1 : 2)} s`;
+    time.textContent = `${Number(t).toFixed(when || kind === "event" ? 1 : 2)} s`;
     const body = document.createElement("span");
     body.className = "out-text";
     // A traceback line names the program line; clicking it goes there.
@@ -2814,8 +2825,13 @@ function setup() {
     layoutEditors();
     view.resize();
   });
+  let wasShort = false;
   new ResizeObserver(() => {
     if (!active) return;
+    // The field became short (a smaller window or zoom): fold the score box again.
+    const short = $("program-view").clientHeight < 500;
+    if (run && run.done && short !== wasShort) foldScore(short);
+    wasShort = short;
     if (ws && prog?.kind === "blocks") Blockly.svgResize(ws);
     view.resize();
   }).observe(area);

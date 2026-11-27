@@ -237,10 +237,14 @@ button.score-fold[hidden] { display: none; }
 .program.field-away .hubpanel { position: absolute; top: 0; right: 0; bottom: 0; z-index: 6;
   box-shadow: -4px 0 12px rgba(0, 0, 0, .12); }
 .program.field-away .pg-stage { position: relative; }
-.program.field-away .pg-away { top: auto; bottom: 40px; }
+.program.field-away .pg-away { left: auto; right: 8px; top: 44px; transform: none; flex-wrap: wrap;
+  justify-content: flex-end; max-width: 55%; white-space: normal; text-align: right; }
+.program.field-away .score { max-width: min(300px, 50%); }
+.score.comparing .score-events, .score.comparing #score-why { display: none; }
 .program.field-hidden .field > :not(.pg-away) { visibility: hidden; }
-.program.field-hidden .pg-away { top: 50%; bottom: auto; transform: translate(-50%, -50%);
-  white-space: normal; flex-direction: column; text-align: center; padding: 12px 16px; }
+.program.field-hidden .pg-away { top: 50%; left: 50%; right: auto; bottom: auto;
+  transform: translate(-50%, -50%); max-width: 80%; white-space: normal; flex-direction: column;
+  justify-content: center; text-align: center; padding: 12px 16px; }
 
 /* The field window's own page (field-window.html). */
 body.fieldwin { background: var(--bg); }
@@ -249,9 +253,10 @@ body.fieldwin { background: var(--bg); }
 .fw .fw-score { font-size: 16px; max-width: min(420px, 40%); max-height: 60%; }
 .fw .fw-score .score-total { font-size: 26px; }
 .fw .score-missions li { margin: 1px 0; }
-button.fw-wrong { display: block; width: 100%; padding: 2px 4px; border: 0; border-radius: 4px;
-  background: #fdf3f2; font-size: 15px; text-align: left; white-space: normal; }
-button.fw-wrong[hidden], .fw-compare[hidden] { display: none; }
+.fw-wrong { margin: 2px 0 4px; padding: 2px 6px; border-radius: 4px; background: #fdf3f2;
+  font-size: 15px; }
+.fw-wrong > div + div { margin-top: 2px; }
+.fw-wrong[hidden], .fw-compare[hidden] { display: none; }
 .fw-compare-head { font-weight: 600; margin-top: 6px; }
 .fw-buttons { position: absolute; top: 8px; right: 8px; z-index: 3; display: flex; gap: 4px; }
 .fw-buttons button { background: rgba(255, 255, 255, .92); }

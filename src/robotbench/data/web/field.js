@@ -31,7 +31,9 @@ function setup() {
       if (!fv.info) return;
       const [x0, y0, x1, y1] = walls(fv.info.table);
       const c = new THREE.Vector3(((x0 + x1) / 2) * MM, 0, (-(y0 + y1) / 2) * MM);
-      const span = (x1 - x0) * MM;
+      // A narrow view (the Program tab beside a field window) backs off so the table fits.
+      const aspect = (view.persp || view.camera).aspect || 1.7;
+      const span = (x1 - x0) * MM * Math.max(1, 1.7 / aspect);
       view.controls.target.copy(c);
       view.camera.position.set(c.x, c.y + 1.05 * span, c.z + 0.75 * span);
       view.camera.near = 0.01;
