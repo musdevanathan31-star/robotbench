@@ -75,19 +75,46 @@ def mission_run(
 
 @mission_app.command("video")
 def mission_video(
-    run: Annotated[Path, typer.Argument(help="A run folder with trace.json and result.json.")],
-    out: Annotated[Path | None, typer.Option("--out", "-o", help="The MP4 file.")] = None,
+    run: Annotated[
+        Path,
+        typer.Argument(
+            help="A run folder with trace.json and result.json, or a folder of runs from "
+            "mission run all."
+        ),
+    ],
+    out: Annotated[
+        Path | None,
+        typer.Option("--out", "-o", help="The MP4 file, or a folder for a folder of runs."),
+    ] = None,
     seconds: Annotated[
         float | None, typer.Option(help="Render only the first seconds of the run.")
     ] = None,
     fps: Annotated[int, typer.Option(help="Frames per second.")] = 30,
     hold: Annotated[float, typer.Option(help="Seconds to hold the final score.")] = 2.0,
+    scoring: Annotated[
+        bool, typer.Option(help="For a folder of runs, only the runs that score their mission.")
+    ] = False,
 ) -> None:
-    """Render a saved run as a 1280 x 720 MP4."""
+    """Render a saved run, or every run in a folder, as a 1280 x 720 MP4."""
+    import json
     import time
 
     from robotbench.studio import missionvideo as mv
 
-    t0 = time.perf_counter()
-    path = mv.make_video(run, out, seconds=seconds, fps=fps, hold=hold)
-    typer.echo(f"{path} in {time.perf_counter() - t0:.0f} s")
+    if (run / "trace.json").exists() or (run / "trace.json.gz").exists():
+        t0 = time.perf_counter()
+        path = mv.make_video(run, out, seconds=seconds, fps=fps, hold=hold)
+        typer.echo(f"{path} in {time.perf_counter() - t0:.0f} s")
+        return
+    folders = sorted(p.parent for p in run.glob("*/trace.json"))
+    if not folders:
+        raise typer.BadParameter(f"There's no run in {run}.")
+    for f in folders:
+        if scoring:
+            res = json.loads((f / "result.json").read_text(encoding="utf-8"))
+            if not (res.get("mission") or {}).get("points"):
+                continue
+        t0 = time.perf_counter()
+        target = (out / f"{f.name}.mp4") if out is not None else None
+        path = mv.make_video(f, target, seconds=seconds, fps=fps, hold=hold)
+        typer.echo(f"{path} in {time.perf_counter() - t0:.0f} s")

@@ -142,8 +142,8 @@ def score_sampler(environment: Path, every: float = SCORE_EVERY_S):
     """Sample the score while runs play: after a frame at least ``every`` simulated seconds
     after the last sample, score the field as it stands with the run's events so far. It
     reads the field and the events the run already took, so the run plays the same. Each
-    run keeps its samples ``[t, total, {mission: points}, [condition texts passed]]`` in
-    ``run.score_samples``."""
+    run keeps its samples ``[t, total, {mission: points}, [condition texts passed],
+    {mission: why it scores 0}]`` in ``run.score_samples``."""
     from robotbench.environment.load import load
     from robotbench.environment.scoring import score, summary
     from robotbench.physics.fieldstate import field_events
@@ -172,8 +172,15 @@ def score_sampler(environment: Path, every: float = SCORE_EVERY_S):
             for c in m["conditions"]
             if c.get("passed") and c.get("points")
         ]
+        zeroed = {m["id"]: m["zeroed"] for m in s["list"] if m.get("zeroed")}
         samples.append(
-            [round(t, 3), s["total"], {k: v for k, v in s["missions"].items() if v}, passed]
+            [
+                round(t, 3),
+                s["total"],
+                {k: v for k, v in s["missions"].items() if v},
+                passed,
+                zeroed,
+            ]
         )
 
     live.LiveRun._frame = frame

@@ -26,12 +26,14 @@ from pathlib import Path
 import numpy as np
 
 SIZE = (1280, 720)
-INSET_W = 400
+INSET_W = 360
 SUPERSAMPLE = 1.5
 ELEVATION = 50  # degrees above the mat of the main view
-AZIMUTH = 30  # degrees the main view turns from looking straight north
+AZIMUTH = 62  # most degrees the main view turns from looking straight north
 FOV = 35
-MARGIN = 0.05
+# Where the main view fits the robot's drive and the mission's models, in -1 to 1 frame
+# coordinates (x, then y up): below the run's panel and the top view, above the event lines.
+FIT_BOX = ((-0.94, 0.94), (-0.78, 0.40))
 S = 0.0004  # LDU to meters
 TO_GLTF = np.array([S, -S, -S], np.float32)
 BACKGROUND = "#e9edf1"
@@ -112,6 +114,70 @@ class Parts:
         for obj, ids in self.objects:
             obj.instance_buffer.data["matrix"] = world[ids].transpose(0, 2, 1).astype(np.float32)
             obj.instance_buffer.update_full()
+
+
+class Edges:
+    """The parts' LDraw edge lines (type 2) as one line object, moved with the parts. Only
+    the instances that move in the run are worked out again for each frame."""
+
+    def __init__(self, catalog, colors, items: list[dict], moving: np.ndarray, thickness=0.9):
+        import pygfx as gfx
+
+        by_part: dict[str, list[int]] = defaultdict(list)
+        for k, i in enumerate(items):
+            by_part[i["ldraw"]].append(k)
+        self.chunks: list[tuple[np.ndarray, np.ndarray]] = []  # (local points, item indexes)
+        cols, owners = [], []
+        for ldraw, idx in by_part.items():
+            try:
+                pm = catalog.meshes.get(ldraw)
+            except Exception:
+                continue
+            if pm is None or not len(pm.edges):
+                continue
+            pts = pm.edges.reshape(-1, 3).astype(np.float64) * TO_GLTF
+            ids = np.array(idx)
+            self.chunks.append((pts, ids))
+            for k in ids:
+                col = colors.get(items[k]["color"])
+                # Halfway between the edge color and the face color, so a far part is
+                # outlined without turning dark.
+                c = 0.5 * np.array(col.edge[:3]) + 0.5 * np.array(col.rgba[:3])
+                cols.append(np.tile([*c, 1.0], (len(pts), 1)))
+                owners.append(np.full(len(pts), k))
+        self.empty = not self.chunks
+        if self.empty:
+            self.root = gfx.Group()
+            return
+        self.owner = np.concatenate(owners)
+        self.moving = np.asarray(moving, bool)[self.owner]
+        colors_arr = np.concatenate(cols).astype(np.float32)
+        self.positions = np.zeros((len(self.owner), 3), np.float32)
+        self.geo = gfx.Geometry(positions=self.positions, colors=colors_arr)
+        mat = gfx.LineSegmentMaterial(thickness=thickness, color_mode="vertex", aa=True)
+        self.root = gfx.Line(self.geo, mat)
+        self._placed = False
+
+    def set(self, world: np.ndarray, cam_eye: np.ndarray) -> None:
+        if self.empty:
+            return
+        start = 0
+        for pts, ids in self.chunks:
+            n = len(pts)
+            keep = self.moving[start : start + n * len(ids) : n] if self._placed else None
+            sel = np.arange(len(ids)) if keep is None else np.flatnonzero(keep)
+            if len(sel):
+                w = world[ids[sel]]  # (k, 4, 4)
+                p = np.einsum("kij,nj->kni", w[:, :3, :3], pts) + w[:, None, :3, 3]
+                # Lines move 1 mm toward the camera, so they draw over their faces.
+                to_eye = cam_eye - p
+                p += 0.001 * to_eye / np.linalg.norm(to_eye, axis=2, keepdims=True)
+                rows = (start + sel[:, None] * n + np.arange(n)).ravel()
+                self.positions[rows] = p.reshape(-1, 3)
+            start += n * len(ids)
+        self._placed = True
+        self.geo.positions.data[:] = self.positions
+        self.geo.positions.update_full()
 
 
 def _key_part(key: str) -> tuple[str, int] | None:
@@ -239,6 +305,7 @@ def _event_lines(
     for k, s in enumerate(timeline):
         t, missions = float(s[0]), s[2] or {}
         passed = set(s[3]) if len(s) > 3 else set()
+        zeroed = s[4] if len(s) > 4 else {}
         if k == 0:
             prev, prev_passed = dict(missions), passed
             continue
@@ -248,14 +315,17 @@ def _event_lines(
                 continue
             gained = sorted(p for p in passed - prev_passed if p.startswith(mid + " "))
             lost = sorted(p for p in prev_passed - passed if p.startswith(mid + " "))
-            if b > a:
-                what = _lower_after_id(gained[0]) if gained else f"{mid} {names.get(mid, '')}"
-                out.append((t, f"{what.strip()} at {t:.1f} s, +{b - a} points"))
+            if b > a and gained:
+                out.append((t, f"{_lower_after_id(gained[0])} at {t:.1f} s, +{b - a} points"))
+            elif b > a:
+                out.append((t, f"{mid} back to {b} points at {t:.1f} s"))
+            elif "touches your equipment" in str(zeroed.get(mid, "")):
+                out.append((t, f"{mid} scores 0 at {t:.1f} s: the robot touches the model"))
+            elif lost:
+                what = _lower_after_id(lost[0])[len(mid) + 1 :]
+                out.append((t, f"{mid} lost {a - b} points at {t:.1f} s: {what} stopped"))
             else:
-                line = f"{mid} lost {a - b} points at {t:.1f} s"
-                if lost:
-                    line += f" ({_lower_after_id(lost[0])[len(mid) + 1 :]} stopped)"
-                out.append((t, line))
+                out.append((t, f"{mid} lost {a - b} points at {t:.1f} s"))
         prev, prev_passed = dict(missions), passed
     out.sort(key=lambda e: e[0])
     return out
@@ -311,27 +381,29 @@ class Overlay:
         # Top left: the run and the time.
         head = f"{self.mid} {self.mission_name}" if self.mid and self.mission_name else self.title
         sub = f"Run: {self.title}"
-        w = max(d.textlength(head, font=self.f_title), d.textlength(sub, font=self.f_text)) + 32
-        self._panel(d, (16, 16, 16 + w, 112))
-        d.text((32, 22), head, font=self.f_title, fill=dark)
-        d.text((32, 62), sub, font=self.f_text, fill=gray)
-        # Time and score under it.
+        # The time and the score on the third line.
         total, missions = _score_at(self.timeline, t)
         if final:
             total = self.final.get("total", total)
             missions = {k: v for k, v in (self.final.get("missions") or {}).items() if v}
         mine = missions.get(self.mid, 0) if self.mid else None
-        lines = [f"Time {min(t, end_t):.1f} s"]
+        parts = [f"Time {min(t, end_t):.1f} s"]
         if total is not None:
-            lines.append(f"Score {total}")
+            parts.append(f"Score {total}")
         if mine is not None and self.full is not None:
-            lines.append(f"{self.mid}: {mine} of {self.full} points")
-        bw = max(d.textlength(s, font=self.f_big) for s in lines) + 32
-        self._panel(d, (16, 124, 16 + bw, 132 + 36 * len(lines)))
-        for k, s in enumerate(lines):
-            d.text((32, 128 + 36 * k), s, font=self.f_big, fill=dark)
+            parts.append(f"{self.mid}: {mine} of {self.full} points")
+        line = "      ".join(parts)
+        w = max(
+            d.textlength(head, font=self.f_title),
+            d.textlength(sub, font=self.f_text),
+            d.textlength(line, font=self.f_big),
+        )
+        self._panel(d, (16, 16, 48 + w, 150))
+        d.text((32, 20), head, font=self.f_title, fill=dark)
+        d.text((32, 60), sub, font=self.f_text, fill=gray)
+        d.text((32, 100), line, font=self.f_big, fill=dark)
         # Bottom left: the last few event lines up to now.
-        shown = [s for et, s in self.events if et <= t + 1e-6][-5:]
+        shown = [s for et, s in self.events if et <= t + 1e-6][-3:]
         if shown and not final:
             h = 14 + 30 * len(shown)
             ew = max(d.textlength(s, font=self.f_text) for s in shown) + 32
@@ -391,68 +463,80 @@ def _mission_points(catalog, field_items: list[dict], models: list[str]) -> np.n
 
 
 def _view_points(frames, mission_pts: np.ndarray, info) -> np.ndarray:
-    """Scene points the main view must show: the robot's path and the mission's models."""
+    """Scene points the main view must show: the robot along its drive and the mission's
+    models. A small run is widened to 0.5 m around its middle."""
     pts = []
     for f in frames[:: max(1, len(frames) // 120)] + frames[-1:]:
         g = np.array(f["g"], float).reshape(-1, 16)
-        pts.append(g[:, 12:15])
-    robot = np.concatenate(pts)
-    lo, hi = robot.min(0), robot.max(0)
-    # The robot's body origins miss its outline and height, so pad them.
-    pad = np.array([0.12, 0.0, 0.12])
-    robot = np.array([lo - pad, hi + pad + np.array([0, 0.18, 0])])
+        c = g[:, 12:15].mean(0)
+        # The robot's outline and height around the middle of its bodies.
+        for dx in (-0.12, 0.12):
+            for dz in (-0.12, 0.12):
+                pts.append(c + [dx, -c[1], dz])
+                pts.append(c + [dx, 0.2 - c[1], dz])
+    out = np.array(pts)
     if len(mission_pts):
-        robot = np.concatenate([robot, mission_pts])
-    lo, hi = robot.min(0), robot.max(0)
-    # At least 0.6 m across, so a short run still shows where it is.
+        out = np.concatenate([out, mission_pts])
+    lo, hi = out.min(0), out.max(0)
     c = (lo + hi) / 2
-    half = np.maximum((hi - lo) / 2, [0.3, 0.05, 0.3])
+    half = np.maximum((hi - lo) / 2, 0.25)
     x0, y0, x1, y1 = (v * 0.001 for v in info.walls_mm)
-    lo = np.array([max(c[0] - half[0], x0), 0.0, max(c[2] - half[2], -y1)])
-    hi = np.array([min(c[0] + half[0], x1), c[1] + half[1], min(c[2] + half[2], -y0)])
-    corners = np.array(
-        [[a, b, cc] for a in (lo[0], hi[0]) for b in (lo[1], hi[1]) for cc in (lo[2], hi[2])]
-    )
-    return corners
+    extra = [
+        [min(max(c[0] + sx * half[0], x0), x1), 0.0, min(max(c[2] + sz * half[2], -y1), -y0)]
+        for sx in (-1, 1)
+        for sz in (-1, 1)
+    ]
+    return np.concatenate([out, np.array(extra)])
 
 
-def _camera(points: np.ndarray, info, gfx):
-    """A perspective camera from the south, turned toward the table's far side, that fits
-    ``points`` in the frame with a small margin. It moves the target and the distance until
-    the projected points are centered and fill the frame."""
+def _fit(points: np.ndarray, az: float, gfx):
+    """A perspective camera at ``az`` degrees and ``ELEVATION`` that fits ``points`` in
+    ``FIT_BOX``. It moves the target and the distance until the projected points are
+    centered in the box and fill it. Returns the camera and its distance."""
     from robotbench.render.scene import view_direction
 
-    c = points.mean(0)
-    mid_x = (info.walls_mm[0] + info.walls_mm[2]) / 2 * 0.001
-    az = AZIMUTH if c[0] < mid_x else -AZIMUTH  # look across the table toward its far side
     d, _ = view_direction(f"{az},{ELEVATION}")
     d = d / np.linalg.norm(d)
     cam = gfx.PerspectiveCamera(FOV, SIZE[0] / SIZE[1])
+    cam.set_view_size(*SIZE)  # the renderer sets it too; the fit needs it first
     cam.world.reference_up = (0, 1, 0)
     target = (points.min(0) + points.max(0)) / 2
     dist = float(np.linalg.norm(points.max(0) - points.min(0))) * 1.5 + 0.2
     pts = np.c_[points, np.ones(len(points))]
-    fill = 1 - 2 * MARGIN
-    for _ in range(40):
+    (x0, x1), (y0, y1) = FIT_BOX
+    box_mid = np.array([(x0 + x1) / 2, (y0 + y1) / 2])
+    box_half = np.array([(x1 - x0) / 2, (y1 - y0) / 2])
+    right = np.cross(-d, (0, 1, 0))
+    right /= np.linalg.norm(right)
+    up = np.cross(right, -d)
+    for _ in range(80):
         cam.local.position = target + d * dist
         cam.look_at(target)
         clip = pts @ np.asarray(cam.camera_matrix, float).T
         ndc = clip[:, :2] / clip[:, 3:4]
         lo, hi = ndc.min(0), ndc.max(0)
-        mid, half = (lo + hi) / 2, (hi - lo) / 2
-        right = np.cross(-d, (0, 1, 0))
-        right /= np.linalg.norm(right)
-        up = np.cross(right, -d)
-        # Move the target toward the projected middle, then the camera in or out.
+        mid, half = (lo + hi) / 2 - box_mid, (hi - lo) / 2
         scale = dist * math.tan(math.radians(FOV) / 2)
         target = target + right * mid[0] * scale * SIZE[0] / SIZE[1] + up * mid[1] * scale
-        dist *= max(half.max() / fill, 0.5)
-        if abs(half.max() - fill) < 0.01 and np.abs(mid).max() < 0.01:
+        need = (half / box_half).max()
+        dist *= min(max(need, 0.7), 1.4)
+        if abs(need - 1) < 0.005 and np.abs(mid).max() < 0.005:
             break
     cam.local.position = target + d * dist
     cam.look_at(target)
     cam.depth_range = (max(0.02, dist * 0.05), dist * 4 + 4)
-    return cam
+    return cam, dist
+
+
+def _camera(points: np.ndarray, info, gfx):
+    """The three-quarter view, from the south and turned to one side, that shows the
+    points largest."""
+    best = None
+    for az in (-AZIMUTH, -36, -18, 18, 36, AZIMUTH):
+        cam, dist = _fit(points, az, gfx)
+        if best is None or dist < best[1] - 1e-3:
+            best = (cam, dist)
+    return best[0]
 
 
 def _inset_camera(info, gfx, size: tuple[int, int]):
@@ -556,6 +640,18 @@ def make_video(
     inset_size = (INSET_W, int(INSET_W * (info.surface_mm[1] / info.surface_mm[0])))
     inset_cam, to_px = _inset_camera(info, gfx, inset_size)
     _lights(scene, cam, gfx)
+    # Edge lines on the main view: the robot's every frame, the field's only for the models
+    # that move in the run.
+    moved_owner, moved_group = set(), set()
+    for f in frames:
+        moved_owner.update(int(k) for k in f.get("f") or {})
+        moved_group.update(int(k) for k in f.get("fg") or {})
+    f_moving = np.isin(f_owner, list(moved_owner)) | np.isin(f_group, list(moved_group))
+    robot_edges = Edges(catalog, colors, r_items, np.ones(len(r_items), bool))
+    model_edges = Edges(catalog, colors, f_items, f_moving)
+    scene.add(robot_edges.root)
+    scene.add(model_edges.root)
+    eye = np.array(cam.world.position, float)
     inset_scene = gfx.Scene()
     inset_scene.add(gfx.Background.from_color(BACKGROUND))
     inset_scene.add(gfx.AmbientLight(intensity=1.6))
@@ -582,6 +678,8 @@ def make_video(
         fw = _field_world(frame, models.base, f_owner, f_group)
         robot.set(rw)
         models.set(fw)
+        robot_edges.set(rw, eye)
+        model_edges.set(fw, eye)
         robot2.set(rw)
         models2.set(fw)
         canvas.request_draw(lambda: renderer.render(scene, cam))
