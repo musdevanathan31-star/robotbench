@@ -30,6 +30,7 @@ FLL field), and a pose moves the robot's model frame like ``live.Start``.
 from __future__ import annotations
 
 import math
+import re
 import threading
 import time
 from dataclasses import dataclass
@@ -358,3 +359,285 @@ def cached_geometry(robot: live.Robot, catalog) -> DriveGeometry | None:
             _GEO.pop(next(iter(_GEO)))
         _GEO[key] = geo
     return geo
+
+
+# --- What went wrong ---------------------------------------------------------------------------
+# After a run that missed its missions or ended badly, the score box names the one or two
+# causes the trace can show, in sentences that name the block that was running. The trace
+# gives the robot's pose (each frame's first matrix and the point between the wheels), the
+# motor angles with where the program sent each motor (``ref`` and ``goal`` in a frame's
+# ports), the running blocks or Python line, and the field events. The wheel model above
+# gives how far a wheel's turn should move it, and the drive path preview gives where the
+# robot should have ended.
+
+SLIP_MIN_DEG = 40.0  # a wheel slipped when its turn moved the robot this much less
+SLIP_SHARE = 0.10  # ... and at least this share of its whole turn
+ARM_MIN_DEG = 4.0  # an arm motor this far from its goal stopped short
+END_MIN_MM = 50.0  # the robot ended this far from the preview's end
+
+# The order causes are shown in: the first one or two found are the most useful.
+CAUSE_ORDER = ("tip", "stuck", "end", "slip", "arm")
+
+
+def _matrix(g16) -> np.ndarray:
+    """A frame's column-major glTF matrix as a 4x4."""
+    return np.asarray(g16, float).reshape(4, 4).T
+
+
+def _to_gltf(x_mm: float, y_mm: float) -> np.ndarray:
+    return np.array([x_mm / 1000.0, 0.0, -y_mm / 1000.0, 1.0])
+
+
+def mat_point(g16, point: tuple[float, float]) -> tuple[float, float]:
+    """Where a point of the robot as placed (mat mm in its model frame) is in a frame."""
+    p = _matrix(g16) @ _to_gltf(*point)
+    return float(p[0] * 1000.0), float(-p[2] * 1000.0)
+
+
+def mat_heading(g16, forward_deg: float) -> float:
+    """The way the robot faces in a frame, degrees on the mat (0 east, 90 north)."""
+    a = math.radians(forward_deg)
+    d = _matrix(g16)[:3, :3] @ np.array([math.cos(a), 0.0, -math.sin(a)])
+    return math.degrees(math.atan2(-d[2], d[0]))
+
+
+def end_point(frames: list[dict], point: tuple[float, float]) -> tuple[float, float] | None:
+    """The point between the wheels in the run's last frame, mat mm."""
+    if not frames or not frames[-1].get("g"):
+        return None
+    return mat_point(frames[-1]["g"][0], point)
+
+
+def _short(label: str) -> str:
+    """"M03" for "M03 Flip the Rock", and the label itself otherwise."""
+    m = re.match(r"(M\d+)\b", label or "")
+    return m.group(1) if m else (label or "a mission model")
+
+
+def running_at(frames: list[dict], t: float, block_texts: dict[str, str]) -> str:
+    """The block or Python line running at ``t``, as words for a sentence: "the block 'move
+    forward for 42 cm'" or "line 12 of the program". Empty when none is known."""
+    i = 0
+    for k, f in enumerate(frames):
+        if f["t"] <= t + 1e-6:
+            i = k
+        else:
+            break
+    for f in reversed(frames[: i + 1]):
+        for bid in f.get("blocks") or []:
+            text = block_texts.get(bid)
+            if text and not text.startswith("when "):
+                return f"the block '{text}'"
+        if f.get("line"):
+            return f"line {f['line']} of the program"
+    return ""
+
+
+def _during(what: str) -> str:
+    return f", during {what}" if what else ""
+
+
+def _wheel_slip(frames, geo, ports: tuple[str, str]) -> list[dict]:
+    """For each drive wheel, how far its motor turned and how far the wheel really rolled,
+    both in motor degrees, and the time the gap first passed 20 degrees."""
+    a = math.radians(geo.forward)
+    fwd = np.array([math.cos(a), math.sin(a)])
+    left_of = np.array([-fwd[1], fwd[0]])
+    point = np.array(geo.point, float)
+    out = []
+    for side, port, k, lat in (
+        ("left", ports[0], geo.k_left, geo.lateral_left),
+        ("right", ports[1], geo.k_right, geo.lateral_right),
+    ):
+        if not port or abs(k) < 1e-9:
+            continue
+        wheel = point + lat * left_of
+        turned = rolled = 0.0
+        t_gap = None
+        prev = None
+        for f in frames:
+            d = (f.get("ports") or {}).get(port)
+            if not f.get("g") or not d or d.get("angle") is None:
+                continue
+            m = _matrix(f["g"][0])
+            pos = m @ _to_gltf(*wheel)
+            direction = m[:3, :3] @ np.array([fwd[0], 0.0, -fwd[1]])
+            if prev is not None:
+                p_pos, p_dir, p_angle = prev
+                step = float((pos[:3] - p_pos[:3]) @ (p_dir + direction) / 2.0) * 1000.0
+                turned += abs(float(d["angle"]) - p_angle)
+                rolled += abs(step / k)
+                if t_gap is None and turned - rolled > 20.0:
+                    t_gap = f["t"]
+            prev = (pos, direction, float(d["angle"]))
+        out.append({"side": side, "turned": turned, "rolled": rolled, "t": t_gap})
+    return out
+
+
+def _arm_short(frames, drive: set[str], labels: dict[str, str]) -> list[dict]:
+    """Arm motors that ended a "run for degrees" or "go to position" command away from its
+    goal: the gap in degrees, short or past, and when the program's motion reached it."""
+    out = []
+    ports = sorted(
+        {p for f in frames for p, d in (f.get("ports") or {}).items() if d.get("kind") == "motor"}
+    )
+    for p in ports:
+        if p in drive:
+            continue
+        segs: list[list[dict]] = []
+        last_goal = None
+        for f in frames:
+            d = (f.get("ports") or {}).get(p) or {}
+            g = d.get("goal")
+            if g is None:
+                last_goal = None
+                continue
+            if g != last_goal:
+                segs.append([])
+                last_goal = g
+            segs[-1].append({"t": f["t"], "angle": d.get("angle"), "ref": d.get("ref"), "goal": g})
+        for seg in segs:
+            first, last = seg[0], seg[-1]
+            if last["angle"] is None:
+                continue
+            reached = next(
+                (s for s in seg if s["ref"] is not None and abs(s["ref"] - s["goal"]) < 0.5), None
+            )
+            if reached is None:
+                continue  # the program gave the motor its next command first
+            gap = last["goal"] - last["angle"]
+            way = last["goal"] - (first["angle"] if first["angle"] is not None else last["angle"])
+            if abs(gap) < ARM_MIN_DEG:
+                continue
+            short = abs(way) < 1e-6 or (gap > 0) == (way > 0)
+            out.append(
+                {"port": p, "gap": abs(gap), "short": short, "t": reached["t"],
+                 "label": labels.get(p) or f"motor {p}"}
+            )
+    return out
+
+
+def _who(label: str) -> str:
+    """"The back arm" for "back arm motor", and "Motor C" for "motor C"."""
+    words = label.strip()
+    if "arm" in words:
+        words = re.sub(r"\s*motor$", "", words, flags=re.I)
+    if not words:
+        return "The arm"
+    if words.lower().startswith("motor"):
+        return words[:1].upper() + words[1:]
+    return "The " + words
+
+
+def went_wrong(
+    frames: list[dict],
+    events: list[dict],
+    geo: DriveGeometry | None = None,
+    drive_ports: tuple[str, str] | None = None,
+    labels: dict[str, str] | None = None,
+    block_texts: dict[str, str] | None = None,
+    preview_end: tuple[float, float] | None = None,
+    limit: int = 2,
+) -> list[dict]:
+    """The most useful one or two causes the trace shows, each ``{kind, t, text, short}``:
+    the sentence for the score box, the time the timeline jumps to, and the few words for
+    the folded score box ("stuck on M03 at 1.5 s").
+
+    ``events`` are ``LiveRun.event_log`` items, ``drive_ports`` the left and right wheel
+    motors' ports, ``labels`` each port's name ("back arm motor"), ``block_texts`` each
+    block id's words, and ``preview_end`` where the drive path preview ended (mat mm)."""
+    texts = block_texts or {}
+    labels = labels or {}
+    found: dict[str, dict] = {}
+    if not frames:
+        return []
+    tip = next((e for e in events if e.get("kind") == "tip"), None)
+    if tip is not None:
+        t = float(tip["t"])
+        found["tip"] = {
+            "t": t,
+            "text": f"The robot tipped over at {t:.1f} s{_during(running_at(frames, t, texts))}.",
+            "short": f"tipped over at {t:.1f} s",
+        }
+    stuck = next((e for e in events if e.get("kind") == "stuck"), None)
+    if stuck is not None:
+        t = float(stuck["t"])
+        on = stuck.get("label") or ""
+        where = f" on {on}" if on else ""
+        found["stuck"] = {
+            "t": t,
+            "text": f"The robot got stuck{where} at {t:.1f} s{_during(running_at(frames, t, texts))}.",
+            "short": f"stuck{' on ' + _short(on) if on else ''} at {t:.1f} s",
+        }
+    slips = []
+    if geo is not None and drive_ports:
+        slips = [
+            s
+            for s in _wheel_slip(frames, geo, drive_ports)
+            if s["turned"] - s["rolled"] >= max(SLIP_MIN_DEG, SLIP_SHARE * s["turned"])
+        ]
+    if slips:
+        s = max(slips, key=lambda x: x["turned"] - x["rolled"])
+        t = float(s["t"] if s["t"] is not None else frames[-1]["t"])
+        both = len(slips) == 2
+
+        def r10(v: float) -> int:
+            return int(round(v / 10.0) * 10)
+
+        head = "Both wheels slipped" if both else f"The {s['side']} wheel slipped"
+        who = f"The {s['side']} wheel" if both else "It"
+        found["slip"] = {
+            "t": t,
+            "text": (
+                f"{head}{_during(running_at(frames, t, texts))}. {who} turned "
+                f"{r10(s['turned'])}° but the robot moved as if it turned {r10(s['rolled'])}°."
+            ),
+            "short": f"{'both wheels' if both else 'the ' + s['side'] + ' wheel'} slipped at {t:.1f} s",
+        }
+    if geo is not None and preview_end is not None:
+        end = end_point(frames, geo.point)
+        if end is not None:
+            off = math.hypot(end[0] - preview_end[0], end[1] - preview_end[1])
+            if off >= END_MIN_MM:
+                hit = next(
+                    (
+                        e
+                        for e in events
+                        if e.get("kind") == "contact" and e.get("label") and float(e["t"]) >= 0.05
+                    ),
+                    None,
+                )
+                cm = int(round(off / 10.0))
+                if hit is not None:
+                    why = f", because it bumped {_short(hit['label'])}"
+                    t = float(hit["t"])
+                elif slips:
+                    why = ", because a wheel slipped"
+                    t = found["slip"]["t"]
+                else:
+                    why = ""
+                    t = float(frames[-1]["t"])
+                found["end"] = {
+                    "t": t,
+                    "text": f"The robot ended {cm} cm from where the drive path said it would{why}.",
+                    "short": f"ended {cm} cm from the drive path",
+                }
+    arms = _arm_short(frames, set(drive_ports or ()), labels)
+    if arms:
+        a = max(arms, key=lambda x: x["gap"])
+        gap = int(round(a["gap"]))
+        how = "short of" if a["short"] else "past"
+        who = _who(a["label"])
+        found["arm"] = {
+            "t": float(a["t"]),
+            "text": (
+                f"{who} stopped {gap}° {how} where the program sent it"
+                f"{_during(running_at(frames, a['t'], texts))}."
+            ),
+            "short": f"{who[:1].lower() + who[1:] if who.startswith('The ') else who} stopped {gap}° {how.split()[0]}",
+        }
+    out = []
+    for kind in CAUSE_ORDER:
+        if kind in found:
+            out.append({"kind": kind, **found[kind], "t": round(found[kind]["t"], 2)})
+    return out[:limit]

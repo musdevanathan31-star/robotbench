@@ -610,3 +610,98 @@ def _image(v) -> str:
 def to_python(prog: Program) -> str:
     """SPIKE 3 Python that does what the block program does, for reading."""
     return _Py(prog).program()
+
+
+# --- block words, for "What went wrong" and "What changed" -------------------------------------
+
+
+def block_texts(workspace: dict | None) -> dict[str, str]:
+    """Each block id of a Blockly workspace with the block's words, as the text form writes
+    them ("move forward for 42 cm"). Blocks inside other blocks are included."""
+    from robotbench.spike.blocks.text import _line
+    from robotbench.spike.editor import from_blockly
+
+    out: dict[str, str] = {}
+    try:
+        prog = from_blockly(workspace or {})
+    except Exception:  # a workspace the reader can't take has no words to show
+        return out
+
+    def walk(blocks):
+        for b in blocks or []:
+            if not isinstance(b, Block):
+                continue
+            if b.id and b.spec is not None:
+                out[b.id] = _line(b)
+            for v in b.args.values():
+                if isinstance(v, list):
+                    walk(v)
+
+    for stack in prog.stacks:
+        walk(stack)
+    return out
+
+
+def program_lines(source: dict | None) -> list[str]:
+    """The program as lines of words: the block text form for a block program (one line per
+    block, indents dropped), or the Python lines that aren't blank."""
+    if not source:
+        return []
+    if source.get("kind") == "python":
+        return [ln.rstrip() for ln in str(source.get("text") or "").splitlines() if ln.strip()]
+    from robotbench.spike.blocks.text import render
+    from robotbench.spike.editor import from_blockly
+
+    try:
+        text = render(from_blockly(source.get("workspace") or {}))
+    except Exception:
+        return []
+    return [ln.strip() for ln in text.splitlines() if ln.strip()]
+
+
+def _became(old: str, new: str, python: bool) -> str:
+    """"move forward for 42 cm became 45 cm": the old line, then the new one from the first
+    word that changed."""
+    if python:
+        cut = lambda s: s.strip() if len(s.strip()) <= 60 else s.strip()[:57] + "..."  # noqa: E731
+        return f"{cut(old)} became {cut(new)}"
+    a, b = old.split(), new.split()
+    k = 0
+    while k < min(len(a), len(b)) and a[k] == b[k]:
+        k += 1
+    if k == 0:
+        return f"{old} became {new}"
+    return f"{old} became {' '.join(b[k:]) or new}"
+
+
+def program_changes(old: dict | None, new: dict | None, most: int = 4) -> list[str]:
+    """What changed between two programs as they ran (``LiveRun._source``), in words:
+    "move forward for 42 cm became 45 cm", "added the block 'turn right for 90°'", "took
+    out the block 'stop moving'", or "m01 became m03" for another program."""
+    if not old or not new:
+        return []
+    import difflib
+
+    out = []
+    names = [Path(str(s.get("name") or "")).stem for s in (old, new)]
+    if names[0] != names[1]:
+        out.append(f"{names[0]} became {names[1]}")
+    python = new.get("kind") == "python"
+    a, b = program_lines(old), program_lines(new)
+    if old.get("kind") != new.get("kind"):
+        return out or ["the program changed"]
+    what = "line" if python else "block"
+    for op, i0, i1, j0, j1 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if op == "equal":
+            continue
+        olds, news = a[i0:i1], b[j0:j1]
+        for k in range(min(len(olds), len(news))):
+            out.append(_became(olds[k], news[k], python))
+        for line in olds[len(news) :]:
+            out.append(f"took out the {what} '{line.strip()}'")
+        for line in news[len(olds) :]:
+            out.append(f"added the {what} '{line.strip()}'")
+    if len(out) > most:
+        rest = len(out) - (most - 1)
+        out = out[: most - 1] + [f"{rest} more changes"]
+    return out
