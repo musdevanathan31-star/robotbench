@@ -191,7 +191,11 @@ function markDirty() {
 async function save() {
   const r = await post("/api/fields/save", { f: S.field.id, changes: S.changes });
   if (r.error) { els.saveMsg.textContent = r.error; return; }
+  // The page's copy of the field takes the saved changes.
+  S.field.areas = areas();
+  Object.assign(S.field.rules, S.changes.rules);
   S.changes = { models: {}, areas: {}, rules: {}, mat: {} };
+  S.check = null; // the next check measures the saved field
   S.dirty = false;
   els.save.disabled = true;
   els.save.textContent = "Saved";
@@ -676,7 +680,7 @@ function areasPanel(p) {
   const all = areas();
   if (S.pendingArea) {
     const name = h("input", { value: areaName("area"), autocomplete: "off" });
-    const kind = h("select", {}, Object.entries(KIND_WORDS).map(([k, v]) => h("option", { value: k, text: v })));
+    const kind = h("select", {}, Object.entries(KIND_WORDS).map(([k, v]) => h("option", { value: k, text: v, selected: k === "scoring" })));
     const homes = Object.entries(all).filter(([, a]) => a.kind === "home").map(([k]) => k);
     const home = h("select", {}, homes.map((k) => h("option", { value: k, text: k })));
     const homeLabel = h("label", { hidden: true }, "Part of home", home);

@@ -87,12 +87,16 @@ async function startScreen() {
     h.style.margin = "8px 0 2px";
     h.textContent = "Advanced Driving Base on a season field";
     $("starters").appendChild(h);
+    // Two columns, so the panel still fits at 1093x520.
+    const grid = document.createElement("div");
+    grid.style.cssText = "display: grid; grid-template-columns: 1fr 1fr; column-gap: 8px";
     for (const s of info.seasons) {
       const l = document.createElement("label");
       l.innerHTML = `<input type="radio" name="robot" value="${s.key}"> <span></span>`;
       l.querySelector("span").textContent = s.label;
-      $("starters").appendChild(l);
+      grid.appendChild(l);
     }
+    $("starters").appendChild(grid);
   }
   form.onsubmit = async (e) => {
     e.preventDefault();
