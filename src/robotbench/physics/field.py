@@ -145,6 +145,8 @@ WALL = dataclasses.replace(FIELD, priority=1)
 # A model held by Dual Lock or a dock doesn't touch the mat until it
 # comes loose, so its weld carries its whole weight (``physics.fieldmodels``).
 HELD = dataclasses.replace(FIELD, contype=16, conaffinity=22)
+# Body pairs whose hulls overlap by more than this as built (mm) don't collide (_overlapping).
+OVERLAP_MM = 0.5
 FREE_MOUNTS = ("loose", *HELD_MOUNTS)  # mounts whose root is a free body
 
 
@@ -1053,8 +1055,11 @@ class FieldWorld(MujocoWorld):
         return ["  <contact>"] + ["    " + c for c in contact] + ["  </contact>"]
 
     def _overlapping(self, model) -> list[tuple[str, str]]:
-        """Body pairs of mission models and pieces whose hulls touch as built, within one
-        model or between two, so models placed close together don't start pushed apart."""
+        """Body pairs of mission models and pieces whose hulls overlap as built by more than
+        ``OVERLAP_MM``, within one model or between two, so models placed close together
+        don't start pushed apart. Parts that only rest against each other as built, such as
+        M13's young trees leaning on its end frames, keep their contact: excluding every
+        pair within the margin let the trees fall through the frames."""
         import mujoco
 
         data = self._new_data(model)
@@ -1069,6 +1074,8 @@ class FieldWorld(MujocoWorld):
             p1, p2 = b1.split("_")[0], b2.split("_")[0]
             if p1 == p2 and (b1 in loose or b2 in loose):
                 continue
+            if c.dist > -OVERLAP_MM / 1000:
+                continue  # touching or resting, not overlapping
             if b1 != b2 and p1.startswith("m") and p2.startswith("m"):
                 out.add(tuple(sorted((b1, b2))))
         return sorted(out)
