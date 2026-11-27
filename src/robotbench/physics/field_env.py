@@ -73,6 +73,20 @@ class FieldEnvironment:
         """The physics.yaml settings of one model entry, or an empty map."""
         return dict((self.physics.get("models") or {}).get(model_id) or {})
 
+    def duallock(self, model_ids) -> tuple[float, list[tuple[float, float, str]]]:
+        """The Dual Lock squares under a placement's models: the square side in mm, and
+        each square's center (X, Z in LDU, in the model's own LDraw frame) with the part it
+        sits under, from physics.yaml's ``duallock``. Empty when none are listed."""
+        table = self.physics.get("duallock") or {}
+        side, squares = 0.0, []
+        for mid in model_ids:
+            entry = table.get(mid) or {}
+            for s in entry.get("squares") or []:
+                x, z = s["at"]
+                squares.append((float(x), float(z), str(s.get("on", ""))))
+            side = max(side, float(entry.get("side_mm", 0.0) or 0.0))
+        return side, squares
+
     @property
     def folder(self) -> Path:
         return self.loaded.folder
@@ -214,6 +228,10 @@ def read_physics(folder: Path) -> dict:
             springs:                     # rubber bands as springs (SIM-10)
               band: {from: post.hole[1], to: arm.hole[5], stiffness: 50, rest_mm: 40}
             release: {part: lever_pin}   # a dock's release lever
+        duallock:                        # Dual Lock squares under a held model
+          lever:
+            side_mm: 17
+            squares: [{at: [-40, 0], on: base}, {at: [40, 0], on: base}]   # X, Z in LDU
         loose_bodies:                    # bodies of held models that come away on their own
           - m02.seed-1                   # "<model id>.<body name>" from environment.yaml
           - {body: m02.seed-2, grip: {force_n: 1.0, torque_nm: 0.02}}

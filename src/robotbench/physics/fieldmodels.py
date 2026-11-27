@@ -60,6 +60,9 @@ HOLD_TORQUE_NM = FrictionRange(0.2, 1.0, 0.5)
 # setup guide's square positions aren't in the repository.
 PATCH_SHARE = 0.25
 PEEL_FACTOR = 4.0
+# Shear limit per Dual Lock square, when physics.yaml lists a model's squares and gives no
+# force of its own. Unmeasured, like the other limits; three squares give the 15 N default.
+SQUARE_SHEAR_N = 5.0
 # Release limits of a grip on a loose body. Nobody has measured them either; a 1 N push
 # knocks a seed off its peg or a tile off its stud in the simulation.
 GRIP_FORCE_N = FrictionRange(0.3, 3.0, 1.0)
@@ -204,6 +207,9 @@ class ModelMechanics:
             if o.mount in HELD_MOUNTS:
                 hold = settings.get("hold") or {}
                 force = hold.get("force_n", entry.release_n if entry else None)
+                side_mm, squares = fe.duallock(pl.ids)
+                if force is None and squares:
+                    force = SQUARE_SHEAR_N * len(squares)
                 self.holds.append(
                     Hold(
                         self,
@@ -223,6 +229,11 @@ class ModelMechanics:
                     )
                 )
                 h = self.holds[-1]
+                # The squares in the model's own LDraw frame (LDU), floor at Y = 0.
+                h.squares = (
+                    np.array([[x, 0.0, z] for x, z, _on in squares], float) if squares else None
+                )
+                h.side_m = side_mm / 1000.0
                 h.torque_given = "torque_nm" in hold
                 h.tilt_given = hold.get("tilt_nm")
             grips = fe.loose_settings()
@@ -289,7 +300,7 @@ class ModelMechanics:
             # the vertical or peeling it up from one side means levering around one point of
             # a spread of squares, so both take PEEL_FACTOR times the base torque: the
             # torque_nm the model's settings give, or the shear limit times the patch radius.
-            r = self._patch_radius(h.owner)
+            r = self._patch_radius(h)
             base = (
                 h.torque_nm
                 if getattr(h, "torque_given", False)
@@ -373,9 +384,26 @@ class ModelMechanics:
         self.mujoco.mj_forward(m, d)
 
     @staticmethod
-    def _patch_radius(owner) -> float:
-        """The radius (m) of a held model's Dual Lock patch: ``PATCH_SHARE`` of the larger
-        half-size of its base's outline seen from above, at least 10 mm."""
+    def _squares_mj(h) -> np.ndarray | None:
+        """A hold's Dual Lock squares in meters and MuJoCo axes, model as built."""
+        if getattr(h, "squares", None) is None:
+            return None
+        from robotbench.physics.world import LDU, TO_MJ
+
+        return h.squares @ TO_MJ.T * LDU
+
+    @classmethod
+    def _patch_radius(cls, h) -> float:
+        """The radius (m) of a held model's Dual Lock patch. With its squares listed: their
+        root-mean-square distance from their center, plus half a square. Without: a
+        ``PATCH_SHARE`` of the larger half-size of the base's outline seen from above. At
+        least 10 mm either way."""
+        sq = cls._squares_mj(h)
+        if sq is not None:
+            c = sq.mean(0)
+            spread = float(np.sqrt(((sq[:, :2] - c[:2]) ** 2).sum(1).mean()))
+            return max(0.01, spread + getattr(h, "side_m", 0.0) / 2)
+        owner = h.owner
         pts = owner.outline.get(owner.mech.ground)
         if pts is None or not len(pts):
             return 0.01
@@ -405,10 +433,16 @@ class ModelMechanics:
             h.force = h.torque = h.tilt = 0.0
             h.weight = -float(m.body_subtreemass[b]) * np.asarray(m.opt.gravity, float)
             return
-        # Under the root body's own center of mass, where the Dual Lock patch is, not
-        # under the parts that turn on it. For a model with no moving parts the two agree.
-        com = d.xipos[b]
-        anchor = np.array([com[0], com[1], 0.0])
+        # At the center of its Dual Lock squares when physics.yaml lists them, else under
+        # the root body's own center of mass, not under the parts that turn on it. Body
+        # frames sit at the model's frame as built, so the root's pose carries the squares.
+        sq = self._squares_mj(h)
+        if sq is not None:
+            c = d.xmat[b].reshape(3, 3) @ sq.mean(0) + d.xpos[b]
+            anchor = np.array([c[0], c[1], 0.0])
+        else:
+            com = d.xipos[b]
+            anchor = np.array([com[0], com[1], 0.0])
         r = d.xmat[b].reshape(3, 3)
         q = d.xquat[b]
         m.eq_data[h.eq, 0:3] = anchor

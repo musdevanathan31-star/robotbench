@@ -20,6 +20,17 @@ loose_bodies:
   - {body: m04.katydid, grip: none}
   - tree.seed
   - m11.seed
+  # The M06 leaf fragments stand in holes between slope bricks on the nest, and the cams
+  # under them bounce them up as the sled slides (book 06, steps 68 and 69). The grip
+  # stands for the hole that holds each one upright.
+  - m06.fragment-1
+  - m06.fragment-2
+  - m06.fragment-3
+  - m06.fragment-4
+  # The M06 ant's abdomen, eyes, legs and leaf sit on its body by clips and hollow studs,
+  # which TDL doesn't join, so they ride the sled as one gripped piece. The robot pushes
+  # the sled, under the abdomen, so the grip needn't let go of a 1 N touch.
+  - {body: m06.ant-figure, grip: {force_n: 5.0, torque_nm: 0.1}}
 
 models:
   m01:
@@ -32,6 +43,16 @@ models:
     # through the two parallel axles, over the 0.5 N m default, which nobody has
     # measured. 1.5 N m keeps the model held.
     hold: {part: p11213_1, torque_nm: 1.5}
+  m06:
+    # The 20-tooth gear on the rack turns the 28-tooth gear on its axle, which turns the
+    # cam shaft's 12-tooth gear (book 06, steps 26 to 38).
+    moving: [gear_20_double_bevel_1, axle_5_1]
+    joints:
+      # The sled slides along its rails. 0 is the start, pulled out 48 mm, an estimate from
+      # the field setup guide's photo (page 8). The import shows it pushed in, where the
+      # corner tile meets the base's 3x3 plate (book 06, step 21).
+      ant:
+        range: [0, 48]
   m07:
     joints:
       # The trap turns on a tan pin in the 15L, which FieldWorld holds fixed. 0 is the
@@ -65,3 +86,134 @@ models:
       # 95 is an estimate just past the 85 that scores "completely extended".
       root:
         range: [0, 95]
+
+# Dual Lock squares under each held model, from FIRST's wireframe sheet
+# (fll-challenge-bioglow-wireframe-grid.pdf), measured by the Bioglow session.
+# at: the square's center in the model's own LDraw frame, X and Z in LDU, floor at Y = 0.
+# on: the part the square sits under. side_mm: the square's side. The hold welds the
+# model at the squares' center, from the group under most squares, and its limits
+# come from the number of squares and their spread (physics.fieldmodels).
+duallock:
+  m03:
+    side_mm: 16.9
+    squares:
+      - {at: [-141.7, 55.8], on: p2391_1}
+      - {at: [-103.8, -12.7], on: p64782_1}
+      - {at: [-26.2, -39.4], on: p64782_1}
+      - {at: [-13.8, 32.1], on: p64782_1}
+      - {at: [53.3, -42.9], on: p64782_1}
+      - {at: [113.6, 7.5], on: beam_L_2x4_1}
+  m04:
+    side_mm: 16.9
+    squares:
+      - {at: [-171.3, 45.7], on: p3020_1}
+      - {at: [-120.6, 95.9], on: p3032_1}
+      - {at: [-0.5, 45.9], on: p3032_2}
+      - {at: [0.3, -24.2], on: p3020_2}
+      - {at: [119.8, 96.2], on: p3032_3}
+      - {at: [169.5, 47.3], on: p3020_3}
+  m05:
+    side_mm: 17.0
+    squares:
+      - {at: [-27.3, 0.6], on: p39793_2}
+      - {at: [-22.1, -77.3], on: p3298_1}
+      - {at: [27.8, -102.8], on: p3004_1}
+      - {at: [32.6, 0.6], on: p64179_1}
+  tree:
+    side_mm: 16.9
+    squares:
+      - {at: [-87.4, -60.3], on: beam_bent_3x7_2}
+      - {at: [-47.3, 21.3], on: beam_7_2}
+      - {at: [-47.3, 61.7], on: beam_7_2}
+      - {at: [-37.4, -59.7], on: beam_bent_3x7_2}
+      - {at: [12.7, -59.1], on: beam_bent_3x7_2}
+      - {at: [22.5, 62.6], on: beam_11_1}
+      - {at: [52.5, 21.3], on: beam_7_4}
+      - {at: [52.8, -79.1], on: beam_7_4}
+      - {at: [92.7, 62.6], on: beam_11_1}
+  m02:
+    side_mm: 16.2
+    squares:
+      - {at: [-48.5, 32.2], on: frame_5x7_1}
+      - {at: [-48.4, -28.1], on: frame_5x7_1}
+      - {at: [41.6, 22.7], on: frame_5x7_1}
+      - {at: [51.8, -29.1], on: beam_5_1}
+  m10-snail:
+    side_mm: 16.6
+    squares:
+      - {at: [79.8, 4.7], on: beam_5_1}
+      - {at: [120.2, 4.9], on: beam_5_1}
+  m15:
+    side_mm: 17.0
+    squares:
+      - {at: [-152.1, 11.4], on: m15/frame_5x7_2}
+      - {at: [-151.6, 70.7], on: m15/frame_5x7_2}
+      - {at: [-132.1, -89.7], on: m15/frame_11x15_1}
+      - {at: [130.0, -89.3], on: m15/frame_11x15_1}
+      - {at: [149.1, 11.4], on: m15/frame_11x15_1}
+      - {at: [149.5, 70.3], on: m15/frame_11x15_1}
+  m01-stand:
+    side_mm: 16.6
+    squares:
+      - {at: [279.0, 203.7], on: p4304_2}
+      - {at: [310.3, 251.4], on: p4304_1}
+      - {at: [429.6, 276.8], on: p4304_3}
+      - {at: [476.7, 245.8], on: p4304_4}
+  m10-spider:
+    side_mm: 16.8
+    squares:
+      - {at: [-266.4, 30.9], on: beam_2_axle_1}
+      - {at: [-226.2, -29.0], on: beam_L_3x5_2}
+  m01:
+    side_mm: 16.7
+    squares:
+      - {at: [611.6, -235.3], on: p61485_1}
+      - {at: [646.4, -175.4], on: p74611_1}
+      - {at: [680.9, -235.4], on: p61485_1}
+  m14:
+    side_mm: 17.0
+    squares:
+      - {at: [-145.1, 13.7], on: frame_11x15_1}
+      - {at: [-145.1, 73.5], on: frame_11x15_1}
+      - {at: [-126.0, -87.0], on: frame_11x15_1}
+      - {at: [136.2, -87.4], on: frame_11x15_1}
+      - {at: [156.2, 13.7], on: frame_5x7_2}
+      - {at: [156.2, 73.5], on: pin_friction_2_33}
+  m11:
+    side_mm: 16.3
+    squares:
+      - {at: [-75.0, 136.1], on: p3033_2}
+      - {at: [-74.8, -24.5], on: p3033_2}
+      - {at: [-15.8, 55.7], on: p3795_1}
+      - {at: [44.4, 135.5], on: p4477_1}
+      - {at: [44.6, -24.2], on: p4477_1}
+  m06:
+    side_mm: 16.9
+    squares:
+      - {at: [-96.2, 156.8], on: p11212_1}
+      - {at: [-95.9, 87.1], on: p2653_3}
+      - {at: [-81.4, 231.8], on: p3028_1}
+      - {at: [18.8, 192.0], on: p3028_1}
+      - {at: [69.5, 13.9], on: p15706_1}
+      - {at: [98.9, 43.3], on: p15706_1}
+      - {at: [118.9, 91.8], on: p3021_1}
+      - {at: [119.1, 232.0], on: p3028_1}
+      - {at: [126.0, -42.3], on: p3031_1}
+      - {at: [154.2, -12.8], on: p3031_1}
+  m13:
+    side_mm: 16.5
+    squares:
+      - {at: [-160.1, 11.3], on: frame_5x7_1}
+      - {at: [-159.2, 70.8], on: frame_5x7_1}
+      - {at: [-139.5, -89.3], on: frame_11x15_1}
+      - {at: [120.9, -88.5], on: frame_11x15_1}
+      - {at: [141.1, 71.6], on: frame_11x15_1}
+      - {at: [141.8, 12.1], on: frame_11x15_1}
+  m12:
+    side_mm: 16.9
+    squares:
+      - {at: [-38.0, -8.2], on: tree/p74611_1}
+      - {at: [19.9, 28.8], on: tree/p74611_1}
+      - {at: [24.0, -40.4], on: tree/p74611_1}
+      - {at: [523.0, 32.7], on: post/beam_bent_double_1}
+      - {at: [584.3, 16.2], on: post/beam_3_2}

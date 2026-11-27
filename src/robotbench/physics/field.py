@@ -697,8 +697,20 @@ class FieldWorld(MujocoWorld):
         return None
 
     def _held_group(self, mech, pl) -> int | None:
-        """The body group of ``_held_part``, which becomes the model's root."""
+        """The body group of ``_held_part``, which becomes the model's root. With no part
+        named, a held model with Dual Lock squares is held by the group under most of them:
+        the tree's squares are under its beams, not its root brick, and the M10 snail's
+        under a part that hinges on its root."""
         part = self._held_part(pl)
+        if part is None and pl.mount in HELD_MOUNTS:
+            _side, squares = self.field.duallock(pl.ids)
+            counts: dict[int, int] = {}
+            for _x, _z, on in squares:
+                g = mech.group_of.get((on, "main"))
+                if g is not None:
+                    counts[g] = counts.get(g, 0) + 1
+            if counts:
+                return max(sorted(counts), key=lambda g: counts[g])
         if part is None:
             return None
         g = mech.group_of.get((part, "main"))

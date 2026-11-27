@@ -348,7 +348,9 @@ def test_m01_push_bar_folds_the_linkage_and_scores(ldraw, tmp_path, monkeypatch)
     assert sled[0] > 100
     assert -drone[1] > 20
     assert np.linalg.norm(plate) < 1.0
-    # The drone is off the mat, so M01 scores.
+    # The drone is off the mat, so M01 scores once the robot backs off the marker, as the
+    # handout route does: M01 doesn't score while equipment touches it.
+    _drive(w, "E", -300, 400)
     from robotbench.environment.load import load
     from robotbench.environment.scoring import score, summary
 
