@@ -699,21 +699,86 @@ connect:
   - {place: p60601_4, pose: {pos: [-2.83, -5.2, 6.302], rot: [180, -0, 180]}}
   - {place: p60601_5, pose: {pos: [5.17, -4.4, -4.698], rot: [0, -0, 0]}}
   - {place: p60601_6, pose: {pos: [3.17, -4.4, -4.698], rot: [0, -0, 0]}}
-  - {place: p3710_3, pose: {pos: [4.17, -7.2, 6.302], rot: [0, -0, 0]}}
-  - {place: p3666_2, pose: {pos: [4.17, -7.6, 6.302], rot: [0, -0, 0]}}
-  - {place: p4477_1, pose: {pos: [6.67, -7.2, 1.802], rot: [-0, -90, 0]}}
-  - {place: p4477_2, pose: {pos: [1.67, -7.2, 1.802], rot: [-0, -90, 0]}}
-  - {place: p32028_1, pose: {pos: [6.67, -7.6, 4.802], rot: [-0, -90, 0]}}
-  - {place: p4510_1, pose: {pos: [6.67, -7.6, -0.198], rot: [-0, -90, 0]}}
-  - {place: p32028_2, pose: {pos: [1.67, -7.6, 4.802], rot: [-0, 90, 0]}}
-  - {place: p4510_2, pose: {pos: [1.67, -7.6, -0.198], rot: [-0, 90, 0]}}
-  - {place: p3666_3, pose: {pos: [4.17, -7.2, -3.698], rot: [0, -0, 0]}}
-  - {place: p3023b_7, pose: {pos: [4.17, -7.6, -3.698], rot: [0, -0, 0]}}
-  - {place: p2431_1, pose: {pos: [4.17, -8, 6.302], rot: [0, -0, 0]}}
-  - {place: p6636_2, pose: {pos: [6.67, -8, 3.802], rot: [-0, -90, 0]}}
-  - {place: p6636_3, pose: {pos: [1.67, -8, 3.802], rot: [-0, -90, 0]}}
-  - {place: p10202_1, pose: {pos: [4.17, -8, -2.198], rot: [-0, -90, 0]}}
-  - {place: p3001_1, pose: {pos: [4.17, -7.6, -0.198], rot: [0, -0, 0]}}
+  - {place: p3710_3, pose: {pos: [4.17, -7.2, 10.302], rot: [0, -0, 0]}}
+  - {place: p3666_2, pose: {pos: [4.17, -7.6, 10.302], rot: [0, -0, 0]}}
+  - {place: p4477_1, pose: {pos: [6.67, -7.2, 5.802], rot: [-0, -90, 0]}}
+  - {place: p4477_2, pose: {pos: [1.67, -7.2, 5.802], rot: [-0, -90, 0]}}
+  - {place: p32028_1, pose: {pos: [6.67, -7.6, 8.802], rot: [-0, -90, 0]}}
+  - {place: p4510_1, pose: {pos: [6.67, -7.6, 3.802], rot: [-0, -90, 0]}}
+  - {place: p32028_2, pose: {pos: [1.67, -7.6, 8.802], rot: [-0, 90, 0]}}
+  - {place: p4510_2, pose: {pos: [1.67, -7.6, 3.802], rot: [-0, 90, 0]}}
+  - {place: p3666_3, pose: {pos: [4.17, -7.2, 0.302], rot: [0, -0, 0]}}
+  - {place: p3023b_7, pose: {pos: [4.17, -7.6, 0.302], rot: [0, -0, 0]}}
+  - {place: p2431_1, pose: {pos: [4.17, -8, 10.302], rot: [0, -0, 0]}}
+  - {place: p6636_2, pose: {pos: [6.67, -8, 7.802], rot: [-0, -90, 0]}}
+  - {place: p6636_3, pose: {pos: [1.67, -8, 7.802], rot: [-0, -90, 0]}}
+  - {place: p10202_1, pose: {pos: [4.17, -8, 1.802], rot: [-0, -90, 0]}}
+  - {place: p3001_1, pose: {pos: [4.17, -7.6, 3.802], rot: [0, -0, 0]}}
+  # The sliding assembly is one rigid piece: its plates sit on each other's studs.
+  - {insert: p3710_3.stud[4], into: p3666_2.antistud[7], at: 0.1, flip: false}
+  - {insert: p3710_3.stud[5], into: p3666_2.antistud[8], at: 0.1, flip: false}
+  - {insert: p3710_3.stud[6], into: p3666_2.antistud[9], at: 0.1, flip: false}
+  - {insert: p3710_3.stud[7], into: p3666_2.antistud[10], at: 0.1, flip: false}
+  - {insert: p3666_2.stud[7], into: p2431_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p3666_2.stud[8], into: p2431_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p3666_2.stud[9], into: p2431_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p3666_2.stud[10], into: p2431_1.antistud[4], at: 0.1, flip: false}
+  - {insert: p3666_2.stud[11], into: p6636_2.antistud[6], at: 0.1, flip: false, angle: 270}
+  - {insert: p4477_1.stud[14], into: p4510_1.antistud[7], at: 0.1, flip: false}
+  - {insert: p4477_1.stud[15], into: p4510_1.antistud[6], at: 0.1, flip: false}
+  - {insert: p4477_1.stud[17], into: p4510_1.antistud[4], at: 0.1, flip: false}
+  - {insert: p4477_1.stud[18], into: p4510_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p4477_1.stud[19], into: p4510_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p4477_2.stud[14], into: p4510_2.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: p4477_2.stud[15], into: p4510_2.antistud[3], at: 0.1, flip: false, angle: 180}
+  - {insert: p4477_2.stud[17], into: p4510_2.antistud[5], at: 0.1, flip: false, angle: 180}
+  - {insert: p4477_2.stud[18], into: p4510_2.antistud[6], at: 0.1, flip: false, angle: 180}
+  - {insert: p4477_2.stud[19], into: p4510_2.antistud[7], at: 0.1, flip: false, angle: 180}
+  - {insert: p32028_1.stud[1], into: p6636_2.antistud[4], at: 0.1, flip: false}
+  - {insert: p32028_1.stud[2], into: p6636_2.antistud[5], at: 0.1, flip: false}
+  - {insert: p4510_1.stud[2], into: p10202_1.antistud[3], at: 0.1, flip: false}
+  - {insert: p4510_1.stud[3], into: p10202_1.antistud[4], at: 0.1, flip: false}
+  - {insert: p4510_1.stud[4], into: p10202_1.antistud[5], at: 0.1, flip: false}
+  - {insert: p4510_1.stud[8], into: p6636_2.antistud[3], at: 0.1, flip: false}
+  - {insert: p32028_2.stud[1], into: p6636_3.antistud[5], at: 0.1, flip: false, angle: 180}
+  - {insert: p32028_2.stud[2], into: p6636_3.antistud[4], at: 0.1, flip: false, angle: 180}
+  - {insert: p4510_2.stud[1], into: p6636_3.antistud[3], at: 0.1, flip: false, angle: 180}
+  - {insert: p3666_3.stud[8], into: p3023b_7.antistud[2], at: 0.1, flip: false}
+  - {insert: p3666_3.stud[9], into: p3023b_7.antistud[3], at: 0.1, flip: false}
+  - {insert: p3666_3.stud[11], into: p4510_1.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_1.stud[5], into: p10202_1.antistud[11], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_1.stud[6], into: p10202_1.antistud[17], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_1.stud[7], into: p10202_1.antistud[23], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_1.stud[8], into: p10202_1.antistud[29], at: 0.1, flip: false, angle: 270}
+  - {insert: p4477_1.stud[16], into: p4510_1.antistud[5], at: 0.1, flip: false}
+  - {insert: p4477_2.stud[16], into: p4510_2.antistud[4], at: 0.1, flip: false, angle: 180}
+  - {insert: p4510_1.stud[5], into: p10202_1.antistud[6], at: 0.1, flip: false}
+  - {insert: p3001_1.stud[1], into: p10202_1.antistud[12], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_1.stud[2], into: p10202_1.antistud[18], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_1.stud[3], into: p10202_1.antistud[24], at: 0.1, flip: false, angle: 270}
+  - {insert: p3001_1.stud[4], into: p10202_1.antistud[30], at: 0.1, flip: false, angle: 270}
+  - {insert: p3666_2.stud[6], into: p6636_3.antistud[6], at: 0.1, flip: false, angle: 270}
+  - {insert: p4510_1.stud[6], into: p6636_2.antistud[1], at: 0.1, flip: false}
+  - {insert: p4510_1.stud[7], into: p6636_2.antistud[2], at: 0.1, flip: false}
+  - {insert: p4510_2.stud[2], into: p6636_3.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: p4510_2.stud[3], into: p6636_3.antistud[1], at: 0.1, flip: false, angle: 180}
+  - {insert: p4510_2.stud[5], into: p10202_1.antistud[35], at: 0.1, flip: false, angle: 180}
+  - {insert: p4510_2.stud[6], into: p10202_1.antistud[34], at: 0.1, flip: false, angle: 180}
+  - {insert: p4510_2.stud[7], into: p10202_1.antistud[33], at: 0.1, flip: false, angle: 180}
+  - {insert: p3666_3.stud[6], into: p4510_2.antistud[8], at: 0.1, flip: false, angle: 90}
+  - {insert: p4510_2.stud[4], into: p10202_1.antistud[36], at: 0.1, flip: false, angle: 180}
+  - {insert: p4477_1.stud[10], into: p3666_2.antistud[11], at: 0.1, flip: false, angle: 90}
+  - {insert: p4477_1.stud[11], into: p32028_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p4477_1.stud[12], into: p32028_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p4477_1.stud[13], into: p4510_1.antistud[8], at: 0.1, flip: false}
+  - {insert: p4477_2.stud[11], into: p32028_2.antistud[1], at: 0.1, flip: false, angle: 180}
+  - {insert: p4477_2.stud[12], into: p32028_2.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: p4477_2.stud[13], into: p4510_2.antistud[1], at: 0.1, flip: false, angle: 180}
+  - {insert: p4510_1.stud[1], into: p10202_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p3023b_7.stud[2], into: p10202_1.antistud[20], at: 0.1, flip: false, angle: 270}
+  - {insert: p3023b_7.stud[3], into: p10202_1.antistud[14], at: 0.1, flip: false, angle: 270}
+  - {insert: p4477_2.stud[10], into: p3666_2.antistud[6], at: 0.1, flip: false, angle: 90}
+  - {insert: p4510_2.stud[8], into: p10202_1.antistud[32], at: 0.1, flip: false, angle: 180}
   - {place: p60601_7, pose: {pos: [-1.83, -7.6, 6.302], rot: [180, -0, 180]}}
   - {place: p24866_10, pose: {pos: [-4.33, -8.4, -4.698], rot: [0, -0, 0]}}
   - {place: p11477_1, pose: {pos: [-3.33, -8.8, -4.198], rot: [0, -0, 0]}}

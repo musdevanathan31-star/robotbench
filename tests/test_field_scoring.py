@@ -90,6 +90,7 @@ def test_bioglow_untouched_field_scores_the_start(bioglow):
         "m13.young-trees": 0.0,
         "m15.canopy": 0.0,
         "m15.hatch": 0.0,
+        "m15.skylight": 0.0,
         "tree.camera-trap": 0.0,
         "tree.platform": 0.0,
     }

@@ -267,3 +267,19 @@ def test_m12_cane_raises_from_the_mat_to_the_tree(bioglow):
     w.step(1.0, {})
     assert w.field_state().joints["m12.cane"] > 105
     assert _missions(w)["M12"] == 20
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m15_skylight_slides_in(bioglow):
+    """The garden skylight starts pulled out the back and slides in on its rails (book
+    13, steps 41 to 52). A push takes it all the way in, where it stays, and scores."""
+    w = bioglow
+    w.reset(0)
+    w.step(1.0, {})
+    assert abs(w.field_state().joints["m15.skylight"]) < 1
+    assert _missions(w)["M15"] == 0
+    assert _push(w, "m15.skylight", 0.5) > 28
+    w.step(1.0, {})
+    assert w.field_state().joints["m15.skylight"] > 28
+    assert _missions(w)["M15"] >= 10
