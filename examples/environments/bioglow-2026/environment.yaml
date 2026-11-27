@@ -262,7 +262,7 @@ models:
                       axle_2_20, p25214_11, axle_2_21, p25214_12,
                       axle_2_22, p25214_13, axle_2_23, p32474_5],
                seed: [angle_connector_1_1, axle_2_26, p59900_2, p78258_1, p4733_2, p68211_2,
-                      p68211_3, p68211_4, p68211_5]}, joints: {platform: beam_15_3, camera-trap: p2477_1},
+                      p68211_3, p68211_4, p68211_5]}, joints: {platform: p3456_1, camera-trap: p2477_1},
      notes: One model from bags 11 to 15 serves missions 8 and 9.}
   - {id: m10-spider, name: M10 spider habitat, mission: M10, file: models/m10b.tdl.yaml,
      at: [1110.1, 787.0, 45], bodies: {habitat: [beam_2_axle_1]}}
@@ -506,7 +506,8 @@ missions:
     name: Research Platform
     models: [tree]
     score:
-      - {text: Research platform raised, joint: tree.platform, above: 80, points: 10}
+      # tree.platform is mm of slide up the trunk; 57 is its 60 mm travel less 3 mm.
+      - {text: Research platform raised, joint: tree.platform, above: 57, points: 10}
       # The deployed trap rests on a curved brick 56 degrees from its set pose (physics.yaml).
       - {text: Camera trap deployed, joint: tree.camera-trap, above: 45, points: 10}
       - {text: Seed no longer touching the tree, touching: tree.seed, other: tree,
@@ -585,7 +586,9 @@ missions:
       - text: Compost hatch completely opened, touching the mat
         points: 10
         all:
-          - {joint: m15.hatch, above: 85}
+          # Opened onto the mat, the hatch rests at 81 degrees from closed, so the mat stops
+          # it short of 85.
+          - {joint: m15.hatch, above: 75}
           - {touching: m15.hatch, other: mat}
       - text: Environmental bonus for the need of the dock the model is on
         model: m15

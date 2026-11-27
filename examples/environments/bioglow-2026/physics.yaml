@@ -19,6 +19,12 @@ loose_bodies:
   - {body: m04.leaf-2, grip: none}
   - {body: m04.katydid, grip: none}
   - tree.seed
+  # The M08 vine hangs from a lime 5L liftarm on free pins at the front root and its ball
+  # end hooks over a small branch (book 07, steps 76, 91 and 92). Unhooked, it swings down
+  # to the mat. The hook needs the ball to leave the branch sideways, which two hinges in
+  # a plane can't do, so the vine is a loose body: its grip stands for the hook, and a
+  # lift under its lowest section that passes the grip lets it drop to the mat.
+  - tree.vine
   - m11.seed
   # The M06 leaf fragments stand in holes between slope bricks on the nest, and the cams
   # under them bounce them up as the sled slides (book 06, steps 68 and 69). The grip
@@ -63,14 +69,43 @@ models:
       ant:
         range: [0, 48]
   tree:
+    # The research platform hangs on the trunk by a collar: its two angled 11L arms go
+    # either side of the trunk and a 9L liftarm with two balls closes them (book 07, steps
+    # 74 and 75). No pin holds it, so it slides straight up the trunk when lifted. The
+    # floor's 6x14 plate stands for the platform and the curved panel for the trunk.
+    slides:
+      platform: {part: p3456_1, on: panel_curved_3x11_1, axis: [0, -1, 0]}
     joints:
+      # mm up the trunk from the built pose. 60 is where the collar reaches the red 7L
+      # lever on the trunk, about a third of the trunk higher, as the rulebook's picture
+      # of the raised platform shows (page 11).
+      # The collar jams on the trunk, so the platform stays where it is lifted to. Joint
+      # friction here creeps at about 20 mm/s per newton of load, so the platform's 0.87 N
+      # weight would bring it down within seconds. A 3 N detent within 5 mm of the top holds
+      # it raised once it gets there.
+      platform:
+        range: [0, 60]
+        detent: {at: [60], torque: 3.0, width: 10}
       # The camera trap is the red 3x5 L-shaped liftarm with the handset, on a free tan
       # pin in the trunk (book 07, step 5). 0 is the built pose, resting on the trunk.
       # Pushed past its balance point it swings until its long leg lands on the 2x2
       # curved brick below it (p15068_3), 56 degrees on, the deployed pose. It turns
       # straight off the model's root, so the range stands in for both contacts.
+      # In the model as built its weight tips it toward deployed by 0.0001 N m, which a
+      # nudge from a part settling elsewhere set off, so a 10-degree detent holds it set
+      # until a push takes it 5 degrees on.
       camera-trap:
         range: [0, 56]
+        detent: {at: [0], torque: 0.002, width: 10}
+  m11:
+    joints:
+      # The root cover is a door on two plate hinges with free pins (book 09, step 8). It
+      # is built open and closed by rotating it up against the base (step 39.1), which is
+      # the start, reading 0. Its weight leans it onto the base, which it hangs straight
+      # off, so the range's 0 stands in for that contact. Opened, it swings down onto the
+      # mat; the mat stops it, so the top of the range only bounds a wild swing.
+      root-cover:
+        range: [0, 110]
   m07:
     joints:
       # The trap turns on a tan pin in the 15L, which FieldWorld holds fixed. 0 is the

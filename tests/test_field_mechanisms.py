@@ -106,3 +106,78 @@ def test_tree_camera_trap_deploys_onto_its_stop(bioglow):
     w.step(1.0, {})
     assert 50 < w.field_state().joints["tree.camera-trap"] < 62
     assert _missions(w)["M09"] == 10
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_tree_platform_slides_up_the_trunk(bioglow):
+    """The research platform's collar slides up the trunk (book 07, steps 74 and 75). A
+    2 N lift takes it to the top of its 60 mm travel, where it stays after the lift
+    stops, and M09 scores the raised platform."""
+    w = bioglow
+    w.reset(0)
+    w.step(1.0, {})
+    assert abs(w.field_state().joints["tree.platform"]) < 2
+    assert _missions(w)["M09"] == 0
+    assert _push(w, "tree.platform", 2.0) > 57
+    w.step(1.0, {})
+    assert w.field_state().joints["tree.platform"] > 57
+    # The collar's arm passes the camera trap on its way up and can tip it too.
+    assert _missions(w)["M09"] >= 10
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_tree_vine_drops_to_the_mat_when_lifted(bioglow):
+    """The vine's ball end hooks over a branch (book 07, step 92). It stays hooked
+    untouched, and a 2 N lift under it lets go of the grip, so it drops to the mat."""
+    w = bioglow
+    w.reset(0)
+    w.step(1.0, {})
+    assert _missions(w)["M08"] == 0
+    o = next(o for o in w._owners if "tree.vine" in o.names.get("detached", {}))
+    body = w.model.body(o.names["detached"]["tree.vine"]["body"]).id
+    hold = next(k for k, h in enumerate(w._mech.holds) if h.name == "tree.vine")
+    for _ in range(50):
+        if not w._mech._state["active"][hold]:
+            break
+        w.data.xfrc_applied[:] = 0
+        w.data.xfrc_applied[body, 2] = 2.0
+        w.step(0.01, {})
+    w.data.xfrc_applied[:] = 0
+    assert not w._mech._state["active"][hold]
+    w.step(2.0, {})
+    assert w.field_state().touching("tree.vine", "mat")
+    assert _missions(w)["M08"] == 30
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m15_hatch_opens_onto_the_mat(bioglow):
+    """The compost hatch swings down until it rests on the mat, 81 degrees from closed,
+    and that scores "completely opened, touching the mat"."""
+    w = bioglow
+    w.reset(0)
+    w.step(1.0, {})
+    assert _missions(w)["M15"] == 0
+    reading = _push(w, "m15.hatch", 0.05, seconds=1.5)
+    assert 75 < reading < 90
+    assert w.field_state().touching("m15.hatch", "mat")
+    assert _missions(w)["M15"] >= 10
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m11_root_cover_rests_closed_and_opens_onto_the_mat(bioglow):
+    """The root cover rests closed against the base (book 09, step 39.1) and swings down
+    onto the mat when pushed, which scores M11."""
+    w = bioglow
+    w.reset(0)
+    w.step(2.0, {})
+    assert abs(w.field_state().joints["m11.root-cover"]) < 2
+    assert _missions(w)["M11"] == 0
+    _push(w, "m11.root-cover", 0.01, seconds=1.5)
+    w.step(1.0, {})
+    assert w.field_state().joints["m11.root-cover"] > 80
+    assert w.field_state().touching("m11.root-cover", "mat")
+    assert _missions(w)["M11"] == 20
