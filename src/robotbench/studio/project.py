@@ -228,6 +228,9 @@ def _seed_bioglow(root: Path, settings: dict) -> None:
         shutil.copy2(p, root / "attachments" / p.name)
     for p in sorted((src / "handouts" / "programs").glob("*.llsp3")):
         shutil.copy2(p, root / "programs" / p.name)
+    from robotbench.studio.tests_tab import seed_examples
+
+    seed_examples(root, field.resolve())
     missions = _yaml().load((src / "handouts" / "missions.yaml").read_text(encoding="utf-8"))
     positions = []
     for key, m in (missions or {}).items():

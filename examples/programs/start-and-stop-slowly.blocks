@@ -1,0 +1,13 @@
+when program starts
+  set movement motors to A+E
+  set [speed] to 0
+  repeat 8
+    change [speed] by 5
+    start moving at (speed) (speed) % speed
+    wait 0.1 seconds
+  wait 2 seconds
+  repeat 8
+    change [speed] by -5
+    start moving at (speed) (speed) % speed
+    wait 0.1 seconds
+  stop moving

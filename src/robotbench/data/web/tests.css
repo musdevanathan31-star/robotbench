@@ -65,3 +65,16 @@
 .tf-rows li.zero, .tf-rows li.zero summary { color: var(--muted); }
 .tf-rows summary { cursor: pointer; min-height: 24px; }
 .tf-rows .test-cells { margin: 4px 0; }
+.tf-line { display: flex; align-items: center; gap: 8px; }
+.tf-name { flex: 1; min-width: 0; }
+.tf-watch { flex: none; min-height: 26px; padding: 2px 10px; }
+.tf-tip { margin: 2px 0 4px; }
+.tf-rows li.zero .tf-tip { color: var(--muted); }
+.tf-rows details summary { color: var(--muted); font-size: 12px; }
+.test-gate { margin: 0 0 12px; border-color: var(--fail); }
+.test-gate p { margin: 0 0 8px; font-size: 15px; }
+.test-compare h3 { font-size: 14px; margin: 0 0 4px; }
+.test-sbs { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+.test-compare .test-cells { margin: 6px 0 0; }
+.test-compare .test-cell { width: 64px; }
+.test-compare .test-cell.perfect { width: 112px; }
