@@ -1,0 +1,55 @@
+tdl: 0.1
+name: Sam
+
+parts:
+  p973_1: {part: ldraw:973, color: dark-turquoise}
+  p3815c01_1: {part: ldraw:3815c01, color: bright-light-blue}
+  p3626bp8c_1: {part: ldraw:3626bp8c, color: yellow}
+  p98385_1: {part: ldraw:98385, color: red}
+  p35809p01_1: {part: ldraw:35809p01, color: light-aqua}
+  p3819_1: {part: ldraw:3819, color: dark-turquoise}
+  p3818_1: {part: ldraw:3818, color: dark-turquoise}
+  p3820_1: {part: ldraw:3820, color: yellow}
+  p3820_2: {part: ldraw:3820, color: yellow}
+  p33909_1: {part: ldraw:33909, color: white}
+  p3709b_1: {part: ldraw:3709b, color: white}
+  axle_4_stop_1: {part: axle-4-stop, color: dark-bluish-gray}
+  brick_2x2_round_1: {part: brick-2x2-round, color: white}
+  plate_2x2_round_axle_1: {part: plate-2x2-round-axle, color: blue}
+  p79851_1: {part: ldraw:79851, color: orange}
+  bush_1: {part: bush, color: light-bluish-gray}
+  p3069bpt8_1: {part: ldraw:3069bpt8, color: white}
+
+anchor: p3709b_1
+
+connect:
+  - {insert: p3709b_1.stud[1], into: brick_2x2_round_1.antistud[2], at: 0.113, flip: false, angle: 90}
+  - {insert: p3709b_1.stud[2], into: brick_2x2_round_1.antistud[4], at: 0.113, flip: false, angle: 90}
+  - {insert: p3709b_1.stud[3], into: p33909_1.antistud[2], at: 0.1, flip: false, angle: 270}
+  - {insert: p3709b_1.stud[4], into: p33909_1.antistud[4], at: 0.1, flip: false, angle: 270}
+  - {insert: p3709b_1.stud[5], into: brick_2x2_round_1.antistud[1], at: 0.113, flip: false, angle: 90}
+  - {insert: p3709b_1.stud[6], into: brick_2x2_round_1.antistud[3], at: 0.113, flip: false, angle: 90}
+  - {insert: p3709b_1.stud[7], into: p33909_1.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p3709b_1.stud[8], into: p33909_1.antistud[3], at: 0.1, flip: false, angle: 270}
+  - {insert: axle_4_stop_1.axle, into: p3709b_1.hole[3], at: 3.8, flip: true, angle: 90}
+  - {insert: axle_4_stop_1.axle, into: brick_2x2_round_1.hole[1], at: 2.887, flip: true, spin: 180}
+  - {insert: brick_2x2_round_1.stud[1], into: plate_2x2_round_axle_1.antistud[1], at: 0.1, flip: false}
+  - {insert: brick_2x2_round_1.stud[2], into: plate_2x2_round_axle_1.antistud[2], at: 0.1, flip: false}
+  - {insert: brick_2x2_round_1.stud[3], into: plate_2x2_round_axle_1.antistud[3], at: 0.1, flip: false}
+  - {insert: brick_2x2_round_1.stud[4], into: plate_2x2_round_axle_1.antistud[4], at: 0.1, flip: false}
+  - {insert: p33909_1.stud[1], into: p3815c01_1.antistud[1], at: 0.1, flip: false, angle: 180}
+  - {insert: p33909_1.stud[2], into: p3815c01_1.antistud[2], at: 0.1, flip: false, angle: 180}
+  - {insert: axle_4_stop_1.axle, into: plate_2x2_round_axle_1.hole[1], at: 2.087, flip: true, spin: 180}
+  - {insert: axle_4_stop_1.axle, into: p79851_1.hole[1], at: 1.381, flip: false, spin: 180}
+  - {insert: axle_4_stop_1.axle, into: bush_1.hole[1], at: 0.5, flip: false, spin: 180}
+  - {insert: p3815c01_1.pin[4], into: p973_1.hole[2], at: 0.256, flip: false}
+  - {insert: p3815c01_1.pin[1], into: p973_1.hole[1], at: 0.256, flip: false}
+  - {insert: p973_1.pin, into: p3626bp8c_1.hole[1], at: 0.5, flip: false}
+  - {insert: p3626bp8c_1.stud[1], into: p98385_1.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {place: p35809p01_1, pose: {pos: [-1.082, -5.055, -3.314], rot: [-14.3578, -0, 180]}}
+  - {place: p3819_1, pose: {pos: [0.774, -3.937, -1.445], rot: [-45.0001, -0, -9.8268]}}
+  - {place: p3818_1, pose: {pos: [-0.779, -3.936, -1.445], rot: [-45, -0, 9.7706]}}
+  - {place: p3820_1, pose: {pos: [-1.082, -3.647, -2.453], rot: [0, -0, 0]}}
+  - {place: p3820_2, pose: {pos: [1.074, -3.666, -2.47], rot: [0, -0, 0]}}
+  - {place: p3069bpt8_1, pose: {pos: [0.903, -3.666, -3.4], rot: [180, -0, 90]}}
+  - {place: p3709b_1, pose: {pos: [0, -0.4, 0], rot: [-0, -90, 0]}}
