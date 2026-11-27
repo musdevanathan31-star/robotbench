@@ -212,3 +212,18 @@ def test_m12_support_tie_hangs_on_the_tree_until_pulled(bioglow):
     w.step(1.0, {})
     assert not w._mech._state["active"][hold]
     assert _missions(w)["M12"] == 0
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m15_canopy_raises_to_its_stop(bioglow):
+    """The nesting canopy rests closed on the building and, lifted, stays raised just past
+    upright (book 13, step 71) instead of flipping over."""
+    w = bioglow
+    w.reset(0)
+    w.step(1.0, {})
+    assert abs(w.field_state().joints["m15.canopy"]) < 2
+    assert _push(w, "m15.canopy", 0.05) < 100
+    w.step(1.0, {})
+    assert 85 < w.field_state().joints["m15.canopy"] < 100
+    assert _missions(w)["M15"] >= 10
