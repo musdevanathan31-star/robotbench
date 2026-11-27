@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot Bench field</title>
+<!-- field-window: the field in its own window, for a second screen or a projector. -->
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/web/studio.css">
+<link rel="stylesheet" href="/web/program.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body class="fieldwin">
+<main id="fw" class="fw" aria-label="Field">
+  <div class="score fw-score" id="fw-score">
+    <div id="fw-total" class="score-total" hidden></div>
+    <button id="fw-wrong" class="fw-wrong" type="button" hidden></button>
+    <ul id="fw-missions" class="score-missions"></ul>
+    <ul id="fw-events" class="score-missions score-events"></ul>
+    <div id="fw-none">Waiting for the app</div>
+    <div id="fw-compare" class="fw-compare" hidden></div>
+  </div>
+  <div class="fw-buttons">
+    <button id="fw-whole" type="button" title="Show the whole field">Whole field</button>
+    <button id="fw-top" type="button" title="Look straight down at the field">Top</button>
+    <button id="fw-follow" type="button" aria-pressed="false" title="Keep the robot in the middle">Follow robot</button>
+  </div>
+  <div id="field-loading" class="field-loading" hidden>Loading the field</div>
+  <div id="fw-offline" class="field-msg" role="alert" hidden>Not connected to the app. Trying again.</div>
+  <div class="fw-foot">
+    <span id="fw-time" class="fw-time"></span>
+    <p id="fw-legend" class="path-note fw-legend"></p>
+  </div>
+</main>
+<script type="module" src="/web/fieldwin.js"></script>
+<script type="module" src="/web/field.js"></script>
+</body>
+</html>

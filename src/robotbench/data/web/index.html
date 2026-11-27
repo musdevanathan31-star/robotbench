@@ -264,6 +264,8 @@
         <div class="pg-stage">
           <div class="field" id="program-view">
             <div class="score" id="score-panel">
+              <button id="score-fold" class="score-fold" type="button" aria-expanded="true" hidden></button>
+              <div id="score-wrong" class="score-wrong" hidden></div>
               <div id="score-total" class="score-total" hidden></div>
               <ul id="score-missions" class="score-missions"></ul>
               <button id="score-why" class="linkish" type="button" aria-expanded="false" aria-controls="score-missions" hidden>Show why</button>
@@ -271,6 +273,22 @@
               <p id="first-steps" class="first-steps" hidden>Pick a start and press Run. Click Build to change the attachment, or Move robot to move the robot. <button type="button" class="linkish" data-help>Show me the steps</button></p>
               <button id="score-conditions" class="linkish" type="button" title="Choose random changes, such as gear play and tire slip">No random changes</button>
               <button id="run-back-match" type="button" class="linkish" hidden>Back to the match result</button>
+              <button id="score-compare-last" type="button" class="linkish" hidden>Compare with last run</button>
+              <div id="score-compare" class="score-compare" hidden>
+                <div id="compare-head" class="compare-head"></div>
+                <div class="compare-sub">What changed</div>
+                <ul id="compare-changes" class="score-missions"></ul>
+                <span class="place-group">
+                  <button id="compare-play" type="button">Play both</button>
+                  <button id="compare-stop" type="button">Stop comparing</button>
+                </span>
+              </div>
+            </div>
+            <button id="pg-field-window" class="pg-field-window" type="button" title="Field in its own window, for a second screen or a projector" aria-label="Field in its own window">&#10697;</button>
+            <div id="pg-away" class="pg-away" hidden>
+              <span id="pg-away-text">The field is also in its own window.</span>
+              <button id="pg-away-hide" type="button">Hide the field here</button>
+              <button id="pg-away-show" type="button" hidden>Show the field here</button>
             </div>
             <div id="field-msg" class="field-msg" hidden></div>
             <div id="wait-note" class="wait-note" hidden>Getting the run ready</div>
@@ -383,6 +401,8 @@
             </div>
             <div class="hbody" data-hbody="runs" hidden>
               <button id="run-save" disabled>Save this run</button>
+              <p class="muted">The app keeps your last 10 runs. Check two runs to compare them.</p>
+              <button id="runs-compare" disabled>Compare the two checked runs</button>
               <div id="runs-list" class="runs"></div>
             </div>
           </aside>

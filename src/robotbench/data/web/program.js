@@ -47,7 +47,14 @@ function setup() {
   let floorY = 0;
   let run = null; // the run on screen
   let lastDoneRun = null;
-  const play = { t: 0, playing: false, paused: false, waiting: true, speed: 1, wall: 0, sentAt: 0 };
+  // ``hold`` keeps a finished run at the moment a "What went wrong" line jumped to.
+  const play = { t: 0, playing: false, paused: false, waiting: true, speed: 1, wall: 0, sentAt: 0, hold: false };
+  let recentRuns = [], savedRuns = []; // the Runs list: {key, name}, newest first
+  let compare = null; // the older run drawn faded beside the run on screen (run_compare)
+  let viewWindows = 0; // field windows open on this project
+  // With a field window open, the field here is "small" (a narrow view beside the blocks),
+  // "hidden", or "normal" after "Show the field here".
+  let awayMode = "normal";
   let runLineMark = null, errorMark = null, stepping = false;
   let lastShown = -1;
   let follow = false;
@@ -98,8 +105,11 @@ function setup() {
   // where the robot drove (blue).
   const previewGroup = new THREE.Group();
   const realGroup = new THREE.Group();
-  field.add(previewGroup, realGroup);
-  field.add(progModel);
+  // A compare: the older run's robot, faded, and the path it drove in purple.
+  const ghostModel = new THREE.Group();
+  const ghostGroup = new THREE.Group();
+  field.add(previewGroup, realGroup, ghostGroup);
+  field.add(progModel, ghostModel);
 
   // Build the drawn robot from instances {id, part, mesh, m}. The old robot stays on screen
   // until every mesh is loaded.
@@ -150,7 +160,12 @@ function setup() {
   let showDrive = storeGet(key("drive-path"), true) !== false;
   pathBtn.setAttribute("aria-pressed", String(showDrive));
   pathBtn.hidden = true;
-  viewButtons.append(followBtn, pathBtn);
+  const windowBtn = document.createElement("button");
+  windowBtn.setAttribute("role", "menuitem");
+  windowBtn.textContent = "Field in its own window";
+  windowBtn.title = "Open the field in a second window, for a second screen or a projector";
+  windowBtn.hidden = true;
+  viewButtons.append(followBtn, pathBtn, windowBtn);
   followBtn.onclick = () => {
     follow = !follow;
     followBtn.setAttribute("aria-pressed", String(follow));
@@ -161,6 +176,7 @@ function setup() {
     pathBtn.setAttribute("aria-pressed", String(showDrive));
     drawPreview();
     updatePath();
+    drawGhostPath();
     showPlacement();
     requestPreview();
   };
@@ -220,7 +236,7 @@ function setup() {
     }
     if (active && !was) {
       field.visible = true;
-      followBtn.hidden = pathBtn.hidden = false;
+      followBtn.hidden = pathBtn.hidden = windowBtn.hidden = false;
       renderContext();
       layoutEditors();
       if (savedCams.program) setCam(savedCams.program);
@@ -233,7 +249,7 @@ function setup() {
       requestPreview();
     } else if (!active && was) {
       field.visible = false;
-      followBtn.hidden = pathBtn.hidden = true;
+      followBtn.hidden = pathBtn.hidden = windowBtn.hidden = true;
       if (moving) setMoving(false);
     }
     hideBuildModel();
@@ -627,6 +643,7 @@ function setup() {
       case "project":
         send({ type: "programs_list" });
         send({ type: "positions_list" });
+        send({ type: "runs_list" });
         // A tab restored at page load asked before the socket was open, so ask again.
         send({ type: "start_get", robot: active || onField, have: progKey });
         break;
@@ -736,10 +753,28 @@ function setup() {
         runDone(msg);
         break;
       case "run_saved":
-        setFieldMsg(`Saved in runs/${msg.folder}`, true);
+        setFieldMsg(`Saved the run ${msg.name || ""}`.trim(), true);
         break;
       case "runs":
-        renderRuns(msg.saved);
+        savedRuns = msg.saved || [];
+        recentRuns = msg.recent || [];
+        renderRuns();
+        showCompareLast();
+        break;
+      case "run_kept":
+        if (run && run.id === msg.run) run.key = msg.key;
+        showCompareLast();
+        break;
+      case "run_compare":
+        showCompare(msg);
+        break;
+      case "view_windows":
+        // A new field window shrinks the field here to a small view.
+        if (msg.count && !viewWindows) awayMode = "small";
+        viewWindows = msg.count || 0;
+        if (!viewWindows) awayMode = "normal";
+        showAway();
+        sendClock(true);
         break;
     }
   });
@@ -1415,9 +1450,9 @@ function setup() {
   // The words under the path: what the orange line is, or after a run, both lines.
   function showPathNote() {
     const note = $("path-note");
-    const d = previewData;
+    const d = previewData || {};
     note.innerHTML = "";
-    note.hidden = !(showDrive && d && active);
+    note.hidden = !(showDrive && (previewData || compare) && active);
     if (note.hidden) return;
     const add = (cls, text) => {
       const span = document.createElement("span");
@@ -1429,6 +1464,12 @@ function setup() {
       span.append(text);
       note.append(span);
     };
+    if (compare) {
+      // Two runs: the one on screen in blue, the older one in purple.
+      add("real", compare.newer && compare.newer.name ? compare.newer.name : "This run");
+      add("ghost", `${compare.name} (faded robot)`);
+      return;
+    }
     if (d.none) return add(null, d.none);
     const after = !!(run && run.done && !run.replay && realGroup.children.length);
     if (after) {
@@ -1445,11 +1486,13 @@ function setup() {
   // field has focus, so they never reach the block or Python editor.
   canvas.tabIndex = 0;
   let nudgeOut = false, nudgeNext = null, refusedText = "";
+  // One move is on its way to the server and at most one waits. A held arrow key repeats
+  // faster than the server answers, and the presses past that are dropped, so the robot
+  // stops when the key is let go.
   function nudge(n) {
     position = null;
     if (nudgeOut) {
-      const q = nudgeNext || { dx: 0, dy: 0, turn: 0 };
-      nudgeNext = { dx: q.dx + n.dx, dy: q.dy + n.dy, turn: q.turn + n.turn };
+      if (!nudgeNext) nudgeNext = n;
       return;
     }
     nudgeOut = true;
@@ -1557,20 +1600,59 @@ function setup() {
   };
   $("run-back-match").onclick = () => S.showTab("match");
 
-  function renderRuns(rows) {
+  // The Runs tab: the last runs the app kept and the saved runs, each by its plain name ("M03
+  // push frame, 7:04 PM, score 20"), with Replay and a box to check two for a compare.
+  const picked = new Set();
+  function renderRuns() {
     const el = $("runs-list");
     el.innerHTML = "";
-    if (!rows.length) {
-      el.innerHTML = `<p class="muted">No saved runs yet.</p>`;
-      return;
-    }
-    for (const r of rows) {
-      const b = document.createElement("button");
-      b.textContent = `Replay ${r.folder}`;
-      b.onclick = () => send({ type: "run_replay", folder: r.folder });
-      el.appendChild(b);
-    }
+    const keys = new Set([...recentRuns, ...savedRuns].map((r) => r.key));
+    for (const k of [...picked]) if (!keys.has(k)) picked.delete(k);
+    const section = (title, rows, empty) => {
+      const h = document.createElement("h2");
+      h.className = "runs-head";
+      h.textContent = title;
+      el.appendChild(h);
+      if (!rows.length) {
+        const p = document.createElement("p");
+        p.className = "muted";
+        p.textContent = empty;
+        el.appendChild(p);
+      }
+      for (const r of rows) {
+        const row = document.createElement("div");
+        row.className = "run-row";
+        const label = document.createElement("label");
+        label.className = "check";
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = picked.has(r.key);
+        box.onchange = () => {
+          if (box.checked) {
+            // Two at a time: checking a third unchecks the first one checked.
+            if (picked.size >= 2) picked.delete([...picked][0]);
+            picked.add(r.key);
+          } else picked.delete(r.key);
+          renderRuns();
+        };
+        label.append(box, document.createTextNode(" " + r.name + (run && run.key === r.key ? " (on screen)" : "")));
+        const b = document.createElement("button");
+        b.textContent = "Replay";
+        b.title = `Replay ${r.name}`;
+        b.onclick = () => send({ type: "run_replay", folder: r.key });
+        row.append(label, b);
+        el.appendChild(row);
+      }
+    };
+    section("Last runs", recentRuns, "No runs yet.");
+    section("Saved runs", savedRuns, "No saved runs yet.");
+    $("runs-compare").disabled = picked.size !== 2;
   }
+  $("runs-compare").onclick = () => {
+    if (picked.size !== 2) return;
+    const [a, b] = [...picked];
+    send({ type: "run_compare", a, b, shown: run && run.key ? run.key : null });
+  };
 
   function updateButtons() {
     const live = run && !run.done;
@@ -1628,6 +1710,12 @@ function setup() {
   }
   function resetRun() {
     run = null;
+    clearCompare(false);
+    showWentWrong([]);
+    $("score-fold").hidden = true;
+    $("score-panel").classList.remove("folded");
+    $("score-compare-last").hidden = true;
+    sendClock(true);
     $("run-back-match").hidden = true;
     endRunUi();
     showProgramRobot();
@@ -1692,8 +1780,11 @@ function setup() {
     play.playing = false;
     play.paused = false;
     play.waiting = true;
+    play.hold = false;
     lastShown = -1;
     stepping = false;
+    clearCompare(false);
+    showWentWrong([]);
     $("output").innerHTML = "";
     if ($("score-events")) {
       $("score-events").innerHTML = "";
@@ -1714,6 +1805,7 @@ function setup() {
     if (!run || run.id !== msg.run) beginRun(msg.run);
     run.started = true;
     run.replay = msg.replay || null;
+    run.key = msg.key || null; // a replay of a run in the Runs list
     if (!msg.replay && replayBlocks) {
       // A new run uses the student's own program, so the editor shows it again.
       replayBlocks = false;
@@ -1791,9 +1883,17 @@ function setup() {
       play.t = last;
     }
     run.wallPerSim = msg.t ? msg.wall / msg.t : 0;
+    // Every event of the run, repeats grouped ("Hit M01 Drone Survey 14 times, 1.3 to 6.4 s").
+    if (msg.events) {
+      run.grouped = msg.events;
+      groupedOutput(msg.events);
+    }
     showScore(msg.score);
     if (run.match && !(msg.score && msg.score.list)) showLaunchScore(run.match);
+    showWentWrong(msg.went_wrong || []);
     lastDoneRun = run;
+    foldScore(true);
+    showCompareLast();
     S.simState("ready");
     showState();
     updateButtons();
@@ -1861,6 +1961,7 @@ function setup() {
     if (i === lastShown && !force) return;
     lastShown = i;
     applyPoses(fr);
+    showGhost();
     if (follow) {
       const c = robotCenter(fr);
       const d = c.clone().sub(view.controls.target);
@@ -1883,8 +1984,287 @@ function setup() {
       ul.className = "score-missions score-events";
       $("score-panel").insertBefore(ul, $("score-conditions"));
     }
-    const lines = (run?.events || []).filter(([t]) => t <= play.t + 1e-9).map(([, text]) => text);
-    S.eventList(ul, lines, 2);
+    // After the run, the grouped list in the order the events first happened.
+    const src = run?.grouped || run?.events || [];
+    const lines = src.filter(([t]) => t <= play.t + 1e-9).map(([, text]) => text);
+    if (!run?.grouped) return S.eventList(ul, lines, 2);
+    eventsInOrder(ul, lines, 2);
+  }
+  // S.eventList without its sort by the line's last time, which would put "Hit M01 Drone
+  // Survey 14 times, 1.3 to 6.4 s" at 6.4 s.
+  function eventsInOrder(ul, lines, first) {
+    const open = ul.dataset.open === "1";
+    const k = `g:${lines.length}:${open}`;
+    if (ul.dataset.key === k) return;
+    ul.dataset.key = k;
+    ul.innerHTML = "";
+    const shown = open || lines.length <= first + 1 ? lines : lines.slice(0, first);
+    for (const text of shown) {
+      const li = document.createElement("li");
+      li.textContent = text;
+      ul.appendChild(li);
+    }
+    if (lines.length > first + 1) {
+      const li = document.createElement("li");
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "event-more";
+      b.textContent = open ? "Show fewer" : `${lines.length - shown.length} more`;
+      b.setAttribute("aria-expanded", String(open));
+      b.onclick = () => {
+        ul.dataset.open = open ? "" : "1";
+        eventsInOrder(ul, lines, first);
+      };
+      li.appendChild(b);
+      ul.appendChild(li);
+    }
+  }
+
+  // --- What went wrong -------------------------------------------------------------------
+  // After a run that missed its missions or ended badly, the server names one or two causes
+  // ("The robot got stuck on M03 Flip the Rock at 1.5 s, during the block 'move forward for
+  // 42 cm'."). Clicking one jumps the timeline to that moment and shows the running block.
+
+  function showWentWrong(causes) {
+    const box = $("score-wrong");
+    box.innerHTML = "";
+    if (run) run.wentWrong = causes;
+    box.hidden = !causes.length;
+    if (!causes.length) return;
+    const head = document.createElement("div");
+    head.className = "wrong-head";
+    head.textContent = "What went wrong";
+    box.appendChild(head);
+    for (const c of causes) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "wrong-line";
+      b.textContent = c.text;
+      b.title = `Go to ${c.t.toFixed(1)} s in the run`;
+      b.onclick = () => jumpTo(c.t);
+      box.appendChild(b);
+    }
+  }
+  function jumpTo(t) {
+    if (!run || !run.frames.length) return;
+    const last = run.frames.at(-1).t;
+    play.t = Math.min(last, Math.max(0, t));
+    play.hold = true;
+    showFrame(true);
+    updateTimeline();
+    showState();
+    sendClock(true);
+    // The block running at that moment, in the editor.
+    const fr = currentFrame();
+    if (fr && fr.blocks && fr.blocks.length && ws && !replayBlocks) {
+      ws.highlightBlock(null);
+      for (const id of fr.blocks) ws.highlightBlock(id, true);
+      ws.centerOnBlock(fr.blocks[fr.blocks.length - 1]);
+    } else if (fr && fr.blocks && fr.blocks.length && wsView && replayBlocks) {
+      wsView.centerOnBlock(fr.blocks[fr.blocks.length - 1]);
+    } else if (fr && fr.line && cm && prog?.kind === "python") {
+      if (runLineMark !== null) cm.removeLineClass(runLineMark, "background", "cm-runline");
+      runLineMark = fr.line - 1;
+      cm.addLineClass(runLineMark, "background", "cm-runline");
+      cm.scrollIntoView({ line: runLineMark, ch: 0 }, 80);
+    }
+  }
+
+  // On a short field (under 600 px, such as 1093x520) the score box after a run folds to one
+  // line, "Score 20. What went wrong: stuck on M03 at 1.5 s", so it doesn't cover the paths.
+  // Clicking the line opens the box and closes it again.
+  function foldScore(auto) {
+    const panel = $("score-panel");
+    const btn = $("score-fold");
+    const causes = (run && run.wentWrong) || [];
+    const total = $("score-total").hidden ? "" : $("score-total").textContent;
+    const parts = [];
+    if (total) parts.push(`${total}.`);
+    if (causes.length) parts.push(`What went wrong: ${causes[0].short}`);
+    const text = parts.join(" ");
+    const short = $("program-view").clientHeight < 600;
+    btn.hidden = !(run && run.done && text && short);
+    btn.textContent = text;
+    if (btn.hidden) {
+      panel.classList.remove("folded");
+      return;
+    }
+    if (auto) panel.classList.add("folded");
+    btn.setAttribute("aria-expanded", String(!panel.classList.contains("folded")));
+  }
+  $("score-fold").onclick = () => {
+    $("score-panel").classList.toggle("folded");
+    foldScore(false);
+  };
+
+  // --- Compare two runs ------------------------------------------------------------------
+  // The older run's robot shows faded on the field and its path in purple, beside the run on
+  // screen in blue. Both play on the same timeline. "What changed" lists the program, start,
+  // attachment, random changes and score differences from the older run to the newer one.
+
+  const GHOST_COLOR = 0x7b5cd6;
+  let ghostObjects = new Map();
+  async function showCompare(msg) {
+    clearCompare(false);
+    const o = msg.older;
+    const c = (compare = { key: o.key, name: o.name, newer: msg.newer, frames: o.frames, changes: msg.changes });
+    c.groupOf = new Map(o.instances.map((i) => [i.id, i.group]));
+    c.base = new Map(o.instances.map((i) => [i.id, new THREE.Matrix4().fromArray(i.m)]));
+    const keys = [...new Set(o.instances.map((i) => i.mesh))];
+    const loaded = new Map();
+    await Promise.all(keys.map(async (k) => loaded.set(k, await view.template(k))));
+    if (compare !== c) return;
+    ghostModel.clear();
+    ghostObjects = new Map();
+    for (const inst of o.instances) {
+      const obj = loaded.get(inst.mesh).clone();
+      obj.traverse((m) => {
+        if (!m.isMesh) return;
+        m.material = m.material.clone();
+        m.material.transparent = true;
+        m.material.opacity = 0.3;
+        m.material.depthWrite = false;
+      });
+      obj.matrixAutoUpdate = false;
+      obj.matrix.fromArray(inst.m);
+      ghostModel.add(obj);
+      ghostObjects.set(inst.id, obj);
+    }
+    drawGhostPath();
+    // The legend: which path and robot is which run.
+    const head = $("compare-head");
+    head.innerHTML = "";
+    for (const [cls, text] of [["real", msg.newer.name], ["ghost", `${o.name}, faded robot`]]) {
+      const row = document.createElement("div");
+      const sw = document.createElement("span");
+      sw.className = `swatch ${cls}`;
+      row.append(sw, text);
+      head.appendChild(row);
+    }
+    const ul = $("compare-changes");
+    ul.innerHTML = "";
+    for (const line of msg.changes) {
+      const li = document.createElement("li");
+      li.textContent = line;
+      ul.appendChild(li);
+    }
+    $("score-compare").hidden = false;
+    $("score-compare-last").hidden = true;
+    $("score-panel").classList.remove("folded");
+    showGhost();
+    showPathNote();
+    sendClock(true);
+  }
+  function clearCompare(tell) {
+    const had = !!compare;
+    compare = null;
+    ghostModel.clear();
+    ghostObjects = new Map();
+    clearGroup(ghostGroup);
+    $("score-compare").hidden = true;
+    if (had) showPathNote();
+    if (had && tell) sendClock(true);
+  }
+  function drawGhostPath() {
+    clearGroup(ghostGroup);
+    ghostGroup.visible = showDrive;
+    if (!compare || !ref) return;
+    const m = new THREE.Matrix4(), p0 = new THREE.Vector3();
+    const pts = [];
+    for (const f of compare.frames) {
+      m.fromArray(f.g[0]);
+      p0.set(ref.point[0] / 1000, 0, -ref.point[1] / 1000).applyMatrix4(m);
+      pts.push([p0.x * 1000, -p0.z * 1000]);
+    }
+    const r = ribbon(pts, 5, GHOST_COLOR, 0.9, 0.0023);
+    if (r) ghostGroup.add(r, arrows(pts, GHOST_COLOR, 0.0025));
+  }
+  function showGhost() {
+    if (!compare || !compare.frames.length || !ghostObjects.size) return;
+    const f = compare.frames;
+    let k = 0;
+    while (k + 1 < f.length && f[k + 1].t <= play.t + 1e-9) k++;
+    const g = f[k].g.map((a) => tmp.clone().fromArray(a));
+    for (const [id, o] of ghostObjects) {
+      const gi = compare.groupOf.get(id);
+      const b = compare.base.get(id);
+      if (gi === undefined || !b || !g[gi]) continue;
+      o.matrix.multiplyMatrices(g[gi], b);
+    }
+  }
+  $("compare-play").onclick = () => {
+    if (!run || !run.done) return;
+    play.t = 0;
+    play.hold = false;
+    play.paused = false;
+    play.wall = performance.now();
+    lastShown = -1;
+    sendClock(true);
+  };
+  $("compare-stop").onclick = () => {
+    clearCompare(true);
+    showCompareLast();
+  };
+  // "Compare with last run": the run on screen against the run kept before it.
+  function lastPair() {
+    if (!run || !run.done || !run.key || compare) return null;
+    const i = recentRuns.findIndex((r) => r.key === run.key);
+    if (i < 0 || i + 1 >= recentRuns.length) return null;
+    return [run.key, recentRuns[i + 1].key];
+  }
+  function showCompareLast() {
+    $("score-compare-last").hidden = !lastPair();
+  }
+  $("score-compare-last").onclick = () => {
+    const p = lastPair();
+    if (p) send({ type: "run_compare", a: p[0], b: p[1], shown: run.key });
+  };
+
+  // --- the field in its own window -------------------------------------------------------
+  // "Field in its own window" opens /field-window, which joins this project's session as a
+  // viewer (it never takes the project). The server sends it the robot, the start, the paths
+  // and the run; this window sends its playback clock, so both show the same moment. While a
+  // field window is open, the field here shrinks to a small view or hides, so the blocks get
+  // the room; closing the field window brings it back.
+
+  function openFieldWindow() {
+    $("view-list").hidden = true;
+    const w = window.open(`/field-window?p=${encodeURIComponent(token)}`, `robotbench-field-${token}`, "popup,width=1280,height=720");
+    if (!w) setFieldMsg("The browser blocked the new window. Allow pop-ups for this page, then try again.");
+    else w.focus();
+  }
+  windowBtn.onclick = openFieldWindow;
+  $("pg-field-window").onclick = openFieldWindow;
+  function showAway() {
+    const away = viewWindows > 0 && awayMode !== "normal";
+    area.classList.toggle("field-away", away);
+    area.classList.toggle("field-hidden", viewWindows > 0 && awayMode === "hidden");
+    $("pg-away").hidden = !(viewWindows > 0);
+    $("pg-away-text").textContent = awayMode === "hidden" ? "The field is in its own window." : "The field is also in its own window.";
+    $("pg-away-hide").hidden = awayMode === "hidden";
+    $("pg-away-show").hidden = awayMode === "normal";
+    layoutEditors();
+    view.resize();
+  }
+  $("pg-away-hide").onclick = () => {
+    awayMode = "hidden";
+    showAway();
+  };
+  $("pg-away-show").onclick = () => {
+    awayMode = "normal";
+    showAway();
+  };
+  // The playback clock for field windows: the run on screen, the time and whether it plays.
+  let clockSentAt = 0;
+  function sendClock(force) {
+    if (!viewWindows) return;
+    const now = performance.now();
+    if (!force && now - clockSentAt < 250) return;
+    clockSentAt = now;
+    const last = run && run.frames.length ? run.frames.at(-1).t : 0;
+    const moving = !!(run && run.started && !play.paused && !play.hold && !scrubbing && play.speed > 0 &&
+      (run.done ? play.t < last - 1e-6 : !play.waiting));
+    send({ type: "view_clock", run: run ? run.id : null, t: play.t, playing: moving, speed: play.speed || 1, compare: !!compare });
   }
 
   function showRunning(fr) {
@@ -1938,13 +2318,14 @@ function setup() {
         play.t = Math.min(last, play.t + dt * play.speed);
         if (play.t >= last - 1e-9 && !run.throttled) play.waiting = true;
       }
-    } else if (run.done && !play.paused && play.t < last && !scrubbing) {
+    } else if (run.done && !play.paused && !play.hold && play.t < last && !scrubbing) {
       play.t = play.speed === 0 ? last : Math.min(last, play.t + dt * play.speed);
     }
     if (!run.done && now - play.sentAt > 200) {
       play.sentAt = now;
       send({ type: "run_played", run: run.id, t: play.t });
     }
+    sendClock(false);
     showFrame();
     showState();
     updateTimeline();
@@ -1996,8 +2377,12 @@ function setup() {
     const last = run.frames.at(-1)?.t || 0;
     play.t = Math.min(last, +$("tl-range").value);
     showFrame();
+    sendClock(false);
   });
-  $("tl-range").addEventListener("change", () => (scrubbing = false));
+  $("tl-range").addEventListener("change", () => {
+    scrubbing = false;
+    sendClock(true);
+  });
 
   // Where the robot drove: the point between its wheels in each frame, in blue.
   function updatePath() {
@@ -2120,15 +2505,19 @@ function setup() {
     b.onpointerup = b.onpointerleave = () => press(false);
   });
 
-  function addOutput(t, text, kind, line) {
+  // Event lines from the field ("Hit M01 Drone Survey at 1.3 s") show their first time in the
+  // time column. At the end of a run they're replaced by the grouped list, in time order
+  // with the program's own lines: "Hit M01 Drone Survey 14 times, 1.3 to 6.4 s".
+  function addOutput(t, text, kind, line, at) {
     const el = $("output");
     const row = document.createElement("div");
     row.className = "out " + (kind || "print");
-    const when = kind === "app" ? /^(.*) (?:at|from) ([\d.]+) s$/.exec(String(text)) : null;
+    const when = kind === "app" || kind === "event" ? /^(.*) (?:at|from) ([\d.]+) s$/.exec(String(text)) : null;
     if (when) {
       text = when[1];
       t = +when[2];
     }
+    row.dataset.t = String(t);
     const time = document.createElement("span");
     time.className = "out-t";
     time.textContent = `${Number(t).toFixed(when ? 1 : 2)} s`;
@@ -2152,9 +2541,18 @@ function setup() {
       } else body.appendChild(document.createTextNode(part));
     }
     row.append(time, body);
-    el.appendChild(row);
+    if (at) el.insertBefore(row, at);
+    else el.appendChild(row);
     el.scrollTop = el.scrollHeight;
     void line;
+  }
+  function groupedOutput(lines) {
+    const el = $("output");
+    for (const r of [...el.querySelectorAll(".out.event")]) r.remove();
+    for (const [t, text] of lines) {
+      const at = [...el.children].find((r) => +r.dataset.t > t + 1e-9) || null;
+      addOutput(t, text, "event", null, at);
+    }
   }
 
   // --- plots ------------------------------------------------------------------------------

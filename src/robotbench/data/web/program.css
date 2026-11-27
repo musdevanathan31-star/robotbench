@@ -186,6 +186,82 @@ button.linkish { display: block; min-height: 24px; padding: 0; border: 0; backgr
 button.linkish[hidden] { display: none; }
 .pg-head button, .runbar button { white-space: nowrap; }
 
+/* What went wrong: one or two causes at the top of the score box after a run. Each is a
+   button that jumps the timeline to that moment. */
+.score-wrong { margin: 2px 0 4px; padding: 2px 0 4px; border-bottom: 1px solid var(--line); }
+.score-wrong[hidden] { display: none; }
+.wrong-head { font-weight: 600; color: var(--fail); }
+button.wrong-line { display: block; width: 100%; min-height: 24px; margin: 2px 0; padding: 2px 4px;
+  border: 0; border-radius: 4px; background: #fdf3f2; color: var(--text); font-size: 13px;
+  text-align: left; white-space: normal; cursor: pointer; }
+button.wrong-line:hover { text-decoration: underline; }
+/* Folded on a short field: one line, "Score 20. What went wrong: stuck on M03 at 1.5 s". */
+button.score-fold { display: block; width: 100%; min-height: 24px; padding: 0; border: 0;
+  background: none; font-size: 13px; font-weight: 600; text-align: left; white-space: normal;
+  cursor: pointer; }
+button.score-fold::before { content: "\25BE  "; color: var(--muted); }
+.score.folded button.score-fold::before { content: "\25B8  "; }
+button.score-fold[hidden] { display: none; }
+.score.folded > :not(#score-fold) { display: none !important; }
+/* Compare two runs: the legend, What changed, Play both and Stop comparing. */
+.score-compare { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+.score-compare[hidden] { display: none; }
+.compare-head div { display: flex; align-items: center; gap: 4px; }
+.compare-sub { font-weight: 600; margin-top: 4px; }
+.score-compare .place-group { margin-top: 4px; white-space: normal; flex-wrap: wrap; }
+.score-compare button { min-height: 28px; padding: 2px 8px; }
+.swatch { display: inline-block; width: 18px; height: 4px; border-radius: 2px; flex-shrink: 0;
+  vertical-align: middle; margin-right: 4px; }
+.swatch.real { background: #1d5fbf; }
+.swatch.preview { background: #d9480f; }
+.swatch.ghost { background: #7b5cd6; }
+.path-note .swatch.ghost { background: #7b5cd6; }
+/* The Runs tab. */
+.runs-head { font-size: 14px; margin: 10px 0 2px; }
+.run-row { display: flex; align-items: center; gap: 6px; }
+.run-row label.check { flex: 1; min-width: 0; font-size: 13px; }
+.run-row button { flex-shrink: 0; min-height: 28px; padding: 2px 8px; }
+#runs-compare { margin-top: 4px; }
+
+/* The field in its own window: the button by the field, and this window's field shrunk to a
+   small view (or hidden) so the blocks get the room. */
+.pg-field-window { position: absolute; top: 8px; right: 84px; z-index: 6; min-height: 30px;
+  padding: 0 8px; font-size: 16px; line-height: 1; background: rgba(255, 255, 255, .92); }
+.pg-away { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 5;
+  display: flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 6px;
+  background: var(--sel-bg); color: var(--sel-text); border: 1px solid var(--primary);
+  font-size: 13px; white-space: nowrap; }
+.pg-away[hidden], .pg-away [hidden] { display: none; }
+.pg-away button { min-height: 26px; padding: 0 8px; }
+.program.field-away { grid-template-columns: minmax(340px, 1fr) 6px minmax(400px, 34vw); }
+.program.field-away .hubpanel { position: absolute; top: 0; right: 0; bottom: 0; z-index: 6;
+  box-shadow: -4px 0 12px rgba(0, 0, 0, .12); }
+.program.field-away .pg-stage { position: relative; }
+.program.field-away .pg-away { top: auto; bottom: 40px; }
+.program.field-hidden .field > :not(.pg-away) { visibility: hidden; }
+.program.field-hidden .pg-away { top: 50%; bottom: auto; transform: translate(-50%, -50%);
+  white-space: normal; flex-direction: column; text-align: center; padding: 12px 16px; }
+
+/* The field window's own page (field-window.html). */
+body.fieldwin { background: var(--bg); }
+.fw { position: fixed; inset: 0; overflow: hidden; }
+.fw > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fw .fw-score { font-size: 16px; max-width: min(420px, 40%); max-height: 60%; }
+.fw .fw-score .score-total { font-size: 26px; }
+.fw .score-missions li { margin: 1px 0; }
+button.fw-wrong { display: block; width: 100%; padding: 2px 4px; border: 0; border-radius: 4px;
+  background: #fdf3f2; font-size: 15px; text-align: left; white-space: normal; }
+button.fw-wrong[hidden], .fw-compare[hidden] { display: none; }
+.fw-compare-head { font-weight: 600; margin-top: 6px; }
+.fw-buttons { position: absolute; top: 8px; right: 8px; z-index: 3; display: flex; gap: 4px; }
+.fw-buttons button { background: rgba(255, 255, 255, .92); }
+.fw-buttons button[aria-pressed="true"] { background: var(--sel-bg); border-color: var(--primary); }
+.fw-foot { position: absolute; left: 8px; bottom: 8px; z-index: 3; display: flex; gap: 12px;
+  align-items: center; padding: 2px 8px; border-radius: 6px; background: rgba(255, 255, 255, .88); }
+.fw-foot:has(.fw-time:empty):has(.fw-legend:empty) { display: none; }
+.fw-time { font-size: 18px; font-weight: 600; min-width: 0; }
+.fw-legend { margin: 0; font-size: 14px; }
+
 /* On narrow screens Details lies over the field instead of shrinking it. */
 @media (max-width: 1200px) {
   .place-hint { font-size: 12px; }
