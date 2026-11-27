@@ -84,6 +84,9 @@ def run(
         studio = Studio()
     if project_dir is not None and projects.is_project(project_dir):
         url_path = f"/?p={studio.add_root(project_dir)}"
+        if not server:
+            # In server mode the page at / lists every project in the folder.
+            studio.start_token = studio.add_root(project_dir)
         studio.prewarm(project_dir)
     elif project_dir is not None and not server:
         print(f"{project_dir} isn't a project, so the start screen opens.")

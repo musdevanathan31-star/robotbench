@@ -360,7 +360,9 @@ def route_seconds(route: list[dict]) -> float:
 # The starter plan: launches from the left launch area whose attachments mount without the
 # lift arm's pins pushed in (docs/build/fieldruns.md), so each one places on the robot.
 STARTER_NAME = "Three launches, left side"
-STARTER = (("m01", "push bar"), ("m03", "push frame"), ("m09", "ramps"))
+# M01 goes last: its handout route ends partly in the right home, and a robot partly in a
+# home section relaunches from that section, so a launch after it couldn't use the left side.
+STARTER = (("m03", "push frame"), ("m09", "ramps"), ("m01", "push bar"))
 
 
 def starter_plan(missions: dict, positions: list[dict], docks: dict | None = None) -> MatchPlan:

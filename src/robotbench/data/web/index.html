@@ -273,6 +273,7 @@
             <div class="score" id="score-panel">
               <div id="score-total" class="score-total" hidden></div>
               <ul id="score-missions" class="score-missions"></ul>
+              <button id="score-why" class="linkish" type="button" aria-expanded="false" aria-controls="score-missions" hidden>Show why</button>
               <div id="score-none">This project has no FLL field, so there's no score.</div>
               <p id="first-steps" class="first-steps" hidden>Pick a start and press Run. Click Build to change the attachment, or Move robot to move the robot. <button type="button" class="linkish" data-help>Show me the steps</button></p>
               <button id="score-conditions" class="linkish" type="button" title="Choose random changes, such as gear play and tire slip">No random changes</button>
@@ -285,7 +286,7 @@
               <div class="place-row">
                 <span id="place-text" class="place-text"></span>
                 <span class="spacer"></span>
-                <button id="place-move" aria-pressed="false" title="Drag the robot on the mat, or type how far it is from the wall and the line">Move robot</button>
+                <button id="place-move" aria-pressed="false" title="Drag the robot on the mat, use the arrow keys, or type how far it is from the wall and the line. Clicking the robot does this too.">Move robot</button>
               </div>
               <div id="place-edit" class="place-edit" hidden>
                 <span class="place-group" id="place-wall-group">
@@ -312,7 +313,8 @@
                   <button id="place-done" class="primary">Done</button>
                 </span>
               </div>
-              <p id="place-hint" class="place-hint muted" hidden>Drag the robot to move it. Drag the round handle to turn it.</p>
+              <p id="place-hint" class="place-hint muted" hidden>Drag the robot, or press the arrows to move it 1 cm (Shift: 5 cm). Q and E turn it 1&deg; (Shift: 15&deg;). Enter saves the spot. Esc is Done.</p>
+              <p id="path-note" class="path-note" hidden></p>
               <p id="place-outside" class="place-warn" role="alert" hidden></p>
               <form id="place-save-form" class="place-save" hidden>
                 <label>Name <input id="ps-name" required maxlength="80"></label>
