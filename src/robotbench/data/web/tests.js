@@ -105,6 +105,24 @@ function setup() {
     $("tf-about").textContent = pos ? [pos.about, pos.place].filter(Boolean).join(". ") : "";
     $("tf-warn").textContent = (pos && pos.warning) || "";
     $("tf-warn").hidden = !(pos && pos.warning);
+    // The program: the start position's, or any program in the project, such as the
+    // driving examples.
+    const pg = $("tf-program");
+    pg.innerHTML = "";
+    const programs = info?.programs || [];
+    if (form.program && !programs.some((p) => p.name === form.program)) pg.append(el("option", { value: form.program, text: programLabel(form.program) }));
+    for (const p of programs) pg.append(el("option", { value: p.name, text: p.label }));
+    pg.value = form.program || "";
+    const cmp = form.compare || [];
+    $("tf-compare").hidden = !cmp.length;
+    $("tf-compare").textContent = cmp.length
+      ? [{ name: form.program_name || programLabel(form.program), program: form.program }, ...cmp].map((c) => `${c.name} uses ${programLabel(c.program)}.`).join(" ") + " Both get the same random changes in each run."
+      : "";
+    // A test without a mission check shows its checks in words.
+    const scored = !!form.mission;
+    $("tf-check").hidden = !scored;
+    $("tf-checks").hidden = scored;
+    $("tf-checks").textContent = scored ? "" : (form.checks || []).join(". ") + ((form.checks || []).length ? "." : "");
     const ms = $("tf-mission");
     ms.innerHTML = "";
     for (const m of info?.missions || []) ms.append(el("option", { value: m.id, text: m.name }));
@@ -113,7 +131,13 @@ function setup() {
     if (focus !== "tf-runs") $("tf-runs").value = form.runs ?? 10;
     $("tf-rc").textContent = `Random changes: ${rcSummary(form)}`;
     const busy = !!running;
-    for (const id of ["tf-title", "tf-position", "tf-mission", "tf-points", "tf-runs", "tf-rc", "tf-delete"]) $(id).disabled = busy;
+    for (const id of ["tf-title", "tf-position", "tf-program", "tf-mission", "tf-points", "tf-runs", "tf-rc", "tf-delete"]) $(id).disabled = busy;
+  }
+
+  function programLabel(name) {
+    const p = (info?.programs || []).find((x) => x.name === name);
+    if (p) return p.label;
+    return String(name || "").replace(/\.(llsp3|py)$/i, "").replace(/[-_]/g, " ");
   }
 
   function formNow() {
@@ -145,9 +169,12 @@ function setup() {
     const mission = /^\s*(M\d+)/i.exec(name)?.[1]?.toUpperCase();
     const fields = { position: name };
     if (mission && (info?.missions || []).some((m) => m.id === mission)) fields.mission = mission;
+    const pos = (info?.positions || []).find((p) => p.name === name);
+    if (pos && pos.program) fields.program = pos.program;
     changed(fields);
     renderForm();
   };
+  $("tf-program").onchange = () => changed({ program: $("tf-program").value });
   $("tf-mission").onchange = () => changed({ mission: $("tf-mission").value });
   $("tf-points").onchange = () => changed({ at_least: Math.max(0, Number($("tf-points").value) || 0) });
   $("tf-runs").onchange = () => changed({ runs: Math.max(0, Math.min(500, parseInt($("tf-runs").value, 10) || 0)) });
@@ -263,8 +290,13 @@ function setup() {
     b.hidden = !!running;
     $("test-stop").hidden = !running;
     const find = $("test-find");
-    find.disabled = !f || !!f.error || !!running || !report;
-    find.title = report ? "Runs the test 5 times with each random change on its own, set to A lot" : "Run the test once first";
+    const perfectFailed = !!report?.perfect && !report.perfect.passed;
+    find.disabled = !f || !!f.error || !!running || !report || perfectFailed;
+    find.title = !report
+      ? "Run the test once first"
+      : perfectFailed
+      ? "Your program fails the perfect run, so random changes can't tell you anything yet. Fix the program, then run the test again."
+      : "Runs the test 5 times with each random change on its own, set to A lot";
   }
 
   $("test-run").onclick = () => {
@@ -304,8 +336,12 @@ function setup() {
   function status() {
     if (!running) return;
     const s = Math.round((performance.now() - running.t0) / 1000);
+    const sides = 1 + (fileOf()?.form?.compare || []).length;
+    const each = running.total / sides - 1;
     const what = running.find
-      ? `Trying each random change on its own, ${running.total} runs.`
+      ? `The perfect run, then each random change on its own, ${running.total} runs.`
+      : sides > 1
+      ? `${sides} programs, each with the perfect run and ${plural(each, "random run", "random runs")}.`
       : `The perfect run and ${plural(running.total - 1, "random run", "random runs")}.`;
     let text = `${what} ${running.done} finished, ${s} s so far`;
     if (running.done > 0 && running.done < running.total) text += `, ${about((s / running.done) * (running.total - running.done))} left`;
@@ -339,11 +375,21 @@ function setup() {
     return [report.perfect, ...(report.runs || [])].filter(Boolean);
   }
 
+  // A run of a compared program has a label like "1:random"; its program is
+  // report.compare[0].
+  function sideOf(rec) {
+    const m = /^(\d+):(.*)$/.exec(rec.label || "");
+    if (!m) return { side: null, label: rec.label };
+    return { side: report?.compare?.[Number(m[1]) - 1] || null, label: m[2] };
+  }
+
   function runName(rec) {
-    if (rec.label === "perfect") return "Perfect run";
-    if (rec.label === "random") return `Run ${rec.index}`;
-    const c = (info?.changes || []).find((x) => x.key === rec.label);
-    return `${c ? c.name : rec.label}, run ${rec.index}`;
+    const { side, label } = sideOf(rec);
+    const pre = side ? `${side.name}, ` : "";
+    if (label === "perfect") return `${pre}${side ? "perfect run" : "Perfect run"}`;
+    if (label === "random") return `${pre}${side ? "run" : "Run"} ${rec.index}`;
+    const c = (info?.changes || []).find((x) => x.key === label);
+    return `${c ? c.name : label}, run ${rec.index}`;
   }
 
   function endText(rec) {
@@ -353,9 +399,17 @@ function setup() {
     return `Ended ${cm(e.x_mm)} cm from the left wall and ${cm(e.y_mm)} cm from the bottom wall` + (rec.score != null ? `, score ${rec.score}` : "");
   }
 
+  function offText(rec) {
+    if (rec.off_mm == null) return "";
+    const n = cm(rec.off_mm);
+    return n < 1 ? "Ended less than 1 cm from where the perfect run ended" : `Ended ${n} cm from where the perfect run ended`;
+  }
+
   function renderCells() {
     const box = $("test-cells");
     box.innerHTML = "";
+    // A comparison shows each program's runs in its own box under "Programs side by side".
+    if (report?.compare && !(running && !running.find)) return;
     for (const rec of records()) {
       const state = rec.pending ? "" : rec.passed ? " pass" : " fail";
       const sel = detail && detail.label === rec.label && detail.index === rec.index;
@@ -402,6 +456,8 @@ function setup() {
     d.append(ul);
     const end = endText(rec);
     if (end && !rec.error) d.append(el("p", { class: "muted", text: end + "." }));
+    const off = offText(rec);
+    if (off && !rec.error) d.append(el("p", { class: "muted", text: off + "." }));
     const words = rec.drawn_words || [];
     d.append(el("p", { class: "muted", text: words.length ? "Random changes in this run" : "No random changes in this run." }));
     if (words.length) {
@@ -410,6 +466,7 @@ function setup() {
       d.append(wl);
     }
     renderCells();
+    if (report?.compare) renderSummary();
     renderPlot();
     renderFind();
   }
@@ -418,6 +475,7 @@ function setup() {
     detail = null;
     $("test-detail").hidden = true;
     renderCells();
+    if (report?.compare) renderSummary();
     renderPlot();
     renderFind();
   }
@@ -425,7 +483,7 @@ function setup() {
   function watch(rec) {
     const f = fileOf();
     if (!f) return;
-    const prog = report?.test?.program;
+    const prog = sideOf(rec).side?.program || report?.test?.program;
     S.showTab("program");
     if (prog) send({ type: "program_open", name: prog.split(/[\\/]/).pop() });
     send({ type: "test_replay", name: f.name, label: rec.label, index: rec.index });
@@ -433,7 +491,8 @@ function setup() {
 
   function renderReport() {
     renderCells();
-    const det = detail && records().find((r) => r.label === detail.label && r.index === detail.index);
+    const all = [...records(), ...(report?.compare || []).flatMap((c) => [c.perfect, ...(c.runs || [])]).filter(Boolean)];
+    const det = detail && all.find((r) => r.label === detail.label && r.index === detail.index);
     if (det && !det.pending) showDetail(det);
     else {
       $("test-detail").hidden = true;
@@ -459,26 +518,88 @@ function setup() {
     out.innerHTML = "";
     const s = report?.summary;
     if (!s || (running && !running.find)) return;
-    const grid = el("div", { class: "test-results" });
-    const box = (title, big, line) => el("div", { class: "panel" }, el("h3", { text: title }), el("div", { class: "test-big", text: big }), line ? el("div", { class: "muted", text: line }) : null);
-    if (s.perfect) grid.append(box("Perfect run", s.perfect.text));
-    if (s.random) {
-      const sc = s.random.score;
-      grid.append(box("Random changes", s.random.runs ? s.random.text : "No random runs", sc ? `Score lowest ${sc.lowest}, middle ${sc.middle}, highest ${sc.highest}` : ""));
+    if (report.gate) {
+      // The perfect run failed, so the random runs didn't run.
+      const g = el("div", { class: "panel test-gate", role: "alert" });
+      g.append(el("p", { text: report.gate }));
+      const canWatch = !!info?.field && !running && !!report.perfect;
+      g.append(
+        el("button", {
+          class: "primary",
+          text: "Watch the perfect run",
+          disabled: !canWatch,
+          title: canWatch ? "Plays the perfect run in the Program tab" : "",
+          onclick: () => watch(report.perfect),
+        })
+      );
+      out.append(g);
+      if (!report.compare) return;
     }
-    out.append(grid);
-    const ul = el("ul", { class: "test-checks" });
-    for (const c of s.checks || []) {
-      const n = c.runs;
-      ul.append(el("li", { text: `${c.label}: ${c.passed} of ${plural(n, "run", "runs")}` + (c.skipped ? `, ${c.skipped} not checked` : "") }));
+    if (report.compare) {
+      renderCompare(out);
+      if (report.gate) return;
+    } else {
+      const grid = el("div", { class: "test-results" });
+      const box = (title, big, line) => el("div", { class: "panel" }, el("h3", { text: title }), el("div", { class: "test-big", text: big }), line ? el("div", { class: "muted", text: line }) : null);
+      if (s.perfect) grid.append(box("Perfect run", s.perfect.text));
+      if (s.random) {
+        const sc = s.random.score;
+        grid.append(box("Random changes", s.random.runs ? s.random.text : "No random runs", sc ? `Score lowest ${sc.lowest}, middle ${sc.middle}, highest ${sc.highest}` : ""));
+      }
+      out.append(grid);
+      const ul = el("ul", { class: "test-checks" });
+      for (const c of s.checks || []) {
+        const n = c.runs;
+        ul.append(el("li", { text: `${c.label}: ${c.passed} of ${plural(n, "run", "runs")}` + (c.skipped ? `, ${c.skipped} not checked` : "") }));
+      }
+      out.append(ul);
     }
-    out.append(ul);
     const lines = [];
+    if (report.compare) lines.push(`Each program passes when ${(s.checks || []).map((c) => c.label[0].toLowerCase() + c.label.slice(1)).join(" and ")}.`);
     if (s.advice) lines.push("Passes in the perfect run and fails with random changes. Click Find what breaks it to see which change causes the failures.");
     const waiting = report.waiting_for_physics || [];
     if (waiting.length) lines.push(`${andList(waiting)} ${waiting.length === 1 ? "doesn't" : "don't"} do anything yet.`);
     for (const n of report.notes || []) lines.push(n);
     for (const t of lines) out.append(el("p", { class: "muted", text: t }));
+  }
+
+  // Programs side by side: each program's pass count, and its runs to click and watch.
+  function renderCompare(out) {
+    const sides = [
+      { name: report.program_name, program: report.test?.program, perfect: report.perfect, runs: report.runs || [], gate: report.gate },
+      ...(report.compare || []),
+    ];
+    const box = el("div", { class: "test-compare" });
+    box.append(el("h3", { text: "Programs side by side" }));
+    if (report.side_by_side) box.append(el("p", { class: "test-sbs", text: report.side_by_side }));
+    const grid = el("div", { class: "test-results" });
+    for (const c of sides) {
+      const rr = c.runs || [];
+      const passed = rr.filter((r) => r.passed).length;
+      const p = el("div", { class: "panel" });
+      p.append(el("h3", { text: c.name }));
+      const failedPerfect = c.perfect && !c.perfect.passed;
+      p.append(el("div", { class: "test-big", text: failedPerfect ? "Fails the perfect run" : `${passed} of ${rr.length} passed` }));
+      p.append(el("div", { class: "muted", text: `Program ${programLabel(String(c.program || "").split(/[\\/]/).pop())}` }));
+      const cells = el("div", { class: "test-cells" });
+      for (const rec of [c.perfect, ...rr].filter(Boolean)) {
+        const { label } = sideOf(rec);
+        const sel = detail && detail.label === rec.label && detail.index === rec.index;
+        cells.append(
+          el("button", {
+            class: "test-cell" + (label === "perfect" ? " perfect" : "") + (rec.passed ? " pass" : " fail") + (sel ? " sel" : ""),
+            text: (label === "perfect" ? "Perfect run" : `Run ${rec.index}`) + (rec.passed ? " Pass" : " Fail"),
+            title: endText(rec),
+            "aria-pressed": String(!!sel),
+            onclick: () => showDetail(rec),
+          })
+        );
+      }
+      p.append(cells);
+      grid.append(p);
+    }
+    box.append(grid);
+    out.append(box);
   }
 
   function andList(xs) {
@@ -569,6 +690,7 @@ function setup() {
     if (running && running.find) {
       const rows = new Map();
       for (const rec of live.values()) {
+        if (rec.label === "perfect") continue;
         const r = rows.get(rec.label) || { failed: 0, runs: 0 };
         r.runs += 1;
         if (!rec.passed) r.failed += 1;
@@ -585,11 +707,31 @@ function setup() {
     }
     if (!found) return;
     box.append(el("h3", { text: "Find what breaks it" }));
+    if (found.gate) box.append(el("p", { class: "fail", text: found.gate }));
     const ul = el("ul", { class: "tf-rows" });
+    const canWatch = !!info?.field && !running;
     for (const row of found.find_what_breaks || []) {
       const li = el("li", { class: row.failed ? "" : "zero" });
+      // The change, how many runs failed and how far off they ended, what to try, and
+      // the failing run that ended farthest off.
+      const line = el("div", { class: "tf-line" });
+      line.append(el("span", { class: "tf-name", text: `${row.name}, ${row.failed} of ${row.runs} failed` + (row.far_text ? `. ${row.far_text}.` : "") }));
+      const worst = row.watch != null ? (row.records || []).find((r) => r.index === row.watch) : null;
+      if (worst)
+        line.append(
+          el("button", {
+            class: "tf-watch",
+            text: "Watch",
+            disabled: !canWatch,
+            title: canWatch ? `Plays run ${worst.index}, the failed run that ended farthest off, in the Program tab` : "",
+            "aria-label": `Watch ${row.name} run ${worst.index}`,
+            onclick: () => watch(worst),
+          })
+        );
+      li.append(line);
+      if (row.tip) li.append(el("p", { class: "tf-tip", text: row.tip }));
       const det = el("details");
-      det.append(el("summary", { text: `${row.name}, ${row.failed} of ${row.runs} failed` }));
+      det.append(el("summary", { text: `All ${plural(row.runs, "run", "runs")}` }));
       const runs = el("div", { class: "test-cells" });
       for (const rec of row.records || []) {
         const sel = detail && detail.label === rec.label && detail.index === rec.index;
@@ -597,7 +739,7 @@ function setup() {
           el("button", {
             class: "test-cell" + (rec.passed ? " pass" : " fail") + (sel ? " sel" : ""),
             text: `Run ${rec.index} ${rec.passed ? "Pass" : "Fail"}`,
-            title: endText(rec),
+            title: [endText(rec), offText(rec)].filter(Boolean).join(". "),
             onclick: () => showDetail(rec),
           })
         );
@@ -669,7 +811,10 @@ function setup() {
         renderHead();
         renderForm();
         renderReport();
-        if (report) $("test-status").textContent = `Done in ${Math.round(report.elapsed_seconds)} s.` + (report.stopped_text ? ` ${report.stopped_text}.` : "");
+        if (report)
+          $("test-status").textContent =
+            `Done in ${Math.round(report.elapsed_seconds)} s.` +
+            (report.stopped_text ? ` ${report.stopped_text}.` : report.gate && !report.compare ? " The random runs didn't run, because the perfect run failed." : "");
         break;
       case "test_found":
         clearInterval(clock);
