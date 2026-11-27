@@ -384,7 +384,7 @@ def test_program_tab_messages(tmp_path, ldraw):
             saved = _until(ws, "run_saved", 60)
             assert (proj.root / "runs" / saved["folder"] / "trace.json").exists()
             ws.send_json({"type": "run_replay", "folder": saved["folder"]})
-            assert _until(ws, "run_started")["replay"] == saved["folder"]
+            assert _until(ws, "run_started")["replay"] == saved["name"]
             assert _until(ws, "run_done")["reason"] == "finished"
 
 

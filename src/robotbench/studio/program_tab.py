@@ -1,8 +1,16 @@
 """The Program tab on the server: program files, live runs and saved runs for one session.
 
 ``handle`` takes the WebSocket messages whose type is in ``MESSAGES``. ``routes`` adds the
-HTTP routes for .llsp3 import and export, the Blockly setup and the mat image. The
-message format is in docs/build/liveruns.md.
+HTTP routes for .llsp3 import and export, the Blockly setup and the mat image, the field
+window's page and its WebSocket. The message format is in docs/build/liveruns.md.
+
+The field window (``/field-window``) is a second browser window that shows only the field,
+for a second screen or a projector. It connects to ``/ws-view`` as a viewer of the same
+session: it never takes the project lock, it gets the messages in ``VIEW_TYPES`` the owner
+gets, and the owner's playback clock (``view_clock``), so both windows show the same moment.
+
+The last ``KEEP_RUNS`` finished runs of a project are kept in ``runs/recent/`` with a packed
+trace and no ``.glb``, so a student can replay or compare them after the page reloads.
 """
 
 from __future__ import annotations
@@ -11,14 +19,17 @@ import asyncio
 import contextlib
 import json
 import re
+import shutil
 import threading
+import time
 from collections import deque
 from datetime import datetime
 from pathlib import Path
 
 from starlette.requests import Request
-from starlette.responses import FileResponse, JSONResponse, Response
-from starlette.routing import Route
+from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from starlette.routing import Route, WebSocketRoute
+from starlette.websockets import WebSocket, WebSocketDisconnect
 
 from robotbench.studio import field, live, placement, programs
 from robotbench.studio import project as projects
@@ -55,9 +66,38 @@ MESSAGES = {
     "positions_list",
     "position_pick",
     "position_save",
+    "run_compare",
+    "view_clock",
 }
 KEEP_RUNS = 10
+RECENT = "recent"  # runs/recent/ holds the last KEEP_RUNS runs
 PUMP_S = 1 / 30
+# The messages a field window gets along with the owner, so it draws the same robot, start,
+# drive path, run and score.
+VIEW_TYPES = {
+    "start_pose",
+    "program_robot",
+    "path_preview",
+    "run_preparing",
+    "run_refused",
+    "run_started",
+    "run_frames",
+    "run_done",
+    "run_compare",
+    "view_clock",
+}
+COMPARE_FPS = 10  # frames per second of the older run in a compare
+# What the Random changes switch turns on in a Program tab run (live.field_changes).
+RANDOM_NAMES = [
+    "Start position a bit off",
+    "Mission models moved a bit",
+    "Dusty wheels",
+    "One wheel slips more",
+    "Table not level",
+    "Low battery",
+    "Wobbly gears",
+    "Worn tires",
+]
 
 
 class ProgramTab:
@@ -106,6 +146,13 @@ class ProgramTab:
         self._preview_next: dict | None = None
         self._preview_task: asyncio.Task | None = None
         self._line_mat = None
+        # Field windows of this session (``/ws-view``), and what a window that opens now needs
+        # to catch up: the last message of each kind, and the run on screen.
+        self.viewers: set = set()
+        self.last_view: dict[str, dict] = {}
+        self.view_run: dict | None = None  # {"started", "frames", "done"}
+        # The run on screen as the Runs list names it ("recent/<folder>"), once it's kept.
+        self.kept: dict[int, str] = {}
 
     @property
     def root(self) -> Path:
@@ -114,6 +161,58 @@ class ProgramTab:
     async def send(self, msg: dict) -> None:
         if self.sess.owner is not None:
             await self.sess.owner.send(msg)
+        kind = msg.get("type")
+        if kind in VIEW_TYPES:
+            self._remember_view(msg)
+            for v in list(self.viewers):
+                await v.send(msg)
+
+    def _remember_view(self, msg: dict) -> None:
+        kind = msg["type"]
+        if kind == "run_started":
+            self.view_run = {"started": msg, "frames": [], "done": None}
+            self.last_view.pop("run_compare", None)
+        elif kind == "run_frames":
+            if self.view_run is not None and self.view_run["started"].get("run") == msg.get("run"):
+                self.view_run["frames"].extend(msg.get("frames") or [])
+        elif kind == "run_done":
+            if self.view_run is not None and self.view_run["started"].get("run") == msg.get("run"):
+                self.view_run["done"] = msg
+        elif kind in ("path_preview", "start_pose", "program_robot", "run_compare", "view_clock"):
+            self.last_view[kind] = msg
+
+    async def view_hello(self, client) -> None:
+        """Everything a field window needs to show what the owner's field shows now."""
+        await client.send({"type": "view_ready", "name": self.sess.project.name, "mat": self.mat})
+        for kind in ("program_robot", "start_pose", "path_preview"):
+            if kind in self.last_view:
+                await client.send(self.last_view[kind])
+        r = self.view_run
+        if r is not None:
+            await client.send(r["started"])
+            frames = r["frames"]
+            for i in range(0, len(frames), 120):
+                await client.send(
+                    {"type": "run_frames", "run": r["started"].get("run"), "frames": frames[i : i + 120]}
+                )
+            if r["done"] is not None:
+                await client.send(r["done"])
+        for kind in ("run_compare", "view_clock"):
+            if kind in self.last_view:
+                await client.send(self.last_view[kind])
+
+    async def view_count(self) -> None:
+        """Tell the owner how many field windows are open, so its field shrinks or comes back."""
+        if self.sess.owner is not None:
+            await self.sess.owner.send({"type": "view_windows", "count": len(self.viewers)})
+
+    async def on_view_clock(self, msg: dict) -> None:
+        """The owner's playback: the run on screen, its time, and whether it plays. Field
+        windows follow it. ``run`` null means no run is on screen (after Reset)."""
+        out = {"type": "view_clock", **{k: msg.get(k) for k in ("run", "t", "playing", "speed", "compare")}}
+        self._remember_view(out)
+        for v in list(self.viewers):
+            await v.send(out)
 
     # robot ---------------------------------------------------------------------------
 
@@ -687,6 +786,8 @@ class ProgramTab:
 
     async def on_start_get(self, msg: dict) -> None:
         await self.send(self._start_message())
+        if self.viewers:
+            await self.view_count()
         if self._pending_position:
             name, self._pending_position = self._pending_position, None
             asyncio.create_task(self._pick_quietly(name))
@@ -747,23 +848,25 @@ class ProgramTab:
             self._field_mat = (key, field.physics_mat(info))
         return self._field_mat[1]
 
-    async def on_field_get(self, msg: dict) -> None:
+    async def on_field_get(self, msg: dict, client=None) -> None:
+        """The field scene, for the owner's page or, with ``client``, one field window."""
+        send = client.send if client is not None else self.send
         folder = self.environment_path()
         if folder is None:
-            await self.send({"type": "field_none"})
+            await send({"type": "field_none"})
             return
         if field.environment_file(folder) is None:
-            await self.send({"type": "field_error", "message": f"The FLL field files aren't in this project. Look for them in {folder}."})
+            await send({"type": "field_error", "message": f"The FLL field files aren't in this project. Look for them in {folder}."})
             return
-        await self.send({"type": "field_loading"})
+        await send({"type": "field_loading"})
         try:
             scene = await asyncio.to_thread(
                 field.studio_scene, folder, self.sess.meshes, self.docks()
             )
         except Exception as e:
-            await self.send({"type": "field_error", "message": f"The field can't be loaded: {e}"})
+            await send({"type": "field_error", "message": f"The field can't be loaded: {e}"})
             return
-        await self.send({"type": "field", **scene})
+        await send({"type": "field", **scene})
 
     async def on_positions_list(self, msg: dict) -> None:
         rows = projects.read_positions(self.root)
@@ -848,6 +951,7 @@ class ProgramTab:
             await self.send({"type": "run_refused", "message": f"The robot can't be loaded: {e}"})
             return
         run = live.LiveRun(rob, prog, settings, self.start, run_id=run_id)
+        run.meta = self.run_meta(settings)
         if settings.mat == "field":
             try:
                 run.field_mat = await asyncio.to_thread(self.field_mat)
@@ -893,7 +997,10 @@ class ProgramTab:
                 )
             if done:
                 await asyncio.to_thread(self._score, run)
+                with contextlib.suppress(Exception):  # the run ends without the causes
+                    run.went_wrong = await asyncio.to_thread(self._went_wrong, run)
                 await self.send(run.done_message())
+                await self._keep(run)
                 return
 
     def docks(self) -> dict | None:
@@ -930,6 +1037,101 @@ class ProgramTab:
             return
         if run.score:
             run.environment = run.score.get("environment")
+
+    # what the Program tab knows about a run -------------------------------------------
+
+    def run_meta(self, settings: live.Settings) -> dict:
+        """The start position, attachments and launch area numbers of a run, for result.json
+        and "What changed"."""
+        meta: dict = {
+            "position": self.position,
+            "attachments": self.attachment_labels(),
+            "measure": dict(self.measure) if self.measure else None,
+            "random_changes": list(RANDOM_NAMES) if settings.random_changes else [],
+        }
+        if self._ref is not None:
+            mp = field.mat_from_start(self.start, self._ref[1])
+            meta["mat_pose"] = {k: round(float(v), 1) for k, v in mp.items()}
+        return meta
+
+    def _went_wrong(self, run: live.LiveRun) -> list[dict]:
+        """The causes for the score box's "What went wrong" line, after a run that missed
+        its missions or ended badly (``preview.went_wrong``). Runs in a worker thread."""
+        from robotbench.studio import preview
+
+        r = run.result
+        if r is None or r.reason == "stopped" or not run.frames:
+            return []
+        geo = preview.cached_geometry(run.robot, self.sess.catalog)
+        drive = None
+        if geo is not None and run.hub is not None:
+            by_part = {m.part_id: p for p, m in run.hub.motors.items()}
+            drive = (by_part.get(geo.left, ""), by_part.get(geo.right, ""))
+        labels = {p: d.get("label") or d.get("name") or "" for p, d in live.devices(run.robot).items()}
+        texts = programs.block_texts(run.program.workspace) if run.program.kind == "blocks" else {}
+        end = None
+        if geo is not None:
+            with contextlib.suppress(Exception):
+                mat = self._preview_mat() if run.settings.mat == self.mat else None
+                path = preview.path(
+                    run.robot, geo, run.program, run.start, mat, run.settings.seconds
+                )
+                if path.get("points"):
+                    end = tuple(path["points"][-1])
+        causes = preview.went_wrong(
+            run.frames, run.event_log, geo, drive, labels, texts, end
+        )
+        bad = any(c["kind"] in ("tip", "stuck", "end") for c in causes)
+        if not (bad or self._missed(run)):
+            return []
+        return causes
+
+    def _missed(self, run: live.LiveRun) -> bool:
+        """True when the run's start position names missions (such as "M03 push frame")
+        and none of them scored, or it names none and the run scored 0."""
+        score = run.score or {}
+        if not score.get("list"):
+            return False
+        name = (run.meta or {}).get("position") or Path(run.program.name).stem
+        ids = set(re.findall(r"M\d\d", str(name).upper()))
+        if ids:
+            return not any(m.get("points") for m in score["list"] if m.get("id") in ids)
+        return not score.get("total")
+
+    # the last runs, kept --------------------------------------------------------------
+
+    @property
+    def recent_dir(self) -> Path:
+        return self.root / "runs" / RECENT
+
+    async def _keep(self, run: live.LiveRun) -> None:
+        """Keep a finished run in runs/recent/, and drop the oldest past ``KEEP_RUNS``."""
+        if run.result is None or not run.frames:
+            return
+        stamp = datetime.now().strftime("%Y-%m-%d-%H%M%S")
+        stem = re.sub(r"[^\w.-]+", "-", Path(run.program.name).stem)[:40] or "run"
+        folder = self.recent_dir / f"{stamp}-{run.run_id}-{stem}"
+        try:
+            await asyncio.to_thread(run.save, folder, False, True)
+            await asyncio.to_thread(prune_runs, self.recent_dir, KEEP_RUNS)
+        except OSError:
+            return  # a full disk or a read-only project: the run still shows
+        key = f"{RECENT}/{folder.name}"
+        self.kept[run.run_id] = key
+        await self.send({"type": "run_kept", "run": run.run_id, "key": key, "name": run_name(folder)})
+        await self.on_runs_list({})
+
+    def run_folder(self, key: str) -> Path | None:
+        """The folder of a run in the Runs list: "recent/<folder>" for a kept run, or the
+        folder of a saved run in runs/. None when it isn't there."""
+        parts = Path(str(key)).parts
+        if len(parts) == 2 and parts[0] == RECENT:
+            folder = self.recent_dir / parts[1]
+        elif len(parts) == 1 and parts[0] not in ("", RECENT, ".", ".."):
+            folder = self.root / "runs" / parts[0]
+        else:
+            return None
+        return folder if live.trace_file(folder) is not None else None
 
     async def stop_run(self) -> None:
         run = self.run
@@ -995,37 +1197,59 @@ class ProgramTab:
             folder = self.root / "runs" / f"{stamp}-{stem}-{n}"
             n += 1
         await asyncio.to_thread(run.save, folder)
-        await self.send({"type": "run_saved", "run": run.run_id, "folder": folder.name})
+        await self.send(
+            {"type": "run_saved", "run": run.run_id, "folder": folder.name, "name": run_name(folder)}
+        )
         await self.on_runs_list({})
 
     async def on_runs_list(self, msg: dict) -> None:
-        rows = []
-        folder = self.root / "runs"
-        if folder.is_dir():
-            for d in sorted(folder.iterdir(), reverse=True):
-                if (d / "trace.json").exists():
-                    rows.append({"folder": d.name, "glb": (d / "run.glb").exists()})
-        await self.send({"type": "runs", "saved": rows})
+        """``saved`` are the runs saved with "Save this run" and ``recent`` the last runs the
+        app kept, newest first, each ``{folder, key, name, when}``: ``key`` is what
+        run_replay and run_compare take, and ``name`` what the student reads, such as "M03
+        push frame, 7:04 PM, score 20"."""
+
+        def rows():
+            saved, recent = [], []
+            runs = self.root / "runs"
+            if runs.is_dir():
+                for d in runs.iterdir():
+                    if d.is_dir() and d.name != RECENT and live.trace_file(d) is not None:
+                        saved.append(run_row(d, d.name))
+            if self.recent_dir.is_dir():
+                for d in self.recent_dir.iterdir():
+                    if d.is_dir() and live.trace_file(d) is not None:
+                        recent.append(run_row(d, f"{RECENT}/{d.name}"))
+            saved.sort(key=lambda r: -r["when"])
+            recent.sort(key=lambda r: -r["when"])
+            return saved, recent
+
+        saved, recent = await asyncio.to_thread(rows)
+        await self.send({"type": "runs", "saved": saved, "recent": recent})
 
     async def on_run_replay(self, msg: dict) -> None:
-        folder = str(msg.get("folder") or "")
+        folder = str(msg.get("folder") or msg.get("key") or "")
         parts = Path(folder).parts
         if len(parts) == 3 and parts[0] == "results":
             # A launch of a saved match result: results/<match>/launch-N.
             name = f"launch {parts[2].removeprefix('launch-')} of {parts[1]}"
             path = self.sess.project.path(f"results/{parts[1]}/{parts[2]}/trace.json")
+            if not path.exists():
+                raise programs.ProgramError(f"The saved run {name} isn't in the project.")
         else:
-            name = Path(folder).name
-            path = self.root / "runs" / name / "trace.json"
-        if not path.exists():
-            raise programs.ProgramError(f"The saved run {name} isn't in the project.")
+            found = self.run_folder(folder)
+            if found is None:
+                raise programs.ProgramError("That run isn't in the project any more.")
+            name = run_name(found)
+            path = live.trace_file(found)
         await self.stop_run()
         started, frames, done = await asyncio.to_thread(live.replay, path)
         run_id = self.next_run
         self.next_run += 1
-        started.update(run=run_id, replay=name)
+        started.update(run=run_id, replay=name, key=folder)
         if len(parts) == 3 and parts[0] == "results":
             started["replay_match"] = _launch_result(path.parent.parent, parts[2])
+        else:
+            self.kept[run_id] = folder
         done.update(run=run_id)
         await self.send(started)
         for i in range(0, len(frames), 120):
@@ -1040,6 +1264,42 @@ class ProgramTab:
                 }
             )
         await self.send(done)
+
+    async def on_run_compare(self, msg: dict) -> None:
+        """Compare two runs of the Runs list (``a`` and ``b``, keys from ``runs``). The newer
+        one plays as the run on screen, unless it's on screen already (``shown``), and the
+        older one comes as a faded robot with its path, in ``run_compare``, with "What
+        changed" from the older to the newer."""
+        keys = [str(msg.get("a") or ""), str(msg.get("b") or "")]
+        folders = [self.run_folder(k) for k in keys]
+        if None in folders or keys[0] == keys[1]:
+            raise programs.ProgramError("Pick two runs from the Runs list to compare.")
+
+        def load():
+            out = []
+            for k, f in zip(keys, folders, strict=True):
+                data = live.read_trace(live.trace_file(f))
+                res = {}
+                with contextlib.suppress(OSError, ValueError):
+                    res = json.loads((f / "result.json").read_text(encoding="utf-8"))
+                out.append({"key": k, "folder": f, "trace": data, "result": res, "name": run_name(f)})
+            out.sort(key=lambda r: run_time(r["folder"]))
+            return out
+
+        older, newer = await asyncio.to_thread(load)
+        if str(msg.get("shown") or "") != newer["key"]:
+            await self.on_run_replay({"folder": newer["key"]})
+        await self.send(compare_message(older, newer))
+
+    # the field window -----------------------------------------------------------------
+
+    async def add_viewer(self, client) -> None:
+        self.viewers.add(client)
+        await self.view_count()
+
+    async def drop_viewer(self, client) -> None:
+        self.viewers.discard(client)
+        await self.view_count()
 
 
 def _launch_result(folder: Path, launch: str) -> dict:
@@ -1067,6 +1327,213 @@ def _refused_text(p: placement.Problem, names: dict[str, str]) -> str:
     else:
         where = f"the {p.label} model"
     return f"{who} would go into {where}, so it didn't move."
+
+
+# --- kept runs, their names, and "What changed" ----------------------------------------------
+
+
+def prune_runs(folder: Path, keep: int = KEEP_RUNS) -> list[Path]:
+    """Delete all but the newest ``keep`` runs in ``folder`` (runs/recent). Returns the
+    folders deleted."""
+    if not folder.is_dir():
+        return []
+    runs = sorted((d for d in folder.iterdir() if d.is_dir()), key=run_time, reverse=True)
+    gone = []
+    for d in runs[keep:]:
+        with contextlib.suppress(OSError):
+            shutil.rmtree(d)
+            gone.append(d)
+    return gone
+
+
+def _result(folder: Path) -> dict:
+    try:
+        return json.loads((folder / "result.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def run_time(folder: Path) -> float:
+    """When a run was saved: result.json's ``saved_at``, or the time in the folder's name,
+    or the folder's change time."""
+    res = _result(folder)
+    if res.get("saved_at"):
+        return float(res["saved_at"])
+    m = re.match(r"(\d{4}-\d\d-\d\d-\d{6})", folder.name)
+    if m:
+        with contextlib.suppress(ValueError):
+            return datetime.strptime(m.group(1), "%Y-%m-%d-%H%M%S").timestamp()
+    try:
+        return folder.stat().st_mtime
+    except OSError:
+        return 0.0
+
+
+def _clock(ts: float, now: float | None = None) -> str:
+    """"7:04 PM" for a time today, "Nov 25, 7:04 PM" for another day."""
+    d = datetime.fromtimestamp(ts)
+    clock = d.strftime("%I:%M %p").lstrip("0")
+    today = datetime.fromtimestamp(now if now is not None else time.time()).date()
+    if d.date() == today:
+        return clock
+    return f"{d.strftime('%b')} {d.day}, {clock}"
+
+
+def run_name(folder: Path, now: float | None = None) -> str:
+    """A run as a student names it: the start position (or the program), the time, and the
+    score, such as "M03 push frame, 7:04 PM, score 20". No folder paths."""
+    res = _result(folder)
+    meta = res.get("meta") or {}
+    what = meta.get("position") or Path(str(res.get("program") or "")).stem
+    if not what:
+        what = re.sub(r"^\d{4}-\d\d-\d\d-\d{6}-(\d+-)?", "", folder.name) or "Run"
+    parts = [what, _clock(run_time(folder), now)]
+    score = res.get("score") or {}
+    if isinstance(score, dict) and score.get("total") is not None and not score.get("error"):
+        parts.append(f"score {score['total']}")
+    return ", ".join(parts)
+
+
+def run_row(folder: Path, key: str) -> dict:
+    return {"folder": folder.name, "key": key, "name": run_name(folder), "when": run_time(folder)}
+
+
+def _cm(v) -> int | None:
+    return None if v is None else int(round(float(v)))
+
+
+def start_changes(old: dict, new: dict) -> list[str]:
+    """How the start moved, in the launch area's words: "1 cm farther from the bottom wall,
+    turned 2° more left"."""
+    out = []
+    a, b = old.get("measure") or {}, new.get("measure") or {}
+    if old.get("position") and new.get("position") and old["position"] != new["position"]:
+        out.append(f"{old['position']} became {new['position']}")
+    if a and b and a.get("area") == b.get("area"):
+        for key, what in (("wall_cm", "the bottom wall"), ("line_cm", f"the {b.get('line') or 'line'}")):
+            d = (_cm(b.get(key)) or 0) - (_cm(a.get(key)) or 0)
+            if d:
+                out.append(f"{abs(d)} cm {'farther from' if d > 0 else 'closer to'} {what}")
+        dt = (_cm(b.get("turn")) or 0) - (_cm(a.get("turn")) or 0)
+        if dt:
+            out.append(f"turned {abs(dt)}° more {'left' if dt > 0 else 'right'}")
+        return out
+    pa, pb = old.get("mat_pose") or {}, new.get("mat_pose") or {}
+    if pa and pb:
+        import math
+
+        dist = math.hypot(float(pb["x"]) - float(pa["x"]), float(pb["y"]) - float(pa["y"]))
+        if dist >= 5:
+            out.append(f"moved {int(round(dist / 10.0)) or 1} cm")
+        dh = (float(pb["heading"]) - float(pa["heading"]) + 180) % 360 - 180
+        if abs(dh) >= 0.5:
+            out.append(f"turned {int(round(abs(dh)))}° more {'left' if dh > 0 else 'right'}")
+    return out
+
+
+def _parts(instances: list[dict]) -> tuple[set, set]:
+    """The robot's parts and the attachments' parts (ids from an attachment import start
+    with "att"), by instance id."""
+    robot, att = set(), set()
+    for i in instances or []:
+        iid = str(i.get("id") or "")
+        (att if re.match(r"att\d*[./]", iid) else robot).add(iid)
+    return robot, att
+
+
+def _count(n: int, what: str) -> str:
+    return f"{n} {what}{'' if n == 1 else 's'}"
+
+
+def what_changed(old: dict, new: dict) -> list[str]:
+    """What changed from the older run to the newer one, one plain line each: the program,
+    the start, the attachments, the random changes, the settings and the score. ``old`` and
+    ``new`` are traces (``started``, ``done``) with their result.json as ``result``."""
+    so, sn = old["trace"]["started"], new["trace"]["started"]
+    mo, mn = so.get("meta") or {}, sn.get("meta") or {}
+    out = []
+    for line in programs.program_changes(so.get("source"), sn.get("source")):
+        out.append(f"Program: {line}")
+    start = start_changes(mo, mn)
+    if start:
+        out.append("Start: " + ", ".join(start))
+    ao, an = mo.get("attachments") or [], mn.get("attachments") or []
+    if ao != an:
+        before = ", ".join(ao) or "no attachment"
+        after = ", ".join(an) or "no attachment"
+        out.append(f"Attachment: {before} became {after}")
+    ro, at_o = _parts(so.get("instances"))
+    rn, at_n = _parts(sn.get("instances"))
+    if ao == an:
+        added, gone = len(at_n - at_o), len(at_o - at_n)
+        if added or gone:
+            words = []
+            if added:
+                words.append(_count(added, "part") + " added")
+            if gone:
+                words.append(_count(gone, "part") + " taken off")
+            out.append("Attachment: " + ", ".join(words))
+    added, gone = len(rn - ro), len(ro - rn)
+    if added or gone:
+        words = []
+        if added:
+            words.append(_count(added, "part") + " added")
+        if gone:
+            words.append(_count(gone, "part") + " taken off")
+        out.append("Robot: " + ", ".join(words))
+    co, cn = mo.get("random_changes"), mn.get("random_changes")
+    if co is None:
+        co = list(RANDOM_NAMES) if (so.get("settings") or {}).get("random_changes") else []
+    if cn is None:
+        cn = list(RANDOM_NAMES) if (sn.get("settings") or {}).get("random_changes") else []
+    if co != cn:
+        added = [c for c in cn if c not in co]
+        gone = [c for c in co if c not in cn]
+        words = []
+        if added:
+            words.append(", ".join(added) + " added")
+        if gone:
+            words.append(", ".join(gone) + " taken off")
+        out.append("Random changes: " + "; ".join(words))
+    st_o, st_n = so.get("settings") or {}, sn.get("settings") or {}
+    if bool(st_o.get("physics", True)) != bool(st_n.get("physics", True)):
+        out.append(
+            "Settings: Mission models push back "
+            + ("turned on" if st_n.get("physics", True) else "turned off")
+        )
+    if st_o.get("seconds") != st_n.get("seconds") and st_o.get("seconds") and st_n.get("seconds"):
+        out.append(f"Settings: time limit {st_o['seconds']:g} s became {st_n['seconds']:g} s")
+    sc_o = (old["trace"].get("done") or {}).get("score") or old.get("result", {}).get("score") or {}
+    sc_n = (new["trace"].get("done") or {}).get("score") or new.get("result", {}).get("score") or {}
+    if isinstance(sc_o, dict) and isinstance(sc_n, dict) and "total" in sc_o and "total" in sc_n:
+        if sc_o["total"] != sc_n["total"]:
+            out.append(f"Score: {sc_o['total']} became {sc_n['total']}")
+    return out
+
+
+def compare_message(older: dict, newer: dict) -> dict:
+    """``run_compare``: the older run's robot and its frames (only the robot's matrices,
+    ``COMPARE_FPS`` a second), the two names, and "What changed"."""
+    st = older["trace"]["started"]
+    frames = older["trace"].get("frames") or []
+    keep, next_t = [], -1.0
+    for k, f in enumerate(frames):
+        if f["t"] >= next_t - 1e-6 or k == len(frames) - 1:
+            keep.append({"t": f["t"], "g": f["g"]})
+            next_t = f["t"] + 1.0 / COMPARE_FPS
+    changes = what_changed(older, newer)
+    return {
+        "type": "run_compare",
+        "older": {
+            "key": older["key"],
+            "name": older["name"],
+            "instances": [{k: i[k] for k in ("id", "part", "mesh", "group", "m")} for i in st.get("instances") or []],
+            "floor_y": st.get("floor_y"),
+            "frames": keep,
+        },
+        "newer": {"key": newer["key"], "name": newer["name"]},
+        "changes": changes or ["Nothing changed between the two runs."],
+    }
 
 
 def tab_for(sess) -> ProgramTab:
@@ -1155,10 +1622,60 @@ async def mat_image(request: Request) -> Response:
     return FileResponse(path, media_type="image/png")
 
 
-def routes() -> list[Route]:
+async def field_window(request: Request) -> Response:
+    """The field window's page: only the 3D field of the project ``?p=<token>``."""
+    from robotbench.studio.app import web_dir
+
+    html = (web_dir() / "field-window.html").read_text(encoding="utf-8")
+    return HTMLResponse(html, headers={"Cache-Control": "no-store"})
+
+
+async def view_socket(websocket: WebSocket) -> None:
+    """A field window's WebSocket: a viewer of the project's session. It never takes the
+    project lock. It gets what the owner's field shows (``VIEW_TYPES``), and asks only for
+    the field (``field_get``) and a catch-up (``view_hello``)."""
+    from robotbench.studio.session import Client
+
+    await websocket.accept()
+    st = websocket.app.state.studio
+    token = websocket.query_params.get("p", "")
+
+    async def send(msg: dict) -> None:
+        await websocket.send_text(json.dumps(msg, separators=(",", ":")))
+
+    client = Client("view-" + (websocket.query_params.get("tab", "") or "window"), send)
+    client.role = "view"
+    try:
+        sess = await asyncio.to_thread(st.session, token)
+    except (projects.ProjectError, OSError) as e:
+        await client.send({"type": "error", "fatal": True, "message": str(e)})
+        await websocket.close()
+        return
+    tab = tab_for(sess)
+    await tab.add_viewer(client)
+    try:
+        while True:
+            msg = json.loads(await websocket.receive_text())
+            kind = msg.get("type")
+            if kind == "ping":
+                await client.send({"type": "pong", "t": msg.get("t")})
+            elif kind == "view_hello":
+                with contextlib.suppress(Exception):  # the window shows what comes next
+                    await tab.view_hello(client)
+            elif kind == "field_get":
+                await tab.on_field_get(msg, client)
+    except WebSocketDisconnect:
+        pass
+    finally:
+        await tab.drop_viewer(client)
+
+
+def routes() -> list:
     return [
         Route("/api/program-export", export_program),
         Route("/api/program-import", import_program, methods=["POST"]),
         Route("/api/blockly", blockly_setup),
         Route("/mat/{name}.png", mat_image),
+        Route("/field-window", field_window),
+        WebSocketRoute("/ws-view", view_socket),
     ]
