@@ -21,6 +21,7 @@ turn j / r while the driving gear holds, and that turn carries on to the parts a
 from __future__ import annotations
 
 import math
+import threading
 from collections import deque
 from dataclasses import replace
 
@@ -155,6 +156,8 @@ class TryRun:
         self.angle = {m: 0.0 for m in self.motor_ids}
         self._sent: dict[str, list[float]] = {}
         self.tip: tuple[str, str, np.ndarray] | None = None  # (iid, body, point in the body)
+        # A cancelled stream's last step can still be running in its worker thread.
+        self.lock = threading.Lock()
 
     def twists(self, motor: str) -> np.ndarray | None:
         if motor not in self._twists:
@@ -194,17 +197,19 @@ class TryRun:
         return _motor_can_turn(self.mech, motor)
 
     def reset(self) -> dict[str, list[float]]:
-        for w in self.worlds.values():
-            w.poses = np.repeat(np.eye(4)[None], w.n, axis=0)
-        self.angle = {m: 0.0 for m in self.motor_ids}
-        return self.changed()
+        with self.lock:
+            for w in self.worlds.values():
+                w.poses = np.repeat(np.eye(4)[None], w.n, axis=0)
+            self.angle = {m: 0.0 for m in self.motor_ids}
+            return self.changed()
 
     def step(self, motor: str, speed: float, dt: float) -> dict[str, list[float]]:
-        w = self.world(motor)
-        if w is not None:
-            w.step(dt, {motor: speed})
-        self.angle[motor] = self.angle.get(motor, 0.0) + speed * dt
-        return self.changed()
+        with self.lock:
+            w = self.world(motor)
+            if w is not None:
+                w.step(dt, {motor: speed})
+            self.angle[motor] = self.angle.get(motor, 0.0) + speed * dt
+            return self.changed()
 
     def body_matrix(self, iid: str, body: str) -> np.ndarray:
         """World matrix of a part's body now (LDU, LDraw axes)."""
@@ -267,6 +272,10 @@ class TryRun:
         return True
 
     def wobble(self, motor: str, scale: float | None = None) -> dict | None:
+        with self.lock:
+            return self._wobble(motor, scale)
+
+    def _wobble(self, motor: str, scale: float | None = None) -> dict | None:
         """How far the tip can move while ``motor`` holds still, at the current pose.
 
         Returns ``mm`` (the tip's whole travel from one end of the play to the other),
@@ -429,7 +438,8 @@ def wobble_words(mm: float, gears: int) -> tuple[str, str]:
     n = f"{mm:.1f}" if mm < 9.95 else f"{mm:.0f}"
     n = n.removesuffix(".0")
     what = "1 gear" if gears == 1 else f"{gears} gears"
-    text = f"The tip can move {n} mm before the motor turns it. {what} between the motor and the tip."
+    text = (f"The tip can move {n} mm before the motor turns it. "
+            f"{what} between the motor and the tip.")
     hint = ""
     if mm >= HINT_FROM_MM:
         hint = ("Fewer gears wobble less." if gears >= 3
