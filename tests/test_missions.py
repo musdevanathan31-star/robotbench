@@ -109,12 +109,20 @@ def test_runner_scores_a_run_and_repeats_it_with_the_seed(short_runs):
 @pytest.mark.gpu
 def test_video_renders_one_second_of_a_run(short_runs, gpu, tmp_path):
     import imageio_ffmpeg
+    from PIL import Image
 
-    from robotbench.studio.missionvideo import SIZE, make_video
+    from robotbench.studio.missionvideo import SIZE, make_video, poster_path
 
     _, out = short_runs
     mp4 = make_video(out / "m03-push-frame", tmp_path / "m03.mp4", seconds=1.0, hold=0.5)
-    assert mp4.exists() and mp4.stat().st_size > 20_000
+    assert mp4.exists() and 20_000 < mp4.stat().st_size < 10_000_000
+    # The index is at the front, so a phone browser starts playing before it has it all.
+    head = mp4.read_bytes()[:4096]
+    assert head.find(b"moov") != -1 and (
+        head.find(b"mdat") == -1 or head.find(b"moov") < head.find(b"mdat")
+    )
+    with Image.open(poster_path(mp4)) as poster:
+        assert poster.size == SIZE
     gen = imageio_ffmpeg.read_frames(str(mp4))
     meta = next(gen)
     frames = sum(1 for _ in gen)

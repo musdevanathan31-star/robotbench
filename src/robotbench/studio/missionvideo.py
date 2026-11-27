@@ -5,11 +5,16 @@ trace's body poses (``g``), and the mission models move with ``f`` and ``fg`` fr
 field scene draws them (``studio.field.scene``). Everything is drawn with the LDraw part
 meshes in pygfx, offscreen, on the mat image with the table and its walls.
 
-The main view is a fixed three-quarter view that frames the robot's whole drive and the
-mission's models. A top view of the whole table sits in the top right corner with the
-robot's path so far. Plain text on the frame gives the run's name, the time, the score as it
-changes, and short event lines. The last frame is held for ``hold`` seconds with the final
-score.
+The camera follows the robot from a little behind, above and to one side of it, turned
+toward the mission's own models, so the robot and the model it works on fill the frame. Its path is
+worked out for the whole run first and smoothed, so it doesn't jerk when the robot turns.
+Plain text on the frame gives the run's name, the time, the score as it changes, and short
+event lines, at sizes a phone in landscape shows clearly. The last frame is held for
+``hold`` seconds with the final score.
+
+The MP4 is H.264 in yuv420p at CRF 27 with the index at the front (``+faststart``), so a
+browser starts playing it before it has all of it. A poster frame, the start of the run, is
+written next to it as a JPG.
 
 Coordinates: the scene is glTF's, in meters, with x east, y up and -z north, and the mat's
 south-west corner at the origin, the same frame as the trace's matrices.
@@ -26,14 +31,18 @@ from pathlib import Path
 import numpy as np
 
 SIZE = (1280, 720)
-INSET_W = 360
 SUPERSAMPLE = 1.5
-ELEVATION = 50  # degrees above the mat of the main view
-AZIMUTH = 62  # most degrees the main view turns from looking straight north
-FOV = 35
-# Where the main view fits the robot's drive and the mission's models, in -1 to 1 frame
-# coordinates (x, then y up): below the run's panel and the top view, above the event lines.
-FIT_BOX = ((-0.94, 0.94), (-0.78, 0.40))
+ELEVATION = 40  # degrees above the mat the camera looks down
+FOV = 55  # pygfx spreads it over the whole frame, so the height sees about 41 degrees
+CRF = 27
+# Where the camera keeps the robot and the mission's model, in -1 to 1 frame coordinates
+# (x, then y up): below the run's panel and above the event lines.
+FIT_BOX = ((-0.9, 0.9), (-0.72, 0.52))
+SMOOTH_S = 0.7  # how much the camera's direction is smoothed, as a Gaussian's sigma in s
+ROBOT_HALF = 0.14  # half the robot's width with an attachment, m
+MIN_DIST = 0.55  # the camera never comes closer than this to its target, m
+REACH = 0.5  # the model is framed once the robot is this close to it, m
+SIDE_DEG = 55  # how far the camera turns from looking along the robot-to-model line
 S = 0.0004  # LDU to meters
 TO_GLTF = np.array([S, -S, -S], np.float32)
 BACKGROUND = "#e9edf1"
@@ -118,9 +127,9 @@ class Parts:
 
 class Edges:
     """The parts' LDraw edge lines (type 2) as one line object, moved with the parts. Only
-    the instances that move in the run are worked out again for each frame."""
+    the instances that moved since the last frame are worked out again."""
 
-    def __init__(self, catalog, colors, items: list[dict], moving: np.ndarray, thickness=0.9):
+    def __init__(self, catalog, colors, items: list[dict], thickness=0.9):
         import pygfx as gfx
 
         by_part: dict[str, list[int]] = defaultdict(list)
@@ -150,32 +159,38 @@ class Edges:
             self.root = gfx.Group()
             return
         self.owner = np.concatenate(owners)
-        self.moving = np.asarray(moving, bool)[self.owner]
         colors_arr = np.concatenate(cols).astype(np.float32)
         self.positions = np.zeros((len(self.owner), 3), np.float32)
         self.geo = gfx.Geometry(positions=self.positions, colors=colors_arr)
         mat = gfx.LineSegmentMaterial(thickness=thickness, color_mode="vertex", aa=True)
         self.root = gfx.Line(self.geo, mat)
-        self._placed = False
+        self._last: np.ndarray | None = None
+        self.starts = np.cumsum([0] + [len(p) * len(i) for p, i in self.chunks])[:-1]
 
     def set(self, world: np.ndarray, cam_eye: np.ndarray) -> None:
+        """Move the lines of the instances whose matrix changed since the last call."""
         if self.empty:
             return
-        start = 0
-        for pts, ids in self.chunks:
+        if self._last is None:
+            changed = np.ones(len(world), bool)
+        else:
+            changed = np.abs(world - self._last).reshape(len(world), -1).max(axis=1) > 1e-7
+        if not changed.any():
+            return
+        self._last = world.copy()
+        for (pts, ids), start in zip(self.chunks, self.starts, strict=True):
             n = len(pts)
-            keep = self.moving[start : start + n * len(ids) : n] if self._placed else None
-            sel = np.arange(len(ids)) if keep is None else np.flatnonzero(keep)
-            if len(sel):
-                w = world[ids[sel]]  # (k, 4, 4)
-                p = np.einsum("kij,nj->kni", w[:, :3, :3], pts) + w[:, None, :3, 3]
-                # Lines move 1 mm toward the camera, so they draw over their faces.
-                to_eye = cam_eye - p
-                p += 0.001 * to_eye / np.linalg.norm(to_eye, axis=2, keepdims=True)
-                rows = (start + sel[:, None] * n + np.arange(n)).ravel()
-                self.positions[rows] = p.reshape(-1, 3)
-            start += n * len(ids)
-        self._placed = True
+            sel = np.flatnonzero(changed[ids])
+            if not len(sel):
+                continue
+            w = world[ids[sel]]  # (k, 4, 4)
+            p = np.matmul(pts[None], w[:, :3, :3].transpose(0, 2, 1)) + w[:, None, :3, 3]
+            # Lines move 1 mm toward the camera, so they draw over their faces.
+            to_eye = cam_eye - w[:, :3, 3]
+            to_eye /= np.maximum(np.linalg.norm(to_eye, axis=1, keepdims=True), 1e-9)
+            p += 0.001 * to_eye[:, None, :]
+            rows = (start + sel[:, None] * n + np.arange(n)).ravel()
+            self.positions[rows] = p.reshape(-1, 3)
         self.geo.positions.data[:] = self.positions
         self.geo.positions.update_full()
 
@@ -361,10 +376,9 @@ class Overlay:
         self.timeline = m.get("score_timeline") or []
         self.final = result.get("score") or done.get("score") or {}
         self.events = _event_lines(frames, self.timeline, names, done.get("events"))
-        self.f_title = _font(30, bold=True)
-        self.f_big = _font(26, bold=True)
-        self.f_text = _font(21)
-        self.f_small = _font(18)
+        self.f_title = _font(34, bold=True)
+        self.f_big = _font(30, bold=True)
+        self.f_text = _font(24)
 
     def _panel(self, d, box, alpha=215):
         d.rounded_rectangle(
@@ -392,25 +406,25 @@ class Overlay:
             parts.append(f"Score {total}")
         if mine is not None and self.full is not None:
             parts.append(f"{self.mid}: {mine} of {self.full} points")
-        line = "      ".join(parts)
+        line = "     ".join(parts)
         w = max(
             d.textlength(head, font=self.f_title),
             d.textlength(sub, font=self.f_text),
             d.textlength(line, font=self.f_big),
         )
-        self._panel(d, (16, 16, 48 + w, 150))
-        d.text((32, 20), head, font=self.f_title, fill=dark)
-        d.text((32, 60), sub, font=self.f_text, fill=gray)
+        self._panel(d, (16, 16, 48 + w, 152))
+        d.text((32, 18), head, font=self.f_title, fill=dark)
+        d.text((32, 64), sub, font=self.f_text, fill=gray)
         d.text((32, 100), line, font=self.f_big, fill=dark)
         # Bottom left: the last few event lines up to now.
         shown = [s for et, s in self.events if et <= t + 1e-6][-3:]
         if shown and not final:
-            h = 14 + 30 * len(shown)
+            h = 16 + 34 * len(shown)
             ew = max(d.textlength(s, font=self.f_text) for s in shown) + 32
             y0 = SIZE[1] - 16 - h
             self._panel(d, (16, y0, 16 + ew, SIZE[1] - 16))
             for k, s in enumerate(shown):
-                d.text((32, y0 + 8 + 30 * k), s, font=self.f_text, fill=dark)
+                d.text((32, y0 + 8 + 34 * k), s, font=self.f_text, fill=dark)
         if final:
             self._final_card(d)
         return Image.alpha_composite(img.convert("RGBA"), layer)
@@ -432,13 +446,13 @@ class Overlay:
             rows.append("The robot ended in home." if home else "The robot did not end in home.")
         fonts = [self.f_title] + [self.f_text] * (len(rows) - 1)
         w = max(d.textlength(r, font=f) for r, f in zip(rows, fonts, strict=True)) + 60
-        h = 40 + 34 * len(rows) + 10
-        x0, y0 = (SIZE[0] - w) / 2, SIZE[1] - h - 30
+        h = 50 + 38 * len(rows) + 10
+        x0, y0 = SIZE[0] - w - 16, 16
         self._panel(d, (x0, y0, x0 + w, y0 + h), alpha=240)
         y = y0 + 20
         for r, f in zip(rows, fonts, strict=True):
             d.text((x0 + 30, y), r, font=f, fill=dark)
-            y += 44 if f is self.f_title else 34
+            y += 50 if f is self.f_title else 38
 
 
 # --- the video ------------------------------------------------------------------------------
@@ -462,102 +476,164 @@ def _mission_points(catalog, field_items: list[dict], models: list[str]) -> np.n
     return np.concatenate(pts) if pts else np.zeros((0, 3))
 
 
-def _view_points(frames, mission_pts: np.ndarray, info) -> np.ndarray:
-    """Scene points the main view must show: the robot along its drive and the mission's
-    models. A small run is widened to 0.5 m around its middle."""
-    pts = []
-    for f in frames[:: max(1, len(frames) // 120)] + frames[-1:]:
-        g = np.array(f["g"], float).reshape(-1, 16)
-        c = g[:, 12:15].mean(0)
-        # The robot's outline and height around the middle of its bodies.
-        for dx in (-0.12, 0.12):
-            for dz in (-0.12, 0.12):
-                pts.append(c + [dx, -c[1], dz])
-                pts.append(c + [dx, 0.2 - c[1], dz])
-    out = np.array(pts)
-    if len(mission_pts):
-        out = np.concatenate([out, mission_pts])
-    lo, hi = out.min(0), out.max(0)
-    c = (lo + hi) / 2
-    half = np.maximum((hi - lo) / 2, 0.25)
-    x0, y0, x1, y1 = (v * 0.001 for v in info.walls_mm)
-    extra = [
-        [min(max(c[0] + sx * half[0], x0), x1), 0.0, min(max(c[2] + sz * half[2], -y1), -y0)]
-        for sx in (-1, 1)
-        for sz in (-1, 1)
-    ]
-    return np.concatenate([out, np.array(extra)])
+def _gauss(values: np.ndarray, sigma: float) -> np.ndarray:
+    """Smooth each column of ``values`` with a Gaussian of ``sigma`` samples, the same both
+    ways in time, so the camera neither lags nor jerks."""
+    if sigma <= 0 or len(values) < 3:
+        return values.copy()
+    from scipy.ndimage import gaussian_filter1d
+
+    return gaussian_filter1d(values, sigma, axis=0, mode="nearest")
 
 
-def _fit(points: np.ndarray, az: float, gfx):
-    """A perspective camera at ``az`` degrees and ``ELEVATION`` that fits ``points`` in
-    ``FIT_BOX``. It moves the target and the distance until the projected points are
-    centered in the box and fill it. Returns the camera and its distance."""
-    from robotbench.render.scene import view_direction
+def _project(points, eye, target):
+    """Frame coordinates (-1 to 1, y up) of points seen from ``eye`` looking at ``target``."""
+    f = target - eye
+    f = f / np.linalg.norm(f)
+    r = np.cross(f, (0.0, 1.0, 0.0))
+    r /= np.linalg.norm(r)
+    u = np.cross(r, f)
+    rel = points - eye
+    z = np.maximum(rel @ f, 1e-6)
+    tx, ty = _half_tan()
+    return np.stack([(rel @ r) / (z * tx), (rel @ u) / (z * ty)], axis=1)
 
-    d, _ = view_direction(f"{az},{ELEVATION}")
-    d = d / np.linalg.norm(d)
-    cam = gfx.PerspectiveCamera(FOV, SIZE[0] / SIZE[1])
-    cam.set_view_size(*SIZE)  # the renderer sets it too; the fit needs it first
-    cam.world.reference_up = (0, 1, 0)
-    target = (points.min(0) + points.max(0)) / 2
-    dist = float(np.linalg.norm(points.max(0) - points.min(0))) * 1.5 + 0.2
-    pts = np.c_[points, np.ones(len(points))]
+
+_HALF_TAN: tuple[float, float] | None = None
+
+
+def _half_tan() -> tuple[float, float]:
+    """The tangents of half the view's width and height, measured on a pygfx camera with
+    ``FOV`` at ``SIZE``, because pygfx doesn't apply ``FOV`` to the height alone."""
+    global _HALF_TAN
+    if _HALF_TAN is None:
+        import pygfx as gfx
+
+        cam = gfx.PerspectiveCamera(FOV, SIZE[0] / SIZE[1])
+        cam.set_view_size(*SIZE)
+        cam.world.reference_up = (0, 1, 0)
+        cam.local.position = (0.0, 0.0, 1.0)
+        cam.look_at((0.0, 0.0, 0.0))
+        c = np.array([0.1, 0.1, 0.0, 1.0]) @ np.asarray(cam.camera_matrix, float).T
+        nx, ny = c[0] / c[3], c[1] / c[3]
+        _HALF_TAN = (0.1 / nx, 0.1 / ny)  # the point is 1 m from the camera
+    return _HALF_TAN
+
+
+def _fits(points, eye, target) -> bool:
+    p = _project(points, eye, target)
     (x0, x1), (y0, y1) = FIT_BOX
-    box_mid = np.array([(x0 + x1) / 2, (y0 + y1) / 2])
-    box_half = np.array([(x1 - x0) / 2, (y1 - y0) / 2])
-    right = np.cross(-d, (0, 1, 0))
-    right /= np.linalg.norm(right)
-    up = np.cross(right, -d)
-    for _ in range(80):
-        cam.local.position = target + d * dist
-        cam.look_at(target)
-        clip = pts @ np.asarray(cam.camera_matrix, float).T
-        ndc = clip[:, :2] / clip[:, 3:4]
-        lo, hi = ndc.min(0), ndc.max(0)
-        mid, half = (lo + hi) / 2 - box_mid, (hi - lo) / 2
-        scale = dist * math.tan(math.radians(FOV) / 2)
-        target = target + right * mid[0] * scale * SIZE[0] / SIZE[1] + up * mid[1] * scale
-        need = (half / box_half).max()
-        dist *= min(max(need, 0.7), 1.4)
-        if abs(need - 1) < 0.005 and np.abs(mid).max() < 0.005:
-            break
-    cam.local.position = target + d * dist
-    cam.look_at(target)
-    cam.depth_range = (max(0.02, dist * 0.05), dist * 4 + 4)
-    return cam, dist
+    return bool(
+        (p[:, 0] >= x0).all()
+        and (p[:, 0] <= x1).all()
+        and (p[:, 1] >= y0).all()
+        and (p[:, 1] <= y1).all()
+    )
 
 
-def _camera(points: np.ndarray, info, gfx):
-    """The three-quarter view, from the south and turned to one side, that shows the
-    points largest."""
-    best = None
-    for az in (-AZIMUTH, -36, -18, 18, 36, AZIMUTH):
-        cam, dist = _fit(points, az, gfx)
-        if best is None or dist < best[1] - 1e-3:
-            best = (cam, dist)
-    return best[0]
+def _eye(target, back, dist):
+    """The camera ``dist`` from ``target``, behind it along ``back`` and ``ELEVATION`` up."""
+    e = math.radians(ELEVATION)
+    return target + back * dist * math.cos(e) + np.array([0.0, dist * math.sin(e), 0.0])
 
 
-def _inset_camera(info, gfx, size: tuple[int, int]):
-    x0, y0, x1, y1 = info.walls_mm
-    t = info.wall_thickness_mm
-    w, h = (x1 - x0 + 2 * t) * 0.001, (y1 - y0 + 2 * t) * 0.001
-    aspect = size[0] / size[1]
-    if w / h < aspect:
-        w = h * aspect
-    else:
-        h = w / aspect
-    cam = gfx.OrthographicCamera(w, h, maintain_aspect=False)
-    cx, cy = (x0 + x1) / 2 * 0.001, (y0 + y1) / 2 * 0.001
-    cam.local.position = (cx, 3.0, -cy)
-    cam.world.reference_up = (0, 0, -1)
-    cam.look_at((cx, 0.0, -cy))
-    cam.depth_range = (0.5, 5.0)
-    # Mat mm to inset pixels.
-    sx = size[0] / (w * 1000)
-    to_px = lambda x, y: (size[0] / 2 + (x - cx * 1000) * sx, size[1] / 2 - (y - cy * 1000) * sx)  # noqa: E731
-    return cam, to_px
+def camera_path(centers: np.ndarray, model_pts: np.ndarray, fps: int) -> tuple:
+    """The camera's eye and target for each video frame. ``centers`` is the robot's middle
+    on the mat for each frame, ``model_pts`` the corners of the mission's models.
+
+    The camera stands behind the robot and to one side of the line from the robot to the
+    model, ``SIDE_DEG`` off it, and comes as close as it can while the robot and the model
+    stay in ``FIT_BOX``. Until the robot is within ``REACH`` of the model it frames the robot
+    and the mat ahead of it instead. With no model it follows the robot's drive. The
+    direction, the target and the distance are smoothed over the run."""
+    n = len(centers)
+    have_model = len(model_pts) > 0
+    m_mid = (model_pts.min(0) + model_pts.max(0)) / 2 if have_model else None
+    if have_model:
+        m_mid[1] = 0.0
+    # The robot's drive direction, for the frames where the model gives none.
+    vel = np.gradient(centers, axis=0) if n > 1 else np.zeros_like(centers)
+    vel = _gauss(vel, 0.5 * fps)
+    fwd = np.zeros_like(centers)
+    last = np.array([0.0, 0.0, -1.0])  # north
+    for i in range(n):
+        v = vel[i] * [1, 0, 1]
+        if np.linalg.norm(v) > 1e-5:
+            last = v / np.linalg.norm(v)
+        fwd[i] = last
+    look = np.zeros_like(centers)
+    for i in range(n):
+        to_model = (m_mid - centers[i]) * [1, 0, 1] if have_model else np.zeros(3)
+        d = float(np.linalg.norm(to_model))
+        if have_model and d > 0.2:
+            look[i] = to_model / d
+        elif have_model:
+            # On top of the model: blend toward the drive direction.
+            w = d / 0.2
+            v = w * to_model / max(d, 1e-9) + (1 - w) * fwd[i]
+            look[i] = v / max(np.linalg.norm(v), 1e-9)
+        else:
+            look[i] = fwd[i]
+    look = _gauss(look, SMOOTH_S * fps)
+    look /= np.maximum(np.linalg.norm(look, axis=1, keepdims=True), 1e-9)
+    # The camera looks across the line from the robot to the model at SIDE_DEG, so that
+    # line runs along the frame's width. It stays on one side for the whole run: the side
+    # where the camera is nearer the middle of the table.
+    a = math.radians(SIDE_DEG)
+    toward = look.copy()
+
+    def turn(v, sign):
+        c, s_ = math.cos(sign * a), math.sin(sign * a)
+        return np.stack([c * v[:, 0] + s_ * v[:, 2], v[:, 1], -s_ * v[:, 0] + c * v[:, 2]], 1)
+
+    mid_table = np.array([1.0, 0.0, -0.57])
+    scores = []
+    for sign in (1, -1):
+        v = turn(look, sign)
+        scores.append(np.linalg.norm(centers - v * 1.0 - mid_table, axis=1).mean())
+    look = turn(look, 1 if scores[0] <= scores[1] else -1)
+    box = np.array([[x, y, z] for x in (-1, 1) for y in (0.0, 1.0) for z in (-1, 1)], float)
+    box *= [ROBOT_HALF, 0.2, ROBOT_HALF]
+    targets = np.zeros_like(centers)
+    dists = np.zeros(n)
+    for i in range(n):
+        c = centers[i] * [1, 0, 1]
+        pts = c + box
+        if have_model:
+            # The model is framed once the robot is within REACH of it. Before that the
+            # frame shows the robot and the mat REACH ahead of it toward the model.
+            near = model_pts
+            if np.linalg.norm((model_pts - c) * [1, 0, 1], axis=1).min() > REACH:
+                near = c + toward[i] * REACH + box * [1, 0.5, 1]
+            pts = np.concatenate([pts, near])
+        # Try targets along the view between the nearest and farthest points, centered
+        # across it, and keep the one that lets the camera come closest.
+        side = np.cross(look[i], (0.0, 1.0, 0.0))
+        along, across = (pts - c) @ look[i], (pts - c) @ side
+        base = c + side * (across.min() + across.max()) / 2 + [0.0, 0.06, 0.0]
+        best = (np.inf, base)
+        for s_ in np.linspace(along.min(), along.max(), 9):
+            t = base + look[i] * s_
+            lo, hi = MIN_DIST, min(6.0, best[0])
+            if not _fits(pts, _eye(t, -look[i], hi), t):
+                continue
+            for _ in range(24):
+                mid = (lo + hi) / 2
+                if _fits(pts, _eye(t, -look[i], mid), t):
+                    hi = mid
+                else:
+                    lo = mid
+            if hi < best[0]:
+                best = (hi, t)
+        dists[i] = best[0] if np.isfinite(best[0]) else 6.0
+        targets[i] = best[1]
+    targets = _gauss(targets, 0.5 * fps)
+    # Smooth the distance, but never closer than a frame needs around its time.
+    win = max(1, int(0.4 * fps))
+    near_d = np.array([dists[max(0, i - win) : i + win + 1].max() for i in range(n)])
+    dists = _gauss(near_d[:, None], 0.4 * fps)[:, 0]
+    eyes = np.array([_eye(targets[i], -look[i], dists[i]) for i in range(n)])
+    return eyes, targets
 
 
 def _lights(scene, cam, gfx):
@@ -583,7 +659,7 @@ def make_video(
     1280 x 720. ``seconds`` renders only the start of the run."""
     import imageio_ffmpeg
     import pygfx as gfx
-    from PIL import Image, ImageDraw
+    from PIL import Image
     from rendercanvas.offscreen import RenderCanvas
 
     from robotbench.ldraw.colors import ColorTable
@@ -636,72 +712,58 @@ def make_video(
     if m.get("mission_models"):
         mission_models = list(m["mission_models"])
     mission_pts = _mission_points(catalog, f_items, mission_models)
-    cam = _camera(_view_points(frames, mission_pts, info), info, gfx)
-    inset_size = (INSET_W, int(INSET_W * (info.surface_mm[1] / info.surface_mm[0])))
-    inset_cam, to_px = _inset_camera(info, gfx, inset_size)
+    if len(mission_pts):
+        # The model's outline on the mat and its height, capped so a tall tree still
+        # leaves room for the robot.
+        lo, hi = mission_pts.min(0), mission_pts.max(0)
+        hi[1] = min(hi[1], 0.25)
+        mission_pts = np.array(
+            [[x, y, z] for x in (lo[0], hi[0]) for y in (0.0, hi[1]) for z in (lo[2], hi[2])]
+        )
+
+    # The video's frames: the trace frame on screen at each video time.
+    times = [f["t"] for f in frames]
+    n_video = int(math.floor(end_t * fps + 1e-6)) + 1
+    picks, k = [], 0
+    for i in range(n_video):
+        while k + 1 < len(frames) and times[k + 1] <= i / fps + 1e-6:
+            k += 1
+        picks.append(k)
+    centers = np.array(
+        [_robot_world(frames[k], robot.base, r_groups)[:, :3, 3].mean(0) for k in picks]
+    )
+    eyes, targets = camera_path(centers, mission_pts, fps)
+
+    cam = gfx.PerspectiveCamera(FOV, SIZE[0] / SIZE[1])
+    cam.set_view_size(*SIZE)
+    cam.world.reference_up = (0, 1, 0)
     _lights(scene, cam, gfx)
-    # Edge lines on the main view: the robot's every frame, the field's only for the models
-    # that move in the run.
-    moved_owner, moved_group = set(), set()
-    for f in frames:
-        moved_owner.update(int(k) for k in f.get("f") or {})
-        moved_group.update(int(k) for k in f.get("fg") or {})
-    f_moving = np.isin(f_owner, list(moved_owner)) | np.isin(f_group, list(moved_group))
-    robot_edges = Edges(catalog, colors, r_items, np.ones(len(r_items), bool))
-    model_edges = Edges(catalog, colors, f_items, f_moving)
+    # Edge lines, moved for the instances that move.
+    robot_edges = Edges(catalog, colors, r_items)
+    model_edges = Edges(catalog, colors, f_items)
     scene.add(robot_edges.root)
     scene.add(model_edges.root)
-    eye = np.array(cam.world.position, float)
-    inset_scene = gfx.Scene()
-    inset_scene.add(gfx.Background.from_color(BACKGROUND))
-    inset_scene.add(gfx.AmbientLight(intensity=1.6))
-    sun = gfx.DirectionalLight(intensity=1.2)
-    sun.local.position = (0.3, 1.0, 0.4)
-    inset_scene.add(sun)
-    # The inset draws the same objects: pygfx objects can be in one scene only, so the
-    # inset gets its own copies of the table and parts.
-    inset_scene.add(_table(info, gfx))
-    robot2 = Parts(catalog, colors, r_items)
-    models2 = Parts(catalog, colors, f_items)
-    inset_scene.add(robot2.root)
-    inset_scene.add(models2.root)
-    inset_scene.add(inset_cam)
 
     canvas = RenderCanvas(size=SIZE, pixel_ratio=1)
     renderer = gfx.renderers.WgpuRenderer(canvas, pixel_ratio=SUPERSAMPLE)
-    canvas2 = RenderCanvas(size=inset_size, pixel_ratio=1)
-    renderer2 = gfx.renderers.WgpuRenderer(canvas2, pixel_ratio=2)
     overlay = Overlay(result, started, done, frames)
 
-    def render(frame: dict) -> tuple[Image.Image, Image.Image]:
+    def render(frame: dict, eye, target) -> Image.Image:
         rw = _robot_world(frame, robot.base, r_groups)
         fw = _field_world(frame, models.base, f_owner, f_group)
         robot.set(rw)
         models.set(fw)
         robot_edges.set(rw, eye)
         model_edges.set(fw, eye)
-        robot2.set(rw)
-        models2.set(fw)
+        cam.local.position = eye
+        cam.look_at(target)
+        dist = float(np.linalg.norm(eye - target))
+        cam.depth_range = (max(0.02, dist * 0.05), dist * 4 + 4)
         canvas.request_draw(lambda: renderer.render(scene, cam))
-        main = Image.fromarray(np.asarray(canvas.draw())[..., :3])
-        canvas2.request_draw(lambda: renderer2.render(inset_scene, inset_cam))
-        ins = Image.fromarray(np.asarray(canvas2.draw())[..., :3])
-        return main, ins
+        return Image.fromarray(np.asarray(canvas.draw())[..., :3])
 
-    path_px: list[tuple[float, float]] = []
-
-    def compose(main, ins, t, final=False):
-        img = overlay.draw(main, t, end_t, final=final)
-        ins = ins.convert("RGBA")
-        d = ImageDraw.Draw(ins)
-        if len(path_px) > 1:
-            d.line(path_px, fill=(20, 110, 220, 255), width=3)
-        if path_px:
-            x, y = path_px[-1]
-            d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=(220, 40, 40, 255))
-        d.rectangle((0, 0, ins.size[0] - 1, ins.size[1] - 1), outline=(120, 128, 138, 255), width=2)
-        img.paste(ins, (SIZE[0] - ins.size[0] - 16, 16))
-        return np.asarray(img.convert("RGB"))
+    def compose(main, t, final=False):
+        return np.asarray(overlay.draw(main, t, end_t, final=final).convert("RGB"))
 
     out.parent.mkdir(parents=True, exist_ok=True)
     writer = imageio_ffmpeg.write_frames(
@@ -711,27 +773,25 @@ def make_video(
         codec="libx264",
         pix_fmt_in="rgb24",
         pix_fmt_out="yuv420p",
-        quality=8,
+        quality=None,
         macro_block_size=8,
-        output_params=["-preset", "medium", "-movflags", "+faststart"],
+        output_params=["-crf", str(CRF), "-preset", "medium", "-movflags", "+faststart"],
     )
     writer.send(None)
-    times = [f["t"] for f in frames]
-    n_video = int(math.floor(end_t * fps + 1e-6)) + 1
-    k = 0
-    last = None
-    for i in range(n_video):
-        t = i / fps
-        while k + 1 < len(frames) and times[k + 1] <= t + 1e-6:
-            k += 1
-        fr = frames[k]
-        path_px.append(to_px(*_robot_xy(fr)))
-        if last is None or last[0] is not fr:
-            main, ins = render(fr)
-            last = (fr, main, ins)
-        writer.send(compose(last[1], last[2], t))
-    final = compose(last[1], last[2], end_t, final=True)
+    main = None
+    for i, k in enumerate(picks):
+        main = render(frames[k], eyes[i], targets[i])
+        img = compose(main, i / fps)
+        if i == 0:
+            Image.fromarray(img).save(poster_path(out), quality=88)
+        writer.send(img)
+    final = compose(main, end_t, final=True)
     for _ in range(int(round(hold * fps))):
         writer.send(final)
     writer.close()
     return out
+
+
+def poster_path(video: Path) -> Path:
+    """The poster frame next to a video: ``m01-push-bar.jpg`` for ``m01-push-bar.mp4``."""
+    return Path(video).with_suffix(".jpg")
