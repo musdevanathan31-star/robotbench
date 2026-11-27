@@ -471,11 +471,18 @@ def _skew(p: np.ndarray) -> np.ndarray:
     return np.array([[0, -p[2], p[1]], [p[2], 0, -p[0]], [-p[1], p[0], 0]], float)
 
 
+def _cross3(a, b) -> np.ndarray:
+    """a x b for 3-vectors, without np.cross's per-call overhead."""
+    return np.array(
+        [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+    )
+
+
 def _perp(u: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     a = np.array([1.0, 0, 0]) if abs(u[0]) < 0.9 else np.array([0, 1.0, 0])
-    e1 = np.cross(u, a)
+    e1 = _cross3(u, a)
     e1 /= np.linalg.norm(e1)
-    return e1, np.cross(u, e1)
+    return e1, _cross3(u, e1)
 
 
 Term = tuple[int, np.ndarray]  # (body group, 6 coefficients on its twist)
@@ -492,7 +499,18 @@ def _rows(mech: Mechanism, motors_locked: bool = False) -> list[tuple[tuple, lis
 
     def rel_lin(i, k, p, e) -> list[Term]:
         # Velocity of body k at point p along e: e.v_k + e.(w_k x p) = e.v_k + w_k.(p x e)
-        c = np.concatenate([np.cross(p, e) * scale, e * scale])
+        # A plain 3-vector cross: np.cross costs about 40 us a call, and the rows of a robot
+        # take tens of thousands of these each time the kinematic world steps.
+        c = np.array(
+            [
+                (p[1] * e[2] - p[2] * e[1]) * scale,
+                (p[2] * e[0] - p[0] * e[2]) * scale,
+                (p[0] * e[1] - p[1] * e[0]) * scale,
+                e[0] * scale,
+                e[1] * scale,
+                e[2] * scale,
+            ]
+        )
         return [(k, c), (i, -c)]
 
     # The ground body doesn't move.

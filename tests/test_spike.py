@@ -120,3 +120,28 @@ def test_m8_exit_criterion(ldraw):
     assert hub.motors["A"].position == pytest.approx(360)
     assert turned("out_axle") == pytest.approx(24, abs=0.05)
     assert turned("mid_axle") == pytest.approx(120, abs=0.05)
+
+
+@pytest.mark.library
+def test_pair_move_turns_both_wheels_on_a_kinematic_hub():
+    """A motor_pair move on a hub with no physics turns both drive motors the full amount,
+    in opposite directions on the compact base, whose motors face out on its two sides."""
+    from robotbench.solve.kinematics import KinematicWorld
+    from robotbench.solve.mechanism import analyze
+    from robotbench.spike.hub import VirtualHub
+    from robotbench.spike.runner import run_program
+    from robotbench.tdl.assemble import load
+
+    asm = load(EXAMPLES / "spike" / "driving-base-simple.tdl.yaml")
+    hub = VirtualHub(asm, KinematicWorld(analyze(asm)))
+    src = (
+        "from hub import port\n"
+        "import motor_pair, runloop\n"
+        "async def main():\n"
+        "    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)\n"
+        "    await motor_pair.move_for_degrees(motor_pair.PAIR_1, 720, 0, velocity=360)\n"
+        "runloop.run(main())\n"
+    )
+    run_program(src, hub, seconds=4, settle=0)
+    assert hub.motors["A"].encoder == pytest.approx(-720, abs=1)
+    assert hub.motors["B"].encoder == pytest.approx(720, abs=1)

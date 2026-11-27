@@ -110,6 +110,34 @@ def _moved(mech: Mechanism, base_joints, base_meshes, poses):
 def _twists(
     view: Mechanism, inputs: dict[str, float], drives: dict[str, int], held: set[int]
 ) -> np.ndarray:
+    """Body twists (6 per body, turning first) that keep every joint together with each
+    input motor at its speed and each held body still: the least-squares answer with the
+    smallest twists. It is solved with idle pins folded into their neighbors and each
+    connected group on its own (``mechanism.Constraints``), which on the Advanced Driving
+    Base is about ten times faster than one dense solve over all its bodies. When the rows
+    can't all hold at once, the dense least-squares solve below gives the closest answer."""
+    from robotbench.solve.mechanism import Constraints, hold_rows, turn_row
+
+    rows_t: list = []
+    rhs_t: list[float] = []
+    for g in held:
+        rows_t += hold_rows(g)
+        rhs_t += [0.0] * 6
+    for name, speed in inputs.items():
+        k = drives.get(name)
+        if k is None:
+            continue
+        rows_t.append(turn_row(view, view.joints[k]))
+        rhs_t.append(math.radians(speed))
+    got = Constraints(view).solve(rows_t, rhs_t)
+    if got is not None:
+        return got[0].reshape(-1)
+    return _twists_dense(view, inputs, drives, held)
+
+
+def _twists_dense(
+    view: Mechanism, inputs: dict[str, float], drives: dict[str, int], held: set[int]
+) -> np.ndarray:
     a, _ = constraint_rows(view)
     rows, rhs = [a], [np.zeros(len(a))]
     if view.idle:
@@ -274,7 +302,13 @@ def _project(mech: Mechanism, poses, base_joints, held, iters: int = 3) -> np.nd
             for e in np.eye(3):
                 r = np.zeros(6 * n)
                 for g, sgn, p in ((gb, 1.0, pb), (ga, -1.0, pa)):
-                    r[6 * g : 6 * g + 3] += sgn * np.cross(p, e)
+                    r[6 * g : 6 * g + 3] += sgn * np.array(
+                        [
+                            p[1] * e[2] - p[2] * e[1],
+                            p[2] * e[0] - p[0] * e[2],
+                            p[0] * e[1] - p[1] * e[0],
+                        ]
+                    )
                     r[6 * g + 3 : 6 * g + 6] += sgn * e
                 rows.append(r)
                 res.append(-float(gap @ e))
