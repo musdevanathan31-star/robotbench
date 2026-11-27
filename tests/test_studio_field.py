@@ -258,7 +258,10 @@ def test_bioglow_project(tmp_path):
     assert atts == sorted(f.name for f in (EXAMPLES / "fll" / "bioglow").glob("*.tdl.yaml"))
     progs = sorted(f.name for f in (p.root / "programs").iterdir())
     src = EXAMPLES / "fll" / "bioglow" / "handouts" / "programs"
-    assert progs == sorted(f.name for f in src.glob("*.llsp3"))
+    from robotbench.studio.tests_tab import DRIVING_EXAMPLES
+
+    driving = [plain for _, plain in DRIVING_EXAMPLES]
+    assert progs == sorted([f.name for f in src.glob("*.llsp3")] + driving)
     missions = YAML(typ="safe").load(MISSIONS.read_text(encoding="utf-8"))
     runs = sum(len(m.get("runs") or []) for m in missions.values())
     rows = project.read_positions(p.root)
