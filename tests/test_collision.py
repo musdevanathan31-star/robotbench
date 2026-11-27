@@ -150,6 +150,34 @@ def test_sidecar_names_shapes(ldraw, tmp_path):
     assert 2 * cap.size[1] == pytest.approx(8 * 0.008)  # hole 1 to hole 9 is 8 studs
 
 
+@pytest.mark.library
+def test_a_body_whose_parts_are_all_none_has_no_shape(ldraw, tmp_path):
+    """Naming every part of a body "none" leaves it with no hull. The world used to keep
+    the one hull around all its parts instead."""
+    from robotbench.physics.collision import body_shapes, read_collision
+    from robotbench.physics.world import BuildOptions, mechanism_xml
+    from robotbench.solve.mechanism import analyze
+    from robotbench.tdl.assemble import load
+
+    tdl = tmp_path / "bar.tdl.yaml"
+    tdl.write_text(
+        "tdl: 0.1\nname: Bar\nparts:\n  b: {part: beam-9}\n  c: {part: beam-9}\n"
+        "anchor: b\nconnect:\n  - {stack: [b.hole[1], c.hole[1]], with: pin-friction}\n"
+        "  - {stack: [b.hole[9], c.hole[9]], with: pin-friction}\n",
+        encoding="utf-8",
+    )
+    asm = load(tdl)
+    mech = analyze(asm)
+    g = mech.group_of[("b", "main")]
+    shapes = read_collision({"parts": {"b": "none", "c": "none"}})
+    s = body_shapes(asm, mech, g, (), shapes)
+    assert s.none and not s.hulls and not s.primitives
+    named = mechanism_xml(asm, mech, None, BuildOptions(hulls=True, shapes=shapes))
+    assert g not in {gi for gi, _ in named.names["hull_geoms"]}
+    plain = mechanism_xml(asm, mech, None, BuildOptions(hulls=True))
+    assert g in {gi for gi, _ in plain.names["hull_geoms"]}
+
+
 # --- the basket on the Advanced Driving Base ------------------------------------------------
 
 
