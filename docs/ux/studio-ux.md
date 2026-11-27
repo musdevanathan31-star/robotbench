@@ -146,7 +146,7 @@ All 3D views use the same camera controls, so a student learns them once.
 | Mouse wheel, or two-finger scroll on a trackpad | Zoom toward the cursor |
 | Double-click on a part | Center the view on that part |
 
-A "View" menu button sits in the 3D view's top right corner. It holds "Top", "Front", "Side" and "Robot" and, in Program, the toggles "Follow robot" and "Show path", which show a check mark when on. Six buttons in a row covered the score panel at 1093 px, and one menu button doesn't. "Robot" frames the robot from behind and above.
+A "View" menu button sits in the 3D view's top right corner. It holds "Top", "Front", "Side" and "Robot" and, in Program, the toggles "Follow robot" and "Show the drive path", which show a check mark when on. Six buttons in a row covered the score panel at 1093 px, and one menu button doesn't. "Robot" frames the robot from behind and above.
 
 Left-drag on a robot or a model moves it only in Field and the environment editor, where moving things is the job. In Build and Program, left-drag always orbits, so students can't move a part by accident.
 
@@ -676,7 +676,7 @@ If simulated time doesn't move for 3 s of real time while the program runs, the 
 
 #### 3D view during a run
 
-The current start position is drawn as a faint outline on the mat. Mission models move as the robot pushes them. "Follow robot" keeps the camera at the same offset from the robot. "Show path" draws the path of the robot's center on the mat. A previous saved run can be shown as a transparent copy of the robot, chosen from "Compare with run" in the saved runs list.
+The current start position is drawn as a faint outline on the mat. Mission models move as the robot pushes them. "Follow robot" keeps the camera at the same offset from the robot. "Show the drive path" (on by default) draws where the robot will drive with the program, as an orange line from the start, worked out with no mission models in the way, and labels it "Where the robot will drive (it drives through models in this preview)". After a run the path the robot really drove is drawn in blue on top of it. A previous saved run can be shown as a transparent copy of the robot, chosen from "Compare with run" in the saved runs list.
 
 Clicking the force sensor in the 3D view presses it for as long as the mouse button is held. The cursor changes over the force sensor during a run so students can find it.
 
@@ -1086,7 +1086,7 @@ Sri found the app "overwhelming" and asked for it to fit a typical Chromebook an
 | Stop and Reset | Always in the run bar | Stop shows during a run, Reset after one |
 | Hub, Ports, Output, Plots | An 80 px strip under the 3D view with "Show more" | Details panel tabs, closed by default |
 | x, y and heading boxes | Over the 3D view's bottom left | Details panel, Settings tab |
-| View buttons, Follow robot, Show path | Six buttons in the 3D view | One "View" menu |
+| View buttons, Follow robot, Show the drive path | Six buttons in the 3D view | One "View" menu |
 | Close button | Top bar, next to Help | Removed. "Close project" is in the project menu |
 | Simulator state | Always in the top bar | Only when busy or stopped |
 | Program save state | Editor header | Top bar save state |
