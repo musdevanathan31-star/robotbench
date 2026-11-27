@@ -273,6 +273,11 @@ def _seed_bioglow(root: Path, settings: dict) -> None:
             }
             if (root / "programs" / program).exists():
                 pos["program"] = program
+            from robotbench.studio.missionrun import run_arm_start
+
+            up = run_arm_start(run)
+            if up is not None:
+                pos["arm_start"] = up
             positions.append(pos)
     write_positions(root, positions)
     settings["environment"] = str(field.resolve())

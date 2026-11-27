@@ -1070,6 +1070,17 @@ class ProgramTab:
         if self._ref is not None:
             mp = field.mat_from_start(self.start, self._ref[1])
             meta["mat_pose"] = {k: round(float(v), 1) for k, v in mp.items()}
+        if self.position:
+            # The arm turns to the start position's arm_start before the program starts.
+            from robotbench.studio.missionrun import arm_start_of
+
+            pos = next(
+                (p for p in projects.read_positions(self.root) if p["name"] == self.position),
+                None,
+            )
+            up = arm_start_of(pos)
+            if up is not None:
+                meta["arm_start"] = up
         return meta
 
     def _went_wrong(self, run: live.LiveRun) -> list[dict]:
