@@ -60,3 +60,32 @@ def test_m06_sled_slides_the_ant_to_the_nest(bioglow):
     assert _missions(w)["M06"] == 40
     w.reset(0)
     assert _missions(w)["M06"] == 0
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m05_root_extends_and_its_links_stay_put(bioglow):
+    """The trunk extension (p32271_2) rests on a 3L axle connector and the claw lever
+    (p32316_3) rests on a pin in the root (book 05, steps 8 and 26). FieldWorld welds each
+    to the part it rides on, so neither droops and the root swings out on its own."""
+    import numpy as np
+
+    w = bioglow
+    w.reset(0)
+    o = next(o for o in w._owners if o.name == "m05")
+
+    def at(part):
+        return w.data.xpos[o.bodies[o.mech.group_of[(part, "main")]]].copy()
+
+    trunk0, claw0, root0 = at("p32271_2"), at("p32316_3"), at("p32524_1")
+    w.step(1.0, {})
+    assert _missions(w)["M05"] == 0
+    assert np.linalg.norm(at("p32271_2") - trunk0) < 1e-3
+    assert np.linalg.norm(at("p32316_3") - claw0) < 1e-3
+    reading = _push(w, "m05.root", 0.03)
+    assert reading > 85
+    assert _missions(w)["M05"] == 20
+    assert np.linalg.norm(at("p32271_2") - trunk0) < 1e-3  # the trunk extension stays
+    # The claw lever turns with the root: its distance from the root's body stays the same.
+    claw_root = np.linalg.norm(claw0 - root0)
+    assert np.linalg.norm(at("p32316_3") - at("p32524_1")) == pytest.approx(claw_root, abs=1e-3)
