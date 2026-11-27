@@ -31,6 +31,19 @@ def mission_run(
     score_every: Annotated[
         float, typer.Option(help="Seconds between score samples for the video, 0 for none.")
     ] = 0.25,
+    spread: Annotated[
+        int,
+        typer.Option(
+            help="Also run each start position this many times, moved at random as a hand "
+            "placement would be. The moves come from the seed, so they repeat."
+        ),
+    ] = 0,
+    spread_mm: Annotated[
+        float, typer.Option(help="How far --spread moves the robot in x and in y, in mm.")
+    ] = 5.0,
+    spread_deg: Annotated[
+        float, typer.Option(help="How far --spread turns the robot, in degrees.")
+    ] = 2.0,
 ) -> None:
     """Run start positions the way the Program tab runs them, and save each run."""
     import time
@@ -53,13 +66,24 @@ def mission_run(
 
         def done(r):
             m = r.get("mission") or {}
-            typer.echo(
-                f"  {m.get('position')}: {m.get('points')} of {m.get('full_points')}"
-                f" in {m.get('wall_s')} s"
-            )
+            line = f"  {m.get('position')}: {m.get('points')} of {m.get('full_points')}"
+            if m.get("spread"):
+                line += f", hand placement {mr.spread_cell(m)}"
+            typer.echo(line + f" in {m.get('wall_s')} s")
 
         results = mr.run_many(
-            root, names, out, seed, seconds, random_changes, workers, every, on_result=done
+            root,
+            names,
+            out,
+            seed,
+            seconds,
+            random_changes,
+            workers,
+            every,
+            on_result=done,
+            spread=spread,
+            spread_mm=spread_mm,
+            spread_deg=spread_deg,
         )
         path = mr.write_summary(results, out, seed)
         typer.echo("")
@@ -67,9 +91,22 @@ def mission_run(
         typer.echo(f"Summary: {path}")
     else:
         pos = mr.find_position(root, name)
-        r = mr.run_one(root, pos["name"], out, seed, seconds, random_changes, every)
+        r = mr.run_one(
+            root,
+            pos["name"],
+            out,
+            seed,
+            seconds,
+            random_changes,
+            every,
+            spread,
+            spread_mm,
+            spread_deg,
+        )
         typer.echo(mr.summary_table([r]))
         typer.echo(f"Saved in {out / mr.slug(pos['name'])}")
+        if spread:
+            typer.echo(f"Hand placement runs in {out / (mr.slug(pos['name']) + '-spread')}")
     typer.echo(f"Took {time.perf_counter() - t0:.0f} s.")
 
 
