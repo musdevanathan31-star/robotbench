@@ -55,14 +55,28 @@ def evaluate(
             r.update(result="skipped", detail=why_no_score or "No score for this run.")
         elif c.kind == "score":
             pts = float((scored.get("missions") or {}).get(p["mission"], 0))
-            r.update(result="pass" if pts >= p["at_least"] else "fail", detail=f"{pts:g} points")
+            r.update(
+                result="pass" if pts >= p["at_least"] else "fail",
+                detail=f"{pts:g} points",
+                points=pts,
+                mission=p["mission"].upper(),
+                at_least=p["at_least"],
+            )
         elif c.kind == "total":
             pts = float(scored.get("total", 0))
-            r.update(result="pass" if pts >= p["at_least"] else "fail", detail=f"{pts:g} points")
+            r.update(
+                result="pass" if pts >= p["at_least"] else "fail",
+                detail=f"{pts:g} points",
+                points=pts,
+                at_least=p["at_least"],
+            )
         elif c.kind == "robot_in_home":
             home = scored.get("in_home")
             if home is None:
-                r.update(result="skipped", detail="The app couldn't tell whether the robot ended in home.")
+                r.update(
+                    result="skipped",
+                    detail="The app couldn't tell whether the robot ended in home.",
+                )
             else:
                 r.update(
                     result="pass" if home else "fail",

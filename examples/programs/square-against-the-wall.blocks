@@ -1,0 +1,10 @@
+when program starts
+  set movement motors to A+E
+  set movement speed to 20 %
+  start moving back
+  wait 1.5 seconds
+  stop moving
+  set yaw angle to 0
+  set 1 motor rotation to 27.6 cm moved
+  set movement speed to 40 %
+  move forward for 30 cm

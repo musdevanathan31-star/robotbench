@@ -18,6 +18,11 @@ which is the point the studio's start positions (positions.yaml) give.
 statements of positions.yaml, where ``ATT`` names the attachment. The run mounts them on the
 model as the Program tab does. ``position`` is the name of the start position a test was
 made from, kept so the Tests tab can show it.
+
+``compare`` lists more programs to run the same way, each ``{name, program}``, and
+``program_name`` names the main program. The report then gives each program's pass count
+side by side, such as "Without the gyro: 7 of 10. With the gyro: 9 of 10." Every program
+gets the same random changes in run i, so the counts compare fairly.
 """
 
 from __future__ import annotations
@@ -101,7 +106,15 @@ class TestSpec:
     referee_setup: str = "random"
     variants: list[str] = field(default_factory=list)
     match: Path | None = None
+    program_name: str | None = None
+    compare: list[tuple[str, Path]] = field(default_factory=list)  # (name, program)
     raw: dict = field(default_factory=dict)
+
+    def with_program(self, program: Path, name: str | None = None) -> TestSpec:
+        """The same test with another program, for one side of a comparison."""
+        from dataclasses import replace
+
+        return replace(self, program=program, program_name=name, compare=[])
 
     @property
     def field_is_mat(self) -> bool:
@@ -136,6 +149,8 @@ class TestSpec:
             "referee_setup": self.referee_setup,
             "variants": self.variants,
             "match": s(self.match),
+            "program_name": self.program_name,
+            "compare": [{"name": n, "program": s(q)} for n, q in self.compare],
         }
 
 
@@ -171,6 +186,16 @@ def _check(item) -> Check:
     raise TestFileError(
         f"Unknown check {item!r}. The checks are score, total, robot_end, no_tip and robot_in_home."
     )
+
+
+def _compare(item, p) -> tuple[str, Path]:
+    if not isinstance(item, dict) or not item.get("program"):
+        raise TestFileError(
+            "Each compare item needs a program, such as "
+            f"{{name: With the gyro, program: x.llsp3}}, not {item!r}."
+        )
+    prog = p(item["program"])
+    return str(item.get("name") or prog.stem), prog
 
 
 def parse(data: dict, base: Path | None = None, path: Path | None = None) -> TestSpec:
@@ -220,6 +245,8 @@ def parse(data: dict, base: Path | None = None, path: Path | None = None) -> Tes
         referee_setup=str(data.get("referee_setup", "random")),
         variants=[str(v) for v in data.get("variants") or []],
         match=p(data.get("match")),
+        program_name=str(data["program_name"]) if data.get("program_name") else None,
+        compare=[_compare(c, p) for c in data.get("compare") or []],
         raw=data,
     )
     if spec.runs < 0:

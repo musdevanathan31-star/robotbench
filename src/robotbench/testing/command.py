@@ -1,4 +1,8 @@
-"""``robotbench spike test FILE``: run a test file and write its report."""
+"""``robotbench spike test FILE``: run a test file and write its report.
+
+Exit codes: 0 when the test ran, 2 when the test file or report can't be read, and 3 when
+the perfect run fails, so the random runs didn't run.
+"""
 
 from __future__ import annotations
 
@@ -16,6 +20,7 @@ FIND_OPT = typer.Option(
     "--find-what-breaks", help="Also run each change alone at A lot, 5 runs each"
 )
 REPLAY_OPT = typer.Option(help="Run this run number from the report again")
+PERFECT_FAILED = 3  # exit code when the perfect run fails
 
 
 def spike_test(
@@ -59,10 +64,21 @@ def spike_test(
         return
 
     total = (spec.runs if runs is None else runs) + 1
-    typer.echo(f"{spec.name}: {spec.settings.summary()}. Running {total} times.")
+    sides = 1 + len(spec.compare)
+    typer.echo(
+        f"{spec.name}: {spec.settings.summary()}. Running {total} times"
+        + (f" for each of {sides} programs." if sides > 1 else ".")
+    )
     report = runner.run_test(spec, runs=runs, workers=workers, on_result=_line)
     s = report["summary"]
     typer.echo("")
+    if report.get("gate"):
+        typer.echo(report["gate"])
+        runner.save(report, out)
+        typer.echo(f"Wrote {out} in {report['elapsed_seconds']:.0f} s.")
+        raise typer.Exit(PERFECT_FAILED)
+    if report.get("side_by_side"):
+        typer.echo(report["side_by_side"])
     if s["perfect"]:
         typer.echo(f"Perfect conditions  {s['perfect']['text']}")
     typer.echo(f"Random changes      {s['random']['text']}")
@@ -90,24 +106,34 @@ def spike_test(
         typer.echo("Find what breaks it")
         fw = runner.find_what_breaks(spec, workers=workers)
         report["find_what_breaks"] = fw
+        if fw.get("gate"):
+            typer.echo(f"  {fw['gate']}")
         for row in fw["find_what_breaks"]:
-            typer.echo(f"  {row['text']}")
+            far = f". {row['far_text']}" if row.get("far_text") else ""
+            typer.echo(f"  {row['text']}{far}.")
+            if row.get("tip"):
+                typer.echo(f"    {row['tip']}")
+            if row.get("watch") is not None:
+                typer.echo(f"    Run {row['watch']} ended farthest off, seed {_seed(row)}.")
         for row in fw["not_run"]:
             typer.echo(f"  {row['text']}")
     runner.save(report, out)
     typer.echo(f"Wrote {out} in {report['elapsed_seconds']:.0f} s.")
 
 
+def _seed(row: dict):
+    return next((r["seed"] for r in row["records"] if r["index"] == row["watch"]), None)
+
+
 def _line(rec: dict) -> None:
+    side, _, label = rec["label"].rpartition(":")
     name = (
         "Perfect conditions"
-        if rec["label"] == "perfect"
-        else (
-            f"Run {rec['index']}"
-            if rec["label"] == "random"
-            else f"{rec['label']} run {rec['index']}"
-        )
+        if label == "perfect"
+        else (f"Run {rec['index']}" if label == "random" else f"{label} run {rec['index']}")
     )
+    if side:
+        name = f"Program {int(side) + 1}, {name[0].lower()}{name[1:]}"
     if rec.get("error"):
         typer.echo(f"  {name}: error, {rec['error']}")
         return
