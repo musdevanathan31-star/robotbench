@@ -40,3 +40,11 @@ models:
       # and without a limit it droops to -22 degrees. Flipped north it rests at 127.
       mycelium:
         range: [0, 130]
+  m05:
+    joints:
+      # The root (p32524_1) hangs from the model's root body, so it doesn't collide with its
+      # own tree, and without a limit it droops to -44 degrees. 0 is the import pose, folded
+      # against the tree. The build has no stop at full extension that the import shows, so
+      # 95 is an estimate just past the 85 that scores "completely extended".
+      root:
+        range: [0, 95]
