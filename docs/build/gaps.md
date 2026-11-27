@@ -250,3 +250,51 @@ Branch `worktree-agent-ad67a8615351dd6ef`. Message details and the drive model a
 - A key held down repeats faster than the server answers, so moves queue up and add together. Each answer still checks the walls and models.
 - During a drag on the FLL mat the path follows the robot about 100 ms behind.
 - Programs that wait on the distance sensor or a force sensor see nothing in the preview, so the path of a program that drives until it sees a wall goes on to the time limit.
+
+## program-learning
+
+Branch `worktree-agent-a45a45e8d3b90ee07`. What went wrong, comparing two runs, and the field in its own window. Files: `studio/live.py`, `preview.py`, `programs.py`, `program_tab.py`, `web/program.js`, `program.css`, `field.js`, the new `web/field-window.html` and `web/fieldwin.js`, and the Program section of `index.html`. Tests are in `tests/test_program_learning.py`.
+
+### Done
+
+- Event lines are grouped at the end of a run. `live.group_events` turns repeats of a contact, a wheel lift or a snag into one line, such as "Hit M01 Drone Survey 29 times, 1.2 to 6.8 s", and sorts the lines by the time each first happened. During the run, Output and the score box show the first hit of each model only. `run_done` carries the grouped list as `events`, and the page puts it in Output among the program's own lines, in time order. Each event goes into `LiveRun.event_log` with its kind, time and model label (`live.event_parts`).
+- Each frame's motor ports now carry `ref`, where the hub's motion profile wants the motor, and `goal`, the end angle of the "run for degrees" or "go to position" command the motor is on. Block runs already recorded the running blocks in every frame, and Python runs the line.
+- "What went wrong" (`preview.went_wrong`) looks for five causes in the trace and names the block that was running: a tip, getting stuck ("The robot got stuck on M01 survey stand at 5.1 s, during the block 'move forward for 67 cm'."), ending 5 cm or more from the drive path preview's end ("The robot ended 70 cm from where the drive path said it would, because it bumped M01."), a slipping wheel, and an arm that stopped 4° or more short of its goal. For the slip check it follows each drive wheel's middle through the frames, measures how far it rolled along the robot's forward direction, and divides by the preview's millimeters per motor degree. The preview runs again after the run with the run's program and start to get the end point. Causes are ordered tip, stuck, end, slip, arm, and the first two show.
+- The causes show at the top of the score box after a run that missed its start position's missions (a name like "M01 push bar" scored 0 on M01) or tipped, got stuck or ended off the path. Clicking one moves the timeline to that time, holds the run there ("Paused 1.2 s"), highlights the running block and scrolls the editor to it, or marks the Python line.
+- Under 500 px of field height (1093x520) the score box folds after a run to one line, "Score 30. What went wrong: ended 130 cm from the drive path". A click opens it, and another folds it.
+- Every finished run is kept in `runs/recent/` with `result.json` and `trace.json.gz`, without the `.glb`, and the oldest past 10 are deleted (`program_tab.prune_runs`). An 8 s M01 push bar run packs to 410 KB. Runs saved with "Save this run" stay in `runs/` and replay as before.
+- Runs have plain names from `result.json`: "M01 push bar, 8:14 PM, score 30", "M01 push bar (moved), ..." after Move robot, and "Nov 25, 7:04 PM" for another day. No message shows a folder path: "Saved the run M01 push bar, 8:14 PM, score 30", and a replay's Output line names the run. `result.json` and `run_started` carry `meta`: the start position, the one it was moved from, the attachments, the launch area numbers and the random changes.
+- The Runs tab lists "Last runs" and "Saved runs" by name, each with Replay and a check box. Checking two enables "Compare the two checked runs". The score box shows "Compare with last run" after a run when an older kept run exists.
+- A compare replays the newer run unless it's on screen, draws the older run's robot faded (30% opacity) and its path in purple next to the blue one, with both names as a legend in the score box. Both play on the same timeline, and "Play both" starts them at 0. "Stop comparing" removes the older run.
+- "What changed" (`program_tab.what_changed`) lists, from the older run to the newer: program changes from the block text form ("Program: set movement speed to 32 % became 35 %", "added the block '...'", "took out the block '...'", the line for Python), the start in launch area words ("Start: 1 cm farther from the bottom wall, turned 2° more left"), attachment changes and parts added or taken off, random changes added or taken off, Mission models push back and the time limit, and "Score: 20 became 40".
+- "Field in its own window" is in the View menu, and a small button left of View opens it too. It opens `/field-window?p=<token>` with `window.open`, 1280x720. That page draws the field with `field.js`, the robot, the drive path, the real path, the run, the score box with What went wrong and the grouped events, and a compare. Its camera moves on its own, with Whole field, Top and Follow robot buttons.
+- The field window joins the project's session as a viewer over its own WebSocket, `/ws-view`. A viewer never takes the project lock, and it asks only for the field and a catch-up (`view_hello`). The server sends it the owner's `start_pose`, `program_robot`, `path_preview`, run messages and `run_compare`, and keeps the last of each so a window opened mid-run catches up. The owner's page sends its playback clock (`view_clock`: run, time, playing, speed) every 250 ms and on every jump, scrub and Reset, so both windows show the same moment. A BroadcastChannel would also work for two windows of one browser, but the viewer role lets the server send runs and moves straight to the window, lets a reloaded field window catch up without the main window, and can be tested with Starlette's test client. In server mode both routes sit behind the same access key cookie.
+- While a field window is open, the Program tab's right column narrows to about a third of the page, so the blocks get the room. A bar offers "Hide the field here" and "Show the field here". Closing the field window brings the field back, because the server tells the owner how many viewers it has (`view_windows`).
+- A held arrow key in Move robot sends at most one waiting move and drops the rest, so the robot stops when the key is let go.
+- `field.js` frames the whole table in a narrow view by backing the camera off by 1.7 / aspect.
+- Browser check on port 8805 at 1366x650 and 1093x520 on a copy of the BIOGLOW project, with the field window as a second page at 1280x720. Screenshots are in the session's `program-learning/shots` folder.
+
+### Messages added
+
+| Direction | Type | Fields |
+|---|---|---|
+| page to server | `run_compare` | `a`, `b` (keys from `runs`), `shown` (the key of the run on screen) |
+| page to server | `compare_stop` | |
+| page to server | `view_clock` | `run`, `t`, `playing`, `speed` |
+| server to page | `runs` | `saved` and `recent`, each `[{key, folder, name, when}]` |
+| server to page | `run_kept` | `run`, `key`, `name` |
+| server to page | `run_compare` | `older` `{key, name, instances, floor_y, frames}` (frames are `{t, g}` at 10 a second), `newer` `{key, name}`, `changes` |
+| server to page | `view_windows` | `count` |
+| server to field window | `view_ready` | `name`, `mat` |
+
+`run_done` also has `events` (`[t, line]`, grouped) and `went_wrong` (`[{kind, t, text, short}]`). `run_replay` takes a key ("recent/<folder>" or a saved run's folder), and its `run_started` has `key` and the run's name as `replay`.
+
+### Left
+
+- The M01 push bar run shows "Both wheels slipped" as its second cause while the robot pushes the M01 models. The wheels do spin there, but "stuck" or "bumped" says more, and the slip line could be left out when the robot touched a model at the time of the slip.
+- The arm check only sees "run for degrees" and "go to position" commands. An arm moved with "run for time" or "start motor" has no goal to compare with.
+- The ended-off check compares with a drive path preview worked out after the run. A program that reads the color sensor can take another path in the preview than on the field, so a line follower can show a gap that isn't a bump.
+- A compare shows the older run's robot only; its mission models stay where the newer run moves them.
+- Replays of runs kept before this change have no `meta`, so "What changed" can't name their start or attachments.
+- The field window shows no timeline of its own. Scrubbing happens in the main window.
+- At 1366x650 with a field window open, the bar with "Hide the field here" wraps to three lines in the narrow right column and covers the top right of the small field.
