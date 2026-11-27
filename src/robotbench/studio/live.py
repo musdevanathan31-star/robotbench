@@ -23,6 +23,7 @@ rest of the run.
 
 from __future__ import annotations
 
+import contextlib
 import ctypes
 import json
 import math
@@ -534,7 +535,9 @@ WALL_NAMES = {
     "wall_right": "the right wall",
 }
 SLIDE_MIN_MM = 20.0  # the robot moved this far along the wall while it touched it
+HIT_MIN_MM = 15.0  # a wall contact is a hit when the robot drove this far toward the wall
 SLIDE_GAP_S = 0.5  # wall contacts closer than this make one slide
+SLIDE_PAD_S = 0.25  # the robot's move is measured this long before and after a contact
 
 
 def _robot_xy(frames: list[dict], t: float) -> tuple[float, float] | None:
@@ -553,47 +556,77 @@ def _robot_xy(frames: list[dict], t: float) -> tuple[float, float] | None:
     return float(g[12]) * 1000.0, -float(g[14]) * 1000.0
 
 
-def sort_walls(log: list[dict], frames: list[dict], attachment: str = "The attachment") -> list[dict]:
-    """The event log with its wall contacts sorted out. A contact during which the robot
-    kept moving along the wall is a slide, not a hit: the M01 push bar is built to slide
-    along the bottom wall. Slides of the same part on the same wall, less than
-    ``SLIDE_GAP_S`` apart, become one ``slide`` item, "The push bar slid along the bottom
-    wall from 0.4 to 5.8 s.", which is never a cause in "What went wrong". A wall contact
-    where the robot didn't move along the wall stays a contact, named by its wall."""
+def _nearest_wall(xy: tuple[float, float] | None, walls_mm) -> str | None:
+    """The wall nearest the robot, from the inside edges of the walls (x0, y0, x1, y1 mm)."""
+    if xy is None or not walls_mm:
+        return None
+    x0, y0, x1, y1 = (float(v) for v in walls_mm)
+    gaps = {
+        "wall_bottom": xy[1] - y0,
+        "wall_top": y1 - xy[1],
+        "wall_left": xy[0] - x0,
+        "wall_right": x1 - xy[0],
+    }
+    return min(gaps, key=gaps.get)
+
+
+def sort_walls(
+    log: list[dict], frames: list[dict], attachment: str = "The attachment", walls_mm=None
+) -> list[dict]:
+    """The event log with its wall contacts sorted out. Only a contact made while the robot
+    drove toward the wall (``HIT_MIN_MM`` or more) is a hit. Every other wall contact is
+    the robot or an attachment resting on or sliding along the wall, which the M01 push bar
+    is built to do. Those of the same part on the same wall, less than ``SLIDE_GAP_S``
+    apart, become one ``slide`` item, "The push bar slid along the bottom wall from 0.4 to
+    5.8 s.", which is never a cause in "What went wrong". A robot that stops against a wall
+    is reported by FieldWorld's stuck event."""
     out: list[dict] = []
     slides: list[dict] = []
     for e in log:
         if e.get("kind") != "contact" or not e.get("wall"):
             out.append(e)
             continue
-        wall = WALL_NAMES.get(e["wall"], "the wall")
-        a, b = _robot_xy(frames, e["t"]), _robot_xy(frames, e.get("end", e["t"]))
-        along = 0.0
+        # How far the robot moved around the contact. A wall contact comes and goes many
+        # times a second as a bar slides, so the window reaches a little past each end.
+        a = _robot_xy(frames, e["t"] - SLIDE_PAD_S)
+        b = _robot_xy(frames, e.get("end", e["t"]) + SLIDE_PAD_S)
+        # FieldWorld names every wall "wall", so the side is the one nearest the robot.
+        side = e["wall"] if e["wall"] in WALL_NAMES else _nearest_wall(a, walls_mm)
+        wall = WALL_NAMES.get(side or "", "the wall")
+        toward = along = 0.0
         if a is not None and b is not None:
-            k = 0 if e["wall"] in ("wall_bottom", "wall_top") else 1
-            along = abs(b[k] - a[k])
-        if along >= SLIDE_MIN_MM:
-            who = attachment if re.match(r"att\d*[./]", e.get("part") or "") else "The robot"
-            slides.append({"who": who, "wall": wall, "t": e["t"], "end": e.get("end", e["t"])})
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            toward, along = {
+                "wall_bottom": (-dy, abs(dx)),
+                "wall_top": (dy, abs(dx)),
+                "wall_left": (-dx, abs(dy)),
+                "wall_right": (dx, abs(dy)),
+            }.get(side or "", (0.0, math.hypot(dx, dy)))
+        if toward >= HIT_MIN_MM and toward > along:
+            line = str(e.get("line") or "").replace("the wall", wall)
+            out.append({**e, "label": wall, "line": line})
             continue
-        line = str(e.get("line") or "").replace("the wall", wall)
-        out.append({**e, "label": wall, "line": line})
+        who = attachment if re.match(r"att\d*[./]", e.get("part") or "") else "The robot"
+        slides.append(
+            {"who": who, "wall": wall, "t": e["t"], "end": e.get("end", e["t"]), "along": along}
+        )
     merged: list[dict] = []
     for s in sorted(slides, key=lambda x: x["t"]):
         last = next((m for m in reversed(merged) if m["who"] == s["who"] and m["wall"] == s["wall"]), None)
         if last is not None and s["t"] - last["end"] < SLIDE_GAP_S:
             last["end"] = max(last["end"], s["end"])
+            last["along"] = max(last["along"], s["along"])
         else:
             merged.append(dict(s))
     for m in merged:
-        out.append(
-            {
-                "kind": "slide",
-                "t": round(m["t"], 2),
-                "label": m["wall"],
-                "line": f"{m['who']} slid along {m['wall']} from {m['t']:.1f} to {m['end']:.1f} s.",
-            }
-        )
+        long = m["end"] - m["t"] >= 0.15
+        if m["along"] >= SLIDE_MIN_MM and long:
+            line = f"{m['who']} slid along {m['wall']} from {m['t']:.1f} to {m['end']:.1f} s."
+        elif long:
+            line = f"{m['who']} touched {m['wall']} from {m['t']:.1f} to {m['end']:.1f} s."
+        else:
+            line = f"{m['who']} touched {m['wall']} at {m['t']:.1f} s."
+        out.append({"kind": "slide", "t": round(m["t"], 2), "label": m["wall"], "line": line})
     out.sort(key=lambda x: float(x.get("t") or 0.0))
     return out
 
@@ -1149,8 +1182,11 @@ class LiveRun:
             self._last_events()
         with self.lock:
             frames = list(self.frames)
+        walls_mm = None
+        with contextlib.suppress(Exception):
+            walls_mm = self.world.field.environment.walls_mm
         self.event_log = sort_walls(
-            self.event_log, frames, self.meta.get("attachment_name") or "The attachment"
+            self.event_log, frames, self.meta.get("attachment_name") or "The attachment", walls_mm
         )
         self.result = res
         self.state = "done"

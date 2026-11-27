@@ -176,12 +176,16 @@ def test_went_wrong_puts_a_tip_first_and_shows_two_causes():
     assert out[0]["text"] == "The robot tipped over at 4.2 s."
 
 
-def _wall(t0, t1, part="att1.beam_3", wall="wall_bottom"):
-    """A FieldWorld wall contact as the run logs it (``live.event_parts``)."""
+WALLS = (-500.0, 0.0, 2400.0, 1140.0)  # inside of the border walls, mat mm
+
+
+def _wall(t0, t1, part="att1.beam_3", wall="wall"):
+    """A FieldWorld wall contact as the run logs it (``live.event_parts``). FieldWorld
+    names every border wall "wall"."""
     from robotbench.studio.live import event_line, event_parts
 
     e = {"kind": "contact", "time_s": t0, "end_s": t1, "model": wall, "robot_part": part,
-         "bodies": [f"robot.{part}", f"{wall}.wall"]}
+         "bodies": [f"robot.{part}", wall]}
     return {**event_parts(e, {}), "line": event_line(e, {})}
 
 
@@ -190,11 +194,13 @@ def test_a_push_bar_sliding_along_the_wall_is_no_hit_and_no_cause():
     from robotbench.studio.preview import went_wrong
 
     # The robot drives 500 mm east in 6 s along the bottom wall, and the push bar on its
-    # right edge touches the wall the whole way, in three contacts.
+    # right edge touches the wall the whole way. The contact comes and goes, so the run logs
+    # 27 short contacts of 0.1 s.
     n = 180
     frames = _frames(n, lambda s: s * 500.0, lambda s: s * 500.0 / K, lambda s: s * 500.0 / K)
-    log = [_wall(0.4, 2.0), _wall(2.1, 4.0), _wall(4.2, 5.8)]
-    log = sort_walls(log, frames, "The push bar")
+    log = [_wall(0.4 + 0.2 * k, 0.5 + 0.2 * k) for k in range(27)]
+    log[-1] = _wall(5.6, 5.8)
+    log = sort_walls(log, frames, "The push bar", WALLS)
     lines = [line for _t, line in group_events(log)]
     assert lines == ["The push bar slid along the bottom wall from 0.4 to 5.8 s."]
     assert not any(line.startswith("Hit") for line in lines)
@@ -205,10 +211,17 @@ def test_a_wall_counts_when_the_robot_stops_or_turns_away():
     from robotbench.studio.live import sort_walls
     from robotbench.studio.preview import went_wrong
 
-    # The robot stops against the bottom wall: a hit, and the stuck event is the cause.
+    # The robot drives south into the bottom wall: a hit.
+    into = _frames(60, lambda s: 0.0, lambda s: s * 100.0, lambda s: s * 100.0)
+    for f in into:
+        f["g"] = [_g(0.0, max(0.0, 100.0 - f["t"] * 200.0))]
+    log = sort_walls([_wall(0.45, 0.6, part="frame_1")], into, "The push bar", WALLS)
+    assert [e["line"] for e in log] == ["Hit the bottom wall at 0.5 s"]
+    # The robot stops against the wall with its wheels turning: a touch, and the stuck
+    # event is the cause.
     still = _frames(60, lambda s: 0.0, lambda s: s * 300.0, lambda s: s * 300.0)
-    log = sort_walls([_wall(0.5, 2.0, part="frame_1")], still)
-    assert log[0]["line"] == "Hit the bottom wall at 0.5 s"
+    log = sort_walls([_wall(0.5, 2.0, part="frame_1")], still, "The push bar", WALLS)
+    assert [e["line"] for e in log] == ["The robot touched the bottom wall from 0.5 to 2.0 s."]
     stuck = log + [_ev(1.0, "stuck", "the wall", "Stuck against the wall from 1.0 s")]
     assert went_wrong(still, stuck)[0]["kind"] == "stuck"
     # The wall turns the robot 30 degrees away from the drive path's end.
