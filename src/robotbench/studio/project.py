@@ -243,6 +243,18 @@ def _seed_bioglow(root: Path, settings: dict) -> None:
         raise ProjectError(f"The BIOGLOW field isn't on this computer. It should be in {field}.")
     for p in sorted(src.glob("*.tdl.yaml")):
         shutil.copy2(p, root / "attachments" / p.name)
+    # Team pieces: a file per environment slot, such as pieces/keystone-species.tdl.yaml,
+    # carried by every run of the slot's mission.
+    slot_files: dict[str, list[dict]] = {}
+    env_data = _yaml().load((field / "environment.yaml").read_text(encoding="utf-8")) or {}
+    for slot in env_data.get("team_pieces") or []:
+        p = src / "pieces" / f"{slot['id']}.tdl.yaml"
+        if slot.get("mission") and p.exists():
+            (root / "pieces").mkdir(exist_ok=True)
+            shutil.copy2(p, root / "pieces" / p.name)
+            slot_files.setdefault(str(slot["mission"]), []).append(
+                {"slot": str(slot["id"]), "file": f"pieces/{p.name}"}
+            )
     for p in sorted((src / "handouts" / "programs").glob("*.llsp3")):
         shutil.copy2(p, root / "programs" / p.name)
     from robotbench.studio.tests_tab import seed_examples
@@ -260,7 +272,8 @@ def _seed_bioglow(root: Path, settings: dict) -> None:
             for f in run.get("uses") or []:
                 item = {"file": f"attachments/{f}"}
                 mount = (mounts.get(f) or {}).get("mount")
-                if mount:
+                # "mount: []" stays: the robot pushes that attachment and doesn't carry it.
+                if mount is not None:
                     item["mount"] = list(mount)
                 atts.append(item)
             pos = {
@@ -271,6 +284,9 @@ def _seed_bioglow(root: Path, settings: dict) -> None:
                 "heading": s.get("heading", 0),
                 "attachments": atts,
             }
+            pieces = slot_files.get(str(m.get("code", key.upper())))
+            if pieces:
+                pos["pieces"] = [dict(p) for p in pieces]
             if (root / "programs" / program).exists():
                 pos["program"] = program
             positions.append(pos)
