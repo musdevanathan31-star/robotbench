@@ -244,6 +244,17 @@ button[aria-pressed="true"] { background: var(--sel-bg); border-color: var(--pri
 .name-form { display: flex; gap: 6px; }
 .name-form input { flex: 1; min-width: 0; }
 .try-row label.try-speed { display: flex; gap: 4px; align-items: center; margin: 0; }
+/* Build > Try with an attachment open: a motor of the robot, a slider and the wobble. */
+.try-arm { gap: 6px; }
+.try-pick { display: flex; gap: 6px; align-items: center; margin: 0; font-weight: 600; }
+.try-slide { display: flex; gap: 6px; align-items: center; margin: 0; }
+.try-slide input[type="range"] { flex: 1; min-width: 0; }
+.try-deg { min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+.try-wobble { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; }
+.try-wobble[hidden], #try-tip[hidden], #try-reset[hidden] { display: none; }
+.try-wobble h2 { margin: 0 0 4px; font-size: 14px; }
+.try-wobble p { margin: 0 0 6px; }
+.try-hint { font-weight: 600; }
 #describe-details { margin-top: 8px; }
 #describe-details[hidden] { display: none; }
 .chooser .row { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
