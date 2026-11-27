@@ -317,10 +317,39 @@ def _tree(mech: Mechanism, host: list[int] | None = None) -> tuple[dict[int, Bod
             bodies[other] = Body(other, g, j)
             bodies[g].children.append(other)
             q.append(other)
-    for g in range(len(mech.bodies)):
-        if hosts[g] == g and g not in bodies:
-            bodies[g] = Body(g, root, None)  # unconnected: weld to the root
-            bodies[root].children.append(g)
+    # A group of bodies that no chain of joints links to the root, such as a slider held
+    # only by contact, is welded to the root by its largest body, and the joints inside the
+    # group are kept. Welding each of its bodies alone lost those joints: M13's young trees
+    # turn on a pin in a slider that nothing pins to the base.
+    unreached = [g for g in range(len(mech.bodies)) if hosts[g] == g and g not in bodies]
+    size = {g: 0 for g in unreached}
+    for g, h in enumerate(hosts):
+        if h in size:
+            size[h] += len(mech.bodies[g])
+    while unreached:
+        comp, todo = {unreached[0]}, [unreached[0]]
+        while todo:
+            for _j, other in adj.get(todo.pop(), []):
+                if other not in comp and other not in bodies:
+                    comp.add(other)
+                    todo.append(other)
+        top = max(sorted(comp), key=lambda g: size.get(g, 0))
+        bodies[top] = Body(top, root, None)  # welded to the root
+        bodies[root].children.append(top)
+        q = deque([top])
+        while q:
+            g = q.popleft()
+            for j, other in adj.get(g, []):
+                if id(j) in used:
+                    continue
+                used.add(id(j))
+                if other in bodies:
+                    loops.append(j)
+                    continue
+                bodies[other] = Body(other, g, j)
+                bodies[g].children.append(other)
+                q.append(other)
+        unreached = [g for g in unreached if g not in bodies]
     return bodies, loops
 
 
