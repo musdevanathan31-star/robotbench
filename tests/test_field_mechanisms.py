@@ -164,3 +164,20 @@ def test_m15_hatch_opens_onto_the_mat(bioglow):
     assert 75 < reading < 90
     assert w.field_state().touching("m15.hatch", "mat")
     assert _missions(w)["M15"] >= 10
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m11_root_cover_rests_closed_and_opens_onto_the_mat(bioglow):
+    """The root cover rests closed against the base (book 09, step 39.1) and swings down
+    onto the mat when pushed, which scores M11."""
+    w = bioglow
+    w.reset(0)
+    w.step(2.0, {})
+    assert abs(w.field_state().joints["m11.root-cover"]) < 2
+    assert _missions(w)["M11"] == 0
+    _push(w, "m11.root-cover", 0.01, seconds=1.5)
+    w.step(1.0, {})
+    assert w.field_state().joints["m11.root-cover"] > 80
+    assert w.field_state().touching("m11.root-cover", "mat")
+    assert _missions(w)["M11"] == 20

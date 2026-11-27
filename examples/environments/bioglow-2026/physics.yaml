@@ -97,6 +97,15 @@ models:
       camera-trap:
         range: [0, 56]
         detent: {at: [0], torque: 0.002, width: 10}
+  m11:
+    joints:
+      # The root cover is a door on two plate hinges with free pins (book 09, step 8). It
+      # is built open and closed by rotating it up against the base (step 39.1), which is
+      # the start, reading 0. Its weight leans it onto the base, which it hangs straight
+      # off, so the range's 0 stands in for that contact. Opened, it swings down onto the
+      # mat; the mat stops it, so the top of the range only bounds a wild swing.
+      root-cover:
+        range: [0, 110]
   m07:
     joints:
       # The trap turns on a tan pin in the 15L, which FieldWorld holds fixed. 0 is the
