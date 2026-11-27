@@ -20,6 +20,9 @@ app.add_typer(spike_app, name="spike")
 from robotbench.environment.cli import environment_app  # noqa: E402
 
 app.add_typer(environment_app, name="environment")
+from robotbench.studio.missioncli import mission_app  # noqa: E402
+
+app.add_typer(mission_app, name="mission")
 
 
 @ldraw_app.command("fetch")
