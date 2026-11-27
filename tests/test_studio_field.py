@@ -202,7 +202,15 @@ def test_field_scene_instances(bioglow_scene):
     assert len(cold["models"]) == 15
     assert all(m["parts"] > 0 for m in cold["models"])
     parts = sum(m["parts"] for m in cold["models"])
-    assert len(cold["instances"]) >= parts > 2000
+    # The report counts hidden parts, such as the slide guide under the M06 sled, and the
+    # scene doesn't draw them.
+    from robotbench.studio import field
+    from robotbench.tdl.assemble import load
+
+    hidden = sum(
+        sum(i.hidden for i in load(path).placed()) for _, path, _ in field.read_field(FIELD).models
+    )
+    assert len(cold["instances"]) >= parts - hidden > 2000
     assert {i["model"] for i in cold["instances"]} == {m["id"] for m in cold["models"]}
     assert all(re.match(r"^[a-z0-9_.~()+-]+-\d+$", i["mesh"]) for i in cold["instances"])
     assert cold["table"]["mat_offset_mm"] == [181.0, 0.0]

@@ -62,6 +62,11 @@ def test_loose_settings_read_names_and_grips(tmp_path):
         "m04.katydid",
         "tree.seed",
         "m11.seed",
+        "m06.fragment-1",
+        "m06.fragment-2",
+        "m06.fragment-3",
+        "m06.fragment-4",
+        "m06.ant-figure",
     ]
     assert settings["m02.seed-1"]["grip"] == {}
     assert settings["m04.katydid"]["grip"] is None
@@ -228,6 +233,11 @@ def test_bioglow_loose_bodies_touch_their_model_at_reset(bioglow):
         "m04.leaf-1",
         "m04.leaf-2",
         "m04.katydid",
+        "m06.fragment-1",
+        "m06.fragment-2",
+        "m06.fragment-3",
+        "m06.fragment-4",
+        "m06.ant-figure",
         "tree.seed",
         "m11.seed",
     ]

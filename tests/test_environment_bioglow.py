@@ -258,14 +258,22 @@ def test_m05_only_one_of(env):
     assert points(env, st, "M05") == 20  # not 30
 
 
+# The middle of the M06 nest top, where the leaf fragments stand (environment.yaml's
+# m06-nest-inside area).
+NEST_TOP = (1523.7, 1076.6)
+
+
 def test_m06_needs_the_ant_and_counts_fragments(env):
     st = field(env)
-    nest = st.bodies["m06.nest"].position
+    nest = NEST_TOP
     for i in (1, 2, 3):
         move(st, f"m06.fragment-{i}", nest[0] + 5 * i, nest[1], 40)
     move(st, "m06.fragment-4", nest[0] + 300, nest[1] - 300)
     assert points(env, st, "M06") == 0  # the ant isn't touching the nest
-    st.touch("m06.ant", "m06.nest")
+    # The sled stops where the ant touches the nest, at 48 mm.
+    st.joints["m06.ant"] = 40
+    assert points(env, st, "M06") == 0
+    st.joints["m06.ant"] = 48
     assert points(env, st, "M06") == 30
     move(st, "m06.fragment-4", nest[0], nest[1] + 5, 40)
     assert points(env, st, "M06") == 40
@@ -433,11 +441,11 @@ def test_full_field_total(env):
         ("tree.vine", "mat"),
         ("m11.root-cover", "mat"),
         ("m12.cane", "m12.tree"),
-        ("m06.ant", "m06.nest"),
         ("m15.hatch", "mat"),
     ):
         st.touch(a, b)
-    nest = st.bodies["m06.nest"].position
+    st.joints["m06.ant"] = 48
+    nest = NEST_TOP
     for i in range(1, 5):
         move(st, f"m06.fragment-{i}", nest[0] + 3 * i, nest[1], 40)
     post = st.bodies["m12.post"].position

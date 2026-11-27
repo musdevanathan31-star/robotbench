@@ -78,9 +78,13 @@ areas:
                     points: [[106, 954], [187, 954], [187, 1033], [133, 1033], [106, 1006]]}
   m04-nest-space: {kind: scoring, name: Leaf habitat (the nest), model: m04.nest,
                    box: {center: [0, 0, 40], size: [110, 70, 80]}}
+  # M06: the top of the nest, where the leaf fragments stand, from the model's own frame
+  # (LDraw X -37 to 59 mm, Z 30 to 94 mm) at its pose. The m06.nest body also holds M07's
+  # swinging parts, so a box fixed to it moves when they swing.
+  m06-nest-inside: {kind: scoring, name: Inside the leafcutter nest,
+                    points: [[1512.4, 1020.1], [1580.3, 1087.9], [1535.1, 1133.2],
+                             [1467.2, 1065.3]]}
   # Boxes fixed to models. Their sizes are first values to set from the transcribed models.
-  m06-nest-inside: {kind: scoring, name: Inside the leafcutter nest, model: m06.nest,
-                    box: {center: [0, 0, 40], size: [80, 60, 80]}}
   m12-post-space: {kind: scoring, name: Around the post, model: m12.post,
                    box: {center: [0, 0, 30], size: [24, 24, 60]}}
   m13-platform: {kind: scoring, name: Restoration platform, model: m13.platform,
@@ -214,15 +218,20 @@ models:
                ant: [p91988_1, p32028_1, p4510_1, p32028_2, p3039_1, p3623_1, p14719_1,
                      p3039_2, p3023b_6, p3743_1, p3743_2, p3743_3,
                      p35480_1, p2654a_1, p2654a_2, p2540_1, p88072_1,
-                     p2540_2, p32828_1, p32828_2, plate_2x2_round_axle_1,
-                     p85861_1, p15395_1, plate_2x2_round_axle_2, p3262_1,
-                     p85861_2, p85861_3, p3484_1, p3484_2, p3484_3,
-                     p3484_4, p3484_5, p3484_6, p3565_1],
+                     p2540_2, plate_2x2_round_axle_1],
+               ant-figure: [p32828_1, p32828_2, p85861_1, p15395_1, plate_2x2_round_axle_2,
+                            p3262_1, p85861_2, p85861_3, p3484_1, p3484_2, p3484_3,
+                            p3484_4, p3484_5, p3484_6, p3565_1],
                fragment-1: [beam_7_1, p65826_1, p65826_2, p3565_2],
                fragment-2: [beam_7_2, p65826_3, p65826_4, p3565_3],
                fragment-3: [beam_7_3, p65826_5, p65826_6, p3565_4],
                fragment-4: [beam_7_4, p65826_7, p65826_8, p3565_5]},
-     notes: The number of leaf fragments is to be checked against bags 8 to 10.}
+     joints: {ant: p91988_1},
+     notes: "The ant rides a sled whose rails slide in a groove on the base, and the sled's
+       rack turns the cams that bounce the four leaf fragments (book 06, steps 13 to 48 and
+       68 to 69). ant is the sled with the ant's body plates. ant-figure is the ant's
+       abdomen, eyes, legs and leaf, whose clips and hollow studs TDL doesn't join, so it
+       rides the sled as a gripped loose body."}
   - {id: m07, name: M07 Humongous Fungus, mission: M07, file: models/m06-07.tdl.yaml,
      at: [1559.8, 1025.0, 45], bodies: {base: []}, joints: {mycelium: beam_5_2},
      notes: M06 and M07 are one model on the field.}
@@ -470,7 +479,10 @@ missions:
     name: Leafcutter Frenzy
     models: [m06]
     score:
-      - {id: ant, text: The ant touching the nest, touching: m06.ant, other: m06.nest}
+      # The sled stops 1.6 mm short of the base's gears and green slope, where the real ant
+      # touches the nest. A body on a slide joint doesn't touch the model it slides on in
+      # MuJoCo, so the slide's travel stands in for the contact.
+      - {id: ant, text: The ant touching the nest, joint: m06.ant, above: 46}
       - {text: Leaf fragments contained in the nest, count: m06.fragment-*, points_each: 10,
          bonus_for: ant, where: {in_area: $, area: m06-nest-inside, how: completely}}
 

@@ -45,7 +45,9 @@ models:
     hold: {part: p11213_1, torque_nm: 1.5}
   m06:
     # The 20-tooth gear on the rack turns the 28-tooth gear on its axle, which turns the
-    # cam shaft's 12-tooth gear (book 06, steps 26 to 38).
+    # cam shaft's 12-tooth gear (book 06, steps 26 to 38). The catalog's gears.yaml has no
+    # rack data for the 1x4 brick rack (LDraw 3743), so the rack doesn't turn the gears
+    # yet, and the cams don't bounce the fragments.
     moving: [gear_20_double_bevel_1, axle_5_1]
     joints:
       # The sled slides along its rails. 0 is the start, pulled out 48 mm, an estimate from

@@ -83,6 +83,7 @@ def test_bioglow_untouched_field_scores_the_start(bioglow):
         "m01-stand.lidar-map": 0.0,
         "m03.flag": 0.0,
         "m05.root": 0.0,
+        "m06.ant": 0.0,
         "m07.mycelium": 0.0,
         "m11.root-cover": 0.0,
         "m12.cane": 0.0,
