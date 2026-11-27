@@ -904,6 +904,7 @@ class FieldWorld(MujocoWorld):
             # past the real parts, not into the hull around them. M03's single base hull
             # filled the open frame its four-bar turns in and stopped the flag at 26 degrees.
             split_fill=ROBOT_SPLIT_FILL if self._has_moving(o) else None,
+            keep_moving_hulls=True,
             shapes=shapes,
             detach=dict(o.loose) or None,
             detach_hull=FIELD,
