@@ -83,13 +83,11 @@ models:
       # mm up the trunk from the built pose. 60 is where the collar reaches the red 7L
       # lever on the trunk, about a third of the trunk higher, as the rulebook's picture
       # of the raised platform shows (page 11).
-      # The collar jams on the trunk, so the platform stays where it is lifted to. Joint
-      # friction here creeps at about 20 mm/s per newton of load, so the platform's 0.87 N
-      # weight would bring it down within seconds. A 3 N detent within 5 mm of the top holds
-      # it raised once it gets there.
+      # The collar jams on the trunk, so the platform stays where it is lifted to. 1.0 N of
+      # friction holds its 0.87 N weight, and a lift of about 2 N raises it.
       platform:
         range: [0, 60]
-        detent: {at: [60], torque: 3.0, width: 10}
+        friction: 1.0
       # The camera trap is the red 3x5 L-shaped liftarm with the handset, on a free tan
       # pin in the trunk (book 07, step 5). 0 is the built pose, resting on the trunk.
       # Pushed past its balance point it swings until its long leg lands on the 2x2
