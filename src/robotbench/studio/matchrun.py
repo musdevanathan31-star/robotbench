@@ -408,7 +408,7 @@ class MatchRun:
             pos = by.get(row.position) or {}
             self.current = rec
             self.status = f"Loading the robot for launch {rec.n}"
-            rob = self.robot_for(live.attachment_key(pos.get("attachments")))
+            rob = self.robot_for(live.attachment_key(pos.get("attachments"), pos.get("pieces")))
             ref = self.reference_for(rob)
             from robotbench.studio.field import start_from_mat
 
@@ -434,12 +434,16 @@ class MatchRun:
                 )
                 if self.plan.referee == "random":
                     self._referee_setup(w)
+                sim.place_extras(rob)
                 w.forget_poses()
                 w.events()
                 self.drawn = w.drawn_values()
             else:
                 self.status = f"Setting the robot down for launch {rec.n}"
                 sim.use_robot(rob, sim.pose_for(start))
+                # This launch's equipment and team pieces go next to the robot. Those of
+                # earlier launches stay where the robot left them.
+                sim.place_extras(rob)
             self.sim = sim
             try:
                 text = read_program(self.root, rec.program) if rec.program else None

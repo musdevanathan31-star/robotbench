@@ -703,7 +703,9 @@ class TestsTab:
         await prog.stop_run()
         atts = live.attachment_key(
             [
-                {"file": str(a), "mount": m}
+                # A test keeps [] for an attachment with no mount, which isn't the
+                # positions.yaml "mount: []" of equipment the robot pushes.
+                {"file": str(a), **({"mount": m} if m else {})}
                 for a, m in zip(spec.attachments, spec.mounts, strict=False)
             ]
         )
