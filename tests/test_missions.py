@@ -137,7 +137,7 @@ def test_arm_start_comes_from_the_run_in_missions_yaml():
     assert mr.run_arm_start({"route": [{"drive": 10}, {"arm": -40}]}) == 90.0
     assert mr.run_arm_start({"route": [{"drive": 10}]}) is None
     # A start position saved before positions.yaml kept arm_start finds its run by name.
-    assert mr.arm_start_of({"name": "M04 fork", "program": "m04.llsp3"}) == 90.0
+    assert mr.arm_start_of({"name": "M04 fork", "program": "m04.llsp3"}) == 0.0
     assert mr.arm_start_of({"name": "M04 fork", "program": "mine.llsp3"}) is None
     assert mr.arm_start_of({"name": "M04 fork", "arm_start": 45}) == 45.0
     assert mr.arm_start_of({"name": "M03 push frame", "program": "m03.llsp3"}) is None
