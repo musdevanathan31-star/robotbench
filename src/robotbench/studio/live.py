@@ -496,17 +496,12 @@ def model_label(model, name: str | None = None) -> str:
 EVENT_KINDS = ("contact", "stuck", "tip", "tipped", "wheel-lift", "snag", "release", "latch")
 
 
-def event_line(e, labels: dict[str, str], ports: dict | None = None, t0: float = 0.0) -> str | None:
-    """A FieldWorld event (a dict, or a ``FieldEvent``) as a short line, such as "Hit M07
-    Humongous Fungus at 12.4 s", "Stuck against the wall from 18.0 s", "Tipped over at
-    9.1 s" or "M03 Flip the Rock came loose at 6.2 s". ``labels`` maps model ids to
-    ``model_label`` names, and ``ports`` maps motor part ids to hub ports. ``t0`` is the
-    field time the run started at, which the line's time counts from. Condition and home
-    events give None."""
+def event_parts(e, labels: dict[str, str], t0: float = 0.0) -> dict:
+    """A FieldWorld event's kind, its time from the run's start (``t0`` is the field time
+    the run started at) and the label of what it touched, such as "M07 Humongous Fungus",
+    "the wall", or "" for the mat."""
     get = e.get if isinstance(e, dict) else lambda k, d=None: getattr(e, k, d)
     kind = str(get("kind", "contact"))
-    if kind not in EVENT_KINDS:
-        return None
     t = max(0.0, float(get("time_s", get("time", 0.0)) or 0.0) - t0)
     what = get("model") or get("hit")
     if not what and kind in ("release", "latch"):
@@ -521,6 +516,57 @@ def event_line(e, labels: dict[str, str], ports: dict | None = None, t0: float =
         label = "the wall"
     else:
         label = labels.get(what) or labels.get(what.lower()) or what
+    return {"kind": "tip" if kind == "tipped" else kind, "t": t, "label": label}
+
+
+# Event kinds that repeat during a run and are grouped into one line, such as "Hit M01 Drone
+# Survey 14 times, 1.3 to 6.4 s". The other kinds happen once or name a moment of their own.
+GROUPED_KINDS = ("contact", "wheel-lift", "snag")
+
+
+def group_events(log: list[dict]) -> list[list]:
+    """The run's event lines with each repeated hit once, in the order they first happened.
+
+    ``log`` holds ``{t, kind, label, line}`` items (``LiveRun.event_log``). Repeats of a
+    contact, a wheel lift or a snag with the same words become one line with the count and
+    the first and last time, such as "Hit M01 Drone Survey 14 times, 1.3 to 6.4 s". Returns
+    ``[t, line]`` pairs sorted by the first time."""
+    groups: dict[tuple, list[dict]] = {}
+    order: list[tuple] = []
+    for e in log:
+        head = re.sub(r" (at|from) [\d.]+ s$", "", str(e.get("line") or ""))
+        key = (e.get("kind"), head) if e.get("kind") in GROUPED_KINDS else ("one", len(order))
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(e)
+    out = []
+    for key in order:
+        items = sorted(groups[key], key=lambda x: float(x.get("t") or 0.0))
+        first = items[0]
+        t0, t1 = float(first.get("t") or 0.0), float(items[-1].get("t") or 0.0)
+        if len(items) == 1:
+            out.append([round(t0, 2), first["line"]])
+            continue
+        head = key[1].replace("Started touching", "Touched", 1)
+        out.append([round(t0, 2), f"{head} {len(items)} times, {t0:.1f} to {t1:.1f} s"])
+    out.sort(key=lambda x: x[0])
+    return out
+
+
+def event_line(e, labels: dict[str, str], ports: dict | None = None, t0: float = 0.0) -> str | None:
+    """A FieldWorld event (a dict, or a ``FieldEvent``) as a short line, such as "Hit M07
+    Humongous Fungus at 12.4 s", "Stuck against the wall from 18.0 s", "Tipped over at
+    9.1 s" or "M03 Flip the Rock came loose at 6.2 s". ``labels`` maps model ids to
+    ``model_label`` names, and ``ports`` maps motor part ids to hub ports. ``t0`` is the
+    field time the run started at, which the line's time counts from. Condition and home
+    events give None."""
+    get = e.get if isinstance(e, dict) else lambda k, d=None: getattr(e, k, d)
+    kind = str(get("kind", "contact"))
+    if kind not in EVENT_KINDS:
+        return None
+    p = event_parts(e, labels, t0)
+    t, label = p["t"], p["label"]
     if kind == "contact":
         if t < 0.05:
             # Touching from the start, such as a robot placed against the wall.
@@ -889,6 +935,12 @@ class LiveRun:
     field_sim: FieldSim | None = None
     field_source: object = None
     preparing: str = ""  # what the run is waiting for while it prepares
+    # What the Program tab knows about the run that the run itself doesn't: the start
+    # position's name, its attachments and where it stands in the launch area. It goes in
+    # run_started and result.json, so "What changed" can compare two runs.
+    meta: dict = field(default_factory=dict)
+    # The causes "What went wrong" found after the run (``preview.went_wrong``).
+    went_wrong: list = field(default_factory=list)
 
     def __post_init__(self):
         self.ctl = Control(self.settings.speed)
@@ -896,6 +948,10 @@ class LiveRun:
         self.hub = None
         self.world: RunWorld | None = None
         self.thread: threading.Thread | None = None
+        # Every FieldWorld event line of the run with its kind, time and model label, for
+        # the grouped list in Output and for "What went wrong".
+        self.event_log: list[dict] = []
+        self._goals: dict[str, tuple[int, float]] = {}  # port -> (command token, goal angle)
         self._out: list[list] = []
         self._pending_events: list = []  # events taken at the end of the run, for _frame
         self._seen_lines: set[str] = set()  # contact and wheel-lift lines already shown
@@ -1222,6 +1278,9 @@ class LiveRun:
         if world.field is None and self.tipped_at is None and world.tilt_deg(poses) > TIP_DEG:
             self.tipped_at = hub.time
             self._app_line(f"Robot tipped over at {hub.time:.1f} s")
+            self.event_log.append(
+                {"t": round(hub.time, 2), "kind": "tip", "label": "", "line": f"Tipped over at {hub.time:.1f} s"}
+            )
         g = np.round((C4 @ poses @ C4_INV).transpose(0, 2, 1).reshape(len(poses), 16), 5).tolist()
         frame = {"t": round(hub.time, 4), "g": g, "ports": self._ports()}
         if world.field is not None:
@@ -1235,14 +1294,17 @@ class LiveRun:
                 line = world.field.event_line(e, self._motor_ports(), world.event_t0)
                 if not line:
                     continue
-                self._app_line(line)
-                # The score box shows the first hit of each model and the first wheel lift.
-                # Repeats go to Output only.
-                if e.get("kind") in ("contact", "wheel-lift"):
+                parts = event_parts(e, world.field.labels, world.event_t0)
+                self.event_log.append({**parts, "t": round(parts["t"], 2), "line": line})
+                # Output and the score box show the first hit of each model and the first
+                # wheel lift as it happens. The end of the run sends every event grouped
+                # ("Hit M01 Drone Survey 14 times, 1.3 to 6.4 s", ``group_events``).
+                if e.get("kind") in GROUPED_KINDS:
                     seen = re.sub(r" at [\d.]+ s$", "", line)
                     if seen in self._seen_lines:
                         continue
                     self._seen_lines.add(seen)
+                self._out_line(line, "event")
                 frame.setdefault("ev", []).append([round(hub.time, 2), line])
         if self.interp is not None:
             frame["blocks"] = list(self._blocks)
@@ -1279,7 +1341,18 @@ class LiveRun:
                 "angle": round(m.encoder, 1),
                 "speed": round(speed),
                 "abs": m.absolute,
+                # Where the program wants the motor now (the hub's motion profile), and the
+                # angle a "run for degrees" or "go to position" command ends at. "What went
+                # wrong" compares them with the angle the motor reached.
+                "ref": round(m.position, 1),
             }
+            # A finished goal command leaves the motor stopped with the same token, so the
+            # goal stays in the frames until the program gives the motor its next command.
+            if m.mode == "goal":
+                self._goals[p] = (m.token, m.goal)
+            tok_goal = self._goals.get(p)
+            if tok_goal is not None and tok_goal[0] == m.token:
+                out[p]["goal"] = round(tok_goal[1], 1)
         for p, s in hub.sensors.items():
             d = {"kind": s.kind}
             try:
@@ -1341,6 +1414,7 @@ class LiveRun:
             "problems": self.robot.problems,
             "devices": devices(self.robot),
             "seed": self.seed,
+            "meta": self.meta,
             **self._field_info(),
         }
 
@@ -1369,19 +1443,27 @@ class LiveRun:
             "wall": round(r.wall, 3),
             "rate": round(self.rate(), 3),
             "score": self.score,
+            # Every event of the run, repeats grouped, in time order, for Output and the
+            # score box; and the causes "What went wrong" found.
+            "events": group_events(self.event_log),
+            "went_wrong": self.went_wrong,
         }
 
-    def save(self, folder: Path) -> Path:
-        """Write ``run.glb``, ``trace.json`` and ``result.json`` into a new folder."""
-        from robotbench.export.gltf import export_glb
-        from robotbench.solve.kinematics import Frames
+    def save(self, folder: Path, glb: bool = True, packed: bool = False) -> Path:
+        """Write ``run.glb``, ``trace.json`` and ``result.json`` into a new folder.
 
+        The Program tab keeps the last runs of a project without the ``.glb`` (``glb``
+        False) and with the trace packed as ``trace.json.gz`` (``packed``), because a run
+        of the Advanced Driving Base on the field writes about 14 KB per frame."""
         folder.mkdir(parents=True, exist_ok=False)
         with self.lock:
             frames = list(self.frames)
             poses = list(self.poses)
-        times = np.array([f["t"] for f in frames])
-        if poses:
+        if poses and glb:
+            from robotbench.export.gltf import export_glb
+            from robotbench.solve.kinematics import Frames
+
+            times = np.array([f["t"] for f in frames])
             try:
                 export_glb(
                     self.robot.asm,
@@ -1392,11 +1474,21 @@ class LiveRun:
                 (folder / "glb-error.txt").write_text(str(e), encoding="utf-8")
         start = self.started_message()
         trace = {"trace": 1, "started": start, "frames": frames, "done": self.done_message()}
-        (folder / "trace.json").write_text(
-            json.dumps(trace, separators=(",", ":")), encoding="utf-8"
-        )
+        data = json.dumps(trace, separators=(",", ":")).encode("utf-8")
+        if packed:
+            import gzip
+
+            (folder / "trace.json.gz").write_bytes(gzip.compress(data, compresslevel=5))
+        else:
+            (folder / "trace.json").write_bytes(data)
+        (folder / "result.json").write_text(json.dumps(self.result_dict(), indent=2), encoding="utf-8")
+        return folder
+
+    def result_dict(self) -> dict:
+        """What result.json holds: how the run ended, its settings, start and score, the
+        random values it drew, and the Program tab's ``meta`` and "What went wrong"."""
         r = self.result or Result()
-        result = {
+        return {
             "program": self.program.name,
             "reason": r.reason,
             "message": r.message,
@@ -1412,9 +1504,10 @@ class LiveRun:
                 "drawn": self.world.drawn if self.world is not None else None,
             },
             "field_world": self.world is not None and self.world.field is not None,
+            "meta": self.meta,
+            "went_wrong": self.went_wrong,
+            "saved_at": time.time(),
         }
-        (folder / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
-        return folder
 
 
 def devices(robot: Robot) -> dict:
@@ -1509,6 +1602,27 @@ def _python_error(e: BaseException, filename: str) -> tuple[str, int | None, str
 
 
 def replay(trace_path: Path) -> tuple[dict, list[dict], dict]:
-    """The started message, the frames and the done message of a saved run."""
-    data = json.loads(Path(trace_path).read_text(encoding="utf-8"))
+    """The started message, the frames and the done message of a saved run. ``trace_path``
+    is a ``trace.json``, a ``trace.json.gz``, or the run's folder with either."""
+    data = read_trace(trace_path)
     return data["started"], data["frames"], data["done"]
+
+
+def trace_file(folder: Path) -> Path | None:
+    """The run's trace in ``folder``: ``trace.json``, or ``trace.json.gz`` for a kept run."""
+    for name in ("trace.json", "trace.json.gz"):
+        if (Path(folder) / name).exists():
+            return Path(folder) / name
+    return None
+
+
+def read_trace(path: Path) -> dict:
+    path = Path(path)
+    if path.is_dir():
+        path = trace_file(path) or path / "trace.json"
+    raw = path.read_bytes()
+    if path.suffix == ".gz":
+        import gzip
+
+        raw = gzip.decompress(raw)
+    return json.loads(raw.decode("utf-8"))
