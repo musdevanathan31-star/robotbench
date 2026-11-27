@@ -69,11 +69,26 @@ STARTERS = {
     "compact-driving-base": ("Compact driving base", "spike", "driving-base-simple.tdl.yaml"),
     "empty": ("Empty", None, None),
     "bioglow": (
-        "BIOGLOW 2026-27: Advanced Driving Base on the BIOGLOW field",
+        "BIOGLOW 2026-27",
         "spike/advanced-driving-base",
         "robot.tdl.yaml",
     ),
 }
+# "season:<folder>" starts the Advanced Driving Base on a season field in
+# examples/environments. BIOGLOW keeps its own key, because it also brings attachments,
+# programs and start positions.
+SEASON_PREFIX = "season:"
+
+
+def season_starters() -> list[dict]:
+    """One starter per season field in examples/environments, newest season first."""
+    from robotbench.environment.edit import season_fields
+
+    out = []
+    for r in season_fields(examples_dir() / "environments"):
+        key = "bioglow" if r["key"] == Path(BIOGLOW_FIELD).name else SEASON_PREFIX + r["key"]
+        out.append({"key": key, "label": r["name"]})
+    return out
 # Starters that also set up an FLL season: the robot is the Advanced Driving Base, and the
 # rest comes from these folders under examples.
 BIOGLOW = "fll/bioglow"
@@ -161,6 +176,8 @@ def unique_folder(parent: Path, name: str) -> Path:
 
 
 def _copy_starter(key: str, root: Path, name: str) -> None:
+    if key.startswith(SEASON_PREFIX):
+        key = "advanced-driving-base"
     if key not in STARTERS:
         raise ProjectError(f"Unknown starting robot '{key}'.")
     _label, folder, main = STARTERS[key]
@@ -272,6 +289,19 @@ def _seed_bioglow(root: Path, settings: dict) -> None:
     }
 
 
+def _seed_season(key: str, settings: dict) -> None:
+    """Put a new project on a season field from examples/environments."""
+    from ruamel.yaml import YAML
+
+    field = examples_dir() / "environments" / key
+    f = field / "environment.yaml"
+    if "/" in key or "\\" in key or not f.exists():
+        raise ProjectError(f"The season field {key} isn't on this computer.")
+    data = YAML(typ="safe").load(f.read_text(encoding="utf-8")) or {}
+    settings["environment"] = str(field.resolve())
+    settings["environment_version"] = str(data.get("season") or key)
+
+
 def read_positions(root: Path) -> list[dict]:
     """The named start positions in positions.yaml. x and y are mat millimeters of the
     point midway between the drive wheels, heading 0 points east and 90 north."""
@@ -343,6 +373,8 @@ def new_project(parent: str | Path, name: str, robot: str = "advanced-driving-ba
         }
         if robot == "bioglow":
             _seed_bioglow(root, settings)
+        elif robot.startswith(SEASON_PREFIX):
+            _seed_season(robot.removeprefix(SEASON_PREFIX), settings)
         _write_yaml(root / PROJECT_FILE, settings)
     except Exception:
         shutil.rmtree(root, ignore_errors=True)

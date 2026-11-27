@@ -18,7 +18,7 @@
 ## What's left
 
 - Every model is one piece and has no joints, so no mission is scored yet. Each mission's `notes` in `environment.yaml` give its scoring from the rulebook.
-- VirtualSpike places a second mine on the opposing table, 747 mm past the top wall. This field leaves it out. M04 Careful Recovery uses the same mine as M03. The Challenge Updates and the No Equipment Constraint symbols weren't read.
+- The mine reaches 200 mm through the top wall into the opposing table, as in VirtualSpike. VirtualSpike also places the opposing team's mine there, and this field leaves it out. M04 Careful Recovery uses the same mine as M03. The Challenge Updates and the No Equipment Constraint symbols weren't read.
 - Models rest on the mat. VirtualSpike lifts a few a little, and the field leaves that out.
 - VirtualSpike's six precision tokens sit on the bottom wall as a display. They aren't models here.
 

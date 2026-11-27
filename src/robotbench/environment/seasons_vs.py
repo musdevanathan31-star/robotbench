@@ -279,8 +279,9 @@ UNEARTHED_PIECES = [
     Piece("SurfaceBrushing.ldr", "m01", "M01 Surface Brushing", "M01"),
     Piece("MapReveal.ldr", "m02", "M02 Map Reveal", "M02"),
     Piece("MineshaftExplorer.ldr", "m03-04", "M03 and M04 mine", "M03",
-          note="VirtualSpike also places a second mine 747 mm past the top wall, on the "
-               "opposing table. This field leaves it out."),
+          note="The mineshaft reaches 200 mm through the top wall into the opposing table. "
+               "VirtualSpike also places the opposing team's mine there, and this field "
+               "leaves it out."),
     Piece("WhoLivedHere.ldr", "m05", "M05 Who Lived Here?", "M05"),
     Piece("Forge.ldr", "m06", "M06 Forge", "M06"),
     Piece("HeavyLifting.ldr", "m07", "M07 Heavy Lifting", "M07"),

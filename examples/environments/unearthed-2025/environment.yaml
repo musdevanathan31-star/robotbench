@@ -48,7 +48,7 @@ models:
   - {id: m01, name: "M01 Surface Brushing", mission: M01, file: models/surfacebrushing.tdl.yaml, at: [62, 722.4, 0], bodies: {base: []}}
   - {id: m02, name: "M02 Map Reveal", mission: M02, file: models/mapreveal.tdl.yaml, at: [74.9, 1080.3, 315], bodies: {base: []}}
   - {id: m03-04, name: "M03 and M04 mine", mission: M03, file: models/mineshaftexplorer.tdl.yaml, at: [649.2, 1057.4, 180], bodies: {base: []},
-     notes: "VirtualSpike also places a second mine 747 mm past the top wall, on the opposing table. This field leaves it out."}
+     notes: "The mineshaft reaches 200 mm through the top wall into the opposing table. VirtualSpike also places the opposing team's mine there, and this field leaves it out."}
   - {id: m05, name: "M05 Who Lived Here?", mission: M05, file: models/wholivedhere.tdl.yaml, at: [1604.5, 1073.4, 270], bodies: {base: []}}
   - {id: m06, name: "M06 Forge", mission: M06, file: models/forge.tdl.yaml, at: [1850.1, 996.7, 315], bodies: {base: []}}
   - {id: m07, name: "M07 Heavy Lifting", mission: M07, file: models/heavylifting.tdl.yaml, at: [1934.2, 1074.7, 44.5], bodies: {base: []}}
