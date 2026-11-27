@@ -78,6 +78,9 @@ export class BuildUI {
     if (window.studio) window.studio.onTab.push((name) => this.onTabChange(name));
     const loop = () => {
       this.drawLabels();
+      // Try draws the robot and attachment in its own group. A model the view swaps in
+      // meanwhile (a placement that finished late) stays hidden until Try closes.
+      if (this.tryGroup && this.view.model && this.view.model.visible) this.view.model.visible = false;
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
@@ -1507,6 +1510,7 @@ export class BuildUI {
     if (this.tryGroup) this.view.scene.remove(this.tryGroup);
     this.tryGroup = null;
     this.tryObjects = null;
+    this.pendingWobble = null;
     this.clearWobble();
     if (this.view.model) this.view.model.visible = true;
     const here = !$("area-build").hidden;
@@ -1524,6 +1528,7 @@ export class BuildUI {
     if (msg.file !== this.ctx.file() || !this.tryPanelOpen()) return;
     this.tryFile = msg.file;
     this.tryLoaded = true;
+    this.pendingWobble = null;
     this.tryMotors = msg.motors || [];
     this.tryAngles = {};
     this.renderTry();
@@ -1566,6 +1571,7 @@ export class BuildUI {
     if (this.view.model) this.view.model.visible = false;
     if (this.robotGhost) this.robotGhost.visible = false;
     this.markers.visible = false;
+    if (this.pendingWobble) this.onTryWobble(this.pendingWobble);
   }
 
   onTryPose(msg) {
@@ -1577,8 +1583,12 @@ export class BuildUI {
   }
 
   async onTryWobble(msg) {
-    if (msg.file !== this.ctx.file() || !this.tryObjects) return;
-    if (msg.motor !== this.tryMotor) return;
+    if (msg.file !== this.ctx.file() || msg.motor !== this.tryMotor) return;
+    if (!this.tryObjects) {
+      this.pendingWobble = msg; // drawn once the parts of try_scene have loaded
+      return;
+    }
+    this.pendingWobble = null;
     $("try-wobble-text").textContent = msg.text;
     $("try-wobble-hint").textContent = msg.hint || "";
     $("try-wobble-hint").hidden = !msg.hint;
@@ -1598,7 +1608,7 @@ export class BuildUI {
           const key = color;
           let mat = mats.get(key);
           if (!mat) {
-            mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.22, depthWrite: false });
+            mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.14, depthWrite: false });
             mats.set(key, mat);
           }
           x.material = mat;

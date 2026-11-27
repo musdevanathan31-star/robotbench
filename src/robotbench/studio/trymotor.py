@@ -156,6 +156,7 @@ class TryRun:
         self.angle = {m: 0.0 for m in self.motor_ids}
         self._sent: dict[str, list[float]] = {}
         self.tip: tuple[str, str, np.ndarray] | None = None  # (iid, body, point in the body)
+        self._auto_tip: dict = {}  # motor -> the tip used when the student clicked none
         # A cancelled stream's last step can still be running in its worker thread.
         self.lock = threading.Lock()
 
@@ -338,32 +339,40 @@ class TryRun:
 
     def _tip_point(self, motor, w, view, paths) -> tuple[int, np.ndarray] | None:
         """(body, world point in LDU): the clicked point, else the point of the moving
-        parts farthest from the motor's axle."""
+        parts farthest from the motor's axle with the motor at its start. That point is
+        kept on its part, so the tip stays on the same spot as the motor turns."""
         sub = w.mech
-        if self.tip is not None:
-            iid, body, local = self.tip
+        if motor not in self._auto_tip:
+            self._auto_tip[motor] = self._farthest(motor, sub)
+        for tip in (self.tip, self._auto_tip[motor]):
+            if tip is None:
+                continue
+            iid, body, local = tip
             g = sub.group_of.get((iid, body), 0)
             if g in paths:
                 m = self.body_matrix(iid, body)
                 return g, (m @ np.array([*local, 1.0]))[:3]
-        joint = next(j for j in view.joints if j.kind == "motor" and j.a[0] == motor)
+        return None
+
+    def _farthest(self, motor, sub) -> tuple[str, str, np.ndarray] | None:
+        """(part, body, point in the body) of the moving parts' point farthest from the
+        motor's axle, where placement put them."""
+        joint = next(j for j in sub.joints if j.kind == "motor" and j.a[0] == motor)
         axis = joint.axis / (np.linalg.norm(joint.axis) or 1.0)
         best = None
         for inst in self.asm.placed():
             if inst.hidden or (self.prefix and not inst.id.startswith(self.prefix)):
                 continue
             for body in inst.part.bodies:
-                g = sub.group_of.get((inst.id, body.name), 0)
-                if g not in paths:
+                if sub.group_of.get((inst.id, body.name), 0) == 0:
                     continue
-                m = self.body_matrix(inst.id, body.name)
+                m = inst.matrix @ body.matrix
                 for c in _corners(self.asm, body):
-                    p = (m @ c)[:3]
-                    d = p - joint.point
+                    d = (m @ c)[:3] - joint.point
                     r = float(np.linalg.norm(d - axis * float(d @ axis)))
                     if best is None or r > best[0]:
-                        best = (r, g, p)
-        return None if best is None else (best[1], best[2])
+                        best = (r, (inst.id, body.name, c[:3]))
+        return None if best is None else best[1]
 
 
 def _corners(asm, body) -> list[np.ndarray]:

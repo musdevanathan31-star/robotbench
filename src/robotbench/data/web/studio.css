@@ -246,7 +246,9 @@ button[aria-pressed="true"] { background: var(--sel-bg); border-color: var(--pri
 .try-row label.try-speed { display: flex; gap: 4px; align-items: center; margin: 0; }
 /* Build > Try with an attachment open: a motor of the robot, a slider and the wobble. */
 .try-arm { gap: 6px; }
-.try-pick { display: flex; gap: 6px; align-items: center; margin: 0; font-weight: 600; }
+.try-pick { display: flex; gap: 6px; align-items: center; justify-content: flex-start; margin: 0;
+  font-weight: 600; }
+.try-pick input[type="radio"] { width: auto; min-height: 0; height: auto; margin: 0; flex: none; }
 .try-slide { display: flex; gap: 6px; align-items: center; margin: 0; }
 .try-slide input[type="range"] { flex: 1; min-width: 0; }
 .try-deg { min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
