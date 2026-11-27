@@ -777,6 +777,11 @@ class FieldWorld(MujocoWorld):
         pos = np.array([at[0] / 1000, at[1] / 1000, 0.0]) - r @ o.center
         return pos, _quat_z(at[2])
 
+    @staticmethod
+    def _has_moving(o: Owner) -> bool:
+        """Whether a field model keeps any joint that turns or slides."""
+        return any(j.kind != "fixed" for j in o.mech.joints)
+
     def _mount_xml(self, o: Owner, shapes: dict | None = None) -> BuildOptions:
         pos, quat = self._root_pose(o, o.at)
         # dual-lock: the root has no joint, so it is welded to the world. SIM-8 changes this
@@ -799,6 +804,10 @@ class FieldWorld(MujocoWorld):
             hull_friction=self.base.friction["plastic-plastic"],
             fold_idle=self.fold_idle,
             split=self.split,
+            # A model with parts that turn is split at the robot's fill, so its links swing
+            # past the real parts, not into the hull around them. M03's single base hull
+            # filled the open frame its four-bar turns in and stopped the flag at 26 degrees.
+            split_fill=ROBOT_SPLIT_FILL if self._has_moving(o) else None,
             shapes=shapes,
             detach=dict(o.loose) or None,
             detach_hull=FIELD,

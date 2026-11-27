@@ -253,3 +253,21 @@ def test_docks_and_variant_change_at_reset(bioglow):
     w.step(0.1, {})
     w.reset(0, variant="tree-not-taped")
     assert w.field.setup.variant == "tree-not-taped"
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m03_flag_flips_under_a_steady_push(bioglow):
+    """M03's four-bar turns the platform over when its lever is pushed. Its base used to get
+    one convex hull, which filled the open frame the links swing in and stopped the flag at
+    26 degrees. A model with moving parts now gets one hull per part."""
+    w = bioglow
+    w.reset(0)
+    qadr, dadr, q0, scale, _mid = w._mech.joints["m03.flag"]
+    for _ in range(10):
+        w.data.qfrc_applied[:] = 0
+        w.data.qfrc_applied[dadr] = 1.0
+        w.step(0.1, {})
+    w.data.qfrc_applied[:] = 0
+    assert w.field_state().joints["m03.flag"] > 90
+    w.reset(0)
