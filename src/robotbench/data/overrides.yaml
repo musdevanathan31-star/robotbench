@@ -79,3 +79,12 @@ brick-curved-8x2:
   # The LDCad data reads the tube under the high end as a short pin and a stud pointing
   # down. The part has no studs or pins on its top.
   drop: [pin, "stud[1]"]
+# Hinge plate base 1 x 4 swivel (M11's door hinge). Its LDCad data has the four studs on
+# top but no antistuds, so the part couldn't sit on the plates under it. The antistuds sit
+# under the studs, 2 LDU above the underside at y = 8, as on a plain 1 x 4 plate.
+"ldraw:43056":
+  add:
+    - {name: "antistud[1]", kind: antistud, center: [10, 6, -30], axis: [0, -1, 0], length: 4}
+    - {name: "antistud[2]", kind: antistud, center: [10, 6, -10], axis: [0, -1, 0], length: 4}
+    - {name: "antistud[3]", kind: antistud, center: [-10, 6, -30], axis: [0, -1, 0], length: 4}
+    - {name: "antistud[4]", kind: antistud, center: [-10, 6, -10], axis: [0, -1, 0], length: 4}
