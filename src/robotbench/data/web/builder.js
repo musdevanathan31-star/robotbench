@@ -78,6 +78,9 @@ export class BuildUI {
     if (window.studio) window.studio.onTab.push((name) => this.onTabChange(name));
     const loop = () => {
       this.drawLabels();
+      // Try draws the robot and attachment in its own group. A model the view swaps in
+      // meanwhile (a placement that finished late) stays hidden until Try closes.
+      if (this.tryGroup && this.view.model && this.view.model.visible) this.view.model.visible = false;
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
@@ -92,6 +95,8 @@ export class BuildUI {
     if (this.robotGhost) this.robotGhost.visible = here;
     if (this.ghost && !here) this.ghost.visible = false;
     if (!here && (this.carry || this.mount)) this.cancel();
+    if (!here) this.tryClose();
+    else if (this.tryPanelOpen()) this.tryOpen();
     if (here) this.frameWithRobot();
   }
 
@@ -139,6 +144,12 @@ export class BuildUI {
     document.querySelectorAll("[data-pbody]").forEach((x) => (x.hidden = x.dataset.pbody !== name));
     if (name === "text") this.ctx.editor.refresh();
     if (name === "describe") this.askDescribe();
+    if (name === "try") this.tryOpen();
+    else this.tryClose();
+  }
+
+  tryPanelOpen() {
+    return document.querySelector('[data-ptab="try"]').getAttribute("aria-selected") === "true";
   }
 
   // --- palette ------------------------------------------------------------------------
@@ -449,6 +460,10 @@ export class BuildUI {
     this.view.renderer.domElement.focus();
     if (this.mount) {
       this.mountClick();
+      return;
+    }
+    if (this.tryGroup && !this.carry) {
+      this.tipClick(m);
       return;
     }
     if (this.carry && this.carry.info) {
@@ -984,6 +999,15 @@ export class BuildUI {
       case "try_state":
         this.onTryState(msg);
         return true;
+      case "try_scene":
+        this.onTryScene(msg);
+        return true;
+      case "try_pose":
+        this.onTryPose(msg);
+        return true;
+      case "try_wobble":
+        this.onTryWobble(msg);
+        return true;
       case "ghost":
         this.onGhost(msg);
         return true;
@@ -1060,6 +1084,9 @@ export class BuildUI {
     this.showChecks(msg.checks || [], true);
     this.renderPorts();
     this.renderTry();
+    // A new placement of the attachment: put it on the robot again for Try.
+    if (this.tryPanelOpen() && !$("area-build").hidden) this.tryOpen();
+    else this.tryClose();
     if (!this.paletteData) this.send({ op: "palette" });
     if (this.empty && !this.carry) this.hint(this.emptyText());
     else if (!this.carry && $("build-hint").textContent === this.emptyText()) this.hint("");
@@ -1350,6 +1377,13 @@ export class BuildUI {
   renderTry() {
     const list = $("try-motors");
     list.innerHTML = "";
+    $("try-reset").hidden = this.isAttachment();
+    $("try-tip").hidden = !this.isAttachment();
+    if (this.isAttachment()) {
+      this.renderTryArm(list);
+      return;
+    }
+    $("try-wobble").hidden = true;
     const motors = this.devices.filter((d) => d.kind === "motor");
     if (!motors.length) list.innerHTML = `<li class="row"><span class="muted">No motors in this file.</span></li>`;
     motors.sort((a, b) => (a.port || "Z").localeCompare(b.port || "Z"));
@@ -1387,7 +1421,250 @@ export class BuildUI {
     }
   }
 
+  // With an attachment open, Try turns the robot's motors with the attachment on the robot.
+  // The server sends the robot and attachment as one model (try_scene). It's drawn in its
+  // own group in place of the attachment and the faded robot until Try closes.
+  renderTryArm(list) {
+    const motors = this.tryMotors || [];
+    if (!this.tryLoaded) {
+      list.innerHTML = `<li class="row"><span class="muted">Putting the attachment on the robot.</span></li>`;
+      return;
+    }
+    if (!motors.length) {
+      list.innerHTML = `<li class="row"><span class="muted">No robot motor turns this attachment.</span></li>`;
+      return;
+    }
+    if (!motors.some((d) => d.id === this.tryMotor)) this.tryMotor = motors[0].id;
+    for (const d of motors) {
+      const li = document.createElement("li");
+      li.className = "row try-arm";
+      const head = document.createElement("label");
+      head.className = "try-pick";
+      const pick = document.createElement("input");
+      pick.type = "radio";
+      pick.name = "try-motor";
+      pick.checked = d.id === this.tryMotor;
+      pick.onchange = () => {
+        this.tryMotor = d.id;
+        this.send({ op: "try", motor: d.id, cmd: "start" });
+        this.renderTry();
+      };
+      const name = d.label[0].toUpperCase() + d.label.slice(1);
+      head.append(pick, document.createTextNode(d.port ? ` ${name}, port ${d.port}` : ` ${name}, not plugged in`));
+      li.append(head);
+      if (d.id === this.tryMotor) {
+        const slide = document.createElement("label");
+        slide.className = "try-slide";
+        const angle = document.createElement("input");
+        angle.type = "range";
+        angle.min = "-180";
+        angle.max = "180";
+        angle.step = "5";
+        angle.value = String(Math.round((this.tryAngles || {})[d.id] || 0));
+        angle.id = "try-angle";
+        angle.setAttribute("aria-label", `Turn the ${d.label}`);
+        const deg = document.createElement("span");
+        deg.className = "try-deg";
+        deg.textContent = `${angle.value}°`;
+        let last = 0;
+        const go = (force) => {
+          deg.textContent = `${angle.value}°`;
+          const now = performance.now();
+          if (!force && now - last < 120) return;
+          last = now;
+          this.send({ op: "try", motor: d.id, cmd: "to", angle: Number(angle.value) });
+        };
+        angle.oninput = () => go(false);
+        angle.onchange = () => go(true);
+        slide.append(document.createTextNode("Turn "), angle, deg);
+        const row = document.createElement("div");
+        row.className = "try-row";
+        for (const [label, cmd, tip] of [["Go to start", "start", "Put the motor back where it started"],
+          ["Sweep", "sweep", "Turn the motor a quarter turn and back"]]) {
+          const b = document.createElement("button");
+          b.textContent = label;
+          b.title = tip;
+          b.onclick = () => this.send({ op: "try", motor: d.id, cmd, speed: 180 });
+          row.appendChild(b);
+        }
+        li.append(slide, row);
+      }
+      list.appendChild(li);
+    }
+  }
+
+  tryOpen() {
+    if (!this.isAttachment()) {
+      this.tryClose();
+      return;
+    }
+    if (this.tryFile !== this.ctx.file()) {
+      this.tryLoaded = false;
+      this.tryMotors = [];
+      this.renderTry();
+    }
+    this.send({ op: "try", cmd: "open", motor: this.tryMotor || "" });
+  }
+
+  tryClose() {
+    if (this.tryGroup) this.view.scene.remove(this.tryGroup);
+    this.tryGroup = null;
+    this.tryObjects = null;
+    this.pendingWobble = null;
+    this.clearWobble();
+    if (this.view.model) this.view.model.visible = true;
+    const here = !$("area-build").hidden;
+    if (this.robotGhost) this.robotGhost.visible = here;
+    this.markers.visible = here;
+  }
+
+  clearWobble() {
+    if (this.wobbleGroup) this.view.scene.remove(this.wobbleGroup);
+    this.wobbleGroup = null;
+    $("try-wobble").hidden = true;
+  }
+
+  async onTryScene(msg) {
+    if (msg.file !== this.ctx.file() || !this.tryPanelOpen()) return;
+    this.tryFile = msg.file;
+    this.tryLoaded = true;
+    this.pendingWobble = null;
+    this.tryMotors = msg.motors || [];
+    this.tryAngles = {};
+    this.renderTry();
+    $("try-state").textContent = msg.message || "";
+    if (!msg.instances.length) {
+      this.tryClose();
+      return;
+    }
+    const group = new THREE.Group();
+    const objects = new Map();
+    const faded = new Map();
+    const white = new THREE.Color(0xffffff);
+    for (const inst of msg.instances) {
+      const o = (await this.view.template(inst.mesh)).clone();
+      if (!inst.att) {
+        // The robot made lighter, as Show robot draws it, so the attachment stands out.
+        o.traverse((x) => {
+          if (!x.isMesh) return;
+          let m = faded.get(x.material);
+          if (!m) {
+            m = x.material.clone();
+            if (m.color) m.color.lerp(white, 0.45);
+            faded.set(x.material, m);
+          }
+          x.material = m;
+          x.raycast = () => {};
+        });
+      }
+      o.matrixAutoUpdate = false;
+      o.matrix.fromArray(inst.m);
+      o.userData = { id: inst.id, mesh: inst.mesh, att: inst.att };
+      group.add(o);
+      objects.set(inst.id, o);
+    }
+    if (msg.file !== this.ctx.file() || !this.tryPanelOpen() || $("area-build").hidden) return;
+    if (this.tryGroup) this.view.scene.remove(this.tryGroup);
+    this.tryGroup = group;
+    this.tryObjects = objects;
+    this.view.scene.add(group);
+    if (this.view.model) this.view.model.visible = false;
+    if (this.robotGhost) this.robotGhost.visible = false;
+    this.markers.visible = false;
+    if (this.pendingWobble) this.onTryWobble(this.pendingWobble);
+  }
+
+  onTryPose(msg) {
+    if (!this.tryObjects) return;
+    for (const [id, m] of Object.entries(msg.m)) {
+      const o = this.tryObjects.get(id);
+      if (o) o.matrix.fromArray(m);
+    }
+  }
+
+  async onTryWobble(msg) {
+    if (msg.file !== this.ctx.file() || msg.motor !== this.tryMotor) return;
+    if (!this.tryObjects) {
+      this.pendingWobble = msg; // drawn once the parts of try_scene have loaded
+      return;
+    }
+    this.pendingWobble = null;
+    $("try-wobble-text").textContent = msg.text;
+    $("try-wobble-hint").textContent = msg.hint || "";
+    $("try-wobble-hint").hidden = !msg.hint;
+    $("try-wobble-note").textContent = msg.note || "";
+    $("try-wobble-note").hidden = !msg.note;
+    $("try-wobble").hidden = false;
+    // Faint copies of the moving parts at both ends of the wobble, and a dot on the tip.
+    const group = new THREE.Group();
+    const mats = new Map();
+    for (const [ends, color] of [[msg.lo, 0x1f6feb], [msg.hi, 0xd9480f]]) {
+      for (const [id, m] of Object.entries(ends || {})) {
+        const src = this.tryObjects.get(id);
+        if (!src) continue;
+        const o = (await this.view.template(src.userData.mesh)).clone();
+        o.traverse((x) => {
+          if (!x.isMesh) return;
+          const key = color;
+          let mat = mats.get(key);
+          if (!mat) {
+            mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.14, depthWrite: false });
+            mats.set(key, mat);
+          }
+          x.material = mat;
+          x.raycast = () => {};
+        });
+        o.matrixAutoUpdate = false;
+        o.matrix.fromArray(m);
+        group.add(o);
+      }
+    }
+    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.0035, 16, 12),
+      new THREE.MeshBasicMaterial({ color: 0xe03131, depthTest: false }));
+    dot.position.set(msg.tip[0], msg.tip[1], msg.tip[2]);
+    dot.renderOrder = 10;
+    dot.raycast = () => {};
+    group.add(dot);
+    if (!this.tryObjects || msg.motor !== this.tryMotor) return;
+    if (this.wobbleGroup) this.view.scene.remove(this.wobbleGroup);
+    this.wobbleGroup = group;
+    this.view.scene.add(group);
+  }
+
+  tipClick(m) {
+    const ray = new THREE.Raycaster();
+    ray.setFromCamera(new THREE.Vector2(m.x / m.w * 2 - 1, -(m.y / m.h) * 2 + 1), this.view.camera);
+    const hit = ray.intersectObject(this.tryGroup, true)[0];
+    if (!hit) return;
+    let o = hit.object;
+    while (o.parent && o.parent !== this.tryGroup) o = o.parent;
+    if (!o.userData.att) {
+      $("try-state").textContent = "Click a part of the attachment to see how much it wobbles there.";
+      return;
+    }
+    const p = hit.point;
+    this.send({ op: "try", motor: this.tryMotor || "", cmd: "tip", id: o.userData.id, point: [p.x, p.y, p.z] });
+  }
+
   onTryState(msg) {
+    if (this.isAttachment()) {
+      if (msg.angles) this.tryAngles = msg.angles;
+      if (msg.running) {
+        $("try-state").textContent = "Turning the motor.";
+        if (this.wobbleGroup) this.view.scene.remove(this.wobbleGroup);
+        this.wobbleGroup = null;
+      } else if (msg.message) $("try-state").textContent = msg.message;
+      else if (msg.angles && this.tryMotor in msg.angles) {
+        const a = Math.round(msg.angles[this.tryMotor]);
+        $("try-state").textContent = `The motor is at ${a}°.`;
+        const s = $("try-angle");
+        if (s && document.activeElement !== s) {
+          s.value = String(a);
+          s.nextSibling.textContent = `${a}°`;
+        }
+      }
+      return;
+    }
     const name = (id) => (this.devices.find((d) => d.id === id) || {}).label || "motor";
     if (msg.running) $("try-state").textContent = `Turning the ${name(msg.running)}.`;
     else if (msg.message) $("try-state").textContent = msg.message;
