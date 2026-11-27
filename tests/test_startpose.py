@@ -197,14 +197,14 @@ def test_m01_start_is_clear_of_walls_and_models(m01):
     fld = placement.field_shapes(info, data["instances"], m01["catalog"], labels)
     rob = placement.RobotShape(m01["robot"], m01["catalog"])
     assert placement.problems(rob, fld, m01["start"]) == []
-    # 8 cm farther south the right side and the push bar are in the south wall.
+    # At y 60 the push bar, 140 mm right of the wheels, is 8 cm into the south wall.
     bad = field.start_from_mat(190, 60, 0, m01["ref"])
     texts = [p.text({"robot": "The robot", "attachment": "The push bar"}) for p in placement.problems(rob, fld, bad)]
-    assert texts and texts[0].endswith("is in the bottom wall. Move it up 4 cm.")
-    # Pushed against the wall, the robot's right side is 0.5 mm from it.
+    assert texts and texts[0].endswith("is in the bottom wall. Move it up 8 cm.")
+    # Pushed against the wall, the push bar is 0.5 mm from it.
     s, wall = placement.push_to_wall(rob, fld, m01["start"], m01["ref"])
     assert wall == "south" and placement.problems(rob, fld, s) == []
-    assert field.mat_from_start(s, m01["ref"])["y"] == pytest.approx(92.5, abs=1)
+    assert field.mat_from_start(s, m01["ref"])["y"] == pytest.approx(139.5, abs=1)
     # Driven onto the M10 spider habitat, the robot is inside it.
     on_m10 = field.start_from_mat(1110, 787, 0, m01["ref"])
     labels_hit = {p.label for p in placement.problems(rob, fld, on_m10)}
@@ -303,7 +303,7 @@ def test_program_tab_blocks_a_start_inside_the_wall(tmp_path, ldraw, monkeypatch
         assert put(ws, 200)["blocked"] == []
         ws.send_json({"type": "start_move", "to": {"x": 190, "y": 0, "heading": 0}})
         m = until(ws, lambda m: pose(m) and m.get("drag"))
-        assert m["blocked"] == [] and 90 < m["mat_pose"]["y"] < 94
+        assert m["blocked"] == [] and 137.5 < m["mat_pose"]["y"] < 141.5
         ws.send_json({"type": "start_push_wall"})
         m = until(ws, pose)
         assert m["blocked"] == [] and m["mat_pose"]["heading"] == 0
