@@ -509,12 +509,14 @@ class ProgramTab:
 
     # where the robot may stand -------------------------------------------------------
 
-    def attachment_name(self) -> str:
+    def attachment_name(self, moved: bool = False) -> str:
         """What a message calls the attachment: the start position's name without its
-        mission number, such as "The push bar" for "M01 push bar"."""
+        mission number, such as "The push bar" for "M01 push bar". With ``moved``, a robot
+        moved from its start position still names it by that position."""
         import re
 
-        name = re.sub(r"^M\d+\s+", "", self.position or getattr(self, "came_from", None) or "")
+        base = self.position or (getattr(self, "came_from", None) if moved else None)
+        name = re.sub(r"^M\d+\s+", "", base or "")
         name = re.sub(r"\s*\(.*\)$", "", name).strip()
         return f"The {name}" if name else "The attachment"
 
@@ -1061,7 +1063,7 @@ class ProgramTab:
             # The start position the robot was moved from, which names a moved start.
             "from_position": self.came_from if self.position is None else None,
             "attachments": self.attachment_labels(),
-            "attachment_name": self.attachment_name(),
+            "attachment_name": self.attachment_name(moved=True),
             "measure": dict(self.measure) if self.measure else None,
             "random_changes": list(RANDOM_NAMES) if settings.random_changes else [],
         }
