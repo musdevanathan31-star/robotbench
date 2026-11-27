@@ -118,22 +118,22 @@ M09's camera trap opens by itself 2.1 s into every run and scores 10 points no r
 | Run | Physics | Field model | Route, program or attachment |
 |---|---|---|---|
 | M01 push bar |  | The drone lifts at 1.3 s for 20 points. M01 drops to 0 while the robot touches the model (no-equipment scoring) and is back at 20 from 5.1 s. environment.yaml has no hinge for the LiDAR map and no slide for the scan marker, so the 10-point bonus can't score. | The robot bumps M01 at 1.3 s and ends 35 cm from the end of its drive path, at (268, 536), out of home. |
-| M02 basket |  |  | The arm stops 82 degrees short while lowering, so the basket never reaches the seed. No contact with M02. |
+| M02 basket |  |  | The arm stops 82 degrees short while lowering, so the basket never reaches the seed and the robot never touches M02. |
 | M03 push frame |  | The push frame pulls the whole M03 model off its Dual Lock at 1.5 s, so the flag joint never turns past 80 degrees. | The robot pushes 42 cm and returns home. The rock bonus needs the flag first. |
-| M04 fork |  |  | The arm stops 93 degrees short. No contact with M04. The robot ends out of home. |
+| M04 fork |  |  | The arm stops 93 degrees short, the fork never touches M04, and the robot ends out of home. |
 | M05 side axle |  |  | The arm stops 114 degrees short. The robot hits M05 at 3.4 s and the root doesn't turn past 15 degrees. |
 | M06 rear bumper |  | The M10 spider habitat comes loose when the robot hits it, which costs 10 points. | The robot hits M11 at 3.7 s and ends 44 cm from the end of its drive path. It reaches M06 at 8.7 s, drives on into M10, M14 and M15, and is stuck against M15 from 15.4 s. The ant never touches the nest. |
-| M07 hook |  |  | The arm stops 114 degrees short. No contact with M07. The other team's 10-point bonus can't score in a run with one robot. |
-| M08 lift arm |  |  | The arm stops 103 degrees short. No contact with the tree. |
+| M07 hook |  |  | The arm stops 114 degrees short and the hook never touches M07. The other team's 10-point bonus can't score in a run with one robot. |
+| M08 lift arm |  |  | The arm stops 103 degrees short and the arm never touches the tree. |
 | M09 ramps |  | The 10 points are the camera trap opening on its own. | The robot drives up to the tree and back with no contact, so the ramps never reach the research platform. |
-| M11 side hook |  |  | No contact with M11. The robot drives out and back and ends 2 cm from its start, so the side hook passes beside the root cover. |
+| M11 side hook |  |  | The robot drives out and back without touching M11 and ends 2 cm from its start, so the side hook passes beside the root cover. |
 | M11 basket arm |  |  | The arm stops 93 degrees short, and motor D catches on M11 at 3.5 s. The root cover stays up. |
 | M12 cane |  | The robot pulls the whole M12 model off its Dual Lock at 1.4 s. | The arm stops 114 degrees short. |
-| M12 support tie |  |  | The arm stops 104 degrees short. No contact with M12. |
-| M13 short arm |  | The team's keystone species piece isn't modeled. | The short arm has the same mounting errors. No contact with M13 on the mine dock. |
+| M12 support tie |  |  | The arm stops 104 degrees short and the robot never touches M12. |
+| M13 short arm |  | The team's keystone species piece isn't modeled. | The short arm has the same mounting errors, and the robot never touches M13 on the mine dock. |
 | M14 loose seed axle |  | The robot pulls M11 off its Dual Lock at 2.8 s. | The robot hits M11 at 2.8 s and the bottom wall at 8.9 s. The run starts with no seed in the attachment; the seed comes from the M02 or M11 runs, which a single start position can't carry over and a match plan can. |
 | M14 delivery linkage |  | The M10 spider habitat comes loose at 9.3 s, which costs 10 points. | A wheel comes off the mat at the start and again at 9.4 s. The robot hits M11 15 times from 3.0 s and the spider habitat 12 times from 6.2 s. |
-| M15 long arm |  | The robot pulls M15 off the city dock at 2.2 s. | The arm stops 4 degrees short. No part of M15 turns past its scoring angle. |
+| M15 long arm |  | The robot pulls M15 off the city dock at 2.2 s. | The arm stops 4 degrees short, and no part of M15 turns past its scoring angle. |
 
 ### Log
 
