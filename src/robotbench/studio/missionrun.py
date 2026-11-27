@@ -141,27 +141,26 @@ class _Owner:
 def score_sampler(environment: Path, every: float = SCORE_EVERY_S):
     """Sample the score while runs play: after a frame at least ``every`` simulated seconds
     after the last sample, score the field as it stands with the run's events so far. It
-    reads the field and the events the run already took, so the run plays the same. Yields
-    the list of samples ``[t, total, {mission: points}]`` of the run in this process."""
+    reads the field and the events the run already took, so the run plays the same. Each
+    run keeps its samples ``[t, total, {mission: points}, [condition texts passed]]`` in
+    ``run.score_samples``."""
     from robotbench.environment.load import load
     from robotbench.environment.scoring import score, summary
     from robotbench.physics.fieldstate import field_events
     from robotbench.studio import live
 
     env = load(environment).env
-    samples: list = []
     original = live.LiveRun._frame
-    state = {"next": 0.0}
 
     def frame(self, force: bool = False, final: bool = False) -> None:
         original(self, force=force, final=final)
         world, hub = self.world, self.hub
         if world is None or hub is None or getattr(world, "field", None) is None:
             return
+        samples = self.__dict__.setdefault("score_samples", [])
         t = float(hub.time)
-        if t + 1e-9 < state["next"] and not final:
+        if samples and t + 1e-9 < samples[-1][0] + every and not final:
             return
-        state["next"] = t + every
         try:
             fs = world.field.world.field_state()
             s = summary(score(env, fs, field_events(list(world.events))))
@@ -179,34 +178,33 @@ def score_sampler(environment: Path, every: float = SCORE_EVERY_S):
 
     live.LiveRun._frame = frame
     try:
-        yield samples
+        yield
     finally:
         live.LiveRun._frame = original
 
 
-async def _run_position(
-    root: Path,
-    name: str,
-    seed: int,
-    seconds: float,
-    random_changes: bool,
-    samples_every: float | None,
-):
+def _make_tab(root: Path):
+    """A Program tab on the project, in a session with no browser."""
     from robotbench.parts.catalog import default_catalog
-    from robotbench.studio import programs
     from robotbench.studio import project as projects
     from robotbench.studio.meshes import MeshStore
     from robotbench.studio.program_tab import ProgramTab
 
-    proj = projects.Project(
-        root.resolve(),
-        "BIOGLOW mission runs",
-        projects._yaml().load((root / "project.yaml").read_text("utf-8")),
-    )
+    proj = projects.Project(root.resolve(), "BIOGLOW mission runs", _settings(root))
     owner = _Owner()
     catalog = default_catalog()
     sess = SimpleNamespace(project=proj, owner=owner, catalog=catalog, meshes=MeshStore(catalog))
-    tab = ProgramTab(sess)
+    return ProgramTab(sess), owner
+
+
+async def _run_position(
+    tab, owner: _Owner, root: Path, name: str, seed: int, seconds: float, random_changes: bool
+):
+    """Pick the start position and press Run, as the page does. Returns the position, the
+    finished LiveRun (or None) and the message when the run was refused."""
+    from robotbench.studio import programs
+
+    owner.messages.clear()
     pos = find_position(root, name)
     await tab.on_position_pick({"name": pos["name"]})
     if not pos.get("program"):
@@ -227,11 +225,12 @@ async def _run_position(
             "seed": seed,
         },
     }
+    before = tab.run
     await tab.on_run_start(msg)
     refused = owner.last("run_refused")
-    if refused is not None or tab.run is None:
+    if refused is not None or tab.run is None or tab.run is before:
         why = (refused or {}).get("message") or "The run didn't start."
-        return pos, None, owner, why
+        return pos, None, why
     t0 = time.perf_counter()
     while owner.last("run_done") is None:
         if time.perf_counter() - t0 > RUN_TIMEOUT_S:
@@ -242,7 +241,7 @@ async def _run_position(
     if tab._pump is not None:
         with contextlib.suppress(Exception):
             await asyncio.wait_for(tab._pump, 120)
-    return pos, tab.run, owner, None
+    return pos, tab.run, None
 
 
 def _main_problem(res: dict) -> str:
@@ -269,36 +268,17 @@ def _main_problem(res: dict) -> str:
     return ". ".join(p for p in parts if p) + "." if parts else "No cause found."
 
 
-def run_one(
-    root: str | Path,
-    name: str,
-    out_dir: str | Path,
-    seed: int = 1,
-    seconds: float = DEFAULT_SECONDS,
-    random_changes: bool = False,
-    samples_every: float | None = SCORE_EVERY_S,
-) -> dict:
-    """Run one start position and write ``<out_dir>/<slug>/trace.json`` and ``result.json``.
-    Returns the result as saved."""
+def _finish(root: Path, out: Path, name: str, seed: int, pos, run, refused, error, t0) -> dict:
+    """Save the run in ``out`` with the ``mission`` block in result.json. Called right
+    after the run, while the field world still holds the run's end."""
     from robotbench.studio import field, live
 
-    root = Path(root)
-    out = Path(out_dir) / slug(name)
     if out.exists():
         shutil.rmtree(out)
-    t0 = time.perf_counter()
-    phys = field.physics_folder(Path(str(_settings(root).get("environment"))))
-    sampler = score_sampler(phys, samples_every) if samples_every else contextlib.nullcontext([])
-    error = None
-    with sampler as samples:
-        try:
-            pos, run, owner, refused = asyncio.run(
-                _run_position(root, name, seed, seconds, random_changes, samples_every)
-            )
-        except Exception as e:  # report the failure in the table
-            pos, run, _owner, refused = {"name": name}, None, None, None
-            error = f"The run failed: {e}"
-            traceback.print_exc()
+    settings = _settings(root)
+    env_folder = Path(str(settings.get("environment")))
+    phys = field.physics_folder(env_folder)
+    pos = pos or {"name": name}
     mid = mission_id(pos["name"])
     mission: dict = {
         "position": pos["name"],
@@ -306,7 +286,11 @@ def run_one(
         "seed": seed,
         "error": error,
         "refused": refused,
-        "wall_s": None,
+        "environment_folder": str(env_folder),
+        "physics_folder": str(phys) if phys else None,
+        "docks": field.project_docks(settings, env_folder),
+        "mission_models": _mission_models(phys, mid),
+        "wall_s": round(time.perf_counter() - t0, 1),
     }
     if run is None:
         out.mkdir(parents=True, exist_ok=True)
@@ -315,7 +299,6 @@ def run_one(
             "reason": "error" if error else "refused",
             "mission": mission,
         }
-        (out / "result.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
         mission["main_problem"] = _main_problem(res)
         (out / "result.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
         return res
@@ -331,14 +314,8 @@ def run_one(
         with contextlib.suppress(Exception):
             bodies = list(fw.field_state().bodies)
     full = full_points(phys, bodies) if phys is not None else {}
-    settings = _settings(root)
-    env_folder = Path(str(settings.get("environment")))
     this = next((m for m in score.get("list") or [] if m.get("id") == mid), None)
-    failed = []
-    if this is not None:
-        for c in this.get("conditions") or []:
-            if not c.get("passed"):
-                failed.append(c.get("text"))
+    failed = [c.get("text") for c in (this or {}).get("conditions") or [] if not c.get("passed")]
     mission.update(
         {
             "name": this.get("name") if this else None,
@@ -353,22 +330,71 @@ def run_one(
             "end_pose": end,
             "events": live.group_events(run.event_log),
             "went_wrong": run.went_wrong,
-            "score_timeline": samples,
+            "score_timeline": run.__dict__.get("score_samples", []),
             "robot_problems": run.robot.problems,
-            "environment_folder": str(env_folder),
-            "physics_folder": str(phys) if phys else None,
-            "docks": field.project_docks(settings, env_folder),
-            "mission_models": _mission_models(phys, mid),
+            "seconds": run.result.seconds if run.result else None,
             "run_wall_s": round(run.result.wall, 1) if run.result else None,
             "sim_rate": round(run.rate(), 3),
-            "seconds": run.result.seconds if run.result else None,
-            "wall_s": round(time.perf_counter() - t0, 1),
         }
     )
     res["mission"] = mission
     mission["main_problem"] = _main_problem(res)
     (out / "result.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     return res
+
+
+def run_repeated(
+    root: str | Path,
+    name: str,
+    out_dir: str | Path,
+    times: int = 1,
+    seed: int = 1,
+    seconds: float = DEFAULT_SECONDS,
+    random_changes: bool = False,
+    samples_every: float | None = SCORE_EVERY_S,
+) -> list[dict]:
+    """Run one start position ``times`` times with the same seed on one Program tab, as
+    pressing Run again does: the second run reuses the field world, reset by the seed. The
+    runs go to ``<out_dir>/<slug>``, then ``<slug>-2`` and so on."""
+    from robotbench.studio import field
+
+    root = Path(root)
+    phys = field.physics_folder(Path(str(_settings(root).get("environment"))))
+    sampler = score_sampler(phys, samples_every) if samples_every else contextlib.nullcontext()
+
+    async def go() -> list[dict]:
+        tab, owner = _make_tab(root)
+        results = []
+        for k in range(times):
+            out = Path(out_dir) / (slug(name) + (f"-{k + 1}" if k else ""))
+            t0 = time.perf_counter()
+            pos, run, refused, error = None, None, None, None
+            try:
+                pos, run, refused = await _run_position(
+                    tab, owner, root, name, seed, seconds, random_changes
+                )
+            except Exception as e:  # report the failure in the table
+                error = f"The run failed: {e}"
+                traceback.print_exc()
+            results.append(_finish(root, out, name, seed, pos, run, refused, error, t0))
+        return results
+
+    with sampler:
+        return asyncio.run(go())
+
+
+def run_one(
+    root: str | Path,
+    name: str,
+    out_dir: str | Path,
+    seed: int = 1,
+    seconds: float = DEFAULT_SECONDS,
+    random_changes: bool = False,
+    samples_every: float | None = SCORE_EVERY_S,
+) -> dict:
+    """Run one start position and write ``<out_dir>/<slug>/trace.json`` and ``result.json``.
+    Returns the result as saved."""
+    return run_repeated(root, name, out_dir, 1, seed, seconds, random_changes, samples_every)[0]
 
 
 def _mission_models(environment: Path | None, mid: str | None) -> list[str]:
