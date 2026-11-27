@@ -80,6 +80,20 @@ async function startScreen() {
     l.innerHTML = `<input type="radio" name="robot" value="${s.key}" ${i === 0 ? "checked" : ""}> ${s.label}`;
     $("starters").appendChild(l);
   });
+  // Season fields: each starts the Advanced Driving Base on that field.
+  if ((info.seasons || []).length) {
+    const h = document.createElement("p");
+    h.className = "muted";
+    h.style.margin = "8px 0 2px";
+    h.textContent = "Advanced Driving Base on a season field";
+    $("starters").appendChild(h);
+    for (const s of info.seasons) {
+      const l = document.createElement("label");
+      l.innerHTML = `<input type="radio" name="robot" value="${s.key}"> <span></span>`;
+      l.querySelector("span").textContent = s.label;
+      $("starters").appendChild(l);
+    }
+  }
   form.onsubmit = async (e) => {
     e.preventDefault();
     $("new-error").textContent = "";
@@ -489,6 +503,7 @@ function projectScreen() {
     if (!go) return;
     menu.hidden = true;
     if (go === "folder") setStatus($("project-name").title);
+    else if (go === "field") location.href = "/fields?p=" + token;
     // "home" keeps the start screen open when the app started with a project.
     else location.href = "/?home=1";
   };

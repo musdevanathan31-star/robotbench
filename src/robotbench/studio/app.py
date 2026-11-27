@@ -10,6 +10,7 @@ Routes:
     POST /api/new                {name, parent, robot} -> {token} or {error}
     POST /api/open               {path} -> {token} or {error}
     POST /api/forget             {path} removes a project from the recent list
+    GET  /fields and /api/fields/...  the field editor, see studio.field_editor
     WS   /ws?p=<token>&tab=<id>  the session, message format in docs/build/shell.md
 
 In server mode (``robotbench studio --host 0.0.0.0``) every request needs the access key. The
@@ -45,7 +46,7 @@ from starlette.routing import Mount, Route, WebSocketRoute
 from starlette.staticfiles import StaticFiles
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
-from robotbench.studio import match_tab, program_tab, tests_tab
+from robotbench.studio import field_editor, match_tab, program_tab, tests_tab
 from robotbench.studio import project as projects
 from robotbench.studio.meshes import MeshStore
 from robotbench.studio.session import Client, Session
@@ -263,7 +264,11 @@ def create_app(studio: Studio | None = None, project_dir: Path | None = None) ->
 
     async def start(request: Request) -> Response:
         ok = await asyncio.to_thread(st.library_ok)
-        starters = [{"key": k, "label": v[0]} for k, v in projects.STARTERS.items()]
+        starters = [
+            {"key": k, "label": v[0]} for k, v in projects.STARTERS.items() if k != "bioglow"
+        ]
+        # Season fields, each with the Advanced Driving Base on it.
+        seasons = await asyncio.to_thread(projects.season_starters)
         if st.server_mode:
             return JSONResponse(
                 {
@@ -272,6 +277,7 @@ def create_app(studio: Studio | None = None, project_dir: Path | None = None) ->
                     "server": True,
                     "recent": await asyncio.to_thread(st.server_projects),
                     "starters": starters,
+                    "seasons": seasons,
                     "default_parent": "",
                     "opened": [],
                 }
@@ -286,6 +292,7 @@ def create_app(studio: Studio | None = None, project_dir: Path | None = None) ->
                 "library_error": st.library_error,
                 "recent": recent,
                 "starters": starters,
+                "seasons": seasons,
                 "default_parent": str(_default_projects()),
                 "start": st.start_token if st.start_token in st.roots else None,
                 "opened": [
@@ -395,6 +402,7 @@ def create_app(studio: Studio | None = None, project_dir: Path | None = None) ->
         Route("/api/forget", forget, methods=["POST"]),
         WebSocketRoute("/ws", ws),
         *program_tab.routes(),
+        *field_editor.routes(st),
         Mount("/web", _WebFiles(directory=str(web_dir())), name="web"),
     ]
     app = Starlette(routes=routes)
