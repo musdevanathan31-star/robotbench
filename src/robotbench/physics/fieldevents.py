@@ -175,13 +175,28 @@ class EventTracker:
         idx = np.flatnonzero(mask)
         # With elliptic friction cones, a contact's first constraint row is its normal force.
         forces = d.efc_force[c.efc_address[idx]]
-        for i, force in zip(idx, forces, strict=True):
-            a, b = int(g1[i]), int(g2[i])
-            r, f = (a, b) if rob[a] else (b, a)
-            key = (r, int(self.geom_body[f]))
-            got = self.sub.get(key)
+        a, b = g1[idx], g2[idx]
+        ra = rob[a]
+        r, f = np.where(ra, a, b), np.where(ra, b, a)
+        fb = self.geom_body[f]
+        # The robot resting on the mat makes about 100 contacts each substep, so the
+        # strongest contact of each (robot geom, field body) pair is found with numpy, the
+        # first one in contact order on a tie, and only those reach the loop below.
+        order = np.lexsort((np.arange(len(idx)), -forces, fb, r))
+        rs, fs = r[order], fb[order]
+        first = np.ones(len(order), bool)
+        first[1:] = (rs[1:] != rs[:-1]) | (fs[1:] != fs[:-1])
+        # New pairs go into the dict in the order they first appear, as events follow it.
+        starts = np.flatnonzero(first)
+        seen = np.minimum.reduceat(order, starts)
+        pos = c.pos
+        sub = self.sub
+        for j in order[starts[np.argsort(seen, kind="stable")]].tolist():
+            force = float(forces[j])
+            key = (int(r[j]), int(fb[j]))
+            got = sub.get(key)
             if got is None or force > got[0]:
-                self.sub[key] = (float(force), r, f, c.pos[i].copy())
+                sub[key] = (force, key[0], int(f[j]), pos[idx[j]].copy())
 
     def tick(self) -> None:
         w = self.w
