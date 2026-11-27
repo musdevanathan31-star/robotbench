@@ -341,6 +341,11 @@ class ModelMechanics:
             lo, hi = (q0 + float(v) / scale for v in conf["range"])
             m.jnt_range[jid] = (min(lo, hi), max(lo, hi))
             m.jnt_limited[jid] = 1
+            # MuJoCo's default limit is soft in the same way as its friction (below): 10 N
+            # pushed M07's 17 g lever slide 21 mm past its 16 mm end, and M13's insert
+            # stopped 0.9 mm past its end. The limit is as stiff as contact.
+            m.jnt_solref[jid] = (0.002, 1.0)
+            m.jnt_solimp[jid] = (0.9999, 0.9999, 0.0005, 0.5, 2.0)
         if "damping" in conf:
             m.dof_damping[dadr] = float(conf["damping"])
         if "friction" in conf:
