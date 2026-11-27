@@ -1,5 +1,9 @@
 """Run a test: one run in perfect conditions, then N runs with random changes.
 
+The perfect run goes first. If it fails, the random runs don't run: the program has to
+work on a perfect robot and a perfect table before random changes can say anything about
+it, and the report's ``gate`` says so in a sentence for the student.
+
 Each run goes to a worker process, one per CPU core, and builds its own world, so runs
 share nothing. A run is fully described by its seed and its settings, and ``replay`` runs
 it again from a report record with the same drawn values.
@@ -23,6 +27,80 @@ from pathlib import Path
 from robotbench.testing.changes import BY_KEY, CHANGES, OFF, Settings, describe, draw
 
 FIND_RUNS = 5  # runs per change in "Find what breaks it"
+
+# What Find what breaks it suggests for each change that fails runs, in words a 9-year-old
+# FLL student uses. One suggestion per change; edit them here.
+SUGGESTIONS = {
+    "dusty_wheels": "Try a slower speed, or speed up and slow down gently.",
+    "one_wheel_slips": "Try a slower speed, or speed up and slow down gently.",
+    "dusty_mat": "Try a slower speed, or speed up and slow down gently.",
+    "bumpy_mat": "Try a slower speed.",
+    "start_position": "Square the robot against the wall or a jig before each run.",
+    "wobbly_gears": (
+        "Move the arm the last few degrees from the same side every time, or use fewer gears."
+    ),
+    "worn_tires": "Stop on a line or against the wall, not after a set distance.",
+    "table_not_level": "Use the gyro to drive straight.",
+    "low_battery": "Drive slower, so the motors have power left over.",
+    "room_light": (
+        "Check the light reading on this table before each match, "
+        "or use a bigger gap between black and white."
+    ),
+    "mission_models": "Line up on the model or a line near it, not on a distance from home.",
+    "bendy_beams": "Make long arms stiffer with a second beam.",
+}
+
+PERFECT = "even with a perfect robot and a perfect table"
+FIX_FIRST = "Fix the program first, then test random changes."
+
+
+def gate_text(perfect: dict | None) -> str | None:
+    """What the student reads when the perfect run fails, or None when it passes."""
+    if perfect is None or perfect.get("passed"):
+        return None
+    if perfect.get("error"):
+        return f"Your program stops with an error {PERFECT}. {FIX_FIRST}"
+    failed = next((c for c in perfect.get("checks") or [] if c.get("result") == "fail"), None)
+    kind = (failed or {}).get("kind")
+    if kind == "score":
+        pts, need, m = failed.get("points", 0), failed.get("at_least", 0), failed.get("mission")
+        head = (
+            f"Your program misses {m}"
+            if not pts
+            else f"Your program gets {pts:g} points on {m}, not {need:g},"
+        )
+    elif kind == "total":
+        pts, need = failed.get("points", 0), failed.get("at_least", 0)
+        head = f"Your program scores {pts:g} points, not {need:g},"
+    elif kind == "robot_end":
+        head = f"The robot ends {_cm(failed.get('distance_mm', 0))} from the spot"
+    elif kind == "no_tip":
+        head = "The robot tips over"
+    elif kind == "robot_in_home":
+        head = "The robot ends outside home"
+    else:
+        head = "Your program fails"
+    return f"{head} {PERFECT}. {FIX_FIRST}"
+
+
+def _cm(mm: float) -> str:
+    cm = round(float(mm) / 10)
+    return "less than 1 cm" if cm < 1 else f"{cm} cm"
+
+
+def far_text(mm: float) -> str:
+    """'Ended up to 4 cm from where the perfect run ended'."""
+    if round(mm / 10) < 1:
+        return "Ended less than 1 cm from where the perfect run ended"
+    return f"Ended up to {_cm(mm)} from where the perfect run ended"
+
+
+def _off_mm(rec: dict, perfect: dict | None) -> float | None:
+    """How far the run's end is from the perfect run's end, in mm."""
+    a, b = rec.get("end"), (perfect or {}).get("end")
+    if not a or not b:
+        return None
+    return round(((a["x_mm"] - b["x_mm"]) ** 2 + (a["y_mm"] - b["y_mm"]) ** 2) ** 0.5, 1)
 
 
 # --- one run ------------------------------------------------------------------------------
@@ -124,16 +202,18 @@ def _pool(
     """Run jobs in worker processes. Returns the records in job order and whether it
     stopped early.
 
-    If a worker process dies (most often from running out of memory), the jobs it had
-    not finished run again with half as many workers, down to one job at a time in this
-    process.
+    Jobs run in worker processes even when there is one job, so the server process never
+    builds a field. Only workers=1 runs them here. If a worker process dies (most often
+    from running out of memory), the jobs it had not finished run again with half as many
+    workers, down to one job at a time in this process.
     """
+    in_process = workers == 1  # asked for, as with --workers 1
     workers = pick_workers(len(jobs), workers)
     results: dict[int, dict] = {}
     stopped = False
     while len(results) < len(jobs) and not stopped:
         todo = [k for k in range(len(jobs)) if k not in results]
-        if workers == 1:
+        if in_process:
             for k in todo:
                 if should_stop and should_stop():
                     stopped = True
@@ -145,6 +225,7 @@ def _pool(
         try:
             stopped = _pool_once(jobs, todo, workers, results, on_result, should_stop)
         except BrokenProcessPool:
+            in_process = workers == 1
             workers = max(1, workers // 2)
     return [results[k] for k in sorted(results)], stopped
 
@@ -226,16 +307,42 @@ def run_test(
     on_result: Callable | None = None,
     should_stop: Callable[[], bool] | None = None,
 ) -> dict:
-    """Run the test and return its report."""
+    """Run the test and return its report.
+
+    The perfect run of each program goes first. A program whose perfect run fails gets no
+    random runs. With ``compare`` in the test, each program's runs are labeled with its
+    place in the list ("1:perfect", "1:random"), and the main program's are not.
+    """
     runs = spec.runs if runs is None else runs
     t0 = time.perf_counter()
+    sides = [spec] + [spec.with_program(prog, name) for name, prog in spec.compare]
     perfect = Settings.preset_only("perfect-conditions")
-    jobs = [(spec, perfect, run_seed(spec, 0), 0, "perfect")]
-    jobs += [(spec, spec.settings, run_seed(spec, i), i, "random") for i in range(1, runs + 1)]
-    n_workers = pick_workers(len(jobs), workers)
-    records, stopped = _pool(jobs, n_workers, on_result, should_stop)
-    perfect_rec = next((r for r in records if r["label"] == "perfect"), None)
-    random_recs = [r for r in records if r["label"] == "random"]
+    first = [(s, perfect, run_seed(spec, 0), 0, _tag(k, "perfect")) for k, s in enumerate(sides)]
+    done, stopped = _pool(first, workers, on_result, should_stop)
+    by_label = {r["label"]: r for r in done}
+    second = []
+    for k, s in enumerate(sides):
+        p = by_label.get(_tag(k, "perfect"))
+        if p is not None and p["passed"]:
+            second += [
+                (s, spec.settings, run_seed(spec, i), i, _tag(k, "random"))
+                for i in range(1, runs + 1)
+            ]
+    rest: list[dict] = []
+    if second and not stopped:
+        rest, stopped = _pool(second, workers, on_result, should_stop)
+
+    def side(k: int) -> tuple[dict | None, list[dict]]:
+        recs = [r for r in rest if r["label"] == _tag(k, "random")]
+        return by_label.get(_tag(k, "perfect")), recs
+
+    perfect_rec, random_recs = side(0)
+    if stopped and perfect_rec is None:
+        stopped_text = "Stopped during the perfect run"
+    elif stopped:
+        stopped_text = f"Stopped after {len(random_recs)} of {runs} runs"
+    else:
+        stopped_text = None
     report = {
         "report": 0.1,
         "created": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -247,13 +354,49 @@ def run_test(
         "notes": _notes(spec),
         "perfect": perfect_rec,
         "runs": random_recs,
+        "gate": gate_text(perfect_rec),
         "stopped": stopped,
-        "stopped_text": f"Stopped after {len(random_recs)} of {runs} runs" if stopped else None,
+        "stopped_text": stopped_text,
         "summary": summarize(perfect_rec, random_recs, spec),
         "elapsed_seconds": round(time.perf_counter() - t0, 1),
-        "workers": n_workers,
+        "workers": pick_workers(max(1, len(second)), workers),
     }
+    if spec.compare:
+        report["program_name"] = spec.program_name or spec.program.stem
+        report["compare"] = []
+        for k, (name, prog) in enumerate(spec.compare, 1):
+            p, rr = side(k)
+            report["compare"].append(
+                {
+                    "name": name,
+                    "program": str(prog),
+                    "label": _tag(k, ""),
+                    "perfect": p,
+                    "runs": rr,
+                    "gate": gate_text(p),
+                    "summary": summarize(p, rr, sides[k]),
+                }
+            )
+        report["side_by_side"] = side_by_side(report)
     return report
+
+
+def _tag(k: int, label: str) -> str:
+    """The label of a run of program k in a comparison: k 0 is the test's own program."""
+    return label if k == 0 else f"{k}:{label}"
+
+
+def side_by_side(report: dict) -> str:
+    """'Without the gyro: 7 of 10. With the gyro: 9 of 10.'"""
+    rows = [(report.get("program_name"), report.get("perfect"), report.get("runs") or [])]
+    rows += [(c["name"], c.get("perfect"), c.get("runs") or []) for c in report["compare"]]
+    parts = []
+    for name, p, rr in rows:
+        if p is not None and not p.get("passed"):
+            parts.append(f"{name}: fails the perfect run.")
+        else:
+            parts.append(f"{name}: {sum(1 for r in rr if r['passed'])} of {len(rr)}.")
+    return " ".join(parts)
 
 
 def find_what_breaks(
@@ -261,33 +404,16 @@ def find_what_breaks(
 ) -> dict:
     """Run the test runs_each times with each random change on its own at A lot, and list
     the changes by how many runs failed. Changes the physics doesn't apply yet are listed
-    as waiting for physics and not run."""
+    as waiting for physics and not run.
+
+    A perfect run goes first. If it fails, nothing else runs and ``gate`` says why. Each
+    row gives how far its runs ended from the perfect run's end, a suggestion for that
+    change, and the failing run that ended farthest off (``watch``)."""
     from robotbench.testing import world as adapter
 
     t0 = time.perf_counter()
     can = adapter.supported(spec)
     keys = [c.key for c in CHANGES if c.available and c.key in can]
-    jobs = []
-    for n, key in enumerate(keys):
-        s = spec.settings.only(key)
-        for i in range(1, runs_each + 1):
-            jobs.append((spec, s, run_seed(spec, 50_000 + n * 100 + i), i, key))
-    records, _ = _pool(jobs, workers, on_result, None)
-    rows = []
-    for key in keys:
-        recs = [r for r in records if r["label"] == key]
-        failed = sum(1 for r in recs if not r["passed"])
-        rows.append(
-            {
-                "change": key,
-                "name": BY_KEY[key].name,
-                "failed": failed,
-                "runs": len(recs),
-                "text": f"{BY_KEY[key].name}, {failed} of {len(recs)} failed",
-                "records": recs,
-            }
-        )
-    rows.sort(key=lambda r: (-r["failed"], keys.index(r["change"])))
     waiting = [
         {
             "change": c.key,
@@ -299,9 +425,57 @@ def find_what_breaks(
         for c in CHANGES
         if c.key not in keys
     ]
+    first, _ = _pool(
+        [(spec, Settings.preset_only("perfect-conditions"), run_seed(spec, 0), 0, "perfect")],
+        workers,
+        on_result,
+        None,
+    )
+    perfect = first[0] if first else None
+    gate = gate_text(perfect)
+    if gate:
+        return {
+            "find_what_breaks": [],
+            "not_run": waiting,
+            "perfect": perfect,
+            "gate": gate,
+            "elapsed_seconds": round(time.perf_counter() - t0, 1),
+        }
+    jobs = []
+    for n, key in enumerate(keys):
+        s = spec.settings.only(key)
+        for i in range(1, runs_each + 1):
+            jobs.append((spec, s, run_seed(spec, 50_000 + n * 100 + i), i, key))
+    records, _ = _pool(jobs, workers, on_result, None)
+    rows = []
+    for key in keys:
+        recs = [r for r in records if r["label"] == key]
+        for r in recs:
+            r["off_mm"] = _off_mm(r, perfect)
+        failed = [r for r in recs if not r["passed"]]
+        offs = [r["off_mm"] for r in recs if r.get("off_mm") is not None]
+        far = max(offs) if offs else None
+        worst = max(failed, key=lambda r: r.get("off_mm") or 0.0) if failed else None
+        rows.append(
+            {
+                "change": key,
+                "name": BY_KEY[key].name,
+                "failed": len(failed),
+                "runs": len(recs),
+                "text": f"{BY_KEY[key].name}, {len(failed)} of {len(recs)} failed",
+                "far_mm": far,
+                "far_text": None if far is None else far_text(far),
+                "tip": SUGGESTIONS.get(key) if failed else None,
+                "watch": worst["index"] if worst else None,
+                "records": recs,
+            }
+        )
+    rows.sort(key=lambda r: (-r["failed"], -(r["far_mm"] or 0.0), keys.index(r["change"])))
     return {
         "find_what_breaks": rows,
         "not_run": waiting,
+        "perfect": perfect,
+        "gate": None,
         "elapsed_seconds": round(time.perf_counter() - t0, 1),
     }
 

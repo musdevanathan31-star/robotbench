@@ -431,8 +431,16 @@ def _mesh(ga, ca, ua, gb, cb, ub, ra=None, rb=None):
         tol = 6.0
         if abs(da - gb.radius) > tol or abs(db - ga.radius) > tol:
             return None
-        toward = (cb - ca) - ua * float((cb - ca) @ ua)
-        contact = ca + toward / np.linalg.norm(toward) * ga.radius
+        # The pitch point lies on the line where the pitch cones touch: gb.radius out from
+        # the crossing toward gear a and ga.radius out toward gear b. It is ga.radius from
+        # a's axis and gb.radius from b's, so the ratio is ga.radius / gb.radius however far
+        # each gear sits from the crossing. Taking it in gear a's plane made b's lever arm
+        # a's distance from the crossing: a 12:20 pair on the lift arm turned at 0.75, not 0.6.
+        ea = ca - x
+        eb = cb - x
+        ea = ea / np.linalg.norm(ea) if np.linalg.norm(ea) > 1e-9 else -ub
+        eb = eb / np.linalg.norm(eb) if np.linalg.norm(eb) > 1e-9 else -ua
+        contact = x + ea * gb.radius + eb * ga.radius
         t = np.cross(ua, contact - ca)
         t /= np.linalg.norm(t)
         return "bevel", contact, t

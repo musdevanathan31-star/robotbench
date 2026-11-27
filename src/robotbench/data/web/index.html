@@ -60,6 +60,7 @@
           <label>Folder to put it in <input name="parent" autocomplete="off"></label>
         </details>
         <button class="primary" type="submit">New project</button>
+        <a href="/fields" style="margin-left: 12px">Make a season field</a>
         <p class="error" id="new-error" role="alert"></p>
       </form>
     </section>
@@ -83,6 +84,7 @@
         <p id="menu-env" class="menu-note muted"></p>
         <button role="menuitem" data-go="open">Open another project</button>
         <button role="menuitem" data-go="new">New project</button>
+        <button role="menuitem" data-go="field">Change the field</button>
         <button role="menuitem" data-go="folder" class="local-only">Show project folder</button>
         <button role="menuitem" data-go="close">Close project</button>
       </div>
@@ -196,6 +198,13 @@
           <ul id="try-motors" class="rows" role="list"></ul>
           <button id="try-reset">Reset</button>
           <p id="try-state" class="muted" role="status"></p>
+          <div id="try-wobble" class="try-wobble" hidden>
+            <h2>Wobble</h2>
+            <p id="try-wobble-text"></p>
+            <p id="try-wobble-hint" class="try-hint" hidden></p>
+            <p id="try-wobble-note" class="muted" hidden></p>
+          </div>
+          <p id="try-tip" class="muted" hidden>The red dot is the tip. Click another part of the attachment to measure there.</p>
         </div>
         <div class="pbody textslot" data-pbody="text" hidden id="text-slot"></div>
       </aside>
@@ -539,7 +548,10 @@
       <label>Start position <select id="tf-position"></select></label>
       <p id="tf-about" class="muted tf-about"></p>
       <p id="tf-warn" class="tf-about tf-warn" hidden></p>
-      <div class="tf-check">
+      <label>Program <select id="tf-program"></select></label>
+      <p id="tf-compare" class="muted tf-about" hidden></p>
+      <p id="tf-checks" class="muted tf-about" hidden></p>
+      <div id="tf-check" class="tf-check">
         <label>Mission <select id="tf-mission"></select></label>
         <label>Scores at least <input id="tf-points" type="number" min="0" max="200" step="5"></label>
       </div>

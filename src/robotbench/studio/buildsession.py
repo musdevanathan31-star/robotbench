@@ -420,6 +420,11 @@ class BuildTools:
     # --- Try --------------------------------------------------------------------------------
 
     async def try_motor(self, client, msg: dict) -> None:
+        """Try a motor. With an attachment open, the run is the robot with the attachment
+        mounted (``attachment_run``), its moved parts go out as ``try_pose`` rather than
+        ``pose``, and every stop sends ``try_wobble``. Extra commands for that: ``open``
+        (send ``try_scene``), ``to`` (``angle``), ``start``, ``sweep`` and ``tip`` (``id``
+        and ``point``, glTF meters)."""
         from robotbench.studio.trymotor import TryRun
 
         cmd = str(msg.get("cmd", ""))
@@ -432,19 +437,43 @@ class BuildTools:
         if cmd == "stop":
             await client.send({"type": "try_state", "running": None})
             return
-        shown = self.s.shown
-        if shown is None or shown.assembly is None:
-            await client.send({"type": "try_state", "running": None,
-                               "message": "Place the model first."})
+        attach = rel.startswith("attachments/")
+        if attach:
+            run = await self.attachment_run(client, rel, resend=cmd == "open")
+            if run is None:
+                return
+        else:
+            shown = self.s.shown
+            if shown is None or shown.assembly is None:
+                await client.send({"type": "try_state", "running": None,
+                                   "message": "Place the model first."})
+                return
+            if (self.trying is None or self.trying[0] != rel
+                    or self.trying[1].asm is not shown.assembly):
+                run = await asyncio.to_thread(TryRun, shown.assembly)
+                self.trying = (rel, run)
+            run = self.trying[1]
+        pose = "try_pose" if attach else "pose"
+        if cmd == "open":
+            if not attach:
+                await client.send({"type": "try_state", "running": None, "angles": run.angle})
             return
-        if self.trying is None or self.trying[0] != rel or self.trying[1].asm is not shown.assembly:
-            run = await asyncio.to_thread(TryRun, shown.assembly)
-            self.trying = (rel, run)
-        run = self.trying[1]
-        if cmd == "reset":
+        if cmd in ("reset", "start"):
             moved = await asyncio.to_thread(run.reset)
-            await client.send({"type": "pose", "m": moved})
+            await client.send({"type": pose, "m": moved})
             await client.send({"type": "try_state", "running": None, "angles": run.angle})
+            if attach:
+                await self.send_wobble(client, run, motor)
+            return
+        if cmd == "tip":
+            ok = await asyncio.to_thread(run.set_tip, str(msg.get("id", "")),
+                                         msg.get("point") or [0, 0, 0])
+            if not ok:
+                await client.send({"type": "try_state", "running": None,
+                                   "message": "Click a part of the attachment that the "
+                                   "motor moves."})
+                return
+            await self.send_wobble(client, run, motor)
             return
         if motor not in run.motor_ids:
             await client.send({"type": "try_state", "running": None,
@@ -455,30 +484,157 @@ class BuildTools:
                                "message": f"{_motor_words(self, motor)} can't turn. Something "
                                "in the mechanism stops it."})
             return
-        degrees = {"+90": 90.0, "-90": -90.0, "run": None, "back": None}.get(cmd, 90.0)
         speed = float(msg.get("speed") or 180)
+        if cmd == "to":
+            try:
+                target = float(msg.get("angle", 0))
+            except (TypeError, ValueError):
+                target = 0.0
+            moves = [target - run.angle.get(motor, 0.0)]
+            speed = max(speed, 360.0)
+        elif cmd == "sweep":
+            moves = [90.0, -90.0]
+        else:
+            moves = [{"+90": 90.0, "-90": -90.0, "run": None, "back": None}.get(cmd, 90.0)]
         if cmd == "back":
             speed = -abs(speed)
-        self._try_task = asyncio.create_task(self._stream(client, run, motor, degrees, speed))
+        self._try_task = asyncio.create_task(
+            self._stream(client, run, motor, moves, speed, pose, attach))
 
-    async def _stream(self, client, run, motor, degrees, speed) -> None:
+    async def _stream(self, client, run, motor, moves, speed, pose="pose", wobble=False) -> None:
         loop = asyncio.get_running_loop()
         await client.send({"type": "try_state", "running": motor})
-        frames = run.frames(motor, degrees, speed)
-        t0 = loop.time()
-        k = 0
         try:
-            while True:
-                moved = await asyncio.to_thread(next, frames, None)
-                if moved is None:
-                    break
-                k += 1
-                await client.send({"type": "pose", "m": moved})
-                wait = t0 + k / 30 - loop.time()
-                if wait > 0:
-                    await asyncio.sleep(wait)
+            for degrees in moves:
+                if degrees is not None and abs(degrees) < 1e-6:
+                    continue
+                frames = run.frames(motor, degrees, speed)
+                t0 = loop.time()
+                k = 0
+                while True:
+                    moved = await asyncio.to_thread(next, frames, None)
+                    if moved is None:
+                        break
+                    k += 1
+                    await client.send({"type": pose, "m": moved})
+                    wait = t0 + k / 30 - loop.time()
+                    if wait > 0:
+                        await asyncio.sleep(wait)
         finally:
             await client.send({"type": "try_state", "running": None, "angles": run.angle})
+            if wobble:
+                with contextlib.suppress(Exception):
+                    await self.send_wobble(client, run, motor)
+
+    async def send_wobble(self, client, run, motor: str) -> None:
+        """``try_wobble``: how far the attachment's tip can move with the motor still."""
+        from robotbench.studio.trymotor import wobble_words
+
+        if motor not in run.motor_ids:
+            motor = run.motor_ids[0] if run.motor_ids else ""
+        if not motor:
+            return
+        w = await asyncio.to_thread(run.wobble, motor)
+        if w is None:
+            return
+        text, hint = wobble_words(w["mm"], w["gears"])
+        note = ""
+        if w["gears"] and w["scale"] != 1:
+            note = f"The see-through arms show the wobble {w['scale']} times bigger."
+        await client.send({"type": "try_wobble", "file": self.s.file, "motor": motor,
+                           "mm": round(w["mm"], 2), "gears": w["gears"], "text": text,
+                           "hint": hint, "note": note, "tip": w["tip"], "lo": w["lo"],
+                           "hi": w["hi"]})
+
+    async def attachment_run(self, client, rel: str, resend: bool = False):
+        """The TryRun of the robot with the attachment ``rel`` mounted, built on first use.
+        Sends ``try_scene`` (the parts to draw and the motors to offer) when it's new or
+        ``resend`` is set. None, after a message to the page, when it can't be built."""
+        key = await asyncio.to_thread(self._attachment_key, rel)
+        cur = self.trying
+        if cur is not None and cur[0] == rel and getattr(cur[1], "key", None) == key:
+            run = cur[1]
+            if resend:
+                await asyncio.to_thread(run.reset)
+                run._sent = {}
+                await client.send(run.scene)
+                await self.send_wobble(client, run, "")
+            return run
+        await client.send({"type": "try_state", "running": None,
+                           "message": "Putting the attachment on the robot."})
+        try:
+            run = await asyncio.to_thread(self._load_attachment_run, rel)
+        except Exception as e:  # a bug or a model that doesn't place must not stop the session
+            await client.send({"type": "try_scene", "file": rel, "instances": [],
+                               "motors": [], "message": f"The robot with this attachment "
+                               f"can't be put together: {e}"})
+            return None
+        if isinstance(run, str):
+            await client.send({"type": "try_scene", "file": rel, "instances": [],
+                               "motors": [], "message": run})
+            return None
+        run.key = key
+        self.trying = (rel, run)
+        await client.send(run.scene)
+        await self.send_wobble(client, run, "")
+        return run
+
+    def _attachment_mounts(self, rel: str) -> tuple:
+        """The start position's mount statements for the attachment, from the position
+        "Try it on the field" would use. The file's own mount wins over these in
+        ``live.fit_text``."""
+        from robotbench.studio import project as projects
+
+        plan = self.field_plan(rel)
+        for p in projects.read_positions(self.s.project.root):
+            if p["name"] != plan.get("position"):
+                continue
+            for a in p.get("attachments") or []:
+                if isinstance(a, dict) and a.get("file") == rel:
+                    return tuple(str(s) for s in a.get("mount") or ())
+        return ()
+
+    def _attachment_key(self, rel: str) -> tuple:
+        texts = []
+        for p in (self.s.project.path(rel), self.s.project.robot):
+            try:
+                texts.append(p.read_text(encoding="utf-8"))
+            except OSError:
+                texts.append("")
+        return (rel, *texts, self._attachment_mounts(rel))
+
+    def _load_attachment_run(self, rel: str):
+        """(Runs in a worker thread.) The TryRun for ``rel`` on the robot, with ``scene``
+        set, or a message for the student."""
+        from robotbench.studio import live
+        from robotbench.studio.trymotor import TryRun
+
+        mounts = self._attachment_mounts(rel)
+        if not mounts and not tdltext.mount_statements(self.s.read(rel)):
+            return ("Put the attachment on the robot first. Press Put on robot, or click "
+                    "More, then Use it at a start position.")
+        robot, root = self.s.project.robot, self.s.project.root
+        cat, meshes = self.s.catalog, self.s.meshes
+        rob = live.load_robot(robot, cat, meshes, ((rel, mounts),), root)
+        run = TryRun(rob.asm, rob.mech, "att1/")
+        alone = live.load_robot(robot, cat, meshes)
+        names = buildinfo.device_names(alone.asm)
+        doc = alone.asm.document
+        elec = (doc.electronics if doc else None) or {}
+        ports = {str(v): str(k) for k, v in (elec.get("ports") or {}).items()}
+        motors = [{"id": m, "kind": "motor", "label": names.get(m) or "motor",
+                   "port": ports.get(m)} for m in run.motor_ids]
+        motors.sort(key=lambda d: (d["port"] or "Z", d["label"]))
+        message = "" if motors else "No robot motor turns this attachment."
+        run.scene = {
+            "type": "try_scene",
+            "file": rel,
+            "instances": [{"id": i["id"], "mesh": i["mesh"], "m": i["m"],
+                           "att": i["id"].startswith("att1/")} for i in rob.instances],
+            "motors": motors,
+            "message": message,
+        }
+        return run
 
     # --- files ----------------------------------------------------------------------------
 

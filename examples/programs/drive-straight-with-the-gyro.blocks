@@ -1,0 +1,7 @@
+when program starts
+  set movement motors to A+E
+  set yaw angle to 0
+  reset timer
+  repeat until <(timer) > 3.12>
+    start moving at (40 - ((yaw angle) * 2)) (40 + ((yaw angle) * 2)) % speed
+  stop moving

@@ -1,0 +1,20 @@
+# The Advanced Driving Base drives 1 m along the BIOGLOW mat, from x 250 to x 1250 at
+# y 350, once with "move forward for 100 cm" and once steering by the yaw angle. Both
+# programs get the same random changes in each run, so the two pass counts compare fairly.
+test: 0.2
+name: Gyro or no gyro
+kind: run
+model: ../spike/advanced-driving-base/robot.tdl.yaml
+program: ../programs/drive-1-meter.llsp3
+program_name: Without the gyro
+compare:
+  - {name: With the gyro, program: ../programs/drive-straight-with-the-gyro.llsp3}
+field: ../environments/bioglow-2026
+start: {x: 250, y: 350, heading: 0, point: wheels}
+seconds: 6
+checks:
+  - {robot_end: {x: 1250, y: 350, within_mm: 30}}
+runs: 10
+seed: 1
+random_changes:
+  preset: practice-table

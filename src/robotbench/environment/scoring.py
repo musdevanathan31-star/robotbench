@@ -361,6 +361,10 @@ class Scorer:
 
     def mission(self, m: Mission, state: FieldState, events: list[FieldEvent]) -> MissionResult:
         out = MissionResult(m.id, m.name, 0)
+        if not m.score:
+            # A mission listed from the rulebook whose conditions aren't written yet.
+            out.not_scored = f"{m.id} isn't scored yet."
+            return out
         unknown = [c for c in _walk(m.score + m.zero_if) if isinstance(c, UnknownCond)]
         if unknown:
             out.not_scored = (

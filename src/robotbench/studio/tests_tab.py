@@ -61,7 +61,68 @@ MESSAGES = {
 SUFFIX = ".test.yaml"
 DEFAULT_RUNS = 10
 DEFAULT_POINTS = 10
-RESULT_KEYS = ("index", "label", "passed", "error", "score", "end", "checks", "drawn_words")
+RESULT_KEYS = (
+    "index",
+    "label",
+    "passed",
+    "error",
+    "score",
+    "end",
+    "checks",
+    "drawn_words",
+    "off_mm",
+)
+
+# Example programs for driving the same way every run, copied into new BIOGLOW projects:
+# the file in examples/programs and its name in the project's programs folder.
+DRIVING_EXAMPLES = (
+    ("drive-1-meter.llsp3", "Drive 1 meter.llsp3"),
+    ("drive-straight-with-the-gyro.llsp3", "Drive straight with the gyro.llsp3"),
+    ("drive-straight-with-the-gyro-python.py", "Drive straight with the gyro in Python.py"),
+    ("square-against-the-wall.llsp3", "Square against the wall.llsp3"),
+    ("square-against-the-wall-python.py", "Square against the wall in Python.py"),
+    ("stop-on-the-black-line.llsp3", "Stop on the black line.llsp3"),
+    ("stop-on-the-black-line-python.py", "Stop on the black line in Python.py"),
+    ("start-and-stop-slowly.llsp3", "Start and stop slowly.llsp3"),
+    ("start-and-stop-slowly-python.py", "Start and stop slowly in Python.py"),
+)
+GYRO_TEST = "gyro-or-no-gyro" + SUFFIX
+
+
+def seed_examples(root: Path, field: Path | None) -> None:
+    """Copy the driving examples into a project's programs folder and add the Gyro or no
+    gyro test, which drives 1 m with and without the gyro and gives both pass counts."""
+    import shutil
+
+    from robotbench.studio.project import examples_dir
+
+    src = examples_dir() / "programs"
+    folder = Path(root) / "programs"
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, plain in DRIVING_EXAMPLES:
+        if (src / name).is_file() and not (folder / plain).exists():
+            shutil.copy2(src / name, folder / plain)
+    test = Path(root) / "tests" / GYRO_TEST
+    if field is None or test.exists():
+        return
+    data = {
+        "test": "0.2",
+        "kind": "run",
+        "name": "Gyro or no gyro",
+        "model": "../robot.tdl.yaml",
+        "program": "../programs/Drive 1 meter.llsp3",
+        "program_name": "Without the gyro",
+        "compare": [
+            {"name": "With the gyro", "program": "../programs/Drive straight with the gyro.llsp3"}
+        ],
+        "field": Path(field).as_posix(),
+        "start": {"x": 250, "y": 350, "heading": 0, "point": "wheels"},
+        "seconds": 6,
+        "checks": [{"robot_end": {"x": 1250, "y": 350, "within_mm": 30}}],
+        "runs": 10,
+        "random_changes": {"preset": "practice-table"},
+    }
+    write_test(test, data)
 
 
 def _stem(name: str) -> str:
@@ -209,6 +270,9 @@ def form_of(spec) -> dict:
     return {
         "title": spec.name,
         "position": spec.position,
+        "program": spec.program.name if spec.program else None,
+        "program_name": spec.program_name,
+        "compare": [{"name": n, "program": p.name} for n, p in spec.compare],
         "mission": score.params["mission"].upper() if score else None,
         "at_least": score.params["at_least"] if score else None,
         "runs": spec.runs,
@@ -217,6 +281,15 @@ def form_of(spec) -> dict:
         "summary": s.summary(),
         "checks": [c.label() for c in spec.checks],
     }
+
+
+def program_label(name: str) -> str:
+    """What the Tests setup calls a program: 'm11_run2.llsp3' -> 'M11 run 2',
+    'Drive straight with the gyro in Python.py' -> the same without '.py'."""
+    stem = Path(str(name)).stem.replace("_", " ").replace("-", " ")
+    stem = re.sub(r"(?<=[a-z])(?=\d)", " ", stem)
+    stem = re.sub(r"\bm ?(\d+)\b", lambda m: "M" + m.group(1), stem)
+    return stem[:1].upper() + stem[1:]
 
 
 def apply_form(data: dict, form: dict, positions: list[dict], root: Path) -> dict:
@@ -239,6 +312,11 @@ def apply_form(data: dict, form: dict, positions: list[dict], root: Path) -> dic
             )
             for k in ("position", "attachments", "program", "start"):
                 out[k] = fresh[k]
+    prog = Path(str(form.get("program") or "")).name
+    if prog and (Path(root) / "programs" / prog).is_file():
+        now = Path(str(out.get("program") or "")).name
+        if prog != now:
+            out["program"] = _rel(Path(root) / "programs" / prog, Path(root) / "tests")
     if form.get("mission"):
         n = float(form.get("at_least") or 0)
         rest = [c for c in out.get("checks") or [] if not (isinstance(c, dict) and "score" in c)]
@@ -336,6 +414,7 @@ class TestsTab:
     def _info(self) -> dict:
         from robotbench.studio import match as plans
         from robotbench.studio import project as projects
+        from robotbench.studio.programs import list_programs
         from robotbench.testing.changes import CHANGES, LEVEL_NAMES, PRESETS
 
         return {
@@ -357,6 +436,10 @@ class TestsTab:
                 for p in projects.read_positions(self.root)
             ],
             "missions": self._missions(),
+            "programs": [
+                {"name": p["name"], "label": program_label(p["name"])}
+                for p in list_programs(self.root)
+            ],
             "field": self._physics() is not None,
             "mat": self._mat_size(),
             "changes": [
@@ -513,7 +596,8 @@ class TestsTab:
         if spec is None:
             return
         n = spec.runs if runs is None else max(0, int(runs))
-        await self.send({"type": "test_started", "name": name, "total": n + 1, "find": False})
+        total = (n + 1) * (1 + len(spec.compare))
+        await self.send({"type": "test_started", "name": name, "total": total, "find": False})
         on_result, queue, fwd = self._forwarder(name)
         try:
             report = await asyncio.to_thread(
@@ -558,8 +642,18 @@ class TestsTab:
                 }
             )
             return
+        if rep and rep.get("perfect") and not rep["perfect"].get("passed"):
+            await self.send(
+                {
+                    "type": "test_error",
+                    "name": name,
+                    "message": rep.get("gate") or runner.FIX_FIRST,
+                    "ended": True,
+                }
+            )
+            return
         can = adapter.supported(spec)
-        total = sum(1 for c in CHANGES if c.available and c.key in can) * runner.FIND_RUNS
+        total = sum(1 for c in CHANGES if c.available and c.key in can) * runner.FIND_RUNS + 1
         await self.send({"type": "test_started", "name": name, "total": total, "find": True})
         on_result, queue, fwd = self._forwarder(name)
         try:
@@ -597,6 +691,9 @@ class TestsTab:
         rec = find_record(rep, find, label, index)
         if rec is None:
             raise ValueError("That run isn't in the newest report. Run the test again.")
+        side = compare_of(rep, label)
+        if side is not None:
+            spec = spec.with_program(Path(side["program"]), side.get("name"))
         prog = self.program
         match = getattr(self.sess, "match_tab", None)
         if match is not None and match.running:
@@ -654,6 +751,9 @@ def find_record(rep: dict | None, find: dict | None, label: str, index: int) -> 
     a Find what breaks it change (label is the change's key)."""
     if rep is None:
         return None
+    side = compare_of(rep, label)
+    if side is not None:
+        rep, label = side, label.partition(":")[2]
     if label == "perfect":
         return rep.get("perfect")
     if label == "random":
@@ -664,11 +764,24 @@ def find_record(rep: dict | None, find: dict | None, label: str, index: int) -> 
     return None
 
 
+def compare_of(rep: dict | None, label: str) -> dict | None:
+    """The compared program a run label like '1:random' belongs to, or None for the
+    test's own program."""
+    k, sep, _ = str(label).partition(":")
+    if not sep or not k.isdigit():
+        return None
+    sides = (rep or {}).get("compare") or []
+    return sides[int(k) - 1] if 0 < int(k) <= len(sides) else None
+
+
 def replay_title(test: str, rec: dict) -> str:
     """What the Program tab's score box says about a replayed test run."""
-    if rec.get("label") == "perfect":
+    side, sep, label = str(rec.get("label") or "").rpartition(":")
+    if sep:
+        test = f"{test}, program {int(side) + 1}"
+    if label == "perfect":
         head = f"{test}, perfect run"
-    elif rec.get("label") == "random":
+    elif label == "random":
         head = f"{test}, run {rec.get('index')}"
     else:
         head = f"{test}, Find what breaks it run {rec.get('index')}"

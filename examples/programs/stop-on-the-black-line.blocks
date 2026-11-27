@@ -1,0 +1,6 @@
+when program starts
+  set movement motors to A+E
+  set movement speed to 25 %
+  start moving forward
+  wait until <B is color black ?>
+  stop moving
