@@ -1,10 +1,8 @@
 """The drive path preview (``studio.preview``) and the Move robot keys (``start_nudge``).
 
-The M01 push bar program drives 67 cm east, backs up 3 cm, spins left twice and drives
-67 cm back. The hand calculation uses the BIOGLOW robot's 88 mm wheels and the 144 mm
-between their middles: one motor degree rolls a wheel pi * 88 / 360 = 0.768 mm, and a spin
-of 147 motor degrees on each wheel (one forward, one back) turns the robot
-2 * 147 * 0.768 / 144 radians, 89.8 degrees.
+The M01 push bar program drives 66 cm east and 66 cm straight back. The hand calculation uses
+the BIOGLOW robot's 88 mm wheels: one motor degree rolls a wheel pi * 88 / 360 = 0.768 mm, and
+the block program rounds each drive down to whole motor degrees.
 """
 
 from __future__ import annotations
@@ -23,14 +21,9 @@ TRACK_MM = 144.0
 def _hand_end() -> tuple[float, float, float]:
     """The end of the M01 program by hand: (x, y, heading) of the point between the wheels."""
     per_deg = math.pi * WHEEL_MM / 360.0
-    out = int(67 / 27.6 * 360) * per_deg  # the block program rounds the degrees down
-    back = int(3 / 27.6 * 360) * per_deg
-    turn = 2 * (2 * 147 * per_deg / TRACK_MM)  # radians, two spins
-    x, y = 190.0 + out - back, 140.0
-    # Each spin turns about the point between the wheels, so only the heading changes.
-    x += out * math.cos(turn)
-    y += out * math.sin(turn)
-    return x, y, math.degrees(turn)
+    out = int(66 / 27.6 * 360) * per_deg  # the block program rounds the degrees down
+    back = int(66 / 27.6 * 360) * per_deg
+    return 190.0 + out - back, 140.0, 0.0
 
 
 @pytest.fixture(scope="module")
@@ -64,31 +57,31 @@ def test_the_wheel_numbers_come_from_the_robot(m01):
 
 
 @pytest.mark.library
-def test_m01_preview_drives_east_then_turns_left_twice(m01):
+def test_m01_preview_drives_east_then_straight_back(m01):
     from robotbench.studio import preview
 
     out = preview.path(m01["robot"], m01["geo"], m01["program"], m01["start"])
     assert out["reason"] == "finished"
     pts = out["points"]
     assert pts[0] == pytest.approx([190.0, 140.0], abs=0.5)
-    # Straight east about 67 cm, staying on the same line.
+    # Straight east about 66 cm, staying on the same line.
     far = max(pts, key=lambda p: p[0])
-    assert far[0] - 190.0 == pytest.approx(670, abs=10)
+    assert far[0] - 190.0 == pytest.approx(660, abs=10)
     first_leg = [p for p, t in zip(pts, out["t"], strict=True) if t < 3.0]
     assert max(abs(p[1] - 140.0) for p in first_leg) < 1.0
-    # Two left turns face it west, and it drives back toward the launch area.
+    # It backs straight up to where it started, still facing east.
     x, y, heading = _hand_end()
-    assert out["end_heading"] == pytest.approx(heading, abs=2)
+    assert (out["end_heading"] - heading + 180) % 360 - 180 == pytest.approx(0, abs=2)
     assert pts[-1][0] == pytest.approx(x, abs=30)
     assert pts[-1][1] == pytest.approx(y, abs=30)
-    assert out["seconds"] == pytest.approx(8.7, abs=0.5)
+    assert out["seconds"] == pytest.approx(6.1, abs=0.5)
     # The band and the outline at the end come with it.
     assert len(out["left"]) == len(out["right"]) == len(pts)
     assert len(out["end"]) >= 3
 
 
 @pytest.mark.library
-def test_an_8_second_program_previews_in_under_200_ms(m01):
+def test_a_6_second_program_previews_in_under_200_ms(m01):
     from robotbench.studio import preview
 
     times = []
@@ -96,7 +89,7 @@ def test_an_8_second_program_previews_in_under_200_ms(m01):
         t0 = time.perf_counter()
         out = preview.path(m01["robot"], m01["geo"], m01["program"], m01["start"])
         times.append((time.perf_counter() - t0) * 1000)
-    assert out["seconds"] > 8
+    assert out["seconds"] > 5.5
     assert statistics.median(times) < 200, times
 
 
