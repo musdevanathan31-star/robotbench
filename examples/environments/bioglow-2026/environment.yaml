@@ -436,6 +436,10 @@ missions:
     models: [m03]
     score:
       - {id: flag, text: Research flag down, joint: m03.flag, above: 80, points: 20}
+      # Rulebook: "The research flag is down: 20. Bonus: and the rock has been returned to
+      # its original starting position: 10 added." The bonus needs both at once. In this
+      # build the flag lever is part of the four-bar that turns the rock's platform, so
+      # turning the rock back raises the flag again, and M03 tops out at 20 in simulation.
       - {text: Rock back in its original starting position, at_start: m03.rock,
          within_mm: 10, within_deg: 15, bonus_for: flag, points: 10}
 
