@@ -553,7 +553,9 @@ missions:
         all:
           - {team_piece: keystone-species,
              where: {in_area: $, area: m13-platform, how: partly}}
-          - {joint: m13.young-trees, above: 60}
+          # Pushing the insert down its full 16 mm turns beam_7_5 up about 60 degrees, and
+          # half that push turns it about 30, so 50 scores a full push with some margin.
+          - {joint: m13.young-trees, above: 50}
 
   - id: M14
     name: Seeds of Renewal
