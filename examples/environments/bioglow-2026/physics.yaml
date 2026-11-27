@@ -32,3 +32,11 @@ models:
     # through the two parallel axles, over the 0.5 N m default, which nobody has
     # measured. 1.5 N m keeps the model held.
     hold: {part: p11213_1, torque_nm: 1.5}
+  m07:
+    joints:
+      # The trap turns on a tan pin in the 15L, which FieldWorld holds fixed. 0 is the
+      # import pose, cocked over the trap base, where the build stops it (book 06, step 91).
+      # It hangs straight from the model's root, so it doesn't collide with its own base,
+      # and without a limit it droops to -22 degrees. Flipped north it rests at 127.
+      mycelium:
+        range: [0, 130]

@@ -5,7 +5,8 @@ Routes:
     GET  /                       the page (start screen, or a project with ?p=<token>)
     GET  /web/<file>             the page's scripts and styles from robotbench/data/web
     GET  /mesh/<key>.glb         one part in one color, see studio.meshes
-    GET  /api/start              library state, recent projects, starting robots
+    GET  /api/start              library state, recent projects, starting robots, and the
+                                 token of the project given on the command line
     POST /api/new                {name, parent, robot} -> {token} or {error}
     POST /api/open               {path} -> {token} or {error}
     POST /api/forget             {path} removes a project from the recent list
@@ -135,6 +136,9 @@ class Studio:
         # every project. None when the app serves only this computer.
         self.server_key: str | None = None
         self.projects_dir: Path | None = None
+        # The token of the project given on the command line. The page at / opens it
+        # instead of the start screen, except after "Close project".
+        self.start_token: str | None = None
 
     @property
     def server_mode(self) -> bool:
@@ -283,6 +287,7 @@ def create_app(studio: Studio | None = None, project_dir: Path | None = None) ->
                 "recent": recent,
                 "starters": starters,
                 "default_parent": str(_default_projects()),
+                "start": st.start_token if st.start_token in st.roots else None,
                 "opened": [
                     {"token": t, "path": str(p)}
                     for t, p in st.roots.items()

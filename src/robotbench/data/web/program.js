@@ -1687,6 +1687,7 @@ function setup() {
     ranOnce = true;
     run = { id, frames: [], simT: 0, rate: 0, throttled: false, done: false, groups: null, instances: [], started: false };
     S.score.clear();
+    showWhy(false);
     play.t = 0;
     play.playing = false;
     play.paused = false;
@@ -1873,7 +1874,7 @@ function setup() {
   }
 
   // FieldWorld events, such as "Hit M07 Humongous Fungus at 12.4 s", in the score box up to
-  // the time on screen: the first three and a button for the rest.
+  // the time on screen: the first two and a button for the rest, so the box stays small.
   function showEvents() {
     let ul = $("score-events");
     if (!ul) {
@@ -1883,7 +1884,7 @@ function setup() {
       $("score-panel").insertBefore(ul, $("score-conditions"));
     }
     const lines = (run?.events || []).filter(([t]) => t <= play.t + 1e-9).map(([, text]) => text);
-    S.eventList(ul, lines);
+    S.eventList(ul, lines, 2);
   }
 
   function showRunning(fr) {
@@ -2257,6 +2258,7 @@ function setup() {
       $("score-total").textContent = `Score ${total}`;
       const ul = $("score-missions");
       ul.innerHTML = "";
+      $("score-why").hidden = true;
       for (const m of missions || []) {
         if (!m.points) continue;
         const li = document.createElement("li");
@@ -2270,8 +2272,16 @@ function setup() {
       $("first-steps").hidden = !(fv && fv.info) || ranOnce;
       $("score-total").hidden = true;
       $("score-missions").innerHTML = "";
+      $("score-why").hidden = true;
     },
   };
+
+  function showWhy(open) {
+    $("score-panel").classList.toggle("why-open", open);
+    $("score-why").textContent = open ? "Hide why" : "Show why";
+    $("score-why").setAttribute("aria-expanded", String(open));
+  }
+  $("score-why").onclick = () => showWhy(!$("score-panel").classList.contains("why-open"));
 
   // The score from robotbench.environment.scoring, sent with run_done when the project has an
   // environment. Missions are listed with their id, such as "M04 Lucky leaves 20".
@@ -2286,7 +2296,8 @@ function setup() {
   }
 
   // The missions this start position is for (its name starts with them, such as "M01 push
-  // bar"), each with what it needs and whether the run did it, so a 0 says why.
+  // bar"), each with what it needs and whether the run did it, so a 0 says why. These lines
+  // stay closed behind "Show why", so the box doesn't cover the mat.
   function showMissionChecks(list) {
     const ul = $("score-missions");
     const ids = new Set((position || startProgram || "").toUpperCase().match(/M\d\d/g) || []);
@@ -2294,6 +2305,7 @@ function setup() {
     for (const m of mine) {
       if (m.points) continue;
       const li = document.createElement("li");
+      li.className = "score-zero";
       li.textContent = `${m.id} ${m.name} 0`;
       ul.prepend(li);
     }
@@ -2323,6 +2335,8 @@ function setup() {
       }
       if (head && sub.children.length) head.appendChild(sub);
     }
+    $("score-why").hidden = !ul.querySelector(".score-checks");
+    showWhy($("score-panel").classList.contains("why-open"));
   }
 
   // A launch of a saved match: the missions it scored, from the match result.

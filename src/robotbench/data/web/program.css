@@ -62,12 +62,12 @@ label.check > input { display: inline; width: auto; min-height: 0; margin: 0; }
 .field { position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
 .score { position: absolute; top: 8px; left: 8px; z-index: 2; background: rgba(255, 255, 255, .92);
   border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; max-width: min(300px, 45%);
-  font-size: 13px; }
+  font-size: 13px; max-height: 40%; overflow-y: auto; box-sizing: border-box; }
 .score-total { font-size: 20px; font-weight: 600; }
 .first-steps { margin: 4px 0 2px; color: #444; }
 .first-steps[hidden] { display: none; }
 .score-total[hidden] { display: none; }
-.score-missions { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow: auto; }
+.score-missions { list-style: none; margin: 0; padding: 0; }
 .score-events { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
 .score-events:empty { display: none; }
 button.event-more { min-height: 24px; padding: 0; border: 0; background: none; color: var(--primary);
@@ -177,6 +177,10 @@ button.event-more { min-height: 24px; padding: 0; border: 0; background: none; c
 .score-checks { list-style: none; margin: 0 0 2px 10px; padding: 0; font-size: 13px; }
 .score-checks .no { color: var(--fail); }
 .score-checks .ok { color: var(--muted); }
+/* Closed, the box shows the total and the missions that scored. "Show why" opens what each
+   mission of this start needs and the missions of this start that scored 0. */
+.score:not(.why-open) .score-checks, .score:not(.why-open) .score-zero { display: none; }
+#score-why[hidden] { display: none; }
 button.linkish { display: block; min-height: 24px; padding: 0; border: 0; background: none;
   color: var(--primary); font-size: 13px; cursor: pointer; text-decoration: underline; text-align: left; }
 button.linkish[hidden] { display: none; }

@@ -46,6 +46,7 @@ TYPING_PAUSE = 2.0  # seconds; typing in the text pane is one undo step per paus
 ANGLES = (0, 90, 180, 270)
 AXIS_TOL = 0.5  # LDU off the line for a hole to count as lined up
 HOLE_GAP = 25.0  # LDU at most between neighboring holes on one pin
+HANG_MM = 3.0  # a part this far below the robot's lowest point hangs below the wheels
 
 
 @dataclass
@@ -133,12 +134,16 @@ class Builder:
     """Builder state for one model file: its text, the edit history and the last connection."""
 
     def __init__(self, text: str, place: Callable[[str], object], catalog,
-                 avoid_overlaps: bool = True):
+                 avoid_overlaps: bool = True, floor: Callable[[], float | None] | None = None):
         self.text = text
         self.place = place
         self.catalog = catalog
         # A new part starts on the first way it fits that doesn't go through another part.
         self.avoid_overlaps = avoid_overlaps
+        # For an attachment: the robot's lowest point in glTF meters (+Y up), in the
+        # attachment file's coordinates, which are the robot's. A new part starts on a way
+        # it fits that stays above it, when there is one, so the robot doesn't sit on it.
+        self.floor = floor
         self.history = [text]
         self.pos = 0
         self.last: LastConnection | None = None
@@ -336,15 +341,48 @@ class Builder:
             self.last = None
             return self._fail(self._explain(bad[0]), _diag(bad[0]))
         self.last = last
-        if axes and self.avoid_overlaps and overlapping(self.placed(text).assembly, {pid}, limit=1):
-            # Start on the first way it fits that doesn't go through another part.
-            for f in self._fits(last, text):
-                cand = self._with_opts(text, last, f.opts)
-                if not overlapping(self.placed(cand).assembly, {pid}, limit=1):
-                    last.opts = {k: v for k, v in f.opts.items() if v not in ("+", 0)}
-                    text = cand
-                    break
+        if axes:
+            text = self._first_fit(text, last)
         return self._done(text, part=pid)
+
+    def _first_fit(self, text: str, last: LastConnection) -> str:
+        """The way a new part starts: the first fit that doesn't go through another part
+        and, on an attachment, stays above the robot's lowest point. With no fit above it,
+        the first fit that doesn't go through another part. ``text`` is kept when it
+        already passes both checks."""
+        pid = last.part
+        floor = self.floor() if self.floor is not None else None
+
+        def clear(t: str) -> bool:
+            return not (self.avoid_overlaps
+                        and overlapping(self.placed(t).assembly, {pid}, limit=1))
+
+        def above(t: str) -> bool:
+            if floor is None:
+                return True
+            from robotbench.studio.live import lowest_point
+
+            low = lowest_point(self.placed(t).assembly, self.catalog, {pid})
+            return low is None or (floor - low) * 1000.0 < HANG_MM
+
+        here_clear = clear(text)
+        if here_clear and above(text):
+            return text
+        fallback = None
+        for f in self._fits(last, text):
+            cand = self._with_opts(text, last, f.opts)
+            if not clear(cand):
+                continue
+            if above(cand):
+                last.opts = {k: v for k, v in f.opts.items() if v not in ("+", 0)}
+                return cand
+            if fallback is None:
+                fallback = f, cand
+        if here_clear or fallback is None:
+            return text
+        f, cand = fallback
+        last.opts = {k: v for k, v in f.opts.items() if v not in ("+", 0)}
+        return cand
 
     def _statement(self, new_ref, c_new, target, t_conn, at):
         """The statement that joins a new part's connector to ``target``, and the options

@@ -257,6 +257,25 @@ def test_take_over(studio, clients, tmp_path):
 # --- server mode ----------------------------------------------------------------------------
 
 
+def test_start_names_the_command_line_project(tmp_path, monkeypatch):
+    """`robotbench studio <folder>`: /api/start names that project, so the page at / opens
+    it. Started with no project, it names none and the start screen stays."""
+    from starlette.testclient import TestClient
+
+    from robotbench.studio import project
+    from robotbench.studio.app import Studio, create_app
+    from robotbench.studio.project import new_project
+
+    monkeypatch.setattr(project, "_recent_file", lambda: tmp_path / "recent.json")
+    proj = new_project(tmp_path, "Team 4", "empty")
+    st = Studio()
+    with TestClient(create_app(st)) as client:
+        assert client.get("/api/start").json()["start"] is None
+    st.start_token = st.add_root(proj.root)
+    with TestClient(create_app(st)) as client:
+        assert client.get("/api/start").json()["start"] == st.start_token
+
+
 def test_server_mode_needs_the_key(tmp_path):
     """--host 0.0.0.0: every request needs the access key, the link with the key sets a
     cookie, projects come only from the projects folder, and no request names a folder."""
@@ -285,6 +304,7 @@ def test_server_mode_needs_the_key(tmp_path):
         assert page.status_code == 200 and 'data-server="1"' in page.text
         info = client.get("/api/start").json()
         assert info["server"] is True
+        assert info.get("start") is None  # server mode keeps the project list
         assert [(r["name"], r["path"]) for r in info["recent"]] == [(proj.root.name, "")]
         assert "error" in client.post("/api/open", json={"path": str(tmp_path)}).json()
         body = {"name": "Team 5", "parent": str(tmp_path), "robot": "empty"}
