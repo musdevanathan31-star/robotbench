@@ -549,3 +549,260 @@ def write_summary(results: list[dict], out_dir: Path, seed: int) -> Path:
     path = Path(out_dir) / "summary.md"
     path.write_text(text, encoding="utf-8")
     return path
+
+
+# --- the arm's start position --------------------------------------------------------------
+#
+# A BIOGLOW run with an arm starts with the arm turned up ``arm_start`` degrees from its pose
+# in the attachment file, as the handout's start picture shows (missions.yaml, and
+# ``arm_start`` in examples/fll/bioglow/handouts/make_handouts.py). The field world sets the
+# robot down with the arm at its file pose, so before the program starts the run turns the arm
+# motor until the arm is at ``arm_start``, lets it settle, and zeroes that motor's encoder. The
+# program's motor degrees then count from the start position the handout shows.
+
+ARM_TOLERANCE_DEG = 1.0  # close enough to arm_start
+ARM_SHORT_DEG = 3.0  # farther than this from arm_start, the run says the arm is blocked
+ARM_SPEED = 300.0  # deg/s of the arm motor while it turns to the start position
+ARM_MOVE_S = 6.0  # longest time for one move toward arm_start
+ARM_SETTLE_S = 0.5
+ARM_TRIES = 4
+
+
+def run_arm_start(run: dict) -> float | None:
+    """The arm_start of a run in missions.yaml: degrees the arm is turned up from its pose in
+    the building steps. A run with arm moves and no arm_start starts with the arm turned up 90
+    degrees. None for a run without arm moves. make_handouts.py's ``arm_start`` uses the same
+    rule."""
+    if run.get("arm_start") is not None:
+        return float(run["arm_start"])
+    return 90.0 if any("arm" in st for st in run.get("route") or []) else None
+
+
+def arm_start_of(pos: dict | None) -> float | None:
+    """The arm_start of a start position. A BIOGLOW start position saved before positions.yaml
+    kept arm_start gets it from its run in missions.yaml, matched by name and program."""
+    if not pos:
+        return None
+    if "arm_start" in pos:
+        return None if pos["arm_start"] is None else float(pos["arm_start"])
+    from robotbench.studio import project
+
+    try:
+        f = project.examples_dir() / project.BIOGLOW / "handouts" / "missions.yaml"
+        missions = project._yaml().load(f.read_text(encoding="utf-8")) or {}
+    except Exception:
+        return None
+    for key, m in missions.items():
+        runs = m.get("runs") or []
+        for i, run in enumerate(runs, 1):
+            name = f"{m.get('code', key.upper())} {run.get('name', i)}"
+            program = f"{key}_run{i}.llsp3" if len(runs) > 1 else f"{key}.llsp3"
+            if name == pos.get("name") and program == pos.get("program"):
+                return run_arm_start(run)
+    return None
+
+
+class ArmProbe:
+    """The arm a motor turns, read from the robot's mechanism.
+
+    ``port`` and ``motor`` are the arm motor's hub port and part. ``arm`` is the attachment
+    part (instance, body) that moves farthest when the motor turns, the part make_handouts.py
+    measures the arm by. ``base`` is the hub, which the arm angle is measured against.
+    ``axis`` is the arm's axle in the hub's frame, pointing so that a positive turn raises the
+    arm. ``up_per_motor`` is arm degrees per SPIKE motor degree: 28/36 x 12/20 = 0.467 on the
+    lift arm, negative when positive motor degrees lower the arm. ``rel0`` is the arm's
+    rotation in the hub's frame at the file pose."""
+
+    def __init__(self, port, motor, arm, base, axis, up_per_motor, rel0):
+        self.port, self.motor, self.arm, self.base = port, motor, arm, base
+        self.axis, self.up_per_motor, self.rel0 = axis, up_per_motor, rel0
+
+
+_PROBES: dict = {}
+
+
+def _rel(base_pose, arm_pose):
+    return base_pose[:3, :3].T @ arm_pose[:3, :3]
+
+
+def _turn_about(d, axis) -> float:
+    """Signed degrees of the rotation matrix ``d`` about ``axis``."""
+    import math
+
+    import numpy as np
+
+    w = 0.5 * np.array([d[2, 1] - d[1, 2], d[0, 2] - d[2, 0], d[1, 0] - d[0, 1]])
+    c = (float(np.trace(d)) - 1.0) / 2.0
+    return math.degrees(math.atan2(float(w @ axis), c))
+
+
+def arm_probe(robot, hub) -> ArmProbe | None:
+    """Turn each hub motor 10 degrees in the kinematic model and keep the one that moves an
+    attachment part farthest. None when no motor moves an attachment, or the robot has no
+    hub."""
+    import numpy as np
+
+    from robotbench.solve.kinematics import KinematicWorld
+
+    key = (id(robot.mech), tuple(sorted((p, m.part_id) for p, m in hub.motors.items())))
+    cached = _PROBES.get(key)
+    if cached is not None and cached[0] is robot.mech:
+        return cached[1]
+    asm, mech = robot.asm, robot.mech
+    hubs = [i.id for i in asm.placed() if i.part.kind == "hub"]
+    atts = [
+        (i.id, i.part.bodies[0].name)
+        for i in asm.placed()
+        if re.match(r"att\d+/", str(i.id)) and i.part.bodies and not i.hidden
+    ]
+    atts = [a for a in atts if a in mech.group_of]
+    probe = None
+    if hubs and atts:
+        base = (hubs[0], asm.instances[hubs[0]].part.bodies[0].name)
+        farthest = 2.0  # LDU an attachment part must move for 10 motor degrees
+        for port, m in sorted(hub.motors.items()):
+            kw = KinematicWorld(mech)
+            if m.part_id not in kw.drives:
+                continue
+            before = {a: kw.body_pose(*a) for a in atts}
+            b0 = kw.body_pose(*base)
+            # The hub turns the kinematic model by minus the encoder's change, so -10 here is
+            # +10 SPIKE degrees.
+            kw.step(1.0, {m.part_id: -10.0})
+            after = {a: kw.body_pose(*a) for a in atts}
+            moved = {a: float(np.linalg.norm(after[a][:3, 3] - before[a][:3, 3])) for a in atts}
+            tip = max(moved, key=moved.get)
+            if moved[tip] <= farthest:
+                continue
+            rel0 = _rel(b0, before[tip])
+            d = _rel(kw.body_pose(*base), after[tip]) @ rel0.T
+            w = 0.5 * np.array([d[2, 1] - d[1, 2], d[0, 2] - d[2, 0], d[1, 0] - d[0, 1]])
+            if np.linalg.norm(w) < 1e-6:
+                continue
+            axis = w / np.linalg.norm(w)
+            turned = _turn_about(d, axis)
+            # LDraw y points down, so the tip rises when its y gets smaller.
+            if after[tip][1, 3] > before[tip][1, 3]:
+                axis, turned = -axis, -turned
+            farthest = moved[tip]
+            probe = ArmProbe(port, m.part_id, tip, base, axis, turned / 10.0, rel0)
+    _PROBES[key] = (mech, probe)
+    return probe
+
+
+def arm_angle(world, probe: ArmProbe) -> float:
+    """Degrees the arm is turned up from its file pose, measured against the hub."""
+    d = _rel(world.body_pose(*probe.base), world.body_pose(*probe.arm)) @ probe.rel0.T
+    return _turn_about(d, probe.axis)
+
+
+class ZeroedMotorWorld:
+    """A dynamic hub world seen with some motors' angles shifted, so a hub encoder zeroed
+    after the arm turned to its start position reads 0 there. Everything else goes to the
+    world unchanged."""
+
+    def __init__(self, world, offsets: dict[str, float]):
+        self.__dict__["_world"] = world
+        self.__dict__["_offsets"] = dict(offsets)
+
+    def __getattr__(self, name):
+        return getattr(self.__dict__["_world"], name)
+
+    def __setattr__(self, name, value):
+        setattr(self._world, name, value)
+
+    def step(self, dt, refs):
+        off = self._offsets
+        self._world.step(dt, {k: (a + off.get(k, 0.0), v) for k, (a, v) in refs.items()})
+
+    def motor_angle(self, motor):
+        a, v = self._world.motor_angle(motor)
+        return a - self._offsets.get(motor, 0.0), v
+
+
+def _zero_motor(hub, m) -> None:
+    """Zero the motor's encoder where it stands, as the program's 0."""
+    world = hub.world
+    dynamic = getattr(world, "dynamic", False) and m.part_id in getattr(world, "_act", {})
+    raw = m.measured if (dynamic and m.measured is not None) else m.position
+    if dynamic:
+        offsets = {}
+        if isinstance(world, ZeroedMotorWorld):
+            offsets, world = dict(world._offsets), world._world
+        offsets[m.part_id] = offsets.get(m.part_id, 0.0) + raw
+        hub.world = ZeroedMotorWorld(world, offsets)
+        m.measured, m.measured_speed = 0.0, 0.0
+    m.offset += raw
+    m.position, m.velocity, m.goal = 0.0, 0.0, 0.0
+    m.mode, m.command_done = "stop", True
+
+
+def start_arm(run) -> dict | None:
+    """Turn the arm of a LiveRun to the start position's arm_start (``run.meta``), let it
+    settle, zero the arm motor's encoder, and start the hub's clock from 0. Runs after
+    ``LiveRun._prepare`` and before the program. Returns what it did, for result.json, or
+    None when the run has no arm_start or the robot has no arm."""
+    from robotbench.spike.hub import TICK, VirtualHub
+
+    up = (run.meta or {}).get("arm_start")
+    hub = run.hub
+    if up is None or hub is None:
+        return None
+    probe = arm_probe(run.robot, hub)
+    if probe is None:
+        return None
+    m = hub.motors[probe.port]
+    world = hub.world
+    tick = VirtualHub.tick  # the hub's own tick, without the run's frames and checks
+    at_file = arm_angle(world, probe)
+    dynamic = getattr(world, "dynamic", False)
+    for _ in range(ARM_TRIES):
+        err = float(up) - arm_angle(world, probe)
+        if abs(err) <= ARM_TOLERANCE_DEG:
+            break
+        if not dynamic:
+            # The kinematic model turns the arm in one step, 100 times faster than hub ticks.
+            # It turns by minus the encoder's change, as in VirtualHub.tick.
+            deg = err / probe.up_per_motor
+            t = max(1.0, abs(deg) / 90.0)
+            world.step(t, {m.part_id: -deg / t}, max_deg=10.0)
+            continue
+        m.run_to_position(m.position + err / probe.up_per_motor, ARM_SPEED)
+        end = hub.time + ARM_MOVE_S
+        while not m.command_done and hub.time < end - 1e-9:
+            tick(hub)
+        if not m.command_done:  # stalled: hold where the arm stopped
+            if m.measured is not None:
+                m.position = m.measured
+            m.stop()
+        for _ in range(int(round(ARM_SETTLE_S / TICK))):
+            tick(hub)
+    if m.measured is not None:
+        m.position = m.measured  # hold the arm where it settled
+    at_start = arm_angle(world, probe)
+    short = float(up) - at_start
+    if abs(short) > ARM_SHORT_DEG and hasattr(run, "_app_line"):
+        way = "up" if short > 0 else "down"
+        run._app_line(
+            f"The arm can't turn {way} to its start position. It stopped {abs(short):.0f} "
+            f"degrees short, because a part of the robot is in the way."
+        )
+    _zero_motor(hub, m)
+    # The program's clock, trace and the run's event times start now.
+    hub.time, hub.ticks = 0.0, 0
+    tr = hub.trace
+    for lst in (tr.times, tr.poses, tr.pose_times, tr.events, *tr.motors.values()):
+        lst.clear()
+    rw = run.world
+    if rw is not None:
+        if getattr(rw, "field", None) is not None:
+            rw.field.world.events()  # nothing from the arm's move
+        rw.event_t0 = float(getattr(rw.hub_world, "time", 0.0))
+    return {
+        "arm_start": float(up),
+        "port": probe.port,
+        "at_file_pose": round(at_file, 1),
+        "at_start": round(at_start, 1),
+        "reached": abs(short) <= ARM_SHORT_DEG,
+        "arm_per_motor": round(probe.up_per_motor, 3),
+    }

@@ -241,6 +241,16 @@ def _and(items: list[str]) -> str:
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
+def set_arm_start(run: live.LiveRun, pos: dict) -> None:
+    """A launch from a start position with an arm_start turns the arm there before its
+    program starts, as the Program tab does (``missionrun.start_arm``)."""
+    from robotbench.studio.missionrun import arm_start_of
+
+    up = arm_start_of(pos)
+    if up is not None:
+        run.meta["arm_start"] = up
+
+
 def press_plan(row: plans.LaunchRow) -> list:
     """The button or force sensor presses that start the launch's program."""
     if row.starts == "center":
@@ -473,6 +483,7 @@ class MatchRun:
                 area=rec.area,
                 press=press_plan(row),
             )
+            set_arm_start(run, pos)
             rec.run = run
             rec.start_s = self.clock
             self.status = f"Launch {rec.n} of {len(self.launches)}"

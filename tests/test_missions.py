@@ -128,3 +128,70 @@ def test_video_renders_one_second_of_a_run(short_runs, gpu, tmp_path):
     frames = sum(1 for _ in gen)
     assert tuple(meta["size"]) == SIZE and round(meta["fps"]) == 30
     assert 40 <= frames <= 50  # 31 frames of the run and 15 of the held end
+
+
+def test_arm_start_comes_from_the_run_in_missions_yaml():
+    from robotbench.studio import missionrun as mr
+
+    assert mr.run_arm_start({"arm_start": 60, "route": []}) == 60.0
+    assert mr.run_arm_start({"route": [{"drive": 10}, {"arm": -40}]}) == 90.0
+    assert mr.run_arm_start({"route": [{"drive": 10}]}) is None
+    # A start position saved before positions.yaml kept arm_start finds its run by name.
+    assert mr.arm_start_of({"name": "M04 fork", "program": "m04.llsp3"}) == 90.0
+    assert mr.arm_start_of({"name": "M04 fork", "program": "mine.llsp3"}) is None
+    assert mr.arm_start_of({"name": "M04 fork", "arm_start": 45}) == 45.0
+    assert mr.arm_start_of({"name": "M03 push frame", "program": "m03.llsp3"}) is None
+
+
+def test_a_zeroed_arm_motor_holds_where_it_was_zeroed():
+    from types import SimpleNamespace
+
+    from robotbench.studio import missionrun as mr
+
+    class World:
+        dynamic = True
+        _act = {"arm": 0}
+        angle = 193.0  # SPIKE degrees of the arm motor's joint
+
+        def step(self, dt, refs):
+            self.refs = refs
+
+        def motor_angle(self, motor):
+            return self.angle, 0.0
+
+    world = World()
+    m = SimpleNamespace(
+        part_id="arm", measured=193.0, measured_speed=0.0, position=193.0, offset=0.0,
+        velocity=0.0, goal=193.0, mode="stop", command_done=True,
+    )
+    hub = SimpleNamespace(world=world)
+    mr._zero_motor(hub, m)
+    assert m.position == 0.0 and m.measured == 0.0 and m.offset == 193.0
+    assert hub.world.motor_angle("arm") == (0.0, 0.0)
+    hub.world.step(0.01, {"arm": (0.0, 0.0)})
+    assert world.refs["arm"] == (193.0, 0.0)  # the reference holds the arm where it was
+    assert hub.world.dynamic and hub.world._act == {"arm": 0}
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_the_arm_starts_at_arm_start_when_the_program_starts(tmp_path, ldraw):
+    """M04 fork's lift arm turns from its file pose to the start position's arm_start before
+    the program starts, and motor D reads 0 there. 30 degrees up is inside the arm's travel
+    on the field, which the stop pin ends about 44 degrees above the file pose."""
+    pytest.importorskip("mujoco")
+    from robotbench.studio import missionrun as mr
+    from robotbench.studio import project
+
+    root = mr.new_bioglow_project(tmp_path)
+    assert "arm_start" in mr.find_position(root, "M04 fork")  # seeded from missions.yaml
+    project.save_position(root, {"name": "M04 fork", "arm_start": 30}, keep=True)
+    res = mr.run_one(root, "M04 fork", tmp_path / "runs", seed=1, seconds=0.2, samples_every=None)
+    arm = res["meta"]["arm"]
+    assert arm["port"] == "D" and abs(arm["at_file_pose"]) < 5.0
+    assert abs(arm["arm_per_motor"] - 28 / 36 * 12 / 20) < 0.01
+    assert arm["reached"] and abs(arm["at_start"] - 30.0) <= 3.0
+    trace = json.loads((tmp_path / "runs" / "m04-fork" / "trace.json").read_text(encoding="utf-8"))
+    first = trace["frames"][0]
+    assert first["t"] == 0.0
+    assert abs(first["ports"]["D"]["angle"]) < 2.0
