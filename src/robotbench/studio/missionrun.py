@@ -300,9 +300,13 @@ async def _draw_offset(tab, pos: dict, rng, max_mm: float, max_deg: float):
     return None, refused
 
 
-def _spread_row(k: int, off, res: dict) -> dict:
+def _spread_row(k: int, off, res: dict, target: int | None = None) -> dict:
+    """One spread run. It passes when it scores at least ``target``, the unshifted run's
+    points for the mission, and ends in home. ``full`` says whether it scored the mission's
+    full points, bonuses included."""
     m = res.get("mission") or {}
     pts, full = m.get("points"), m.get("full_points")
+    need = target if target is not None else full
     return {
         "run": k,
         "offset": None
@@ -311,17 +315,24 @@ def _spread_row(k: int, off, res: dict) -> dict:
         "points": pts,
         "full": bool(full) and pts is not None and pts >= full,
         "in_home": m.get("in_home"),
-        "passed": bool(full) and pts is not None and pts >= full and bool(m.get("in_home")),
+        "passed": need is not None and pts is not None and pts >= need and bool(m.get("in_home")),
         "end_pose": m.get("end_pose"),
         "main_problem": m.get("main_problem"),
     }
 
 
 def _spread_block(
-    rows: list[dict], n: int, seed: int, max_mm: float, max_deg: float, refused: int
+    rows: list[dict],
+    n: int,
+    seed: int,
+    max_mm: float,
+    max_deg: float,
+    refused: int,
+    target: int | None = None,
 ) -> dict:
-    """What the spread runs add up to: how many scored full points, ended in home, and both,
-    and the worst run (fewest points, then not in home)."""
+    """What the spread runs add up to: how many passed (at least ``target`` points, the
+    unshifted run's, and in home), scored full points, and ended in home, and the worst run
+    (fewest points, then not in home)."""
     ran = [r for r in rows if r["points"] is not None]
     worst = min(ran, key=lambda r: (r["points"], bool(r["in_home"])), default=None)
     return {
@@ -329,6 +340,7 @@ def _spread_block(
         "seed": seed,
         "max_mm": max_mm,
         "max_deg": max_deg,
+        "target_points": target,
         "full_points": sum(r["full"] for r in rows),
         "in_home": sum(bool(r["in_home"]) for r in rows),
         "passed": sum(r["passed"] for r in rows),
@@ -492,6 +504,8 @@ def run_repeated(
             pos = find_position(root, name)
             rng = random.Random(f"spread {seed} {slug(pos['name'])}")
             rows, refused = [], 0
+            # A spread run passes on the points the unshifted run scored for the mission.
+            target = (results[0].get("mission") or {}).get("points")
             for k in range(1, spread + 1):
                 await tab.on_position_pick({"name": pos["name"]})
                 off, n_refused = await _draw_offset(tab, pos, rng, spread_mm, spread_deg)
@@ -507,10 +521,10 @@ def run_repeated(
                     )
                     continue
                 res = await one(tab, owner, folder / f"{k:02d}", off)
-                rows.append(_spread_row(k, off, res))
+                rows.append(_spread_row(k, off, res, target))
             first = results[0]
             first.setdefault("mission", {})["spread"] = _spread_block(
-                rows, spread, seed, spread_mm, spread_deg, refused
+                rows, spread, seed, spread_mm, spread_deg, refused, target
             )
             path = Path(out_dir) / slug(name) / "result.json"
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -668,14 +682,17 @@ def _events_cell(m: dict, limit: int = 3) -> str:
 
 
 def spread_cell(m: dict) -> str:
-    """The spread runs in one cell: how many scored full points and ended in home, and the
-    worst run with its offset."""
+    """The spread runs in one cell: how many scored the unshifted run's points and ended in
+    home, how many scored full points and how many ended in home, and the worst run with its
+    offset."""
     s = m.get("spread")
     if not s:
         return ""
+    target = s.get("target_points")
+    need = f"{target} or more points" if target is not None else "full points"
     text = (
-        f"{s['passed']} of {s['runs']} full and in home "
-        f"({s['full_points']} full, {s['in_home']} in home)"
+        f"{s['passed']} of {s['runs']} scored {need} and ended in home "
+        f"({s['full_points']} with full points, {s['in_home']} in home)"
     )
     w = s.get("worst")
     if w and not w.get("passed"):

@@ -144,17 +144,23 @@ def test_spread_counts_and_worst_run():
             }
         }
 
+    # The unshifted run scored 20, so 20 points and home pass; full points (30) is counted
+    # on its own.
     rows = [
-        mr._spread_row(1, (1.0, -2.0, 0.5), res(30, True)),
-        mr._spread_row(2, (-4.2, 3.1, -1.5), res(20, True)),
-        mr._spread_row(3, (0.3, 0.4, 1.9), res(30, False)),
+        mr._spread_row(1, (1.0, -2.0, 0.5), res(30, True), target=20),
+        mr._spread_row(2, (-4.2, 3.1, -1.5), res(20, True), target=20),
+        mr._spread_row(3, (0.3, 0.4, 1.9), res(10, False), target=20),
     ]
-    s = mr._spread_block(rows, 3, 7, 5.0, 2.0, refused=2)
-    assert (s["passed"], s["full_points"], s["in_home"], s["refused_draws"]) == (1, 2, 2, 2)
-    assert s["worst"]["run"] == 2  # the fewest points
+    s = mr._spread_block(rows, 3, 7, 5.0, 2.0, refused=2, target=20)
+    assert (s["passed"], s["full_points"], s["in_home"], s["refused_draws"]) == (2, 1, 2, 2)
+    assert s["target_points"] == 20
+    assert s["worst"]["run"] == 3  # the fewest points
     cell = mr.spread_cell({"spread": s})
-    assert cell.startswith("1 of 3 full and in home (2 full, 2 in home). Worst: run 2, 20 points")
-    assert "x -4.2 mm, y +3.1 mm, heading -1.5 degrees" in cell
+    assert cell.startswith(
+        "2 of 3 scored 20 or more points and ended in home (1 with full points, 2 in home). "
+        "Worst: run 3, 10 points, not in home"
+    )
+    assert "x +0.3 mm, y +0.4 mm, heading +1.9 degrees" in cell
     table = mr.summary_table([{"mission": {"position": "M03 push frame", "spread": s}}])
     assert "Hand placement" in table.splitlines()[0]
 
