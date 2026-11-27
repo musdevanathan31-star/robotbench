@@ -263,6 +263,33 @@ def robot_with_attachments(robot_path: Path, attachments: tuple, root: Path) -> 
     return p
 
 
+def body_low(catalog, ldraw: str, m) -> float | None:
+    """The lowest point of one part body, in glTF meters (+Y up), where ``m`` is the
+    body's glTF matrix. None when the body has no mesh."""
+    try:
+        bb = np.array(catalog.meshes.get(ldraw).bbox, float)
+    except Exception:
+        return None
+    corners = np.array([[x, y, z, 1.0] for x in bb[:, 0] for y in bb[:, 1] for z in bb[:, 2]])
+    # m acts on glTF points, so the LDU corners go to glTF meters first.
+    return float((m @ C4 @ corners.T)[1].min())
+
+
+def lowest_point(asm, catalog, ids=None) -> float | None:
+    """The lowest point of the placed parts (only those in ``ids`` when given), in glTF
+    meters (+Y up), measured the way ``load_robot`` measures the robot's floor. None when
+    no part has a mesh."""
+    lowest = math.inf
+    for inst in asm.placed():
+        if inst.hidden or (ids is not None and inst.id not in ids):
+            continue
+        for body in inst.part.bodies:
+            y = body_low(catalog, body.ldraw, gltf_matrix(inst.matrix @ body.matrix))
+            if y is not None:
+                lowest = min(lowest, y)
+    return lowest if math.isfinite(lowest) else None
+
+
 def load_robot(path: Path, catalog, meshes, attachments: tuple = (), root: Path | None = None):
     """The robot from its TDL file, with ``attachments`` (``attachment_key`` form) mounted.
     ``root`` is the project folder the attachment files are relative to. The assembly and
@@ -300,15 +327,9 @@ def load_robot(path: Path, catalog, meshes, attachments: tuple = (), root: Path 
                     "m": _flat(m),
                 }
             )
-            try:
-                bb = np.array(catalog.meshes.get(body.ldraw).bbox, float)
-            except Exception:  # a part with no mesh adds nothing to the floor height
+            y = body_low(catalog, body.ldraw, m)
+            if y is None:  # a part with no mesh adds nothing to the floor height
                 continue
-            corners = np.array(
-                [[x, y, z, 1.0] for x in bb[:, 0] for y in bb[:, 1] for z in bb[:, 2]]
-            )
-            # m acts on glTF points, so the LDU corners go to glTF meters first.
-            y = float((m @ C4 @ corners.T)[1].min())
             lowest = min(lowest, y)
             if not re.match(r"att\d+/", str(inst.id)):
                 lowest_own = min(lowest_own, y)

@@ -83,6 +83,7 @@ class BuildTools:
         self._checker = Latest()
         self._describer = Latest()
         self._shown_asm = None  # (file, seq, assembly) of the newest placement
+        self._floor: tuple[str, float | None] | None = None  # (robot text, lowest point)
 
     def spawn(self, coro) -> asyncio.Task:
         """Run ``coro`` in the background, keeping a reference until it ends."""
@@ -102,9 +103,32 @@ class BuildTools:
             def place(text: str, path: Path = path):
                 return place_text(text, path, cat, meshes)
 
-            b = Builder(self.s.read(rel), place, cat)
+            floor = self.robot_floor if rel.startswith("attachments/") else None
+            b = Builder(self.s.read(rel), place, cat, floor=floor)
             self.builders[rel] = b
         return b
+
+    def robot_floor(self) -> float | None:
+        """The robot's lowest point in glTF meters (+Y up), measured the way
+        ``live.load_robot`` measures it. An attachment file is in the robot's coordinates,
+        so the builder compares a new part with this to keep it above the wheels. None when
+        the robot can't be placed."""
+        from robotbench.studio import live
+
+        try:
+            path = self.s.project.robot
+            text = Path(path).read_text(encoding="utf-8")
+        except (OSError, AttributeError):
+            return None
+        if self._floor is not None and self._floor[0] == text:
+            return self._floor[1]
+        try:
+            res = place_text(text, Path(path), self.s.catalog, self.s.meshes)
+            low = None if res.assembly is None else live.lowest_point(res.assembly, self.s.catalog)
+        except Exception:  # a robot that doesn't place gives no floor to compare with
+            low = None
+        self._floor = (text, low)
+        return low
 
     def typed(self, rel: str, text: str) -> None:
         b = self.builders.get(rel)

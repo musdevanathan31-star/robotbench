@@ -49,6 +49,8 @@ MESSAGES = {
     "start_move",
     "start_push_wall",
     "start_measure",
+    "start_nudge",
+    "path_preview",
     "field_get",
     "positions_list",
     "position_pick",
@@ -100,6 +102,10 @@ class ProgramTab:
         # or None off the environment mat.
         self.measure: dict | None = None
         self._robot_sent: str | None = None  # the key of the robot the page draws
+        # The drive path preview: the newest request waiting, and the task working on one.
+        self._preview_next: dict | None = None
+        self._preview_task: asyncio.Task | None = None
+        self._line_mat = None
 
     @property
     def root(self) -> Path:
@@ -567,6 +573,98 @@ class ProgramTab:
         await self.check_start()
         await self.send({**self._start_message(), "drag": True})
 
+    async def on_start_nudge(self, msg: dict) -> None:
+        """A key press in Move robot: ``dx`` and ``dy`` move the point between the wheels
+        that many mm along the mat (east and north), ``turn`` turns the robot that many
+        degrees to the left (keeping both distances on the FLL mat, like the turn buttons).
+        A move that would put the robot inside a wall or a mission model it wasn't inside
+        already doesn't happen, and ``refused`` says why."""
+        ref = await self.reference()
+        mp = field.mat_from_start(self.start, ref)
+        x = mp["x"] + float(msg.get("dx") or 0)
+        y = mp["y"] + float(msg.get("dy") or 0)
+        h = mp["heading"]
+        turn = float(msg.get("turn") or 0)
+        parts = await self.placement_parts()
+        to = field.start_from_mat(x, y, h, ref)
+        if turn:
+            launch = await self.launch() if parts is not None else None
+            if launch is not None:
+                now = placement._wrap(mp["heading"] - launch.along)
+                x, y, h = placement.turned_to(
+                    parts[0], parts[1].walls, launch, to, ref, now + turn
+                )
+                to = field.start_from_mat(x, y, h, ref)
+            else:
+                to = field.start_from_mat(x, y, h + turn, ref)
+        refused = None
+        if parts is not None:
+            new = placement.problems(parts[0], parts[1], to)
+            if new and not placement.problems(parts[0], parts[1], self.start):
+                names = {"robot": "The robot", "attachment": self.attachment_name()}
+                refused = _refused_text(new[0], names)
+        if refused is None:
+            self.start = to
+            self.position = None
+            await self.check_start()
+        await self.send({**self._start_message(), "refused": refused, "nudge": True})
+
+    async def on_path_preview(self, msg: dict) -> None:
+        """Where the robot will drive with the program in ``msg`` (``name``, ``kind``,
+        ``text`` or ``workspace``) from the start on screen, with no mission models or walls
+        in the way (``preview.path``). The newest request wins while one is working."""
+        self._preview_next = msg
+        if self._preview_task is not None and not self._preview_task.done():
+            return
+        self._preview_task = asyncio.create_task(self._previews())
+
+    async def _previews(self) -> None:
+        from robotbench.studio import preview
+
+        while self._preview_next is not None:
+            msg, self._preview_next = self._preview_next, None
+            out = {"type": "path_preview", "id": msg.get("id")}
+            try:
+                rob = await self.run_robot(self.attachments())
+                geo = await asyncio.to_thread(preview.cached_geometry, rob, self.sess.catalog)
+                if geo is None:
+                    out["none"] = "This robot doesn't have two wheel motors, so there's no path to show."
+                else:
+                    kind = "python" if msg.get("kind") == "python" else "blocks"
+                    prog = live.Program(
+                        str(msg.get("name") or "program.py"),
+                        kind,
+                        str(msg.get("text") or ""),
+                        msg.get("workspace"),
+                    )
+                    mat = await asyncio.to_thread(self._preview_mat)
+                    start = self.start
+                    seconds = float((msg.get("settings") or {}).get("seconds") or 30)
+                    path = await asyncio.to_thread(
+                        preview.path, rob, geo, prog, start, mat, seconds
+                    )
+                    out.update(path, start=start.__dict__)
+            except Exception as e:  # the preview is a help; the rest of the tab goes on
+                out["none"] = f"The path can't be shown: {e}"
+            await self.send(out)
+
+    def _preview_mat(self):
+        """The mat the color sensor reads in a preview: the FLL mat, the line oval, or none."""
+        if self.mat == "field":
+            # field_mat reads the field files each time to check the mat picture, which
+            # takes longer than the preview itself, so the preview keeps the mat it got.
+            key = (str(self.environment_path()), json.dumps(self.docks(), sort_keys=True))
+            if getattr(self, "_preview_field_mat", (None,))[0] != key:
+                self._preview_field_mat = (key, self.field_mat())
+            return self._preview_field_mat[1]
+        if self.mat == "line-oval":
+            if self._line_mat is None:
+                from robotbench.physics.world import Mat
+
+                self._line_mat = Mat.load(live.line_mat_path(), live.LINE_MAT_MM)
+            return self._line_mat
+        return None
+
     async def on_start_push_wall(self, msg: dict) -> None:
         """Square the robot to the table and push it against a wall: ``to`` "bottom" for
         the bottom wall, "line" to slide it back along the wall onto the launch area's edge
@@ -958,6 +1056,17 @@ def _launch_result(folder: Path, launch: str) -> dict:
         if str(m.get("launch")) == n and m.get("points"):
             out["missions"].append({"id": m.get("id"), "name": m.get("name"), "points": m["points"]})
     return out
+
+
+def _refused_text(p: placement.Problem, names: dict[str, str]) -> str:
+    """Why a key press didn't move the robot, such as "The robot would go into the bottom
+    wall, so it didn't move." """
+    who = names.get(p.part) or ("The robot" if p.part == "robot" else "The attachment")
+    if p.what in placement.WALL_WORDS:
+        where = placement.WALL_WORDS[p.what][0]
+    else:
+        where = f"the {p.label} model"
+    return f"{who} would go into {where}, so it didn't move."
 
 
 def tab_for(sess) -> ProgramTab:
