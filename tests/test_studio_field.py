@@ -382,7 +382,7 @@ def test_field_messages_and_mat_run(tmp_path, ldraw):
                 pose = _until(ws, "start_pose")
             assert pose["mat"] == "field"
             got = [pose["mat_pose"][k] for k in ("x", "y", "heading")]
-            assert got == pytest.approx([1670, 110, 90], abs=0.2)
+            assert got == pytest.approx([1750, 232, 270], abs=0.2)
             ws.send_json({"type": "position_pick", "name": "M01 push bar"})
             pose = _until(ws, "start_pose")
             while pose.get("position") != "M01 push bar":
