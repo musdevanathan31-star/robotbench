@@ -50,7 +50,7 @@ function setup() {
   const play = { t: 0, playing: false, paused: false, waiting: true, speed: 1, wall: 0, sentAt: 0 };
   let runLineMark = null, errorMark = null, stepping = false;
   let lastShown = -1;
-  let follow = false, showPath = false;
+  let follow = false;
   let devices = {}; // port letter -> {name, id}
   let onField = false; // the Field tab is on screen; it shows the robot at its start too
   let ref = null; // {point: [x, y] mm, forward: degrees}: the robot's start point as placed
@@ -94,9 +94,11 @@ function setup() {
   field.add(matMesh);
   const outline = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x59636e, transparent: true, opacity: 0.5 }));
   field.add(outline);
-  const pathLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x1d5fbf }));
-  pathLine.visible = false;
-  field.add(pathLine);
+  // The drive path: the preview of where the program will drive (orange) and, after a run,
+  // where the robot drove (blue).
+  const previewGroup = new THREE.Group();
+  const realGroup = new THREE.Group();
+  field.add(previewGroup, realGroup);
   field.add(progModel);
 
   // Build the drawn robot from instances {id, part, mesh, m}. The old robot stays on screen
@@ -144,8 +146,9 @@ function setup() {
   followBtn.hidden = true;
   const pathBtn = document.createElement("button");
   pathBtn.setAttribute("role", "menuitem");
-  pathBtn.textContent = "Show path";
-  pathBtn.setAttribute("aria-pressed", "false");
+  pathBtn.textContent = "Show the drive path";
+  let showDrive = storeGet(key("drive-path"), true) !== false;
+  pathBtn.setAttribute("aria-pressed", String(showDrive));
   pathBtn.hidden = true;
   viewButtons.append(followBtn, pathBtn);
   followBtn.onclick = () => {
@@ -153,9 +156,13 @@ function setup() {
     followBtn.setAttribute("aria-pressed", String(follow));
   };
   pathBtn.onclick = () => {
-    showPath = !showPath;
-    pathBtn.setAttribute("aria-pressed", String(showPath));
-    pathLine.visible = showPath;
+    showDrive = !showDrive;
+    storeSet(key("drive-path"), showDrive);
+    pathBtn.setAttribute("aria-pressed", String(showDrive));
+    drawPreview();
+    updatePath();
+    showPlacement();
+    requestPreview();
   };
 
   function startMatrix(s) {
@@ -223,6 +230,7 @@ function setup() {
       send({ type: "programs_list" });
       send({ type: "positions_list" });
       send({ type: "start_get", robot: true, have: progKey });
+      requestPreview();
     } else if (!active && was) {
       field.visible = false;
       followBtn.hidden = pathBtn.hidden = true;
@@ -526,6 +534,7 @@ function setup() {
     }
     layoutEditors();
     renderContext();
+    requestPreview();
   }
 
   function currentProgram() {
@@ -535,6 +544,7 @@ function setup() {
   }
 
   function scheduleSave() {
+    requestPreview(150);
     $("save-state").textContent = "Saving";
     clearTimeout(saveTimer);
     saveTimer = setTimeout(flushSave, 700);
@@ -686,8 +696,14 @@ function setup() {
         updateButtons();
         showEnvField();
         if (!run) showStart();
+        if (msg.nudge) nudgeReply(msg);
+        else refusedText = "";
         renderContext();
         showPlacement();
+        if (!run) requestPreview();
+        break;
+      case "path_preview":
+        previewReply(msg);
         break;
       case "positions":
         positions = msg.positions || [];
@@ -924,7 +940,7 @@ function setup() {
       $("place-line-right").setAttribute("aria-label", $("place-line-right").title);
     }
     if (document.activeElement !== $("place-turn")) $("place-turn").value = m ? m.turn : Math.round(start.heading);
-    const warn = [...blocked, ...(m && m.outside ? [m.outside] : [])];
+    const warn = [...(refusedText ? [refusedText] : []), ...blocked, ...(m && m.outside ? [m.outside] : [])];
     // An attachment lower than the wheels lifts them off the mat (live.load_robot).
     const below = progMsg && progMsg.attachments && progMsg.attachments.length ? progMsg.hangs_below_mm || 0 : 0;
     if (below >= 3) {
@@ -934,6 +950,7 @@ function setup() {
     $("place-outside").textContent = warn.join(" ");
     $("place-outside").hidden = !warn.length;
     $("place-wall").classList.toggle("blocked", blocked.length > 0);
+    showPathNote();
     showBlocked();
     drawRulers();
     if (moving) keepInFrame();
@@ -951,6 +968,8 @@ function setup() {
       view.controls.zoomToCursor = false;
       showPlacement();
       frameTop();
+      canvas.focus({ preventScroll: true });
+      requestPreview();
     } else {
       view.controls.enableRotate = true;
       view.controls.zoomToCursor = true;
@@ -1160,6 +1179,8 @@ function setup() {
     return ray.ray.intersectPlane(floor, hit) ? hit : null;
   }
   canvas.addEventListener("pointerdown", (e) => {
+    // A click on the field gives it the keys for Move robot.
+    if (active) canvas.focus({ preventScroll: true });
     if (!(active || onField) || run || e.button !== 0 || e.shiftKey || !progObjects.size) return;
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), view.camera);
@@ -1170,7 +1191,8 @@ function setup() {
     if (!ray.intersectObject(progModel, true).length) return;
     const p = floorPoint(e);
     if (!p) return;
-    drag = { from: p, x: start.x, y: start.y, heading: start.heading, field: false, last: null };
+    // A click without a drag (under 4 px) starts Move robot.
+    drag = { from: p, x: start.x, y: start.y, heading: start.heading, field: false, last: null, px: [e.clientX, e.clientY], still: true };
     view.controls.enabled = false;
     canvas.setPointerCapture(e.pointerId);
     e.stopImmediatePropagation();
@@ -1185,6 +1207,10 @@ function setup() {
   }
   canvas.addEventListener("pointermove", (e) => {
     if (!drag) return;
+    if (drag.still && drag.px) {
+      if (Math.hypot(e.clientX - drag.px[0], e.clientY - drag.px[1]) < 4) return;
+      drag.still = false;
+    }
     const p = floorPoint(e);
     if (!p) return;
     if (drag.turn) {
@@ -1198,8 +1224,13 @@ function setup() {
   canvas.addEventListener("pointerup", () => {
     if (!drag) return;
     const onServer = drag.field;
+    const click = drag.still && drag.px && active;
     drag = null;
     view.controls.enabled = true;
+    if (click) {
+      if (!moving) setMoving(true);
+      return;
+    }
     if (!onServer) send({ type: "start_set", start, mat });
     showPlacement();
   });
@@ -1240,6 +1271,229 @@ function setup() {
       send({ type: "start_move", to: matPose(next) });
     }
   }
+
+
+  // --- the drive path preview ---------------------------------------------------------------
+  // The server runs the program on a robot that only drives (studio/preview.py): no mission
+  // models, no walls. The path comes back in mat mm: the point between the wheels, the
+  // robot's leftmost and rightmost points, and its outline at the end. It's asked for again
+  // a moment after each move, turn or program change, with one request out at a time.
+
+  const PREVIEW_COLOR = 0xd9480f, REAL_COLOR = 0x1d5fbf;
+  let previewData = null; // the last path_preview message
+  const pv = { timer: null, out: null, dirty: false, id: 0, sentAt: 0 };
+  function previewWanted() {
+    return active && showDrive && !!prog && !replayBlocks && !(run && !run.done);
+  }
+  function requestPreview(delay = 30) {
+    if (!previewWanted()) return;
+    clearTimeout(pv.timer);
+    pv.timer = setTimeout(sendPreview, delay);
+  }
+  function sendPreview() {
+    if (!previewWanted()) return;
+    // A reply that never came (the socket closed) blocks the next request for 5 s at most.
+    if (pv.out && performance.now() - pv.sentAt < 5000) {
+      pv.dirty = true;
+      return;
+    }
+    const p = currentProgram();
+    if (!p) return;
+    pv.id += 1;
+    pv.out = pv.id;
+    pv.dirty = false;
+    pv.sentAt = performance.now();
+    send({ type: "path_preview", id: pv.id, ...p, settings: { seconds: +$("set-seconds").value || 30 } });
+  }
+  function previewReply(msg) {
+    if (msg.id === pv.out) pv.out = null;
+    if (msg.busy) pv.dirty = true;
+    else {
+      previewData = msg;
+      drawPreview();
+      showPlacement();
+    }
+    if (pv.dirty) requestPreview(msg.busy ? 500 : 0);
+  }
+
+  const lift = (h) => (pt) => new THREE.Vector3(pt[0] / 1000, h, -pt[1] / 1000);
+  function flatMesh(pos, color, opacity) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    const m = new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, side: THREE.DoubleSide, depthWrite: false });
+    return new THREE.Mesh(g, m);
+  }
+  // A flat strip w mm wide along a path of mat points, so the path shows at any zoom.
+  function ribbon(pts, w, color, opacity, h) {
+    const n = pts.length;
+    if (n < 2) return null;
+    const half = w / 2;
+    const side = [];
+    for (let i = 0; i < n; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+      const dx = b[0] - a[0], dy = b[1] - a[1];
+      const l = Math.hypot(dx, dy) || 1;
+      side.push([(-dy / l) * half, (dx / l) * half]);
+    }
+    const pos = [];
+    for (let i = 0; i + 1 < n; i++) {
+      const p = pts[i], q = pts[i + 1], sp = side[i], sq = side[i + 1];
+      const quad = [
+        [p[0] + sp[0], p[1] + sp[1]], [p[0] - sp[0], p[1] - sp[1]], [q[0] + sq[0], q[1] + sq[1]],
+        [q[0] + sq[0], q[1] + sq[1]], [p[0] - sp[0], p[1] - sp[1]], [q[0] - sq[0], q[1] - sq[1]],
+      ];
+      for (const [x, y] of quad) pos.push(x / 1000, h, -y / 1000);
+    }
+    return flatMesh(pos, color, opacity);
+  }
+  // The band the robot sweeps: between its leftmost and rightmost points at each sample.
+  function band(left, right, color, opacity, h) {
+    const pos = [];
+    for (let i = 0; i + 1 < left.length; i++) {
+      for (const [x, y] of [left[i], right[i], left[i + 1], left[i + 1], right[i], right[i + 1]]) pos.push(x / 1000, h, -y / 1000);
+    }
+    return flatMesh(pos, color, opacity);
+  }
+  // Small arrow heads along the path, one every 12 cm, pointing the way the robot moves.
+  function arrows(pts, color, h) {
+    const pos = [];
+    let next = 60, along = 0;
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const [x0, y0] = pts[i], [x1, y1] = pts[i + 1];
+      const l = Math.hypot(x1 - x0, y1 - y0);
+      while (l > 0 && along + l >= next) {
+        const f = (next - along) / l;
+        const x = x0 + (x1 - x0) * f, y = y0 + (y1 - y0) * f;
+        const ux = (x1 - x0) / l, uy = (y1 - y0) / l;
+        const tri = [
+          [x + ux * 14, y + uy * 14],
+          [x - ux * 10 - uy * 11, y - uy * 10 + ux * 11],
+          [x - ux * 10 + uy * 11, y - uy * 10 - ux * 11],
+        ];
+        for (const [a, b] of tri) pos.push(a / 1000, h, -b / 1000);
+        next += 120;
+      }
+      along += l;
+    }
+    return flatMesh(pos, color, 1);
+  }
+  function clearGroup(grp) {
+    for (const o of [...grp.children]) {
+      grp.remove(o);
+      o.geometry?.dispose();
+      o.material?.dispose();
+    }
+  }
+  function drawPreview() {
+    clearGroup(previewGroup);
+    const d = previewData;
+    previewGroup.visible = showDrive;
+    if (!showDrive || !d || d.none || !d.points || !d.points.length) return;
+    if (d.points.length > 1) {
+      previewGroup.add(band(d.left, d.right, PREVIEW_COLOR, 0.12, 0.0012));
+      const edge = new THREE.LineBasicMaterial({ color: PREVIEW_COLOR, transparent: true, opacity: 0.45 });
+      for (const side of [d.left, d.right]) previewGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(side.map(lift(0.0014))), edge));
+      previewGroup.add(ribbon(d.points, 7, PREVIEW_COLOR, 0.95, 0.0018));
+      previewGroup.add(arrows(d.points, PREVIEW_COLOR, 0.0022));
+    }
+    if (d.end && d.end.length > 2) {
+      const m = new THREE.LineDashedMaterial({ color: PREVIEW_COLOR, dashSize: 0.012, gapSize: 0.007, transparent: true, opacity: 0.8 });
+      const loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(d.end.map(lift(0.0016))), m);
+      loop.computeLineDistances();
+      previewGroup.add(loop);
+    }
+  }
+  // The words under the path: what the orange line is, or after a run, both lines.
+  function showPathNote() {
+    const note = $("path-note");
+    const d = previewData;
+    note.innerHTML = "";
+    note.hidden = !(showDrive && d && active);
+    if (note.hidden) return;
+    const add = (cls, text) => {
+      const span = document.createElement("span");
+      if (cls) {
+        const sw = document.createElement("span");
+        sw.className = `swatch ${cls}`;
+        span.append(sw);
+      }
+      span.append(text);
+      note.append(span);
+    };
+    if (d.none) return add(null, d.none);
+    const after = !!(run && run.done && !run.replay && realGroup.children.length);
+    if (after) {
+      add("real", "Where the robot drove.");
+      add("preview", "Where it would drive with no models in the way.");
+    } else add("preview", "Where the robot will drive (it drives through models in this preview)");
+    if (d.reason === "error" || d.reason === "no-wait") add(null, `The program stopped at ${d.seconds.toFixed(1)} s with a problem, so the path ends there.`);
+  }
+
+  // --- keys in Move robot -----------------------------------------------------------------------
+  // The arrows move the robot along the mat as the top view shows it: up is away from the
+  // bottom wall, left and right are along it, the same directions as the numbers in the bar
+  // (cm from the bottom wall and from the line). Q and E turn it. Keys work only while the
+  // field has focus, so they never reach the block or Python editor.
+  canvas.tabIndex = 0;
+  let nudgeOut = false, nudgeNext = null, refusedText = "";
+  function nudge(n) {
+    position = null;
+    if (nudgeOut) {
+      const q = nudgeNext || { dx: 0, dy: 0, turn: 0 };
+      nudgeNext = { dx: q.dx + n.dx, dy: q.dy + n.dy, turn: q.turn + n.turn };
+      return;
+    }
+    nudgeOut = true;
+    send({ type: "start_nudge", ...n });
+  }
+  function nudgeReply(msg) {
+    refusedText = msg.refused || "";
+    nudgeOut = false;
+    if (nudgeNext) {
+      const n = nudgeNext;
+      nudgeNext = null;
+      if (!msg.refused) nudge(n);
+    }
+  }
+  function openSaveForm() {
+    if ($("place-save").hidden) return;
+    if ($("place-save-form").hidden) $("place-save").onclick();
+    else $("ps-name").focus();
+  }
+  $("program-view").addEventListener("keydown", (e) => {
+    if (!active || !moving || (run && !run.done)) return;
+    const t = e.target;
+    if (t.closest && t.closest("input, select, textarea, [contenteditable], #place-save-form")) return;
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    const k = e.key;
+    if (k === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      setMoving(false);
+      return;
+    }
+    if (k === "Enter") {
+      if (t.tagName === "BUTTON") return;
+      e.preventDefault();
+      openSaveForm();
+      return;
+    }
+    const step = e.shiftKey ? 50 : 10; // mm
+    const turn = e.shiftKey ? 15 : 1;
+    const moves = {
+      ArrowUp: { dx: 0, dy: step, turn: 0 },
+      ArrowDown: { dx: 0, dy: -step, turn: 0 },
+      ArrowLeft: { dx: -step, dy: 0, turn: 0 },
+      ArrowRight: { dx: step, dy: 0, turn: 0 },
+      q: { dx: 0, dy: 0, turn },
+      e: { dx: 0, dy: 0, turn: -turn },
+    };
+    const n = moves[k.length === 1 ? k.toLowerCase() : k];
+    if (!n) return;
+    e.preventDefault();
+    e.stopPropagation();
+    nudge(n);
+  });
 
   // --- run controls -------------------------------------------------------------------------
 
@@ -1372,13 +1626,13 @@ function setup() {
     showBlocked();
     play.t = 0;
     lastShown = -1;
-    pathLine.geometry.dispose();
-    pathLine.geometry = new THREE.BufferGeometry();
+    clearGroup(realGroup);
     setState("Ready");
     showStart();
     showPlacement();
     updateTimeline();
     updateButtons();
+    requestPreview();
   }
   function stepRun(untilBlock) {
     if (!run || run.done || !play.paused) return;
@@ -1735,11 +1989,24 @@ function setup() {
   });
   $("tl-range").addEventListener("change", () => (scrubbing = false));
 
+  // Where the robot drove: the point between its wheels in each frame, in blue.
   function updatePath() {
-    if (!run || !run.frames.length) return;
-    const pts = run.frames.map((f) => new THREE.Vector3(f.g[0][12], 0.001, f.g[0][14]));
-    pathLine.geometry.dispose();
-    pathLine.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+    clearGroup(realGroup);
+    realGroup.visible = showDrive;
+    if (!showDrive || !run || !run.frames.length || !ref) return;
+    const m = new THREE.Matrix4();
+    const p0 = new THREE.Vector3();
+    const pts = [];
+    for (const f of run.frames) {
+      m.fromArray(f.g[0]);
+      p0.set(ref.point[0] / 1000, 0, -ref.point[1] / 1000).applyMatrix4(m);
+      const q = [p0.x * 1000, -p0.z * 1000];
+      const last = pts[pts.length - 1];
+      if (!last || Math.hypot(q[0] - last[0], q[1] - last[1]) > 2) pts.push(q);
+    }
+    const r = ribbon(pts, 7, REAL_COLOR, 0.95, 0.0024);
+    if (r) realGroup.add(r);
+    if (pts.length > 1) realGroup.add(arrows(pts, REAL_COLOR, 0.0026));
   }
 
   // --- hub panel ----------------------------------------------------------------------------
