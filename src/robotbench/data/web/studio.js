@@ -56,9 +56,14 @@ $("help-close").onclick = () => ($("help").hidden = true);
 // --- start screen ---------------------------------------------------------------------
 
 async function startScreen() {
-  $("start").hidden = false;
   document.title = "Robot Bench";
   const info = await (await fetch("/api/start")).json();
+  // The project given on the command line opens straight away, except after Close project.
+  if (info.start && info.library && !params.has("home")) {
+    location.replace("/?p=" + info.start);
+    return;
+  }
+  $("start").hidden = false;
   if (!info.library) {
     $("start-body").hidden = true;
     $("no-library").hidden = false;
@@ -484,7 +489,8 @@ function projectScreen() {
     if (!go) return;
     menu.hidden = true;
     if (go === "folder") setStatus($("project-name").title);
-    else location.href = "/";
+    // "home" keeps the start screen open when the app started with a project.
+    else location.href = "/?home=1";
   };
   if (serverMode) menu.querySelector('[data-go="folder"]').remove();
 

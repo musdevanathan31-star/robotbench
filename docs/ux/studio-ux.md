@@ -235,7 +235,7 @@ Blue appears in four roles (primary action, selected, pass and link), and each r
 
 ### Start screen
 
-The start screen opens when the app starts with no project, and from "Close project".
+The start screen opens when the app starts with no project, and from "Close project". When the app starts with a project folder (`robotbench studio "<folder>"`), the page opens that project, also when it's opened at the app's address without the project in it. In server mode the start screen always lists the projects.
 
 #### Layout
 
