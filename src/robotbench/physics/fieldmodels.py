@@ -53,6 +53,13 @@ HELD_MOUNTS = ("dual-lock", "dock")
 # measured them for the FLL mat; docs/research/backlash-slip-flex.md gives a pull test.
 HOLD_FORCE_N = FrictionRange(8.0, 25.0, 15.0)
 HOLD_TORQUE_NM = FrictionRange(0.2, 1.0, 0.5)
+# A Dual Lock patch is a spread of squares under the model's base. It lets go by sliding or a
+# pull straight up, and resists twisting and peeling far more, so both twist and tilt need
+# PEEL_FACTOR times the base torque, and a push at bar height doesn't lever a held model
+# around one point. The patch radius is a quarter of the base's footprint, since the field
+# setup guide's square positions aren't in the repository.
+PATCH_SHARE = 0.25
+PEEL_FACTOR = 4.0
 # Release limits of a grip on a loose body. Nobody has measured them either; a 1 N push
 # knocks a seed off its peg or a tile off its stud in the simulation.
 GRIP_FORCE_N = FrictionRange(0.3, 3.0, 1.0)
@@ -148,6 +155,7 @@ class Hold:
 
     force = _get("force")
     torque = _get("torque")
+    tilt = _get("tilt")
     active = _get("active")
     weight = _get("weight")
 
@@ -214,6 +222,9 @@ class ModelMechanics:
                         dock=self._dock_of(fe, pl.name) if o.mount == "dock" else None,
                     )
                 )
+                h = self.holds[-1]
+                h.torque_given = "torque_nm" in hold
+                h.tilt_given = hold.get("tilt_nm")
             grips = fe.loose_settings()
             for name, dd in o.names.get("detached", {}).items():
                 grip = (grips.get(name) or {"grip": {}})["grip"]
@@ -264,12 +275,32 @@ class ModelMechanics:
         self._state = {
             "force": np.zeros(n),
             "torque": np.zeros(n),
+            "tilt": np.zeros(n),
             "active": np.ones(n, bool),
             "weight": np.zeros((n, 3)),
         }
         self._roots = np.array([h.body for h in self.holds], int)
         self._limit_f = np.array([h.force_n for h in self.holds], float)
+        for h in self.holds:
+            h.tilt_nm = h.torque_nm
+            if h.grip:
+                continue
+            # A Dual Lock patch lets go by sliding or by a pull straight up. Twisting it about
+            # the vertical or peeling it up from one side means levering around one point of
+            # a spread of squares, so both take PEEL_FACTOR times the base torque: the
+            # torque_nm the model's settings give, or the shear limit times the patch radius.
+            r = self._patch_radius(h.owner)
+            base = (
+                h.torque_nm
+                if getattr(h, "torque_given", False)
+                else max(h.torque_nm, h.force_n * r)
+            )
+            h.torque_nm = PEEL_FACTOR * base
+            tilt = getattr(h, "tilt_given", None)
+            h.tilt_nm = float(tilt) if tilt is not None else PEEL_FACTOR * base
         self._limit_t = np.array([h.torque_nm for h in self.holds], float)
+        self._limit_tilt = np.array([h.tilt_nm for h in self.holds], float)
+        self._grip = np.array([h.grip for h in self.holds], bool)
         self._dt = float(m.opt.timestep)
         self._alpha = self._dt / (HOLD_TAU_S + self._dt)
 
@@ -341,6 +372,16 @@ class ModelMechanics:
             t.inside = self._nearest(t, float(d.qpos[t.qadr]))
         self.mujoco.mj_forward(m, d)
 
+    @staticmethod
+    def _patch_radius(owner) -> float:
+        """The radius (m) of a held model's Dual Lock patch: ``PATCH_SHARE`` of the larger
+        half-size of its base's outline seen from above, at least 10 mm."""
+        pts = owner.outline.get(owner.mech.ground)
+        if pts is None or not len(pts):
+            return 0.01
+        half = (pts[:, :2].max(0) - pts[:, :2].min(0)) / 2
+        return max(0.01, PATCH_SHARE * float(half.max()))
+
     def anchor(self, h: Hold) -> None:
         """Hold a model where it is now: its weld anchored on the mat under its center of
         mass, the weld on, its filters cleared, and no mat contact. A grip is anchored at
@@ -361,7 +402,7 @@ class ModelMechanics:
             m.eq_data[h.eq, 6:10] = rel
             d.eq_active[h.eq] = 1
             h.active = True
-            h.force = h.torque = 0.0
+            h.force = h.torque = h.tilt = 0.0
             h.weight = -float(m.body_subtreemass[b]) * np.asarray(m.opt.gravity, float)
             return
         # Under the root body's own center of mass, where the Dual Lock patch is, not
@@ -375,7 +416,7 @@ class ModelMechanics:
         m.eq_data[h.eq, 6:10] = [q[0], -q[1], -q[2], -q[3]]
         d.eq_active[h.eq] = 1
         h.active = True
-        h.force = h.torque = 0.0
+        h.force = h.torque = h.tilt = 0.0
         h.weight = -float(m.body_subtreemass[b]) * np.asarray(m.opt.gravity, float)
         m.geom_contype[h.geoms] = HELD.contype
         m.geom_conaffinity[h.geoms] = HELD.conaffinity
@@ -427,6 +468,7 @@ class ModelMechanics:
             # Every held model sleeps: nothing pulls on its weld.
             st["force"] *= 1 - a
             st["torque"] *= 1 - a
+            st["tilt"] *= 1 - a
             return
         # Equality rows come first, in equality order, and a weld's six rows come together:
         # three of force, then three of rotation, in world axes. The rotation rows read
@@ -434,16 +476,39 @@ class ModelMechanics:
         f = d.efc_force[rows].reshape(-1, 6)
         k = which[rows[::6]]
         trans = f[:, :3] - st["weight"][k]
-        f_now = np.zeros(len(self.holds))
-        t_now = np.zeros(len(self.holds))
-        f_now[k] = np.sqrt((trans * trans).sum(1))
-        t_now[k] = np.sqrt((f[:, 3:] * f[:, 3:]).sum(1)) / 2
+        rot = f[:, 3:] / 2
+        n = len(self.holds)
+        f_now, t_now, tilt_now = np.zeros(n), np.zeros(n), np.zeros(n)
+        # A hold lets go by sliding (horizontal force) or a pull straight up, not by being
+        # pushed down onto the mat. An upward pull reads as a negative vertical force here.
+        shear = np.sqrt((trans[:, :2] * trans[:, :2]).sum(1))
+        pull = np.maximum(0.0, -trans[:, 2])
+        grip = self._grip[k]
+        whole = np.sqrt((trans * trans).sum(1))
+        f_now[k] = np.where(grip, whole, np.maximum(shear, pull))
+        # Twist is torque about the vertical, tilt about a horizontal axis. A grip keeps one
+        # torque limit for both.
+        twist = np.abs(rot[:, 2])
+        tilt = np.sqrt((rot[:, :2] * rot[:, :2]).sum(1))
+        t_now[k] = np.where(grip, np.sqrt((rot * rot).sum(1)), twist)
+        tilt_now[k] = np.where(grip, 0.0, tilt)
         st["force"] += a * (f_now - st["force"])
         st["torque"] += a * (t_now - st["torque"])
-        over = st["active"] & ((st["force"] > self._limit_f) | (st["torque"] > self._limit_t))
+        st["tilt"] += a * (tilt_now - st["tilt"])
+        over = st["active"] & (
+            (st["force"] > self._limit_f)
+            | (st["torque"] > self._limit_t)
+            | (st["tilt"] > self._limit_tilt)
+        )
         for i in np.flatnonzero(over):
             h = self.holds[int(i)]
-            self.release(h, "force" if h.force > h.force_n else "torque")
+            if h.force > h.force_n:
+                why = "force"
+            elif h.torque > h.torque_nm:
+                why = "torque"
+            else:
+                why = "tilt"
+            self.release(h, why)
 
     def release(self, h: Hold, why: str) -> None:
         """Turn a hold's weld off and let the model touch the mat."""
@@ -465,6 +530,7 @@ class ModelMechanics:
                 "why": why,
                 "force_n": float(h.force),
                 "torque_nm": float(h.torque),
+                "tilt_nm": float(h.tilt),
                 "dock": h.dock,
                 "bodies": [h.owner.name],
             }

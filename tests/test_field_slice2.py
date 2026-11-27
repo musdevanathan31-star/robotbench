@@ -583,3 +583,30 @@ def test_reverse_jerk_grows_with_backlash(basket):
     assert hub[0.0] * 1.3 < hub[0.1] < hub[0.6]
     assert gear[0.0] * 3 < min(gear[0.1], gear[0.6])
     w.reset(0)
+
+
+@pytest.mark.library
+def test_dual_lock_resists_twist_and_tilt_but_lets_go_on_a_pull(adb):
+    """A Dual Lock patch lets go by sliding or a pull straight up. Twisting it or peeling it
+    up from one side takes several times more, so a push on a held model's far end doesn't
+    lever it loose. 1 N m of twist and 1 N m of tilt, twice the old 0.5 N m limit, hold;
+    a 12 N pull straight up, over the block's 10 N limit, lets go."""
+    w = adb
+    block = next(o for o in w.field_models() if o.name == "block")
+    hold = next(h for h in w._mech.holds if h.owner is block)
+    assert hold.torque_nm >= 2.0 and hold.tilt_nm >= 2.0
+    for wrench, loose in (
+        ([0, 0, 0, 0, 0, 1.0], False),
+        ([0, 0, 0, 1.0, 0, 0], False),
+        ([0, 0, 12.0, 0, 0, 0], True),
+    ):
+        w.reset(0, start=(300, 165, 0))
+        w.step(0.2, {})
+        w.data.xfrc_applied[block.root] = wrench
+        for _ in range(30):
+            w.step(0.01, {})
+            if not hold.active:
+                break
+        w.data.xfrc_applied[block.root] = 0
+        assert hold.active is not loose, wrench
+        w.events()
