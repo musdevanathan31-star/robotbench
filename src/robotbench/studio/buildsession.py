@@ -667,6 +667,16 @@ class BuildTools:
         except Exception as e:
             await client.send({"type": "ghost", "instances": [], "message": str(e)})
             return
+        # Behind a lift arm that goes on the red front pins by their back ends, the robot
+        # has those pins pushed in, the way the runs mount it (``live.pushed_through``).
+        att = str(self.s.file or "")
+        if att and att != rel and path == Path(self.s.project.robot).resolve():
+            from robotbench.studio import live
+
+            with contextlib.suppress(Exception):
+                own = tdltext.mount_statements(self.s.read(att))
+                mounts = own or await asyncio.to_thread(self._attachment_mounts, att)
+                text = live.pushed_through(text, mounts)
         res = await asyncio.to_thread(place_text, text, path, self.s.catalog, self.s.meshes)
         conns = []
         if res.assembly is not None:
