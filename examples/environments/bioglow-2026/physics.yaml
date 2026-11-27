@@ -56,7 +56,7 @@ models:
              p11477_1, p11477_2, p11477_3, p11477_4, p32607_3, p32607_4, p64782_2]
     joints:
       flag:
-        range: [0, 180]
+        range: [0, 210]
   m05:
     joints:
       # The root (p32524_1) hangs from the model's root body, so it doesn't collide with its
