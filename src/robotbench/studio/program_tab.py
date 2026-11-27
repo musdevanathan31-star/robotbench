@@ -67,6 +67,7 @@ MESSAGES = {
     "position_pick",
     "position_save",
     "run_compare",
+    "compare_stop",
     "view_clock",
 }
 KEEP_RUNS = 10
@@ -136,6 +137,7 @@ class ProgramTab:
         # The attachments, program and launch area of the start position the robot came
         # from. Moving the robot keeps them, so a moved start still has its attachments.
         self.kit: list = []
+        self.came_from: str | None = None  # the start position the kit came from
         self.kit_program: str | None = None
         self.area: str | None = None
         # The distances from the bottom wall and the edge line (placement.Measure.message),
@@ -209,10 +211,20 @@ class ProgramTab:
     async def on_view_clock(self, msg: dict) -> None:
         """The owner's playback: the run on screen, its time, and whether it plays. Field
         windows follow it. ``run`` null means no run is on screen (after Reset)."""
-        out = {"type": "view_clock", **{k: msg.get(k) for k in ("run", "t", "playing", "speed", "compare")}}
+        out = {"type": "view_clock", **{k: msg.get(k) for k in ("run", "t", "playing", "speed")}}
         self._remember_view(out)
+        if out["run"] is None:
+            # Reset: a field window that opens now shows the robot at its start.
+            self.view_run = None
+            self.last_view.pop("run_compare", None)
         for v in list(self.viewers):
             await v.send(out)
+
+    async def on_compare_stop(self, msg: dict) -> None:
+        """"Stop comparing" in the owner's page: field windows drop the older run too."""
+        self.last_view.pop("run_compare", None)
+        for v in list(self.viewers):
+            await v.send({"type": "compare_stop"})
 
     # robot ---------------------------------------------------------------------------
 
@@ -885,6 +897,7 @@ class ProgramTab:
             self.mat = "field"
         self.position = name
         self.kit = list(pos.get("attachments") or [])
+        self.came_from = name
         self.kit_program = str(pos["program"]) if pos.get("program") else None
         self.area = str(pos["area"]) if pos.get("area") else None
         if not msg.get("keep_last"):
@@ -1045,6 +1058,8 @@ class ProgramTab:
         and "What changed"."""
         meta: dict = {
             "position": self.position,
+            # The start position the robot was moved from, which names a moved start.
+            "from_position": self.came_from if self.position is None else None,
             "attachments": self.attachment_labels(),
             "measure": dict(self.measure) if self.measure else None,
             "random_changes": list(RANDOM_NAMES) if settings.random_changes else [],
@@ -1092,7 +1107,8 @@ class ProgramTab:
         score = run.score or {}
         if not score.get("list"):
             return False
-        name = (run.meta or {}).get("position") or Path(run.program.name).stem
+        meta = run.meta or {}
+        name = meta.get("position") or meta.get("from_position") or Path(run.program.name).stem
         ids = set(re.findall(r"M\d\d", str(name).upper()))
         if ids:
             return not any(m.get("points") for m in score["list"] if m.get("id") in ids)
@@ -1384,7 +1400,10 @@ def run_name(folder: Path, now: float | None = None) -> str:
     score, such as "M03 push frame, 7:04 PM, score 20". No folder paths."""
     res = _result(folder)
     meta = res.get("meta") or {}
-    what = meta.get("position") or Path(str(res.get("program") or "")).stem
+    what = meta.get("position")
+    if not what and meta.get("from_position"):
+        what = f"{meta['from_position']} (moved)"
+    what = what or Path(str(res.get("program") or "")).stem
     if not what:
         what = re.sub(r"^\d{4}-\d\d-\d\d-\d{6}-(\d+-)?", "", folder.name) or "Run"
     parts = [what, _clock(run_time(folder), now)]

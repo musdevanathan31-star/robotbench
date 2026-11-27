@@ -300,6 +300,23 @@ def test_field_window_page_words():
     assert "/web/fieldwin.js" in page and "/web/field.js" in page
 
 
+def test_field_window_needs_the_server_key(tmp_path):
+    from starlette.testclient import TestClient
+    from starlette.websockets import WebSocketDisconnect
+
+    from robotbench.studio.app import create_app, server_studio
+
+    st = server_studio(tmp_path, key="k123")
+    with TestClient(create_app(st)) as client:
+        assert client.get("/field-window?p=x", follow_redirects=False).status_code == 403
+        r = client.get("/field-window?p=x&key=k123", follow_redirects=False)
+        assert r.status_code == 303 and "key" not in r.headers["location"]
+        assert client.get("/field-window?p=x").status_code == 200  # the cookie carries the key
+    with TestClient(create_app(st)) as stranger:
+        with pytest.raises(WebSocketDisconnect), stranger.websocket_connect("/ws-view?p=x") as ws:
+            ws.receive_json()
+
+
 @pytest.mark.slow
 def test_field_window_views_without_the_lock(tmp_path, ldraw):
     from starlette.testclient import TestClient
