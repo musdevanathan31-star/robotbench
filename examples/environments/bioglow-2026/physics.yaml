@@ -62,6 +62,15 @@ models:
       # corner tile meets the base's 3x3 plate (book 06, step 21).
       ant:
         range: [0, 48]
+  tree:
+    joints:
+      # The camera trap is the red 3x5 L-shaped liftarm with the handset, on a free tan
+      # pin in the trunk (book 07, step 5). 0 is the built pose, resting on the trunk.
+      # Pushed past its balance point it swings until its long leg lands on the 2x2
+      # curved brick below it (p15068_3), 56 degrees on, the deployed pose. It turns
+      # straight off the model's root, so the range stands in for both contacts.
+      camera-trap:
+        range: [0, 56]
   m07:
     joints:
       # The trap turns on a tan pin in the 15L, which FieldWorld holds fixed. 0 is the

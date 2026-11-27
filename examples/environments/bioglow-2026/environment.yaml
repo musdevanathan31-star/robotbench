@@ -242,7 +242,7 @@ models:
                        pin_connector_3_4pins_square_2,
                        panel_curved_3x11_2, pin_friction_2_1,
                        pin_friction_2_2, beam_3_1, pin_friction_2_3,
-                       pin_friction_2_4, beam_3_2, p2477_1,
+                       pin_friction_2_4, beam_3_2,
                        pin_friction_2_5, pin_friction_2_6, beam_1_1,
                        beam_1_2, pin_3_smooth_1, p89678_1, p89678_2,
                        p30089b_1, pin_friction_2_7, pin_friction_2_8,
@@ -507,7 +507,8 @@ missions:
     models: [tree]
     score:
       - {text: Research platform raised, joint: tree.platform, above: 80, points: 10}
-      - {text: Camera trap deployed, joint: tree.camera-trap, above: 60, points: 10}
+      # The deployed trap rests on a curved brick 56 degrees from its set pose (physics.yaml).
+      - {text: Camera trap deployed, joint: tree.camera-trap, above: 45, points: 10}
       - {text: Seed no longer touching the tree, touching: tree.seed, other: tree,
          value: false, points: 10}
 
