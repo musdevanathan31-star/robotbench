@@ -16,7 +16,18 @@ EXAMPLES = DATA.parent.parent / "examples"
 BIOGLOW = EXAMPLES / "environments" / "bioglow-2026"
 TEAM_DOCKS = {"mine": "m13", "farm": "m14", "city": "m15"}
 M01 = "M01 push bar"
-M01_MAT = (190.0, 140.0, 0.0)  # missions.yaml: point between the wheels, heading 0 = east
+
+
+def _m01_start() -> tuple[float, float, float]:
+    """missions.yaml's M01 push bar start: the point between the wheels, heading 0 = east."""
+    from ruamel.yaml import YAML
+
+    text = (EXAMPLES / "fll" / "bioglow" / "handouts" / "missions.yaml").read_text(encoding="utf-8")
+    s = YAML(typ="safe").load(text)["m01"]["runs"][0]["start"]
+    return (float(s["x"]), float(s["y"]), float(s["heading"]))
+
+
+M01_MAT = _m01_start()
 
 
 # --- the check itself, with made-up shapes -----------------------------------------------
