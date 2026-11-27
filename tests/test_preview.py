@@ -198,7 +198,12 @@ def test_keys_move_and_turn_the_robot_through_the_server(tmp_path, ldraw, monkey
         # 50 cm down would put it in the bottom wall, so it stays and the bar says why.
         ws.send_json({"type": "start_nudge", "dx": 0, "dy": -500, "turn": 0})
         m = until(ws, nudged)
-        assert m["refused"] == "The robot would go into the bottom wall, so it didn't move."
+        # The robot or its attachment, whichever reaches the wall first. The M01 push bar
+        # sits on the wall side.
+        assert m["refused"] in (
+            "The robot would go into the bottom wall, so it didn't move.",
+            "The attachment would go into the bottom wall, so it didn't move.",
+        )
         assert m["mat_pose"] == before
         assert m["blocked"] == []
         # The preview from where the robot is now.
