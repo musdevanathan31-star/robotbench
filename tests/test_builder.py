@@ -399,6 +399,43 @@ def test_put_an_attachment_on_the_robot(cat, tmp_path):
     assert not b.take_off_robot().ok
 
 
+def test_a_new_attachment_part_starts_above_the_wheels(cat, tmp_path):
+    """On the M01 drone survey attachment, Beam 9 on the white block's middle hole used to
+    start hanging 4 cm below the wheels, so the robot sat on it. The first fit above the
+    robot's lowest point wins, and with none above, the old first fit stays."""
+    import shutil
+
+    from robotbench.studio import live
+    from robotbench.studio.builder import HANG_MM, Builder
+    from robotbench.studio.buildsession import BuildTools
+
+    s = _session(cat, tmp_path)
+    rel = "attachments/m01-drone-survey.tdl.yaml"
+    shutil.copy2(EXAMPLES / "fll" / "bioglow" / "m01-drone-survey.tdl.yaml", s.project.path(rel))
+    tools = BuildTools(s)
+    floor = tools.robot_floor()
+    assert floor is not None
+
+    def hang_mm(b):
+        return (floor - live.lowest_point(b.placed().assembly, cat, {"beam"})) * 1000.0
+
+    place = tools.builder(rel).place
+    old = Builder(s.read(rel), place, cat)
+    assert old.connect("beam-9", "hole[1]", "latch.hole[2]", pid="beam").ok
+    assert hang_mm(old) > 30
+
+    b = tools.builder(rel)
+    out = b.connect("beam-9", "hole[1]", "latch.hole[2]", pid="beam")
+    assert out.ok, out.message
+    assert hang_mm(b) < HANG_MM
+    assert b.fits()["n"] > 1
+
+    # Every fit hangs below a floor 10 cm up, so the old choice stays.
+    high = Builder(s.read(rel), place, cat, floor=lambda: floor + 0.1)
+    assert high.connect("beam-9", "hole[1]", "latch.hole[2]", pid="beam").ok
+    assert high.text == old.text
+
+
 def test_try_on_field_picks_a_start_position(cat, tmp_path):
     from robotbench.studio import project
     from robotbench.studio.buildsession import BuildTools
