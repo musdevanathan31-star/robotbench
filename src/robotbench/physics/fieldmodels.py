@@ -345,6 +345,13 @@ class ModelMechanics:
             m.dof_damping[dadr] = float(conf["damping"])
         if "friction" in conf:
             m.dof_frictionloss[dadr] = float(conf["friction"])
+            # MuJoCo's default friction constraint is soft (0.02 s, impedance 0.9 to 0.95), so
+            # a joint crept under a load below its friction: about 20 mm/s per newton on the
+            # tree platform's slide. The creep grows as the part's mass shrinks, so the
+            # constraint is as stiff as contact with impedance 0.9999, which holds a 0.8 g
+            # part to 0.04 mm in a second, the way a jammed collar holds.
+            m.dof_solref[dadr] = (0.002, 1.0)
+            m.dof_solimp[dadr] = (0.9999, 0.9999, 0.0005, 0.5, 2.0)
         spring = conf.get("spring")
         if spring:
             m.jnt_stiffness[jid] = float(spring.get("stiffness", 0.0))

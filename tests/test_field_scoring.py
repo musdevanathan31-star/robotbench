@@ -111,12 +111,12 @@ def test_bioglow_cane_and_habitat_set_by_hand(bioglow):
 
     w = bioglow
     w.reset(0)
-    # Raise the M12 cane to a reading of 90 degrees, whichever way its hinge turns.
+    # Raise the M12 cane to a reading of 110 degrees, whichever way its hinge turns.
     adr, scale = next((a, s) for n, a, s in w._adapter.joints if n == "m12.cane")
-    w.data.qpos[adr] = 90 / scale
+    w.data.qpos[adr] = 110 / scale
     mujoco.mj_forward(w.model, w.data)
     st = w.field_state()
-    assert st.joints["m12.cane"] == pytest.approx(90)
+    assert st.joints["m12.cane"] == pytest.approx(110)
     assert st.touching("m12.cane", "m12.tree")
     got = _missions(w)
     assert got == UNTOUCHED | {"M12": 20}
@@ -140,7 +140,7 @@ def test_program_tab_scores_the_simulated_field(bioglow, tmp_path):
     w = bioglow
     w.reset(0)
     adr, scale = next((a, s) for n, a, s in w._adapter.joints if n == "m12.cane")
-    w.data.qpos[adr] = 90 / scale
+    w.data.qpos[adr] = 110 / scale
     mujoco.mj_forward(w.model, w.data)
     run_world = object.__new__(RunWorld)  # the live run's wrapper around its hub world
     run_world.hub_world = w

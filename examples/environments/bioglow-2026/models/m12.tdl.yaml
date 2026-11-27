@@ -189,7 +189,9 @@ connect:
   - {insert: axle_11_1.axle, into: p98284_1.hole[1], at: 3.2, flip: true, angle: 180}
   - {insert: axle_11_1.axle, into: brick_2x2_round_6.hole[1], at: 2, flip: true, spin: 180}
   - {insert: axle_11_1.axle, into: tile_2x2_round_hole_1.hole[1], at: 1.2, flip: true, angle: 180}
-  - {insert: axle_2_3.axle, into: angle_connector_1_1.hole[2], at: 1, flip: false, angle: 23.999}
+  # The cane starts lying on the mat (field setup guide, page 12). Raised, it leans on the
+  # tree 111 degrees up with its arms around the trunk (book 10, step 21.7).
+  - {insert: axle_2_3.axle, into: angle_connector_1_1.hole[2], at: 1, flip: false, angle: 272.999}
   - {insert: brick_2x2_round_2.stud[1], into: brick_2x2_round_3.antistud[1], at: 0.1, flip: false}
   - {insert: brick_2x2_round_2.stud[2], into: brick_2x2_round_3.antistud[2], at: 0.1, flip: false}
   - {insert: brick_2x2_round_2.stud[3], into: brick_2x2_round_3.antistud[3], at: 0.1, flip: false}

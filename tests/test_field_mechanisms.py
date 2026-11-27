@@ -181,3 +181,89 @@ def test_m11_root_cover_rests_closed_and_opens_onto_the_mat(bioglow):
     assert w.field_state().joints["m11.root-cover"] > 80
     assert w.field_state().touching("m11.root-cover", "mat")
     assert _missions(w)["M11"] == 20
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m12_support_tie_hangs_on_the_tree_until_pulled(bioglow):
+    """The support tie is a ring on a chain hung on the tree (book 10, step 22). It
+    stays there untouched, and a pull that passes its grip frees it."""
+    import math
+
+    w = bioglow
+    w.reset(0)
+    w.step(1.0, {})
+    st = w.field_state()
+    tie = st.bodies["m12.support-tie"]
+    assert math.dist(tie.position, tie.start_position) < 1
+    assert "m12.tree" in st.touching_any("m12.support-tie")
+    o = next(o for o in w._owners if "m12.support-tie" in o.names.get("detached", {}))
+    body = w.model.body(o.names["detached"]["m12.support-tie"]["body"]).id
+    hold = next(k for k, h in enumerate(w._mech.holds) if h.name == "m12.support-tie")
+    for _ in range(50):
+        if not w._mech._state["active"][hold]:
+            break
+        w.data.xfrc_applied[:] = 0
+        w.data.xfrc_applied[body, 2] = 2.0
+        w.step(0.01, {})
+    w.data.xfrc_applied[:] = 0
+    assert not w._mech._state["active"][hold]
+    # Let go, it rests where it was hung; the robot has to carry it to the post.
+    w.step(1.0, {})
+    assert not w._mech._state["active"][hold]
+    assert _missions(w)["M12"] == 0
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m15_canopy_raises_to_its_stop(bioglow):
+    """The nesting canopy rests closed on the building and, lifted, stays raised just past
+    upright (book 13, step 71) instead of flipping over."""
+    w = bioglow
+    w.reset(0)
+    w.step(1.0, {})
+    assert abs(w.field_state().joints["m15.canopy"]) < 2
+    assert _push(w, "m15.canopy", 0.05) < 100
+    w.step(1.0, {})
+    assert 85 < w.field_state().joints["m15.canopy"] < 100
+    assert _missions(w)["M15"] >= 10
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m03_rock_body_follows_the_platform(bioglow):
+    """m03.rock is the rotating platform and what it carries (book 03, steps 8 to 15),
+    without the four-bar links or the base. Flipped it is far from its start, and
+    flipped back it is within the 10 mm the bonus allows."""
+    import math
+
+    w = bioglow
+    w.reset(0)
+
+    def rock_moved():
+        b = w.field_state().bodies["m03.rock"]
+        return math.dist(b.position, b.start_position)
+
+    _push(w, "m03.flag", 0.3, seconds=2.0)
+    w.step(1.0, {})
+    assert w.field_state().joints["m03.flag"] > 80
+    assert rock_moved() > 30
+    _push(w, "m03.flag", -0.3, seconds=2.0)
+    w.step(1.0, {})
+    assert rock_moved() < 10
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m12_cane_raises_from_the_mat_to_the_tree(bioglow):
+    """The cane starts lying on the mat and scores only raised all the way onto the
+    trunk (rulebook: "The cane is completely raised, touching the tree")."""
+    w = bioglow
+    w.reset(0)
+    w.step(2.0, {})
+    assert abs(w.field_state().joints["m12.cane"]) < 3
+    assert _missions(w)["M12"] == 0
+    _push(w, "m12.cane", 0.03, seconds=1.5)
+    w.step(1.0, {})
+    assert w.field_state().joints["m12.cane"] > 105
+    assert _missions(w)["M12"] == 20

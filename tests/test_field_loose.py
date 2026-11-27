@@ -62,6 +62,7 @@ def test_loose_settings_read_names_and_grips(tmp_path):
         "m04.katydid",
         "tree.seed",
         "tree.vine",
+        "m12.support-tie",
         "m11.seed",
         "m06.fragment-1",
         "m06.fragment-2",
@@ -242,6 +243,7 @@ def test_bioglow_loose_bodies_touch_their_model_at_reset(bioglow):
         "tree.seed",
         "tree.vine",
         "m11.seed",
+        "m12.support-tie",
     ]
     st = w.field_state()
     for name in names:
