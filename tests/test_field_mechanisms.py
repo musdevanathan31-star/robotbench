@@ -227,3 +227,27 @@ def test_m15_canopy_raises_to_its_stop(bioglow):
     w.step(1.0, {})
     assert 85 < w.field_state().joints["m15.canopy"] < 100
     assert _missions(w)["M15"] >= 10
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m03_rock_body_follows_the_platform(bioglow):
+    """m03.rock is the rotating platform and what it carries (book 03, steps 8 to 15),
+    without the four-bar links or the base. Flipped it is far from its start, and
+    flipped back it is within the 10 mm the bonus allows."""
+    import math
+
+    w = bioglow
+    w.reset(0)
+
+    def rock_moved():
+        b = w.field_state().bodies["m03.rock"]
+        return math.dist(b.position, b.start_position)
+
+    _push(w, "m03.flag", 0.3, seconds=2.0)
+    w.step(1.0, {})
+    assert w.field_state().joints["m03.flag"] > 80
+    assert rock_moved() > 30
+    _push(w, "m03.flag", -0.3, seconds=2.0)
+    w.step(1.0, {})
+    assert rock_moved() < 10
