@@ -268,7 +268,9 @@ def test_bioglow_project(tmp_path):
     assert len(rows) == runs
     first = rows[0]
     assert first["name"] == "M01 push bar"
-    assert (first["area"], first["x"], first["y"], first["heading"]) == ("launch-left", 190, 140, 0)
+    m01 = missions["m01"]["runs"][0]["start"]
+    want = ("launch-left", m01["x"], m01["y"], m01["heading"])
+    assert (first["area"], first["x"], first["y"], first["heading"]) == want
     assert first["attachments"][0]["file"] == "attachments/m01-drone-survey.tdl.yaml"
     assert len(first["attachments"][0]["mount"]) == 2
     assert first["program"] == "m01.llsp3"
