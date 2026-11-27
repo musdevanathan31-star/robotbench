@@ -106,3 +106,22 @@ def test_one_blas_thread():
         blas = [x for x in threadpool_info() if x["user_api"] == "blas"]
         assert blas
         assert all(x["num_threads"] == 1 for x in blas)
+
+
+@pytest.mark.library
+def test_bevel_pair_turns_at_its_tooth_ratio():
+    """The lift arm's 12-tooth bevel drives a 20-tooth bevel at 12/20 = 0.6 of its speed.
+    The pitch point used to sit in the 12's plane, which gave the 20 a lever arm of the
+    12's distance from where the axes cross, and a ratio of 0.75."""
+    from robotbench.solve.mechanism import analyze
+    from robotbench.tdl.assemble import load
+
+    a = load(DATA.parent.parent / "examples" / "fll" / "bioglow" / "lift-arm.tdl.yaml")
+    m = analyze(a)
+    (gm,) = [g for g in m.meshes if g.kind == "bevel"]
+    k = []
+    for iid in (gm.a, gm.b):
+        inst = a.instances[iid]
+        f = inst.matrix @ inst.part.gear.frame()
+        k.append(float(np.cross(f[:3, 2], gm.contact - f[:3, 3]) @ gm.tangent))
+    assert abs(k[0] / k[1]) == pytest.approx(12 / 20, abs=1e-3)
