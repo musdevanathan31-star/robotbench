@@ -965,6 +965,8 @@ connect:
   - {insert: axle_2_21.axle, into: p25214_11.hole[2], at: 0.5, flip: true, spin: 270}
   - {mount: p25214_12.hole[1], on: axle_2_21.axle, at: 1.5, flip: true, spin: 180}
   - {insert: axle_2_22.axle, into: p25214_13.hole[1], at: 1.5, flip: true}
+  # The vine's last red axle also goes into the tube before it (book 07, step 89).
+  - {insert: axle_2_22.axle, into: p25214_12.hole[2], at: 0.5, flip: true, spin: 180}
   - {place: p25214_13, pose: {pos: [4, -27.694, 0.948], rot: [0, -88.5965, -90]}}
   - {place: axle_2_23, pose: {pos: [4, -26.194, 0.983], rot: [-90, -1.3408, 90]}}
   - {place: p32474_5, pose: {pos: [4, -25.495, 0.999], rot: [-90, 88.5965, 90]}}

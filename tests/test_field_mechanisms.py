@@ -124,3 +124,28 @@ def test_tree_platform_slides_up_the_trunk(bioglow):
     assert w.field_state().joints["tree.platform"] > 57
     # The collar's arm passes the camera trap on its way up and can tip it too.
     assert _missions(w)["M09"] >= 10
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_tree_vine_drops_to_the_mat_when_lifted(bioglow):
+    """The vine's ball end hooks over a branch (book 07, step 92). It stays hooked
+    untouched, and a 2 N lift under it lets go of the grip, so it drops to the mat."""
+    w = bioglow
+    w.reset(0)
+    w.step(1.0, {})
+    assert _missions(w)["M08"] == 0
+    o = next(o for o in w._owners if "tree.vine" in o.names.get("detached", {}))
+    body = w.model.body(o.names["detached"]["tree.vine"]["body"]).id
+    hold = next(k for k, h in enumerate(w._mech.holds) if h.name == "tree.vine")
+    for _ in range(50):
+        if not w._mech._state["active"][hold]:
+            break
+        w.data.xfrc_applied[:] = 0
+        w.data.xfrc_applied[body, 2] = 2.0
+        w.step(0.01, {})
+    w.data.xfrc_applied[:] = 0
+    assert not w._mech._state["active"][hold]
+    w.step(2.0, {})
+    assert w.field_state().touching("tree.vine", "mat")
+    assert _missions(w)["M08"] == 30
