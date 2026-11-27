@@ -108,6 +108,22 @@ models:
       # mat; the mat stops it, so the top of the range only bounds a wild swing.
       root-cover:
         range: [0, 110]
+  m13:
+    # The insert slides up and down between pairs of 7L liftarms on the rectangle (book
+    # 11, steps 34 to 36), and the four young trees turn on free pins in its frame and
+    # lean on the rectangle's end frames. The model is built with the insert up, as at the
+    # start, and the trees leaning where they rest then. Pushing a handle down lowers the
+    # insert and stands the trees up.
+    slides:
+      insert: {part: p64782_1, on: frame_7x11_1, axis: [0, 1, 0]}
+    moving: [beam_7_6, beam_7_7, beam_7_8]
+    joints:
+      # mm down from the start. The handles travel 16 mm between the rectangle's lower 9L
+      # and upper 15L liftarms. The thin liftarms' fit in their guides holds the insert
+      # where it is pushed to.
+      insert:
+        range: [0, 16]
+        friction: 1.0
   m15:
     # The garden skylight is a sliding assembly whose rails run in grooved bricks on top
     # of the building (book 13, steps 41 to 52). It starts pulled out the back, its red

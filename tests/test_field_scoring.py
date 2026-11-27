@@ -87,6 +87,7 @@ def test_bioglow_untouched_field_scores_the_start(bioglow):
         "m07.mycelium": 0.0,
         "m11.root-cover": 0.0,
         "m12.cane": 0.0,
+        "m13.insert": 0.0,
         "m13.young-trees": 0.0,
         "m15.canopy": 0.0,
         "m15.hatch": 0.0,

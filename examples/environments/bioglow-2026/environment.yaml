@@ -306,7 +306,7 @@ models:
                           pin_friction_2_35, pin_friction_2_36,
                           pin_friction_2_37, pin_friction_2_38,
                           frame_7x11_3, p32002_3, p32002_4, p32017_1,
-                          p32017_2]}, joints: {young-trees: beam_7_5}}
+                          p32017_2]}, joints: {young-trees: beam_7_5, insert: p64782_1}}
   - {id: m14, name: M14 Seeds of Renewal, mission: M14, file: models/m14.tdl.yaml,
      mount: dock, bodies: {base: [],
                station: [frame_7x11_1, pin_friction_2_1, beam_1_1, pin_friction_2_2, beam_1_2,
@@ -559,9 +559,10 @@ missions:
         all:
           - {team_piece: keystone-species,
              where: {in_area: $, area: m13-platform, how: partly}}
-          # Pushing the insert down its full 16 mm turns beam_7_5 up about 60 degrees, and
-          # half that push turns it about 30, so 50 scores a full push with some margin.
-          - {joint: m13.young-trees, above: 50}
+          # Pushing the insert down its full 16 mm turns beam_7_5 up about 29 degrees from
+          # where it leans at the start, and half that push turns it about 16, so 25 scores
+          # a full push and not a half one.
+          - {joint: m13.young-trees, above: 25}
 
   - id: M14
     name: Seeds of Renewal

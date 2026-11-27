@@ -283,3 +283,46 @@ def test_m15_skylight_slides_in(bioglow):
     w.step(1.0, {})
     assert w.field_state().joints["m15.skylight"] > 28
     assert _missions(w)["M15"] >= 10
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m13_insert_slides_down_and_raises_the_trees(bioglow):
+    """Pushing a handle lowers the insert between its guides (book 11, steps 34 to 36),
+    and the young trees, leaning on the rectangle's end frames, stand up. A full push
+    raises beam_7_5 past 25 degrees, and half a push doesn't. beam_7_7 is left out: its
+    contacts are still being fixed in the simulator."""
+    import math
+
+    w = bioglow
+    o = next(o for o in w._owners if o.name == "m13")
+    m = w.model
+    trees = ["beam_7_5", "beam_7_6", "beam_7_8"]
+    adr = {t: int(m.jnt_qposadr[m.joint(o.names["joints"][o.mech.group_of[(t, "main")]]).id])
+           for t in trees}
+
+    def angles():
+        return {t: math.degrees(w.data.qpos[a] - m.qpos0[a]) for t, a in adr.items()}
+
+    def push_to(mm):
+        _qadr, dadr, _q0, scale, _mid = w._mech.joints["m13.insert"]
+        for _ in range(300):
+            if w.field_state().joints["m13.insert"] >= mm:
+                break
+            w.data.qfrc_applied[:] = 0
+            w.data.qfrc_applied[dadr] = 1.5 * (1 if scale > 0 else -1)
+            w.step(0.01, {})
+        w.data.qfrc_applied[:] = 0
+        w.step(2.0, {})
+
+    w.reset(0)
+    w.step(3.0, {})
+    assert all(abs(a) < 4 for a in angles().values())
+    push_to(8)
+    assert 6 < w.field_state().joints["m13.insert"] < 10
+    assert w.field_state().joints["m13.young-trees"] < 25
+    w.reset(0)
+    push_to(16)
+    assert w.field_state().joints["m13.insert"] > 15
+    assert all(a > 20 for a in angles().values())
+    assert w.field_state().joints["m13.young-trees"] > 25
