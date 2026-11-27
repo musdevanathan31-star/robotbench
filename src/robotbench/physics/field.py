@@ -357,26 +357,69 @@ def moving_only(mech, parts: list[str]):
     """The mechanism with only the joints of the rigid groups that hold these parts. Every
     other joint is held rigid, so its bodies weld to the model's base or to the moving
     group they hang from."""
-    groups = {mech.group_of[(p, "main")] for p in parts if (p, "main") in mech.group_of}
-    # A pin or axle that the moving part turns on keeps its joints too, so the part turns on
-    # the pin and the pin in the base. Folding the pin into a neighbor leaves one hinge.
-    idle = set(mech.idle)
+    named = {mech.group_of[(p, "main")] for p in parts if (p, "main") in mech.group_of}
+    adj: dict[int, set[int]] = {}
     for j in mech.joints:
-        a, b = mech.group_of[j.a], mech.group_of[j.b]
-        if a in groups and b in idle:
-            groups = groups | {b}
-        elif b in groups and a in idle:
-            groups = groups | {a}
+        x, y = mech.group_of[j.a], mech.group_of[j.b]
+        adj.setdefault(x, set()).add(y)
+        adj.setdefault(y, set()).add(x)
+
+    # Groups that no chain of joints links to the ground at all, such as M13's insert held
+    # only by contact, are welded to the base by the body tree (world._tree), so they count
+    # as base here too.
+    linked = {mech.ground}
+    todo = [mech.ground]
+    while todo:
+        for y in adj.get(todo.pop(), ()):
+            if y not in linked:
+                linked.add(y)
+                todo.append(y)
+    islands = set(range(len(mech.bodies))) - linked
+
+    def reach_base(moving: set[int]) -> set[int]:
+        """Groups that reach the ground without going through a moving group, and every
+        group of an island."""
+        out = {mech.ground} if mech.ground not in moving else set()
+        todo = list(out)
+        while todo:
+            for y in adj.get(todo.pop(), ()):
+                if y not in out and y not in moving:
+                    out.add(y)
+                    todo.append(y)
+        return out | (islands - moving)
+
+    # A pin or axle that the moving part turns on keeps its joints too, so the part turns on
+    # the pin and the pin in the base. Folding the pin into a neighbor leaves one hinge. A
+    # pin counts only when it also touches the base or another moving part: one that only
+    # holds a rider onto the moving part rides along with it.
+    idle = set(mech.idle)
+    base0 = reach_base(named)
+    groups = set(named)
+    for g in idle - named:
+        near = adj.get(g, set())
+        if near & named and (near & (base0 - {g}) or len(near & named) > 1):
+            groups.add(g)
     # Every other joint becomes a weld rather than going away. A moving part often hinges on
     # a group whose own joints to the base aren't named, such as M03's flag on a two-part
     # body. Dropping those joints cut the hinge's other side off from the base, so the body
     # tree never reached the hinge and the flag was welded in place.
-    joints = [
-        j
-        if mech.group_of[j.a] in groups or mech.group_of[j.b] in groups
-        else dataclasses.replace(j, kind="fixed")
-        for j in mech.joints
-    ]
+    #
+    # A group that isn't moving and can't reach the base without going through a moving
+    # group only rides on it, such as the rock scene on M03's platform. Its joints to the
+    # moving groups become welds too, so it rides as part of that body instead of swinging
+    # on pins of its own, which added a MuJoCo body and joint per pin.
+    base = reach_base(groups)
+
+    def keep(j) -> bool:
+        x, y = mech.group_of[j.a], mech.group_of[j.b]
+        if x in groups and y in groups:
+            return True
+        if x in groups or y in groups:
+            other = y if x in groups else x
+            return other in base  # a hinge to the base; a rider is welded on
+        return False
+
+    joints = [j if keep(j) else dataclasses.replace(j, kind="fixed") for j in mech.joints]
     return dataclasses.replace(mech, joints=joints)
 
 
@@ -631,10 +674,10 @@ class FieldWorld(MujocoWorld):
                 if pl.file not in self._loaded:
                     self._loaded[pl.file] = _load_file(pl.file)
                 asm, mech = self._loaded[pl.file]
-                mech = moving_only(mech, moving)
                 held = self._held_group(mech, pl)
                 if held is not None:
                     mech = dataclasses.replace(mech, ground=held)
+                mech = moving_only(mech, moving)
                 groups = self._loose_groups(mech, loose)
                 if groups:
                     mech = without_loose(mech, [g for gs in groups.values() for g in gs])
