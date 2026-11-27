@@ -701,3 +701,49 @@ def test_physics_yaml_slide_joint(ldraw, tmp_path):
     along, across = moved[True], moved[False]
     assert along[0] > 5 and abs(along[1]) < 0.5
     assert np.linalg.norm(across) < 0.5
+
+
+@pytest.mark.library
+def test_slide_friction_holds_a_load_below_it(ldraw, tmp_path):
+    """A slide with 0.5 N of friction holds a 0.3 N push still instead of creeping, as a
+    jammed collar does, and moves under a 1 N push."""
+    import shutil
+
+    from robotbench.physics.field import FieldWorld
+
+    env = tmp_path / "field"
+    shutil.copytree(FIELD, env)
+    (env / "models" / "rail.tdl.yaml").write_text(
+        "tdl: 0.1\nname: Rail\nparts:\n  rail: {part: beam-15}\n  slider: {part: beam-5}\n"
+        "anchor: rail\nconnect:\n"
+        "  - {place: slider, pose: {pos: [0, -2, 0], rot: [0, 0, 0]}}\n",
+        encoding="utf-8",
+    )
+    text = (env / "environment.yaml").read_text(encoding="utf-8")
+    text = text.replace(
+        "models:\n",
+        "models:\n  - {id: rail, name: Rail, file: models/rail.tdl.yaml, at: [600, 900, 0],\n"
+        "     mount: dual-lock, joints: {run: slider}}\n",
+        1,
+    )
+    (env / "environment.yaml").write_text(text, encoding="utf-8")
+    (env / "physics.yaml").write_text(
+        "models:\n  rail:\n    slides:\n      run: {part: slider, on: rail, axis: [1, 0, 0]}\n"
+        "    joints:\n      run: {friction: 0.5}\n",
+        encoding="utf-8",
+    )
+    w = FieldWorld(COMPACT, env, start=(300, 300, 0))
+    o = next(o for o in w.field_models() if o.name == "rail")
+    b = o.bodies[o.mech.group_of[("slider", "main")]]
+    moved = {}
+    for push in (0.3, 1.0):
+        w.reset(0, start=(300, 300, 0))
+        w.step(0.05, {})
+        x0 = float(w.data.xpos[b][0])
+        for _ in range(100):
+            w.data.xfrc_applied[b] = [push, 0, 0, 0, 0, 0]
+            w.step(0.01, {})
+        w.data.xfrc_applied[b] = 0
+        moved[push] = (float(w.data.xpos[b][0]) - x0) * 1000
+    assert abs(moved[0.3]) < 1.0
+    assert moved[1.0] > 10
