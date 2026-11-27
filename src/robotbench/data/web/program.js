@@ -52,8 +52,8 @@ function setup() {
   let recentRuns = [], savedRuns = []; // the Runs list: {key, name}, newest first
   let compare = null; // the older run drawn faded beside the run on screen (run_compare)
   let viewWindows = 0; // field windows open on this project
-  // With a field window open, the field here is "small" (a narrow view beside the blocks),
-  // "hidden", or "normal" after "Show the field here".
+  // With a field window open, the field here is "small" (a narrow view beside the blocks) or
+  // "hidden". It's "normal" while no field window is open.
   let awayMode = "normal";
   let runLineMark = null, errorMark = null, stepping = false;
   let lastShown = -1;
@@ -2246,8 +2246,8 @@ function setup() {
     area.classList.toggle("field-hidden", viewWindows > 0 && awayMode === "hidden");
     $("pg-away").hidden = !(viewWindows > 0);
     $("pg-away-text").textContent = awayMode === "hidden" ? "The field is in its own window." : "The field is also in its own window.";
-    $("pg-away-hide").hidden = awayMode === "hidden";
-    $("pg-away-show").hidden = awayMode === "normal";
+    // One button: it hides the field here, or shows it again as the small view.
+    $("pg-away-toggle").textContent = awayMode === "hidden" ? "Show the field here" : "Hide the field here";
     const mode = `${viewWindows > 0}:${awayMode}`;
     if (mode === showAway.mode) return;
     showAway.mode = mode;
@@ -2256,12 +2256,8 @@ function setup() {
     // The field view changed size: show the whole field in it again.
     if (active && !moving) setTimeout(frameField, 60);
   }
-  $("pg-away-hide").onclick = () => {
-    awayMode = "hidden";
-    showAway();
-  };
-  $("pg-away-show").onclick = () => {
-    awayMode = "normal";
+  $("pg-away-toggle").onclick = () => {
+    awayMode = awayMode === "hidden" ? "small" : "hidden";
     showAway();
   };
   // The playback clock for field windows: the run on screen, the time and whether it plays.

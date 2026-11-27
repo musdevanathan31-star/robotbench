@@ -37,9 +37,11 @@
 .pg-blockly .blocklyTreeRow { height: 32px; line-height: 32px; margin-bottom: 0; }
 .pg-blockly .blocklyTreeLabel { font: 13px Inter, system-ui, sans-serif; }
 
-.pg-right { display: grid; grid-template-rows: 44px minmax(0, 1fr); min-width: 0; min-height: 0; }
-.runbar { display: flex; align-items: center; gap: 6px; padding: 0 8px; background: var(--panel);
-  border-bottom: 1px solid var(--line); white-space: nowrap; min-width: 0; }
+.pg-right { display: flex; flex-direction: column; min-width: 0; min-height: 0;
+  container-type: inline-size; }
+.runbar { display: flex; align-items: center; gap: 6px; flex: none; min-height: 44px; padding: 0 8px;
+  box-sizing: border-box; background: var(--panel); border-bottom: 1px solid var(--line);
+  white-space: nowrap; min-width: 0; }
 
 .runbar button { padding: 2px 12px; }
 .runbar .menu { display: inline-flex; }
@@ -57,12 +59,22 @@ label.inline input { width: 72px; min-height: 28px; padding: 2px 6px; }
 label.check { display: flex; align-items: center; gap: 8px; min-height: 32px; margin: 0; cursor: pointer; }
 label.check > input { display: inline; width: auto; min-height: 0; margin: 0; }
 .runbar .menu-list { top: 38px; }
+/* A narrow column (the Program tab beside a field window): the run status goes on its own line
+   under the Start list, and the buttons wrap instead of cutting the Start list. */
+@container (max-width: 600px) {
+  .runbar { flex-wrap: wrap; row-gap: 2px; padding: 4px 8px; }
+  .runbar::after { content: ""; order: 4; flex-basis: 100%; height: 0; }
+  .runbar .run-state, .runbar .run-blocked, .runbar #run-real { order: 5; white-space: normal; }
+  .runbar .run-state:has(#run-state-text:empty) { display: none; }
+  .runbar .spacer { display: none; }
+  .startpick { flex: 1 1 0; }
+}
 
-.pg-stage { display: flex; min-width: 0; min-height: 0; }
+.pg-stage { display: flex; flex: 1; min-width: 0; min-height: 0; }
 .field { position: relative; flex: 1; min-width: 0; min-height: 0; overflow: hidden; }
 .score { position: absolute; top: 8px; left: 8px; z-index: 2; background: rgba(255, 255, 255, .92);
   border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; max-width: min(300px, 45%);
-  font-size: 13px; max-height: 40%; overflow-y: auto; box-sizing: border-box; }
+  font-size: 13px; max-height: 40%; overflow-y: auto; box-sizing: border-box; overflow-wrap: anywhere; }
 .score-total { font-size: 20px; font-weight: 600; }
 .first-steps { margin: 4px 0 2px; color: #444; }
 .first-steps[hidden] { display: none; }
@@ -227,24 +239,20 @@ button.score-fold[hidden] { display: none; }
    small view (or hidden) so the blocks get the room. */
 .pg-field-window { position: absolute; top: 8px; right: 84px; z-index: 6; min-height: 30px;
   padding: 0 8px; font-size: 16px; line-height: 1; background: rgba(255, 255, 255, .92); }
-.pg-away { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); z-index: 5;
-  display: flex; align-items: center; gap: 6px; padding: 2px 8px; border-radius: 6px;
-  background: var(--sel-bg); color: var(--sel-text); border: 1px solid var(--primary);
-  font-size: 13px; white-space: nowrap; }
-.pg-away[hidden], .pg-away [hidden] { display: none; }
-.pg-away button { min-height: 26px; padding: 0 8px; }
-.program.field-away { grid-template-columns: minmax(340px, 1fr) 6px minmax(400px, 34vw); }
+/* The note above the field while a field window is open: one line and one button. */
+.pg-away { display: flex; align-items: center; gap: 6px; flex: none; min-height: 32px; padding: 2px 8px;
+  box-sizing: border-box; background: var(--sel-bg); color: var(--sel-text);
+  border-bottom: 1px solid var(--primary); font-size: 13px; }
+.pg-away[hidden] { display: none; }
+#pg-away-text { flex: 1; min-width: 0; }
+.pg-away button { flex: none; min-height: 26px; padding: 0 8px; white-space: nowrap; }
+.program.field-away { grid-template-columns: minmax(340px, 1fr) 6px minmax(420px, 34vw); }
 .program.field-away .hubpanel { position: absolute; top: 0; right: 0; bottom: 0; z-index: 6;
   box-shadow: -4px 0 12px rgba(0, 0, 0, .12); }
 .program.field-away .pg-stage { position: relative; }
-.program.field-away .pg-away { left: auto; right: 8px; top: 44px; transform: none; flex-wrap: wrap;
-  justify-content: flex-end; max-width: 55%; white-space: normal; text-align: right; }
 .program.field-away .score { max-width: min(300px, 50%); }
 .score.comparing .score-events, .score.comparing #score-why { display: none; }
-.program.field-hidden .field > :not(.pg-away) { visibility: hidden; }
-.program.field-hidden .pg-away { top: 50%; left: 50%; right: auto; bottom: auto;
-  transform: translate(-50%, -50%); max-width: 80%; white-space: normal; flex-direction: column;
-  justify-content: center; text-align: center; padding: 12px 16px; }
+.program.field-hidden .field > * { visibility: hidden; }
 
 /* The field window's own page (field-window.html). */
 body.fieldwin { background: var(--bg); }
