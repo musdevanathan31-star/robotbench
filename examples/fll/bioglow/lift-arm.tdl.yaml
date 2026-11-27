@@ -10,13 +10,24 @@ name: Lift arm (SPIKE Prime ADB)
 #
 # Mounting (instructions step 22): the black 5x7 frame drops into the open
 # center of the magenta front frame, level with it. Two red pins are then
-# pushed in from the front through magenta frame holes 12 and 20 into this
+# pushed in from the front through magenta frame holes 13 and 21 into this
 # frame's front holes 7 and 15 (ports hang_r and hang_l).
 #
 # Drive: the 36-tooth gear under the frame meshes with the 28-tooth gear on the
 # front motor (port D), 4 studs from it. The tan 12-tooth bevel on the same
 # axle turns the tan 20-tooth bevel on the pivot axle, so the arm turns at
 # 28/36 x 12/20 = 0.47 of the motor's speed.
+#
+# Pivot axle, from the block end (steps 9 to 15): two 20-tooth gears, bent
+# beam upper_a, the red cross block, bent beam upper_b, then two gray bushes.
+# The 9 beam sits between the bent beams. Bent beam upper_a is directly above
+# the drive axle, so the 12-tooth bevel sits on the magenta block and the
+# drive axle ends flush with the bevel's top.
+#
+# The book puts a yellow half bush on the drive axle above the 12-tooth bevel
+# (step 5). It isn't modeled. In this file's geometry the block's top is 1
+# stud below the bottom of bent beam upper_a, and the 1-stud bevel fills that
+# gap, so the half bush would overlap the bent beam.
 
 parts:
   # steps 1 to 4: magenta block and yellow joiners in the black frame
@@ -40,11 +51,13 @@ parts:
   # steps 9 to 15: pivot axle, gears and upper arm
   pivot: {part: axle-9, color: light-bluish-gray}
   stop: {part: cross-block-1x3-pins, color: red}
-  stop_pin: {part: pin-friction, color: black}
+  stop_pin: {part: pin-towball, color: black}
   pivot_gear: {part: gear-20-double-bevel, color: tan}
   pivot_gear_2: {part: gear-20-double-bevel, color: tan}
   upper_a: {part: beam-bent-4x6, color: black}
   upper_b: {part: beam-bent-4x6, color: black}
+  pivot_bush_1: {part: bush, color: light-bluish-gray}
+  pivot_bush_2: {part: bush, color: light-bluish-gray}
   boom: {part: beam-9, color: black}
   # steps 18 to 21: lower arm and rack
   lower_pin_1: {part: pin-3-friction, color: blue}
@@ -74,28 +87,31 @@ connect:
   - {mount: joiner_1.hole[2], on: end_pin_l1.c}
   - {mount: joiner_2.hole[2], on: end_pin_l2.c}
   # steps 5 to 7: drive axle down through the block's center hole
-  - {insert: drive_axle, into: block.hole[5], at: 1.75, step: true}
-  - {mount: drive_bevel, on: drive_axle, at: 0.75}
-  - {mount: drive_gear, on: drive_axle, at: 2.75}
+  - {insert: drive_axle, into: block.hole[5], at: 1.5, step: true}
+  - {mount: drive_bevel, on: drive_axle, at: 0.5}
+  - {mount: drive_gear, on: drive_axle, at: 2.5}
   # steps 8 and 17: T-beams on the blue pins sticking out of the frame ends
   - {mount: post_r.hole[1], on: end_pin_r1.a, step: true}
   - {mount: post_r.hole[5], on: end_pin_r2.a}
   - {mount: post_l.hole[1], on: end_pin_l1.a, side: "-"}
   - {mount: post_l.hole[5], on: end_pin_l2.a}
-  # steps 9 to 16: pivot axle through the tops of the T-beams. angle: 135 sets
-  # the arm as low as it goes before the boom meets the left red pin: the rack
-  # tilts up 8 degrees and its back end is 4.4 studs above the mat. The red
-  # cross block and its pin point up and back in that pose.
+  # steps 9 to 16: pivot axle through the tops of the T-beams. angle: 135 shows
+  # the arm lowered. The rack tilts up 8 degrees and its back end is 4.4 studs
+  # above the mat. The red cross block and its tow ball pin point up and back
+  # in that pose.
   - {insert: pivot, into: [post_r.hole[2], post_l.hole[2]], at: [0.5, 8.5], angle: 135, step: true}
-  - {mount: stop.hole[1], on: pivot, at: 4.25, spin: 270}
-  - {insert: stop_pin.a, into: stop.hole[3]}
-  - {mount: pivot_gear_2, on: pivot, at: 1.75}
-  - {mount: pivot_gear, on: pivot, at: 2.75}
-  - {mount: upper_a.hole[9], on: pivot, at: 5.5, spin: 270}
-  - {mount: upper_b.hole[9], on: pivot, at: 7.5, spin: 270}
+  - {mount: stop.hole[1], on: pivot, at: 4.5, spin: 270}
+  - {insert: stop_pin.pin, into: stop.hole[3]}
+  - {mount: pivot_gear_2, on: pivot, at: 1.5}
+  - {mount: pivot_gear, on: pivot, at: 2.5}
+  - {mount: upper_a.hole[9], on: pivot, at: 3.5, spin: 270}
+  - {mount: upper_b.hole[9], on: pivot, at: 5.5, spin: 270}
+  - {mount: pivot_bush_1, on: pivot, at: 6.5}
+  - {mount: pivot_bush_2, on: pivot, at: 7.5}
   - {stack: [upper_a.hole[5], boom.hole[1], upper_b.hole[5]], with: pin-3-friction}
   - {stack: [upper_a.hole[3], boom.hole[3], upper_b.hole[3]], with: pin-3-friction}
-  # steps 18 to 21: lower bent beams on the boom's end, rack on a yellow axle
+  # steps 18 to 21: lower bent beams on the boom's end, rack on a yellow axle.
+  # The rack's teeth face up, as in step 20, and holes 3 and 4 are at the front.
   - {insert: lower_pin_1.b, into: boom.hole[8], step: true}
   - {insert: lower_pin_2.b, into: boom.hole[9]}
   - {mount: lower_a.hole[8], on: lower_pin_1.a, side: "-"}
@@ -103,7 +119,7 @@ connect:
   - {mount: lower_b.hole[8], on: lower_pin_1.c, side: "-"}
   - {mount: lower_b.hole[7], on: lower_pin_2.c}
   - {insert: rack_axle, into: [lower_a.hole[1], lower_b.hole[1]], at: [0.5, 2.5]}
-  - {mount: rack.hole[2], on: rack_axle, at: 1.5, spin: 180}
+  - {mount: rack.hole[2], on: rack_axle, at: 1.5, side: "-", spin: 180}
 
 ports:
   hang_r: frame.hole[7]
