@@ -40,6 +40,23 @@ models:
       # and without a limit it droops to -22 degrees. Flipped north it rests at 127.
       mycelium:
         range: [0, 130]
+  m03:
+    # The flag is a four-bar on each side (book 3, steps 7 and 16 to 20): the base, a 5L
+    # link on a free tan pin, the rotating platform, and the red lever, whose corner pin
+    # runs through a 7L liftarm into a 3x3 square fixed on the base. FieldWorld welds every
+    # group these don't name, so without them the lever is pinned on two axes.
+    # Every group of the rock body moves with the platform, plus the platform panel, the
+    # 5L links and both levers.
+    moving: [p73507_1, pin_friction_2_3, pin_friction_2_4, p89678_1, p89678_2, p89678_3,
+             p89678_4, p42924_5, p42924_6, pin_1, pin_2, p73507_2, p89678_5, p89678_6,
+             p89678_7, p89678_8, p73507_3, p89678_9, p89678_10, p89678_11, p89678_12,
+             p65826_1, p65826_2, beam_5_1, beam_bent_4x6_1, pin_3, beam_3x3_block_1,
+             p89678_13, p24866_1, beam_5_2, beam_bent_4x6_2, pin_4, p3035_1, p59900_1,
+             p4740_1, p33320_1, p32607_1, p32607_2, p24866_2, p29111_1, p89678_14, p3484_1,
+             p11477_1, p11477_2, p11477_3, p11477_4, p32607_3, p32607_4, p64782_2]
+    joints:
+      flag:
+        range: [0, 180]
   m05:
     joints:
       # The root (p32524_1) hangs from the model's root body, so it doesn't collide with its
