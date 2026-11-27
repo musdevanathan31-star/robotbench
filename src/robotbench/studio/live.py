@@ -184,6 +184,39 @@ def attachment_key(attachments) -> tuple:
     return tuple(out)
 
 
+_END = re.compile(r"(?<![\w/.])([\w/-]+)\.([ab])\b")
+_INSERT = re.compile(r"\{\s*insert:\s*([\w/-]+)\.([ab])\b")
+
+
+def pushed_through(robot_text: str, statements) -> str:
+    """The robot's TDL text with each pin an attachment hooks onto by an end the robot
+    already uses pushed through to its other end.
+
+    The Advanced Driving Base's two red front pins go into the magenta frame by end b, so
+    end a sticks out of the front (LEGO's driving base step 11). The lift arm's frame goes
+    on end b once the pins are pushed in from the front (Lift Arm step 22), so a mount
+    statement on ``front_frame_pin_1.b`` means the robot inserts that pin by end a, from
+    the other side of the hole. Pins the statements don't name stay as they are."""
+    wanted = {m.groups() for s in statements for m in _END.finditer(str(s))
+              if not re.match(r"(ATT|att\d+)(/|$)", m.group(1))}
+    if not wanted:
+        return robot_text
+    out = []
+    for line in robot_text.splitlines(keepends=True):
+        m = _INSERT.search(line)
+        if m and m.groups() in wanted:
+            pin, end = m.groups()
+            other = "a" if end == "b" else "b"
+            line = line[: m.start(1)] + f"{pin}.{other}" + line[m.end(2) :]
+            if re.search(r",\s*side:\s*\"?-\"?", line):
+                line = re.sub(r",\s*side:\s*\"?-\"?", "", line, count=1)
+            else:
+                line = re.sub(r",\s*side:\s*\"?\+\"?", "", line, count=1)
+                line = re.sub(r"(into:\s*[^,}]+)", r'\1, side: "-"', line, count=1)
+        out.append(line)
+    return "".join(out)
+
+
 def fit_text(robot_path: Path, attachments: tuple, root: Path) -> str:
     """The robot with the attachments mounted, as one TDL file that can live anywhere.
 
@@ -241,6 +274,8 @@ def fit_text(robot_path: Path, attachments: tuple, root: Path) -> str:
         statements.append(f"  - {{use: {alias}, as: {alias}}}")
         statements += [f"  - {re.sub(r'\bATT\b', alias, s)}" for s in mounts]
     lines[imp[0] + 1 : imp[0] + 1] = new_imports
+    # A lift arm on the red front pins needs them pushed in first (``pushed_through``).
+    lines = pushed_through("\n".join(lines), statements).split("\n")
     con = block("connect")
     if con is None:
         lines += ["connect:"] + statements
