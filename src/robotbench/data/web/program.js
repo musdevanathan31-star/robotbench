@@ -959,6 +959,7 @@ function setup() {
   function setMoving(on) {
     if (on === moving) return;
     moving = on;
+    refusedText = "";
     // The score box would cover the launch area in the top view.
     $("score-panel").classList.toggle("while-placing", on);
     if (on) {
@@ -1001,6 +1002,12 @@ function setup() {
     if (area) {
       for (const line of area.lines) for (const p of line) pts.push(p);
       pts.push([measure.rulers[1].to[0], -40]);
+    }
+    // The start of the drive path too, up to 60 cm from the robot, so the student sees where
+    // it heads while placing it without the robot getting too small to place.
+    if (pts.length && showDrive && previewData && previewData.points && ref) {
+      const c = matPose(start);
+      for (const p of previewData.points) if (Math.hypot(p[0] - c.x, p[1] - c.y) < 600) pts.push(p);
     }
     if (!pts.length) return frameField();
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
@@ -1297,6 +1304,8 @@ function setup() {
       pv.dirty = true;
       return;
     }
+    // The block editor is still loading.
+    if (prog.kind === "blocks" && !ws) return requestPreview(300);
     const p = currentProgram();
     if (!p) return;
     pv.id += 1;
