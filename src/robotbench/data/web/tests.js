@@ -281,7 +281,7 @@ function setup() {
   function renderHead() {
     const f = fileOf();
     $("test-title").textContent = f ? f.title : files.length ? "Pick a test" : "No tests yet";
-    const runs = (f?.form?.runs ?? f?.runs ?? 10) + 1;
+    const runs = ((f?.form?.runs ?? f?.runs ?? 10) + 1) * (1 + (f?.form?.compare || []).length);
     let text = `Run ${runs} times`;
     if (f?.seconds_per_run) text += `, ${about(f.seconds_per_run * runs)}`;
     const b = $("test-run");
