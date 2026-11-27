@@ -251,3 +251,19 @@ def test_m03_rock_body_follows_the_platform(bioglow):
     _push(w, "m03.flag", -0.3, seconds=2.0)
     w.step(1.0, {})
     assert rock_moved() < 10
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m12_cane_raises_from_the_mat_to_the_tree(bioglow):
+    """The cane starts lying on the mat and scores only raised all the way onto the
+    trunk (rulebook: "The cane is completely raised, touching the tree")."""
+    w = bioglow
+    w.reset(0)
+    w.step(2.0, {})
+    assert abs(w.field_state().joints["m12.cane"]) < 3
+    assert _missions(w)["M12"] == 0
+    _push(w, "m12.cane", 0.03, seconds=1.5)
+    w.step(1.0, {})
+    assert w.field_state().joints["m12.cane"] > 105
+    assert _missions(w)["M12"] == 20

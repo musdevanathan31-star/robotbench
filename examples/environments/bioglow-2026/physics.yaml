@@ -45,11 +45,11 @@ loose_bodies:
 models:
   m12:
     joints:
-      # The cane turns on a 2L axle in the base and leans left onto the tree with its two
-      # arms around the trunk (book 10, step 21.7), its built pose. A part that turns
-      # straight off the model's root doesn't collide with that root, so the trunk can't
-      # stop it: the range does, at 0. 120 leaves room for the 90 degrees M12 scores at.
-      cane: {range: [0, 120]}
+      # The cane turns on a 2L axle in the base. It starts lying on the mat, 0, and raised
+      # it leans on the tree with its two arms around the trunk, 111 degrees up (book 10,
+      # step 21.7). A part that turns straight off the model's root doesn't collide with
+      # that root, so the trunk can't stop it: the range does, at 111.
+      cane: {range: [0, 111]}
   m01:
     # The four 32-long axles hinge on pins at the red sled, the drone and the plate at
     # the east end. environment.yaml names no M01 joints, so without this the axles

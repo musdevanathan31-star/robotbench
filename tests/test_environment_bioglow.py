@@ -333,8 +333,7 @@ def test_m11_root_cover(env):
 
 def test_m12_cane_and_tie(env):
     st = field(env)
-    st.joints["m12.cane"] = 90
-    st.touch("m12.cane", "m12.tree")
+    st.joints["m12.cane"] = 110
     assert points(env, st, "M12") == 20
     post = st.bodies["m12.post"].position
     move(st, "m12.support-tie", 1700, 400)
@@ -434,7 +433,7 @@ def test_full_field_total(env):
             "tree.platform": 90,
             "tree.camera-trap": 90,
             "m11.root-cover": 90,
-            "m12.cane": 90,
+            "m12.cane": 110,
             "m13.young-trees": 90,
             "m15.canopy": 90,
             "m15.skylight": 30,

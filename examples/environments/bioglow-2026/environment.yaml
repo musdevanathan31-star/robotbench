@@ -292,7 +292,7 @@ models:
                              tree/p80015_4, tree/p35480_1,
                              tree/p35480_2, tree/p77845_5,
                              tree/p30043_1]},
-     joints: {cane: tree/angle_connector_1_1}}
+     joints: {cane: -tree/angle_connector_1_1}}
   - {id: dock-mine, name: Mine dock, file: models/dock-mine.tdl.yaml, at: [1888.5, 1036.2, 45],
      transcribed: false, bodies: {base: []}}
   - {id: dock-city, name: City dock, file: models/dock-city.tdl.yaml, at: [1280.1, 90.8, 90],
@@ -540,11 +540,13 @@ missions:
     models: [m12]
     no_equipment: true
     score:
-      - text: Cane completely raised, touching the tree
-        points: 20
-        all:
-          - {joint: m12.cane, above: 85}
-          - {touching: m12.cane, other: m12.tree}
+      # Rulebook: "The cane is completely raised, touching the tree: 20". The cane starts
+      # lying on the mat and, raised all the way, leans on the trunk 111 degrees up with
+      # its arms around it (book 10, step 21.7), which is the touch. The cane turns on an
+      # axle in the tree's base, so a contact test with m12.tree is always true; the angle
+      # stands in for it.
+      - {text: "Cane completely raised, touching the tree", joint: m12.cane, above: 105,
+         points: 20}
       - {text: Support tie around the post, in_area: m12.support-tie, area: m12-post-space,
          how: partly, points: 10}
 
