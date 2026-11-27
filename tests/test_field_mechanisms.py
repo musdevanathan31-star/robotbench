@@ -181,3 +181,34 @@ def test_m11_root_cover_rests_closed_and_opens_onto_the_mat(bioglow):
     assert w.field_state().joints["m11.root-cover"] > 80
     assert w.field_state().touching("m11.root-cover", "mat")
     assert _missions(w)["M11"] == 20
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m12_support_tie_hangs_on_the_tree_until_pulled(bioglow):
+    """The support tie is a ring on a chain hung on the tree (book 10, step 22). It
+    stays there untouched, and a pull that passes its grip frees it."""
+    import math
+
+    w = bioglow
+    w.reset(0)
+    w.step(1.0, {})
+    st = w.field_state()
+    tie = st.bodies["m12.support-tie"]
+    assert math.dist(tie.position, tie.start_position) < 1
+    assert "m12.tree" in st.touching_any("m12.support-tie")
+    o = next(o for o in w._owners if "m12.support-tie" in o.names.get("detached", {}))
+    body = w.model.body(o.names["detached"]["m12.support-tie"]["body"]).id
+    hold = next(k for k, h in enumerate(w._mech.holds) if h.name == "m12.support-tie")
+    for _ in range(50):
+        if not w._mech._state["active"][hold]:
+            break
+        w.data.xfrc_applied[:] = 0
+        w.data.xfrc_applied[body, 2] = 2.0
+        w.step(0.01, {})
+    w.data.xfrc_applied[:] = 0
+    assert not w._mech._state["active"][hold]
+    # Let go, it rests where it was hung; the robot has to carry it to the post.
+    w.step(1.0, {})
+    assert not w._mech._state["active"][hold]
+    assert _missions(w)["M12"] == 0
