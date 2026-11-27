@@ -586,7 +586,9 @@ missions:
       - text: Compost hatch completely opened, touching the mat
         points: 10
         all:
-          - {joint: m15.hatch, above: 85}
+          # Opened onto the mat, the hatch rests at 81 degrees from closed, so the mat stops
+          # it short of 85.
+          - {joint: m15.hatch, above: 75}
           - {touching: m15.hatch, other: mat}
       - text: Environmental bonus for the need of the dock the model is on
         model: m15
