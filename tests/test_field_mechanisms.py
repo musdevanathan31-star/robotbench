@@ -64,6 +64,40 @@ def test_m06_sled_slides_the_ant_to_the_nest(bioglow):
 
 @pytest.mark.slow
 @pytest.mark.library
+def test_m06_rack_turns_the_cam_shaft(bioglow):
+    """The 1 x 4 brick rack under the sled turns the 20-tooth gear, and the 28-tooth gear on
+    that axle turns the cam shaft's 12-tooth gear (book 06, steps 26 to 38). A 20-tooth gear
+    has a 10 mm pitch radius, so it turns 180 / (pi * 10) = 5.73 degrees per mm of rack, and
+    the cam shaft 28 / 12 times that, 13.4 degrees per mm. The leaf fragments come off first,
+    so this measures the gear train alone."""
+    import numpy as np
+
+    w = bioglow
+    w.reset(0)
+    for i in range(1, 5):
+        w.remove_body(f"m06.fragment-{i}")
+    o = next(o for o in w._owners if o.name == "m06")
+    cam = o.bodies[o.mech.group_of[("axle_6_1", "main")]]
+    last = w.data.xmat[cam].reshape(3, 3).copy()
+    turned = 0.0
+    _qadr, dadr, _q0, scale, _mid = w._mech.joints["m06.ant"]
+    for _ in range(20):
+        w.data.qfrc_applied[:] = 0
+        w.data.qfrc_applied[dadr] = 1.0 * (1 if scale > 0 else -1)
+        w.step(0.1, {})
+        r = w.data.xmat[cam].reshape(3, 3).copy()
+        cos = (np.trace(last.T @ r) - 1) / 2
+        turned += math.degrees(math.acos(max(-1.0, min(1.0, cos))))
+        last = r
+    w.data.qfrc_applied[:] = 0
+    travel = w.field_state().joints["m06.ant"]
+    assert travel > 20
+    assert turned / travel == pytest.approx(13.4, rel=0.05)
+    w.reset(0)
+
+
+@pytest.mark.slow
+@pytest.mark.library
 def test_m05_root_extends_and_its_links_stay_put(bioglow):
     """The trunk extension (p32271_2) rests on a 3L axle connector and the claw lever
     (p32316_3) rests on a pin in the root (book 05, steps 8 and 26). FieldWorld welds each
