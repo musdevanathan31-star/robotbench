@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from robotbench.spike.blocks.model import PROC_ARG, PROC_CALL, PROC_DEF, Block, Program, Var
-from robotbench.spike.hub import Gather, Sleep, Until, VirtualHub, Wait
+from robotbench.spike.hub import BRAKE, Gather, Sleep, Until, VirtualHub, Wait
 
 
 class BlockError(RuntimeError):
@@ -63,6 +63,13 @@ class Interpreter:
     move_speed: float = 50.0
     motor_speed: dict[str, float] = field(default_factory=dict)
     cm_per_rotation: float = 17.5
+    # More Motors and More Movement settings: stop mode (0 coast, 1 brake, 2 hold) and
+    # acceleration (deg/s^2 up, down) per motor and for the movement pair.
+    motor_stop: dict[str, int] = field(default_factory=dict)
+    motor_accel: dict[str, tuple[float, float]] = field(default_factory=dict)
+    move_stop: int | None = None
+    move_accel: tuple[float, float] | None = None
+    rel_zero: dict[str, float] = field(default_factory=dict)  # encoder angle at relative 0
     variables: dict[str, Any] = field(default_factory=dict)
     timer_start: float = 0.0
     threads: list[_Thread] = field(default_factory=list)
@@ -219,7 +226,7 @@ class Interpreter:
                 yield Until(lambda: not any(t.hat in started for t in self.threads), h)
         elif op.startswith("flippermove") or op.startswith("flippermoremove"):
             yield from self._move(b, where)
-        elif op.startswith("flippermotor"):
+        elif op.startswith("flippermotor") or op.startswith("flippermoremotor"):
             yield from self._motor(b, where)
         elif op.startswith("flipperlight"):
             if op == "flipperlight_lightDisplayImageOnForTime":
@@ -279,13 +286,27 @@ class Interpreter:
             for p in ports:
                 self.motor_speed[p] = float(ev(a["SPEED"], where))
             return
+        if op == "flippermoremotor_motorSetStopMethod":
+            for p in ports:
+                self.motor_stop[p] = int(a.get("STOP", 1))
+            return
+        if op == "flippermoremotor_motorSetAcceleration":
+            for p in ports:
+                self.motor_accel[p] = _accel(ev(a["ACCELERATION"], where))
+            return
+        if op == "flippermoremotor_motorSetDegreeCounted":
+            value = float(ev(a["VALUE"], where))
+            for p in ports:
+                self.rel_zero[p] = h.motor(p).encoder - value
+            return
         if op == "flippermotor_motorStop":
             for p in ports:
-                h.motor(p).stop()
+                h.motor(p).stop(self.motor_stop.get(p, BRAKE))
             return
         if op == "flippermotor_motorStartDirection":
             for p in ports:
-                h.motor(p).run(sign * self._dps(p, self.motor_speed.get(p, 75.0)))
+                up, _ = self._macc(p)
+                h.motor(p).run(sign * self._dps(p, self.motor_speed.get(p, 75.0)), up)
             return
         if op == "flippermotor_motorTurnForDirection":
             value = float(ev(a["VALUE"], where))
@@ -294,11 +315,16 @@ class Interpreter:
             for p in ports:
                 speed = self._dps(p, self.motor_speed.get(p, 75.0))
                 m = h.motor(p)
+                kw = dict(
+                    stop=self.motor_stop.get(p, BRAKE),
+                    accel=self._macc(p)[0],
+                    decel=self._macc(p)[1],
+                )
                 if unit == "seconds":
-                    waits.append(m.run_for_time(value * 1000, sign * speed))
+                    waits.append(m.run_for_time(value * 1000, sign * speed, **kw))
                 else:
                     deg = value * 360.0 if unit == "rotations" else value
-                    waits.append(m.run_for_degrees(sign * deg, abs(speed)))
+                    waits.append(m.run_for_degrees(sign * deg, abs(speed), **kw))
             yield Gather(waits)
             return
         ev(b, where)
@@ -306,11 +332,28 @@ class Interpreter:
     def _pair_motors(self):
         return self.hub.motor(self.pair[0]), self.hub.motor(self.pair[1])
 
+    def _macc(self, port: str) -> tuple[float | None, float | None]:
+        return self.motor_accel.get(port, (None, None))
+
+    def _move_kw(self) -> dict:
+        up, down = self.move_accel or (None, None)
+        return {
+            "stop": BRAKE if self.move_stop is None else self.move_stop,
+            "accel": up,
+            "decel": down,
+        }
+
     def _move_for(self, vl: float, vr: float, value: float, unit: str):
         """Run the pair with wheel speeds vl, vr (deg/s, forward positive) for a distance."""
         lm, rm = self._pair_motors()
+        kw = self._move_kw()
         if unit == "seconds":
-            return Gather([lm.run_for_time(value * 1000, -vl), rm.run_for_time(value * 1000, vr)])
+            return Gather(
+                [
+                    lm.run_for_time(value * 1000, -vl, **kw),
+                    rm.run_for_time(value * 1000, vr, **kw),
+                ]
+            )
         if unit == "cm":
             deg = value / self.cm_per_rotation * 360.0
         elif unit == "inches":
@@ -322,7 +365,10 @@ class Interpreter:
         fast = max(abs(vl), abs(vr), 1e-9)
         dl, dr = deg * vl / fast, deg * vr / fast
         return Gather(
-            [lm.run_for_degrees(-dl, abs(vl) or 1e-9), rm.run_for_degrees(dr, abs(vr) or 1e-9)]
+            [
+                lm.run_for_degrees(-dl, abs(vl) or 1e-9, **kw),
+                rm.run_for_degrees(dr, abs(vr) or 1e-9, **kw),
+            ]
         )
 
     def _move(self, b: Block, where: str):
@@ -337,19 +383,26 @@ class Interpreter:
         if op == "flippermove_movementSpeed":
             self.move_speed = float(ev(a["SPEED"], where))
             return
+        if op == "flippermoremove_movementSetStopMethod":
+            self.move_stop = int(a.get("STOP", 1))
+            return
+        if op == "flippermoremove_movementSetAcceleration":
+            self.move_accel = _accel(ev(a["ACCELERATION"], where))
+            return
         if op == "flippermove_setDistance":
             d = float(ev(a["DISTANCE"], where))
             self.cm_per_rotation = d * 2.54 if a.get("UNIT") == "inches" else d
             return
         lm, rm = self._pair_motors()
         v = self._dps(self.pair[0], self.move_speed)
+        up = self._move_kw()["accel"]
         if op == "flippermove_stopMove":
-            lm.stop()
-            rm.stop()
+            lm.stop(self._move_kw()["stop"])
+            rm.stop(self._move_kw()["stop"])
             return
         if op == "flippermoremove_startDualSpeed":
-            lm.run(-self._dps(self.pair[0], float(ev(a["LEFT"], where))))
-            rm.run(self._dps(self.pair[1], float(ev(a["RIGHT"], where))))
+            lm.run(-self._dps(self.pair[0], float(ev(a["LEFT"], where))), up)
+            rm.run(self._dps(self.pair[1], float(ev(a["RIGHT"], where))), up)
             return
         if op in ("flippermove_move", "flippermove_startMove"):
             sign = 1.0 if str(a.get("DIRECTION", "forward")) == "forward" else -1.0
@@ -357,8 +410,8 @@ class Interpreter:
         else:
             vl, vr = _split(float(ev(a["STEERING"], where)), v)
         if op in ("flippermove_startMove", "flippermove_startSteer"):
-            lm.run(-vl)
-            rm.run(vr)
+            lm.run(-vl, up)
+            rm.run(vr, up)
             return
         value = float(ev(a["VALUE"], where))
         if value < 0:
@@ -433,6 +486,10 @@ class Interpreter:
             return round(h.time - self.timer_start, 3)
         if op == "flippermotor_absolutePosition":
             return h.motor(_port(ev(a["PORT"], where))).absolute
+        if op == "flippermoremotor_position":
+            port = _port(ev(a["PORT"], where))
+            m = h.motor(port)
+            return int(round(m.encoder - self.rel_zero.get(port, m.encoder - m.position)))
         if op == "flippermotor_speed":
             m = h.motor(_port(ev(a["PORT"], where)))
             return int(round(m.velocity / m.max_speed * 100))
@@ -512,6 +569,12 @@ def _truth(v) -> bool:
 
 def _vname(v) -> str:
     return v.name if isinstance(v, Var) else str(v)
+
+
+def _accel(v) -> tuple[float, float]:
+    """The acceleration menu value, "3000 3000" (deg/s^2 speeding up, slowing down)."""
+    parts = [float(x) for x in str(v).split()] or [1000.0]
+    return parts[0], parts[-1]
 
 
 def _port(p) -> str:

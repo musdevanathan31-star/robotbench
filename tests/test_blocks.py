@@ -179,3 +179,50 @@ def test_my_blocks_round_trip_and_run(tmp_path):
     hub = _hub()
     run_program(back, hub, 5)
     assert hub.motor("C").position == pytest.approx(90, abs=3)
+
+
+def test_more_motors_blocks_round_trip_and_run(tmp_path):
+    """Stop mode, acceleration and relative position: the formats the SPIKE app saves, and the
+    manifest fields the app needs to open the file (a costume per target, state, extraFiles)."""
+    import json
+    import zipfile
+    from io import BytesIO
+
+    from robotbench.spike.blocks.interp import run_program
+    from robotbench.spike.blocks.model import read_llsp3, write_llsp3
+    from robotbench.spike.blocks.text import parse
+
+    prog = parse(
+        "when program starts\n"
+        "  set movement acceleration to fast\n"
+        "  set movement motors to hold position at stop\n"
+        "  C set motor to coast at stop\n"
+        "  C set acceleration to slow\n"
+        "  C run clockwise for 90 degrees\n"
+        "  C set relative position to 0\n"
+        "  C run clockwise for 45 degrees\n"
+        "  set [rel] to (C relative position)\n"
+    )
+    path = write_llsp3(prog, tmp_path / "more.llsp3")
+    with zipfile.ZipFile(path) as z:
+        manifest = json.loads(z.read("manifest.json"))
+        project = json.loads(zipfile.ZipFile(BytesIO(z.read("scratch.sb3"))).read("project.json"))
+    assert manifest["state"]["playMode"] == "download" and manifest["extraFiles"] == []
+    assert manifest["id"].isalnum()
+    assert all(t["costumes"] for t in project["targets"])
+    assert {"flippermoremove", "flippermoremotor"} <= set(project["extensions"])
+    blocks = project["targets"][1]["blocks"].values()
+    menus = [b for b in blocks if b["opcode"].endswith("_menu_acceleration")]
+    assert sorted(b["fields"]["acceleration"][0] for b in menus) == ["1000 1000", "10000 10000"]
+    stops = {b["opcode"]: b["fields"]["STOP"][0] for b in blocks if "STOP" in b["fields"]}
+    assert stops == {
+        "flippermoremove_movementSetStopMethod": "2",
+        "flippermoremotor_motorSetStopMethod": "0",
+    }
+
+    back = read_llsp3(path)
+    assert [b.op for b in back.stacks[0]] == [b.op for b in prog.stacks[0]]
+    hub = _hub()
+    it = run_program(back, hub, 5)
+    assert it.variables["rel"] == pytest.approx(45, abs=3)
+    assert hub.motor("C").stop_mode == 0

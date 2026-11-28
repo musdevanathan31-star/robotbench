@@ -23,6 +23,7 @@ from robotbench.spike.blocks.spec import (
     KIND_SHADOW,
     PRIMITIVE_BY_CODE,
     PRIMITIVES,
+    SELECTORS,
     extension_of,
 )
 
@@ -49,6 +50,7 @@ class Block:
 #   Block(PROC_DEF, {"PROCCODE": "gyro turn %s", "ARGNAMES": ["degrees"]})  first block of a stack
 #   Block(PROC_CALL, {"PROCCODE": "gyro turn %s", "ARGS": [90]})
 #   Block(PROC_ARG, {"VALUE": "degrees"})  reads an input inside the definition
+BLANK_SVG = "deadc057000000000000000000000000"
 PROC_DEF = "procedures_definition"
 PROC_CALL = "procedures_call"
 PROC_ARG = "argument_reporter_string_number"
@@ -291,7 +293,8 @@ class _Writer:
                 if isinstance(v, Block):
                     node["inputs"][a.name] = [2, self.block(v, bid)]
             elif a.kind == "sel":
-                shadow = self.shadow(a.selector, {f"field_{a.selector}": [_s(v), None]}, bid)
+                fname = SELECTORS.get(a.selector, {}).get("field", f"field_{a.selector}")
+                shadow = self.shadow(a.selector, {fname: [_s(v), None]}, bid)
                 if isinstance(v, Block):
                     node["inputs"][a.name] = [3, self.block(v, bid), shadow]
                 else:
@@ -311,7 +314,6 @@ class _Writer:
                 else:
                     node["inputs"][a.name] = [1, [code, _s(v)]]
         return bid
-
 
     def arg_ids(self, proccode: str) -> list[str]:
         if proccode not in self.proc_ids:
@@ -394,6 +396,20 @@ def to_project(prog: Program) -> dict:
         y += max(400, _height(st) + 120)
     variables = {vid: [name, prog.variables.get(name, 0)] for name, vid in w.vars.items()}
     exts = [e for e in EXT_ORDER if e in w.exts] + sorted(w.exts - set(EXT_ORDER))
+
+    # The SPIKE app refuses a project ("No valid projects") whose targets have no costume.
+    # These are the empty costumes the app writes itself.
+    def costume(name, cx, cy):
+        return {
+            "assetId": BLANK_SVG,
+            "name": name,
+            "bitmapResolution": 1,
+            "md5ext": f"{BLANK_SVG}.svg",
+            "dataFormat": "svg",
+            "rotationCenterX": cx,
+            "rotationCenterY": cy,
+        }
+
     stage = {
         "isStage": True,
         "name": "Stage",
@@ -403,10 +419,14 @@ def to_project(prog: Program) -> dict:
         "blocks": {},
         "comments": {},
         "currentCostume": 0,
-        "costumes": [],
+        "costumes": [costume("backdrop1", 47, 55)],
         "sounds": [],
         "volume": 100,
         "layerOrder": 0,
+        "tempo": 60,
+        "videoTransparency": 50,
+        "videoState": "on",
+        "textToSpeechLanguage": None,
     }
     sprite = {
         "isStage": False,
@@ -417,7 +437,7 @@ def to_project(prog: Program) -> dict:
         "blocks": w.blocks,
         "comments": {},
         "currentCostume": 0,
-        "costumes": [],
+        "costumes": [costume("robotbench", 240, 180)],
         "sounds": [],
         "volume": 100,
         "layerOrder": 1,
@@ -467,7 +487,7 @@ def write_llsp3(prog: Program, path: str | Path) -> Path:
     sb = BytesIO()
     with zipfile.ZipFile(sb, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("project.json", json.dumps(project))
-        z.writestr("cd21514d0531fdffb22204e0ec5ed84a.svg", "")
+        z.writestr(f"{BLANK_SVG}.svg", "", compress_type=zipfile.ZIP_STORED)
     data = sb.getvalue()
     now = datetime.now(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
     rng = random.Random(2)
@@ -475,21 +495,28 @@ def write_llsp3(prog: Program, path: str | Path) -> Path:
         "type": "word-blocks",
         "autoDelete": False,
         "created": now,
-        "id": _new_id(rng)[:12],
+        "id": "".join(rng.choice(string.ascii_letters + string.digits) for _ in range(12)),
         "lastsaved": now,
         "size": len(data),
         "name": prog.name,
         "slotIndex": 0,
-        "workspaceX": 0,
-        "workspaceY": 0,
+        "workspaceX": 120,
+        "workspaceY": 120,
         "zoomLevel": 0.675,
         "showAllBlocks": False,
         "version": 38,
         "hardware": {_new_id(rng): {"type": "flipper"}},
         "extensions": project["extensions"],
+        "state": {
+            "playMode": "download",
+            "canvasDrawerTab": "monitorTab",
+            "canvasDrawerOpen": False,
+        },
+        "extraFiles": [],
     }
     out = Path(path)
-    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+    # The app stores the outer files uncompressed and deflates only project.json.
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_STORED) as z:
         z.writestr("manifest.json", json.dumps(manifest))
         z.writestr("scratch.sb3", data)
         z.writestr("icon.svg", '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60"/>')

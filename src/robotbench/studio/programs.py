@@ -267,8 +267,14 @@ import runloop
 import time
 """
 _MAX = 1050
-_GLOBALS = ("move_speed", "cm_per_rotation", "timer_start")
+_GLOBALS = ("move_speed", "cm_per_rotation", "timer_start", "move_stop", "move_accel")
 _BUTTON = {"left": "button.LEFT", "right": "button.RIGHT"}
+
+
+def _accel(v) -> tuple[int, int]:
+    """The acceleration menu value, "3000 3000" (deg/s^2 speeding up, slowing down)."""
+    parts = [int(float(x)) for x in str(v or "1000").split()] or [1000]
+    return parts[0], parts[-1]
 
 
 def _ident(name: str) -> str:
@@ -391,6 +397,8 @@ class _Py:
             return f"motor.absolute_position({self.port(a.get('PORT'))})"
         if op == "flippermotor_speed":
             return f"round(motor.velocity({self.port(a.get('PORT'))}) / {_MAX} * 100)"
+        if op == "flippermoremotor_position":
+            return f"motor.relative_position({self.port(a.get('PORT'))})"
         return f"0  # no Python form for {op}"
 
     def _distance(self, a) -> str:
@@ -470,26 +478,47 @@ class _Py:
             dist = ex(a.get("DISTANCE"))
             e(d, f"cm_per_rotation = {dist}" + (" * 2.54" if a.get("UNIT") == "inches" else ""))
         elif op == "flippermove_stopMove":
-            e(d, f"motor_pair.stop({pair})")
+            e(d, f"motor_pair.stop({pair}, stop=move_stop)")
+        elif op == "flippermoremove_movementSetStopMethod":
+            e(d, f"move_stop = {int(a.get('STOP', 1))}")
+        elif op == "flippermoremove_movementSetAcceleration":
+            e(d, f"move_accel = {_accel(a.get('ACCELERATION'))[0]}")
         elif op == "flippermoremove_startDualSpeed":
             left, right = self.speed(ex(a.get("LEFT"))), self.speed(ex(a.get("RIGHT")))
-            e(d, f"motor_pair.move_tank({pair}, {left}, {right})")
+            e(d, f"motor_pair.move_tank({pair}, {left}, {right}, acceleration=move_accel)")
         elif op in ("flippermove_move", "flippermove_steer"):
             steer = "0" if op == "flippermove_move" else ex(a.get("STEERING"))
             sign = "-" if str(a.get("DIRECTION", "forward")) == "back" else ""
             amount, timed = self._deg(ex(a.get("VALUE")), str(a.get("UNIT", "rotations")))
             vel = f"{sign}{self.speed('move_speed')}"
             if timed:
-                e(d, f"await motor_pair.move_for_time({pair}, {amount}, {steer}, velocity={vel})")
+                e(
+                    d,
+                    f"await motor_pair.move_for_time({pair}, {amount}, {steer}, velocity={vel}, "
+                    "stop=move_stop, acceleration=move_accel)",
+                )
             else:
                 e(
                     d,
-                    f"await motor_pair.move_for_degrees({pair}, {amount}, {steer}, velocity={vel})",
+                    f"await motor_pair.move_for_degrees({pair}, {amount}, {steer}, velocity={vel}, "
+                    "stop=move_stop, acceleration=move_accel)",
                 )
         elif op in ("flippermove_startMove", "flippermove_startSteer"):
             steer = "0" if op == "flippermove_startMove" else ex(a.get("STEERING"))
             sign = "-" if str(a.get("DIRECTION", "forward")) == "back" else ""
-            e(d, f"motor_pair.move({pair}, {steer}, velocity={sign}{self.speed('move_speed')})")
+            vel = f"{sign}{self.speed('move_speed')}"
+            e(d, f"motor_pair.move({pair}, {steer}, velocity={vel}, acceleration=move_accel)")
+        elif op.startswith("flippermoremotor_"):
+            for p in [c for c in str(a.get("PORT", "A")) if c in "ABCDEF"] or ["A"]:
+                if op == "flippermoremotor_motorSetStopMethod":
+                    e(d, f"motor_stop[{p!r}] = {int(a.get('STOP', 1))}")
+                elif op == "flippermoremotor_motorSetAcceleration":
+                    up, down = _accel(a.get("ACCELERATION"))
+                    e(d, f"motor_accel[{p!r}] = ({up}, {down})")
+                elif op == "flippermoremotor_motorSetDegreeCounted":
+                    e(d, f"motor.reset_relative_position(port.{p}, int({ex(a.get('VALUE'))}))")
+                else:
+                    e(d, f"pass  # no Python form for {op}")
         elif op.startswith("flippermotor_"):
             ports = [c for c in str(a.get("PORT", "A")) if c in "ABCDEF"] or ["A"]
             sign = "-" if str(a.get("DIRECTION")) == "counterclockwise" else ""
@@ -498,13 +527,20 @@ class _Py:
                 if op == "flippermotor_motorSetSpeed":
                     e(d, f"motor_speed[{p!r}] = {ex(a.get('SPEED'))}")
                 elif op == "flippermotor_motorStop":
-                    e(d, f"motor.stop(port.{p})")
+                    e(d, f"motor.stop(port.{p}, stop=motor_stop.get({p!r}, 1))")
                 elif op == "flippermotor_motorStartDirection":
-                    e(d, f"motor.run(port.{p}, {vel})")
+                    up = f"motor_accel.get({p!r}, (1000, 1000))[0]"
+                    e(d, f"motor.run(port.{p}, {vel}, acceleration={up})")
                 elif op == "flippermotor_motorTurnForDirection":
                     amount, timed = self._deg(ex(a.get("VALUE")), str(a.get("UNIT", "rotations")))
                     fn = "run_for_time" if timed else "run_for_degrees"
-                    e(d, f"await motor.{fn}(port.{p}, {amount}, {vel})")
+                    acc = f"motor_accel.get({p!r}, (1000, 1000))"
+                    e(
+                        d,
+                        f"await motor.{fn}(port.{p}, {amount}, {vel}, "
+                        f"stop=motor_stop.get({p!r}, 1), acceleration={acc}[0], "
+                        f"deceleration={acc}[1])",
+                    )
                 else:
                     e(d, f"pass  # no Python form for {op}")
         elif op == "flipperlight_lightDisplayImageOnForTime":
@@ -590,6 +626,10 @@ class _Py:
         head.append("move_speed = 50")
         head.append("cm_per_rotation = 17.5")
         head.append("motor_speed = {}")
+        head.append("motor_stop = {}  # 0 coast, 1 brake, 2 hold")
+        head.append("motor_accel = {}  # deg/s^2 speeding up, slowing down")
+        head.append("move_stop = 1")
+        head.append("move_accel = 1000")
         head.append("timer_start = time.ticks_ms()")
         for name, ident in self.vars.items():
             head.append(f"{ident} = {self.ex(self.prog.variables.get(name, 0))}")
@@ -660,7 +700,7 @@ def program_lines(source: dict | None) -> list[str]:
 
 
 def _became(old: str, new: str, python: bool) -> str:
-    """"move forward for 42 cm became 45 cm": the old line, then the new one from the first
+    """ "move forward for 42 cm became 45 cm": the old line, then the new one from the first
     word that changed."""
     if python:
         cut = lambda s: s.strip() if len(s.strip()) <= 60 else s.strip()[:57] + "..."  # noqa: E731

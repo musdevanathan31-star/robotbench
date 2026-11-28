@@ -33,7 +33,11 @@ COLOR_BY_CODE = dict(COLORS)
 COLOR_BY_NAME = {n: c for c, n in COLORS}
 COLOR_OPTIONS = [(n, c) for c, n in COLORS]
 
-# Selector shadow blocks. The field name is always field_<type>.
+# The app's More Motors and More Movement menus: stop mode and acceleration (deg/s^2 up, down).
+STOP_OPTIONS = [("brake", "1"), ("hold position", "2"), ("coast", "0")]
+ACCEL_OPTIONS = [("slow", "1000 1000"), ("medium", "3000 3000"), ("fast", "10000 10000")]
+
+# Selector shadow blocks. The field name is field_<type> unless "field" says otherwise.
 SELECTORS: dict[str, dict] = {
     "flippermove_custom-icon-direction": {"options": [("forward", "forward"), ("back", "back")]},
     "flippermove_movement-port-selector": {"options": PAIRS},
@@ -54,6 +58,11 @@ SELECTORS: dict[str, dict] = {
     "flippersensors_distance-sensor-selector": {"options": PORTS},
     "flippersensors_color-selector": {"options": COLOR_OPTIONS},
     "flippersensors_force-sensor-selector": {"options": PORTS},
+    "flippermoremotor_multiple-port-selector": {"options": PORTS},
+    "flippermoremotor_single-motor-selector": {"options": PORTS},
+    # The acceleration menus name their field "acceleration", not field_<type>.
+    "flippermoremove_menu_acceleration": {"options": ACCEL_OPTIONS, "field": "acceleration"},
+    "flippermoremotor_menu_acceleration": {"options": ACCEL_OPTIONS, "field": "acceleration"},
     "flipperevents_force-sensor-selector": {"options": PORTS},
 }
 
@@ -176,6 +185,58 @@ BLOCKS: list[BlockSpec] = [
         num("LEFT", 50),
         num("RIGHT", 50),
         ext="flippermoremove",
+    ),
+    B(
+        "flippermoremove_movementSetStopMethod",
+        "movement",
+        "stack",
+        "set movement motors to %STOP at stop",
+        fld("STOP", STOP_OPTIONS, "1"),
+        ext="flippermoremove",
+    ),
+    B(
+        "flippermoremove_movementSetAcceleration",
+        "movement",
+        "stack",
+        "set movement acceleration to %ACCELERATION",
+        sel("ACCELERATION", "flippermoremove_menu_acceleration", "3000 3000"),
+        ext="flippermoremove",
+    ),
+    # More Motors
+    B(
+        "flippermoremotor_motorSetStopMethod",
+        "motors",
+        "stack",
+        "%PORT set motor to %STOP at stop",
+        sel("PORT", "flippermoremotor_multiple-port-selector", "A"),
+        fld("STOP", STOP_OPTIONS, "1"),
+        ext="flippermoremotor",
+    ),
+    B(
+        "flippermoremotor_motorSetAcceleration",
+        "motors",
+        "stack",
+        "%PORT set acceleration to %ACCELERATION",
+        sel("PORT", "flippermoremotor_multiple-port-selector", "A"),
+        sel("ACCELERATION", "flippermoremotor_menu_acceleration", "3000 3000"),
+        ext="flippermoremotor",
+    ),
+    B(
+        "flippermoremotor_motorSetDegreeCounted",
+        "motors",
+        "stack",
+        "%PORT set relative position to %VALUE",
+        sel("PORT", "flippermoremotor_multiple-port-selector", "A"),
+        num("VALUE", 0),
+        ext="flippermoremotor",
+    ),
+    B(
+        "flippermoremotor_position",
+        "motors",
+        "reporter",
+        "%PORT relative position",
+        sel("PORT", "flippermoremotor_single-motor-selector", "A"),
+        ext="flippermoremotor",
     ),
     # Motors
     B(
@@ -637,6 +698,7 @@ EXT_ORDER = [
     "flippersound",
     "flippercontrol",
     "flippermoremove",
+    "flippermoremotor",
 ]
 
 
