@@ -390,11 +390,17 @@ def add_slides(asm, mech, slides: dict, model: str = ""):
     return dataclasses.replace(mech, joints=joints)
 
 
-def moving_only(mech, parts: list[str]):
+def moving_only(mech, parts: list[str], riders: list[str] = ()):
     """The mechanism with only the joints of the rigid groups that hold these parts. Every
     other joint is held rigid, so its bodies weld to the model's base or to the moving
-    group they hang from."""
+    group they hang from.
+
+    ``riders`` (physics.yaml) names parts whose every joint is held rigid, so each rides
+    on the part it is joined to. A pin held at both ends inside a moving part, such as the
+    pins on M15's compost hatch crossbar, otherwise hinges on that part when the model has
+    no joint to the part a dock holds, and swings loose."""
     named = {mech.group_of[(p, "main")] for p in parts if (p, "main") in mech.group_of}
+    ride = {mech.group_of[(p, "main")] for p in riders if (p, "main") in mech.group_of}
     adj: dict[int, set[int]] = {}
     for j in mech.joints:
         x, y = mech.group_of[j.a], mech.group_of[j.b]
@@ -449,6 +455,8 @@ def moving_only(mech, parts: list[str]):
 
     def keep(j) -> bool:
         x, y = mech.group_of[j.a], mech.group_of[j.b]
+        if x in ride or y in ride:
+            return False
         if x in groups and y in groups:
             return True
         if x in groups or y in groups:
@@ -702,12 +710,16 @@ class FieldWorld(MujocoWorld):
                 moving += [str(p) for p in self.field.model_physics(mid).get("moving") or []]
                 slides.update(self.field.model_physics(mid).get("slides") or {})
             moving += [str(s["part"]) for s in slides.values()]
+            riders: list[str] = []
+            for mid in pl.ids:
+                riders += [str(p) for p in self.field.model_physics(mid).get("riders") or []]
             key = (
                 k,
                 pl.name,
                 str(pl.file),
                 pl.mount,
                 tuple(moving),
+                tuple(riders),
                 repr(sorted((n, sorted(s.items())) for n, s in slides.items())),
                 tuple((n, tuple(ps)) for n, ps in loose.items()),
                 self._held_part(pl),
@@ -721,7 +733,12 @@ class FieldWorld(MujocoWorld):
                 held = self._held_group(mech, pl)
                 if held is not None:
                     mech = dataclasses.replace(mech, ground=held)
-                mech = moving_only(mech, moving)
+                for p in riders:
+                    if (p, "main") not in mech.group_of:
+                        raise ValueError(
+                            f"physics.yaml: rider '{p}' of '{pl.name}' isn't in the model."
+                        )
+                mech = moving_only(mech, moving, riders)
                 groups = self._loose_groups(mech, loose)
                 if groups:
                     mech = without_loose(mech, [g for gs in groups.values() for g in gs])

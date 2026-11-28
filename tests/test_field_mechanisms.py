@@ -172,6 +172,34 @@ def test_m15_hatch_opens_onto_the_mat(bioglow):
 
 @pytest.mark.slow
 @pytest.mark.library
+def test_m15_hatch_crossbar_pins_stay_in_the_hatch(bioglow):
+    """The pins and round joiners on the hatch's bottom crossbar sit in holes of the hatch
+    at both ends (book 13, steps 24 to 27), so they ride with it as it opens. M15's model
+    has no joint to the part the dock holds, and these pins used to hinge on the hatch and
+    swing 27 to 35 degrees, one coming to rest on the building 24.6 mm from its place."""
+    import numpy as np
+
+    w = bioglow
+    w.reset(0)
+    o = next(o for o in w._owners if o.name == "m15")
+
+    def body(part):
+        return o.bodies[o.mech.group_of[(part, "main")]]
+
+    hatch, pin = body("m15/p32249_1"), body("m15/p32002_2")
+
+    def local():
+        r = w.data.xmat[hatch].reshape(3, 3)
+        return r.T @ (w.data.xpos[pin] - w.data.xpos[hatch])
+
+    w.step(0.5, {})
+    before = local()
+    assert _push(w, "m15.hatch", 0.05, seconds=1.5) > 75
+    assert np.linalg.norm(local() - before) * 1000 < 1.0
+
+
+@pytest.mark.slow
+@pytest.mark.library
 def test_m11_root_cover_rests_closed_and_opens_onto_the_mat(bioglow):
     """The root cover rests closed against the base (book 09, step 39.1) and swings down
     onto the mat when pushed, which scores M11."""
