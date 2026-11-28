@@ -1,0 +1,27 @@
+# Collision shapes for models/m08-09.tdl.yaml (physics.collision.read_collision).
+#
+# The M08 vine's column of 90-degree tubes and 3L axle connectors stands exactly beside the
+# research platform's east edge, 0.1 mm away as built, so the vine caught on the platform
+# as it swung down to the mat. Real parts are a little smaller than their LDraw shapes
+# and slide past each other there. Each tube and connector is a capsule through its
+# holes, 3.6 mm in radius against the parts' 4 mm.
+parts:
+  p25214_1: {capsule: [hole[1], hole[2]], radius_mm: 3.6}
+  p25214_2: {capsule: [hole[1], hole[2]], radius_mm: 3.6}
+  p25214_3: {capsule: [hole[1], hole[2]], radius_mm: 3.6}
+  p25214_4: {capsule: [hole[1], hole[2]], radius_mm: 3.6}
+  p25214_5: {capsule: [hole[1], hole[2]], radius_mm: 3.6}
+  p25214_6: {capsule: [hole[1], hole[2]], radius_mm: 3.6}
+  p25214_7: {capsule: [hole[1], hole[2]], radius_mm: 3.6}
+  p25214_8: {capsule: [hole[1], hole[2]], radius_mm: 3.6}
+  p25214_9: {capsule: [hole[1], hole[2]], radius_mm: 3.6}
+  p25214_10: {capsule: [hole[1], hole[2]], radius_mm: 3.6}
+  p25214_11: {capsule: [hole[1], hole[2]], radius_mm: 3.6}
+  p25214_12: {capsule: [hole[1], hole[2]], radius_mm: 3.6}
+  p25214_13: {capsule: [hole[1], hole[2]], radius_mm: 3.6}
+  p42195_3: {capsule: [hole[1], hole[3]], radius_mm: 3.6}
+  p42195_4: {capsule: [hole[1], hole[3]], radius_mm: 3.6}
+  p42195_5: {capsule: [hole[1], hole[3]], radius_mm: 3.6}
+  p42195_6: {capsule: [hole[1], hole[3]], radius_mm: 3.6}
+  p42195_7: {capsule: [hole[1], hole[3]], radius_mm: 3.6}
+  p42195_8: {capsule: [hole[1], hole[3]], radius_mm: 3.6}

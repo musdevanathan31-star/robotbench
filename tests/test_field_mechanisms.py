@@ -162,8 +162,10 @@ def test_tree_platform_slides_up_the_trunk(bioglow):
 @pytest.mark.slow
 @pytest.mark.library
 def test_tree_vine_drops_to_the_mat_when_lifted(bioglow):
-    """The vine's ball end hooks over a branch (book 07, step 92). It stays hooked
-    untouched, and a 2.5 N lift under it lets go of the grip, so it drops to the mat."""
+    """The vine hangs on a free pin in the far hole of a lime 5L liftarm, which turns on
+    its own free pin at the root (book 07, steps 76.2 and 91), and its ball end hooks
+    over a branch (step 92). It stays hooked untouched, and a 2.5 N lift lets go of the
+    grip, so it swings down about its pin to the mat."""
     w = bioglow
     w.reset(0)
     w.step(1.0, {})
@@ -171,8 +173,8 @@ def test_tree_vine_drops_to_the_mat_when_lifted(bioglow):
     o = next(o for o in w._owners if "tree.vine" in o.names.get("detached", {}))
     body = w.model.body(o.names["detached"]["tree.vine"]["body"]).id
     hold = next(k for k, h in enumerate(w._mech.holds) if h.name == "tree.vine")
-    # A 2.0 N or 2.2 N lift lets go too, but the falling vine then catches on the
-    # platform's 5x7 frame and L-beam and never reaches the mat.
+    # The vine turns only about its pin, so it can't twist onto the flower or the root
+    # slab, and its capsule shapes let it slide past the platform's east edge.
     for _ in range(50):
         if not w._mech._state["active"][hold]:
             break
