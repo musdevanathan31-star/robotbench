@@ -235,8 +235,8 @@ def test_m15_canopy_raises_to_its_stop(bioglow):
 @pytest.mark.library
 def test_m03_rock_body_follows_the_platform(bioglow):
     """m03.rock is the rotating platform and what it carries (book 03, steps 8 to 15),
-    without the four-bar links or the base. Flipped it is far from its start, and
-    flipped back it is within the 10 mm the bonus allows."""
+    without the four-bar links or the base. Stood upright it is far from its start, and
+    let go it falls back to within the 10 mm the bonus allows."""
     import math
 
     w = bioglow
@@ -246,11 +246,10 @@ def test_m03_rock_body_follows_the_platform(bioglow):
         b = w.field_state().bodies["m03.rock"]
         return math.dist(b.position, b.start_position)
 
-    _push(w, "m03.flag", 0.3, seconds=2.0)
-    w.step(1.0, {})
-    assert w.field_state().joints["m03.flag"] > 80
+    # Stood upright by the lever (_push reads the joint before the rock can fall back).
+    assert _push(w, "m03.platform", 0.3, seconds=2.0) > 80
     assert rock_moved() > 30
-    _push(w, "m03.flag", -0.3, seconds=2.0)
+    w.data.qfrc_applied[:] = 0
     w.step(1.0, {})
     assert rock_moved() < 10
 
@@ -367,3 +366,69 @@ def test_tree_platform_raised_tips_the_seed_off(bioglow):
     # The researchers' gear rides up with the platform.
     assert "tree.trunk" in st.touching_any("tree.platform-gear")
     assert st.bodies["tree.platform-gear"].position[2] - gear_z > 55
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m03_flipping_the_rock_over_and_back_scores_30(bioglow):
+    """The research flag is its own L-shaped liftarm on a free pin (book 03, step 5), apart
+    from the four-bar that turns the rock, and it starts raised. As in the book (step 47),
+    the red levers stand the rock upright, a push on its top tips it over, and the
+    platform knocks the flag flat. Stood up again and pushed back, the rock returns to its
+    start with the flag still flat, so the flag and the bonus score 30 together (rulebook:
+    flip the rock and place it back the way you found it)."""
+    import math
+
+    import numpy as np
+
+    w = bioglow
+    m = w.model
+    qadr, dadr, q0, scale, _mid = w._mech.joints["m03.platform"]
+    sign = 1 if scale > 0 else -1
+    rock = m.body(next(o for o in w._owners if o.name == "m03").names["bodies"][11]).id
+
+    def stand_up():
+        # Turn the lever to 97 degrees with a soft hold, then let go.
+        for _ in range(300):
+            q = (w.data.qpos[qadr] - q0) * scale
+            qd = w.data.qvel[dadr] * scale
+            tau = 0.15 * math.radians(97 - q) - 0.003 * math.radians(qd)
+            w.data.qfrc_applied[:] = 0
+            w.data.qfrc_applied[dadr] = tau * sign
+            w.step(0.005, {})
+        w.data.qfrc_applied[:] = 0
+
+    def push_top(dx, dy):
+        # 0.3 N on the highest point of the rock, level, for 2 s.
+        geoms = [i for i in range(m.ngeom) if m.geom_bodyid[i] == rock]
+        top = max(geoms, key=lambda i: w.data.geom_xpos[i][2])
+        f = np.array([dx, dy, 0.0]) * 0.3
+        for _ in range(400):
+            d = w.data
+            d.xfrc_applied[:] = 0
+            d.xfrc_applied[rock, :3] = f
+            d.xfrc_applied[rock, 3:] = np.cross(d.geom_xpos[top] - d.xipos[rock], f)
+            w.step(0.005, {})
+        w.data.xfrc_applied[:] = 0
+        w.step(1.0, {})
+
+    w.reset(0)
+    w.step(1.0, {})
+    assert abs(w.field_state().joints["m03.flag"]) < 10
+    assert _missions(w)["M03"] == 0
+    stand_up()
+    assert 90 < w.field_state().joints["m03.platform"] < 105
+    push_top(0.7, -0.7)
+    st = w.field_state()
+    assert st.joints["m03.platform"] < 30
+    assert st.joints["m03.flag"] > 80
+    # The frog, dish, plants and flower on top of the rock turn over with it.
+    assert "m03.rock" in st.touching_any("m03.rock-top")
+    assert _missions(w)["M03"] == 20
+    stand_up()
+    push_top(0.0, 1.0)
+    st = w.field_state()
+    assert abs(st.joints["m03.platform"]) < 5
+    assert st.joints["m03.flag"] > 80
+    assert st.touching_any("m03.rock-top") == {"m03.rock"}
+    assert _missions(w)["M03"] == 30

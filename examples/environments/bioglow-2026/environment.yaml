@@ -177,7 +177,9 @@ models:
                       p73507_2, p73507_3, p77850_1, p77850_2, p77850_3, p89678_1, p89678_10,
                       p89678_11, p89678_12, p89678_14, p89678_2, p89678_3, p89678_4, p89678_5,
                       p89678_6, p89678_7, p89678_8, p89678_9, p99781_1, p99781_2, p99781_3,
-                      p99781_4, pin_friction_2_3, pin_friction_2_4]}, joints: {flag: beam_bent_4x6_1}}
+                      p99781_4, pin_friction_2_3, pin_friction_2_4],
+               rock-top: [p59900_1, p4740_1, p33320_1, p32607_1, p32607_2, p24866_2]},
+     joints: {flag: beam_L_2x4_2, platform: beam_bent_4x6_1}}
   - {id: m04, name: M04 Lucky Leaves, mission: M04, file: models/m04.tdl.yaml,
      at: [101.3, 1041.6, 225],
      bodies: {base: [],
@@ -439,9 +441,10 @@ missions:
     score:
       - {id: flag, text: Research flag down, joint: m03.flag, above: 80, points: 20}
       # Rulebook: "The research flag is down: 20. Bonus: and the rock has been returned to
-      # its original starting position: 10 added." The bonus needs both at once. In this
-      # build the flag lever is part of the four-bar that turns the rock's platform, so
-      # turning the rock back raises the flag again, and M03 tops out at 20 in simulation.
+      # its original starting position: 10 added." The bonus needs both at once. The flag
+      # is the lime 2x4 L-shaped liftarm with the red 1L liftarm at its tip, free to pivot
+      # on a tan axle pin at the front of the base (book 03, step 5), so it stays down when
+      # the rock's platform turns back.
       - {text: Rock back in its original starting position, at_start: m03.rock,
          within_mm: 10, within_deg: 15, bonus_for: flag, points: 10}
 

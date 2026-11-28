@@ -393,7 +393,9 @@ connect:
   - {insert: axle_pin_friction_4.axle, into: beam_L_2x4_3.hole[1], at: 0.5, flip: false, spin: 270}
   - {insert: pin_friction_2_1.b, into: p64782_1.hole[41], at: 0.5, flip: false, angle: 180}
   - {insert: axle_pin_friction_3.pin, into: p64782_1.hole[83], at: 0.5, flip: false, angle: 270}
-  - {insert: axle_pin_1.pin, into: p64782_1.hole[82], at: 0.5, flip: false, angle: 90}
+  # The research flag (book 03, step 5) is built raised, the way the referee sets it at the
+  # start. The import had it lying flat at angle 90, which is "flag down".
+  - {insert: axle_pin_1.pin, into: p64782_1.hole[82], at: 0.5, flip: false, angle: -22}
   - {insert: axle_pin_friction_4.pin, into: p64782_1.hole[2], at: 0.5, flip: true, angle: 90}
   - {insert: axle_pin_1.axle, into: beam_L_2x4_2.hole[1], at: 0.5, flip: false, spin: 270}
   - {insert: pin_friction_2_2.b, into: beam_L_2x4_2.hole[5], at: 0.5, flip: false}
@@ -406,4 +408,3 @@ connect:
   - {place: p32607_2, pose: {pos: [-1, -6.351, 1.701], rot: [-173.102, -0, 180]}}
   - {place: p24866_2, pose: {pos: [-1, -6.748, 1.749], rot: [-173.102, -0, 180]}}
   - {place: p3484_1, pose: {pos: [3, -2.581, -1.273], rot: [180, 83.1204, -90]}}
-  - {place: p3035_3, pose: {pos: [-1.5, -3.036, 0.796], rot: [90, -83.1204, 90]}}
