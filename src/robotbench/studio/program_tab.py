@@ -137,6 +137,7 @@ class ProgramTab:
         # The attachments, program and launch area of the start position the robot came
         # from. Moving the robot keeps them, so a moved start still has its attachments.
         self.kit: list = []
+        self.kit_pieces: list = []  # the start position's team pieces (positions.yaml pieces)
         self.came_from: str | None = None  # the start position the kit came from
         self.kit_program: str | None = None
         self.area: str | None = None
@@ -249,7 +250,7 @@ class ProgramTab:
     def attachments(self) -> tuple:
         """The attachments of the start position the robot came from. They stay on when the
         student moves the robot."""
-        return live.attachment_key(self.kit)
+        return live.attachment_key(self.kit, self.kit_pieces)
 
     def attachment_labels(self) -> list[str]:
         """The attachments as a student names them, such as "M01 drone survey"."""
@@ -351,7 +352,13 @@ class ProgramTab:
         docks = self.docks()
         key = (str(phys), json.dumps(docks, sort_keys=True))
         with self._field_lock:
-            if self._field_sim is not None and self._field_sim[0] == key:
+            # The field holds the equipment and team pieces of every start position, so
+            # picking another position doesn't build it again.
+            extras = live.position_extras(self.root, projects.read_positions(self.root))
+            have = self._field_sim is not None and self._field_sim[1].has_extras(
+                (*extras, *rob.extras)
+            )
+            if self._field_sim is not None and self._field_sim[0] == key and have:
                 sim = self._field_sim[1]
                 if sim.robot is not rob:
                     # Other attachments: swap the robot on the built field (seconds, not
@@ -360,7 +367,7 @@ class ProgramTab:
                 return sim
             self._field_sim = None  # one field world at a time: each holds the whole field
             env = field.physics_environment(phys, docks)
-            sim = live.FieldSim(rob, env, self.field_mat())
+            sim = live.FieldSim(rob, env, self.field_mat(), extras=extras)
             sim.docks = dict(env.setup.docks) if getattr(env, "setup", None) else docks
             sim.variant = getattr(getattr(env, "setup", None), "variant", None)
             self._field_sim = (key, sim)
@@ -642,6 +649,7 @@ class ProgramTab:
             "y": num(mp["y"]),
             "heading": num(mp["heading"]),
             "attachments": list(self.kit) or None,
+            "pieces": list(self.kit_pieces) or None,
             "program": str(program) if program else None,
             **self._place_keys(),
         }
@@ -899,6 +907,7 @@ class ProgramTab:
             self.mat = "field"
         self.position = name
         self.kit = list(pos.get("attachments") or [])
+        self.kit_pieces = list(pos.get("pieces") or [])
         self.came_from = name
         self.kit_program = str(pos["program"]) if pos.get("program") else None
         self.area = str(pos["area"]) if pos.get("area") else None
@@ -1070,6 +1079,17 @@ class ProgramTab:
         if self._ref is not None:
             mp = field.mat_from_start(self.start, self._ref[1])
             meta["mat_pose"] = {k: round(float(v), 1) for k, v in mp.items()}
+        if self.position:
+            # The arm turns to the start position's arm_start before the program starts.
+            from robotbench.studio.missionrun import arm_start_of
+
+            pos = next(
+                (p for p in projects.read_positions(self.root) if p["name"] == self.position),
+                None,
+            )
+            up = arm_start_of(pos)
+            if up is not None:
+                meta["arm_start"] = up
         return meta
 
     def _went_wrong(self, run: live.LiveRun) -> list[dict]:

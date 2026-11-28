@@ -130,6 +130,70 @@ def test_video_renders_one_second_of_a_run(short_runs, gpu, tmp_path):
     assert 40 <= frames <= 50  # 31 frames of the run and 15 of the held end
 
 
+def test_arm_start_comes_from_the_run_in_missions_yaml():
+    from robotbench.studio import missionrun as mr
+
+    assert mr.run_arm_start({"arm_start": 60, "route": []}) == 60.0
+    assert mr.run_arm_start({"route": [{"drive": 10}, {"arm": -40}]}) == 90.0
+    assert mr.run_arm_start({"route": [{"drive": 10}]}) is None
+    # A start position saved before positions.yaml kept arm_start finds its run by name.
+    assert mr.arm_start_of({"name": "M04 fork", "program": "m04.llsp3"}) == 0.0
+    assert mr.arm_start_of({"name": "M04 fork", "program": "mine.llsp3"}) is None
+    assert mr.arm_start_of({"name": "M04 fork", "arm_start": 45}) == 45.0
+    assert mr.arm_start_of({"name": "M03 push frame", "program": "m03.llsp3"}) is None
+
+
+def test_a_zeroed_arm_motor_holds_where_it_was_zeroed():
+    from types import SimpleNamespace
+
+    from robotbench.studio import missionrun as mr
+
+    class World:
+        dynamic = True
+        _act = {"arm": 0}
+        angle = 193.0  # SPIKE degrees of the arm motor's joint
+
+        def step(self, dt, refs):
+            self.refs = refs
+
+        def motor_angle(self, motor):
+            return self.angle, 0.0
+
+    world = World()
+    m = SimpleNamespace(
+        part_id="arm", measured=193.0, measured_speed=0.0, position=193.0, offset=0.0,
+        velocity=0.0, goal=193.0, mode="stop", command_done=True,
+    )
+    hub = SimpleNamespace(world=world)
+    mr._zero_motor(hub, m)
+    assert m.position == 0.0 and m.measured == 0.0 and m.offset == 193.0
+    assert hub.world.motor_angle("arm") == (0.0, 0.0)
+    hub.world.step(0.01, {"arm": (0.0, 0.0)})
+    assert world.refs["arm"] == (193.0, 0.0)  # the reference holds the arm where it was
+    assert hub.world.dynamic and hub.world._act == {"arm": 0}
+
+
+def test_zeroed_motor_world_shifts_only_the_angle_of_each_ref():
+    """The arm-start wrapper adds the motor's offset to the angle and passes on the rest of
+    the ref, such as the flag a braking motor's ref carries, and reads angles back
+    without the offset."""
+    from robotbench.studio import missionrun as mr
+
+    class Stub:
+        def step(self, dt, refs):
+            self.got = (dt, refs)
+
+        def motor_angle(self, motor):
+            return 50.0, 7.0
+
+    stub = Stub()
+    w = mr.ZeroedMotorWorld(stub, {"D": 30.0})
+    w.step(0.01, {"D": (10.0, 2.0), "A": (5.0, -3.0, True), "E": (1.0, 0.0, True)})
+    assert stub.got == (0.01, {"D": (40.0, 2.0), "A": (5.0, -3.0, True), "E": (1.0, 0.0, True)})
+    assert w.motor_angle("D") == (20.0, 7.0)
+    assert w.motor_angle("A") == (50.0, 7.0)
+
+
 def test_spread_counts_and_worst_run():
     from robotbench.studio import missionrun as mr
 
@@ -167,6 +231,28 @@ def test_spread_counts_and_worst_run():
 
 @pytest.mark.slow
 @pytest.mark.library
+def test_the_arm_starts_at_arm_start_when_the_program_starts(tmp_path, ldraw):
+    """M04 fork's lift arm turns from its file pose to the start position's arm_start before
+    the program starts, and motor D reads 0 there. 30 degrees up is inside the arm's travel
+    on the field, which the stop pin ends about 44 degrees above the file pose."""
+    pytest.importorskip("mujoco")
+    from robotbench.studio import missionrun as mr
+    from robotbench.studio import project
+
+    root = mr.new_bioglow_project(tmp_path)
+    assert "arm_start" in mr.find_position(root, "M04 fork")  # seeded from missions.yaml
+    project.save_position(root, {"name": "M04 fork", "arm_start": 30}, keep=True)
+    res = mr.run_one(root, "M04 fork", tmp_path / "runs", seed=1, seconds=0.2, samples_every=None)
+    arm = res["meta"]["arm"]
+    assert arm["port"] == "D" and abs(arm["at_file_pose"]) < 5.0
+    assert abs(arm["arm_per_motor"] - 28 / 36 * 12 / 20) < 0.01
+    assert arm["reached"] and abs(arm["at_start"] - 30.0) <= 3.0
+    trace = json.loads((tmp_path / "runs" / "m04-fork" / "trace.json").read_text(encoding="utf-8"))
+    first = trace["frames"][0]
+    assert first["t"] == 0.0
+    assert abs(first["ports"]["D"]["angle"]) < 2.0
+
+
 def test_spread_runs_move_the_start_within_the_limits(short_runs, tmp_path):
     """Two hand placement runs after the run itself: each from the start moved by at most
     5 mm and 2 degrees, drawn from the seed, saved in their own folders."""
