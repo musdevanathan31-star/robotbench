@@ -204,8 +204,13 @@ models:
     # it flat as the rock turns over, 112 degrees from the start, where it stays.
     moving: [p64782_2, beam_5_1, beam_5_2, beam_bent_4x6_1, beam_bent_4x6_2, beam_L_2x4_2]
     joints:
+      # The red lever is the four-bar's crank. Pushed away from the flag it stands the
+      # rock upright at about 97 degrees, where the lever, the platform and the 5L link
+      # reach their limit (book 03, step 47). From there a push on the top of the rock
+      # tips it over and the lever swings back to about 18. The range stops a push on the
+      # lever from forcing the loop past its limit.
       platform:
-        range: [0, 210]
+        range: [0, 105]
   m05:
     joints:
       # The root (p32524_1) hangs from the model's root body, so it doesn't collide with its
