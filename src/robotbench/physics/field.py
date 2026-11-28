@@ -364,8 +364,15 @@ def add_slides(asm, mech, slides: dict, model: str = ""):
     group holding ``part`` slides on the group holding ``on`` along ``axis`` (the model's
     LDraw frame), through the part's origin. A collar that slides up a trunk, or an insert
     between two rails, has no TDL connector that gives this, so the environment declares
-    it. The slide's range and friction go under ``joints`` like any other joint, in mm."""
-    from robotbench.solve.mechanism import Joint
+    it. The slide's range and friction go under ``joints`` like any other joint, in mm.
+
+    ``tilt`` lets the sliding part also turn about a fixed line on the part it slides on,
+    such as the edge of a beam it rests on: ``at`` is a point on the line and ``axis`` its
+    direction (LDU, the model's LDraw frame), and ``range`` the turn in degrees. MuJoCo
+    turns the part about the line first and then slides it along its own turned axis.
+    ``touch`` names parts on the slide's parent the part rests on or slides under, which
+    collide with it although MuJoCo skips contacts between a body and its parent."""
+    from robotbench.solve.mechanism import Joint, Tilt
 
     joints = list(mech.joints)
     for name, s in slides.items():
@@ -384,8 +391,28 @@ def add_slides(asm, mech, slides: dict, model: str = ""):
         axis = np.asarray(s.get("axis", [0, -1, 0]), float)
         axis = axis / np.linalg.norm(axis)
         point = np.asarray(asm.instances[part].matrix[:3, 3], float)
+        tilt = None
+        t = s.get("tilt")
+        if t:
+            touch = tuple(str(x) for x in t.get("touch") or ())
+            for pid in touch:
+                if (pid, "main") not in mech.group_of:
+                    raise ValueError(
+                        f"physics.yaml: slide '{name}' of '{model}' touches '{pid}', "
+                        "which isn't in the model."
+                    )
+            tax = np.asarray(t["axis"], float)
+            tilt = Tilt(np.asarray(t["at"], float), tax / np.linalg.norm(tax), touch)
         joints.append(
-            Joint("prismatic", (on, "main"), (part, "main"), point, axis, label=f"slide {name}")
+            Joint(
+                "prismatic",
+                (on, "main"),
+                (part, "main"),
+                point,
+                axis,
+                label=f"slide {name}",
+                tilt=tilt,
+            )
         )
     return dataclasses.replace(mech, joints=joints)
 
@@ -702,12 +729,24 @@ class FieldWorld(MujocoWorld):
                 moving += [str(p) for p in self.field.model_physics(mid).get("moving") or []]
                 slides.update(self.field.model_physics(mid).get("slides") or {})
             moving += [str(s["part"]) for s in slides.values()]
+            # A joint's "touch" (physics.yaml joints): its moving part against those parts.
+            touch: list[tuple[str, str]] = []
+            for mid in pl.ids:
+                entry = self.field.env.model(mid)
+                conf = self.field.model_physics(mid).get("joints") or {}
+                for jname, jc in conf.items():
+                    pid = entry.joints.get(jname) if entry is not None else None
+                    if not isinstance(jc, dict) or not jc.get("touch") or not pid:
+                        continue
+                    part = str(pid).strip().lstrip("-").strip()
+                    touch += [(part, str(t)) for t in jc["touch"]]
             key = (
                 k,
                 pl.name,
                 str(pl.file),
                 pl.mount,
                 tuple(moving),
+                tuple(touch),
                 repr(sorted((n, sorted(s.items())) for n, s in slides.items())),
                 tuple((n, tuple(ps)) for n, ps in loose.items()),
                 self._held_part(pl),
@@ -733,9 +772,15 @@ class FieldWorld(MujocoWorld):
                 shapes = assembly_shapes(asm)
                 for mid in pl.ids:
                     shapes.update(read_collision(self.field.model_physics(mid).get("collision")))
-                part = fieldcache.mechanism_xml(
-                    asm, mech, self.base, self._mount_xml(o, shapes), mkey
-                )
+                for pa, pb in touch:
+                    for pid in (pa, pb):
+                        if (pid, "main") not in mech.group_of:
+                            raise ValueError(
+                                f"physics.yaml: a joint of '{pl.name}' touches '{pid}', "
+                                "which isn't in the model."
+                            )
+                opts = dataclasses.replace(self._mount_xml(o, shapes), touch=tuple(touch))
+                part = fieldcache.mechanism_xml(asm, mech, self.base, opts, mkey)
                 o.names = part.names
                 o.outline = dict(part.names.get("outline") or {})
                 springs = {}
@@ -1050,6 +1095,15 @@ class FieldWorld(MujocoWorld):
                 mu = real.friction[_pair_material(gname in robot["tires"], other in self.WALLS)]
                 pairs.append(
                     f'<pair geom1="{gname}" geom2="{other}" condim="3" '
+                    f'friction="{mu} {mu} 0.005 0.0001 0.0001" '
+                    f'solref="{HARD_SOLREF}" solimp="{HARD_SOLIMP}"/>'
+                )
+        # A tilting slide against the parts of its parent it rests on or slides under.
+        mu = real.friction["plastic-plastic"]
+        for o in self._owners[1:]:
+            for a, b in o.names.get("touch", []):
+                pairs.append(
+                    f'<pair geom1="{a}" geom2="{b}" condim="3" '
                     f'friction="{mu} {mu} 0.005 0.0001 0.0001" '
                     f'solref="{HARD_SOLREF}" solimp="{HARD_SOLIMP}"/>'
                 )

@@ -99,8 +99,20 @@ def model_key(asm, path=None) -> str | None:
 
 def _key(key: str, mech, real, opts) -> str:
     h = hashlib.sha256()
+
     # Each joint's axis and point too: a slide declared in physics.yaml changes only those
-    # when its axis is edited, and the old model was served from the cache.
+    # when its axis is edited, and the old model was served from the cache. A slide's tilt
+    # likewise changes only the joint.
+    def tilt(j) -> tuple:
+        t = getattr(j, "tilt", None)
+        if t is None:
+            return ()
+        return (
+            tuple(np.round(np.asarray(t.point, float), 4)),
+            tuple(np.round(np.asarray(t.axis, float), 6)),
+            tuple(t.touch),
+        )
+
     joints = sorted(
         (
             j.a,
@@ -108,6 +120,7 @@ def _key(key: str, mech, real, opts) -> str:
             j.kind,
             tuple(np.round(np.asarray(j.axis, float), 6)),
             tuple(np.round(np.asarray(j.point, float), 4)),
+            tilt(j),
         )
         for j in mech.joints
     )

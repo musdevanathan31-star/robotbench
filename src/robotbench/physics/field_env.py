@@ -225,6 +225,7 @@ def read_physics(folder: Path) -> dict:
                 friction: 0.002          # N m (N for a slide)
                 spring: {stiffness: 0.01, rest: 0}    # N m per radian, rest in degrees
                 detent: {at: [0, 90], torque: 0.05, width: 10}
+                touch: [stop_beam]       # parts its moving part collides with, its parent too
             springs:                     # rubber bands as springs (SIM-10)
               band: {from: post.hole[1], to: arm.hole[5], stiffness: 50, rest_mm: 40}
             release: {part: lever_pin}   # a dock's release lever
