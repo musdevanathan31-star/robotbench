@@ -333,6 +333,7 @@ def path(
     return {
         "points": [[round(x, 1), round(y, 1)] for _t, x, y, _a in keep],
         "t": [round(t, 2) for t, *_ in keep],
+        "headings": [round((math.degrees(a) + geo.forward) % 360.0, 2) for *_, a in keep],
         "left": left,
         "right": right,
         "end": [[round(float(x), 1), round(float(y), 1)] for x, y in end],
