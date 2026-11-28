@@ -1637,12 +1637,14 @@ class LiveRun:
             current: dict = {}
 
             def _step(self, t):
-                self._cur = id(t)
+                # Interpreter._step keeps the thread itself in _cur, so the key for
+                # current goes in its own attribute.
+                self._cur_key = id(t)
                 super()._step(t)
 
             def _block(self, b, where):
                 if b.id:
-                    self.current[getattr(self, "_cur", 0)] = b.id
+                    self.current[getattr(self, "_cur_key", 0)] = b.id
                 yield from super()._block(b, where)
 
             def _block_print(self, text):
