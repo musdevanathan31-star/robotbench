@@ -91,8 +91,9 @@ def test_robot_pushes_a_mission_model_and_the_page_sees_it(sim):
     start = run.frames[0]
     at0 = w.start_xpos  # every body where the reset put it
     x, y, _ = w.pose_of(SPIDER)
-    # The habitat started at (1110, 787) and the robot pushed it east.
-    assert x > 1110 + 20, (x, y)
+    # The habitat started at (1110, 787) and the robot pushed it. Caught by a corner, it
+    # turns away and can end up south of its spot, so the test checks how far it went.
+    assert math.dist((x, y), (1110.1, 787.0)) > 20, (x, y)
     assert run.world.drawn["seed"] == 3
     # The first frame has the habitat where it's drawn, and the last one has it moved.
     k = _spider_index(sim)
@@ -126,7 +127,7 @@ def test_run_is_scored_from_the_field(sim):
 def test_field_resets_between_runs(sim):
     first = _run(sim, seed=5)
     moved = sim.world.pose_of(SPIDER)
-    assert moved[0] > 1130
+    assert math.dist(moved[:2], (1110.1, 787.0)) > 20
     second = _run(sim, seed=5, seconds=0.5)
     # The second run starts with the habitat back at its spot and the robot at the start.
     assert second.frames[0]["t"] == 0
