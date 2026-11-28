@@ -235,8 +235,9 @@ class FieldStateAdapter:
         robot = self.robot
         c, r, half, _ = self._box(robot, list(robot.outline), robot.mech.ground, d.xpos, d.xmat)
         out = [Box(c, half, r, "robot")]
+        xpos = self.world.model_xpos(d)  # loose bodies at their model's origin
         for body in self.touching_robot(d):
-            c, r, half, _ = self._box(body.owner, body.groups, body.frame, d.xpos, d.xmat)
+            c, r, half, _ = self._box(body.owner, body.groups, body.frame, xpos, d.xmat)
             out.append(Box(c, half, r, body.name))
         return out
 
@@ -289,8 +290,9 @@ class FieldStateAdapter:
             out.append(
                 Box(tuple(float(v) for v in center), tuple(float(v) for v in half), axes, iid)
             )
+        xpos = self.world.model_xpos(d)  # loose bodies at their model's origin
         for body in self.touching_robot(d):
-            c, r, half, _ = self._box(body.owner, body.groups, body.frame, d.xpos, d.xmat)
+            c, r, half, _ = self._box(body.owner, body.groups, body.frame, xpos, d.xmat)
             out.append(Box(c, half, r, body.name))
         return out
 
@@ -304,8 +306,9 @@ class FieldStateAdapter:
         d = w.data
         robot = self.robot
         outlines = [self._world_points(robot, list(robot.outline), d.xpos, d.xmat)[:, :2]]
+        xpos = w.model_xpos(d)  # loose bodies at their model's origin
         for body in self.touching_robot(d):
-            pts = self._world_points(body.owner, body.groups, d.xpos, d.xmat)
+            pts = self._world_points(body.owner, body.groups, xpos, d.xmat)
             if len(pts):
                 outlines.append(pts[:, :2])
         outlines = [outline(xy) for xy in outlines]
@@ -341,6 +344,7 @@ class FieldStateAdapter:
         start = self.__dict__.setdefault("_start_cache", {})
         start_key = id(w.start_xpos)
         relations: dict[str, dict] = {}
+        xpos = w.model_xpos(d)  # loose bodies at their model's origin
         for body in self.bodies:
             if body.owner.name in removed or body.name in removed:
                 continue
@@ -350,7 +354,7 @@ class FieldStateAdapter:
             if hit is not None and hit[0] == sig:
                 _, c, r, half, pts, xy, rel = hit
             else:
-                c, r, half, pts = self._box(body.owner, body.groups, body.frame, d.xpos, d.xmat)
+                c, r, half, pts = self._box(body.owner, body.groups, body.frame, xpos, d.xmat)
                 xy = outline(pts[:, :2]) if len(pts) else None
                 rel = {}
                 cache[body.name] = (sig, c, r, half, pts, xy, rel)

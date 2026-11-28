@@ -304,6 +304,9 @@ class LooseBody:
     # The point of the body as built (m) that a pose's (x, y) goes to: the middle of its
     # footprint, with its lowest z.
     center: np.ndarray
+    # Where its MuJoCo frame sits in its model's frame (m): its center of mass. Its
+    # ``data.xpos`` is there, and ``FieldWorld.model_xpos`` gives the model's origin.
+    frame: np.ndarray
 
 
 def _quat_z(deg: float) -> np.ndarray:
@@ -943,11 +946,15 @@ class FieldWorld(MujocoWorld):
                 lift = 0.0002 if o.mount == "loose" else 0.0
                 data.qpos[adr : adr + 3] = pos + [0, 0, lift]
                 data.qpos[adr + 3 : adr + 7] = quat
-            # A loose body split from the model starts where it sits on the model.
+            # A loose body split from the model starts where it sits on the model. Its frame
+            # is at its center of mass (``LooseBody.frame``), turned with the model.
             for d in o.names.get("detached", {}).values():
                 pos, quat = poses[o.name]
+                r = np.zeros(9)
+                mujoco.mju_quat2Mat(r, np.asarray(quat, float))
+                frame = np.asarray(d.get("frame", np.zeros(3)), float)
                 adr = model.jnt_qposadr[model.joint(d["joint"]).id]
-                data.qpos[adr : adr + 3] = pos
+                data.qpos[adr : adr + 3] = pos + r.reshape(3, 3) @ frame
                 data.qpos[adr + 3 : adr + 7] = quat
         return data
 
@@ -1127,7 +1134,12 @@ class FieldWorld(MujocoWorld):
                     int(m.jnt_dofadr[j]),
                     [m.geom(gn).id for g, gn in o.names["hull_geoms"] if g in mine],
                     np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]]),
+                    np.asarray(dd.get("frame", np.zeros(3)), float),
                 )
+        # Loose bodies whose frame isn't at their model's origin, for ``model_xpos``.
+        self._offset = {lb.body: lb.frame for lb in self._loose.values() if lb.frame.any()}
+        self._offset_ids = np.array(sorted(self._offset), int)
+        self._offset_vecs = np.array([self._offset[b] for b in self._offset_ids]).reshape(-1, 3)
         root = m.joint("root")
         self._root_q = m.jnt_qposadr[root.id]
         self._root_v = m.jnt_dofadr[root.id]
@@ -1329,7 +1341,7 @@ class FieldWorld(MujocoWorld):
         self._tracker.reset()
         self._peaks()
         # Where every body is after the referee setup, for "in its starting position".
-        self.start_xpos = self.data.xpos.copy()
+        self.start_xpos = self.model_xpos().copy()
         self.start_xmat = self.data.xmat.copy()
         return self.drawn_values()
 
@@ -1457,7 +1469,7 @@ class FieldWorld(MujocoWorld):
             d.qvel[da : da + len(qv)] = qv
         self._mech.load(holds)
         mujoco.mj_forward(m, d)
-        self.start_xpos = d.xpos.copy()
+        self.start_xpos = self.model_xpos(d).copy()
         self.start_xmat = d.xmat.copy()
         for b in range(m.nbody):
             kept = start.get(m.body(b).name)
@@ -1615,13 +1627,34 @@ class FieldWorld(MujocoWorld):
         return {"yaw_deg": yaw, "pitch_deg": pitch, "roll_deg": roll, "tilt_deg": tilt}
 
     def _body_pose(self, b: int) -> dict:
-        pos = self.data.xpos[b] * 1000
+        pos = self._origin(b) * 1000
         xm = self.data.xmat[b].reshape(3, 3)
         return {
             "pos_mm": [float(v) for v in pos],
             "heading_deg": math.degrees(math.atan2(xm[1, 0], xm[0, 0])),
             "quat": [float(v) for v in self.data.xquat[b]],
         }
+
+    def model_xpos(self, d=None) -> np.ndarray:
+        """``data.xpos`` with each loose body at its model's origin instead of at its
+        center of mass, where its MuJoCo frame sits (``LooseBody.frame``). Points of a
+        body in its model's frame, such as hull outlines and part matrices, go to the
+        field through this and ``data.xmat``."""
+        d = self.data if d is None else d
+        ids = self._offset_ids
+        if not len(ids):
+            return d.xpos
+        out = d.xpos.copy()
+        out[ids] -= np.einsum("nij,nj->ni", d.xmat[ids].reshape(-1, 3, 3), self._offset_vecs)
+        return out
+
+    def _origin(self, b: int, d=None) -> np.ndarray:
+        """``model_xpos`` of one body."""
+        d = self.data if d is None else d
+        off = self._offset.get(b)
+        if off is None:
+            return d.xpos[b]
+        return d.xpos[b] - d.xmat[b].reshape(3, 3) @ off
 
     def pose_of(self, name: str = "robot") -> tuple[float, float, float]:
         """Where the robot, a model or a loose body is now, as (x mm, y mm, heading deg) in
@@ -1635,7 +1668,7 @@ class FieldWorld(MujocoWorld):
             o = next(o for o in self._owners if o.name == name)
             b, center = o.root, o.center
         xm = self.data.xmat[b].reshape(3, 3)
-        c = (self.data.xpos[b] + xm @ center) * 1000
+        c = (self._origin(b) + xm @ center) * 1000
         return float(c[0]), float(c[1]), math.degrees(math.atan2(xm[1, 0], xm[0, 0]))
 
     def robot_center(self) -> np.ndarray:
@@ -1684,7 +1717,7 @@ class FieldWorld(MujocoWorld):
         d = self.data
         cur = np.zeros((len(ids), 4, 4))
         cur[:, :3, :3] = d.xmat[ids].reshape(-1, 3, 3)
-        cur[:, :3, 3] = d.xpos[ids]
+        cur[:, :3, 3] = self.model_xpos(d)[ids]
         cur[:, 3, 3] = 1.0
         c, ci, _ = self._pose_frame()
         return ci @ cur @ c
@@ -1693,7 +1726,7 @@ class FieldWorld(MujocoWorld):
         pts = []
         for g, h in o.outline.items():
             b = o.bodies[g]
-            pts.append(h @ self.data.xmat[b].reshape(3, 3).T + self.data.xpos[b])
+            pts.append(h @ self.data.xmat[b].reshape(3, 3).T + self._origin(b))
         return np.vstack(pts)[:, :2] * 1000
 
     def state(self) -> dict:
@@ -1775,7 +1808,7 @@ class FieldWorld(MujocoWorld):
         items = [(o.name, o.root, o.kind) for o in self._owners[1:]]
         items += [(lb.name, lb.body, "piece") for lb in self._loose.values()]
         for name, b, kind in items:
-            moved = float(np.linalg.norm(d.xpos[b] - self.start_xpos[b])) * 1000
+            moved = float(np.linalg.norm(self._origin(b, d) - self.start_xpos[b])) * 1000
             r = self.start_xmat[b].reshape(3, 3).T @ d.xmat[b].reshape(3, 3)
             turned = math.degrees(math.acos(max(-1.0, min(1.0, (np.trace(r) - 1) / 2))))
             out[name] = {"kind": kind, "moved_mm": moved, "turned_deg": turned}
@@ -1928,7 +1961,7 @@ class FieldWorld(MujocoWorld):
             mujoco.mj_forward(m, self.data)
         if start:
             for b in o.bodies.values():
-                self.start_xpos[b] = self.data.xpos[b]
+                self.start_xpos[b] = self._origin(b)
                 self.start_xmat[b] = self.data.xmat[b]
 
     def _carry(self, o: Owner):
@@ -1973,7 +2006,8 @@ class FieldWorld(MujocoWorld):
         # The height the body has on its model where the environment puts the model.
         z = (self._root_pose(o, o.at)[0] + lb.center)[2]
         r = _rot_z(pose[2])
-        pos = np.array([pose[0] / 1000, pose[1] / 1000, z]) - r @ lb.center
+        # qpos is where the body's frame goes, at its center of mass (``LooseBody.frame``).
+        pos = np.array([pose[0] / 1000, pose[1] / 1000, z]) - r @ (lb.center - lb.frame)
         d = self.data
         d.qpos[lb.qadr : lb.qadr + 3] = pos
         d.qpos[lb.qadr + 3 : lb.qadr + 7] = _quat_z(pose[2])
@@ -1984,7 +2018,7 @@ class FieldWorld(MujocoWorld):
             self._mech.anchor(grip)
         mujoco.mj_forward(self.model, self.data)
         if start:
-            self.start_xpos[lb.body] = self.data.xpos[lb.body]
+            self.start_xpos[lb.body] = self._origin(lb.body)
             self.start_xmat[lb.body] = self.data.xmat[lb.body]
 
     def remove_body(self, name: str) -> None:
@@ -2168,7 +2202,7 @@ class FieldWorld(MujocoWorld):
                 b = o.bodies[g]
                 cur = np.eye(4)
                 cur[:3, :3] = self.data.xmat[b].reshape(3, 3)
-                cur[:3, 3] = self.data.xpos[b]
+                cur[:3, 3] = self._origin(b)
                 out[f"{o.name}/{iid}"] = ci @ cur @ c @ inst.matrix
         return out
 
