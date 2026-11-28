@@ -237,19 +237,23 @@ models:
     # 06, steps 87 to 90), and the trap turns on a free tan pin at its end. Pulled by its
     # red handles, the 15L drags the trap's pivot along and the trap tips over onto the far
     # side (step 91). The bent arms hang from the trap's 5L liftarms on free pins (steps 82
-    # to 85). The real 15L also tilts, handle down, as it slides (setup photo, step 91),
-    # which a slide alone can't do, so a pull on the handles doesn't flip the trap yet.
+    # to 85). The 15L rests on beam_5_1 under beam_3_2 and leans handle-down (step 91
+    # picture, setup photo), so it also tilts about beam_5_1's handle-side top edge and
+    # touches both. Pulled, the trap's feet catch on the base's L-shaped liftarms, which
+    # turn it up; let go, it falls north. The feet then hold the 15L at about 4 mm, so a
+    # pull that doesn't let go reaches the Dual Lock; the real 15L slides further.
     slides:
-      lever: {part: beam_15_1, on: beam_3_2, axis: [-0.7071, 0, -0.7071]}
+      lever: {part: beam_15_1, on: beam_3_2, axis: [-0.7071, 0, -0.7071],
+              tilt: {at: [101.3, -192, -45.6], axis: [0.7071, 0, -0.7071], range: [-5, 40],
+                     touch: [beam_3_2, beam_5_1]}}
     moving: [beam_bent_3x7_1, beam_bent_3x7_2]
     joints:
       # mm toward the handles from the built pose. Pushed in, the stop pin and its 1L
-      # collar (step 90) meet the web base 4.7 mm on; pulled out, the trap's 5L feet meet
-      # the base's L-shaped liftarm legs at 3.4 mm. MuJoCo doesn't collide the 15L with the
-      # root it slides on, so the range stands in for both stops. Friction stands for the
-      # 15L's fit under the base and keeps it put untouched.
+      # collar (step 90) meet the web base 4.7 mm on, which the range stands in for. Pulled
+      # out, the trap's feet stop it by contact. Friction stands for the 15L's fit under the
+      # base and keeps it put untouched.
       lever:
-        range: [-4.7, 3.4]
+        range: [-4.7, 30]
         friction: 0.3
       # The trap turns on the tan pin at the 15L's end and rests on the web base by
       # contact at its start pose (book 06, step 91: rotated "up and to the right as far

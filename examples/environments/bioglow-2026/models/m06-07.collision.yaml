@@ -12,3 +12,10 @@ parts:
   p2477_2: split
   p2477_3: split
   p2477_4: split
+  # The M07 trap's two 5L liftarms stand between the web base's upright L-shaped
+  # liftarms, which are 24 mm apart (book 06, steps 73 to 75). With LDraw's 8 mm
+  # thickness they touched both sides, and pulling the handle squeezed the trap against
+  # the 15L on their shared pin, so friction locked the slide and the turn. Boxes of a
+  # real liftarm's 7.2 mm leave the play the real model has.
+  beam_5_2: {capsule: [hole[1], hole[5]], radius_mm: 3.6}
+  beam_5_3: {capsule: [hole[1], hole[5]], radius_mm: 3.6}

@@ -401,19 +401,36 @@ def test_m13_insert_slides_down_and_raises_the_trees(bioglow):
 
 @pytest.mark.slow
 @pytest.mark.library
-def test_m07_trap_rests_on_its_base_and_flips_north(bioglow):
-    """The web trap's 15L slides under the web base (book 06, steps 87 to 90) and the trap
-    starts rotated up toward the handles as far as it goes, resting on the base (step
-    91). Untouched, neither moves. Tipped past upright, the trap falls north onto the far
-    side and the mycelium is completely extended."""
+def test_m07_trap_rests_on_its_base_and_a_pull_flips_it_north(bioglow):
+    """The web trap's 15L slides under the web base (book 06, steps 87 to 90), and the
+    trap starts rotated up toward the handles as far as it goes, resting on the base
+    (step 91). The 15L rests on beam_5_1 and leans handle-down, as in the step 91
+    picture. Untouched, nothing moves. Pulling the handles 3 N drags the trap's pivot
+    along until its feet catch on the base's L-shaped liftarms, which turn the trap up;
+    let go, it falls north onto the far side and the mycelium is completely extended."""
+    import numpy as np
+
     w = bioglow
+    m = w.model
     w.reset(0)
     w.step(2.0, {})
     st = w.field_state()
-    assert abs(st.joints["m07.lever"]) < 1
-    assert abs(st.joints["m07.mycelium"]) < 2
+    assert abs(st.joints["m07.lever"]) < 2
+    assert st.joints["m07.lever.tilt"] > 0
+    assert -10 < st.joints["m07.mycelium"] < 2
     assert _missions(w)["M07"] == 0
-    _push(w, "m07.mycelium", 0.03, seconds=1.0)
+    o = next(o for o in w._owners if ("beam_15_1", "main") in o.mech.group_of)
+    lever = o.bodies[o.mech.group_of[("beam_15_1", "main")]]
+    _qadr, dadr, _q0, scale, _mid = w._mech.joints["m07.lever"]
+    jid = next(j for j in range(m.njnt) if m.jnt_dofadr[j] == dadr)
+    for _ in range(300):
+        d = w.data
+        pull = d.xmat[lever].reshape(3, 3) @ (m.jnt_axis[jid] * (1 if scale > 0 else -1))
+        d.xfrc_applied[:] = 0
+        d.xfrc_applied[lever, :3] = 3.0 * pull / np.linalg.norm(pull)
+        w.step(0.005, {})
+    assert w.field_state().joints["m07.mycelium"] > 30
+    w.data.xfrc_applied[:] = 0
     w.step(2.0, {})
     assert w.field_state().joints["m07.mycelium"] > 120
     assert _missions(w)["M07"] == 20
