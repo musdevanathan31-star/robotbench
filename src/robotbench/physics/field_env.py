@@ -133,9 +133,12 @@ class FieldEnvironment:
         grip's ``force_n`` and ``torque_nm`` (empty for the defaults), or None for a body
         that isn't gripped. A grip's ``out``, a direction in the model's LDraw frame, makes
         it let go only when pulled that way past ``force_n``, as a ring slid onto a bar
-        comes off only toward the bar's free end. ``pivot`` is "<part>.<connector>" of a part
-        of the same model outside the body, which the body hangs from on a ball joint at the
-        connector's center, or None."""
+        comes off only toward the bar's free end. A grip's ``on`` names the part whose body
+        it holds the loose body to, instead of the body it rests on. ``pivot`` is
+        "<part>.<connector>" of a part of the same model outside the body, which the body
+        hangs from on a ball joint at the connector's center, or {"at": that, "axis": "hole"
+        or [x, y, z]} for a hinge about the connector's axis or a direction in the model's
+        LDraw frame, or None."""
         out = {}
         for item in self.physics.get("loose_bodies") or []:
             conf = dict(item) if isinstance(item, dict) else {"body": item}
@@ -155,11 +158,20 @@ class FieldEnvironment:
                     "with force_n and torque_nm."
                 )
             pivot = conf.get("pivot")
-            if pivot is not None and (not isinstance(pivot, str) or "." not in pivot):
+            at = pivot.get("at") if isinstance(pivot, dict) else pivot
+            if pivot is not None and (not isinstance(at, str) or "." not in at):
                 raise ValueError(
                     f"physics.yaml: the pivot of loose body '{full}' should name a part's "
                     "connector as '<part>.<connector>', such as beam_5_5.hole[1]."
                 )
+            if isinstance(pivot, dict):
+                axis = pivot.get("axis")
+                if axis is not None and axis != "hole" and len(list(axis)) != 3:
+                    raise ValueError(
+                        f"physics.yaml: the pivot axis of loose body '{full}' should be hole "
+                        "or a direction [x, y, z] in the model's LDraw frame."
+                    )
+                pivot = {"at": at, "axis": axis}
             out[full] = {"grip": grip, "pivot": pivot}
         return out
 

@@ -70,7 +70,9 @@ rests on the model and touches it from the start, and a grip holds it where it s
 a push passes the grip's limit (``physics.fieldmodels``). An entry's ``pivot``, such as
 ``{body: tree.vine, pivot: beam_5_5.hole[1]}``, hangs the body from a part of its model
 outside it on a ball joint at that connector's center. The body turns about that point
-every way and doesn't come off it, so once its grip lets go, it swings. ``remove_body``
+every way and doesn't come off it, so once its grip lets go, it swings. ``{at:
+beam_5_5.hole[1], axis: hole}`` makes it a hinge about the connector's axis instead, and
+a pivot on a part that turns rides on that part. ``remove_body``
 takes the pivot off with the body, and ``reset`` puts it back. ``loose_bodies`` lists
 them by their environment names, which FieldStates, events, ``pose_of``, ``move_body`` and
 ``remove_body`` use.
@@ -311,8 +313,9 @@ class LooseBody:
     # Where its MuJoCo frame sits in its model's frame (m): its center of mass. Its
     # ``data.xpos`` is there, and ``FieldWorld.model_xpos`` gives the model's origin.
     frame: np.ndarray
-    # The connect equality of its pivot (physics.yaml's ``pivot``), or None.
-    pivot: int | None = None
+    # The connect equalities of its pivot (physics.yaml's ``pivot``): one for a ball joint,
+    # two along the axis for a hinge, none without a pivot.
+    pivot: list[int] = field(default_factory=list)
 
 
 def _quat_z(deg: float) -> np.ndarray:
@@ -1027,11 +1030,16 @@ class FieldWorld(MujocoWorld):
         return data
 
     @staticmethod
-    def _pivot_anchor(o: Owner, name: str, dd: dict, ref: str) -> tuple[str, np.ndarray]:
-        """The body a loose body's pivot joins it to, and the pivot's point (m) in the loose
-        body's frame: the center of connector ``ref`` ("<part>.<connector>")."""
-        from robotbench.physics.world import _mj
+    def _pivot_anchor(o: Owner, name: str, dd: dict, pivot) -> tuple[str, list[np.ndarray]]:
+        """The body a loose body's pivot joins it to, and the pivot's points (m) in the loose
+        body's frame: the center of the connector ``pivot`` names ("<part>.<connector>"),
+        or for a hinge ({"at": ..., "axis": ...}) two points 10 LDU either side of it along
+        the axis. The body the connector's part belongs to is the one the pivot rides on,
+        so a pivot on a part that turns turns with it."""
+        from robotbench.physics.world import LDU, TO_MJ, _mj
 
+        ref = pivot["at"] if isinstance(pivot, dict) else pivot
+        axis = pivot.get("axis") if isinstance(pivot, dict) else None
         iid, _, cname = ref.partition(".")
         inst = o.asm.instances.get(iid)
         if inst is None:
@@ -1053,7 +1061,11 @@ class FieldWorld(MujocoWorld):
             )
         point = _mj((inst.matrix @ np.r_[c.center, 1.0])[:3])
         frame = np.asarray(dd.get("frame", np.zeros(3)), float)
-        return o.names["bodies"][g], point - frame
+        if axis is None:
+            return o.names["bodies"][g], [point - frame]
+        u = inst.matrix[:3, :3] @ c.axis if axis == "hole" else np.asarray(axis, float)
+        u = TO_MJ @ (u / np.linalg.norm(u))
+        return o.names["bodies"][g], [point - frame - u * 10 * LDU, point - frame + u * 10 * LDU]
 
     def _build_xml(self, parts: list, exclude: list[tuple[str, str]]) -> str:
         sleep = '<flag sleep="enable"/>' if self.sleep else ""
@@ -1075,9 +1087,19 @@ class FieldWorld(MujocoWorld):
             for o in self._owners[1:]
             if o.mount in HELD_MOUNTS
         ]
-        # A loose body's grip on the body it rests on (``physics.fieldmodels``).
+        # A loose body's grip on the body it rests on (``physics.fieldmodels``), or on the
+        # body of the part its grip's ``on`` names.
         for o in self._owners[1:]:
             for name, dd in o.names.get("detached", {}).items():
+                on = ((self.field.loose_settings().get(name) or {}).get("grip") or {}).get("on")
+                if on:
+                    g = o.mech.group_of.get((str(on), "main"))
+                    if g is None or g in dd["groups"]:
+                        raise ValueError(
+                            f"physics.yaml: the grip of loose body '{name}' holds on to "
+                            f"'{on}', which isn't a part of {o.name}'s model outside the body."
+                        )
+                    dd["rests_on_body"] = o.names["bodies"][g]
                 if self._gripped(name):
                     holds.append(
                         f'<weld name="{o.prefix}grip{dd["groups"][0]}" body1="{dd["body"]}" '
@@ -1085,12 +1107,13 @@ class FieldWorld(MujocoWorld):
                     )
                 pivot = (self.field.loose_settings().get(name) or {}).get("pivot")
                 if pivot:
-                    body2, a = self._pivot_anchor(o, name, dd, pivot)
-                    holds.append(
-                        f'<connect name="{o.prefix}pivot{dd["groups"][0]}" '
-                        f'body1="{dd["body"]}" body2="{body2}" '
-                        f'anchor="{a[0]:.6f} {a[1]:.6f} {a[2]:.6f}" {WELD}/>'
-                    )
+                    body2, points = self._pivot_anchor(o, name, dd, pivot)
+                    for k, a in enumerate(points):
+                        holds.append(
+                            f'<connect name="{o.prefix}pivot{dd["groups"][0]}_{k}" '
+                            f'body1="{dd["body"]}" body2="{body2}" '
+                            f'anchor="{a[0]:.6f} {a[1]:.6f} {a[2]:.6f}" {WELD}/>'
+                        )
         for tag, items in (
             ("equality", [e for p in parts for e in p.equalities] + holds),
             ("tendon", [e for p in parts for e in p.tendons]),
@@ -1250,9 +1273,13 @@ class FieldWorld(MujocoWorld):
                     np.array([(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, lo[2]]),
                     np.asarray(dd.get("frame", np.zeros(3)), float),
                 )
-                pivot = f"{o.prefix}pivot{groups[0]}"
-                if any(m.equality(i).name == pivot for i in range(m.neq)):
-                    self._loose[name].pivot = m.equality(pivot).id
+                pivot = f"{o.prefix}pivot{groups[0]}_"
+                self._loose[name].pivot = [
+                    i
+                    for i in range(m.neq)
+                    if (m.equality(i).name or "").startswith(pivot)
+                    and m.equality(i).name[len(pivot) :].isdigit()
+                ]
         # Loose bodies whose frame isn't at their model's origin, for ``model_xpos``.
         self._offset = {lb.body: lb.frame for lb in self._loose.values() if lb.frame.any()}
         self._offset_ids = np.array(sorted(self._offset), int)
@@ -2175,8 +2202,8 @@ class FieldWorld(MujocoWorld):
             if grip is not None:
                 self.data.eq_active[grip.eq] = 0
                 grip.active = False
-            if lb.pivot is not None:
-                self.data.eq_active[lb.pivot] = 0
+            for e in lb.pivot:
+                self.data.eq_active[e] = 0
             park = self.data.qpos[lb.qadr : lb.qadr + 7].copy()
             park[2] = -1.0
             self._removed[name] = park
