@@ -207,6 +207,37 @@ def test_move_remove_and_carry_the_cap(perch):
     assert w.removed_bodies() == []
 
 
+@pytest.mark.library
+def test_a_spinning_cap_dropped_on_the_mat_doesnt_bounce_up(perch):
+    """A loose body's frame sits at its center of mass, so its free joint turns it about
+    that point. Dropped 200 mm onto the mat spinning at 17 rad/s, the cap bounces under
+    20 mm. With its frame at the perch's origin, a spin like this threw a 1.4 g seed back
+    up off the mat."""
+    w = perch
+    w.reset(0)
+    cap = w._loose["perch.cap"]
+    d = w.data
+    assert np.allclose(d.xpos[cap.body], d.xipos[cap.body], atol=1e-9)
+    assert np.allclose(w.model.body_ipos[cap.body], 0.0)
+    grip = next(h for h in w._mech.holds if h.name == "perch.cap")
+    d.eq_active[grip.eq] = 0
+    grip.active = False
+    x, y, h = w.pose_of("perch.cap")
+    w.move_body("perch.cap", (x, y - 120, h))
+    d = w.data
+    d.qpos[cap.qadr + 2] += 0.2
+    d.qvel[cap.dadr : cap.dadr + 6] = [0.5, -0.3, -1.9, 10.0, 12.0, 5.0]
+    low = high = None
+    for _ in range(150):
+        w.step(0.01, {})
+        z = float(w.data.xipos[cap.body][2])
+        if low is None or z < low:
+            low, high = z, z
+        high = max(high, z)
+    assert high - low < 0.02
+    assert "mat" in w.field_state().touching_any("perch.cap")
+
+
 # --- BIOGLOW ----------------------------------------------------------------------------------
 
 

@@ -494,7 +494,9 @@ class BuildOptions:
     #     root instead of under it, starting at the root's pose. Joints between its groups
     #     and the rest are left out, and its hulls are cut where they overlap the rest's
     #     hulls (``collision.separate``), so it can rest on the mechanism and slide off.
-    #     ``names["detached"]`` gives each one's body, free joint and groups.
+    #     ``names["detached"]`` gives each one's body, free joint and groups, and where its
+    #     frame sits: at its center of mass, so ``data.xpos`` of a detached body is there,
+    #     not at the model's origin.
     # detach_hull: contact settings of the detached bodies' hulls; None uses ``hull``.
     # detach_overlap: name -> how far (m) a detached body's cut hulls still overlap the
     #     rest, so they touch from the start; ``collision.REST_OVERLAP_M`` when not given.
@@ -784,11 +786,22 @@ def mechanism_xml(
         frame = ' pos="0 0 0"'
         if (g == mech.ground or top) and (opts.root_pos or opts.root_quat):
             frame = f' pos="{opts.root_pos or "0 0 0"}" quat="{opts.root_quat or "1 0 0 0"}"'
-        lines.append(f'{pad}<body name="{p}b{g}"{frame}>')
+        if top:
+            # A free joint turns its body about the body's frame. A loose body's frame at its
+            # model's origin sat up to 0.2 m from its center of mass, and the integration
+            # error that made threw a 1.4 g seed off the mat at 100 m/s. The frame goes to
+            # the center of mass, turned as the model is, and the inner frame puts the
+            # geoms back where they were. ``names["detached"]`` keeps the offset.
+            c = f"{com[0]:.6f} {com[1]:.6f} {com[2]:.6f}"
+            lines.append(f"{pad}<frame{frame}>")
+            lines.append(f'{pad}<body name="{p}b{g}" pos="{c}">')
+            lines.append(f'{pad}  <freejoint name="{p}loose{g}"/>')
+            lines.append(f'{pad}  <frame pos="{-com[0]:.6f} {-com[1]:.6f} {-com[2]:.6f}">')
+            frames[g] = np.round(np.asarray(com, float), 6)
+        else:
+            lines.append(f'{pad}<body name="{p}b{g}"{frame}>')
         if g == mech.ground and opts.free:
             lines.append(f'{pad}  <freejoint name="{p}root"/>')
-        if top:
-            lines.append(f'{pad}  <freejoint name="{p}loose{g}"/>')
         hull_cls = opts.hull
         if top and opts.detach_hull is not None:
             hull_cls = opts.detach_hull
@@ -853,8 +866,13 @@ def mechanism_xml(
                     names["hull_points"][gi] = np.vstack(every)
         for c in b.children:
             emit(c, depth + 1)
+        if top:
+            lines.append(f"{pad}  </frame>")
         lines.append(f"{pad}</body>")
+        if top:
+            lines.append(f"{pad}</frame>")
 
+    frames: dict[int, np.ndarray] = {}
     emit(mech.ground, 2)
     for (name, gs), rest in zip(detached.items(), rests, strict=True):
         emit(gs[0], 2)
@@ -867,6 +885,8 @@ def mechanism_xml(
             # the root when it overlapped none, and that group's MuJoCo body.
             "rests_on": on,
             "rests_on_body": f"{p}b{host[on]}",
+            # Where the body's frame sits in its model's frame (m): its center of mass.
+            "frame": frames[gs[0]],
         }
     eqs, tendons = [], []
     for j in loops:
