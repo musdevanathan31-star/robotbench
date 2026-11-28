@@ -131,7 +131,9 @@ class FieldEnvironment:
     def loose_settings(self) -> dict[str, dict]:
         """physics.yaml's ``loose_bodies`` as "<model>.<body>" -> settings. ``grip`` is the
         grip's ``force_n`` and ``torque_nm`` (empty for the defaults), or None for a body
-        that isn't gripped."""
+        that isn't gripped. A grip's ``out``, a direction in the model's LDraw frame, makes
+        it let go only when pulled that way past ``force_n``, as a ring slid onto a bar
+        comes off only toward the bar's free end."""
         out = {}
         for item in self.physics.get("loose_bodies") or []:
             conf = dict(item) if isinstance(item, dict) else {"body": item}
@@ -237,6 +239,7 @@ def read_physics(folder: Path) -> dict:
         loose_bodies:                    # bodies of held models that come away on their own
           - m02.seed-1                   # "<model id>.<body name>" from environment.yaml
           - {body: m02.seed-2, grip: {force_n: 1.0, torque_nm: 0.02}}
+          - {body: m02.seed-3, grip: {force_n: 1.0, out: [0, -0.51, -0.86]}}   # LDraw
           - {body: m04.leaf-1, grip: none}
 
     A loose body is a body of a model held by Dual Lock, a dock, tape or a fixed mount

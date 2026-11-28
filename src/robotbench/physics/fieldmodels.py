@@ -255,6 +255,9 @@ class ModelMechanics:
                         on=m.body(dd["rests_on_body"]).id,
                     )
                 )
+                if grip.get("out") is not None:
+                    v = np.asarray(grip["out"], float)
+                    self.holds[-1].out = TO_MJ @ (v / np.linalg.norm(v))
             for mid in pl.ids:
                 e = fe.env.model(mid)
                 if e is None:
@@ -312,6 +315,14 @@ class ModelMechanics:
         self._limit_t = np.array([h.torque_nm for h in self.holds], float)
         self._limit_tilt = np.array([h.tilt_nm for h in self.holds], float)
         self._grip = np.array([h.grip for h in self.holds], bool)
+        # A grip with ``out`` lets go only along that direction, in the frame of the body it
+        # rests on: a ring slid onto a bar comes off only toward the bar's free end.
+        self._one_way = np.array([getattr(h, "out", None) is not None for h in self.holds], bool)
+        self._out = np.array(
+            [h.out if getattr(h, "out", None) is not None else np.zeros(3) for h in self.holds],
+            float,
+        ).reshape(-1, 3)
+        self._ons = np.array([h.on if h.on is not None else 0 for h in self.holds], int)
         self._dt = float(m.opt.timestep)
         self._alpha = self._dt / (HOLD_TAU_S + self._dt)
 
@@ -532,6 +543,13 @@ class ModelMechanics:
         grip = self._grip[k]
         whole = np.sqrt((trans * trans).sum(1))
         f_now[k] = np.where(grip, whole, np.maximum(shear, pull))
+        one = self._one_way[k]
+        if one.any():
+            # The weld pushes back against a pull, so a pull out along ``out`` reads as a
+            # force against it.
+            r = d.xmat[self._ons[k[one]]].reshape(-1, 3, 3)
+            out = np.einsum("nij,nj->ni", r, self._out[k[one]])
+            f_now[k[one]] = np.maximum(0.0, -(trans[one] * out).sum(1))
         # Twist is torque about the vertical, tilt about a horizontal axis. A grip keeps one
         # torque limit for both.
         twist = np.abs(rot[:, 2])
