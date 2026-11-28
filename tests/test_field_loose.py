@@ -62,6 +62,10 @@ def test_loose_settings_read_names_and_grips(tmp_path):
         "m04.katydid",
         "m01.crew",
         "m11.door-tools",
+        "m13.leaves-1",
+        "m13.leaves-2",
+        "m13.leaves-3",
+        "m13.leaves-4",
         "m03.rock-top",
         "tree.seed",
         "tree.platform-gear",
@@ -283,6 +287,10 @@ def test_bioglow_loose_bodies_touch_their_model_at_reset(bioglow):
         "m11.door-tools",
         "m11.seed",
         "m12.support-tie",
+        "m13.leaves-1",
+        "m13.leaves-2",
+        "m13.leaves-3",
+        "m13.leaves-4",
     ]
     st = w.field_state()
     for name in names:

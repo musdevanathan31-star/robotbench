@@ -295,14 +295,14 @@ def test_m15_skylight_slides_in(bioglow):
 def test_m13_insert_slides_down_and_raises_the_trees(bioglow):
     """Pushing a handle lowers the insert between its guides (book 11, steps 34 to 36),
     and the young trees, leaning on the rectangle's end frames, stand up. A full push
-    raises beam_7_5 past 25 degrees, and half a push doesn't. beam_7_7 is left out: its
-    contacts are still being fixed in the simulator."""
+    raises beam_7_5 past 25 degrees, and half a push doesn't. The left pair is built
+    mirrored, so its pins turn the other way, and the angles are compared by size."""
     import math
 
     w = bioglow
     o = next(o for o in w._owners if o.name == "m13")
     m = w.model
-    trees = ["beam_7_5", "beam_7_6", "beam_7_8"]
+    trees = ["beam_7_5", "beam_7_6", "beam_7_7", "beam_7_8"]
     adr = {t: int(m.jnt_qposadr[m.joint(o.names["joints"][o.mech.group_of[(t, "main")]]).id])
            for t in trees}
 
@@ -329,7 +329,7 @@ def test_m13_insert_slides_down_and_raises_the_trees(bioglow):
     w.reset(0)
     push_to(16)
     assert w.field_state().joints["m13.insert"] > 15
-    assert all(a > 20 for a in angles().values())
+    assert all(abs(a) > 20 for a in angles().values())
     assert w.field_state().joints["m13.young-trees"] > 25
 
 
@@ -540,3 +540,40 @@ def test_m10_spider_web_hangs_on_its_pin(bioglow):
     st = w.field_state()
     assert st.bodies["m10-spider.habitat"].kind != "piece"
     assert _missions(w)["M10"] == 20
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m13_four_young_trees_rest_alike_and_rise_together(bioglow):
+    """The M13 model is built 180-degree symmetric (book 11, steps 22 and 28 to 31): the
+    four young trees turn on free pins and rest on the end frames at the same angle, and
+    pushing the insert down raises all four. The leaf plates on each tree's cloud plate
+    turn with it."""
+    import numpy as np
+
+    w = bioglow
+    o = next(o for o in w._owners if o.name == "m13")
+    m = w.model
+    for n in range(1, 5):
+        rests = m.body(o.names["detached"][f"m13.leaves-{n}"]["rests_on_body"]).id
+        parts = [p for g, b in o.bodies.items() if b == rests for p, _ in o.mech.bodies[g]]
+        assert any(p.startswith("p35470") for p in parts)
+    trees = ("beam_7_5", "beam_7_6", "beam_7_7", "beam_7_8")
+
+    def elevation():
+        poses = w.part_poses()
+        out = []
+        for t in trees:
+            z = poses[f"m13/{t}"][:3, 2]
+            out.append(np.degrees(np.arcsin(abs(z[1]) / np.linalg.norm(z))))
+        return np.array(out)
+
+    w.reset(0)
+    w.step(2.0, {})
+    rest = elevation()
+    assert np.ptp(rest) < 2
+    assert 15 < rest.mean() < 30
+    _push(w, "m13.insert", 1.0, seconds=1.0)
+    raised = elevation()
+    assert (raised > rest + 25).all()
+    assert w.field_state().joints["m13.young-trees"] > 25

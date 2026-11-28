@@ -26,6 +26,14 @@ loose_bodies:
   # root cover (book 09, steps 6.3 and 7.1). The import places them with no connection,
   # so a firm grip holds them to the door and they swing open with it.
   - {body: m11.door-tools, grip: {force_n: 200.0, torque_nm: 5.0}}
+  # The leaf plates on the M13 young trees' cloud plates (book 11, steps 32.2 and 33.2)
+  # are placed by the import with no connection, so FieldWorld welded them to the
+  # rectangle under the trees, and they stayed there when a tree turned. A firm grip
+  # holds each tree's pair to its cloud plate, so they turn with the tree.
+  - {body: m13.leaves-1, grip: {force_n: 200.0, torque_nm: 5.0}}
+  - {body: m13.leaves-2, grip: {force_n: 200.0, torque_nm: 5.0}}
+  - {body: m13.leaves-3, grip: {force_n: 200.0, torque_nm: 5.0}}
+  - {body: m13.leaves-4, grip: {force_n: 200.0, torque_nm: 5.0}}
   # The frog, the dish on its stand, the plants and the flower sit on studs on top of
   # the M03 rock (book 03, steps 40 to 45). The import places them with no connection,
   # so a firm grip holds them to the rock and they turn over with it.
