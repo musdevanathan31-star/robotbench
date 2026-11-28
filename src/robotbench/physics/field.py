@@ -1462,6 +1462,29 @@ class FieldWorld(MujocoWorld):
 
         return {**copy.deepcopy(self._drawn), "sleep": self.sleep}
 
+    def settle_field(self, seconds: float, still: float = 1e-3) -> float:
+        """Step the world with the motors off for at most ``seconds`` until every joint of
+        the field's models, pieces and equipment moves slower than ``still`` (m/s or rad/s),
+        and return the seconds it took. A match uses it for the change between launches,
+        so a piece the robot pushed just before it got home comes to rest, as it does on
+        a real table while the team changes attachments."""
+        m = self.model
+        prefixes = tuple(o.prefix for o in self._owners[1:])
+        dofs = []
+        for j in range(m.njnt):
+            if prefixes and m.joint(j).name.startswith(prefixes):
+                nv = {0: 6, 1: 3, 2: 1, 3: 1}[int(m.jnt_type[j])]
+                dofs += range(int(m.jnt_dofadr[j]), int(m.jnt_dofadr[j]) + nv)
+        dofs = np.asarray(dofs, int)
+        t = 0.0
+        while t < seconds - 1e-9:
+            if not len(dofs) or np.abs(self.data.qvel[dofs]).max() < still:
+                break
+            step = min(0.1, seconds - t)
+            self.step(step, {})
+            t += step
+        return t
+
     def place_robot(self, pose: tuple[float, float, float], attachments=None) -> None:
         """Lift the robot and set it down at pose (x mm, y mm, heading deg), standing on
         the mat and at rest. The field stays as it is (SIM-37).
