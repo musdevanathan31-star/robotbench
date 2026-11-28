@@ -173,6 +173,27 @@ def test_a_zeroed_arm_motor_holds_where_it_was_zeroed():
     assert hub.world.dynamic and hub.world._act == {"arm": 0}
 
 
+def test_zeroed_motor_world_shifts_only_the_angle_of_each_ref():
+    """The arm-start wrapper adds the motor's offset to the angle and passes on the rest of
+    the ref, such as the flag a braking motor's ref carries, and reads angles back
+    without the offset."""
+    from robotbench.studio import missionrun as mr
+
+    class Stub:
+        def step(self, dt, refs):
+            self.got = (dt, refs)
+
+        def motor_angle(self, motor):
+            return 50.0, 7.0
+
+    stub = Stub()
+    w = mr.ZeroedMotorWorld(stub, {"D": 30.0})
+    w.step(0.01, {"D": (10.0, 2.0), "A": (5.0, -3.0, True), "E": (1.0, 0.0, True)})
+    assert stub.got == (0.01, {"D": (40.0, 2.0), "A": (5.0, -3.0, True), "E": (1.0, 0.0, True)})
+    assert w.motor_angle("D") == (20.0, 7.0)
+    assert w.motor_angle("A") == (50.0, 7.0)
+
+
 @pytest.mark.slow
 @pytest.mark.library
 def test_the_arm_starts_at_arm_start_when_the_program_starts(tmp_path, ldraw):

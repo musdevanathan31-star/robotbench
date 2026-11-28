@@ -713,7 +713,9 @@ class ZeroedMotorWorld:
 
     def step(self, dt, refs):
         off = self._offsets
-        self._world.step(dt, {k: (a + off.get(k, 0.0), v) for k, (a, v) in refs.items()})
+        # A ref can carry more than (angle, speed), such as the flag of a braking motor
+        # (``MujocoWorld.step``), so only the angle is shifted.
+        self._world.step(dt, {k: (r[0] + off.get(k, 0.0), *r[1:]) for k, r in refs.items()})
 
     def motor_angle(self, motor):
         a, v = self._world.motor_angle(motor)
