@@ -923,7 +923,7 @@ class ZeroedMotorWorld:
 
     def step(self, dt, refs):
         off = self._offsets
-        self._world.step(dt, {k: (a + off.get(k, 0.0), v) for k, (a, v) in refs.items()})
+        self._world.step(dt, {k: (r[0] + off.get(k, 0.0), *r[1:]) for k, r in refs.items()})
 
     def motor_angle(self, motor):
         a, v = self._world.motor_angle(motor)
