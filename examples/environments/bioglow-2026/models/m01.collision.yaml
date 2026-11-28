@@ -1,0 +1,7 @@
+# Collision shapes for models/m01.tdl.yaml (physics.collision.read_collision).
+#
+# The red 1x1 round tile on the LiDAR map (book 01, step 38.3) ended up in this file
+# with a place statement, welded to the chair, so it sat 14 mm above the mat inside the
+# survey area whatever the map did. It has no shape.
+parts:
+  tile_1x1_round_3: none

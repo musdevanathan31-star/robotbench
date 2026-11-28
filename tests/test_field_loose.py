@@ -60,6 +60,7 @@ def test_loose_settings_read_names_and_grips(tmp_path):
         "m04.leaf-1",
         "m04.leaf-2",
         "m04.katydid",
+        "m01.crew",
         "m03.rock-top",
         "tree.seed",
         "tree.platform-gear",
@@ -75,8 +76,8 @@ def test_loose_settings_read_names_and_grips(tmp_path):
     assert settings["m02.seed-1"]["grip"] == {}
     assert settings["m04.katydid"]["grip"] is None
     # The scan marker, the red sled at M01's west end, slides on M01's axles, so it
-    # stays part of M01.
-    assert fe.loose_parts(fe.placement_of("m01")) == {}
+    # stays part of M01. Only the crew on the chair is loose.
+    assert list(fe.loose_parts(fe.placement_of("m01"))) == ["m01.crew"]
     assert sorted(fe.loose_parts(fe.placement_of("m02"))) == [
         "m02.seed-1",
         "m02.seed-2",
@@ -262,6 +263,7 @@ def test_bioglow_loose_bodies_touch_their_model_at_reset(bioglow):
     w.reset(0)
     names = w.loose_bodies()
     assert names == [
+        "m01.crew",
         "m02.seed-1",
         "m02.seed-2",
         "m02.seed-3",

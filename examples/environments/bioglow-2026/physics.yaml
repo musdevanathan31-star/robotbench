@@ -18,6 +18,10 @@ loose_bodies:
   - {body: m04.leaf-1, grip: none}
   - {body: m04.leaf-2, grip: none}
   - {body: m04.katydid, grip: none}
+  # The pilot, the dish and the telescope on M01's chair (book 01, steps 34 to 47) are
+  # placed by the import with no connection. A firm grip holds them to the chair's
+  # turntable, so they turn with it.
+  - {body: m01.crew, grip: {force_n: 200.0, torque_nm: 5.0}}
   # The frog, the dish on its stand, the plants and the flower sit on studs on top of
   # the M03 rock (book 03, steps 40 to 45). The import places them with no connection,
   # so a firm grip holds them to the rock and they turn over with it.
@@ -61,15 +65,17 @@ models:
       # that root, so the trunk can't stop it: the range does, at 111.
       cane: {range: [0, 111]}
   m01:
-    # The four 32-long axles hinge on pins at the red sled, the drone and the plate at
-    # the east end. environment.yaml names no M01 joints, so without this the axles
-    # are rigid and a push on the sled reaches the Dual Lock 340 mm from its anchor.
-    moving: [axle_32_1, axle_32_2, axle_32_3, axle_32_4]
-    # The Dual Lock holds the east plate, where the far axles hinge. The push bar's
-    # first hit on the sled reaches it as a twist of 0.91 N m after the 10 ms filter,
-    # through the two parallel axles, over the 0.5 N m default, which nobody has
-    # measured. 1.5 N m keeps the model held.
-    hold: {part: p11213_1, torque_nm: 1.5}
+    # The four 32-long axles hinge on free pins at the red sled (book 01, step 4.2), the
+    # drone (step 15.2) and the chair's turntable at the east end (step 28.2). The sled
+    # and the drone are named too: a group whose only joints are pins to one moving
+    # axle was welded to it, which made sled, drone and two axles one rigid piece. The
+    # chair's top spins freely on its base (step 33.3), so the linkage can swing round
+    # it and carry the scan marker to the survey area.
+    moving: [axle_32_1, axle_32_2, axle_32_3, axle_32_4, p3032_1, p3020_1, p11213_1]
+    # The Dual Lock holds the chair's base plate. The push bar's first hit on the sled
+    # reaches it as a twist of 0.91 N m after the 10 ms filter, over the 0.5 N m
+    # default, which nobody has measured. 1.5 N m keeps the model held.
+    hold: {part: p74611_1, torque_nm: 1.5}
   m06:
     # The 20-tooth gear on the rack turns the 28-tooth gear on its axle, which turns the
     # cam shaft's 12-tooth gear (book 06, steps 26 to 38). The catalog's gears.yaml has no

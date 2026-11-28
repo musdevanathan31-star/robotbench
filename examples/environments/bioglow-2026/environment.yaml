@@ -101,6 +101,8 @@ models:
      bodies: {drone: [p3020_1, p89678_1, p89678_2, pin_3_smooth_1, pin_3_smooth_2],
                scan-marker: [p3032_1, pin_1, pin_2],
                axles: [axle_32_1, axle_32_2, axle_32_3, axle_32_4],
+               crew: [p87618_1, p64644_1, p85861_1, p43898_1, p3815_1, p973_1, p3818_1,
+                      p3819_1, p3820_1, p3820_2, p3626c_1, p2446_1, p2447_1, p53118_1],
                base: []}}
   - {id: m01-stand, name: M01 survey stand, mission: M01, file: models/m01-stand.tdl.yaml,
      at: [931.9, 105.6, 18], bodies: {base: [],

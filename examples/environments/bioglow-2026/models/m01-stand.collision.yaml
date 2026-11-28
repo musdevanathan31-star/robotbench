@@ -1,0 +1,9 @@
+# Collision shapes for models/m01-stand.tdl.yaml (physics.collision.read_collision).
+#
+# Two green 1x2 plates on the LiDAR map (book 01, steps 38.1 and 39.1) are placed by
+# the import with no connection, so FieldWorld welds them to the stand. When the map
+# flipped they stayed in the air inside the survey area, where they could stop the scan
+# marker. They have no shape.
+parts:
+  p35480_3: none
+  p35480_4: none

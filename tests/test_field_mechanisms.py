@@ -432,3 +432,43 @@ def test_m03_flipping_the_rock_over_and_back_scores_30(bioglow):
     assert st.joints["m03.flag"] > 80
     assert st.touching_any("m03.rock-top") == {"m03.rock"}
     assert _missions(w)["M03"] == 30
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m01_drone_lifts_and_the_linkage_turns_on_the_chair(bioglow):
+    """The sled, drone and four axles hinge on free pins (book 01, steps 4.2, 15.2 and
+    28.2), and the chair's top spins freely on its base (step 33.3). A push east on the
+    sled lifts the drone off the mat, and a push north then swings the linkage round the
+    chair, which the scan marker needs to reach the survey area. The crew on the chair
+    stays on it."""
+    import numpy as np
+
+    w = bioglow
+    o = next(o for o in w._owners if o.name == "m01")
+    sled = o.bodies[o.mech.group_of[("p3032_1", "main")]]
+
+    def push(force, seconds):
+        for _ in range(round(seconds / 0.005)):
+            w.data.xfrc_applied[:] = 0
+            w.data.xfrc_applied[sled, :3] = force
+            w.step(0.005, {})
+        w.data.xfrc_applied[:] = 0
+
+    w.reset(0)
+    w.step(1.0, {})
+    st = w.field_state()
+    assert _missions(w)["M01"] == 0
+    crew_z = st.bodies["m01.crew"].position[2]
+    push(np.array([1.3, 0.0, 0.0]), 2.0)
+    st = w.field_state()
+    assert st.bodies["m01.drone"].position[2] > 100
+    assert _missions(w)["M01"] >= 20
+    y0 = st.bodies["m01.scan-marker"].position[1]
+    # The linkage falls asleep at rest after the first push, and MuJoCo only wakes it
+    # 1.4 s into the second.
+    push(np.array([0.0, 1.0, 0.0]), 2.0)
+    st = w.field_state()
+    assert st.bodies["m01.scan-marker"].position[1] - y0 > 100
+    assert next(h for h in w._mech.holds if h.name == "m01").active
+    assert abs(st.bodies["m01.crew"].position[2] - crew_z) < 5
