@@ -45,6 +45,20 @@ class Block:
         return BLOCK_BY_OP.get(self.op)
 
 
+# My Blocks are Scratch procedures. In the tree they are written as:
+#   Block(PROC_DEF, {"PROCCODE": "gyro turn %s", "ARGNAMES": ["degrees"]})  first block of a stack
+#   Block(PROC_CALL, {"PROCCODE": "gyro turn %s", "ARGS": [90]})
+#   Block(PROC_ARG, {"VALUE": "degrees"})  reads an input inside the definition
+PROC_DEF = "procedures_definition"
+PROC_CALL = "procedures_call"
+PROC_ARG = "argument_reporter_string_number"
+PROC_OPS = (PROC_DEF, PROC_CALL, PROC_ARG, "argument_reporter_boolean")
+
+
+def proc_arg_count(proccode: str) -> int:
+    return sum(proccode.count(t) for t in ("%s", "%n", "%b"))
+
+
 @dataclass
 class Program:
     stacks: list[list[Block]] = field(default_factory=list)
@@ -104,6 +118,8 @@ class _Reader:
         blk = Block(op, {}, bid)
         inputs = b.get("inputs", {})
         fields = b.get("fields", {})
+        if op in PROC_OPS:
+            return self.proc(blk, b)
         if spec is None:
             blk.raw = b
             for name, inp in inputs.items():
@@ -125,6 +141,26 @@ class _Reader:
                 blk.args[a.name] = Var(f[0], f[1] if len(f) > 1 else "") if f else None
             else:
                 blk.args[a.name] = self.value(inputs.get(a.name))
+        return blk
+
+    def proc(self, blk: Block, b: dict) -> Block:
+        if blk.op == PROC_DEF:
+            ref = b.get("inputs", {}).get("custom_block", [None, None])[1]
+            m = self.blocks.get(ref, {}).get("mutation", {}) if isinstance(ref, str) else {}
+            blk.args = {
+                "PROCCODE": m.get("proccode", ""),
+                "ARGNAMES": json.loads(m.get("argumentnames", "[]")),
+            }
+        elif blk.op == PROC_CALL:
+            m = b.get("mutation", {})
+            ids = json.loads(m.get("argumentids", "[]"))
+            inputs = b.get("inputs", {})
+            blk.args = {
+                "PROCCODE": m.get("proccode", ""),
+                "ARGS": [self.value(inputs.get(i)) for i in ids],
+            }
+        else:
+            blk.args = {"VALUE": b.get("fields", {}).get("VALUE", [""])[0]}
         return blk
 
     def stack(self, bid: str | None) -> list[Block]:
@@ -176,6 +212,7 @@ class _Writer:
         self.vars: dict[str, str] = {}
         self.broadcasts: dict[str, str] = {}
         self.exts: set[str] = set()
+        self.proc_ids: dict[str, list[str]] = {}  # proccode -> argument ids
 
     def var_id(self, name: str) -> str:
         return self.vars.setdefault(name, _new_id(self.rng))
@@ -222,6 +259,9 @@ class _Writer:
         ext = extension_of(b.op)
         if ext:
             self.exts.add(ext)
+        if b.op in PROC_OPS:
+            self.proc(b, bid, node)
+            return bid
         spec = b.spec
         if spec is None:
             raw = b.raw or {}
@@ -273,6 +313,71 @@ class _Writer:
         return bid
 
 
+    def arg_ids(self, proccode: str) -> list[str]:
+        if proccode not in self.proc_ids:
+            self.proc_ids[proccode] = [_new_id(self.rng) for _ in range(proc_arg_count(proccode))]
+        return self.proc_ids[proccode]
+
+    def proc(self, b: Block, bid: str, node: dict) -> None:
+        """Write a My Block definition, call or input reporter in the SPIKE App's format."""
+        if b.op in (PROC_ARG, "argument_reporter_boolean"):
+            node["fields"]["VALUE"] = [str(b.args.get("VALUE", "")), None]
+            return
+        proccode = str(b.args["PROCCODE"])
+        ids = self.arg_ids(proccode)
+        if b.op == PROC_DEF:
+            names = [str(n) for n in b.args.get("ARGNAMES", [])]
+            pid = _new_id(self.rng)
+            self.blocks[pid] = {
+                "opcode": "procedures_prototype",
+                "next": None,
+                "parent": bid,
+                "inputs": {},
+                "fields": {},
+                "shadow": True,
+                "topLevel": False,
+                "mutation": {
+                    "tagName": "mutation",
+                    "children": [],
+                    "proccode": proccode,
+                    "argumentids": json.dumps(ids),
+                    "argumentnames": json.dumps(names),
+                    "argumentdefaults": json.dumps([""] * len(ids)),
+                    "warp": "false",
+                },
+            }
+            for aid, name in zip(ids, names, strict=True):
+                rid = self.shadow(PROC_ARG, {"VALUE": [name, None]}, pid)
+                self.blocks[pid]["inputs"][aid] = [1, rid]
+            node["inputs"]["custom_block"] = [1, pid]
+            return
+        node["mutation"] = {
+            "tagName": "mutation",
+            "children": [],
+            "proccode": proccode,
+            "argumentids": json.dumps(ids),
+            "warp": "false",
+        }
+        for aid, v in zip(ids, b.args.get("ARGS", []), strict=False):
+            if isinstance(v, Block):
+                node["inputs"][aid] = [3, self.block(v, bid), [10, ""]]
+            elif isinstance(v, Var):
+                node["inputs"][aid] = [3, [12, v.name, self.var_id(v.name)], [10, ""]]
+            else:
+                node["inputs"][aid] = [1, [10, _s(v)]]
+
+
+def _height(blocks: list[Block]) -> int:
+    """Rough drawn height of a stack in the app, for spacing top-level stacks apart."""
+    h = 0
+    for b in blocks:
+        h += 56
+        for v in b.args.values():
+            if isinstance(v, list) and v and isinstance(v[0], Block):
+                h += _height(v) + 40
+    return h
+
+
 def _s(v) -> str:
     if isinstance(v, float) and v.is_integer():
         v = int(v)
@@ -283,8 +388,10 @@ def to_project(prog: Program) -> dict:
     w = _Writer()
     for vname in prog.variables:
         w.var_id(vname)
-    for k, st in enumerate(prog.stacks):
-        w.stack(st, None, top=(0, k * 400))
+    y = 0
+    for st in prog.stacks:
+        w.stack(st, None, top=(0, y))
+        y += max(400, _height(st) + 120)
     variables = {vid: [name, prog.variables.get(name, 0)] for name, vid in w.vars.items()}
     exts = [e for e in EXT_ORDER if e in w.exts] + sorted(w.exts - set(EXT_ORDER))
     stage = {

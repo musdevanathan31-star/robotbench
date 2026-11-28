@@ -19,7 +19,7 @@ from collections.abc import Generator
 from dataclasses import dataclass, field
 from typing import Any
 
-from robotbench.spike.blocks.model import Block, Program, Var
+from robotbench.spike.blocks.model import PROC_ARG, PROC_CALL, PROC_DEF, Block, Program, Var
 from robotbench.spike.hub import Gather, Sleep, Until, VirtualHub, Wait
 
 
@@ -52,6 +52,7 @@ class _Thread:
     gen: Generator
     wait: Wait | None = None
     hat: Block | None = None
+    frames: list[dict] = field(default_factory=list)  # My Block input values, innermost last
 
 
 @dataclass
@@ -70,6 +71,7 @@ class Interpreter:
     def __post_init__(self):
         self.variables = dict(self.prog.variables)
         self._edge: dict[int, bool] = {}
+        self._cur: _Thread | None = None
 
     # --- running -----------------------------------------------------------------------
 
@@ -115,6 +117,7 @@ class Interpreter:
             return
 
     def _step(self, t: _Thread) -> None:
+        self._cur = t
         while t.wait is None or t.wait.done():
             try:
                 t.wait = next(t.gen)
@@ -232,6 +235,26 @@ class Interpreter:
                 yield Sleep(h, float(ev(a["DURATION"], where)))
             elif op == "flippersound_beep":
                 h.trace.events.append((h.time, f"beep {ev(a['NOTE'], where)}"))
+        elif op == PROC_CALL:
+            proccode = a.get("PROCCODE", "")
+            body = next(
+                (
+                    st
+                    for st in self.prog.stacks
+                    if st and st[0].op == PROC_DEF and st[0].args.get("PROCCODE") == proccode
+                ),
+                None,
+            )
+            if body is None:
+                raise BlockError(b, where, f"no My Block named {proccode.split(' %')[0]!r}")
+            names = body[0].args.get("ARGNAMES", [])
+            values = [ev(v, where) for v in a.get("ARGS", [])]
+            frames = self._cur.frames
+            frames.append(dict(zip(names, values, strict=False)))
+            try:
+                yield from self._exec(body[1:], f"{where} > {proccode.split(' %')[0]}")
+            finally:
+                frames.pop()
         elif op == "flippersensors_resetYaw":
             h.yaw_offset += h.tilt_angles()[0] / 10.0
         elif op == "flippersensors_resetTimer":
@@ -353,6 +376,9 @@ class Interpreter:
         ev = self.eval
         if op == "data_variable":
             return self.variables.get(_vname(a["VARIABLE"]), 0)
+        if op in (PROC_ARG, "argument_reporter_boolean"):
+            frames = self._cur.frames if self._cur else []
+            return frames[-1].get(a.get("VALUE"), 0) if frames else 0
         if op in _BINARY:
             return _BINARY[op](_num(ev(a["NUM1"], where)), _num(ev(a["NUM2"], where)))
         if op == "operator_random":

@@ -189,15 +189,18 @@ models:
       mycelium:
         range: [-60, 130]
   m03:
-    # The flag is a four-bar on each side (book 3, steps 7 and 16 to 20): the base, a 5L
-    # link on a free tan pin, the rotating platform, and the red lever, whose corner pin
-    # runs through a 7L liftarm into a 3x3 square fixed on the base. FieldWorld welds every
-    # group these don't name, so without them the lever is pinned on two axes.
-    # FieldWorld welds a part that only rides on one of these onto it, so the rock moves
-    # with the platform.
-    moving: [p64782_2, beam_5_1, beam_5_2, beam_bent_4x6_1, beam_bent_4x6_2]
+    # The rock's platform turns on a four-bar on each side (book 3, steps 7 and 16 to
+    # 20): the base, a 5L link on a free tan pin, the rotating platform, and the red
+    # lever, whose corner pin runs through a 7L liftarm into a 3x3 square fixed on the
+    # base. FieldWorld welds every group these don't name, so without them the lever is
+    # pinned on two axes. The rock and the scene under it are built onto the platform's
+    # studs (steps 46 and 63), so FieldWorld welds them to it and they turn with it.
+    # The research flag is a separate lime 2x4 L-shaped liftarm on a tan axle pin at the
+    # front of the base (step 5). It starts raised, leaning back, and the platform knocks
+    # it flat as the rock turns over, 112 degrees from the start, where it stays.
+    moving: [p64782_2, beam_5_1, beam_5_2, beam_bent_4x6_1, beam_bent_4x6_2, beam_L_2x4_2]
     joints:
-      flag:
+      platform:
         range: [0, 210]
   m05:
     joints:

@@ -246,11 +246,11 @@ def test_m03_rock_body_follows_the_platform(bioglow):
         b = w.field_state().bodies["m03.rock"]
         return math.dist(b.position, b.start_position)
 
-    _push(w, "m03.flag", 0.3, seconds=2.0)
+    _push(w, "m03.platform", 0.3, seconds=2.0)
     w.step(1.0, {})
-    assert w.field_state().joints["m03.flag"] > 80
+    assert w.field_state().joints["m03.platform"] > 80
     assert rock_moved() > 30
-    _push(w, "m03.flag", -0.3, seconds=2.0)
+    _push(w, "m03.platform", -0.3, seconds=2.0)
     w.step(1.0, {})
     assert rock_moved() < 10
 
@@ -367,3 +367,29 @@ def test_tree_platform_raised_tips_the_seed_off(bioglow):
     # The researchers' gear rides up with the platform.
     assert "tree.trunk" in st.touching_any("tree.platform-gear")
     assert st.bodies["tree.platform-gear"].position[2] - gear_z > 55
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m03_flipping_the_rock_over_and_back_scores_30(bioglow):
+    """The research flag is its own L-shaped liftarm on a free pin (book 03, step 5), apart
+    from the four-bar that turns the rock, and it starts raised. Flipping the rock knocks
+    it flat, and it stays flat when the rock is flipped back, so the flag and the bonus
+    score 30 together (rulebook: flip the rock and place it back the way you found it)."""
+    w = bioglow
+    w.reset(0)
+    w.step(2.0, {})
+    assert abs(w.field_state().joints["m03.flag"]) < 10
+    assert _missions(w)["M03"] == 0
+    _push(w, "m03.platform", 0.3, seconds=2.0)
+    w.step(1.0, {})
+    st = w.field_state()
+    assert st.joints["m03.platform"] > 150
+    assert st.joints["m03.flag"] > 80
+    assert _missions(w)["M03"] == 20
+    _push(w, "m03.platform", -0.3, seconds=2.0)
+    w.step(1.0, {})
+    st = w.field_state()
+    assert abs(st.joints["m03.platform"]) < 5
+    assert st.joints["m03.flag"] > 80
+    assert _missions(w)["M03"] == 30
