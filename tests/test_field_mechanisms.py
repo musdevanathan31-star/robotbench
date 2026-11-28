@@ -47,8 +47,9 @@ def test_m06_sled_slides_the_ant_to_the_nest(bioglow):
     w.reset(0)
     assert w.field_state().joints["m06.ant"] == 0.0
     assert _missions(w)["M06"] == 0
-    # The ant and its figure ride the sled; the leaf fragments stay in the nest.
-    reading = _push(w, "m06.ant", 0.5)
+    # The ant and its figure ride the sled; the leaf fragments stay in the nest. The sled
+    # turns the cams that lift the leaves (book 06, step 69.7), so it takes a steady push.
+    reading = _push(w, "m06.ant", 1.0, seconds=3.0)
     st = w.field_state()
     assert 46 < reading < 50  # stopped at the end of its 48 mm travel
     for name in ("m06.ant", "m06.ant-figure"):
@@ -56,7 +57,7 @@ def test_m06_sled_slides_the_ant_to_the_nest(bioglow):
         assert math.dist(b.position, b.start_position) == pytest.approx(reading, abs=2)
     for i in range(1, 5):
         b = st.bodies[f"m06.fragment-{i}"]
-        assert math.dist(b.position, b.start_position) < 2
+        assert math.dist(b.position[:2], b.start_position[:2]) < 2
     assert _missions(w)["M06"] == 40
     w.reset(0)
     assert _missions(w)["M06"] == 0
@@ -68,14 +69,12 @@ def test_m06_rack_turns_the_cam_shaft(bioglow):
     """The 1 x 4 brick rack under the sled turns the 20-tooth gear, and the 28-tooth gear on
     that axle turns the cam shaft's 12-tooth gear (book 06, steps 26 to 38). A 20-tooth gear
     has a 10 mm pitch radius, so it turns 180 / (pi * 10) = 5.73 degrees per mm of rack, and
-    the cam shaft 28 / 12 times that, 13.4 degrees per mm. The leaf fragments come off first,
-    so this measures the gear train alone."""
+    the cam shaft 28 / 12 times that, 13.4 degrees per mm. The leaf fragments ride the cams
+    on their slides and don't change the ratio."""
     import numpy as np
 
     w = bioglow
     w.reset(0)
-    for i in range(1, 5):
-        w.remove_body(f"m06.fragment-{i}")
     o = next(o for o in w._owners if o.name == "m06")
     cam = o.bodies[o.mech.group_of[("axle_6_1", "main")]]
     last = w.data.xmat[cam].reshape(3, 3).copy()

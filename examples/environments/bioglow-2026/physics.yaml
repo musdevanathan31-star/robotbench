@@ -48,13 +48,6 @@ loose_bodies:
   # simulated, so once the robot takes it, the ring is free.
   - m12.support-tie
   - m11.seed
-  # The M06 leaf fragments stand in holes between slope bricks on the nest, and the cams
-  # under them bounce them up as the sled slides (book 06, steps 68 and 69). The grip
-  # stands for the hole that holds each one upright.
-  - m06.fragment-1
-  - m06.fragment-2
-  - m06.fragment-3
-  - m06.fragment-4
   # The M06 ant's abdomen, eyes, legs and leaf sit on its body by clips and hollow studs,
   # which TDL doesn't join, so they ride the sled as one gripped piece. The robot pushes
   # the sled, under the abdomen, so the grip needn't let go of a 1 N touch.
@@ -81,11 +74,21 @@ models:
     # default, which nobody has measured. 1.5 N m keeps the model held.
     hold: {part: p74611_1, torque_nm: 1.5}
   m06:
-    # The 20-tooth gear on the rack turns the 28-tooth gear on its axle, which turns the
-    # cam shaft's 12-tooth gear (book 06, steps 26 to 38). The catalog's gears.yaml has no
-    # rack data for the 1x4 brick rack (LDraw 3743), so the rack doesn't turn the gears
-    # yet, and the cams don't bounce the fragments.
+    # The sled's 1x4 brick rack turns the 20-tooth gear, whose 28-tooth gear on the same
+    # axle turns the cam shaft's 12-tooth gear (book 06, steps 26 to 38), about 13.4
+    # degrees of cam per mm of sled. The cams bounce the leaf fragments.
     moving: [gear_20_double_bevel_1, axle_5_1]
+    # Each leaf fragment is a 7L liftarm standing end-down in a hole between slope bricks
+    # on the nest, resting on a cam (book 06, steps 68.3 to 69.6), so the cams bounce it
+    # up and down as the sled slides (step 69.7). As a free body it wedged in the hole or
+    # slipped down beside the cam, because convex hulls can't make a snug square hole. A
+    # vertical slide on the nest stands for the hole: it doesn't collide with the nest,
+    # and it rests on the cam by its weight. A leaf can't be launched out of its hole.
+    slides:
+      leaf-1: {part: beam_7_1, on: p3028_1, axis: [0, -1, 0]}
+      leaf-2: {part: beam_7_2, on: p3028_1, axis: [0, -1, 0]}
+      leaf-3: {part: beam_7_3, on: p3028_1, axis: [0, -1, 0]}
+      leaf-4: {part: beam_7_4, on: p3028_1, axis: [0, -1, 0]}
     joints:
       # The sled slides along its rails. 0 is the start, pulled out 48 mm, an estimate from
       # the field setup guide's photo (page 8). The import shows it pushed in, where the
