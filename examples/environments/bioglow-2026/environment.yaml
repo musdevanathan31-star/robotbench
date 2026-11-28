@@ -236,7 +236,8 @@ models:
                fragment-2: [beam_7_2, p65826_3, p65826_4, p3565_3],
                fragment-3: [beam_7_3, p65826_5, p65826_6, p3565_4],
                fragment-4: [beam_7_4, p65826_7, p65826_8, p3565_5]},
-     joints: {ant: p91988_1},
+     joints: {ant: p91988_1, leaf-1: beam_7_1, leaf-2: beam_7_2, leaf-3: beam_7_3,
+              leaf-4: beam_7_4, cams: axle_6_1, gear: gear_20_double_bevel_1},
      notes: "The ant rides a sled whose rails slide in a groove on the base, and the sled's
        rack turns the cams that bounce the four leaf fragments (book 06, steps 13 to 48 and
        68 to 69). ant is the sled with the ant's body plates. ant-figure is the ant's
