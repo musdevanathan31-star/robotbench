@@ -397,6 +397,12 @@ class MatchRun:
                 continue
             if rec.n > 1:
                 self.clock += rec.change_s
+                if sim is not None:
+                    # The field comes to rest while the team changes attachments: a piece
+                    # the robot pushed just before it got home stops sliding.
+                    self.status = f"Changing attachments for launch {rec.n}"
+                    sim.world.settle_field(rec.change_s)
+                    sim.world.events()
             left = self.length - self.clock
             if left < 0.5:
                 rec.kind, rec.text = "not-run", "Not run, the match time was used up"
