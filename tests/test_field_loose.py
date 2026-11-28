@@ -88,6 +88,14 @@ def test_loose_settings_read_names_and_grips(tmp_path):
     fe.physics = {"loose_bodies": ["m02"]}
     with pytest.raises(ValueError, match="<model>.<body>"):
         fe.loose_settings()
+    fe.physics = {"loose_bodies": [{"body": "tree.vine", "pivot": "beam_5_5.hole[1]"}]}
+    assert fe.loose_settings()["tree.vine"] == {"grip": {}, "pivot": "beam_5_5.hole[1]"}
+    hinge = {"at": "beam_5_5.hole[1]", "axis": "hole"}
+    fe.physics = {"loose_bodies": [{"body": "tree.vine", "pivot": hinge}]}
+    assert fe.loose_settings()["tree.vine"] == {"grip": {}, "pivot": hinge}
+    fe.physics = {"loose_bodies": [{"body": "tree.vine", "pivot": "beam_5_5"}]}
+    with pytest.raises(ValueError, match="<part>.<connector>"):
+        fe.loose_settings()
 
 
 def test_clip_apart_cuts_a_piece_to_touch():
@@ -278,6 +286,134 @@ def test_a_spinning_cap_dropped_on_the_mat_doesnt_bounce_up(perch):
         high = max(high, z)
     assert high - low < 0.02
     assert "mat" in w.field_state().touching_any("perch.cap")
+
+
+def _perch_with(tmp_path, entry: str):
+    """Test field 2 with the perch cap's loose_bodies entry replaced by ``entry``."""
+    import shutil
+
+    from robotbench.physics.field import FieldWorld
+
+    folder = tmp_path / "field"
+    shutil.copytree(FIELD_2, folder)
+    phys = folder / "physics.yaml"
+    text = phys.read_text(encoding="utf-8")
+    old = "  - perch.cap\n"
+    assert old in text
+    phys.write_text(text.replace(old, f"  - {entry}\n"), encoding="utf-8")
+    return FieldWorld(COMPACT, folder, start=(300, 165, 0))
+
+
+def _pivot_gap(w, lb) -> float:
+    """How far apart (m) the pivot's points on the loose body and on its model are."""
+    m, d = w.model, w.data
+    gap = 0.0
+    for e in lb.pivot:
+        b1, b2 = m.eq_obj1id[e], m.eq_obj2id[e]
+        p1 = d.xpos[b1] + d.xmat[b1].reshape(3, 3) @ m.eq_data[e, 0:3]
+        p2 = d.xpos[b2] + d.xmat[b2].reshape(3, 3) @ m.eq_data[e, 3:6]
+        gap = max(gap, float(np.linalg.norm(p1 - p2)))
+    return gap
+
+
+def _turned(q0, q1) -> float:
+    return float(2 * np.degrees(np.arccos(min(1.0, abs(float(q0 @ q1))))))
+
+
+@pytest.mark.library
+def test_a_pivoted_cap_swings_on_its_pin_after_the_grip_lets_go(ldraw, tmp_path):
+    """With ``pivot: b3.hole[4]`` the cap hangs from the perch's top beam on a ball joint
+    at the hole's center. After a push breaks its grip, a twist turns it on the pin, and
+    its pivot point stays within 1 mm of the hole while it doesn't touch the mat.
+    remove_body takes the pivot off, and reset puts it back."""
+    pytest.importorskip("mujoco")
+    w = _perch_with(tmp_path, "{body: perch.cap, pivot: b3.hole[4]}")
+    w.reset(0)
+    cap = w._loose["perch.cap"]
+    assert len(cap.pivot) == 1 and w.data.eq_active[cap.pivot[0]]
+    assert _pivot_gap(w, cap) < 1e-6
+    for k in range(30):
+        w.data.xfrc_applied[cap.body, 0] = 3.0 * min(1.0, (k + 1) / 10)
+        w.step(0.01, {})
+        if not _gripped(w, "perch.cap"):
+            break
+    assert not _gripped(w, "perch.cap")
+    q0 = w.data.xquat[cap.body].copy()
+    w.data.xfrc_applied[cap.body] = 0.0
+    w.data.xfrc_applied[cap.body, 5] = 0.002  # a twist about the pin
+    gaps = []
+    for _ in range(50):
+        w.step(0.01, {})
+        gaps.append(_pivot_gap(w, cap))
+    w.data.xfrc_applied[cap.body] = 0.0
+    _rest(w, 1.0)
+    gaps.append(_pivot_gap(w, cap))
+    assert max(gaps) < 0.001
+    assert _turned(q0, w.data.xquat[cap.body]) > 5
+    assert "mat" not in w.field_state().touching_any("perch.cap")
+    w.remove_body("perch.cap")
+    assert not w.data.eq_active[cap.pivot[0]]
+    _rest(w, 0.1)
+    assert w.data.xpos[cap.body][2] < -0.5
+    w.reset(0)
+    assert w.data.eq_active[cap.pivot[0]] and _gripped(w, "perch.cap")
+
+
+@pytest.mark.library
+def test_a_hinge_pivot_turns_the_cap_only_about_its_pin(ldraw, tmp_path):
+    """With ``pivot: {at: b3.hole[4], axis: hole}`` the cap hangs on a hinge about the
+    hole's upright axis, two connects 10 LDU either side of its center. After its grip
+    lets go, a twist about the pin turns it, and the same twist about a level axis
+    doesn't."""
+    pytest.importorskip("mujoco")
+    w = _perch_with(tmp_path, "{body: perch.cap, pivot: {at: b3.hole[4], axis: hole}}")
+    cap = w._loose["perch.cap"]
+    assert len(cap.pivot) == 2
+    turned = {}
+    for k_axis in (5, 3):  # torque about z, the pin, then about x
+        w.reset(0)
+        for k in range(30):
+            w.data.xfrc_applied[cap.body, 0] = 3.0 * min(1.0, (k + 1) / 10)
+            w.step(0.01, {})
+            if not _gripped(w, "perch.cap"):
+                break
+        assert not _gripped(w, "perch.cap")
+        q0 = w.data.xquat[cap.body].copy()
+        w.data.xfrc_applied[cap.body] = 0.0
+        w.data.xfrc_applied[cap.body, k_axis] = 0.002
+        gaps = []
+        for _ in range(50):
+            w.step(0.01, {})
+            gaps.append(_pivot_gap(w, cap))
+        w.data.xfrc_applied[cap.body] = 0.0
+        turned[k_axis] = _turned(q0, w.data.xquat[cap.body])
+        assert max(gaps) < 0.001
+    assert turned[5] > 5
+    assert turned[3] < 1
+
+
+@pytest.mark.library
+def test_a_grip_holds_on_to_the_part_its_on_names(ldraw, tmp_path):
+    """A grip's ``on`` names the part whose body it holds the loose body to. A part of the
+    loose body itself, or one that isn't in the model, is refused."""
+    pytest.importorskip("mujoco")
+    w = _perch_with(tmp_path, "{body: perch.cap, grip: {on: b2}}")
+    o = next(o for o in w._owners if o.name == "perch")
+    grip = next(h for h in w._mech.holds if h.name == "perch.cap")
+    assert grip.on == o.bodies[o.mech.group_of[("b2", "main")]]
+    with pytest.raises(ValueError, match="holds on to 'cap'"):
+        _perch_with(tmp_path / "b", "{body: perch.cap, grip: {on: cap}}")
+    with pytest.raises(ValueError, match="holds on to 'b9'"):
+        _perch_with(tmp_path / "c", "{body: perch.cap, grip: {on: b9}}")
+
+
+@pytest.mark.library
+def test_a_pivot_on_the_loose_body_itself_is_refused(ldraw, tmp_path):
+    pytest.importorskip("mujoco")
+    with pytest.raises(ValueError, match="is part of the loose body"):
+        _perch_with(tmp_path, "{body: perch.cap, pivot: cap.hole[5]}")
+    with pytest.raises(ValueError, match="names part 'b9'"):
+        _perch_with(tmp_path / "b", "{body: perch.cap, pivot: b9.hole[1]}")
 
 
 # --- BIOGLOW ----------------------------------------------------------------------------------
