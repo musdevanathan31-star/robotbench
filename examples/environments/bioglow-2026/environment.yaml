@@ -619,5 +619,6 @@ missions:
           farm:
             text: Farm dock, compost hatch completely opened and touching the mat
             all:
-              - {joint: m15.hatch, above: 85}
+              # The same test as the main hatch item: the mat stops the hatch at 81.
+              - {joint: m15.hatch, above: 75}
               - {touching: m15.hatch, other: mat}

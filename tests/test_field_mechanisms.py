@@ -157,7 +157,8 @@ def test_tree_vine_drops_to_the_mat_when_lifted(bioglow):
 @pytest.mark.library
 def test_m15_hatch_opens_onto_the_mat(bioglow):
     """The compost hatch swings down until it rests on the mat, 81 degrees from closed,
-    and that scores "completely opened, touching the mat"."""
+    and that scores "completely opened, touching the mat". M15 starts on the farm dock,
+    whose environmental bonus is the hatch, so the bonus scores with it."""
     w = bioglow
     w.reset(0)
     w.step(1.0, {})
@@ -165,7 +166,8 @@ def test_m15_hatch_opens_onto_the_mat(bioglow):
     reading = _push(w, "m15.hatch", 0.05, seconds=1.5)
     assert 75 < reading < 90
     assert w.field_state().touching("m15.hatch", "mat")
-    assert _missions(w)["M15"] >= 10
+    assert w.field_state().docks["farm"] == "m15"
+    assert _missions(w)["M15"] == 20
 
 
 @pytest.mark.slow
