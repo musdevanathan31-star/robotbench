@@ -37,12 +37,6 @@ loose_bodies:
   # in the import with no connection to the minifigures, which TDL can't join, so they
   # ride the platform as one gripped piece.
   - {body: tree.platform-gear, grip: {force_n: 5.0, torque_nm: 0.1}}
-  # The M08 vine hangs from a lime 5L liftarm on free pins at the front root and its ball
-  # end hooks over a small branch (book 07, steps 76, 91 and 92). Unhooked, it swings down
-  # to the mat. The hook needs the ball to leave the branch sideways, which two hinges in
-  # a plane can't do, so the vine is a loose body: its grip stands for the hook, and a
-  # lift under its lowest section that passes the grip lets it drop to the mat.
-  - tree.vine
   # The M12 support tie is a red ring tied to the trunk by a 21-link chain (book 10, step
   # 22) and hung on the tree at the start. The grip holds it there. The chain isn't
   # simulated, so once the robot takes it, the ring is free.
@@ -104,7 +98,11 @@ models:
     # a free tan pin in the upright 11L (book 07, steps 24 and 25). The platform's collar
     # reaching the top of its travel lifts the lever, which tips the branch, and the seed
     # drops off the tree.
-    moving: [beam_7_5, beam_bent_3x7_3]
+    # The M08 vine hangs on a free tan pin in the far hole of a lime 5L liftarm, which
+    # turns on another free tan pin at the front root (book 07, steps 76.2 and 91). Its
+    # ball end hooks over a 1L liftarm on a pin, the small branch, and unhooked it drops
+    # to the mat (steps 91 and 92).
+    moving: [beam_7_5, beam_bent_3x7_3, beam_5_5, axle_pin_2]
     joints:
       # mm up the trunk from the built pose. 60 is where the collar reaches the red 7L
       # lever on the trunk, about a third of the trunk higher, as the rulebook's picture
