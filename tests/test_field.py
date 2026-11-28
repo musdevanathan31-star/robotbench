@@ -768,6 +768,49 @@ def test_a_slide_that_tilts_rests_on_its_rail_and_tips_off_its_end(ldraw, tmp_pa
 
 
 @pytest.mark.library
+@pytest.mark.parametrize("touch", [True, False])
+def test_a_joint_touch_list_lets_a_part_rest_on_its_parent(ldraw, tmp_path, touch):
+    """A joint's ``touch`` makes its moving part collide with the parts it names, the part
+    it hangs from too, which MuJoCo skips otherwise. A beam on a vertical slide through the
+    rail it lies on rests on the rail with ``touch: [rail]`` and drops through it
+    without."""
+    import shutil
+
+    from robotbench.physics.field import FieldWorld
+
+    env = tmp_path / "field"
+    shutil.copytree(FIELD, env)
+    (env / "models" / "rail.tdl.yaml").write_text(
+        "tdl: 0.1\nname: Rail\nparts:\n  rail: {part: beam-15}\n  slider: {part: beam-5}\n"
+        "anchor: rail\nconnect:\n"
+        "  - {place: slider, pose: {pos: [0, -1, 5], rot: [0, 0, 0]}}\n",
+        encoding="utf-8",
+    )
+    text = (env / "environment.yaml").read_text(encoding="utf-8")
+    text = text.replace(
+        "models:\n",
+        "models:\n  - {id: rail, name: Rail, file: models/rail.tdl.yaml, at: [600, 900, 0],\n"
+        "     mount: dual-lock, joints: {run: slider}}\n",
+        1,
+    )
+    (env / "environment.yaml").write_text(text, encoding="utf-8")
+    joints = "    joints:\n      run: {touch: [rail]}\n" if touch else ""
+    (env / "physics.yaml").write_text(
+        "models:\n  rail:\n    slides:\n      run: {part: slider, on: rail, axis: [0, 1, 0]}\n"
+        + joints,
+        encoding="utf-8",
+    )
+    w = FieldWorld(COMPACT, env, start=(300, 300, 0))
+    w.reset(0, start=(300, 300, 0))
+    w.step(1.0, {})
+    dropped = w.field_state().joints["rail.run"]
+    if touch:
+        assert abs(dropped) < 0.5
+    else:
+        assert dropped > 5
+
+
+@pytest.mark.library
 def test_slide_friction_holds_a_load_below_it(ldraw, tmp_path):
     """A slide with 0.5 N of friction holds a 0.3 N push still instead of creeping, as a
     jammed collar does, and moves under a 1 N push."""

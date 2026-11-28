@@ -729,12 +729,24 @@ class FieldWorld(MujocoWorld):
                 moving += [str(p) for p in self.field.model_physics(mid).get("moving") or []]
                 slides.update(self.field.model_physics(mid).get("slides") or {})
             moving += [str(s["part"]) for s in slides.values()]
+            # A joint's "touch" (physics.yaml joints): its moving part against those parts.
+            touch: list[tuple[str, str]] = []
+            for mid in pl.ids:
+                entry = self.field.env.model(mid)
+                conf = self.field.model_physics(mid).get("joints") or {}
+                for jname, jc in conf.items():
+                    pid = entry.joints.get(jname) if entry is not None else None
+                    if not isinstance(jc, dict) or not jc.get("touch") or not pid:
+                        continue
+                    part = str(pid).strip().lstrip("-").strip()
+                    touch += [(part, str(t)) for t in jc["touch"]]
             key = (
                 k,
                 pl.name,
                 str(pl.file),
                 pl.mount,
                 tuple(moving),
+                tuple(touch),
                 repr(sorted((n, sorted(s.items())) for n, s in slides.items())),
                 tuple((n, tuple(ps)) for n, ps in loose.items()),
                 self._held_part(pl),
@@ -760,9 +772,15 @@ class FieldWorld(MujocoWorld):
                 shapes = assembly_shapes(asm)
                 for mid in pl.ids:
                     shapes.update(read_collision(self.field.model_physics(mid).get("collision")))
-                part = fieldcache.mechanism_xml(
-                    asm, mech, self.base, self._mount_xml(o, shapes), mkey
-                )
+                for pa, pb in touch:
+                    for pid in (pa, pb):
+                        if (pid, "main") not in mech.group_of:
+                            raise ValueError(
+                                f"physics.yaml: a joint of '{pl.name}' touches '{pid}', "
+                                "which isn't in the model."
+                            )
+                opts = dataclasses.replace(self._mount_xml(o, shapes), touch=tuple(touch))
+                part = fieldcache.mechanism_xml(asm, mech, self.base, opts, mkey)
                 o.names = part.names
                 o.outline = dict(part.names.get("outline") or {})
                 springs = {}

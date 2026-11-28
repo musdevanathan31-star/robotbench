@@ -501,6 +501,10 @@ class BuildOptions:
     # detach_overlap: name -> how far (m) a detached body's cut hulls still overlap the
     #     rest, so they touch from the start; ``collision.REST_OVERLAP_M`` when not given.
     detach: dict | None = None
+    # touch: (part id, part id) pairs that collide through explicit pairs, each part by a
+    #     hull of its own, although MuJoCo skips contacts between a body and its parent:
+    #     a trap that turns on a pin at the end of a lever and rests on that lever.
+    touch: tuple[tuple[str, str], ...] = ()
     detach_hull: GeomClass | None = None
     detach_overlap: dict | None = None
     # moving_hull: contact settings of the hulls of every body but the root and the
@@ -915,6 +919,10 @@ def mechanism_xml(
         for pid in tilt.touch:
             b = touch_geoms.setdefault((pid, "main"), f"{p}touch{len(touch_geoms)}")
             names["touch"].append((a, b))
+    for pa, pb in opts.touch:
+        a = touch_geoms.setdefault((pa, "main"), f"{p}touch{len(touch_geoms)}")
+        b = touch_geoms.setdefault((pb, "main"), f"{p}touch{len(touch_geoms)}")
+        names["touch"].append((a, b))
 
     frames: dict[int, np.ndarray] = {}
     emit(mech.ground, 2)

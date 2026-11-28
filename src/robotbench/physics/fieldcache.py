@@ -99,6 +99,7 @@ def model_key(asm, path=None) -> str | None:
 
 def _key(key: str, mech, real, opts) -> str:
     h = hashlib.sha256()
+
     # Each joint's axis and point too: a slide declared in physics.yaml changes only those
     # when its axis is edited, and the old model was served from the cache. A slide's tilt
     # likewise changes only the joint.
