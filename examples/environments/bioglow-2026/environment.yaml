@@ -235,7 +235,7 @@ models:
        abdomen, eyes, legs and leaf, whose clips and hollow studs TDL doesn't join, so it
        rides the sled as a gripped loose body."}
   - {id: m07, name: M07 Humongous Fungus, mission: M07, file: models/m06-07.tdl.yaml,
-     at: [1559.8, 1025.0, 45], bodies: {base: []}, joints: {mycelium: beam_5_2},
+     at: [1559.8, 1025.0, 45], bodies: {base: []}, joints: {mycelium: beam_5_2, lever: beam_15_1},
      notes: M06 and M07 are one model on the field.}
   - {id: tree, name: M08 and M09 tree, mission: M08, file: models/m08-09.tdl.yaml,
      at: [577.1, 1069.7, 0],
@@ -264,7 +264,9 @@ models:
                       axle_2_20, p25214_11, axle_2_21, p25214_12,
                       axle_2_22, p25214_13, axle_2_23, p32474_5],
                seed: [angle_connector_1_1, axle_2_26, p59900_2, p78258_1, p4733_2, p68211_2,
-                      p68211_3, p68211_4, p68211_5]}, joints: {platform: p3456_1, camera-trap: p2477_1},
+                      p68211_3, p68211_4, p68211_5],
+               platform-gear: [p30381_1, p24093_1, p30162_1, p30089b_2, p33320_2]},
+     joints: {platform: p3456_1, camera-trap: p2477_1},
      notes: One model from bags 11 to 15 serves missions 8 and 9.}
   - {id: m10-spider, name: M10 spider habitat, mission: M10, file: models/m10b.tdl.yaml,
      at: [1110.1, 787.0, 45], bodies: {habitat: [beam_2_axle_1]}}
