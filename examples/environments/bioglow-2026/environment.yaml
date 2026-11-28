@@ -277,7 +277,7 @@ models:
      joints: {platform: p3456_1, camera-trap: p2477_1},
      notes: One model from bags 11 to 15 serves missions 8 and 9.}
   - {id: m10-spider, name: M10 spider habitat, mission: M10, file: models/m10b.tdl.yaml,
-     at: [1110.1, 787.0, 45], bodies: {habitat: [beam_2_axle_1]}}
+     at: [1110.1, 787.0, 45], bodies: {habitat: [beam_9_1]}}
   - {id: m10-snail, name: M10 snail habitat, mission: M10, file: models/m10a.tdl.yaml,
      at: [769.1, 1085.7, 240.25], bodies: {habitat: [beam_bent_3x7_2]}}
   - {id: m11, name: M11 Window to the Past, mission: M11, file: models/m11.tdl.yaml,

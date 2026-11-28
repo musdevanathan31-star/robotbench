@@ -165,6 +165,11 @@ models:
              p42195_8, beam_3_1, beam_3_2, beam_3_3, beam_3_4, beam_3_5, beam_3_6,
              beam_3_7, beam_3_8, beam_3_9, beam_3_10, beam_3_11, beam_3_12, beam_3_13,
              beam_3_14, beam_3_15, beam_3_16]
+  m10-spider:
+    # The spider's web hangs from the habitat's frame on one free tan pin (book 08, step
+    # 9.8), and a brown 3L liftarm dangles on a free pin (steps 8.1 and 8.2). A bump can
+    # swing them out of place.
+    moving: [beam_9_1, beam_9_2, beam_9_3, beam_9_4, beam_9_5, beam_9_6, beam_3_1]
   m15:
     # The garden skylight is a sliding assembly whose rails run in grooved bricks on top
     # of the building (book 13, steps 41 to 52). It starts pulled out the back, its red

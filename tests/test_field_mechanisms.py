@@ -521,3 +521,22 @@ def test_m14_station_holds_a_seed_on_its_bars_over_an_open_floor(bioglow):
         v = m.mesh_vert[a : a + n] @ d.geom_xmat[gid].reshape(3, 3).T + d.geom_xpos[gid]
         lo, hi = v.min(0), v.max(0)
         assert not (np.all(point >= lo) and np.all(point <= hi)), gn
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m10_spider_web_hangs_on_its_pin(bioglow):
+    """The spider's web is six 9L liftarms pinned to each other, hung from the habitat's
+    frame on a free tan pin (book 08, steps 9.1 to 9.8). M10 reads the web, so a bump
+    that moves it counts against the habitat. Untouched it stays put and scores."""
+    w = bioglow
+    m = w.model
+    o = next(o for o in w._owners if o.name == "m10-spider")
+    web = o.bodies[o.mech.group_of[("beam_9_1", "main")]]
+    assert web != o.root
+    assert m.body_jntnum[web] == 1
+    w.reset(0)
+    w.step(2.0, {})
+    st = w.field_state()
+    assert st.bodies["m10-spider.habitat"].kind != "piece"
+    assert _missions(w)["M10"] == 20
