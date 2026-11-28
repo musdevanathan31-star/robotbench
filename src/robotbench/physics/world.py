@@ -759,6 +759,10 @@ def mechanism_xml(
             )
             if s.hulls or s.primitives:
                 pieces[g] = (s.hulls, s.primitives)
+            elif s.none:
+                # Every part is named "none", so the body gets no hull. Before, it kept the
+                # one hull around all its parts.
+                del pieces[g]
     rests: list[int | None] = [None] * len(detached)
     if opts.hulls and detached:
         from robotbench.physics.collision import REST_OVERLAP_M, separate
