@@ -102,6 +102,7 @@ def test_bioglow_untouched_field_scores_the_start(bioglow):
         "m15.skylight": 0.0,
         "tree.camera-trap": 0.0,
         "tree.platform": 0.0,
+        "tree.vine-arm": 0.0,
     }
     # The models held by Dual Lock stay put. The M12 cane swings a little on its hinge
     # under gravity, nowhere near raised.

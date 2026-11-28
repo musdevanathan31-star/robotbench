@@ -275,7 +275,7 @@ models:
                seed: [angle_connector_1_1, axle_2_26, p59900_2, p78258_1, p4733_2, p68211_2,
                       p68211_3, p68211_4, p68211_5],
                platform-gear: [p30381_1, p24324_1, p24093_1, p30162_1, p30089b_2, p33320_2]},
-     joints: {platform: p3456_1, camera-trap: p2477_1},
+     joints: {platform: p3456_1, camera-trap: p2477_1, vine-arm: beam_5_5},
      notes: One model from bags 11 to 15 serves missions 8 and 9.}
   - {id: m10-spider, name: M10 spider habitat, mission: M10, file: models/m10b.tdl.yaml,
      at: [1110.1, 787.0, 45], bodies: {habitat: [beam_9_1]}}

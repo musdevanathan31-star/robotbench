@@ -146,6 +146,13 @@ models:
       # In the model as built its weight tips it toward deployed by 0.0001 N m, which a
       # nudge from a part settling elsewhere set off, so a 10-degree detent holds it set
       # until a push takes it 5 degrees on.
+      # The M08 vine's lime 5L, in degrees from its start, leaning up from the root pin to
+      # the south. It turns on the root pin until it lies flat on the mat to the south (book
+      # 07, steps 91 and 92), at -51.5. It doesn't collide with the root it turns on, so
+      # without a stop the falling vine swung it over the top onto the root slab, 13 mm up.
+      # 20 degrees the other way stands for the root parts north of the pin (an estimate).
+      vine-arm:
+        range: [-55, 20]
       camera-trap:
         range: [0, 56]
         detent: {at: [0], torque: 0.002, width: 10}

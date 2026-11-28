@@ -186,6 +186,9 @@ def test_tree_vine_drops_to_the_mat_when_lifted(bioglow):
     w.step(2.0, {})
     assert w.field_state().touching("tree.vine", "mat")
     assert _missions(w)["M08"] == 30
+    # The 5L lies flat on the mat to the south of its root pin (steps 91 and 92), not
+    # swung over the top onto the root slab.
+    assert w.field_state().joints["tree.vine-arm"] < -45
 
 
 @pytest.mark.slow
