@@ -76,6 +76,23 @@ function setup() {
   let ranOnce = false; // the first-steps line under "No score yet" goes once a run starts
   let moving = false; // "Move robot" is on: flat top view, rulers, the turn handle
   const fv = S.fieldView;
+  // Draw a route: the drawn points and the server's plan for them (see "Draw a route" below).
+  const route = {
+    on: false,
+    points: [], // {x, y, back, facing, arm: {port, degrees, speed}}, mat mm
+    sel: -1,
+    steer: "middle",
+    spot: null, // [ahead, left] mm from the wheel center, for "Pick a spot on the robot"
+    picking: false,
+    plan: null, // the last route_plan message
+    made: null, // the last route_made message, until the route changes
+    making: false,
+    out: false, // a route_plan request is on its way
+    again: false,
+    id: 0,
+    drag: null,
+    down: null,
+  };
 
   // The robot the Program tab draws, from the server's program_robot message: robot.tdl.yaml
   // with the start position's attachments, never the file open in the Build tab. A run puts
@@ -690,6 +707,10 @@ function setup() {
         if (cmView) cmView.setValue(msg.text);
         break;
       case "program_error":
+        if (route.making) {
+          route.making = false;
+          showRoutePanel();
+        }
         setFieldMsg(msg.message);
         break;
       case "start_pose":
@@ -718,6 +739,16 @@ function setup() {
         renderContext();
         showPlacement();
         if (!run) requestPreview(msg.nudge ? 0 : 30);
+        if (route.on) {
+          route.made = null;
+          requestRoutePlan();
+        }
+        break;
+      case "route_plan":
+        routePlanReply(msg);
+        break;
+      case "route_made":
+        routeMade(msg);
         break;
       case "path_preview":
         previewReply(msg);
@@ -955,7 +986,8 @@ function setup() {
     $("place-move").setAttribute("aria-pressed", String(moving));
     $("place-move").hidden = moving;
     $("place-edit").hidden = !moving;
-    $("place-hint").hidden = !moving;
+    $("place-hint").hidden = !moving || route.on;
+    $("place-done").hidden = route.on;
     for (const id of ["place-wall-group", "place-line-group", "place-push-wall", "place-push-line", "place-save"]) $(id).hidden = !m;
     if (m) {
       const typing = document.activeElement;
@@ -988,6 +1020,8 @@ function setup() {
     showPathNote();
     showBlocked();
     drawRulers();
+    showRoutePanel();
+    drawRoute();
     if (moving) keepInFrame();
   }
 
@@ -1007,6 +1041,9 @@ function setup() {
       canvas.focus({ preventScroll: true });
       requestPreview();
     } else {
+      route.on = false;
+      $("route-btn").setAttribute("aria-pressed", "false");
+      drawPreview();
       view.controls.enableRotate = true;
       view.controls.zoomToCursor = true;
       $("place-save-form").hidden = true;
@@ -1037,6 +1074,11 @@ function setup() {
     if (area) {
       for (const line of area.lines) for (const p of line) pts.push(p);
       pts.push([measure.rulers[1].to[0], -40]);
+    }
+    // In Draw a route, the whole mat, so there's room to click points anywhere on it.
+    if (route.on) {
+      if (onEnvMat()) pts.push([0, 0], [2362, 1143]);
+      for (const p of route.points) pts.push([p.x, p.y]);
     }
     // The start of the drive path too, up to 60 cm from the robot, so the student sees where
     // it heads while placing it without the robot getting too small to place.
@@ -1223,6 +1265,7 @@ function setup() {
   canvas.addEventListener("pointerdown", (e) => {
     // A click on the field gives it the keys for Move robot.
     if (active) canvas.focus({ preventScroll: true });
+    if (routePointerDown(e)) return;
     if (!(active || onField) || run || e.button !== 0 || e.shiftKey || !progObjects.size) return;
     const r = canvas.getBoundingClientRect();
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), view.camera);
@@ -1431,7 +1474,8 @@ function setup() {
   function drawPreview() {
     clearGroup(previewGroup);
     const d = previewData;
-    previewGroup.visible = showDrive;
+    // Draw a route shows where the steering spot goes instead (drawRoute).
+    previewGroup.visible = showDrive && !route.on;
     if (!showDrive || !d || d.none || !d.points || !d.points.length) return;
     if (d.points.length > 1) {
       previewGroup.add(band(d.left, d.right, PREVIEW_COLOR, 0.12, 0.0012));
@@ -1452,7 +1496,7 @@ function setup() {
     const note = $("path-note");
     const d = previewData || {};
     note.innerHTML = "";
-    note.hidden = !(showDrive && (previewData || compare) && active);
+    note.hidden = !((showDrive && (previewData || compare)) || (route.on && !run)) || !active;
     if (note.hidden) return;
     const add = (cls, text) => {
       const span = document.createElement("span");
@@ -1464,6 +1508,7 @@ function setup() {
       span.append(text);
       note.append(span);
     };
+    if (route.on && !run) return routeNote(add);
     if (compare) {
       // Two runs: the one on screen in blue, the older one in purple.
       add("real", compare.newer && compare.newer.name ? compare.newer.name : "This run");
@@ -1477,6 +1522,391 @@ function setup() {
       add("preview", "Where it would drive with no models in the way.");
     } else add("preview", "Where the robot will drive (it drives through models in this preview)");
     if (d.reason === "error" || d.reason === "no-wait") add(null, `The program stopped at ${d.seconds.toFixed(1)} s with a problem, so the path ends there.`);
+  }
+
+  // --- Draw a route -------------------------------------------------------------------------
+  // The student places the robot (Move robot stays on, with its drag and turn handle), picks
+  // the spot on the robot to steer by, and clicks points on the mat. Each point is where that
+  // spot has to go. The server works out the turns and drives (route_plan, studio/routes.py)
+  // and writes the word blocks as a new program (route_make). Drawn here: the drawn route
+  // (green), the wheel center's route (gray dashes), a faint ghost outline of the robot at
+  // each point and, after "Make the program", where the steering spot really goes in the flat
+  // drive preview (orange) with the miss at each point.
+
+  const ROUTE_COLOR = 0x2b8a3e, WHEEL_COLOR = 0x59636e;
+  const SNAP_DEG = 15, SNAP_MM = 10;
+  const routeGroup = new THREE.Group();
+  field.add(routeGroup);
+  const routeLabelBox = $("route-labels");
+  let routeLabels = []; // [{el, at: Vector3}]
+
+  function routeMsg() {
+    return { steer: route.steer, spot: route.spot, points: route.points };
+  }
+  function requestRoutePlan() {
+    if (!route.on) return;
+    if (route.out) {
+      route.again = true;
+      return;
+    }
+    route.out = true;
+    route.again = false;
+    route.id += 1;
+    send({ type: "route_plan", id: route.id, ...routeMsg() });
+  }
+  function routePlanReply(msg) {
+    route.out = false;
+    if (msg.id === route.id && !msg.none) route.plan = msg;
+    if (msg.none) setFieldMsg(msg.none);
+    if (route.again) requestRoutePlan();
+    drawRoute();
+    showRoutePanel();
+    showPathNote();
+  }
+  function routeChanged() {
+    route.made = null;
+    drawRoute();
+    showRoutePanel();
+    requestRoutePlan();
+  }
+
+  function setRoute(on) {
+    if (on === route.on) return;
+    if (on && run && run.done) resetRun();
+    route.on = on;
+    route.picking = false;
+    route.drag = null;
+    $("route-btn").setAttribute("aria-pressed", String(on));
+    if (on) {
+      setMoving(true);
+      frameTop();
+      requestRoutePlan();
+    }
+    drawPreview();
+    drawRoute();
+    showPlacement();
+  }
+  $("route-btn").onclick = () => setRoute(!route.on);
+  $("route-done").onclick = () => {
+    setRoute(false);
+    setMoving(false);
+  };
+
+  // Where the steering spot is before point i, and the way the robot faces there.
+  function routeFrom(i) {
+    const c = matPose(start);
+    if (i === 0) {
+      const s = route.plan && route.plan.start_ref;
+      return { x: s ? s[0] : c.x, y: s ? s[1] : c.y, h: c.heading };
+    }
+    const p = route.points[i - 1];
+    const leg = route.plan && route.plan.legs && route.plan.legs[i - 1];
+    let h = leg ? leg.heading : c.heading;
+    if (!leg) {
+      const q = i > 1 ? route.points[i - 2] : c;
+      h = (Math.atan2(p.y - q.y, p.x - q.x) * 180) / Math.PI;
+    }
+    return { x: p.x, y: p.y, h };
+  }
+  // Steps of 15 degrees from the way the robot faces and 1 cm along the leg, unless Shift.
+  function snapPoint(i, x, y, snap) {
+    if (!snap) return { x: Math.round(x), y: Math.round(y) };
+    const f = routeFrom(i);
+    const d = Math.round(Math.hypot(x - f.x, y - f.y) / SNAP_MM) * SNAP_MM;
+    const rel = (Math.atan2(y - f.y, x - f.x) * 180) / Math.PI - f.h;
+    const a = ((f.h + Math.round(rel / SNAP_DEG) * SNAP_DEG) * Math.PI) / 180;
+    return { x: Math.round(f.x + Math.cos(a) * d), y: Math.round(f.y + Math.sin(a) * d) };
+  }
+  function screenOf(x, y) {
+    const r = canvas.getBoundingClientRect();
+    const p = at3(x, y).project(view.camera);
+    return [((p.x + 1) / 2) * r.width + r.left, ((1 - p.y) / 2) * r.height + r.top];
+  }
+  function routePointAt(cx, cy) {
+    let best = -1, bestD = 14;
+    route.points.forEach((p, i) => {
+      const [sx, sy] = screenOf(p.x, p.y);
+      const d = Math.hypot(sx - cx, sy - cy);
+      if (d < bestD) {
+        best = i;
+        bestD = d;
+      }
+    });
+    return best;
+  }
+  // Called first by the field's pointerdown: picking a spot on the robot, or grabbing a point.
+  function routePointerDown(e) {
+    if (!route.on || !active || run || e.button !== 0) return false;
+    if (route.picking) {
+      const r = canvas.getBoundingClientRect();
+      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), view.camera);
+      const hit = ray.intersectObject(progModel, true)[0];
+      if (!hit) return false;
+      const c = matPose(start);
+      const a = (c.heading * Math.PI) / 180;
+      const dx = hit.point.x * 1000 - c.x, dy = -hit.point.z * 1000 - c.y;
+      route.spot = [Math.round(dx * Math.cos(a) + dy * Math.sin(a)), Math.round(-dx * Math.sin(a) + dy * Math.cos(a))];
+      route.picking = false;
+      e.stopImmediatePropagation();
+      routeChanged();
+      return true;
+    }
+    const i = routePointAt(e.clientX, e.clientY);
+    if (i < 0) return false;
+    route.sel = i;
+    route.drag = { i, moved: false };
+    view.controls.enabled = false;
+    canvas.setPointerCapture(e.pointerId);
+    e.stopImmediatePropagation();
+    drawRoute();
+    showRoutePanel();
+    return true;
+  }
+  canvas.addEventListener("pointerdown", (e) => {
+    route.down = route.on && !route.drag && e.button === 0 ? [e.clientX, e.clientY] : null;
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!route.drag) return;
+    const p = floorPoint(e);
+    if (!p) return;
+    const q = snapPoint(route.drag.i, p.x * 1000, -p.z * 1000, !e.shiftKey);
+    Object.assign(route.points[route.drag.i], q);
+    route.drag.moved = true;
+    route.made = null;
+    drawRoute();
+    requestRoutePlan();
+  });
+  canvas.addEventListener("pointerup", (e) => {
+    if (route.drag) {
+      route.drag = null;
+      view.controls.enabled = true;
+      routeChanged();
+      return;
+    }
+    const down = route.down;
+    route.down = null;
+    if (!down || !route.on || route.picking || run || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return;
+    const p = floorPoint(e);
+    if (!p) return;
+    const i = route.points.length;
+    route.points.push({ ...snapPoint(i, p.x * 1000, -p.z * 1000, !e.shiftKey), back: false, facing: null, arm: null });
+    route.sel = i;
+    routeChanged();
+  });
+
+  function routeDisc(x, y, r, color, h, opacity = 1) {
+    const m = new THREE.Mesh(
+      new THREE.CircleGeometry(r / 1000, 24),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthTest: false })
+    );
+    m.rotation.x = -Math.PI / 2;
+    m.position.copy(at3(x, y, h));
+    m.renderOrder = 4;
+    return m;
+  }
+  function routeLabel(x, y, text, sel) {
+    const el = document.createElement("span");
+    el.className = "route-label" + (sel ? " sel" : "");
+    el.textContent = text;
+    routeLabelBox.appendChild(el);
+    routeLabels.push({ el, at: at3(x, y) });
+  }
+  function placeRouteLabels() {
+    if (!routeLabels.length) return;
+    const host = routeLabelBox.getBoundingClientRect();
+    for (const l of routeLabels) {
+      const p = l.at.clone().project(view.camera);
+      const [sx, sy] = screenOf(l.at.x * 1000, -l.at.z * 1000);
+      l.el.style.left = `${sx - host.left}px`;
+      l.el.style.top = `${sy - host.top}px`;
+      l.el.hidden = p.z > 1;
+    }
+  }
+  function drawRoute() {
+    clearGroup(routeGroup);
+    routeLabels = [];
+    routeLabelBox.innerHTML = "";
+    routeGroup.visible = route.on && active && !run;
+    if (!routeGroup.visible || !ref) return;
+    const plan = route.plan;
+    const c = matPose(start);
+    const s0 = plan && plan.start_ref ? plan.start_ref : [c.x, c.y];
+    const legs = (plan && plan.legs) || [];
+    // The ghost robots, then the wheel center's route under the drawn one.
+    legs.forEach((leg, i) => {
+      if (!leg.ghost || i >= route.points.length) return;
+      // The outline is convex, so a fan of triangles fills it.
+      const g = leg.ghost, pos = [];
+      for (let k = 1; k + 1 < g.length; k++) for (const q of [g[0], g[k], g[k + 1]]) pos.push(q[0] / 1000, 0.0015, -q[1] / 1000);
+      routeGroup.add(flatMesh(pos, 0xffffff, i === route.sel ? 0.45 : 0.3));
+      const m = new THREE.LineDashedMaterial({ color: 0x343a40, dashSize: 0.01, gapSize: 0.006, transparent: true, opacity: i === route.sel ? 1 : 0.7 });
+      const loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(g.map(lift(0.0016))), m);
+      loop.computeLineDistances();
+      routeGroup.add(loop);
+    });
+    if (legs.length) {
+      const w = [[plan.start.x, plan.start.y], ...legs.slice(0, route.points.length).map((l) => l.center)];
+      for (let k = 0; k + 1 < w.length; k++) {
+        const rb = ribbon([w[k], w[k + 1]], 14, WHEEL_COLOR, 0.55, 0.002);
+        if (rb) routeGroup.add(rb);
+      }
+      for (const p of w.slice(1)) routeGroup.add(routeDisc(p[0], p[1], 5, WHEEL_COLOR, 0.0021));
+    }
+    const pts = route.points.map((p) => [p.x, p.y]);
+    if (pts.length) {
+      const rb = ribbon([s0, ...pts], 7, ROUTE_COLOR, 0.95, 0.0024);
+      if (rb) routeGroup.add(rb);
+    }
+    const made = route.made;
+    if (made && made.ref_path && made.ref_path.length > 1) {
+      const rb = ribbon(made.ref_path, 5, PREVIEW_COLOR, 0.95, 0.0028);
+      if (rb) routeGroup.add(rb);
+    }
+    // The steering spot on the robot at its start: a green ring.
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.007, 0.011, 24), new THREE.MeshBasicMaterial({ color: ROUTE_COLOR, depthTest: false }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.copy(at3(s0[0], s0[1], 0.003));
+    ring.renderOrder = 5;
+    routeGroup.add(ring);
+    route.points.forEach((p, i) => {
+      const sel = i === route.sel;
+      routeGroup.add(routeDisc(p.x, p.y, sel ? 13 : 10, sel ? 0x1b5e2a : ROUTE_COLOR, 0.003));
+      routeGroup.add(routeDisc(p.x, p.y, 4, 0xffffff, 0.0032));
+      let text = String(i + 1);
+      const miss = made && made.misses ? made.misses[i] : null;
+      if (miss !== null && miss !== undefined) text += `: ${Math.round(miss)} mm off`;
+      routeLabel(p.x, p.y, text, sel);
+    });
+    placeRouteLabels();
+  }
+
+  // The panel under Move robot: the steering spot, the chosen point's settings and the buttons.
+  function armPorts() {
+    const drive = new Set((route.plan && route.plan.ports) || []);
+    return Object.entries(devices)
+      .filter(([p, d]) => !drive.has(p) && /motor/i.test(d.name) && !/wheel/i.test(d.label || ""))
+      .map(([p, d]) => [p, d.label || d.name]);
+  }
+  function showRoutePanel() {
+    const on = route.on;
+    $("route-edit").hidden = !on;
+    $("route-hint").hidden = !on;
+    if (!on) {
+      $("route-notes").hidden = true;
+      return;
+    }
+    $("route-steer").value = route.steer;
+    $("route-hint").textContent = route.picking
+      ? "Click the spot on the robot or attachment that should follow the route."
+      : route.points.length
+        ? "Click the mat to add a point. Drag a point to move it, or the robot to change the Robot's start. Hold Shift for no 15° and 1 cm steps."
+        : "Click the mat where the robot should go first. Drag the robot or its blue handle to change the Robot's start.";
+    const p = route.points[route.sel];
+    $("route-point-group").hidden = !p;
+    $("route-arm-group").hidden = !p;
+    if (p) {
+      $("route-point-name").textContent = `Point ${route.sel + 1}`;
+      $("route-back").checked = !!p.back;
+      $("route-no-turn").disabled = p.facing === null || p.facing === undefined;
+      const sel = $("route-arm-port");
+      const ports = armPorts();
+      sel.innerHTML = "";
+      for (const [v, t] of [["", "No arm move"], ...ports.map(([q, label]) => [q, `${q}: ${label}`])]) {
+        const o = document.createElement("option");
+        o.value = v;
+        o.textContent = t;
+        sel.append(o);
+      }
+      sel.value = p.arm ? p.arm.port : "";
+      const typing = document.activeElement;
+      if (typing !== $("route-arm-deg")) $("route-arm-deg").value = p.arm ? p.arm.degrees : "";
+      if (typing !== $("route-arm-speed")) $("route-arm-speed").value = p.arm ? p.arm.speed : 30;
+      $("route-arm-deg").disabled = $("route-arm-speed").disabled = !p.arm;
+    }
+    $("route-make").disabled = !route.points.length || route.making;
+    $("route-clear").disabled = !route.points.length;
+    const notes = ((route.plan && route.plan.legs) || []).slice(0, route.points.length).map((l) => l.note).filter(Boolean);
+    $("route-notes").textContent = notes.join(" ");
+    $("route-notes").hidden = !notes.length;
+  }
+  $("route-steer").onchange = () => {
+    route.steer = $("route-steer").value;
+    route.picking = route.steer === "spot";
+    if (route.picking) route.spot = null;
+    routeChanged();
+  };
+  $("route-back").onchange = () => {
+    const p = route.points[route.sel];
+    if (p) p.back = $("route-back").checked;
+    routeChanged();
+  };
+  for (const b of document.querySelectorAll("[data-route-turn]")) {
+    b.onclick = () => {
+      const p = route.points[route.sel];
+      if (!p) return;
+      const leg = route.plan && route.plan.legs && route.plan.legs[route.sel];
+      const now = p.facing !== null && p.facing !== undefined ? p.facing : leg ? leg.heading : matPose(start).heading;
+      p.facing = Math.round(now / 15) * 15 + Number(b.dataset.routeTurn);
+      routeChanged();
+    };
+  }
+  $("route-no-turn").onclick = () => {
+    const p = route.points[route.sel];
+    if (p) p.facing = null;
+    routeChanged();
+  };
+  function readArm() {
+    const p = route.points[route.sel];
+    if (!p) return;
+    const port = $("route-arm-port").value;
+    if (!port) p.arm = null;
+    else {
+      const deg = Number($("route-arm-deg").value);
+      const speed = Math.max(1, Math.min(100, Number($("route-arm-speed").value) || 30));
+      p.arm = { port, degrees: Number.isFinite(deg) && $("route-arm-deg").value !== "" ? deg : 90, speed };
+    }
+    routeChanged();
+  }
+  $("route-arm-port").onchange = readArm;
+  $("route-arm-deg").onchange = readArm;
+  $("route-arm-speed").onchange = readArm;
+  function deleteRoutePoint() {
+    if (route.sel < 0 || route.sel >= route.points.length) return;
+    route.points.splice(route.sel, 1);
+    route.sel = Math.min(route.sel, route.points.length - 1);
+    routeChanged();
+  }
+  $("route-delete").onclick = deleteRoutePoint;
+  $("route-clear").onclick = () => {
+    route.points = [];
+    route.sel = -1;
+    routeChanged();
+  };
+  $("route-make").onclick = () => {
+    if (!route.points.length) return;
+    flushSave();
+    route.making = true;
+    showRoutePanel();
+    send({ type: "route_make", ...routeMsg() });
+  };
+  function routeMade(msg) {
+    route.making = false;
+    route.made = msg;
+    route.plan = { ...msg, type: "route_plan" };
+    drawRoute();
+    showRoutePanel();
+    showPathNote();
+    setFieldMsg(`Made the program ${msg.name.replace(/\.llsp3$/, "")}. Press Run to try it.`, true);
+  }
+  // The words under the field in Draw a route: what each line is, and how far off the end is.
+  function routeNote(add) {
+    add("route", "Your drawn route");
+    if (route.plan && route.plan.legs && route.plan.legs.length) add("wheels", "Where the wheels go");
+    const m = route.made;
+    if (!m) return;
+    add("preview", "Where the program drives");
+    const misses = (m.misses || []).filter((x) => x !== null && x !== undefined);
+    if (misses.length) add(null, `The program ends ${Math.round(misses[misses.length - 1])} mm from your last point.`);
   }
 
   // --- keys in Move robot -----------------------------------------------------------------------
@@ -1518,6 +1948,12 @@ function setup() {
     if (t.closest && t.closest("input, select, textarea, [contenteditable], #place-save-form")) return;
     if (e.ctrlKey || e.altKey || e.metaKey) return;
     const k = e.key;
+    if (route.on && (k === "Delete" || k === "Backspace") && route.sel >= 0) {
+      e.preventDefault();
+      e.stopPropagation();
+      deleteRoutePoint();
+      return;
+    }
     if (k === "Escape") {
       e.preventDefault();
       e.stopPropagation();
@@ -2304,6 +2740,7 @@ function setup() {
   function tickPlayback(now) {
     requestAnimationFrame(tickPlayback);
     placeLabels();
+    placeRouteLabels();
     // Another tab may show the Build tab's model as it closes; the Program tab draws its own.
     if (active && view.model && view.model.visible) view.model.visible = false;
     if (!run || !run.started) return;

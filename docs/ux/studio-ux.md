@@ -680,6 +680,20 @@ The current start position is drawn as a faint outline on the mat. Mission model
 
 Clicking the force sensor in the 3D view presses it for as long as the mouse button is held. The cursor changes over the force sensor during a run so students can find it.
 
+#### Draw a route
+
+"Draw a route" sits next to "Move robot" in the bar under the field. It turns on Move robot, so the student drags the robot or its blue turn handle to set the robot's start, and frames the whole mat in the top view. A panel under the bar holds the rest.
+
+"Choose the part of the robot to steer by" picks the spot the route is drawn for: "Middle of the robot" (the point between the wheels), "Front of the robot" (the front of the robot's outline, on its center line) or "Pick a spot on the robot", which asks for a click on the robot or its attachment. A green ring marks the spot on the robot. With an attachment on, students draw where the attachment has to end up.
+
+Clicking the mat adds a point, and dragging a point moves it. Points snap to 15° steps from the way the robot faces and to 1 cm steps along the leg. Holding Shift turns the steps off. Delete or Backspace removes the chosen point, and so does "Delete point". For the chosen point the panel has "Go backward here" (the leg ending at that point drives backward), "Turn the robot here" with 15° turn buttons and "No turn", and "Arm" with a motor port, degrees and speed, which runs that motor after the robot gets there.
+
+The field shows three lines and the ghosts. "Your drawn route" is green. "Where the wheels go" is a gray dashed line for the point between the wheels. A faint dashed outline of the whole robot, attachments included, sits at each point, facing the way the robot will face there. "Make the program" writes the route as a new block program named "Route" and opens it in the editor. It then draws "Where the program drives" in orange, the path of the steering spot in the drive preview, and labels each point with how far off the program gets there, such as "2: 4 mm off". The note under the field says how far the program ends from the last point. Run works on the new program like any other.
+
+A point the robot can't reach by turning in place and driving straight gets a message in plain words, such as "Point 2 is too close to the side of the robot to reach by turning and driving straight. Move it farther from the robot." A point closer than the attachment's reach says the robot will back up to get there.
+
+The program uses the handout program style: "set movement motors to A+E", "set 1 motor rotation to 27.6 cm moved" from the real wheel size, drives at 40 % rounded to 0.5 cm, and gyro turns at 10 % to whole degrees. The math is in `spike/blocks/route.py`.
+
 #### Details panel
 
 The Details panel opens beside the 3D view from "Details" in the run bar. Whether it's open is kept per browser. It opens by itself on the Output tab when a Python error or the no-wait watchdog stops a run.

@@ -301,12 +301,46 @@
             <div id="field-msg" class="field-msg" hidden></div>
             <div id="wait-note" class="wait-note" hidden>Getting the run ready</div>
             <div id="ruler-labels" class="ruler-labels" aria-hidden="true"></div>
+            <div id="route-labels" class="ruler-labels" aria-hidden="true"></div>
             <div id="place-bar" class="place-bar" role="group" aria-label="Where the robot starts" hidden>
               <div class="place-row">
                 <span id="place-text" class="place-text"></span>
                 <span class="spacer"></span>
                 <button id="place-move" aria-pressed="false" title="Drag the robot on the mat, use the arrow keys, or type how far it is from the wall and the line. Clicking the robot does this too.">Move robot</button>
+                <button id="route-btn" aria-pressed="false" title="Click points on the mat, and the app makes a block program that drives there">Draw a route</button>
               </div>
+              <div id="route-edit" class="place-edit route-edit" role="group" aria-label="Draw a route" hidden>
+                <span class="place-group">
+                  <label for="route-steer">Choose the part of the robot to steer by</label>
+                  <select id="route-steer">
+                    <option value="middle">Middle of the robot</option>
+                    <option value="front">Front of the robot</option>
+                    <option value="spot">Pick a spot on the robot</option>
+                  </select>
+                </span>
+                <span class="place-group" id="route-point-group" hidden>
+                  <b id="route-point-name">Point 1</b>
+                  <label><input type="checkbox" id="route-back"> Go backward here</label>
+                  <span>Turn the robot here</span>
+                  <button data-route-turn="15" title="Turn the robot at this point 15&deg; to the left">&#8634; 15&deg;</button><button data-route-turn="-15" title="Turn the robot at this point 15&deg; to the right">&#8635; 15&deg;</button>
+                  <button id="route-no-turn">No turn</button>
+                </span>
+                <span class="place-group" id="route-arm-group" hidden>
+                  <label for="route-arm-port">Arm</label>
+                  <select id="route-arm-port"></select>
+                  <input type="number" id="route-arm-deg" step="5" inputmode="numeric" title="Degrees. Below 0 turns the motor the other way." aria-label="Arm degrees"> &deg;
+                  <label for="route-arm-speed">Speed</label>
+                  <input type="number" id="route-arm-speed" min="1" max="100" step="5" inputmode="numeric" value="30"> %
+                  <button id="route-delete">Delete point</button>
+                </span>
+                <span class="place-group">
+                  <button id="route-clear">Clear the route</button>
+                  <button id="route-make" class="primary">Make the program</button>
+                  <button id="route-done">Done</button>
+                </span>
+              </div>
+              <p id="route-hint" class="place-hint muted" hidden></p>
+              <p id="route-notes" class="place-warn" role="alert" hidden></p>
               <div id="place-edit" class="place-edit" hidden>
                 <span class="place-group" id="place-wall-group">
                   <label for="place-wall">Bottom wall</label>

@@ -22,7 +22,10 @@ HEAD = [
 ]
 
 
-def _lines(points, offset=(0.0, 0.0), start=rt.Pose(0.0, 0.0, 0.0)):
+ORIGIN = rt.Pose(0.0, 0.0, 0.0)
+
+
+def _lines(points, offset=(0.0, 0.0), start=ORIGIN):
     return rt.route_text(start, points, rt.Drive(offset=offset)).splitlines()
 
 
@@ -111,7 +114,12 @@ def test_arm_steps_set_the_speed_once_and_turn_both_ways():
 
 def test_the_plan_tracks_rounding_so_errors_dont_add_up():
     # Five legs of 33.3 cm each way round a square: the last leg corrects the others.
-    pts = [rt.RoutePoint(333.0, 0.0), rt.RoutePoint(333.0, 333.0), rt.RoutePoint(0.0, 333.0), rt.RoutePoint(0.0, 0.0)]
+    pts = [
+        rt.RoutePoint(333.0, 0.0),
+        rt.RoutePoint(333.0, 333.0),
+        rt.RoutePoint(0.0, 333.0),
+        rt.RoutePoint(0.0, 0.0),
+    ]
     plan = rt.solve(rt.Pose(0.0, 0.0, 0.0), pts, rt.Drive())
     assert plan.legs[-1].miss_mm < 8.0
 
@@ -121,9 +129,13 @@ def test_the_plan_tracks_rounding_so_errors_dont_add_up():
 
 def test_a_point_ahead_on_the_center_line_stops_the_wheels_short():
     # The front of the robot 100 mm ahead of the wheels reaches (400, 0) after 30 cm.
-    assert _lines([rt.RoutePoint(400.0, 0.0)], offset=(100.0, 0.0))[-1] == "  move forward for 30 cm"
+    assert (
+        _lines([rt.RoutePoint(400.0, 0.0)], offset=(100.0, 0.0))[-1] == "  move forward for 30 cm"
+    )
     # Straight up: turn left 90 and drive 20 cm, so the wheels end 10 cm short of the point.
-    plan = rt.solve(rt.Pose(0.0, 0.0, 0.0), [rt.RoutePoint(0.0, 300.0)], rt.Drive(offset=(100.0, 0.0)))
+    plan = rt.solve(
+        rt.Pose(0.0, 0.0, 0.0), [rt.RoutePoint(0.0, 300.0)], rt.Drive(offset=(100.0, 0.0))
+    )
     leg = plan.legs[0]
     assert [s.kind for s in leg.steps] == ["turn", "move"]
     assert leg.steps[1].cm == 20.0
@@ -134,7 +146,9 @@ def test_a_point_ahead_on_the_center_line_stops_the_wheels_short():
 def test_a_point_to_one_side_faces_off_the_target_by_asin_of_its_offset():
     # A spot 50 mm left of the wheels. To carry it to (400, 0) the robot faces right of the
     # target by asin(50 / 400) = 7.2 degrees and drives sqrt(400^2 - 50^2) = 396.9 mm.
-    plan = rt.solve(rt.Pose(0.0, 0.0, 0.0), [rt.RoutePoint(400.0, 0.0)], rt.Drive(offset=(0.0, 50.0)))
+    plan = rt.solve(
+        rt.Pose(0.0, 0.0, 0.0), [rt.RoutePoint(400.0, 0.0)], rt.Drive(offset=(0.0, 50.0))
+    )
     leg = plan.legs[0]
     assert leg.steps[0].kind == "turn" and not leg.steps[0].left
     assert leg.turned_at.heading == pytest.approx(-math.degrees(math.asin(50 / 400)), abs=1.0)
@@ -151,7 +165,11 @@ def test_a_point_behind_the_wheels_drives_farther():
 
 
 def test_offset_points_reach_every_point_of_a_route():
-    pts = [rt.RoutePoint(500.0, 200.0), rt.RoutePoint(700.0, -100.0), rt.RoutePoint(300.0, 0.0, back=True)]
+    pts = [
+        rt.RoutePoint(500.0, 200.0),
+        rt.RoutePoint(700.0, -100.0),
+        rt.RoutePoint(300.0, 0.0, back=True),
+    ]
     for offset in ((120.0, 0.0), (60.0, 40.0), (-70.0, -30.0)):
         plan = rt.solve(rt.Pose(0.0, 0.0, 0.0), pts, rt.Drive(offset=offset))
         for leg in plan.legs:
@@ -171,13 +189,17 @@ def test_turning_the_ghost_robot_adds_a_turn_and_keeps_the_point_on_target():
 
 
 def test_a_point_too_close_to_the_side_says_so():
-    plan = rt.solve(rt.Pose(0.0, 0.0, 0.0), [rt.RoutePoint(0.0, 40.0)], rt.Drive(offset=(0.0, -100.0)))
+    plan = rt.solve(
+        rt.Pose(0.0, 0.0, 0.0), [rt.RoutePoint(0.0, 40.0)], rt.Drive(offset=(0.0, -100.0))
+    )
     assert "too close to the side" in plan.legs[0].note
     assert plan.legs[0].steps == []
 
 
 def test_a_point_inside_the_reach_backs_up_and_says_so():
-    plan = rt.solve(rt.Pose(0.0, 0.0, 0.0), [rt.RoutePoint(80.0, 0.0)], rt.Drive(offset=(150.0, 0.0)))
+    plan = rt.solve(
+        rt.Pose(0.0, 0.0, 0.0), [rt.RoutePoint(80.0, 0.0)], rt.Drive(offset=(150.0, 0.0))
+    )
     leg = plan.legs[0]
     assert leg.steps[-1].back and leg.steps[-1].cm == 7.0
     assert "back up 7 cm" in leg.note

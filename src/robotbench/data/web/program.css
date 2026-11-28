@@ -183,6 +183,16 @@ button.event-more { min-height: 24px; padding: 0; border: 0; background: none; c
 .ruler-label { position: absolute; transform: translate(-50%, -50%); padding: 0 4px; border-radius: 4px;
   background: #fff; border: 1px solid #123f80; color: #123f80; font-size: 13px; font-weight: 600; }
 .ruler-label[hidden] { display: none; }
+/* Draw a route: the point numbers and, after "Make the program", the miss at each point. */
+.route-edit { border-top: 1px solid var(--line); margin-top: 2px; }
+.route-edit label { display: inline-flex; align-items: center; gap: 4px; }
+.route-edit input[type="checkbox"] { width: auto; min-height: 0; margin: 0; }
+.route-label { position: absolute; transform: translate(8px, -130%); padding: 0 4px; border-radius: 4px;
+  background: #fff; border: 1px solid #2b8a3e; color: #2b8a3e; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.route-label.sel { background: #2b8a3e; color: #fff; }
+.route-label[hidden] { display: none; }
+.swatch.route { background: #2b8a3e; }
+.swatch.wheels { background: #9aa1a8; height: 6px; }
 .timeline[hidden] { display: none; }
 
 /* The score box: what each mission of this start position needs, done or not. */

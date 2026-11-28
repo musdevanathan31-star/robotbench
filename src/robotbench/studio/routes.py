@@ -1,4 +1,4 @@
-""""Draw a route" on the server: the robot's drive setup for ``spike.blocks.route``, the plan
+""" "Draw a route" on the server: the robot's drive setup for ``spike.blocks.route``, the plan
 the Program tab draws while the student edits the route, and the check of a made program
 against the flat drive preview.
 
@@ -21,7 +21,9 @@ from robotbench.studio import live, preview
 
 def drive_ports(robot: live.Robot, geo: preview.DriveGeometry) -> tuple[str, str]:
     """The movement motor ports, left first, as ``preview.DriveGeometry`` orders them."""
-    ports = ((robot.asm.document.electronics or {}).get("ports") or {}) if robot.asm.document else {}
+    ports = (
+        ((robot.asm.document.electronics or {}).get("ports") or {}) if robot.asm.document else {}
+    )
     by_part = {str(iid): p for p, iid in ports.items()}
     return by_part.get(geo.left, "A"), by_part.get(geo.right, "E")
 
@@ -123,7 +125,9 @@ def ref_path(points, headings, offset) -> list[list[float]]:
     ]
 
 
-def check(robot, geo, start: live.Start, plan: rt.Plan, points: list[rt.RoutePoint], mat=None) -> dict:
+def check(
+    robot, geo, start: live.Start, plan: rt.Plan, points: list[rt.RoutePoint], mat=None
+) -> dict:
     """Run the made program on the flat drive preview. Returns the reference point's path
     (``ref_path``), and for each drawn point where the reference point is once the program
     has done that point's blocks (``ends``) and how far that is from the drawn point in mm
@@ -151,4 +155,9 @@ def check(robot, geo, start: live.Start, plan: rt.Plan, points: list[rt.RoutePoi
     path = []
     if full.get("points") and full.get("headings"):
         path = ref_path(full["points"], full["headings"], plan.drive.offset)
-    return {"ref_path": path, "center_path": full.get("points") or [], "ends": ends, "misses": misses}
+    return {
+        "ref_path": path,
+        "center_path": full.get("points") or [],
+        "ends": ends,
+        "misses": misses,
+    }

@@ -62,6 +62,8 @@ MESSAGES = {
     "start_measure",
     "start_nudge",
     "path_preview",
+    "route_plan",
+    "route_make",
     "field_get",
     "positions_list",
     "position_pick",
@@ -768,6 +770,71 @@ class ProgramTab:
             except Exception as e:  # the preview is a help; the rest of the tab goes on
                 out["none"] = f"The path can't be shown: {e}"
             await self.send(out)
+
+    async def _route_setup(self):
+        """The robot with the start position's attachments and its drive geometry, for
+        "Draw a route". None for a robot without two wheel motors."""
+        from robotbench.studio import preview
+
+        rob = await self.run_robot(self.attachments())
+        geo = await asyncio.to_thread(preview.cached_geometry, rob, self.sess.catalog)
+        return rob, geo
+
+    async def on_route_plan(self, msg: dict) -> None:
+        """The route the robot takes for the drawn points in ``msg`` (``steer``, ``spot``,
+        ``points``), from the start on screen: the wheel center's route, a ghost outline of
+        the robot at each point and a note per point (``studio.routes``)."""
+        from robotbench.studio import routes
+
+        out = {"type": "route_plan", "id": msg.get("id")}
+        try:
+            rob, geo = await self._route_setup()
+            if geo is None:
+                out["none"] = "This robot doesn't have two wheel motors, so it can't drive a route."
+            else:
+                plan = routes.plan_for(rob, geo, self.start, msg)
+                out.update(routes.plan_message(geo, plan))
+        except Exception as e:  # the page waits for this reply before it asks again
+            out["none"] = f"The route can't be shown: {e}"
+        await self.send(out)
+
+    async def on_route_make(self, msg: dict) -> None:
+        """"Make the program": write the route's word blocks as a new block program, open
+        it, and check it on the flat drive preview (``route_made`` with the miss at each
+        point)."""
+        from robotbench.spike.blocks import route as rt
+        from robotbench.spike.blocks import text as blocktext
+        from robotbench.spike.editor import to_blockly
+        from robotbench.studio import routes
+
+        rob, geo = await self._route_setup()
+        if geo is None:
+            raise programs.ProgramError(
+                "This robot doesn't have two wheel motors, so it can't drive a route."
+            )
+        start = self.start
+        plan = routes.plan_for(rob, geo, start, msg)
+        if not plan.legs:
+            raise programs.ProgramError("Click on the mat to add points to the route first.")
+        src = rt.to_text(plan)
+        name = programs.free_name(self.root, str(msg.get("name") or "Route"), ".llsp3")
+        prog = blocktext.parse(src, name[: -len(".llsp3")])
+        programs.write_program(self.root, name, workspace=to_blockly(prog))
+        await self.on_programs_list({})
+        await self.on_program_open({"name": name})
+        mat = await asyncio.to_thread(self._preview_mat)
+        pts = routes.points_from(msg.get("points"))
+        res = await asyncio.to_thread(routes.check, rob, geo, start, plan, pts, mat)
+        await self.send(
+            {
+                "type": "route_made",
+                "id": msg.get("id"),
+                "name": name,
+                "text": src,
+                **routes.plan_message(geo, plan),
+                **res,
+            }
+        )
 
     def _preview_mat(self):
         """The mat the color sensor reads in a preview: the FLL mat, the line oval, or none."""
