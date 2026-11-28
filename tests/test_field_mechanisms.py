@@ -184,6 +184,8 @@ def test_m11_root_cover_rests_closed_and_opens_onto_the_mat(bioglow):
     w.step(1.0, {})
     assert w.field_state().joints["m11.root-cover"] > 80
     assert w.field_state().touching("m11.root-cover", "mat")
+    # The shovel and its clip on the door's inside face swing open with it.
+    assert w.field_state().touching_any("m11.door-tools") == {"m11.root-cover"}
     assert _missions(w)["M11"] == 20
 
 

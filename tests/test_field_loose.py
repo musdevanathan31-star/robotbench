@@ -61,6 +61,7 @@ def test_loose_settings_read_names_and_grips(tmp_path):
         "m04.leaf-2",
         "m04.katydid",
         "m01.crew",
+        "m11.door-tools",
         "m03.rock-top",
         "tree.seed",
         "tree.platform-gear",
@@ -279,6 +280,7 @@ def test_bioglow_loose_bodies_touch_their_model_at_reset(bioglow):
         "tree.seed",
         "tree.platform-gear",
         "tree.vine",
+        "m11.door-tools",
         "m11.seed",
         "m12.support-tie",
     ]

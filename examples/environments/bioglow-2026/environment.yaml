@@ -283,7 +283,8 @@ models:
   - {id: m11, name: M11 Window to the Past, mission: M11, file: models/m11.tdl.yaml,
      at: [1390.4, 579.2, 315],
      bodies: {base: [],
-               root-cover: [p3023b_1, p5264_1, p3837_1],
+               root-cover: [p3023b_1],
+               door-tools: [p5264_1, p3837_1],
                seed: [p59900_6, p78258_1, p4733_2, p22388_1, p49668_1, p49668_2, p49668_3,
                       p49668_4, axle_2_2, angle_connector_1_1]}, joints: {root-cover: p3033_1},
      notes: The base is a square at 45 degrees. Heading 315 matches FIRST's setup photo.}
