@@ -18,7 +18,7 @@ DATA = WEB.parent
 
 BANNED = re.compile(
     r"\b(overlaps?|overlapping|collisions?|body|bodies|geometry|orthographic|simulat\w*|physics"
-    r"|poses?|tdl|seeds?|variants?|equipment|referee setup|connectors?|instances?|mesh(es)?)\b",
+    r"|poses?|tdl|seeds?|variants?|equipment|referee setup|connectors?|instances?|mesh(es)?|waypoints?|codegen)\b",
     re.IGNORECASE,
 )
 

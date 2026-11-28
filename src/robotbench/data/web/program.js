@@ -85,7 +85,8 @@ function setup() {
     spot: null, // [ahead, left] mm from the wheel center, for "Pick a spot on the robot"
     picking: false,
     plan: null, // the last route_plan message
-    made: null, // the last route_made message, until the route changes
+    made: null, // the last route_made message, until the route changes; stale after a block edit
+    handle: null, // the chosen point's ghost turn handle {i, x, y}, mat mm
     making: false,
     out: false, // a route_plan request is on its way
     again: false,
@@ -568,6 +569,7 @@ function setup() {
     layoutEditors();
     renderContext();
     requestPreview();
+    if (route.made && route.made.name !== msg.name) checkRouteStale();
   }
 
   function currentProgram() {
@@ -577,6 +579,7 @@ function setup() {
   }
 
   function scheduleSave() {
+    checkRouteStale();
     requestPreview(150);
     $("save-state").textContent = "Saving";
     clearTimeout(saveTimer);
@@ -1623,6 +1626,11 @@ function setup() {
     return [((p.x + 1) / 2) * r.width + r.left, ((1 - p.y) / 2) * r.height + r.top];
   }
   function routePointAt(cx, cy) {
+    // A point's number label grabs the point too.
+    for (let i = routeLabels.length - 1; i >= 0; i--) {
+      const b = routeLabels[i].el.getBoundingClientRect();
+      if (b.width && cx >= b.left && cx <= b.right && cy >= b.top && cy <= b.bottom) return i;
+    }
     let best = -1, bestD = 14;
     route.points.forEach((p, i) => {
       const [sx, sy] = screenOf(p.x, p.y);
@@ -1651,6 +1659,17 @@ function setup() {
       routeChanged();
       return true;
     }
+    const hd = route.handle;
+    if (hd) {
+      const [hx, hy] = screenOf(hd.x, hd.y);
+      if (Math.hypot(hx - e.clientX, hy - e.clientY) < 16) {
+        route.drag = { i: hd.i, turn: true, cx: hd.cx, cy: hd.cy };
+        view.controls.enabled = false;
+        canvas.setPointerCapture(e.pointerId);
+        e.stopImmediatePropagation();
+        return true;
+      }
+    }
     const i = routePointAt(e.clientX, e.clientY);
     if (i < 0) return false;
     route.sel = i;
@@ -1669,8 +1688,21 @@ function setup() {
     if (!route.drag) return;
     const p = floorPoint(e);
     if (!p) return;
+    const pt = route.points[route.drag.i];
+    if (route.drag.turn) {
+      // The ghost faces the pointer from its wheels as they were when the drag started, in 15
+      // degree steps unless Shift. The plan keeps the steering spot on the point.
+      let a = (Math.atan2(-p.z * 1000 - route.drag.cy, p.x * 1000 - route.drag.cx) * 180) / Math.PI;
+      a = e.shiftKey ? Math.round(a) : Math.round(a / SNAP_DEG) * SNAP_DEG;
+      pt.facing = ((a % 360) + 360) % 360;
+      route.made = null;
+      drawRoute();
+      showRoutePanel();
+      requestRoutePlan();
+      return;
+    }
     const q = snapPoint(route.drag.i, p.x * 1000, -p.z * 1000, !e.shiftKey);
-    Object.assign(route.points[route.drag.i], q);
+    Object.assign(pt, q);
     route.drag.moved = true;
     route.made = null;
     drawRoute();
@@ -1757,7 +1789,7 @@ function setup() {
       const rb = ribbon([s0, ...pts], 7, ROUTE_COLOR, 0.95, 0.0024);
       if (rb) routeGroup.add(rb);
     }
-    const made = route.made;
+    const made = route.made && !route.made.stale ? route.made : null;
     if (made && made.ref_path && made.ref_path.length > 1) {
       const rb = ribbon(made.ref_path, 5, PREVIEW_COLOR, 0.95, 0.0028);
       if (rb) routeGroup.add(rb);
@@ -1768,6 +1800,27 @@ function setup() {
     ring.position.copy(at3(s0[0], s0[1], 0.003));
     ring.renderOrder = 5;
     routeGroup.add(ring);
+    // The turn handle of the chosen point's ghost, ahead of the ghost like the start robot's.
+    route.handle = null;
+    const sp = route.points[route.sel], sl = legs[route.sel];
+    if (sp && sl && sl.ghost) {
+      const h = sp.facing !== null && sp.facing !== undefined ? sp.facing : sl.heading;
+      const a = (h * Math.PI) / 180;
+      // Ahead of the ghost's wheels, past its outline.
+      const [cx, cy] = sl.center;
+      let r = 0;
+      for (const q of sl.ghost) r = Math.max(r, Math.hypot(q[0] - cx, q[1] - cy));
+      r += 40;
+      route.handle = { i: route.sel, x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r, cx, cy };
+      const face = [at3(cx, cy, 0.0026), at3(cx + Math.cos(a) * (r - 22), cy + Math.sin(a) * (r - 22), 0.0026)];
+      routeGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(face), faceMat));
+      routeGroup.add(routeDisc(route.handle.x, route.handle.y, 22, 0x1d5fbf, 0.004, 0.85));
+      const hr = new THREE.Mesh(new THREE.RingGeometry(0.012, 0.016, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false }));
+      hr.rotation.x = -Math.PI / 2;
+      hr.position.copy(at3(route.handle.x, route.handle.y, 0.0042));
+      hr.renderOrder = 6;
+      routeGroup.add(hr);
+    }
     route.points.forEach((p, i) => {
       const sel = i === route.sel;
       routeGroup.add(routeDisc(p.x, p.y, sel ? 13 : 10, sel ? 0x1b5e2a : ROUTE_COLOR, 0.003));
@@ -1889,9 +1942,24 @@ function setup() {
     showRoutePanel();
     send({ type: "route_make", ...routeMsg() });
   };
+  // The made program as the editor holds it, without block places, to tell an edit from a load.
+  function blocksKey() {
+    if (!ws || !prog || prog.kind !== "blocks") return null;
+    return JSON.stringify(Blockly.serialization.workspaces.save(ws), (k, v) => (k === "x" || k === "y" ? undefined : v));
+  }
+  function checkRouteStale() {
+    const m = route.made;
+    if (!m || m.stale) return;
+    if (!prog || prog.name !== m.name || (m.blocks && blocksKey() !== m.blocks)) {
+      m.stale = true;
+      drawRoute();
+      showPathNote();
+    }
+  }
   function routeMade(msg) {
     route.making = false;
     route.made = msg;
+    msg.blocks = prog && prog.name === msg.name ? blocksKey() : null;
     route.plan = { ...msg, type: "route_plan" };
     drawRoute();
     showRoutePanel();
@@ -1904,6 +1972,7 @@ function setup() {
     if (route.plan && route.plan.legs && route.plan.legs.length) add("wheels", "Where the wheels go");
     const m = route.made;
     if (!m) return;
+    if (m.stale) return add(null, "The program changed. Make it again to see where it drives.");
     add("preview", "Where the program drives");
     const misses = (m.misses || []).filter((x) => x !== null && x !== undefined);
     if (misses.length) add(null, `The program ends ${Math.round(misses[misses.length - 1])} mm from your last point.`);
