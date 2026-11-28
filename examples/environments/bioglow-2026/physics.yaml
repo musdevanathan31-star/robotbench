@@ -179,6 +179,13 @@ models:
     # swing them out of place.
     moving: [beam_9_1, beam_9_2, beam_9_3, beam_9_4, beam_9_5, beam_9_6, beam_3_1]
   m15:
+    # The pins and round joiners on the compost hatch's bottom crossbar, and the 3L
+    # liftarm stack on its axle, sit in holes of the hatch at both ends (book 13, steps 24
+    # to 27). The model has no joint to the dock's part, so without this they hinge on the
+    # hatch and swing loose as it opens. They ride on the hatch.
+    riders: [m15/p32002_1, m15/p32002_2, m15/p32002_3, m15/pin_joiner_round_1,
+             m15/pin_joiner_round_2, m15/pin_joiner_round_3, m15/pin_joiner_round_4,
+             m15/beam_3_1, m15/beam_3_2, m15/beam_3_3]
     # The garden skylight is a sliding assembly whose rails run in grooved bricks on top
     # of the building (book 13, steps 41 to 52). It starts pulled out the back, its red
     # frame overhanging the building (field setup guide, page 15), and pushed in its
