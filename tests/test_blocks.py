@@ -148,3 +148,34 @@ def test_blockly_round_trip_and_definitions():
     for d in defs:
         assert d["message0"].count("%") >= len(d["args0"])
     assert toolbox()["contents"]
+
+
+def test_my_blocks_round_trip_and_run(tmp_path):
+    from robotbench.spike.blocks.interp import run_program
+    from robotbench.spike.blocks.model import (
+        PROC_ARG,
+        PROC_CALL,
+        PROC_DEF,
+        Block,
+        read_llsp3,
+        write_llsp3,
+    )
+    from robotbench.spike.blocks.text import parse
+
+    proccode = "turn C %s"
+    prog = parse("when program starts\n  C set speed to 100 %\n")
+    prog.stacks[0].append(Block(PROC_CALL, {"PROCCODE": proccode, "ARGS": [90]}))
+    body = parse("when program starts\n  C run clockwise for 1 degrees\n").stacks[0][1]
+    body.args["VALUE"] = Block(PROC_ARG, {"VALUE": "angle"})
+    prog.stacks.append([Block(PROC_DEF, {"PROCCODE": proccode, "ARGNAMES": ["angle"]}), body])
+
+    back = read_llsp3(write_llsp3(prog, tmp_path / "proc.llsp3"))
+    call = back.stacks[0][-1]
+    assert call.op == PROC_CALL and call.args == {"PROCCODE": proccode, "ARGS": ["90"]}
+    definition = back.stacks[1]
+    assert definition[0].args == {"PROCCODE": proccode, "ARGNAMES": ["angle"]}
+    assert definition[1].args["VALUE"].op == PROC_ARG
+
+    hub = _hub()
+    run_program(back, hub, 5)
+    assert hub.motor("C").position == pytest.approx(90, abs=3)
