@@ -581,11 +581,22 @@ class MatchRun:
         """Place the referee setup's pieces at random with ``FieldWorld.move_body``. A piece
         with ``choices`` goes to one of them, one with ``anywhere_mm`` moves up to that far
         from its spot, and ``turn_deg`` turns it. A turn of 180 degrees means it faces one
-        way or the other, and a smaller one turns it by up to that much either way. The
-        draw comes from the match's seed."""
+        way or the other, and a smaller one turns it by up to that much either way. Pieces
+        with the same ``shuffle`` trade seats at random: each moves so that its ``seat``
+        part lands where another piece's seat was, turned as that slot is, and a turn then
+        goes about the seat. The draw comes from the match's seed."""
         rng = np.random.default_rng([self.seed, 7])
         moved, fixed = [], []
         names = set(w.owner_names())
+        seats = self._seats(w, names)
+        target: dict[str, str] = {}
+        groups: dict[str, list[str]] = {}
+        for piece in self.env.referee_setup:
+            if piece.shuffle and piece.body in seats:
+                groups.setdefault(piece.shuffle, []).append(piece.body)
+        for bodies in groups.values():
+            order = rng.permutation(len(bodies))
+            target.update({b: bodies[int(i)] for b, i in zip(bodies, order, strict=True)})
         for piece in self.env.referee_setup:
             name = piece.body
             model = name if name in names else name.split(".", 1)[0]
@@ -596,7 +607,29 @@ class MatchRun:
                 pose = tuple(float(v) for v in ch.at)
                 how = f"went to {ch.name}"
             else:
-                x, y, h = w.pose_of(model)
+                try:
+                    x, y, h = w.pose_of(name if "." in name else model)
+                except (KeyError, ValueError, StopIteration):
+                    # A body that isn't loose has no pose of its own.
+                    x, y, h = w.pose_of(model)
+                parts = []
+                if name in target and name in seats:
+                    # Move by the seat: from this piece's slot to the one it drew. A 2x4
+                    # plate fits its recess either way round, so the turn between the two
+                    # slots is taken within 90 degrees.
+                    sx, sy, sh = seats[name]
+                    tx, ty, th = seats[target[name]]
+                    d = (th - sh + 90.0) % 180.0 - 90.0
+                    c, s = math.cos(math.radians(d)), math.sin(math.radians(d))
+                    rx, ry = x - sx, y - sy
+                    x, y, h = tx + c * rx - s * ry, ty + s * rx + c * ry, h + d
+                    if target[name] != name:
+                        parts.append(f"went to the {self.body_label(target[name])}'s spot")
+                    cx, cy = tx, ty
+                elif name in seats:
+                    cx, cy = seats[name][0], seats[name][1]
+                else:
+                    cx, cy = x, y
                 r = float(piece.anywhere_mm or 0) * math.sqrt(float(rng.random()))
                 a = float(rng.random()) * 2 * math.pi
                 turn = float(piece.turn_deg or 0)
@@ -604,8 +637,10 @@ class MatchRun:
                     turn = 180.0 * int(rng.integers(2))
                 elif turn:
                     turn = float(rng.uniform(-turn, turn))
+                if turn:
+                    c, s = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+                    x, y = cx + c * (x - cx) - s * (y - cy), cy + s * (x - cx) + c * (y - cy)
                 pose = (x + r * math.cos(a), y + r * math.sin(a), h + turn)
-                parts = []
                 if r >= 0.5:
                     parts.append(f"moved {r:.0f} mm")
                 if abs(turn) >= 0.5:
@@ -624,6 +659,26 @@ class MatchRun:
                 f"The app can't move the {_and(fixed)} on {'its' if one else 'their'} "
                 f"own yet, so {'it' if one else 'they'} started at the usual spot."
             )
+
+    def _seats(self, w, names: set[str]) -> dict[str, tuple[float, float, float]]:
+        """Where each referee piece's ``seat`` part sits: x and y in mm and the heading in
+        degrees of the part's long side, from ``part_poses``, which are in LDU and LDraw
+        axes turned onto the field: x east, z north, -y up."""
+        pieces = [p for p in self.env.referee_setup if p.seat and p.body.split(".")[0] in names]
+        if not pieces or not hasattr(w, "part_poses"):
+            return {}
+        poses = w.part_poses()
+        out = {}
+        for p in pieces:
+            m = poses.get(f"{p.body.split('.')[0]}/{p.seat}")
+            if m is None:
+                continue
+            out[p.body] = (
+                float(m[0, 3]) * 0.4,
+                float(m[2, 3]) * 0.4,
+                math.degrees(math.atan2(float(m[2, 0]), float(m[0, 0]))),
+            )
+        return out
 
     def _referee_takes(self, rec: LaunchRecord, w, touching: list[str]) -> None:
         """Rule 15: pieces the robot holds when it's interrupted go to the referee. A piece

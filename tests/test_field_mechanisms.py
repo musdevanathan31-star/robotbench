@@ -577,3 +577,34 @@ def test_m13_four_young_trees_rest_alike_and_rise_together(bioglow):
     raised = elevation()
     assert (raised > rest + 25).all()
     assert w.field_state().joints["m13.young-trees"] > 25
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m04_referee_setup_trades_recesses_and_keeps_pieces_in_the_nest(bioglow):
+    """Update 01 puts the katydid and the two leaves in the nest's three recesses in a
+    random order. The referee setup trades their recesses, turning each piece to its new
+    recess, so every piece still sits in the nest and M04 scores nothing before the
+    match. Before, each piece moved up to 40 mm around the whole model's pose and fell
+    off the nest."""
+    from types import SimpleNamespace
+
+    from robotbench.environment.load import load
+    from robotbench.studio.matchrun import MatchRun
+
+    w = bioglow
+    mr = SimpleNamespace(env=load(BIOGLOW).env, notes=[], body_label=lambda n: n)
+    mr._seats = MatchRun._seats.__get__(mr)
+    traded = 0
+    for seed in range(6):
+        w.reset(0)
+        mr.seed, mr.notes = seed, []
+        MatchRun._referee_setup(mr, w)
+        traded += sum("went to" in n for n in mr.notes)
+        w.step(2.0, {})
+        st = w.field_state()
+        for b in ("m04.leaf-1", "m04.leaf-2", "m04.katydid"):
+            assert st.touching_any(b) == {"m04.nest"}, (seed, b)
+        assert _missions(w)["M04"] == 0
+    assert traded > 0
+    w.reset(0)

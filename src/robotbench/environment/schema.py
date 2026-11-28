@@ -149,6 +149,16 @@ class RefereePiece(_Strict):
     anywhere_mm: float | None = None
     turn_deg: float | None = None
     choices: list[RefereeChoice] = Field(default_factory=list)
+    seat: str | None = Field(
+        None,
+        description="Part of the body that sits in its slot, such as the 2x4 plate that drops "
+        "into a recess. A shuffle moves the body by its seat, and a turn goes about it.",
+    )
+    shuffle: str | None = Field(
+        None,
+        description="Pieces with the same shuffle name trade seats at random, as M04's leaves "
+        "and katydid trade recesses in the nest.",
+    )
     text: str | None = None
 
 

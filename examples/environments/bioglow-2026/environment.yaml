@@ -380,12 +380,16 @@ docks:
   - {id: farm, name: Farm dock, model: dock-farm, accepts: [m13, m14, m15], default: m15}
 
 referee_setup:
-  - {body: m04.katydid, anywhere_mm: 40, turn_deg: 180,
+  # Update 01: the katydid and the two leaves go in the nest's three recesses in a random
+  # order. Each drops into its recess (book 04, steps 11.6 and 12.6), so they trade
+  # recesses, each sitting on its 1x12 hinge plate. Turned around in its recess, the
+  # katydid would reach through the nest's wall, so it keeps its way round.
+  - {body: m04.katydid, seat: p57906_3, shuffle: nest,
      text: Update 01. The katydid's start in the nest is placed at random and not told.}
-  - {body: m04.leaf-1, anywhere_mm: 40, text: Update 01. The leaves are placed at random in
-       the nest.}
-  - {body: m04.leaf-2, anywhere_mm: 40, text: Update 01. The leaves are placed at random in
-       the nest.}
+  - {body: m04.leaf-1, seat: p57906_1, shuffle: nest,
+     text: Update 01. The leaves are placed at random in the nest.}
+  - {body: m04.leaf-2, seat: p57906_2, shuffle: nest,
+     text: Update 01. The leaves are placed at random in the nest.}
   - {body: m02.stalk, turn_deg: 180, text: The green tubes can face either way at events.}
 
 variants:
