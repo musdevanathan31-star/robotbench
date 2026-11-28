@@ -152,6 +152,15 @@ models:
       # them settle against the end frames.
       young-trees:
         range: [-5, 35]
+  m14:
+    # Inside the replantation station hang eight bars, each an axle with a 3L axle
+    # connector between two 3L liftarms that hang on free pins in the station's top
+    # liftarms (book 12, steps 18 to 20). A seed dropped in pushes the bars aside and falls
+    # through to the mat.
+    moving: [p42195_1, p42195_2, p42195_3, p42195_4, p42195_5, p42195_6, p42195_7,
+             p42195_8, beam_3_1, beam_3_2, beam_3_3, beam_3_4, beam_3_5, beam_3_6,
+             beam_3_7, beam_3_8, beam_3_9, beam_3_10, beam_3_11, beam_3_12, beam_3_13,
+             beam_3_14, beam_3_15, beam_3_16]
   m15:
     # The garden skylight is a sliding assembly whose rails run in grooved bricks on top
     # of the building (book 13, steps 41 to 52). It starts pulled out the back, its red

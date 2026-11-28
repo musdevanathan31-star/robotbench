@@ -92,8 +92,9 @@ areas:
                    box: {center: [-32, -1, 30], size: [24, 24, 60]}}
   m13-platform: {kind: scoring, name: Restoration platform, model: m13.platform,
                  box: {center: [0, 0, 60], size: [120, 60, 80]}}
+  # The station's outline: 120 mm along its 15L liftarms and 104 mm across them.
   m14-station: {kind: scoring, name: Replantation station, model: m14.station,
-                box: {center: [0, 0, 40], size: [140, 90, 80]}}
+                box: {center: [0, 0, 40], size: [120, 104, 80]}}
 
 # Poses fitted to FIRST's wireframe sheet with examples/fll/bioglow/field/fit_poses.py. The
 # mean distance between each model's floor outline and the printed lines is 0.1 to 5 mm, and

@@ -1,0 +1,8 @@
+# Collision shapes for models/m14.tdl.yaml (physics.collision.read_collision).
+#
+# The replantation station stands on an 11x15 frame (book 12). A body of one part never
+# splits, so the frame got one solid slab from 0 to 8 mm that covered its opening, and a
+# seed that fell between the bars stopped on it and never reached the mat. Split shapes
+# follow the frame's beams and leave the opening clear.
+parts:
+  frame_11x15_1: split

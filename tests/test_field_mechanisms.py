@@ -474,3 +474,43 @@ def test_m01_drone_lifts_and_the_linkage_turns_on_the_chair(bioglow):
     assert st.bodies["m01.scan-marker"].position[1] - y0 > 100
     assert next(h for h in w._mech.holds if h.name == "m01").active
     assert abs(st.bodies["m01.crew"].position[2] - crew_z) < 5
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m14_station_holds_a_seed_on_its_bars_over_an_open_floor(bioglow):
+    """Eight bars hang on free pins inside the replantation station (book 12, steps 18 to
+    20), and a seed dropped in is contained in the station. The station stands on an
+    11x15 frame whose opening is clear down to the mat, so a seed that gets past the bars
+    can touch the mat for the bonus: no collision shape of the frame covers the middle of
+    the station."""
+    import numpy as np
+
+    w = bioglow
+    w.reset(0)
+    w.step(0.5, {})
+    station = w.field_state().bodies["m14.station"].position
+    name = "m11.seed"
+    x, y, h = w.pose_of(name)
+    b = w.field_state().bodies[name]
+    off = (b.position[0] - x, b.position[1] - y)
+    w._mech.release(next(k for k in w._mech.holds if k.name == name), "test")
+    w.move_body(name, (station[0] - off[0], station[1] - off[1], h), start=False)
+    w.step(1.5, {})
+    assert "m14.station" in w.field_state().touching_any(name)
+    assert _missions(w)["M14"] >= 5
+    m, d = w.model, w.data
+    o = next(o for o in w._owners if o.name == "m14")
+    frame = o.mech.group_of[("frame_11x15_1", "main")]
+    shapes = [gn for g, gn in o.names["hull_geoms"] if g == frame]
+    assert shapes
+    point = np.array([station[0], station[1], 4.0]) / 1000
+    for g, gn in o.names["hull_geoms"]:
+        if g != frame:
+            continue
+        gid = m.geom(gn).id
+        mid = m.geom_dataid[gid]
+        a, n = m.mesh_vertadr[mid], m.mesh_vertnum[mid]
+        v = m.mesh_vert[a : a + n] @ d.geom_xmat[gid].reshape(3, 3).T + d.geom_xpos[gid]
+        lo, hi = v.min(0), v.max(0)
+        assert not (np.all(point >= lo) and np.all(point <= hi)), gn
