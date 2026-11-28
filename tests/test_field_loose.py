@@ -179,6 +179,43 @@ def test_a_push_knocks_the_cap_off_and_the_perch_stays(perch):
 
 
 @pytest.mark.library
+def test_a_one_way_grip_lets_go_only_when_pulled_out(ldraw, tmp_path):
+    """A grip with ``out`` lets go only when the pull along that direction passes its
+    force, as a seed's ring slid onto a bar comes off only toward the bar's free end.
+    With ``out`` pointing up, 3 N sideways or down holds the cap, and a pull up lets go
+    at about 1 N."""
+    import shutil
+
+    from robotbench.physics.field import FieldWorld
+
+    env = tmp_path / "field"
+    shutil.copytree(FIELD_2, env)
+    text = (env / "physics.yaml").read_text(encoding="utf-8")
+    text = text.replace(
+        "  - perch.cap\n", "  - {body: perch.cap, grip: {force_n: 1.0, out: [0, -1, 0]}}\n"
+    )
+    (env / "physics.yaml").write_text(text, encoding="utf-8")
+    w = FieldWorld(COMPACT, env, start=(300, 165, 0))
+    cap = w._loose["perch.cap"]
+    for push in ([3.0, 0, 0], [0, 3.0, 0], [0, 0, -3.0]):
+        w.reset(0)
+        for k in range(30):
+            w.data.xfrc_applied[cap.body, :3] = np.array(push) * min(1.0, (k + 1) / 10)
+            w.step(0.01, {})
+        w.data.xfrc_applied[cap.body] = 0.0
+        assert _gripped(w, "perch.cap"), push
+    w.reset(0)
+    for k in range(30):
+        w.data.xfrc_applied[cap.body, 2] = 3.0 * min(1.0, (k + 1) / 10)
+        w.step(0.01, {})
+        if not _gripped(w, "perch.cap"):
+            break
+    w.data.xfrc_applied[cap.body] = 0.0
+    assert not _gripped(w, "perch.cap")
+    assert k < 9  # let go before the pull passed 3 N
+
+
+@pytest.mark.library
 def test_move_remove_and_carry_the_cap(perch):
     """move_body and remove_body take the cap by name, a move of the perch carries the
     cap, and export_state keeps a removed cap."""
