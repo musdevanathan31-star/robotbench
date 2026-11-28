@@ -646,15 +646,16 @@ connect:
   - {insert: pin_3_smooth_1.a, into: beam_5_3.hole[5], at: 0.5, flip: false, angle: 0.001}
   - {mount: beam_5_2.hole[3], on: p42924_5.c, at: 0.5, flip: false, angle: 0.001}
   - {insert: p42924_5.b, into: beam_1_1.hole[1], at: 0.5, flip: false, angle: 90.001}
-  - {place: beam_1_1, pose: {pos: [7.935, -11.913, 0.589], rot: [-67.0925, -39.859, -33.4003]}}
+  - {place: beam_1_1, pose: {pos: [8.3603, -12.0854, 1.0143], rot: [-83.0558, -44.5768, -9.8465]}}
   - {mount: beam_5_3.hole[3], on: p42924_5.a, at: 0.5, flip: false, angle: 0.001}
   - {mount: beam_bent_3x7_1.hole[6], on: axle_pin_friction_4.pin, at: 0.5, flip: false, angle: 270}
   - {insert: axle_pin_1.pin, into: beam_5_3.hole[1], at: 0.5, flip: true, angle: 90.001}
   - {insert: axle_pin_friction_3.pin, into: beam_7_6.hole[5], at: 0, flip: true, angle: 90}
   - {insert: pin_friction_2_7.a, into: beam_bent_3x7_1.hole[8], at: 0.5, flip: true, angle: 126.862}
-  - {place: axle_pin_friction_4, pose: {pos: [6.904, -18.257, -2.564], rot: [-114.996, -44.9995, 180]}}
-  - {place: p42195_2, pose: {pos: [5.843, -18.257, -1.503], rot: [137.811, -17.3855, 71.753]}}
+  - {place: axle_pin_friction_4, pose: {pos: [8.8179, -19.0332, -0.6500], rot: [-96.9955, -44.9998, 179.9994]}}
   - {insert: axle_pin_friction_5.pin, into: beam_bent_3x7_2.hole[6], at: 0.5, flip: true, angle: 180.001}
+  - {insert: axle_pin_friction_4.axle, into: p42195_2.hole[3], at: 0.5, flip: false}
+  - {insert: axle_pin_friction_5.axle, into: p42195_2.hole[1], at: 0.5}
   - {mount: beam_bent_3x7_2.hole[7], on: p65826_9.pin, at: 0, flip: false, angle: 216.862}
   - {insert: axle_pin_2.axle, into: beam_bent_3x7_2.hole[1], at: 0.5, flip: false, spin: 270}
   - {insert: axle_pin_friction_6.pin, into: beam_7_5.hole[5], at: 1, flip: true, angle: 270}
@@ -663,15 +664,15 @@ connect:
   - {mount: p65826_9.antistud[1], on: p76065_1.stud[1], at: 0.101, flip: false, angle: 306.862}
   - {insert: pin_friction_2_9.a, into: beam_1_2.hole[1], at: 0.5, flip: false, angle: 90}
   - {insert: p65826_10.pin, into: beam_7_5.hole[3], at: 0.5, flip: false, angle: 90}
-  - {place: p3484_7, pose: {pos: [-0.476, -19.986, -1.317], rot: [-45.6183, -8.3604, -81.5488]}}
-  - {place: beam_1_2, pose: {pos: [-1.083, -20.397, -3.479], rot: [45.6183, 8.3604, 98.4512]}}
+  - {place: p3484_7, pose: {pos: [1.9657, -22.0176, 1.1249], rot: [-49.0686, -20.6174, -67.9004]}}
+  - {place: beam_1_2, pose: {pos: [1.5163, -23.0136, -0.8795], rot: [49.0686, 20.6174, 112.0996]}}
   - {mount: beam_7_6.hole[6], on: pin_friction_2_7.b, at: 1, flip: false}
   - {insert: p65826_11.pin, into: beam_7_6.hole[7], at: 0.5, flip: false, angle: 90}
   - {insert: pin_friction_2_10.b, into: beam_7_6.hole[1], at: 0.5, flip: true}
   - {insert: p65826_12.pin, into: beam_7_6.hole[3], at: 0.5, flip: false, angle: 90}
-  - {place: p3484_8, pose: {pos: [6.736, -19.986, -8.53], rot: [45.6183, 8.3604, 98.4512]}}
+  - {place: p3484_8, pose: {pos: [9.1777, -22.0179, -6.0881], rot: [49.0686, 20.6174, 112.0996]}}
   - {mount: beam_1_3.hole[1], on: pin_friction_2_10.a, at: 0.5, flip: false, angle: 90}
-  - {place: p76065_1, pose: {pos: [-3.268, -14.937, -5.806], rot: [67.0925, 39.859, 146.6]}}
+  - {place: p76065_1, pose: {pos: [-1.7513, -18.8067, -4.2891], rot: [83.0558, 44.5767, 170.1538]}}
   - {insert: p42924_6.a, into: pin_joiner_round_1.hole[1], at: 0.5, flip: false, angle: 270}
   - {mount: pin_joiner_round_1.hole[2], on: axle_pin_friction_7.pin, at: 0.5, flip: true}
   - {insert: axle_pin_friction_7.axle, into: p32474_1.hole[1], at: 0.5, flip: false}
