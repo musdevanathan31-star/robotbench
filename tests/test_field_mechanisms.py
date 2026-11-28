@@ -386,10 +386,13 @@ def test_m03_flipping_the_rock_over_and_back_scores_30(bioglow):
     st = w.field_state()
     assert st.joints["m03.platform"] > 150
     assert st.joints["m03.flag"] > 80
+    # The frog, dish, plants and flower on top of the rock turn over with it.
+    assert st.touching_any("m03.rock-top") == {"m03.rock"}
     assert _missions(w)["M03"] == 20
     _push(w, "m03.platform", -0.3, seconds=2.0)
     w.step(1.0, {})
     st = w.field_state()
     assert abs(st.joints["m03.platform"]) < 5
     assert st.joints["m03.flag"] > 80
+    assert st.touching_any("m03.rock-top") == {"m03.rock"}
     assert _missions(w)["M03"] == 30
