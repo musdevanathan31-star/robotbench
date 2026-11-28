@@ -89,6 +89,8 @@ def test_bioglow_untouched_field_scores_the_start(bioglow):
         "m06.leaf-2": 0.0,
         "m06.leaf-3": 0.0,
         "m06.leaf-4": 0.0,
+        "m06.cams": 0.0,
+        "m06.gear": 0.0,
         "m07.lever": 0.0,
         "m07.mycelium": 0.0,
         "m11.root-cover": 0.0,

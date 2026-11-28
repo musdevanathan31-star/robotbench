@@ -95,6 +95,14 @@ models:
       # corner tile meets the base's 3x3 plate (book 06, step 21).
       ant:
         range: [0, 48]
+      # The cam shaft turns 234 radians per meter of sled, so MuJoCo's default hinge
+      # damping of 0.0005 N m s per radian reads at the sled as 27 N s/m, and the 20-tooth
+      # gear adds about 5: 1.6 N at 50 mm/s. The real train turns freely, so these two
+      # hinges get almost none, and a steady sled push is back to about 0.5 N.
+      cams:
+        damping: 0.000002
+      gear:
+        damping: 0.000002
   tree:
     # The research platform hangs on the trunk by a collar: its two angled 11L arms go
     # either side of the trunk and a 9L liftarm with two balls closes them (book 07, steps
