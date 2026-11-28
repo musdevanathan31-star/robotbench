@@ -25,6 +25,12 @@ DEFAULT_ACCEL = 1000.0  # deg/s^2, the SPIKE 3 default
 # A braking motor slower than this (deg/s) holds where it is, as the gearbox's friction holds
 # a stopped SPIKE motor.
 BRAKE_HOLD = 10.0
+# A motor of a synchronized pair that runs more than SYNC_SLACK degrees ahead of the other
+# motor's share of the move slows below the other motor's pace by SYNC_GAIN deg/s for each
+# degree past the slack. Two motors that start a move together from rest stay within the
+# slack and run their own speed profiles.
+SYNC_SLACK = 1.0
+SYNC_GAIN = 10.0
 COAST, BRAKE, HOLD, CONTINUE, SMART_COAST, SMART_BRAKE = 0, 1, 2, 3, 4, 5
 CLOCKWISE, COUNTERCLOCKWISE, SHORTEST_PATH, LONGEST_PATH = 0, 1, 2, 3
 
@@ -84,6 +90,15 @@ class MotorDone(Wait):
         return 0
 
 
+def sync(a: Motor, b: Motor) -> None:
+    """Keep two goal moves started together in step, as a SPIKE motor pair does: the motor
+    that gets ahead in its share of the move slows down until the other catches up. A
+    wheel still turning the other way from a spin then holds the robot's other wheel back
+    instead of letting the robot keep turning."""
+    if a is not b and a.mode == "goal" and b.mode == "goal":
+        a.partner, b.partner = (b, b.token), (a, a.token)
+
+
 class Gather(Wait):
     def __init__(self, waits: list[Wait]):
         self.waits = waits
@@ -115,10 +130,16 @@ class Motor:
     # A BRAKE stop in a dynamic world: the motor's leads are shorted and it slows the way
     # the dynamics say, with no reference to follow (``VirtualHub.tick``).
     braking: bool = False
+    # The other motor of a synchronized pair move and its command token (``sync``), and
+    # where this motor's move started.
+    partner: tuple[Motor, int] | None = None
+    start_pos: float = 0.0
 
     def _start(self, mode: str, speed: float, accel: float | None, decel: float | None) -> int:
         self.mode = mode
         self.braking = False
+        self.partner = None
+        self.start_pos = self.position
         self.target_speed = max(-self.max_speed, min(self.max_speed, float(speed)))
         self.accel = float(accel) if accel else DEFAULT_ACCEL
         self.decel = float(decel) if decel else self.accel
@@ -179,6 +200,19 @@ class Motor:
         self.command_done = True
         self.braking = stop == BRAKE and self.velocity != 0.0 and self.hub.shorts(self)
 
+    def _lead(self) -> tuple[float, float]:
+        """How many degrees this motor is ahead of its pair partner's share of the move, and
+        the partner's pace as a speed of this motor toward its goal (deg/s)."""
+        if self.partner is None:
+            return 0.0, 0.0
+        p, tok = self.partner
+        span, pspan = self.goal - self.start_pos, p.goal - p.start_pos
+        if p.token != tok or p.mode != "goal" or abs(span) < 1e-9 or abs(pspan) < 1e-9:
+            return 0.0, 0.0
+        mine = (self.position - self.start_pos) / span
+        theirs = (p.position - p.start_pos) / pspan
+        return (mine - theirs) * abs(span), p.velocity / pspan * abs(span)
+
     @property
     def encoder(self) -> float:
         return self.measured if self.measured is not None else self.position
@@ -212,6 +246,9 @@ class Motor:
                 self.command_done = True
                 return
             vmax = min(abs(self.target_speed), math.sqrt(2 * self.decel * abs(rem)))
+            lead, pace = self._lead()
+            if lead > SYNC_SLACK:
+                vmax = min(vmax, max(0.0, pace - SYNC_GAIN * (lead - SYNC_SLACK)))
             desired = math.copysign(vmax, rem)
         elif self.mode == "stop":
             desired = 0.0

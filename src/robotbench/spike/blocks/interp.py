@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from robotbench.spike.blocks.model import PROC_ARG, PROC_CALL, PROC_DEF, Block, Program, Var
-from robotbench.spike.hub import BRAKE, Gather, Sleep, Until, VirtualHub, Wait
+from robotbench.spike.hub import BRAKE, Gather, Sleep, Until, VirtualHub, Wait, sync
 
 
 class BlockError(RuntimeError):
@@ -364,12 +364,12 @@ class Interpreter:
             deg = value
         fast = max(abs(vl), abs(vr), 1e-9)
         dl, dr = deg * vl / fast, deg * vr / fast
-        return Gather(
-            [
-                lm.run_for_degrees(-dl, abs(vl) or 1e-9, **kw),
-                rm.run_for_degrees(dr, abs(vr) or 1e-9, **kw),
-            ]
-        )
+        waits = [
+            lm.run_for_degrees(-dl, abs(vl) or 1e-9, **kw),
+            rm.run_for_degrees(dr, abs(vr) or 1e-9, **kw),
+        ]
+        sync(lm, rm)
+        return Gather(waits)
 
     def _move(self, b: Block, where: str):
         from robotbench.spike.stubs.motor_pair import _split

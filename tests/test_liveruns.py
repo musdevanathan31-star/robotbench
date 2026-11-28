@@ -202,6 +202,19 @@ def test_run_records_frames_and_output(compact):
     assert abs(run.frames[-1]["ports"]["A"]["angle"]) == pytest.approx(360, abs=2)
 
 
+def _held(run, after: float | None = None, timeout: float = 10.0) -> bool:
+    """Wait until the run's thread is blocked between ticks, and past ``after`` if given."""
+    end = time.perf_counter() + timeout
+    while time.perf_counter() < end:
+        # Read the time first: the thread clears ``waiting`` before a tick moves the time
+        # and sets it again only after the tick's frame is recorded.
+        moved = after is None or run.sim_time > after + 1e-9
+        if moved and run.ctl.waiting:
+            return True
+        time.sleep(0.02)
+    return False
+
+
 def test_run_waits_for_playback_and_steps(compact):
     run = _run(compact, SPIN, speed=1.0)
     run.begin()
@@ -212,10 +225,12 @@ def test_run_waits_for_playback_and_steps(compact):
     time.sleep(1.0)
     assert run.sim_time > ahead
     run.pause()
-    time.sleep(0.3)
+    # A tick that started before the pause finishes first, and a busy machine can make one
+    # tick take longer than a fixed sleep, so wait until the run's thread is held.
+    assert _held(run)
     t = run.sim_time
     run.step()
-    time.sleep(0.3)
+    assert _held(run, after=t)
     assert run.sim_time == pytest.approx(t + 0.01, abs=1e-6)
     assert run.frames[-1]["t"] == pytest.approx(t + 0.01, abs=1e-6)
     run.stop(at=0.5)
