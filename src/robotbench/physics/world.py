@@ -1211,14 +1211,18 @@ class MujocoWorld:
         return -math.degrees(q), -math.degrees(dq)
 
     def step(self, dt: float, refs: dict[str, tuple[float, float]]) -> None:
-        """Advance dt seconds. refs: motor id -> (SPIKE angle reference, speed reference)."""
+        """Advance dt seconds. refs: motor id -> (SPIKE angle reference, speed reference), or
+        (angle, speed, True) for a motor braking with its leads shorted, which follows no
+        reference: its back EMF turns into a torque against its speed, the stall torque at
+        the no-load speed and falling in proportion to the speed."""
         ts = self.model.opt.timestep
         n = max(1, int(round(dt / ts)))
         d = self.data
         qpos, qvel, ctrl = d.qpos, d.qvel, d.ctrl
         # The addresses, signs and limits don't change within a tick, so look them up once.
         drive = []
-        for motor, (ang_ref, vel_ref) in refs.items():
+        for motor, ref in refs.items():
+            ang_ref, vel_ref, brake = ref[0], ref[1], len(ref) > 2 and bool(ref[2])
             act = self._act.get(motor)
             if act is None:
                 continue
@@ -1226,14 +1230,17 @@ class MujocoWorld:
             stall, top = self._motor_limits(motor)
             # A SPIKE angle is clockwise positive: -degrees(q) * sign, as in motor_angle.
             k = -math.degrees(1.0) * sign
-            drive.append((act, int(qa), int(da), sign, k, stall, top, ang_ref, vel_ref))
+            drive.append((act, int(qa), int(da), sign, k, stall, top, ang_ref, vel_ref, brake))
         for i in range(n):
             # The hub moves each reference to where the motor should be at the end of the
             # tick. Following it smoothly through the tick, instead of jumping to it, keeps
             # the controller from kicking the wheels every 10 ms, which made the tires slip.
             left = (n - 1 - i) * ts
-            for act, qa, da, sign, k, stall, top, ang_ref, vel_ref in drive:
+            for act, qa, da, sign, k, stall, top, ang_ref, vel_ref, brake in drive:
                 ang, vel = float(qpos[qa]) * k, float(qvel[da]) * k
+                if brake:
+                    ctrl[act] = stall * max(-1.0, min(1.0, vel / top)) * sign
+                    continue
                 target = ang_ref - vel_ref * left
                 tau = KP * (target - ang) + KD * (vel_ref - vel)  # SPIKE sign
                 limit = stall * max(0.0, 1.0 - abs(vel) / top) if tau * vel > 0 else stall
