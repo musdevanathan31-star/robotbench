@@ -3,7 +3,7 @@ flat drive preview of a made program (``studio.routes``).
 
 The solver tests use a robot with 88 mm wheels on ports A+E. A gyro turn's written yaw comes
 from ``route.TURN_TABLE``, so a 90 degree turn writes the yaw whose measured turn is closest
-to 90, about 86.
+to 90, about 88.
 """
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ def test_distances_round_to_half_a_centimeter():
 def test_left_turn_starts_moving_minus_100_and_right_turn_plus_100():
     deg, got = rt.turn_written(90.0)
     assert got == pytest.approx(90.0, abs=1.0)
-    assert 84 <= deg <= 88
+    assert 87 <= deg <= 89
     left = _lines([rt.RoutePoint(0.0, 300.0)])
     assert left[3:] == ["  set movement speed to 10 %"] + _turn_lines(deg, True) + [
         "  set movement speed to 40 %",

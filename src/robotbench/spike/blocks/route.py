@@ -42,10 +42,11 @@ rounding, so each next leg corrects the last one's error instead of adding to it
 
 Gyro turn signs and overshoot were measured on the flat drive preview (``studio.preview``)
 with the BIOGLOW robot at 10 % speed: ``start moving 100`` turns clockwise (right) and ``start
-moving -100`` counterclockwise (left), and the robot turns 3 to 4 degrees past the yaw the
-``wait until`` block names, because the motors take a few ticks to stop. ``TURN_TABLE`` holds
-those measurements, and ``solve`` picks the written angle whose measured turn is closest to
-the one it needs.
+moving -100`` counterclockwise (left), and the robot turns about 1.5 degrees past the yaw
+the ``wait until`` block names, because the braking motors take a few ticks to stop. With
+physics on the same robot turns 1.2 to 1.8 degrees past it. ``TURN_TABLE`` holds the
+preview's measurements, and ``solve`` picks the written angle whose measured turn is closest
+to the one it needs.
 """
 
 from __future__ import annotations
@@ -62,13 +63,15 @@ MIN_DRIVE_MM = 5.0  # drives shorter than this are left out
 # degrees, measured on the flat drive preview at 10 % speed (see the module notes).
 TURN_TABLE = (
     (0, 0.1),
-    (1, 2.2),
-    (2, 3.9),
-    (5, 8.3),
-    (10, 13.4),
-    (45, 48.7),
-    (120, 123.6),
-    (179, 182.5),
+    (1, 1.7),
+    (2, 2.9),
+    (5, 6.4),
+    (10, 11.5),
+    (20, 21.8),
+    (45, 46.7),
+    (90, 91.6),
+    (120, 121.7),
+    (179, 180.6),
 )
 
 

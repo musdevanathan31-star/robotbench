@@ -25,6 +25,20 @@ moves the wheel's middle by ``-angle * r * (axis x up)``.
 
 Positions are mat millimeters (x east, y north, from the mat's south-west corner on the
 FLL field), and a pose moves the robot's model frame like ``live.Start``.
+
+A braking stop ("stop moving" and every motor stop with BRAKE) follows the same physics as
+a run with physics on. There the hub shorts the motor's leads, its back EMF pushes against
+the turning with a torque of stall torque times speed over no-load speed
+(``physics.world.MujocoWorld.step``), and the robot slows by that torque on its mass and
+turning inertia plus the caster balls sliding and the tires' turning friction. Without it
+the hub would slow the motor along its deceleration ramp (1000 deg/s^2 by default), which
+let the preview robot turn 3.5 degrees past a gyro stop at 10 % speed and 30 degrees past
+it at 30 %, where physics turns 1.4 and 7 degrees past. So ``DriveWorld`` is a small
+dynamic world for the two drive motors: each tick the hub hands it each motor's reference,
+and a braking motor's reference is replaced by ``Brake``, two equations of motion for the
+robot's forward speed and turning rate. The robot's mass and inertia come from the parts
+the way ``physics.world`` weighs them, and the frictions from ``physics.world.Realism``'s
+defaults.
 """
 
 from __future__ import annotations
@@ -64,10 +78,128 @@ class DriveGeometry:
     edges: np.ndarray  # (2, 2) the robot's leftmost and rightmost points
     sensors: dict  # color sensor part id -> (face point (3,) m, look direction (3,)), MuJoCo
     floor_z: float  # the robot's lowest point, MuJoCo meters
+    brake: Brake | None = None  # how the robot slows with its drive motors braking
 
     @property
     def track(self) -> float:
         return self.lateral_left - self.lateral_right
+
+
+BRAKE_SUBSTEPS = 10  # steps of the braking equations per 10 ms hub tick
+
+
+@dataclass
+class Brake:
+    """The robot's motion while its drive motors brake with shorted leads, in SI units in the
+    robot's frame (x forward, y left, from the point between the wheels).
+
+    ``damping`` is the torque per wheel speed of one shorted motor (N m s/rad): its stall
+    torque over its no-load speed, plus the motor joint's own damping in physics. ``mass``
+    and ``inertia`` (about the vertical through the point between the wheels) include the
+    motors' armature as seen at the wheel rim. Each caster is (x, y, normal force), and
+    ``tire_torque`` is the tires' turning friction (N m) for both tires together."""
+
+    mass: float
+    inertia: float
+    damping: float
+    radius: float
+    casters: list
+    caster_mu: float
+    tire_torque: float
+
+    def step(self, u: float, w: float, lat: tuple[float, float], h: float) -> tuple[float, float]:
+        """Forward speed u (m/s) and turning rate w (rad/s, counterclockwise) after h seconds
+        with both drive wheels braking. ``lat`` is each wheel's distance left of the middle
+        (m). Friction stops a motion; it never turns it around."""
+        r2 = self.radius * self.radius
+        fx = tz = 0.0
+        fric_x = fric_t = 0.0
+        for y in lat:
+            f = -self.damping * (u - w * y) / r2
+            fx += f
+            tz -= y * f
+        for x, y, n in self.casters:
+            vx, vy = u - w * y, w * x
+            sp = math.hypot(vx, vy)
+            if sp > 1e-9:
+                gx, gy = -self.caster_mu * n * vx / sp, -self.caster_mu * n * vy / sp
+                fric_x += gx
+                fric_t += x * gy - y * gx
+        if abs(w) > 1e-9:
+            fric_t -= math.copysign(self.tire_torque, w)
+        u2 = u + (fx + fric_x) / self.mass * h
+        w2 = w + (tz + fric_t) / self.inertia * h
+        # Friction alone can't reverse a motion: past zero it holds at zero.
+        if u * u2 < 0.0 and abs(fric_x) > 0.0:
+            u2 = 0.0
+        if w * w2 < 0.0 and abs(fric_t) > 0.0:
+            w2 = 0.0
+        return u2, w2
+
+
+def brake_model(
+    robot, catalog, point, fwd, left_of, radius_mm, motors, half_width
+) -> Brake | None:
+    """``Brake`` for a robot: its mass and inertia as ``physics.world`` weighs the parts, its
+    caster balls' load from where its weight sits, and its drive motors' braking torque.
+    ``half_width`` is half a drive tire's width (m)."""
+    from robotbench.physics.world import (
+        MOTOR,
+        Realism,
+        _group_inertia,
+        _mj,
+    )
+
+    asm, mech = robot.asm, robot.mech
+    try:
+        mass, com, inert = _group_inertia(asm, mech, list(range(len(mech.bodies))))
+    except Exception:  # a robot the mass model can't weigh keeps the hub's ramp
+        return None
+    if mass <= 0:
+        return None
+    real = Realism()
+    r = radius_mm / 1000.0
+    p = np.array(point, float) / 1000.0
+    d = com[:2] - p
+    inertia = float(inert[2, 2]) + mass * float(d @ d)
+    com_x = float(d @ fwd)
+    damping = 0.0
+    for mid in motors:
+        stall, top = MOTOR.get(asm.instances[mid].part.name, (0.2, 1000.0))
+        damping += stall / math.radians(top) + 0.002  # 0.002: the motor joint's damping
+    damping /= max(1, len(motors))
+    armature = 0.00002  # kg m^2, physics.world's default joint armature
+    balls = []
+    for inst in asm.placed():
+        if inst.hidden or inst.part.kind != "ball":
+            continue
+        bb = np.array(catalog.meshes.get(inst.part.bodies[0].ldraw).bbox, float)
+        c = _mj(inst.matrix[:3, :3] @ ((bb[0] + bb[1]) / 2) + inst.matrix[:3, 3])[:2] - p
+        balls.append((float(c @ fwd), float(c @ left_of)))
+    g = 9.81 * mass
+    casters = []
+    if balls:
+        xs = [x for x, _ in balls]
+        mean_x = sum(xs) / len(xs)
+        # The weight sits between the wheels' axle line and the casters, so the casters carry
+        # the share the lever arms give them.
+        share = max(0.0, min(1.0, com_x / mean_x)) if abs(mean_x) > 1e-6 else 0.0
+        casters = [(x, y, g * share / len(balls)) for x, y in balls]
+        tire_load = g * (1.0 - share)
+    else:
+        tire_load = g
+    return Brake(
+        mass=mass + 2 * armature / (r * r),
+        inertia=inertia,
+        damping=damping,
+        radius=r,
+        casters=casters,
+        caster_mu=real.caster_mu,
+        # Turning in place, a tire turns about its contact patch: the torsion friction
+        # physics gives it, and its two edges, half_width either side of the middle, slide
+        # forward and back against the tire's grip.
+        tire_torque=(real.tire_torsion + real.tire_mu * half_width) * tire_load,
+    )
 
 
 def geometry(robot: live.Robot, catalog) -> DriveGeometry | None:
@@ -86,7 +218,7 @@ def geometry(robot: live.Robot, catalog) -> DriveGeometry | None:
     fwd = np.array([math.cos(a), math.sin(a)])
     left_of = np.array([-fwd[1], fwd[0]])
     point = np.array(ref.point, float)
-    ks, lats, radii = [], [], []
+    ks, lats, radii, halves = [], [], [], []
     for mid in motors:
         joint = next(
             (j for j in mech.joints if j.kind == "motor" and j.a[0] == mid), None
@@ -96,7 +228,7 @@ def geometry(robot: live.Robot, catalog) -> DriveGeometry | None:
             return None
         axis = TO_MJ @ np.asarray(joint.axis, float)
         axis = axis / (np.linalg.norm(axis) or 1.0)
-        r, center = 0.0, None
+        r, center, half = 0.0, None, 0.0
         for inst in asm.placed():
             if inst.hidden or inst.part.kind not in WHEEL_KINDS or inst.part.kind == "ball":
                 continue
@@ -105,6 +237,7 @@ def geometry(robot: live.Robot, catalog) -> DriveGeometry | None:
             bb = np.array(catalog.meshes.get(inst.part.bodies[0].ldraw).bbox, float)
             ext = bb[1] - bb[0]
             r = max(r, float(np.sort(ext)[-1]) / 2 * LDU * 1000.0)
+            half = max(half, float(ext.min()) / 2 * LDU)
             if center is None or inst.part.kind == "wheel":
                 c = inst.matrix[:3, :3] @ ((bb[0] + bb[1]) / 2) + inst.matrix[:3, 3]
                 center = _mj(c) * 1000.0
@@ -114,6 +247,15 @@ def geometry(robot: live.Robot, catalog) -> DriveGeometry | None:
         ks.append(float(roll @ fwd))
         lats.append(float((center[:2] - point) @ left_of))
         radii.append(r)
+        halves.append(half)
+    brake = brake_model(
+        robot, catalog, point, fwd, left_of, float(np.mean(radii)), motors, float(np.mean(halves))
+    )
+    if brake is not None:
+        # The motors' armature turns with the wheels: at a wheel lat from the middle it adds
+        # armature * (lat / r)^2 to the turning inertia.
+        r = float(np.mean(radii)) / 1000.0
+        brake.inertia += sum(0.00002 * (abs(v) / 1000.0 / r) ** 2 for v in lats)
     shape = placement.RobotShape(robot, catalog)
     pts = np.concatenate(shape.polys) if shape.polys else np.zeros((1, 2))
     hull = placement._hull(pts)
@@ -146,15 +288,18 @@ def geometry(robot: live.Robot, catalog) -> DriveGeometry | None:
         hull[[li, ri]],
         sensors,
         float(robot.floor_y),
+        brake,
     )
 
 
 class DriveWorld:
     """The hub's world for a preview: the robot's pose on the mat, moved by its drive
     wheels. ``a`` (radians), ``tx`` and ``ty`` (mm) move the model frame like a
-    ``live.Start``."""
+    ``live.Start``.
 
-    dynamic = False
+    With a ``Brake`` it's a dynamic world for the two drive motors (``_act``): the hub hands
+    it each motor's reference every tick and reads the motors' angles back, so a braking
+    motor slows the way the robot's physics says (see the module notes)."""
 
     def __init__(self, geo: DriveGeometry, start: live.Start):
         self.geo = geo
@@ -162,6 +307,15 @@ class DriveWorld:
         self.tx, self.ty = float(start.x), float(start.y)
         self.a0 = self.a
         self.n = 0  # no rigid bodies; the hub's frame recording is off
+        self.dynamic = geo.brake is not None
+        self._act = {geo.left: 0, geo.right: 1} if self.dynamic else {}
+        self.angle = {geo.left: 0.0, geo.right: 0.0}  # SPIKE degrees
+        self.speed = {geo.left: 0.0, geo.right: 0.0}  # SPIKE deg/s
+        self._braking = (None, None)  # (u, w) while both drive motors brake
+
+    def motor_angle(self, motor: str) -> tuple[float, float]:
+        """A drive motor's SPIKE angle (deg) and speed (deg/s), for the hub's encoder."""
+        return self.angle[motor], self.speed[motor]
 
     def mid(self) -> tuple[float, float]:
         """The point between the wheels on the mat."""
@@ -173,11 +327,77 @@ class DriveWorld:
         """The way the robot faces on the mat, degrees."""
         return math.degrees(self.a) + self.geo.forward
 
-    def step(self, dt: float, inputs: dict[str, float]) -> None:
+    def step(self, dt: float, inputs: dict) -> None:
         g = self.geo
-        # The hub sends minus each motor's encoder change per second.
-        s_left = -inputs.get(g.left, 0.0) * dt * g.k_left
-        s_right = -inputs.get(g.right, 0.0) * dt * g.k_right
+        if not self.dynamic:
+            # The hub sends minus each motor's encoder change per second.
+            self._move(
+                -inputs.get(g.left, 0.0) * dt * g.k_left,
+                -inputs.get(g.right, 0.0) * dt * g.k_right,
+            )
+            return
+        # Dynamic: inputs are each motor's (angle, speed) reference, with a third True while
+        # the motor brakes with shorted leads.
+        before = dict(self.angle)
+        refs = {m: inputs.get(m) for m in (g.left, g.right)}
+        braking = [bool(r is not None and len(r) > 2 and r[2]) for r in refs.values()]
+        if all(braking):
+            self._brake_both(dt)
+        else:
+            self._braking = (None, None)
+            for (m, ref), b in zip(refs.items(), braking, strict=True):
+                if ref is None:
+                    continue
+                if b:
+                    self._brake_one(m, dt)
+                else:
+                    self.angle[m], self.speed[m] = float(ref[0]), float(ref[1])
+        self._move(
+            (self.angle[g.left] - before[g.left]) * g.k_left,
+            (self.angle[g.right] - before[g.right]) * g.k_right,
+        )
+
+    def _wheel_speeds(self) -> tuple[float, float]:
+        """Each drive wheel's forward speed (m/s) from its motor's speed."""
+        g = self.geo
+        return self.speed[g.left] * g.k_left / 1000.0, self.speed[g.right] * g.k_right / 1000.0
+
+    def _brake_both(self, dt: float) -> None:
+        g, b = self.geo, self.geo.brake
+        ll, lr = g.lateral_left / 1000.0, g.lateral_right / 1000.0
+        u, w = self._braking
+        if u is None:
+            vl, vr = self._wheel_speeds()
+            w = (vr - vl) / ((ll - lr) or 1.0)
+            u = vl + w * ll
+        h = dt / BRAKE_SUBSTEPS
+        for _ in range(BRAKE_SUBSTEPS):
+            u0, w0 = u, w
+            u, w = b.step(u, w, (ll, lr), h)
+            for m, lat in ((g.left, ll), (g.right, lr)):
+                k = g.k_left if m == g.left else g.k_right
+                # Trapezoid rule over the substep for the angle.
+                v0, v1 = u0 - w0 * lat, u - w * lat
+                self.angle[m] += (v0 + v1) / 2 * h * 1000.0 / k
+                self.speed[m] = v1 * 1000.0 / k
+        self._braking = (u, w)
+
+    def _brake_one(self, m: str, dt: float) -> None:
+        """One drive motor braking while the other follows its reference: its wheel slows
+        under its own damping, carrying half the robot."""
+        g, b = self.geo, self.geo.brake
+        k = g.k_left if m == g.left else g.k_right
+        v = self.speed[m] * k / 1000.0
+        h = dt / BRAKE_SUBSTEPS
+        for _ in range(BRAKE_SUBSTEPS):
+            v1 = v * math.exp(-b.damping / (b.radius * b.radius) / (b.mass / 2) * h)
+            self.angle[m] += (v + v1) / 2 * h * 1000.0 / k
+            v = v1
+        self.speed[m] = v * 1000.0 / k
+
+    def _move(self, s_left: float, s_right: float) -> None:
+        """Move the robot by each wheel's roll (mm) this tick."""
+        g = self.geo
         if s_left == 0.0 and s_right == 0.0:
             return
         track = g.track or 1.0
