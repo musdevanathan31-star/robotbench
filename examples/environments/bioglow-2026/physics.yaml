@@ -18,7 +18,13 @@ loose_bodies:
   - {body: m04.leaf-1, grip: none}
   - {body: m04.leaf-2, grip: none}
   - {body: m04.katydid, grip: none}
-  - tree.seed
+  # The M09 seed hangs on the end of a branch (book 07, step 25). A light grip holds it
+  # there, and it slides off when the raised platform's collar tips the branch.
+  - {body: tree.seed, grip: {force_n: 0.02, torque_nm: 0.0001}}
+  # The researchers' hats, binoculars, camera and other gear on the platform are placed
+  # in the import with no connection to the minifigures, which TDL can't join, so they
+  # ride the platform as one gripped piece.
+  - {body: tree.platform-gear, grip: {force_n: 5.0, torque_nm: 0.1}}
   # The M08 vine hangs from a lime 5L liftarm on free pins at the front root and its ball
   # end hooks over a small branch (book 07, steps 76, 91 and 92). Unhooked, it swings down
   # to the mat. The hook needs the ball to leave the branch sideways, which two hinges in
@@ -79,6 +85,12 @@ models:
     # floor's 6x14 plate stands for the platform and the curved panel for the trunk.
     slides:
       platform: {part: p3456_1, on: panel_curved_3x11_1, axis: [0, -1, 0]}
+    # The red 7L lever turns on a free tan pin in the trunk's upright 15L and rests on a
+    # 2L pin connector, and the branch that holds the seed is a brown 7x3 bent liftarm on
+    # a free tan pin in the upright 11L (book 07, steps 24 and 25). The platform's collar
+    # reaching the top of its travel lifts the lever, which tips the branch, and the seed
+    # drops off the tree.
+    moving: [beam_7_5, beam_bent_3x7_3]
     joints:
       # mm up the trunk from the built pose. 60 is where the collar reaches the red 7L
       # lever on the trunk, about a third of the trunk higher, as the rulebook's picture

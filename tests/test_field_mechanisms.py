@@ -130,7 +130,7 @@ def test_tree_platform_slides_up_the_trunk(bioglow):
 @pytest.mark.library
 def test_tree_vine_drops_to_the_mat_when_lifted(bioglow):
     """The vine's ball end hooks over a branch (book 07, step 92). It stays hooked
-    untouched, and a 2 N lift under it lets go of the grip, so it drops to the mat."""
+    untouched, and a 2.5 N lift under it lets go of the grip, so it drops to the mat."""
     w = bioglow
     w.reset(0)
     w.step(1.0, {})
@@ -138,11 +138,13 @@ def test_tree_vine_drops_to_the_mat_when_lifted(bioglow):
     o = next(o for o in w._owners if "tree.vine" in o.names.get("detached", {}))
     body = w.model.body(o.names["detached"]["tree.vine"]["body"]).id
     hold = next(k for k, h in enumerate(w._mech.holds) if h.name == "tree.vine")
+    # A 2.0 N or 2.2 N lift lets go too, but the falling vine then catches on the
+    # platform's 5x7 frame and L-beam and never reaches the mat.
     for _ in range(50):
         if not w._mech._state["active"][hold]:
             break
         w.data.xfrc_applied[:] = 0
-        w.data.xfrc_applied[body, 2] = 2.0
+        w.data.xfrc_applied[body, 2] = 2.5
         w.step(0.01, {})
     w.data.xfrc_applied[:] = 0
     assert not w._mech._state["active"][hold]
@@ -341,3 +343,27 @@ def test_m07_lever_stays_put_and_the_trap_rests_on_its_base(bioglow):
     assert abs(st.joints["m07.lever"]) < 1
     assert abs(st.joints["m07.mycelium"]) < 2
     assert _missions(w)["M07"] == 0
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_tree_platform_raised_tips_the_seed_off(bioglow):
+    """The platform's collar reaching the top of its travel lifts the red lever, which
+    tips the branch holding the seed (book 07, steps 24 and 25), so the seed drops off the
+    tree. Untouched, the seed stays on the tree."""
+    w = bioglow
+    w.reset(0)
+    w.step(2.0, {})
+    st = w.field_state()
+    assert "tree.trunk" in st.touching_any("tree.seed")
+    assert "tree.trunk" in st.touching_any("tree.platform-gear")
+    gear_z = st.bodies["tree.platform-gear"].position[2]
+    assert _missions(w)["M09"] == 0
+    _push(w, "tree.platform", 3.0, seconds=3.0)
+    st = w.field_state()
+    assert st.joints["tree.platform"] > 57
+    assert not st.touching("tree.seed", "tree.trunk")
+    assert _missions(w)["M09"] >= 20
+    # The researchers' gear rides up with the platform.
+    assert "tree.trunk" in st.touching_any("tree.platform-gear")
+    assert st.bodies["tree.platform-gear"].position[2] - gear_z > 55
