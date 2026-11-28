@@ -85,8 +85,11 @@ areas:
                     points: [[1512.4, 1020.1], [1580.3, 1087.9], [1535.1, 1133.2],
                              [1467.2, 1065.3]]}
   # Boxes fixed to models. Their sizes are first values to set from the transcribed models.
+  # The post is the upright 3L arm of the small frame, the one that carries the red 2L
+  # liftarms on a 3L axle (book 10, step 24). It stands 32 mm from the center of the
+  # post body's box, over the frame's flat 7L arm.
   m12-post-space: {kind: scoring, name: Around the post, model: m12.post,
-                   box: {center: [0, 0, 30], size: [24, 24, 60]}}
+                   box: {center: [-32, -1, 30], size: [24, 24, 60]}}
   m13-platform: {kind: scoring, name: Restoration platform, model: m13.platform,
                  box: {center: [0, 0, 60], size: [120, 60, 80]}}
   m14-station: {kind: scoring, name: Replantation station, model: m14.station,

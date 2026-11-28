@@ -53,6 +53,14 @@ def move(st: FieldState, name: str, x: float, y: float, z: float = 10.0, rot=Non
         b.rotation = rot
 
 
+def _post_upright(st: FieldState):
+    """Where the M12 post's upright 3L arm stands: 32 mm along the post body's -x."""
+    import numpy as np
+
+    b = st.bodies["m12.post"]
+    return np.asarray(b.rotation, float) @ np.array([-32.0, -1.0, 0.0]) + np.asarray(b.position)
+
+
 def points(env, st, mission, events=None, setup=None) -> int:
     s = Scorer(env, setup or MatchSetup(docks=st.docks))
     return s.mission(env.mission(mission), st, events or []).points
@@ -335,8 +343,12 @@ def test_m12_cane_and_tie(env):
     st = field(env)
     st.joints["m12.cane"] = 110
     assert points(env, st, "M12") == 20
-    post = st.bodies["m12.post"].position
+    post = _post_upright(st)
     move(st, "m12.support-tie", 1700, 400)
+    assert points(env, st, "M12") == 20
+    # Over the frame's flat arm, away from the upright, the tie isn't around the post.
+    flat = st.bodies["m12.post"].position
+    move(st, "m12.support-tie", flat[0], flat[1], 20)
     assert points(env, st, "M12") == 20
     move(st, "m12.support-tie", post[0], post[1], 20)
     assert points(env, st, "M12") == 30
@@ -451,7 +463,7 @@ def test_full_field_total(env):
     nest = NEST_TOP
     for i in range(1, 5):
         move(st, f"m06.fragment-{i}", nest[0] + 3 * i, nest[1], 40)
-    post = st.bodies["m12.post"].position
+    post = _post_upright(st)
     move(st, "m12.support-tie", post[0], post[1], 20)
     plat = st.bodies["m13.platform"].position
     st.add(BodyState("piece:keystone-species", (plat[0], plat[1], 80), kind="team-piece"))
