@@ -129,6 +129,13 @@ class FieldStateAdapter:
                     else:
                         continue
                     self.joints.append((f"{e.id}.{jname}", int(m.jnt_qposadr[j.id]), scale * sign))
+                    # A slide that also tilts reads its turn in degrees as "<joint>.tilt".
+                    tn = o.names.get("tilts", {}).get(g)
+                    if tn is not None:
+                        t = m.joint(tn)
+                        self.joints.append(
+                            (f"{e.id}.{jname}.tilt", int(m.jnt_qposadr[t.id]), math.degrees(1.0))
+                        )
             # Bodies that share a rigid group or are joined by a joint touch.
             for names in owner_of.values():
                 for a, b in itertools.combinations(sorted(set(names)), 2):

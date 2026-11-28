@@ -95,6 +95,17 @@ class Joint:
     axis: np.ndarray
     connection: Connection | None = None
     label: str = ""
+    # A slide that also tilts (``physics.yaml`` slides): the hinge's point and axis in the
+    # model's LDraw frame, and the parts on the slide's parent that the sliding part rests
+    # on or slides under, which MuJoCo would otherwise not collide with their child.
+    tilt: Tilt | None = None
+
+
+@dataclass
+class Tilt:
+    point: np.ndarray
+    axis: np.ndarray
+    touch: tuple[str, ...] = ()
 
 
 @dataclass

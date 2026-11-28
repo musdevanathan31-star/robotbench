@@ -520,10 +520,15 @@ class MechanismXml:
     names: dict
 
 
-def group_points(asm, mech: Mechanism, g: int, skip: tuple[str, ...] = ()) -> np.ndarray:
-    """Mesh vertices (m, MuJoCo axes, model as built) of the parts in body group g."""
+def group_points(
+    asm, mech: Mechanism, g: int, skip: tuple[str, ...] = (), only: tuple[str, str] | None = None
+) -> np.ndarray:
+    """Mesh vertices (m, MuJoCo axes, model as built) of the parts in body group g, or of
+    the one (part, body) ``only`` names."""
     pts = []
     for iid, bname in mech.bodies[g]:
+        if only is not None and (iid, bname) != only:
+            continue
         inst = asm.instances[iid]
         if inst.part.kind in skip or inst.hidden or inst.matrix is None:
             continue
@@ -715,6 +720,10 @@ def mechanism_xml(
         "joints": {},
         "loops": [],
         "detached": {},
+        # The hinge of a slide that also tilts, by body group, and (geom, geom) pairs of a
+        # tilting part and a part of its parent that it rests on or slides under.
+        "tilts": {},
+        "touch": [],
     }
     lines: list[str] = []
     assets: list[str] = []
@@ -814,6 +823,16 @@ def mechanism_xml(
             if jtype:
                 jn = f"{p}j{g}"
                 names["joints"][g] = jn
+                tilt = getattr(j, "tilt", None)
+                if tilt is not None and jtype == "slide":
+                    # The turn comes first, so the slide runs along the part's turned axis.
+                    tp, ta = _mj(tilt.point), TO_MJ @ tilt.axis
+                    names["tilts"][g] = f"{jn}t"
+                    lines.append(
+                        f'{pad}  <joint name="{jn}t" type="hinge" '
+                        f'pos="{tp[0]:.6f} {tp[1]:.6f} {tp[2]:.6f}" '
+                        f'axis="{ta[0]:.6f} {ta[1]:.6f} {ta[2]:.6f}"/>'
+                    )
                 extra = ' damping="0.002"' if j.kind == "motor" else ""
                 attrs = f'name="{jn}" type="{jtype}" pos="{pt[0]:.6f} {pt[1]:.6f} {pt[2]:.6f}"'
                 if jtype != "ball":
@@ -864,6 +883,19 @@ def mechanism_xml(
                 if every:
                     names["hulls"][gi] = names["hull_geoms"][-len(every)][1]
                     names["hull_points"][gi] = np.vstack(every)
+        for key, tname in touch_geoms.items():
+            if host[mech.group_of[key]] != g:
+                continue
+            v = hull_points(group_points(asm, mech, mech.group_of[key], only=key))
+            if v is None:
+                continue
+            coords = " ".join(f"{x:.6f}" for x in v.ravel())
+            assets.append(f'<mesh name="{tname}m" vertex="{coords}"/>')
+            # Only the explicit pairs (``names["touch"]``) collide with it.
+            lines.append(
+                f'{pad}  <geom name="{tname}" type="mesh" mesh="{tname}m" contype="0" '
+                f'conaffinity="0" group="4" rgba="0 0 0 0"/>'
+            )
         for c in b.children:
             emit(c, depth + 1)
         if top:
@@ -871,6 +903,18 @@ def mechanism_xml(
         lines.append(f"{pad}</body>")
         if top:
             lines.append(f"{pad}</frame>")
+
+    # A slide that tilts collides with the parts of its parent it rests on or slides under,
+    # each through a hull of that one part: a group's hull can wrap the gap the slide runs in.
+    touch_geoms: dict[tuple[str, str], str] = {}
+    for j in mech.joints:
+        tilt = getattr(j, "tilt", None)
+        if tilt is None or not tilt.touch or j.kind != "prismatic":
+            continue
+        a = touch_geoms.setdefault(j.b, f"{p}touch{len(touch_geoms)}")
+        for pid in tilt.touch:
+            b = touch_geoms.setdefault((pid, "main"), f"{p}touch{len(touch_geoms)}")
+            names["touch"].append((a, b))
 
     frames: dict[int, np.ndarray] = {}
     emit(mech.ground, 2)

@@ -272,6 +272,35 @@ class ModelMechanics:
                     q0 = float(m.qpos0[qadr])
                     self.joints[full] = (qadr, dadr, q0, scale, mid)
                     self._apply_joint(jid, q0, scale, conf.get(jname) or {}, full, mid)
+                    # A slide that also tilts: its hinge reads in degrees as "<joint>.tilt",
+                    # with the range and damping its slides entry gives under tilt.
+                    tilt = self._tilt(o, str(pid))
+                    if tilt is not None:
+                        slide = next(
+                            (
+                                s
+                                for s in (fe.model_physics(mid).get("slides") or {}).values()
+                                if str(s.get("part")) == str(pid).strip().lstrip("-").strip()
+                            ),
+                            {},
+                        )
+                        tq = int(m.jnt_qposadr[tilt])
+                        tname = f"{full}.tilt"
+                        self.joints[tname] = (
+                            tq,
+                            int(m.jnt_dofadr[tilt]),
+                            0.0,
+                            math.degrees(1.0),
+                            mid,
+                        )
+                        tconf = {
+                            k: v
+                            for k, v in (slide.get("tilt") or {}).items()
+                            if k in ("range", "damping", "friction")
+                        }
+                        self._apply_joint(
+                            tilt, float(m.qpos0[tq]), math.degrees(1.0), tconf, tname, mid
+                        )
                 rel = fe.model_physics(mid).get("release")
                 if rel and mid in dock_models and rel.get("joint"):
                     j = self.joints.get(f"{mid}.{rel['joint']}")
@@ -333,6 +362,13 @@ class ModelMechanics:
         if j.type == 2:
             return j.id, 1000.0 * sign
         return None
+
+    def _tilt(self, o, pid: str) -> int | None:
+        """MuJoCo joint id of the tilt hinge of the slide a part id names, if it has one."""
+        part = pid.strip().lstrip("-").strip()
+        g = o.mech.group_of.get((part, "main"))
+        jn = o.names.get("tilts", {}).get(g) if g is not None else None
+        return self.w.model.joint(jn).id if jn is not None else None
 
     def _apply_joint(self, jid: int, q0: float, scale: float, conf: dict, name: str, mid: str):
         m = self.w.model

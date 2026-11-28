@@ -704,6 +704,70 @@ def test_physics_yaml_slide_joint(ldraw, tmp_path):
 
 
 @pytest.mark.library
+def test_a_slide_that_tilts_rests_on_its_rail_and_tips_off_its_end(ldraw, tmp_path):
+    """A slide with a ``tilt`` turns about a fixed line, here the top edge of the rail's
+    end, and slides along its own turned axis. ``touch`` lets it rest on the rail, which
+    MuJoCo otherwise doesn't collide with: a beam with its middle over the rail stays flat,
+    and pushed until its middle passes the rail's end it tips down over the edge."""
+    import shutil
+
+    from robotbench.physics.field import FieldWorld
+
+    env = tmp_path / "field"
+    shutil.copytree(FIELD, env)
+    # A 15L rail along z, and a 5L beam lying on its top from z = 51 to 149 LDU, flush with
+    # the rail's end at z = 149. A place pose is in studs of 20 LDU.
+    (env / "models" / "rail.tdl.yaml").write_text(
+        "tdl: 0.1\nname: Rail\nparts:\n  rail: {part: beam-15}\n  slider: {part: beam-5}\n"
+        "anchor: rail\nconnect:\n"
+        "  - {place: slider, pose: {pos: [0, -1, 5], rot: [0, 0, 0]}}\n",
+        encoding="utf-8",
+    )
+    text = (env / "environment.yaml").read_text(encoding="utf-8")
+    text = text.replace(
+        "models:\n",
+        "models:\n  - {id: rail, name: Rail, file: models/rail.tdl.yaml, at: [600, 900, 0],\n"
+        "     mount: dual-lock, joints: {run: slider}}\n",
+        1,
+    )
+    (env / "environment.yaml").write_text(text, encoding="utf-8")
+    (env / "physics.yaml").write_text(
+        "models:\n  rail:\n    slides:\n      run: {part: slider, on: rail, axis: [0, 0, 1],\n"
+        "            tilt: {at: [0, -10, 149], axis: [1, 0, 0], range: [-40, 40],\n"
+        "                   touch: [rail]}}\n",
+        encoding="utf-8",
+    )
+    w = FieldWorld(COMPACT, env, start=(300, 300, 0))
+    o = next(o for o in w.field_models() if o.name == "rail")
+    b = o.bodies[o.mech.group_of[("slider", "main")]]
+    w.reset(0, start=(300, 300, 0))
+    w.step(0.5, {})
+    js = w.field_state().joints
+    assert abs(js["rail.run.tilt"]) < 1.0
+    assert abs(js["rail.run"]) < 0.5
+    # Push it gently along the rail until its middle, 19.6 mm from the end, passes the end,
+    # then let go. The push acts 4 mm above the rail's top, so near the end it tips the beam
+    # a little early, as a push on a real beam would. 8 mm along it still lies flat.
+    ax = w.data.xmat[b].reshape(3, 3) @ np.array([0.0, 1.0, 0.0])  # LDraw z is MuJoCo y
+    flat = 0.0
+    for _ in range(500):
+        w.data.xfrc_applied[b, :3] = 0.015 * ax
+        w.step(0.01, {})
+        js = w.field_state().joints
+        if js["rail.run"] < 8:
+            flat = max(flat, abs(js["rail.run.tilt"]))
+        if js["rail.run"] > 25:
+            break
+    w.data.xfrc_applied[b] = 0
+    w.step(0.5, {})
+    js = w.field_state().joints
+    assert flat < 1.0
+    assert js["rail.run"] > 20
+    # The far end goes down, which is a negative turn about +x.
+    assert js["rail.run.tilt"] < -10
+
+
+@pytest.mark.library
 def test_slide_friction_holds_a_load_below_it(ldraw, tmp_path):
     """A slide with 0.5 N of friction holds a 0.3 N push still instead of creeping, as a
     jammed collar does, and moves under a 1 N push."""
