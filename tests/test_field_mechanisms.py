@@ -669,3 +669,41 @@ def test_m04_referee_setup_trades_recesses_and_keeps_pieces_in_the_nest(bioglow)
         assert _missions(w)["M04"] == 0
     assert traded > 0
     w.reset(0)
+
+
+@pytest.mark.slow
+@pytest.mark.library
+def test_m02_seed_comes_off_only_along_its_bar(bioglow):
+    """M02's seed 1 hangs by its ring on a 6L bar (book 02, step 27), so it comes off only
+    by sliding up the bar toward the free end. A 1.5 N pull down doesn't free it; a
+    1.5 N push along the bar's free end does."""
+    import numpy as np
+
+    w = bioglow
+    o = next(o for o in w._owners if "m02.seed-1" in o.names.get("detached", {}))
+    seed = w.model.body(o.names["detached"]["m02.seed-1"]["body"]).id
+    bar = w.part_poses()["m02/p63965a_1"]
+    # The grip's out [0, -0.509, -0.861] is in M02's LDraw frame; on the field, LDraw x is
+    # east, z north and -y up, turned by the model's heading.
+    m02 = next(o for o in w._owners if o.name == "m02")
+    d = bar[:3, :3] @ np.linalg.inv(m02.asm.instances["p63965a_1"].matrix[:3, :3]) @ np.array(
+        [0, -0.509, -0.861]
+    )
+    out = np.array([d[0], d[2], -d[1]])
+
+    def pull(f):
+        for _ in range(60):
+            w.data.xfrc_applied[:] = 0
+            w.data.xfrc_applied[seed, :3] = f
+            w.step(0.005, {})
+        w.data.xfrc_applied[:] = 0
+        w.step(1.0, {})
+
+    w.reset(0)
+    w.step(1.0, {})
+    pull(np.array([0.0, 0.0, -1.5]))
+    assert "m02.stalk" in w.field_state().touching_any("m02.seed-1")
+    w.reset(0)
+    w.step(1.0, {})
+    pull(1.5 * out)
+    assert "m02.stalk" not in w.field_state().touching_any("m02.seed-1")

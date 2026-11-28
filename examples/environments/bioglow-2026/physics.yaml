@@ -12,9 +12,12 @@
 # The M01 scan marker is not on this list: it is the red sled that slides east on the
 # four axles listed under models below, so it stays joined to M01.
 loose_bodies:
-  - m02.seed-1
-  - m02.seed-2
-  - m02.seed-3
+  # Each M02 seed's ring is slid onto the 6L bar p63965a_1 on the stalk (book 02, step
+  # 27), so it comes off only by sliding along the bar toward its free end, which points
+  # up and south-west at 31 degrees. out is that direction in M02's LDraw frame.
+  - {body: m02.seed-1, grip: {force_n: 1.0, out: [0, -0.509, -0.861]}}
+  - {body: m02.seed-2, grip: {force_n: 1.0, out: [0, -0.509, -0.861]}}
+  - {body: m02.seed-3, grip: {force_n: 1.0, out: [0, -0.509, -0.861]}}
   - {body: m04.leaf-1, grip: none}
   - {body: m04.leaf-2, grip: none}
   - {body: m04.katydid, grip: none}

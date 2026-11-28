@@ -74,7 +74,8 @@ def test_loose_settings_read_names_and_grips(tmp_path):
         "m11.seed",
         "m06.ant-figure",
     ]
-    assert settings["m02.seed-1"]["grip"] == {}
+    # A seed's ring comes off its bar only along the bar, toward the free end.
+    assert settings["m02.seed-1"]["grip"] == {"force_n": 1.0, "out": [0, -0.509, -0.861]}
     assert settings["m04.katydid"]["grip"] is None
     # The scan marker, the red sled at M01's west end, slides on M01's axles, so it
     # stays part of M01. Only the crew on the chair is loose.
