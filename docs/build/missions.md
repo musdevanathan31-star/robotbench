@@ -15,6 +15,8 @@ Without `--project`, each command makes a new BIOGLOW project in a temp folder w
 
 Other options: `--seed` (default 1), `--seconds` (the program's time limit, default 30), `--random-changes`, `--workers` (at most 6) and `--score-every` (seconds between score samples, 0 for none).
 
+`--spread N` runs each start position N more times, each from the start moved at random by up to `--spread-mm` (default 5) in x and in y and `--spread-deg` (default 2) in heading, the way a hand placement is off. The same seed gives the same moves. A move that puts the robot inside a wall or a mission model is drawn again. A run passes when it scores at least the points the unshifted run scored for the mission and ends in home. The runs go to `<position>-spread/01` and on, and `result.json` gets a `spread` block with how many passed, how many scored full points, how many ended in home, and the worst run with its move.
+
 Make a video of a saved run, or of every run in a folder:
 
 ```

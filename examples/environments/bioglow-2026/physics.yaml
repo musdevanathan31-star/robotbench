@@ -18,7 +18,13 @@ loose_bodies:
   - {body: m04.leaf-1, grip: none}
   - {body: m04.leaf-2, grip: none}
   - {body: m04.katydid, grip: none}
-  - tree.seed
+  # The M09 seed hangs on the end of a branch (book 07, step 25). A light grip holds it
+  # there, and it slides off when the raised platform's collar tips the branch.
+  - {body: tree.seed, grip: {force_n: 0.02, torque_nm: 0.0001}}
+  # The researchers' hats, binoculars, camera and other gear on the platform are placed
+  # in the import with no connection to the minifigures, which TDL can't join, so they
+  # ride the platform as one gripped piece.
+  - {body: tree.platform-gear, grip: {force_n: 5.0, torque_nm: 0.1}}
   # The M08 vine hangs from a lime 5L liftarm on free pins at the front root and its ball
   # end hooks over a small branch (book 07, steps 76, 91 and 92). Unhooked, it swings down
   # to the mat. The hook needs the ball to leave the branch sideways, which two hinges in
@@ -79,6 +85,12 @@ models:
     # floor's 6x14 plate stands for the platform and the curved panel for the trunk.
     slides:
       platform: {part: p3456_1, on: panel_curved_3x11_1, axis: [0, -1, 0]}
+    # The red 7L lever turns on a free tan pin in the trunk's upright 15L and rests on a
+    # 2L pin connector, and the branch that holds the seed is a brown 7x3 bent liftarm on
+    # a free tan pin in the upright 11L (book 07, steps 24 and 25). The platform's collar
+    # reaching the top of its travel lifts the lever, which tips the branch, and the seed
+    # drops off the tree.
+    moving: [beam_7_5, beam_bent_3x7_3]
     joints:
       # mm up the trunk from the built pose. 60 is where the collar reaches the red 7L
       # lever on the trunk, about a third of the trunk higher, as the rulebook's picture
@@ -155,13 +167,27 @@ models:
       canopy:
         range: [0, 95]
   m07:
+    # The web trap's 15L slides under the web base's 3L liftarm and axle connector (book
+    # 06, steps 87 to 90), and the trap turns on a free tan pin at its end. Pulled by its
+    # red handles, the 15L drags the trap's pivot along and the trap tips over onto the far
+    # side (step 91). The bent arms hang from the trap's 5L liftarms on free pins (steps 82
+    # to 85). In the import the trap sits jammed against the web base, so a 3 N pull moves
+    # the 15L under 1 mm and the trap doesn't flip yet.
+    slides:
+      lever: {part: beam_15_1, on: beam_3_2, axis: [-0.7071, 0, -0.7071]}
+    moving: [beam_bent_3x7_1, beam_bent_3x7_2]
     joints:
-      # The trap turns on a tan pin in the 15L, which FieldWorld holds fixed. 0 is the
-      # import pose, cocked over the trap base, where the build stops it (book 06, step 91).
-      # It hangs straight from the model's root, so it doesn't collide with its own base,
-      # and without a limit it droops to -22 degrees. Flipped north it rests at 127.
+      # mm toward the handles from the built pose. The 16 mm either way is a guess; the
+      # book gives the stops only as a pin and the trap against the base. Friction stands
+      # for the 15L's fit under the base and keeps it put untouched.
+      lever:
+        range: [-16, 16]
+        friction: 0.3
+      # The trap turns on the tan pin at the 15L's end and rests on the web base by
+      # contact at its built pose (book 06, step 91: cocked over the
+      # base). Flipped north it rests at 127. The lower end only bounds a wild swing.
       mycelium:
-        range: [0, 130]
+        range: [-60, 130]
   m03:
     # The flag is a four-bar on each side (book 3, steps 7 and 16 to 20): the base, a 5L
     # link on a free tan pin, the rotating platform, and the red lever, whose corner pin

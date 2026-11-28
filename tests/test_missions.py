@@ -194,6 +194,41 @@ def test_zeroed_motor_world_shifts_only_the_angle_of_each_ref():
     assert w.motor_angle("A") == (50.0, 7.0)
 
 
+def test_spread_counts_and_worst_run():
+    from robotbench.studio import missionrun as mr
+
+    def res(points, home):
+        return {
+            "mission": {
+                "points": points,
+                "full_points": 30,
+                "in_home": home,
+                "end_pose": {"x_mm": 1.0, "y_mm": 2.0, "heading_deg": 3.0},
+                "main_problem": "p",
+            }
+        }
+
+    # The unshifted run scored 20, so 20 points and home pass; full points (30) is counted
+    # on its own.
+    rows = [
+        mr._spread_row(1, (1.0, -2.0, 0.5), res(30, True), target=20),
+        mr._spread_row(2, (-4.2, 3.1, -1.5), res(20, True), target=20),
+        mr._spread_row(3, (0.3, 0.4, 1.9), res(10, False), target=20),
+    ]
+    s = mr._spread_block(rows, 3, 7, 5.0, 2.0, refused=2, target=20)
+    assert (s["passed"], s["full_points"], s["in_home"], s["refused_draws"]) == (2, 1, 2, 2)
+    assert s["target_points"] == 20
+    assert s["worst"]["run"] == 3  # the fewest points
+    cell = mr.spread_cell({"spread": s})
+    assert cell.startswith(
+        "2 of 3 scored 20 or more points and ended in home (1 with full points, 2 in home). "
+        "Worst: run 3, 10 points, not in home"
+    )
+    assert "x +0.3 mm, y +0.4 mm, heading +1.9 degrees" in cell
+    table = mr.summary_table([{"mission": {"position": "M03 push frame", "spread": s}}])
+    assert "Hand placement" in table.splitlines()[0]
+
+
 @pytest.mark.slow
 @pytest.mark.library
 def test_the_arm_starts_at_arm_start_when_the_program_starts(tmp_path, ldraw):
@@ -216,3 +251,28 @@ def test_the_arm_starts_at_arm_start_when_the_program_starts(tmp_path, ldraw):
     first = trace["frames"][0]
     assert first["t"] == 0.0
     assert abs(first["ports"]["D"]["angle"]) < 2.0
+
+
+def test_spread_runs_move_the_start_within_the_limits(short_runs, tmp_path):
+    """Two hand placement runs after the run itself: each from the start moved by at most
+    5 mm and 2 degrees, drawn from the seed, saved in their own folders."""
+    import random
+
+    from robotbench.studio import missionrun as mr
+
+    _, out = short_runs
+    root = next(p for p in out.parent.iterdir() if (p / "project.yaml").exists())
+    r = mr.run_one(root, SHORT, tmp_path, seed=7, seconds=6, samples_every=None, spread=2)
+    s = r["mission"]["spread"]
+    assert s["runs"] == 2 and len(s["list"]) == 2 and s["not_run"] == 0
+    for row in s["list"]:
+        off = row["offset"]
+        assert abs(off["x_mm"]) <= 5 and abs(off["y_mm"]) <= 5 and abs(off["heading_deg"]) <= 2
+        assert row["end_pose"] != r["mission"]["end_pose"]
+        assert (tmp_path / "m03-push-frame-spread" / f"{row['run']:02d}" / "trace.json").exists()
+    if s["refused_draws"] == 0:
+        rng = random.Random("spread 7 m03-push-frame")
+        first = [round(rng.uniform(-5, 5), 2), round(rng.uniform(-5, 5), 2)]
+        assert [s["list"][0]["offset"]["x_mm"], s["list"][0]["offset"]["y_mm"]] == first
+    saved = json.loads((tmp_path / "m03-push-frame" / "result.json").read_text(encoding="utf-8"))
+    assert saved["mission"]["spread"]["list"] == s["list"]

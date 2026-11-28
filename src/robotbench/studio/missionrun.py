@@ -205,15 +205,26 @@ def _make_tab(root: Path):
 
 
 async def _run_position(
-    tab, owner: _Owner, root: Path, name: str, seed: int, seconds: float, random_changes: bool
+    tab,
+    owner: _Owner,
+    root: Path,
+    name: str,
+    seed: int,
+    seconds: float,
+    random_changes: bool,
+    offset: tuple[float, float, float] | None = None,
 ):
-    """Pick the start position and press Run, as the page does. Returns the position, the
-    finished LiveRun (or None) and the message when the run was refused."""
+    """Pick the start position and press Run, as the page does. ``offset`` (x mm, y mm,
+    heading degrees) moves the robot from the position first, as a hand placement would.
+    Returns the position, the finished LiveRun (or None) and the message when the run was
+    refused."""
     from robotbench.studio import programs
 
     owner.messages.clear()
     pos = find_position(root, name)
     await tab.on_position_pick({"name": pos["name"]})
+    if offset is not None:
+        tab.start = await _shifted_start(tab, pos, offset)
     if not pos.get("program"):
         raise RuntimeError(f"{pos['name']} has no program.")
     data = programs.read_program(root, pos["program"])
@@ -249,6 +260,95 @@ async def _run_position(
         with contextlib.suppress(Exception):
             await asyncio.wait_for(tab._pump, 120)
     return pos, tab.run, None
+
+
+async def _shifted_start(tab, pos: dict, offset: tuple[float, float, float]):
+    """The start position moved by ``offset`` (x mm, y mm, heading degrees) on the mat."""
+    from robotbench.studio import field
+
+    dx, dy, dh = offset
+    ref = await tab.reference()
+    return field.start_from_mat(
+        float(pos.get("x") or 0) + dx,
+        float(pos.get("y") or 0) + dy,
+        float(pos.get("heading") or 0) + dh,
+        ref,
+    )
+
+
+# --- hand placement spread ------------------------------------------------------------------
+
+SPREAD_MM = 5.0  # how far a hand placement can be off, in x and in y
+SPREAD_DEG = 2.0  # and in heading
+SPREAD_TRIES = 20  # draws per run before giving up on a start the robot fits in
+
+
+async def _draw_offset(tab, pos: dict, rng, max_mm: float, max_deg: float):
+    """A random offset within the limits that puts the robot in no wall or mission model,
+    as a student placing it by hand can't, and how many draws were refused for that."""
+    refused = 0
+    for _ in range(SPREAD_TRIES):
+        off = (
+            rng.uniform(-max_mm, max_mm),
+            rng.uniform(-max_mm, max_mm),
+            rng.uniform(-max_deg, max_deg),
+        )
+        tab.start = await _shifted_start(tab, pos, off)
+        if not await tab.check_start():
+            return off, refused
+        refused += 1
+    return None, refused
+
+
+def _spread_row(k: int, off, res: dict, target: int | None = None) -> dict:
+    """One spread run. It passes when it scores at least ``target``, the unshifted run's
+    points for the mission, and ends in home. ``full`` says whether it scored the mission's
+    full points, bonuses included."""
+    m = res.get("mission") or {}
+    pts, full = m.get("points"), m.get("full_points")
+    need = target if target is not None else full
+    return {
+        "run": k,
+        "offset": None
+        if off is None
+        else {"x_mm": round(off[0], 2), "y_mm": round(off[1], 2), "heading_deg": round(off[2], 2)},
+        "points": pts,
+        "full": bool(full) and pts is not None and pts >= full,
+        "in_home": m.get("in_home"),
+        "passed": need is not None and pts is not None and pts >= need and bool(m.get("in_home")),
+        "end_pose": m.get("end_pose"),
+        "main_problem": m.get("main_problem"),
+    }
+
+
+def _spread_block(
+    rows: list[dict],
+    n: int,
+    seed: int,
+    max_mm: float,
+    max_deg: float,
+    refused: int,
+    target: int | None = None,
+) -> dict:
+    """What the spread runs add up to: how many passed (at least ``target`` points, the
+    unshifted run's, and in home), scored full points, and ended in home, and the worst run
+    (fewest points, then not in home)."""
+    ran = [r for r in rows if r["points"] is not None]
+    worst = min(ran, key=lambda r: (r["points"], bool(r["in_home"])), default=None)
+    return {
+        "runs": n,
+        "seed": seed,
+        "max_mm": max_mm,
+        "max_deg": max_deg,
+        "target_points": target,
+        "full_points": sum(r["full"] for r in rows),
+        "in_home": sum(bool(r["in_home"]) for r in rows),
+        "passed": sum(r["passed"] for r in rows),
+        "not_run": n - len(ran),
+        "refused_draws": refused,
+        "worst": worst,
+        "list": rows,
+    }
 
 
 def _main_problem(res: dict) -> str:
@@ -359,31 +459,76 @@ def run_repeated(
     seconds: float = DEFAULT_SECONDS,
     random_changes: bool = False,
     samples_every: float | None = SCORE_EVERY_S,
+    spread: int = 0,
+    spread_mm: float = SPREAD_MM,
+    spread_deg: float = SPREAD_DEG,
 ) -> list[dict]:
     """Run one start position ``times`` times with the same seed on one Program tab, as
     pressing Run again does: the second run reuses the field world, reset by the seed. The
-    runs go to ``<out_dir>/<slug>``, then ``<slug>-2`` and so on."""
+    runs go to ``<out_dir>/<slug>``, then ``<slug>-2`` and so on.
+
+    With ``spread``, that many more runs follow, each from the start position moved at
+    random by up to ``spread_mm`` in x and in y and ``spread_deg`` in heading, as placing
+    the robot by hand does. The moves come from the seed, so they repeat. These runs go to
+    ``<out_dir>/<slug>-spread/01`` and so on, and the first run's result.json gets a
+    ``spread`` block with the counts and the worst run."""
+    import random
+
     from robotbench.studio import field
 
     root = Path(root)
     phys = field.physics_folder(Path(str(_settings(root).get("environment"))))
     sampler = score_sampler(phys, samples_every) if samples_every else contextlib.nullcontext()
 
+    async def one(tab, owner, out: Path, offset=None) -> dict:
+        t0 = time.perf_counter()
+        pos, run, refused, error = None, None, None, None
+        try:
+            pos, run, refused = await _run_position(
+                tab, owner, root, name, seed, seconds, random_changes, offset
+            )
+        except Exception as e:  # report the failure in the table
+            error = f"The run failed: {e}"
+            traceback.print_exc()
+        return _finish(root, out, name, seed, pos, run, refused, error, t0)
+
     async def go() -> list[dict]:
         tab, owner = _make_tab(root)
         results = []
         for k in range(times):
             out = Path(out_dir) / (slug(name) + (f"-{k + 1}" if k else ""))
-            t0 = time.perf_counter()
-            pos, run, refused, error = None, None, None, None
-            try:
-                pos, run, refused = await _run_position(
-                    tab, owner, root, name, seed, seconds, random_changes
-                )
-            except Exception as e:  # report the failure in the table
-                error = f"The run failed: {e}"
-                traceback.print_exc()
-            results.append(_finish(root, out, name, seed, pos, run, refused, error, t0))
+            results.append(await one(tab, owner, out))
+        if spread > 0 and results:
+            folder = Path(out_dir) / (slug(name) + "-spread")
+            shutil.rmtree(folder, ignore_errors=True)
+            pos = find_position(root, name)
+            rng = random.Random(f"spread {seed} {slug(pos['name'])}")
+            rows, refused = [], 0
+            # A spread run passes on the points the unshifted run scored for the mission.
+            target = (results[0].get("mission") or {}).get("points")
+            for k in range(1, spread + 1):
+                await tab.on_position_pick({"name": pos["name"]})
+                off, n_refused = await _draw_offset(tab, pos, rng, spread_mm, spread_deg)
+                refused += n_refused
+                if off is None:
+                    rows.append(
+                        {
+                            **_spread_row(k, None, {}),
+                            "main_problem": (
+                                f"No start in the spread fits the robot in {SPREAD_TRIES} draws."
+                            ),
+                        }
+                    )
+                    continue
+                res = await one(tab, owner, folder / f"{k:02d}", off)
+                rows.append(_spread_row(k, off, res, target))
+            first = results[0]
+            first.setdefault("mission", {})["spread"] = _spread_block(
+                rows, spread, seed, spread_mm, spread_deg, refused, target
+            )
+            path = Path(out_dir) / slug(name) / "result.json"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(first, indent=2), encoding="utf-8")
         return results
 
     with sampler:
@@ -398,10 +543,25 @@ def run_one(
     seconds: float = DEFAULT_SECONDS,
     random_changes: bool = False,
     samples_every: float | None = SCORE_EVERY_S,
+    spread: int = 0,
+    spread_mm: float = SPREAD_MM,
+    spread_deg: float = SPREAD_DEG,
 ) -> dict:
-    """Run one start position and write ``<out_dir>/<slug>/trace.json`` and ``result.json``.
-    Returns the result as saved."""
-    return run_repeated(root, name, out_dir, 1, seed, seconds, random_changes, samples_every)[0]
+    """Run one start position and write ``<out_dir>/<slug>/trace.json`` and ``result.json``,
+    then the ``spread`` runs ``run_repeated`` describes. Returns the result as saved."""
+    return run_repeated(
+        root,
+        name,
+        out_dir,
+        1,
+        seed,
+        seconds,
+        random_changes,
+        samples_every,
+        spread,
+        spread_mm,
+        spread_deg,
+    )[0]
 
 
 def _mission_models(environment: Path | None, mid: str | None) -> list[str]:
@@ -442,6 +602,9 @@ def _worker(job: dict) -> dict:
             job["seconds"],
             job["random_changes"],
             job["samples_every"],
+            job.get("spread", 0),
+            job.get("spread_mm", SPREAD_MM),
+            job.get("spread_deg", SPREAD_DEG),
         )
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -457,9 +620,13 @@ def run_many(
     workers: int = MAX_WORKERS,
     samples_every: float | None = SCORE_EVERY_S,
     on_result=None,
+    spread: int = 0,
+    spread_mm: float = SPREAD_MM,
+    spread_deg: float = SPREAD_DEG,
 ) -> list[dict]:
     """Run each start position in its own worker process, at most ``workers`` at a time.
-    Each process builds its own field world, so a run never sees another run's field."""
+    Each process builds its own field world, so a run never sees another run's field. A
+    position's spread runs go in the same process, after its own run."""
     from concurrent.futures import ProcessPoolExecutor, as_completed
 
     jobs = [
@@ -471,6 +638,9 @@ def run_many(
             "seconds": seconds,
             "random_changes": random_changes,
             "samples_every": samples_every,
+            "spread": spread,
+            "spread_mm": spread_mm,
+            "spread_deg": spread_deg,
         }
         for n in names
     ]
@@ -511,40 +681,80 @@ def _events_cell(m: dict, limit: int = 3) -> str:
     return "; ".join(lines[:limit]) + more
 
 
+def spread_cell(m: dict) -> str:
+    """The spread runs in one cell: how many scored the unshifted run's points and ended in
+    home, how many scored full points and how many ended in home, and the worst run with its
+    offset."""
+    s = m.get("spread")
+    if not s:
+        return ""
+    target = s.get("target_points")
+    need = f"{target} or more points" if target is not None else "full points"
+    text = (
+        f"{s['passed']} of {s['runs']} scored {need} and ended in home "
+        f"({s['full_points']} with full points, {s['in_home']} in home)"
+    )
+    w = s.get("worst")
+    if w and not w.get("passed"):
+        off = w.get("offset") or {}
+        home = "in home" if w.get("in_home") else "not in home"
+        text += (
+            f". Worst: run {w['run']}, {w['points']} points, {home}, moved "
+            f"x {off.get('x_mm', 0):+.1f} mm, y {off.get('y_mm', 0):+.1f} mm, "
+            f"heading {off.get('heading_deg', 0):+.1f} degrees"
+        )
+    if s.get("not_run"):
+        text += f". {s['not_run']} didn't run"
+    return text
+
+
 def summary_table(results: list[dict]) -> str:
-    rows = [
-        "| Run | Points | Total | Events | Ended in home | Main problem |",
-        "|---|---|---|---|---|---|",
-    ]
+    spread = any((r.get("mission") or {}).get("spread") for r in results)
+    head = "| Run | Points | Total | Events | Ended in home | Main problem |"
+    rule = "|---|---|---|---|---|---|"
+    if spread:
+        head += " Hand placement |"
+        rule += "---|"
+    rows = [head, rule]
     for r in results:
         m = r.get("mission") or {}
         pts = m.get("points")
         full = m.get("full_points")
         points = f"{pts} of {full}" if pts is not None and full is not None else "not run"
         home = {True: "Yes", False: "No"}.get(m.get("in_home"), "")
-        rows.append(
-            "| "
-            + " | ".join(
-                _cell(v)
-                for v in (
-                    m.get("position"),
-                    points,
-                    m.get("total", ""),
-                    _events_cell(m),
-                    home,
-                    m.get("main_problem"),
-                )
-            )
-            + " |"
-        )
+        cells = [
+            m.get("position"),
+            points,
+            m.get("total", ""),
+            _events_cell(m),
+            home,
+            m.get("main_problem"),
+        ]
+        if spread:
+            cells.append(spread_cell(m))
+        rows.append("| " + " | ".join(_cell(v) for v in cells) + " |")
     return "\n".join(rows) + "\n"
 
 
 def write_summary(results: list[dict], out_dir: Path, seed: int) -> Path:
     stamp = time.strftime("%B %d, %Y at %H:%M").replace(" 0", " ")
+    s = next(
+        (
+            (r.get("mission") or {}).get("spread")
+            for r in results
+            if (r.get("mission") or {}).get("spread")
+        ),
+        None,
+    )
+    placement = (
+        f" Hand placement: {s['runs']} more runs per start position, each moved at random by "
+        f"up to {s['max_mm']:g} mm in x and y and {s['max_deg']:g} degrees in heading."
+        if s
+        else ""
+    )
     text = (
         f"# BIOGLOW mission runs\n\nRun on {stamp} with seed {seed}, physics on, no random "
-        f"changes.\n\n" + summary_table(results)
+        f"changes.{placement}\n\n" + summary_table(results)
     )
     path = Path(out_dir) / "summary.md"
     path.write_text(text, encoding="utf-8")

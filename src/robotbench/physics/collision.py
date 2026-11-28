@@ -503,6 +503,8 @@ class BodyShapes:
     hulls: list[np.ndarray] = field(default_factory=list)
     primitives: list[Primitive] = field(default_factory=list)
     fill: float = 1.0  # how much of the one-hull volume its parts fill
+    # Every part with geometry is named "none", so the body has no collision shape at all.
+    none: bool = False
 
     def points(self) -> np.ndarray:
         pts = list(self.hulls) + [p.points() for p in self.primitives]
@@ -528,12 +530,14 @@ def body_shapes(
     out = BodyShapes()
     whole, items = [], []  # (points of the whole part), (iid, part pieces in meters)
     force = False
+    named_none = False
     for iid, bname in mech.bodies[g]:
         inst = asm.instances[iid]
         if inst.part.kind in skip or inst.hidden or inst.matrix is None:
             continue
         s = shape_for(shapes, iid)
         if s is not None and s.kind == "none":
+            named_none = True
             continue
         if s is not None and s.kind in PRIMITIVES:
             out.primitives.append(primitive(asm, iid, s))
@@ -550,6 +554,7 @@ def body_shapes(
             force = True
         items.append(world)
     if not whole:
+        out.none = named_none and not out.primitives
         return out
     body = hull_points(np.vstack(whole))
     if body is None:

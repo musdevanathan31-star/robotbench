@@ -593,7 +593,7 @@ connect:
   - {insert: p42924_16.a, into: beam_15_3.hole[15], at: 0.5, flip: true, angle: 180}
   - {insert: p42924_16.b, into: beam_1_20.hole[1], at: 0.5, flip: true, angle: 180}
   - {insert: pin_friction_2_73.a, into: frame_5x7_1.hole[7], at: 0.5, flip: true, angle: 270}
-  - {insert: p3633_5.stud[3], into: p80674_2.hole[1], at: 0.244, flip: true}
+  - {insert: p3633_5.stud[3], into: p80674_2.hole[1], at: 0.2, flip: true}
   - {insert: p3626c_3.stud[1], into: p61506_1.antistud[1], at: 0.1, flip: false, angle: 270}
   - {insert: p3626c_1.stud[1], into: p2514_1.antistud[1], at: 0.1, flip: false, angle: 270}
   - {insert: pin_friction_2_60.a, into: beam_15_4.hole[5], at: 0.5, flip: true, angle: 180}
@@ -831,13 +831,11 @@ connect:
   - {insert: pin_friction_2_40.b, into: beam_3_7.hole[2], at: 0.5, flip: false}
   - {mount: beam_7_5.hole[2], on: pin_3_smooth_2.c, at: 0.5, flip: true, angle: 90}
   - {insert: p89678_22.pin, into: beam_7_5.hole[1], at: 0.5, flip: false, angle: 180}
-  - {mount: beam_bent_3x7_3.hole[3], on: pin_3_smooth_3.c, at: 0.5, flip: false, angle: 180}
+  - {mount: beam_bent_3x7_3.hole[3], on: pin_3_smooth_3.c, at: 0.5, flip: false, angle: 182.9}
   - {insert: p89678_23.pin, into: beam_bent_3x7_3.hole[2], at: 0.5, flip: true, angle: 180}
-  - {place: axle_2_1, pose: {pos: [-2.6, -24.7, 0.5], rot: [-143.13, -90, 0]}}
   - {mount: axle_1_5_joiner_1.hole[1], on: axle_2_1.axle, at: 1.5, flip: true, spin: 270}
   - {mount: bush_half_1.hole[1], on: axle_1_5_joiner_1.axle, at: 0.25, flip: false, spin: 180}
   - {mount: angle_connector_3_1.hole[1], on: axle_1_5_joiner_1.axle, at: 1, flip: true, spin: 180}
-  - {place: axle_3_1, pose: {pos: [-6.478, -27.608, 1.766], rot: [-105.976, -22.4452, -143.128]}}
   - {insert: pin_friction_2_41.a, into: panel_curved_3x11_6.hole[9], at: 0.5, flip: false, angle: 180}
   - {insert: pin_friction_2_42.a, into: panel_curved_3x11_6.hole[6], at: 0.5, flip: false}
   - {mount: beam_5_1.hole[1], on: pin_friction_2_41.b, at: 0.5, flip: false}
@@ -1104,3 +1102,7 @@ connect:
   - {insert: axle_pin_1.pin, into: beam_5_5.hole[5], at: 0.5, flip: false, angle: 38.501}
   - {insert: axle_2_23.axle, into: p25214_13.hole[2], at: 0.5, flip: true, spin: 180}
   - {insert: axle_1_5_joiner_2.axle, into: angle_connector_5_1.hole[3], at: 1, flip: true, spin: 270}
+  # The branch that holds the seed sits in the bent liftarm's back axle hole (book 07,
+  # step 25.2), and its yellow 3L axle in the #3 angle connector (step 25.4.2).
+  - {insert: axle_2_1.axle, into: beam_bent_3x7_3.hole[9], at: 0.5, flip: false}
+  - {insert: axle_3_1.axle, into: angle_connector_3_1.hole[3], at: 0.5, flip: true}
