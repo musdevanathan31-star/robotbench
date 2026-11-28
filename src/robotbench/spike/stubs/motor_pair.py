@@ -4,7 +4,7 @@ Forward motion turns the left motor counterclockwise and the right motor clockwi
 driving base with mirrored motors.
 """
 
-from robotbench.spike.hub import BRAKE, PORTS, Gather, current
+from robotbench.spike.hub import BRAKE, PORTS, Gather, current, sync
 
 PAIR_1, PAIR_2, PAIR_3 = 0, 1, 2
 
@@ -48,6 +48,7 @@ def _for_degrees(lm, rm, degrees, vl, vr, stop, acceleration, deceleration):
     dl, dr = degrees * abs(vl) / fast, degrees * abs(vr) / fast
     wl = lm.run_for_degrees(-dl if vl >= 0 else dl, abs(vl), stop, acceleration, deceleration)
     wr = rm.run_for_degrees(dr if vr >= 0 else -dr, abs(vr), stop, acceleration, deceleration)
+    sync(lm, rm)
     return Gather([wl, wr])
 
 

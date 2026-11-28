@@ -122,6 +122,45 @@ def test_m8_exit_criterion(ldraw):
     assert turned("mid_axle") == pytest.approx(120, abs=0.05)
 
 
+def _spin_then_drive(synced: bool) -> tuple[float, float, float]:
+    """Spin a mirrored drive pair left at 300 deg/s, then start a 720 degree straight move
+    at 400 deg/s in the same tick, as "stop moving" then "move" does. Returns the largest
+    gap between the two wheels' forward travel during the move and where each ended."""
+    from robotbench.spike.hub import sync
+
+    hub = _hub_only()
+    left, right = hub.motors["A"], hub.motors["B"]
+    left.run(300)
+    right.run(300)
+    for _ in range(50):
+        hub.tick()
+    l0, r0 = left.position, right.position
+    waits = [left.run_for_degrees(-720, 400), right.run_for_degrees(720, 400)]
+    if synced:
+        sync(left, right)
+    gap = 0.0
+    for _ in range(500):
+        hub.tick()
+        gap = max(gap, abs((l0 - left.position) - (right.position - r0)))
+        if all(w.done() for w in waits):
+            break
+    return gap, l0 - left.position, right.position - r0
+
+
+def test_a_pair_move_after_a_spin_keeps_both_wheels_together():
+    """The left wheel is still turning back from the spin when the move starts. On its own
+    the right wheel runs 237 degrees ahead while the left one reverses, and the robot keeps
+    turning. In a synchronized pair the right wheel slows to wait for it. The gap is then
+    only what the two wheels turn while they stop from 300 deg/s at 1000 deg/s^2,
+    300^2 / 2000 = 45 degrees each."""
+    loose, _, _ = _spin_then_drive(synced=False)
+    gap, left, right = _spin_then_drive(synced=True)
+    assert loose > 200
+    assert gap < 2 * 45 + 5
+    assert left == pytest.approx(720, abs=0.5)
+    assert right == pytest.approx(720, abs=0.5)
+
+
 @pytest.mark.library
 def test_pair_move_turns_both_wheels_on_a_kinematic_hub():
     """A motor_pair move on a hub with no physics turns both drive motors the full amount,
