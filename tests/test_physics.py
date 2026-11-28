@@ -207,6 +207,47 @@ def test_spin_turn_reaches_most_of_a_turn(ldraw):
     assert 330 < turned < 350
 
 
+SPIN_THEN_STOP = """from hub import port
+import motor_pair, runloop
+async def main():
+    motor_pair.pair(motor_pair.PAIR_1, port.A, port.B)
+    motor_pair.move(motor_pair.PAIR_1, 100, velocity=500)
+    await runloop.sleep_ms(1000)
+    motor_pair.stop(motor_pair.PAIR_1{stop})
+    await runloop.sleep_ms(1000)
+runloop.run(main())
+"""
+
+
+@pytest.mark.parametrize("stop, most", [("", 20), (", stop=motor.HOLD", 140)])
+def test_brake_stops_spinning_wheels_within_a_few_degrees(ldraw, stop, most):
+    """BRAKE shorts the motor's leads, so a compact base spinning its wheels at 500 deg/s stops
+    them within 20 degrees, and they stay there. HOLD slows them along the 1000 deg/s^2 ramp,
+    125 degrees at 500 deg/s, and holds them where the ramp ends."""
+    from robotbench.physics.world import Realism
+    from robotbench.spike.hub import VirtualHub
+    from robotbench.spike.runner import run_program
+
+    asm, w = _compact_world(Realism())
+    hub = VirtualHub(asm, w)
+    angles = []
+    tick = hub.tick
+
+    def traced():
+        tick()
+        angles.append((hub.time, hub.motors["A"].encoder))
+
+    hub.tick = traced
+    src = SPIN_THEN_STOP.format(stop=stop)
+    if stop:
+        src = src.replace("import motor_pair", "import motor, motor_pair")
+    run_program(src, hub, seconds=2.5, settle=0.0)
+    at = {round(t, 2): a for t, a in angles}
+    on = abs(at[2.0] - at[1.0])
+    assert most - 30 < on < most if stop else on < most
+    assert abs(at[2.0] - at[1.6]) < 0.5
+
+
 ADB = EXAMPLES / "spike" / "advanced-driving-base" / "robot.tdl.yaml"
 ADB_DRIVE = DRIVE_FOR.replace("port.B", "port.E")
 

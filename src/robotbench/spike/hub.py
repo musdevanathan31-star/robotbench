@@ -22,6 +22,9 @@ import numpy as np
 TICK = 0.01  # seconds, the hub's 100 Hz update
 PORTS = "ABCDEF"
 DEFAULT_ACCEL = 1000.0  # deg/s^2, the SPIKE 3 default
+# A braking motor slower than this (deg/s) holds where it is, as the gearbox's friction holds
+# a stopped SPIKE motor.
+BRAKE_HOLD = 10.0
 COAST, BRAKE, HOLD, CONTINUE, SMART_COAST, SMART_BRAKE = 0, 1, 2, 3, 4, 5
 CLOCKWISE, COUNTERCLOCKWISE, SHORTEST_PATH, LONGEST_PATH = 0, 1, 2, 3
 
@@ -109,9 +112,13 @@ class Motor:
     command_done: bool = True
     measured: float | None = None  # encoder angle from the dynamics, when it runs
     measured_speed: float | None = None
+    # A BRAKE stop in a dynamic world: the motor's leads are shorted and it slows the way
+    # the dynamics say, with no reference to follow (``VirtualHub.tick``).
+    braking: bool = False
 
     def _start(self, mode: str, speed: float, accel: float | None, decel: float | None) -> int:
         self.mode = mode
+        self.braking = False
         self.target_speed = max(-self.max_speed, min(self.max_speed, float(speed)))
         self.accel = float(accel) if accel else DEFAULT_ACCEL
         self.decel = float(decel) if decel else self.accel
@@ -170,6 +177,7 @@ class Motor:
         self.stop_mode = stop
         self.token += 1
         self.command_done = True
+        self.braking = stop == BRAKE and self.velocity != 0.0 and self.hub.shorts(self)
 
     @property
     def encoder(self) -> float:
@@ -181,6 +189,8 @@ class Motor:
         return int(round(a)) if round(a) != 180 else -180
 
     def tick(self, dt: float) -> None:
+        if self.braking:
+            return  # the hub reads where the dynamics took the motor
         if self.mode in ("run", "duty"):
             desired = self.target_speed
         elif self.mode == "time":
@@ -188,6 +198,9 @@ class Motor:
                 self.mode = "stop"
                 self.command_done = True
                 desired = 0.0
+                if self.stop_mode == BRAKE and self.velocity != 0.0 and self.hub.shorts(self):
+                    self.braking = True
+                    return
             else:
                 desired = self.target_speed
         elif self.mode == "goal":
@@ -395,11 +408,19 @@ class VirtualHub:
         if self.world is not None and getattr(self.world, "dynamic", False):
             # Dynamics: the motion profile is the reference for each motor's controller,
             # and the encoders read what the simulated motor really did.
-            refs = {m.part_id: (m.position, m.velocity) for m in self.motors.values()}
+            # A braking motor has no reference, and the world shorts its leads instead.
+            refs = {
+                m.part_id: (m.position, m.velocity, True) if m.braking else (m.position, m.velocity)
+                for m in self.motors.values()
+            }
             self.world.step(TICK, refs)
             for m in self.motors.values():
                 if m.part_id in getattr(self.world, "_act", {}):
                     m.measured, m.measured_speed = self.world.motor_angle(m.part_id)
+                    if m.braking:
+                        m.position, m.velocity = m.measured, m.measured_speed
+                        if abs(m.measured_speed) < BRAKE_HOLD:
+                            m.braking, m.velocity = False, 0.0
         elif self.world is not None:
             # The world turns each output by what its encoder moved this tick, so the model
             # and the encoder can't drift apart.
@@ -518,6 +539,13 @@ class VirtualHub:
             coro.close()
         if tasks:
             self.trace.events.append((self.time, "time limit reached"))
+
+    def shorts(self, motor: Motor) -> bool:
+        """Whether a BRAKE stop shorts this motor's leads in the world, which needs dynamics
+        and an actuator for the motor. Otherwise BRAKE slows the motor along its deceleration
+        ramp."""
+        w = self.world
+        return bool(getattr(w, "dynamic", False)) and motor.part_id in getattr(w, "_act", {})
 
     def settle(self, seconds: float = 0.3) -> None:
         """Keep ticking so motors finish slowing down after the program ends."""
