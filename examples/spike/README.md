@@ -1,18 +1,16 @@
 # SPIKE Prime models from LEGO's building instructions
 
-These TDL files are transcriptions of the SPIKE Prime building instructions on
-education.lego.com. Each book is one file (`bookN.tdl.yaml`) with TDL step N equal to book
-step N, and `<model>.tdl.yaml` is the finished model where a model has more than one piece.
-The PDFs and page images used for the transcriptions are in `refs/spike-bi/`, which git
-ignores. `instruction-pdfs.txt` lists the PDF links for downloading them again.
+The files in this folder are hand-made copies of the SPIKE Prime building instructions on education.lego.com, written in TDL. TDL is this repository's text format for LEGO models, and a TDL file lists each part and how it connects to the others.
+
+Each instruction book is one file named `bookN.tdl.yaml`, and step N in that file is the same as step N in the book. When a model has more than one piece, `<model>.tdl.yaml` is the finished model. The PDFs and page pictures used for the copies are in `refs/spike-bi/`, which git ignores, so they aren't in the repository. `instruction-pdfs.txt` lists the PDF links so you can download them again.
 
 The lift arm from the Competition Ready unit is in `examples/fll/bioglow/lift-arm.tdl.yaml`.
 
-## How close each model is to its book
+## Accuracy of each model
 
-"Matches" means the finished model was compared with the book's pictures and the parts are
-where the book shows them. "Close" means it matches apart from the items listed. "Rough"
-means the overall layout is right but many hole choices are estimates.
+Each finished model was compared with the pictures in its book. "Matches" means its parts are where the book shows them, and "Close" means it matches except for the things in the last column. "Rough" means the overall layout is right, but many of the hole choices are guesses. "Incomplete" means the copy stops partway through the book.
+
+The "Validate errors" column counts the errors that `validate` reports. An overlap error means two parts take up the same space.
 
 | Model | Folder | Matches the book | Validate errors | Known differences |
 |---|---|---|---|---|
@@ -49,17 +47,13 @@ means the overall layout is right but many hole choices are estimates.
 | What Is This? | lessons/what-is-this | Matches | 0 | None known |
 | Wind Speed | lessons/wind-speed | Close | 0 | Book 2 hole choices unchecked; a stand-in joiner leaves the propeller shaft tilted about 30 degrees |
 
-LEGO's folder names keep their spelling: `keep-ti-safe`, `rain-of-shine` and `supercleaup`.
+The folder names `keep-ti-safe`, `rain-of-shine` and `supercleaup` use LEGO's own spelling.
 
-## Library gaps behind most differences
+## Missing library features
 
-- Bricks, plates, tiles and slopes stack with stud joints, and links with ball cups snap onto
-  towballs. A part is still placed by pose (warning W506) when its antistuds don't line up
-  with the studs below it in the transcription, or when it rests on studs at one edge only.
-  The solver doesn't check placed parts.
+Most of the differences in the table come from things the part library can't do yet. A part that's "placed by pose" is set at a fixed position in the file instead of being connected to the parts around it. The solver is the part of the program that works out how connected parts fit together and move, and it doesn't check placed parts.
+
+- Bricks, plates, tiles and slopes stack using stud joints. Links with ball cups snap onto towballs, which are the small ball-shaped pegs on some parts. Antistuds are the spots on the bottom of a brick that grip the studs below it. A part still gets placed by pose, and `validate` gives warning W506, when its antistuds don't line up with the studs below it in the copy or when it rests on studs at only one edge.
 - The belt wheel tire has no rim joint.
-- The solver turns a part on a ball joint only about the ball's axis, so a link between two
-  towballs that sit at different heights along their axes can't close. The Break Dance link
-  is placed by pose for this reason.
-- A 1 x 1 round tile seated in the hole of a 2 x 2 round tile has no connector pair, so the
-  Going the Distance pupils are placed by pose.
+- The solver turns a part on a ball joint only around the ball's own axis. Because of that, a link between two towballs that sit at different heights along their axes can't close, and the Break Dance link is placed by pose for this reason.
+- A 1 x 1 round tile sitting in the hole of a 2 x 2 round tile has no connector pair, so the Going the Distance pupils are placed by pose.

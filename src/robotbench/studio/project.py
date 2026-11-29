@@ -89,6 +89,8 @@ def season_starters() -> list[dict]:
         key = "bioglow" if r["key"] == Path(BIOGLOW_FIELD).name else SEASON_PREFIX + r["key"]
         out.append({"key": key, "label": r["name"]})
     return out
+
+
 # Starters that also set up an FLL season: the robot is the Advanced Driving Base, and the
 # rest comes from these folders under examples.
 BIOGLOW = "fll/bioglow"
@@ -300,6 +302,18 @@ def _seed_bioglow(root: Path, settings: dict) -> None:
             if up is not None:
                 pos["arm_start"] = up
             positions.append(pos)
+    if not positions:
+        # Without the mission routes, start the robot in the left launch area facing east.
+        positions.append(
+            {
+                "name": "Left launch area",
+                "area": "launch-left",
+                "x": 190,
+                "y": 142,
+                "heading": 0,
+                "attachments": [],
+            }
+        )
     write_positions(root, positions)
     settings["environment"] = str(field.resolve())
     settings["environment_version"] = "BIOGLOW 2026-27"
