@@ -1,0 +1,91 @@
+diff --git a/examples/environments/bioglow-2026/environment.yaml b/examples/environments/bioglow-2026/environment.yaml
+index d8483c0..4fdd965 100644
+--- a/examples/environments/bioglow-2026/environment.yaml
++++ b/examples/environments/bioglow-2026/environment.yaml
+@@ -208,7 +208,7 @@ models:
+                          p2630k02_34, p2630k02_35, p2630k02_36,
+                          p2630k02_37, p2630k02_38, p2630k02_39]}}
+   - {id: m05, name: M05 Reaching Roots, mission: M05, file: models/m05.tdl.yaml,
+-     at: [403.4, 1119.2, 0], bodies: {base: []}, joints: {root: p32524_1},
++     at: [403.4, 1119.2, 0], bodies: {base: [], claw: [p87747_1]}, joints: {root: p32524_1},
+      notes: "The M05 import has no joints yet (examples/fll/bioglow/field/README.md). Heading 0
+        fits the wireframe better than 180 and matches FIRST's setup photo, and at 180 the root
+        reaches 16 mm past the north wall."}
+diff --git a/examples/environments/bioglow-2026/models/m05.tdl.yaml b/examples/environments/bioglow-2026/models/m05.tdl.yaml
+index d0a499f..9044d0a 100644
+--- a/examples/environments/bioglow-2026/models/m05.tdl.yaml
++++ b/examples/environments/bioglow-2026/models/m05.tdl.yaml
+@@ -106,13 +106,13 @@ connect:
+   - {insert: p43093_2.pin, into: p60483_1.hole[2], at: 0.5, flip: true, angle: 180}
+   - {mount: p42195_1.hole[1], on: p43093_2.axle, at: 0.5, flip: true, spin: 180}
+   - {insert: p43093_3.axle, into: p42195_1.hole[3], at: 0.5, flip: false, spin: 90}
+-  - {mount: p32271_2.hole[1], on: p65249_1.axle, at: 0.5, flip: false, spin: 270}
++  - {mount: p32271_2.hole[1], on: p65249_1.axle, at: 0.5, flip: true, spin: 270}
+   - {mount: p32316_1.hole[1], on: p61332_7.b, at: 0.5, flip: true}
+   - {insert: p61332_7.a, into: p32271_2.hole[4], at: 0.5, flip: true}
+   - {insert: p61332_8.a, into: p32271_2.hole[7], at: 0.5, flip: true}
+   - {insert: p65826_1.pin, into: p32316_1.hole[5], at: 0.5, flip: true, angle: 270}
+-  - {place: p24866_1, pose: {pos: [1.0, -7.3221, -8.237], rot: [0.0, 27.0006, -90.0]}}
+-  - {insert: p65249_1.pin, into: p32271_1.hole[7], at: 0.5, flip: true, angle: 207.001}
++  - {place: p24866_1, pose: {pos: [1, -12.4865, 6.3098], rot: [-180, -70.8713, 90]}}
++  - {insert: p65249_1.pin, into: p32271_1.hole[7], at: 0.5, flip: true, angle: 214.001}
+   - {mount: p32271_3.hole[4], on: p42924_1.a, at: 0.5, flip: false}
+   - {insert: p43093_4.pin, into: p64179_2.hole[12], at: 0.5, flip: false, angle: 270}
+   - {insert: p61332_9.a, into: p64179_2.hole[16], at: 0.5, flip: false}
+@@ -145,12 +145,9 @@ connect:
+   - {mount: p32524_1.hole[4], on: p42924_3.a, at: 0.5, flip: false, angle: 90}
+   - {insert: p42924_2.b, into: p18654_2.hole[1], at: 0.5, flip: false, angle: 90.001}
+   - {insert: p42924_3.b, into: p18654_3.hole[1], at: 0.5, flip: false, angle: 90.001}
+-  - {place: p18654_2, pose: {pos: [0.0, -3.8522, -2.0157], rot: [0.0, -70.9967, 90.0]}}
+-  - {place: p18654_3, pose: {pos: [0.0, -4.829, -4.8523], rot: [0.0, -70.9967, 90.0]}}
+   - {mount: p32316_3.hole[5], on: p11214_1.b, at: 0.5, flip: true, angle: 270}
+   - {insert: p39888_1.b, into: p32316_3.hole[1], at: 0.5, flip: false}
+   - {insert: p11214_1.a, into: p32291_1.hole[3], at: 0.5, flip: true, angle: 270}
+-  - {place: p61332_13, pose: {pos: [0.5, -7.5034, -3.9068], rot: [90.0, 0.0, 180.0]}}
+   - {mount: p32524_2.hole[4], on: p42924_3.c, at: 0.5, flip: false, angle: 90}
+   - {mount: p42195_2.hole[1], on: p11214_1.axle, at: 0.5, flip: true, spin: 90}
+   - {insert: p4519_1.axle, into: p42195_2.hole[3], at: 0.5, flip: true}
+@@ -161,9 +158,8 @@ connect:
+   - {mount: p25214_1.hole[1], on: p32062_3.axle, at: 1.5, flip: true, spin: 180}
+   - {insert: p32062_4.axle, into: p25214_1.hole[2], at: 1.5, flip: false, spin: 180}
+   - {mount: p59900_1.hole[1], on: p32062_4.axle, at: 0.3, flip: true, spin: 90}
+-  - {place: p87747_1, pose: {pos: [1.0, -10.5034, -7.8068], rot: [90.0, 0.0, 0.0]}}
++  - {place: p87747_1, pose: {pos: [1, -11.7914, 0.3807], rot: [-163.997, -0, 0]}}
+   - {insert: p3705_1.axle, into: p42195_3.hole[1], at: 3.5, flip: true, spin: 90}
+-  - {place: p42195_3, pose: {pos: [-3.0, -5.8057, -7.6889], rot: [90.0, 80.1303, -90.0]}}
+   - {insert: p32062_5.axle, into: p42195_3.hole[3], at: 0.5, flip: true, spin: 90}
+   - {mount: p32474_2.hole[1], on: p32062_5.axle, at: 1.5, flip: false}
+   - {insert: p61332_3.b, into: p64179_1.hole[8], at: 0.5, flip: false, angle: 180}
+@@ -171,7 +167,7 @@ connect:
+   - {insert: p61332_6.b, into: p64179_1.hole[16], at: 0.5, flip: false}
+   - {insert: p42924_1.c, into: p32271_1.hole[4], at: 0.5, flip: false}
+   - {insert: p61332_8.b, into: p32316_1.hole[4], at: 0.5, flip: true}
+-  - {insert: p65249_1.axle, into: p32271_3.hole[7], at: 1.5, flip: true, angle: 207.001}
++  - {insert: p65249_1.axle, into: p32271_3.hole[7], at: 1.5, flip: true, angle: 214.001}
+   - {insert: p43093_4.axle, into: p32271_3.hole[1], at: 0.5, flip: false, spin: 270}
+   - {insert: p61332_9.b, into: p32271_3.hole[3], at: 0.5, flip: false}
+   - {insert: p61332_10.b, into: p32316_2.hole[1], at: 0.5, flip: false, angle: 180}
+@@ -187,7 +183,7 @@ connect:
+   - {insert: p39888_1.c, into: p32524_2.hole[5], at: 0.5, flip: false, angle: 109.002}
+   - {insert: p42924_2.a, into: p32524_1.hole[7], at: 0.5, flip: false, angle: 90}
+   - {insert: p42924_2.c, into: p32524_2.hole[7], at: 0.5, flip: false, angle: 90}
+-  - {insert: p3705_1.axle, into: p32524_1.hole[1], at: 2.5, flip: true, angle: 189.133}
+-  - {insert: p3705_1.axle, into: p32524_2.hole[1], at: 0.5, flip: true, angle: 189.133}
++  - {insert: p3705_1.axle, into: p32524_1.hole[1], at: 2.5, flip: true, angle: 307}
++  - {insert: p3705_1.axle, into: p32524_2.hole[1], at: 0.5, flip: true, angle: 307}
+   # The root arm's hinge: the 4L axle also runs through the tree's top hole (instructions step 33).
+   - {insert: p3705_1.axle, into: p32271_2.hole[9], at: 1.5, flip: true}
+diff --git a/examples/environments/bioglow-2026/physics.yaml b/examples/environments/bioglow-2026/physics.yaml
+index 0990e23..7f08bc9 100644
+--- a/examples/environments/bioglow-2026/physics.yaml
++++ b/examples/environments/bioglow-2026/physics.yaml
+@@ -29,6 +29,9 @@ loose_bodies:
+   # root cover (book 09, steps 6.3 and 7.1). The import places them with no connection,
+   # so a firm grip holds them to the door and they swing open with it.
+   - {body: m11.door-tools, grip: {force_n: 200.0, torque_nm: 5.0}}
++  # The claw at the tip of the M05 root sits in its cone's hollow stud (book 05, step
++  # 32.2), which TDL doesn't join, so a firm grip holds it to the cone.
++  - {body: m05.claw, grip: {force_n: 200.0, torque_nm: 5.0}}
+   # The leaf plates on the M13 young trees' cloud plates (book 11, steps 32.2 and 33.2)
+   # are placed by the import with no connection, so FieldWorld welded them to the
+   # rectangle under the trees, and they stayed there when a tree turned. A firm grip

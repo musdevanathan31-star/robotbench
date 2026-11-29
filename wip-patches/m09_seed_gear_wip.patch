@@ -1,0 +1,101 @@
+diff --git a/examples/environments/bioglow-2026/environment.yaml b/examples/environments/bioglow-2026/environment.yaml
+index e9eca6c..e90e492 100644
+--- a/examples/environments/bioglow-2026/environment.yaml
++++ b/examples/environments/bioglow-2026/environment.yaml
+@@ -264,7 +264,9 @@ models:
+                       axle_2_20, p25214_11, axle_2_21, p25214_12,
+                       axle_2_22, p25214_13, axle_2_23, p32474_5],
+                seed: [angle_connector_1_1, axle_2_26, p59900_2, p78258_1, p4733_2, p68211_2,
+-                      p68211_3, p68211_4, p68211_5]}, joints: {platform: p3456_1, camera-trap: p2477_1},
++                      p68211_3, p68211_4, p68211_5],
++               platform-gear: [p30381_1, p24093_1, p30162_1, p30089b_2, p33320_2]},
++     joints: {platform: p3456_1, camera-trap: p2477_1},
+      notes: One model from bags 11 to 15 serves missions 8 and 9.}
+   - {id: m10-spider, name: M10 spider habitat, mission: M10, file: models/m10b.tdl.yaml,
+      at: [1110.1, 787.0, 45], bodies: {habitat: [beam_2_axle_1]}}
+diff --git a/examples/environments/bioglow-2026/models/m08-09.tdl.yaml b/examples/environments/bioglow-2026/models/m08-09.tdl.yaml
+index 42a74ed..55a3fca 100644
+--- a/examples/environments/bioglow-2026/models/m08-09.tdl.yaml
++++ b/examples/environments/bioglow-2026/models/m08-09.tdl.yaml
+@@ -831,13 +831,11 @@ connect:
+   - {insert: pin_friction_2_40.b, into: beam_3_7.hole[2], at: 0.5, flip: false}
+   - {mount: beam_7_5.hole[2], on: pin_3_smooth_2.c, at: 0.5, flip: true, angle: 90}
+   - {insert: p89678_22.pin, into: beam_7_5.hole[1], at: 0.5, flip: false, angle: 180}
+-  - {mount: beam_bent_3x7_3.hole[3], on: pin_3_smooth_3.c, at: 0.5, flip: false, angle: 180}
++  - {mount: beam_bent_3x7_3.hole[3], on: pin_3_smooth_3.c, at: 0.5, flip: false, angle: 182.9}
+   - {insert: p89678_23.pin, into: beam_bent_3x7_3.hole[2], at: 0.5, flip: true, angle: 180}
+-  - {place: axle_2_1, pose: {pos: [-2.6, -24.7, 0.5], rot: [-143.13, -90, 0]}}
+   - {mount: axle_1_5_joiner_1.hole[1], on: axle_2_1.axle, at: 1.5, flip: true, spin: 270}
+   - {mount: bush_half_1.hole[1], on: axle_1_5_joiner_1.axle, at: 0.25, flip: false, spin: 180}
+   - {mount: angle_connector_3_1.hole[1], on: axle_1_5_joiner_1.axle, at: 1, flip: true, spin: 180}
+-  - {place: axle_3_1, pose: {pos: [-6.478, -27.608, 1.766], rot: [-105.976, -22.4452, -143.128]}}
+   - {insert: pin_friction_2_41.a, into: panel_curved_3x11_6.hole[9], at: 0.5, flip: false, angle: 180}
+   - {insert: pin_friction_2_42.a, into: panel_curved_3x11_6.hole[6], at: 0.5, flip: false}
+   - {mount: beam_5_1.hole[1], on: pin_friction_2_41.b, at: 0.5, flip: false}
+@@ -1104,3 +1102,7 @@ connect:
+   - {insert: axle_pin_1.pin, into: beam_5_5.hole[5], at: 0.5, flip: false, angle: 38.501}
+   - {insert: axle_2_23.axle, into: p25214_13.hole[2], at: 0.5, flip: true, spin: 180}
+   - {insert: axle_1_5_joiner_2.axle, into: angle_connector_5_1.hole[3], at: 1, flip: true, spin: 270}
++  # The branch that holds the seed sits in the bent liftarm's back axle hole (book 07,
++  # step 25.2), and its yellow 3L axle in the #3 angle connector (step 25.4.2).
++  - {insert: axle_2_1.axle, into: beam_bent_3x7_3.hole[9], at: 0.5, flip: false}
++  - {insert: axle_3_1.axle, into: angle_connector_3_1.hole[3], at: 0.5, flip: true}
+diff --git a/examples/environments/bioglow-2026/physics.yaml b/examples/environments/bioglow-2026/physics.yaml
+index 8565fd0..7d6fb65 100644
+--- a/examples/environments/bioglow-2026/physics.yaml
++++ b/examples/environments/bioglow-2026/physics.yaml
+@@ -18,7 +18,13 @@ loose_bodies:
+   - {body: m04.leaf-1, grip: none}
+   - {body: m04.leaf-2, grip: none}
+   - {body: m04.katydid, grip: none}
+-  - tree.seed
++  # The M09 seed hangs on the end of a branch (book 07, step 25). A light grip holds it
++  # there, and it slides off when the raised platform's collar tips the branch.
++  - {body: tree.seed, grip: {force_n: 0.02, torque_nm: 0.0001}}
++  # The researchers' hats, binoculars, camera and other gear on the platform are placed
++  # in the import with no connection to the minifigures, which TDL can't join, so they
++  # ride the platform as one gripped piece.
++  - {body: tree.platform-gear, grip: {force_n: 5.0, torque_nm: 0.1}}
+   # The M08 vine hangs from a lime 5L liftarm on free pins at the front root and its ball
+   # end hooks over a small branch (book 07, steps 76, 91 and 92). Unhooked, it swings down
+   # to the mat. The hook needs the ball to leave the branch sideways, which two hinges in
+@@ -79,6 +85,12 @@ models:
+     # floor's 6x14 plate stands for the platform and the curved panel for the trunk.
+     slides:
+       platform: {part: p3456_1, on: panel_curved_3x11_1, axis: [0, -1, 0]}
++    # The red 7L lever turns on a free tan pin in the trunk's upright 15L and rests on a
++    # 2L pin connector, and the branch that holds the seed is a brown 7x3 bent liftarm on
++    # a free tan pin in the upright 11L (book 07, steps 24 and 25). The platform's collar
++    # reaching the top of its travel lifts the lever, which tips the branch, and the seed
++    # drops off the tree.
++    moving: [beam_7_5, beam_bent_3x7_3]
+     joints:
+       # mm up the trunk from the built pose. 60 is where the collar reaches the red 7L
+       # lever on the trunk, about a third of the trunk higher, as the rulebook's picture
+diff --git a/tests/test_field_mechanisms.py b/tests/test_field_mechanisms.py
+index 22dc32c..a9d4e5b 100644
+--- a/tests/test_field_mechanisms.py
++++ b/tests/test_field_mechanisms.py
+@@ -341,3 +341,22 @@ def test_m07_lever_stays_put_and_the_trap_rests_on_its_base(bioglow):
+     assert abs(st.joints["m07.lever"]) < 1
+     assert abs(st.joints["m07.mycelium"]) < 2
+     assert _missions(w)["M07"] == 0
++
++
++@pytest.mark.slow
++@pytest.mark.library
++def test_tree_platform_raised_tips_the_seed_off(bioglow):
++    """The platform's collar reaching the top of its travel lifts the red lever, which
++    tips the branch holding the seed (book 07, steps 24 and 25), so the seed drops off the
++    tree. Untouched, the seed stays on the tree."""
++    w = bioglow
++    w.reset(0)
++    w.step(2.0, {})
++    st = w.field_state()
++    assert "tree.trunk" in st.touching_any("tree.seed")
++    assert _missions(w)["M09"] == 0
++    _push(w, "tree.platform", 3.0, seconds=3.0)
++    st = w.field_state()
++    assert st.joints["tree.platform"] > 57
++    assert not st.touching("tree.seed", "tree.trunk")
++    assert _missions(w)["M09"] >= 20

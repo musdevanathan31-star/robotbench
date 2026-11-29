@@ -1,0 +1,85 @@
+diff --git a/examples/environments/bioglow-2026/environment.yaml b/examples/environments/bioglow-2026/environment.yaml
+index ba76080..e9eca6c 100644
+--- a/examples/environments/bioglow-2026/environment.yaml
++++ b/examples/environments/bioglow-2026/environment.yaml
+@@ -235,7 +235,7 @@ models:
+        abdomen, eyes, legs and leaf, whose clips and hollow studs TDL doesn't join, so it
+        rides the sled as a gripped loose body."}
+   - {id: m07, name: M07 Humongous Fungus, mission: M07, file: models/m06-07.tdl.yaml,
+-     at: [1559.8, 1025.0, 45], bodies: {base: []}, joints: {mycelium: beam_5_2},
++     at: [1559.8, 1025.0, 45], bodies: {base: []}, joints: {mycelium: beam_5_2, lever: beam_15_1},
+      notes: M06 and M07 are one model on the field.}
+   - {id: tree, name: M08 and M09 tree, mission: M08, file: models/m08-09.tdl.yaml,
+      at: [577.1, 1069.7, 0],
+diff --git a/examples/environments/bioglow-2026/physics.yaml b/examples/environments/bioglow-2026/physics.yaml
+index 26fff0a..8565fd0 100644
+--- a/examples/environments/bioglow-2026/physics.yaml
++++ b/examples/environments/bioglow-2026/physics.yaml
+@@ -155,13 +155,27 @@ models:
+       canopy:
+         range: [0, 95]
+   m07:
++    # The web trap's 15L slides under the web base's 3L liftarm and axle connector (book
++    # 06, steps 87 to 90), and the trap turns on a free tan pin at its end. Pulled by its
++    # red handles, the 15L drags the trap's pivot along and the trap tips over onto the far
++    # side (step 91). The bent arms hang from the trap's 5L liftarms on free pins (steps 82
++    # to 85). In the import the trap sits jammed against the web base, so a 3 N pull moves
++    # the 15L under 1 mm and the trap doesn't flip yet.
++    slides:
++      lever: {part: beam_15_1, on: beam_3_2, axis: [-0.7071, 0, -0.7071]}
++    moving: [beam_bent_3x7_1, beam_bent_3x7_2]
+     joints:
+-      # The trap turns on a tan pin in the 15L, which FieldWorld holds fixed. 0 is the
+-      # import pose, cocked over the trap base, where the build stops it (book 06, step 91).
+-      # It hangs straight from the model's root, so it doesn't collide with its own base,
+-      # and without a limit it droops to -22 degrees. Flipped north it rests at 127.
++      # mm toward the handles from the built pose. The 16 mm either way is a guess; the
++      # book gives the stops only as a pin and the trap against the base. Friction stands
++      # for the 15L's fit under the base and keeps it put untouched.
++      lever:
++        range: [-16, 16]
++        friction: 0.3
++      # The trap turns on the tan pin at the 15L's end and rests on the web base by
++      # contact at its built pose (book 06, step 91: cocked over the
++      # base). Flipped north it rests at 127. The lower end only bounds a wild swing.
+       mycelium:
+-        range: [0, 130]
++        range: [-60, 130]
+   m03:
+     # The flag is a four-bar on each side (book 3, steps 7 and 16 to 20): the base, a 5L
+     # link on a free tan pin, the rotating platform, and the red lever, whose corner pin
+diff --git a/tests/test_field_mechanisms.py b/tests/test_field_mechanisms.py
+index 28399b7..22dc32c 100644
+--- a/tests/test_field_mechanisms.py
++++ b/tests/test_field_mechanisms.py
+@@ -326,3 +326,18 @@ def test_m13_insert_slides_down_and_raises_the_trees(bioglow):
+     assert w.field_state().joints["m13.insert"] > 15
+     assert all(a > 20 for a in angles().values())
+     assert w.field_state().joints["m13.young-trees"] > 25
++
++
++@pytest.mark.slow
++@pytest.mark.library
++def test_m07_lever_stays_put_and_the_trap_rests_on_its_base(bioglow):
++    """The web trap's 15L slides under the web base (book 06, steps 87 to 90) and the trap
++    rests on the base, cocked (step 91). Untouched, neither moves. Pulling the 15L doesn't
++    flip the trap yet: as imported, the trap sits jammed against the base."""
++    w = bioglow
++    w.reset(0)
++    w.step(2.0, {})
++    st = w.field_state()
++    assert abs(st.joints["m07.lever"]) < 1
++    assert abs(st.joints["m07.mycelium"]) < 2
++    assert _missions(w)["M07"] == 0
+diff --git a/tests/test_field_scoring.py b/tests/test_field_scoring.py
+index 21dc205..d8d6615 100644
+--- a/tests/test_field_scoring.py
++++ b/tests/test_field_scoring.py
+@@ -84,6 +84,7 @@ def test_bioglow_untouched_field_scores_the_start(bioglow):
+         "m03.flag": 0.0,
+         "m05.root": 0.0,
+         "m06.ant": 0.0,
++        "m07.lever": 0.0,
+         "m07.mycelium": 0.0,
+         "m11.root-cover": 0.0,
+         "m12.cane": 0.0,

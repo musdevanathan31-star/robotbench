@@ -1,0 +1,146 @@
+diff --git a/examples/environments/bioglow-2026/environment.yaml b/examples/environments/bioglow-2026/environment.yaml
+index e90e492..e624c77 100644
+--- a/examples/environments/bioglow-2026/environment.yaml
++++ b/examples/environments/bioglow-2026/environment.yaml
+@@ -177,7 +177,7 @@ models:
+                       p73507_2, p73507_3, p77850_1, p77850_2, p77850_3, p89678_1, p89678_10,
+                       p89678_11, p89678_12, p89678_14, p89678_2, p89678_3, p89678_4, p89678_5,
+                       p89678_6, p89678_7, p89678_8, p89678_9, p99781_1, p99781_2, p99781_3,
+-                      p99781_4, pin_friction_2_3, pin_friction_2_4]}, joints: {flag: beam_bent_4x6_1}}
++                      p99781_4, pin_friction_2_3, pin_friction_2_4]}, joints: {flag: -beam_L_2x4_2, platform: beam_bent_4x6_1}}
+   - {id: m04, name: M04 Lucky Leaves, mission: M04, file: models/m04.tdl.yaml,
+      at: [101.3, 1041.6, 225],
+      bodies: {base: [],
+@@ -439,9 +439,10 @@ missions:
+     score:
+       - {id: flag, text: Research flag down, joint: m03.flag, above: 80, points: 20}
+       # Rulebook: "The research flag is down: 20. Bonus: and the rock has been returned to
+-      # its original starting position: 10 added." The bonus needs both at once. In this
+-      # build the flag lever is part of the four-bar that turns the rock's platform, so
+-      # turning the rock back raises the flag again, and M03 tops out at 20 in simulation.
++      # its original starting position: 10 added." The bonus needs both at once. The flag
++      # is the lime 2x4 L-shaped liftarm with the red 1L liftarm at its tip, free to pivot
++      # on a tan axle pin at the front of the base (book 03, step 5), so it stays down when
++      # the rock's platform turns back.
+       - {text: Rock back in its original starting position, at_start: m03.rock,
+          within_mm: 10, within_deg: 15, bonus_for: flag, points: 10}
+ 
+diff --git a/examples/environments/bioglow-2026/physics.yaml b/examples/environments/bioglow-2026/physics.yaml
+index 7d6fb65..da6db98 100644
+--- a/examples/environments/bioglow-2026/physics.yaml
++++ b/examples/environments/bioglow-2026/physics.yaml
+@@ -189,15 +189,18 @@ models:
+       mycelium:
+         range: [-60, 130]
+   m03:
+-    # The flag is a four-bar on each side (book 3, steps 7 and 16 to 20): the base, a 5L
+-    # link on a free tan pin, the rotating platform, and the red lever, whose corner pin
+-    # runs through a 7L liftarm into a 3x3 square fixed on the base. FieldWorld welds every
+-    # group these don't name, so without them the lever is pinned on two axes.
+-    # FieldWorld welds a part that only rides on one of these onto it, so the rock moves
+-    # with the platform.
+-    moving: [p64782_2, beam_5_1, beam_5_2, beam_bent_4x6_1, beam_bent_4x6_2]
++    # The rock's platform turns on a four-bar on each side (book 3, steps 7 and 16 to
++    # 20): the base, a 5L link on a free tan pin, the rotating platform, and the red
++    # lever, whose corner pin runs through a 7L liftarm into a 3x3 square fixed on the
++    # base. FieldWorld welds every group these don't name, so without them the lever is
++    # pinned on two axes. The rock and the scene under it are built onto the platform's
++    # studs (steps 46 and 63), so FieldWorld welds them to it and they turn with it.
++    # The research flag is a separate lime 2x4 L-shaped liftarm on a tan axle pin at the
++    # front of the base (step 5). It rests upright against the base and swings forward
++    # and down to about 112 degrees, where it rests again.
++    moving: [p64782_2, beam_5_1, beam_5_2, beam_bent_4x6_1, beam_bent_4x6_2, beam_L_2x4_2]
+     joints:
+-      flag:
++      platform:
+         range: [0, 210]
+   m05:
+     joints:
+diff --git a/tests/test_field_mechanisms.py b/tests/test_field_mechanisms.py
+index ef9d966..5b8646a 100644
+--- a/tests/test_field_mechanisms.py
++++ b/tests/test_field_mechanisms.py
+@@ -246,11 +246,11 @@ def test_m03_rock_body_follows_the_platform(bioglow):
+         b = w.field_state().bodies["m03.rock"]
+         return math.dist(b.position, b.start_position)
+ 
+-    _push(w, "m03.flag", 0.3, seconds=2.0)
++    _push(w, "m03.platform", 0.3, seconds=2.0)
+     w.step(1.0, {})
+-    assert w.field_state().joints["m03.flag"] > 80
++    assert w.field_state().joints["m03.platform"] > 80
+     assert rock_moved() > 30
+-    _push(w, "m03.flag", -0.3, seconds=2.0)
++    _push(w, "m03.platform", -0.3, seconds=2.0)
+     w.step(1.0, {})
+     assert rock_moved() < 10
+ 
+@@ -367,3 +367,32 @@ def test_tree_platform_raised_tips_the_seed_off(bioglow):
+     # The researchers' gear rides up with the platform.
+     assert "tree.trunk" in st.touching_any("tree.platform-gear")
+     assert st.bodies["tree.platform-gear"].position[2] - gear_z > 55
++
++
++@pytest.mark.slow
++@pytest.mark.library
++def test_m03_flag_stays_down_while_the_rock_flips_back(bioglow):
++    """The research flag is its own L-shaped liftarm on a free pin (book 03, step 5), apart
++    from the four-bar that turns the rock. Knocked down, it stays down while the rock is
++    flipped over and back, so the flag and the bonus score 30 together (rulebook: flip the
++    rock and place it back the way you found it)."""
++    w = bioglow
++    w.reset(0)
++    w.step(1.0, {})
++    assert _missions(w)["M03"] == 0
++    _push(w, "m03.flag", 0.05, seconds=1.0)
++    w.step(1.0, {})
++    assert w.field_state().joints["m03.flag"] > 80
++    assert _missions(w)["M03"] == 30
++    _push(w, "m03.platform", 0.3, seconds=2.0)
++    w.step(1.0, {})
++    st = w.field_state()
++    assert st.joints["m03.platform"] > 150
++    assert st.joints["m03.flag"] > 80
++    assert _missions(w)["M03"] == 20
++    _push(w, "m03.platform", -0.3, seconds=2.0)
++    w.step(1.0, {})
++    st = w.field_state()
++    assert abs(st.joints["m03.platform"]) < 5
++    assert st.joints["m03.flag"] > 80
++    assert _missions(w)["M03"] == 30
+diff --git a/tests/test_field_scoring.py b/tests/test_field_scoring.py
+index d8d6615..9e5cf3d 100644
+--- a/tests/test_field_scoring.py
++++ b/tests/test_field_scoring.py
+@@ -82,6 +82,7 @@ def test_bioglow_untouched_field_scores_the_start(bioglow):
+     assert st.joints == {
+         "m01-stand.lidar-map": 0.0,
+         "m03.flag": 0.0,
++        "m03.platform": 0.0,
+         "m05.root": 0.0,
+         "m06.ant": 0.0,
+         "m07.lever": 0.0,
+@@ -261,19 +262,19 @@ def test_docks_and_variant_change_at_reset(bioglow):
+ 
+ @pytest.mark.slow
+ @pytest.mark.library
+-def test_m03_flag_flips_under_a_steady_push(bioglow):
++def test_m03_platform_flips_under_a_steady_push(bioglow):
+     """M03's four-bar turns the platform over when its lever is pushed. Its base used to get
+-    one convex hull, which filled the open frame the links swing in and stopped the flag at
++    one convex hull, which filled the open frame the links swing in and stopped the lever at
+     26 degrees. A model with moving parts now gets one hull per part. 0.3 N m held for
+     2 s flips it without tearing M03 off its Dual Lock."""
+     w = bioglow
+     w.reset(0)
+-    qadr, dadr, q0, scale, _mid = w._mech.joints["m03.flag"]
++    qadr, dadr, q0, scale, _mid = w._mech.joints["m03.platform"]
+     for _ in range(20):
+         w.data.qfrc_applied[:] = 0
+         w.data.qfrc_applied[dadr] = 0.3
+         w.step(0.1, {})
+     w.data.qfrc_applied[:] = 0
+-    assert w.field_state().joints["m03.flag"] > 90
++    assert w.field_state().joints["m03.platform"] > 90
+     assert not [e for e in w.events() if e["kind"] == "release"]
+     w.reset(0)

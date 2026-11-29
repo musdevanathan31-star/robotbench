@@ -1,0 +1,56 @@
+diff --git a/examples/environments/bioglow-2026/environment.yaml b/examples/environments/bioglow-2026/environment.yaml
+index f2d2a19..a43e975 100644
+--- a/examples/environments/bioglow-2026/environment.yaml
++++ b/examples/environments/bioglow-2026/environment.yaml
+@@ -304,7 +304,7 @@ models:
+                           pin_friction_2_35, pin_friction_2_36,
+                           pin_friction_2_37, pin_friction_2_38,
+                           frame_7x11_3, p32002_3, p32002_4, p32017_1,
+-                          p32017_2]}, joints: {young-trees: beam_7_5}}
++                          p32017_2]}, joints: {young-trees: beam_7_5, platform: p64782_1}}
+   - {id: m14, name: M14 Seeds of Renewal, mission: M14, file: models/m14.tdl.yaml,
+      mount: dock, bodies: {base: [],
+                station: [frame_7x11_1, pin_friction_2_1, beam_1_1, pin_friction_2_2, beam_1_2,
+diff --git a/examples/environments/bioglow-2026/models/m13.tdl.yaml b/examples/environments/bioglow-2026/models/m13.tdl.yaml
+index 4c074a8..174ff99 100644
+--- a/examples/environments/bioglow-2026/models/m13.tdl.yaml
++++ b/examples/environments/bioglow-2026/models/m13.tdl.yaml
+@@ -152,9 +152,25 @@ parts:
+   frame_5x7_1: {part: frame-5x7, color: black}
+   frame_5x7_2: {part: frame-5x7, color: black}
+ 
++  # The insert's thin liftarms slide up and down between pairs of 7L liftarms on the
++  # rectangle (book 11, step 34), which TDL has no connector for. These hidden parts
++  # stand in for the guide: an axle fixed to the front 9L liftarm slides in a hole of
++  # the insert's frame, so the insert has one slide joint. They aren't drawn and don't
++  # collide.
++  slide_pin_a: {part: pin-3, color: white, hidden: true}
++  slide_pin_b: {part: pin-3, color: white, hidden: true}
++  slide_block: {part: cross-block-1x3-pins, color: white, hidden: true}
++  slide_axle: {part: axle-6, color: white, hidden: true}
++
+ anchor: frame_7x11_1
+ 
+ connect:
++  - {insert: slide_pin_a.a, into: beam_9_1.hole[3], at: 0.5}
++  - {insert: slide_pin_b.a, into: beam_9_1.hole[4], at: 0.5}
++  - {mount: slide_block.hole[2], on: slide_pin_a.c, at: 0.5}
++  - {mount: slide_block.hole[3], on: slide_pin_b.c, at: 0.5}
++  - {insert: slide_axle.axle, into: slide_block.hole[1], at: 1}
++  - {insert: slide_axle.axle, into: frame_7x11_3.hole[11], at: 4, slide: true}
+   - {insert: pin_friction_2_1.b, into: frame_7x11_1.hole[14], at: 0.5, flip: true}
+   - {insert: p42924_1.b, into: frame_7x11_1.hole[18], at: 0.5, flip: true}
+   - {insert: pin_friction_2_2.a, into: frame_7x11_1.hole[1], at: 0.5, flip: true}
+diff --git a/examples/environments/bioglow-2026/physics.yaml b/examples/environments/bioglow-2026/physics.yaml
+index 1eb4c52..720fd92 100644
+--- a/examples/environments/bioglow-2026/physics.yaml
++++ b/examples/environments/bioglow-2026/physics.yaml
+@@ -62,6 +62,8 @@ models:
+       # corner tile meets the base's 3x3 plate (book 06, step 21).
+       ant:
+         range: [0, 48]
++  m13:
++    moving: [beam_7_6, beam_7_7, beam_7_8]
+   m07:
+     joints:
+       # The trap turns on a tan pin in the 15L, which FieldWorld holds fixed. 0 is the

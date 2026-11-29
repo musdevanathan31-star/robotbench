@@ -1,0 +1,193 @@
+# Mission 5 Reaching Roots, BIOGLOW 2026-27 field.
+# Source: m05.ldr from github.com/martijas/fll-sim (apps/desktop/resources/missions), which
+# rebuilds the mission models from FIRST's BIOGLOW building instructions. That repository
+# states no license, and the models are FIRST and LEGO designs, so keep this folder private.
+# The library import of M05 moves 63 of its 77 parts (axles at 36.87 degrees and loops
+# that don't close), so this file places every part where the LDraw file has it. It has
+# no joints until the import is fixed.
+# Model coordinates are LDraw (LDU, -Y up). environment.yaml gives the pose on the mat.
+tdl: 0.1
+name: m05
+
+parts:
+  p64179_1: {part: "ldraw:64179", color: 71}
+  p61332_1: {part: "ldraw:61332", color: 0}
+  p61332_2: {part: "ldraw:61332", color: 0}
+  p61332_3: {part: "ldraw:61332", color: 0}
+  p39793_1: {part: "ldraw:39793", color: 72}
+  p61332_4: {part: "ldraw:61332", color: 0}
+  p61332_5: {part: "ldraw:61332", color: 0}
+  p32271_1: {part: "ldraw:32271", color: 70}
+  p43093_1: {part: "ldraw:43093", color: 1}
+  p61332_6: {part: "ldraw:61332", color: 0}
+  p42924_1: {part: "ldraw:42924", color: 1}
+  p18654_1: {part: "ldraw:18654", color: 70}
+  p60483_1: {part: "ldraw:60483", color: 2}
+  p32062_1: {part: "ldraw:32062", color: 4}
+  p43093_2: {part: "ldraw:43093", color: 1}
+  p42195_1: {part: "ldraw:42195", color: 84}
+  p43093_3: {part: "ldraw:43093", color: 1}
+  p32271_2: {part: "ldraw:32271", color: 70}
+  p32316_1: {part: "ldraw:32316", color: 70}
+  p61332_7: {part: "ldraw:61332", color: 0}
+  p61332_8: {part: "ldraw:61332", color: 0}
+  p65826_1: {part: "ldraw:65826", color: 4}
+  p24866_1: {part: "ldraw:24866", color: 353}
+  p65249_1: {part: "ldraw:65249", color: 15}
+  p32271_3: {part: "ldraw:32271", color: 70}
+  p43093_4: {part: "ldraw:43093", color: 1}
+  p61332_9: {part: "ldraw:61332", color: 0}
+  p60483_2: {part: "ldraw:60483", color: 2}
+  p32062_2: {part: "ldraw:32062", color: 4}
+  p64179_2: {part: "ldraw:64179", color: 71}
+  p61332_10: {part: "ldraw:61332", color: 0}
+  p39793_2: {part: "ldraw:39793", color: 72}
+  p61332_11: {part: "ldraw:61332", color: 0}
+  p61332_12: {part: "ldraw:61332", color: 0}
+  p32316_2: {part: "ldraw:32316", color: 70}
+  p65826_2: {part: "ldraw:65826", color: 4}
+  p65826_3: {part: "ldraw:65826", color: 4}
+  p65826_4: {part: "ldraw:65826", color: 4}
+  p65826_5: {part: "ldraw:65826", color: 4}
+  p65826_6: {part: "ldraw:65826", color: 4}
+  p65826_7: {part: "ldraw:65826", color: 4}
+  p11212_1: {part: "ldraw:11212", color: 2}
+  p3298_1: {part: "ldraw:3298", color: 70}
+  p3002_1: {part: "ldraw:3002", color: 70}
+  p3021_1: {part: "ldraw:3021", color: 70}
+  p3004_1: {part: "ldraw:3004", color: 70}
+  p3573_1: {part: "ldraw:3573", color: 70}
+  p85984_1: {part: "ldraw:85984", color: 2}
+  p85984_2: {part: "ldraw:85984", color: 2}
+  p30099_1: {part: "ldraw:30099", color: 70}
+  p3623_1: {part: "ldraw:3623", color: 70}
+  p11477_1: {part: "ldraw:11477", color: 2}
+  p54200_1: {part: "ldraw:54200", color: 70}
+  p32524_1: {part: "ldraw:32524", color: 2}
+  p42924_2: {part: "ldraw:42924", color: 1}
+  p42924_3: {part: "ldraw:42924", color: 1}
+  p18654_2: {part: "ldraw:18654", color: 70}
+  p18654_3: {part: "ldraw:18654", color: 70}
+  p32316_3: {part: "ldraw:32316", color: 70}
+  p39888_1: {part: "ldraw:39888", color: 19}
+  p11214_1: {part: "ldraw:11214", color: 72}
+  p61332_13: {part: "ldraw:61332", color: 0}
+  p32524_2: {part: "ldraw:32524", color: 2}
+  p42195_2: {part: "ldraw:42195", color: 4}
+  p4519_1: {part: "ldraw:4519", color: 14}
+  p3713_1: {part: "ldraw:3713", color: 4}
+  p32474_1: {part: "ldraw:32474", color: 4}
+  p32291_1: {part: "ldraw:32291", color: 10}
+  p32062_3: {part: "ldraw:32062", color: 4}
+  p25214_1: {part: "ldraw:25214", color: 70}
+  p32062_4: {part: "ldraw:32062", color: 4}
+  p59900_1: {part: "ldraw:59900", color: 70}
+  p87747_1: {part: "ldraw:87747", color: 70}
+  p3705_1: {part: "ldraw:3705", color: 0}
+  p42195_3: {part: "ldraw:42195", color: 4}
+  p32062_5: {part: "ldraw:32062", color: 4}
+  p32474_2: {part: "ldraw:32474", color: 4}
+
+connect:
+  - {place: p64179_1, pose: {pos: [2.0, -3.5, 0.0], rot: [90.0, -90.0, 0.0]}}
+  - {insert: p61332_1.a, into: p64179_1.hole[3], at: 0.5, flip: true, angle: 270}
+  - {insert: p61332_2.b, into: p64179_1.hole[1], at: 0.5, flip: false, angle: 180}
+  - {insert: p61332_3.a, into: p39793_1.hole[9], at: 0.5, flip: false, angle: 180}
+  - {mount: p39793_1.hole[7], on: p61332_2.a, at: 0.5, flip: false, angle: 180}
+  - {insert: p61332_4.a, into: p39793_1.hole[1], at: 0.45, flip: false, angle: 180}
+  - {insert: p61332_5.a, into: p39793_1.hole[3], at: 0.45, flip: false}
+  - {mount: p32271_1.hole[1], on: p43093_1.axle, at: 0.5, flip: true, spin: 270}
+  - {insert: p43093_1.pin, into: p64179_1.hole[12], at: 0.5, flip: true, angle: 270}
+  - {insert: p61332_6.a, into: p32271_1.hole[3], at: 0.5, flip: false}
+  - {insert: p42924_1.b, into: p18654_1.hole[1], at: 0.5, flip: false, angle: 180}
+  - {place: p18654_1, pose: {pos: [0.0, -7.5, -2.0], rot: [0.0, 0.0, 90.0]}}
+  - {place: p60483_1, pose: {pos: [2.0, -11.7, -0.4], rot: [0.0, 53.1301, 90.0]}}
+  - {insert: p32062_1.axle, into: p60483_1.hole[1], at: 1.5, flip: false, spin: 180}
+  - {insert: p43093_2.pin, into: p60483_1.hole[2], at: 0.5, flip: true, angle: 180}
+  - {mount: p42195_1.hole[1], on: p43093_2.axle, at: 0.5, flip: true, spin: 180}
+  - {insert: p43093_3.axle, into: p42195_1.hole[3], at: 0.5, flip: false, spin: 90}
+  - {mount: p32271_2.hole[1], on: p65249_1.axle, at: 0.5, flip: false, spin: 270}
+  - {mount: p32316_1.hole[1], on: p61332_7.b, at: 0.5, flip: true}
+  - {insert: p61332_7.a, into: p32271_2.hole[4], at: 0.5, flip: true}
+  - {insert: p61332_8.a, into: p32271_2.hole[7], at: 0.5, flip: true}
+  - {insert: p65826_1.pin, into: p32316_1.hole[5], at: 0.5, flip: true, angle: 270}
+  - {place: p24866_1, pose: {pos: [1.0, -7.3221, -8.237], rot: [0.0, 27.0006, -90.0]}}
+  - {insert: p65249_1.pin, into: p32271_1.hole[7], at: 0.5, flip: true, angle: 207.001}
+  - {mount: p32271_3.hole[4], on: p42924_1.a, at: 0.5, flip: false}
+  - {insert: p43093_4.pin, into: p64179_2.hole[12], at: 0.5, flip: false, angle: 270}
+  - {insert: p61332_9.a, into: p64179_2.hole[16], at: 0.5, flip: false}
+  - {mount: p60483_2.hole[2], on: p43093_3.pin, at: 0.5, flip: false, angle: 90}
+  - {insert: p32062_2.axle, into: p60483_2.hole[1], at: 0.5, flip: false, spin: 180}
+  - {mount: p64179_2.hole[1], on: p61332_4.b, at: 0.45, flip: true, angle: 180}
+  - {insert: p61332_10.a, into: p64179_2.hole[3], at: 0.5, flip: true, angle: 270}
+  - {mount: p39793_2.hole[2], on: p61332_11.a, at: 0.5, flip: false, angle: 90}
+  - {insert: p61332_11.b, into: p32316_2.hole[2], at: 0.5, flip: false, angle: 90}
+  - {insert: p61332_12.a, into: p39793_2.hole[8], at: 0.5, flip: false, angle: 90}
+  - {mount: p32316_2.hole[5], on: p61332_1.b, at: 0.5, flip: false, angle: 180}
+  - {insert: p65826_2.pin, into: p64179_1.hole[6], at: 0.5, flip: false, angle: 90}
+  - {insert: p65826_3.pin, into: p64179_1.hole[10], at: 0.5, flip: false, angle: 90}
+  - {insert: p65826_4.pin, into: p64179_1.hole[14], at: 0.5, flip: false, angle: 90}
+  - {insert: p65826_5.pin, into: p64179_2.hole[6], at: 0.5, flip: false, angle: 90}
+  - {insert: p65826_6.pin, into: p39793_1.hole[6], at: 0.5, flip: false}
+  - {insert: p65826_7.pin, into: p39793_1.hole[4], at: 0.5, flip: false}
+  - {insert: p11212_1.stud[2], into: p3002_1.antistud[4], at: 0.1, flip: false}
+  - {mount: p3298_1.hole[3], on: p65826_5.pin, at: 1.4, flip: false, angle: 270}
+  - {insert: p3002_1.stud[2], into: p3004_1.antistud[1], at: 0.1, flip: false}
+  - {insert: p3021_1.stud[1], into: p85984_1.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p3004_1.stud[1], into: p3573_1.antistud[1], at: 0.1, flip: false}
+  - {place: p3573_1, pose: {pos: [-0.5, -0.5, -7.0], rot: [90.0, 0.0, -90.0]}}
+  - {place: p85984_1, pose: {pos: [0.5, -2.5, -2.6], rot: [90.0, 0.0, 180.0]}}
+  - {mount: p85984_2.antistud[2], on: p3002_1.stud[4], at: 0.1, flip: false}
+  - {mount: p30099_1.antistud[1], on: p3002_1.stud[6], at: 0.1, flip: false, angle: 90}
+  - {insert: p3623_1.stud[4], into: p30099_1.antistud[4], at: 0.1, flip: false}
+  - {mount: p11477_1.antistud[2], on: p30099_1.stud[1], at: 0.1, flip: false, angle: 180}
+  - {mount: p54200_1.antistud[1], on: p30099_1.stud[2], at: 0.1, flip: false, angle: 270}
+  - {mount: p32524_1.hole[4], on: p42924_3.a, at: 0.5, flip: false, angle: 90}
+  - {insert: p42924_2.b, into: p18654_2.hole[1], at: 0.5, flip: false, angle: 90.001}
+  - {insert: p42924_3.b, into: p18654_3.hole[1], at: 0.5, flip: false, angle: 90.001}
+  - {place: p18654_2, pose: {pos: [0.0, -3.8522, -2.0157], rot: [0.0, -70.9967, 90.0]}}
+  - {place: p18654_3, pose: {pos: [0.0, -4.829, -4.8523], rot: [0.0, -70.9967, 90.0]}}
+  - {mount: p32316_3.hole[5], on: p11214_1.b, at: 0.5, flip: true, angle: 270}
+  - {insert: p39888_1.b, into: p32316_3.hole[1], at: 0.5, flip: false}
+  - {insert: p11214_1.a, into: p32291_1.hole[3], at: 0.5, flip: true, angle: 270}
+  - {place: p61332_13, pose: {pos: [0.5, -7.5034, -3.9068], rot: [90.0, 0.0, 180.0]}}
+  - {mount: p32524_2.hole[4], on: p42924_3.c, at: 0.5, flip: false, angle: 90}
+  - {mount: p42195_2.hole[1], on: p11214_1.axle, at: 0.5, flip: true, spin: 90}
+  - {insert: p4519_1.axle, into: p42195_2.hole[3], at: 0.5, flip: true}
+  - {mount: p3713_1.hole[1], on: p4519_1.axle, at: 1.5, flip: true, spin: 270}
+  - {mount: p32474_1.hole[1], on: p4519_1.axle, at: 2.5, flip: false}
+  - {mount: p32291_1.hole[1], on: p61332_13.a, at: 0.5, flip: true, angle: 180}
+  - {insert: p32062_3.axle, into: p32291_1.hole[2], at: 0, flip: true}
+  - {mount: p25214_1.hole[1], on: p32062_3.axle, at: 1.5, flip: true, spin: 180}
+  - {insert: p32062_4.axle, into: p25214_1.hole[2], at: 1.5, flip: false, spin: 180}
+  - {mount: p59900_1.hole[1], on: p32062_4.axle, at: 0.3, flip: true, spin: 90}
+  - {place: p87747_1, pose: {pos: [1.0, -10.5034, -7.8068], rot: [90.0, 0.0, 0.0]}}
+  - {insert: p3705_1.axle, into: p42195_3.hole[1], at: 3.5, flip: true, spin: 90}
+  - {place: p42195_3, pose: {pos: [-3.0, -5.8057, -7.6889], rot: [90.0, 80.1303, -90.0]}}
+  - {insert: p32062_5.axle, into: p42195_3.hole[3], at: 0.5, flip: true, spin: 90}
+  - {mount: p32474_2.hole[1], on: p32062_5.axle, at: 1.5, flip: false}
+  - {insert: p61332_3.b, into: p64179_1.hole[8], at: 0.5, flip: false, angle: 180}
+  - {insert: p61332_5.b, into: p64179_2.hole[8], at: 0.45, flip: true}
+  - {insert: p61332_6.b, into: p64179_1.hole[16], at: 0.5, flip: false}
+  - {insert: p42924_1.c, into: p32271_1.hole[4], at: 0.5, flip: false}
+  - {insert: p61332_8.b, into: p32316_1.hole[4], at: 0.5, flip: true}
+  - {insert: p65249_1.axle, into: p32271_3.hole[7], at: 1.5, flip: true, angle: 207.001}
+  - {insert: p43093_4.axle, into: p32271_3.hole[1], at: 0.5, flip: false, spin: 270}
+  - {insert: p61332_9.b, into: p32271_3.hole[3], at: 0.5, flip: false}
+  - {insert: p61332_10.b, into: p32316_2.hole[1], at: 0.5, flip: false, angle: 180}
+  - {insert: p61332_12.b, into: p32316_2.hole[4], at: 0.5, flip: false, angle: 90}
+  - {insert: p11212_1.stud[1], into: p65826_6.antistud[1], at: 0.2, flip: true, angle: 180}
+  - {insert: p11212_1.stud[3], into: p65826_7.antistud[1], at: 0.2, flip: true, angle: 180}
+  - {insert: p11212_1.stud[4], into: p3298_1.antistud[1], at: 0.1, flip: false, angle: 270}
+  - {insert: p3021_1.stud[2], into: p3002_1.antistud[5], at: 0.1, flip: false, angle: 270}
+  - {insert: p3021_1.stud[4], into: p30099_1.antistud[2], at: 0.1, flip: false}
+  - {insert: p3021_1.stud[5], into: p65826_2.antistud[1], at: 0.2, flip: true, angle: 90}
+  - {insert: p61332_13.b, into: p32316_3.hole[4], at: 0.5, flip: true, angle: 180}
+  - {insert: p39888_1.a, into: p32524_1.hole[5], at: 0.5, flip: false, angle: 109.002}
+  - {insert: p39888_1.c, into: p32524_2.hole[5], at: 0.5, flip: false, angle: 109.002}
+  - {insert: p42924_2.a, into: p32524_1.hole[7], at: 0.5, flip: false, angle: 90}
+  - {insert: p42924_2.c, into: p32524_2.hole[7], at: 0.5, flip: false, angle: 90}
+  - {insert: p3705_1.axle, into: p32524_1.hole[1], at: 2.5, flip: true, angle: 189.133}
+  - {insert: p3705_1.axle, into: p32524_2.hole[1], at: 0.5, flip: true, angle: 189.133}
+  # The root arm's hinge: the 4L axle also runs through the tree's top hole (instructions step 33).
+  - {insert: p3705_1.axle, into: p32271_2.hole[9], at: 1.5, flip: true}

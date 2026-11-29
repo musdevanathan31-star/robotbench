@@ -1,0 +1,12 @@
+diff --git a/tests/test_field_scoring.py b/tests/test_field_scoring.py
+index f459176..3e84199 100644
+--- a/tests/test_field_scoring.py
++++ b/tests/test_field_scoring.py
+@@ -83,6 +83,7 @@ def test_bioglow_untouched_field_scores_the_start(bioglow):
+         "m01-stand.lidar-map": 0.0,
+         "m03.flag": 0.0,
+         "m05.root": 0.0,
++        "m06.ant": 0.0,
+         "m07.mycelium": 0.0,
+         "m11.root-cover": 0.0,
+         "m12.cane": 0.0,

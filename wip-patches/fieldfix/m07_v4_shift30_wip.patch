@@ -1,0 +1,135 @@
+diff --git a/examples/environments/bioglow-2026/environment.yaml b/examples/environments/bioglow-2026/environment.yaml
+index ba76080..e9eca6c 100644
+--- a/examples/environments/bioglow-2026/environment.yaml
++++ b/examples/environments/bioglow-2026/environment.yaml
+@@ -235,7 +235,7 @@ models:
+        abdomen, eyes, legs and leaf, whose clips and hollow studs TDL doesn't join, so it
+        rides the sled as a gripped loose body."}
+   - {id: m07, name: M07 Humongous Fungus, mission: M07, file: models/m06-07.tdl.yaml,
+-     at: [1559.8, 1025.0, 45], bodies: {base: []}, joints: {mycelium: beam_5_2},
++     at: [1559.8, 1025.0, 45], bodies: {base: []}, joints: {mycelium: beam_5_2, lever: beam_15_1},
+      notes: M06 and M07 are one model on the field.}
+   - {id: tree, name: M08 and M09 tree, mission: M08, file: models/m08-09.tdl.yaml,
+      at: [577.1, 1069.7, 0],
+diff --git a/examples/environments/bioglow-2026/models/m06-07.tdl.yaml b/examples/environments/bioglow-2026/models/m06-07.tdl.yaml
+index e06b11c..8ebfd9a 100644
+--- a/examples/environments/bioglow-2026/models/m06-07.tdl.yaml
++++ b/examples/environments/bioglow-2026/models/m06-07.tdl.yaml
+@@ -646,13 +646,13 @@ connect:
+   - {insert: pin_3_smooth_1.a, into: beam_5_3.hole[5], at: 0.5, flip: false, angle: 0.001}
+   - {mount: beam_5_2.hole[3], on: p42924_5.c, at: 0.5, flip: false, angle: 0.001}
+   - {insert: p42924_5.b, into: beam_1_1.hole[1], at: 0.5, flip: false, angle: 90.001}
+-  - {place: beam_1_1, pose: {pos: [7.935, -11.913, 0.589], rot: [-67.0925, -39.859, -33.4003]}}
++  - {place: beam_1_1, pose: {pos: [8.9956, -11.9130, 1.6496], rot: [-67.0925, -39.859, -33.4003]}}
+   - {mount: beam_5_3.hole[3], on: p42924_5.a, at: 0.5, flip: false, angle: 0.001}
+   - {mount: beam_bent_3x7_1.hole[6], on: axle_pin_friction_4.pin, at: 0.5, flip: false, angle: 270}
+   - {insert: axle_pin_1.pin, into: beam_5_3.hole[1], at: 0.5, flip: true, angle: 90.001}
+   - {insert: axle_pin_friction_3.pin, into: beam_7_6.hole[5], at: 0, flip: true, angle: 90}
+   - {insert: pin_friction_2_7.a, into: beam_bent_3x7_1.hole[8], at: 0.5, flip: true, angle: 126.862}
+-  - {place: axle_pin_friction_4, pose: {pos: [6.904, -18.257, -2.564], rot: [-114.996, -44.9995, 180]}}
++  - {place: axle_pin_friction_4, pose: {pos: [7.9646, -18.2570, -1.5034], rot: [-114.996, -44.9995, 180]}}
+   - {place: p42195_2, pose: {pos: [5.843, -18.257, -1.503], rot: [137.811, -17.3855, 71.753]}}
+   - {insert: axle_pin_friction_5.pin, into: beam_bent_3x7_2.hole[6], at: 0.5, flip: true, angle: 180.001}
+   - {mount: beam_bent_3x7_2.hole[7], on: p65826_9.pin, at: 0, flip: false, angle: 216.862}
+@@ -664,23 +664,23 @@ connect:
+   - {insert: pin_friction_2_9.a, into: beam_1_2.hole[1], at: 0.5, flip: false, angle: 90}
+   - {insert: p65826_10.pin, into: beam_7_5.hole[3], at: 0.5, flip: false, angle: 90}
+   - {place: p3484_7, pose: {pos: [-0.476, -19.986, -1.317], rot: [-45.6183, -8.3604, -81.5488]}}
+-  - {place: beam_1_2, pose: {pos: [-1.083, -20.397, -3.479], rot: [45.6183, 8.3604, 98.4512]}}
++  - {place: beam_1_2, pose: {pos: [-0.0224, -20.3970, -2.4184], rot: [45.6183, 8.3604, 98.4512]}}
+   - {mount: beam_7_6.hole[6], on: pin_friction_2_7.b, at: 1, flip: false}
+   - {insert: p65826_11.pin, into: beam_7_6.hole[7], at: 0.5, flip: false, angle: 90}
+   - {insert: pin_friction_2_10.b, into: beam_7_6.hole[1], at: 0.5, flip: true}
+   - {insert: p65826_12.pin, into: beam_7_6.hole[3], at: 0.5, flip: false, angle: 90}
+   - {place: p3484_8, pose: {pos: [6.736, -19.986, -8.53], rot: [45.6183, 8.3604, 98.4512]}}
+   - {mount: beam_1_3.hole[1], on: pin_friction_2_10.a, at: 0.5, flip: false, angle: 90}
+-  - {place: p76065_1, pose: {pos: [-3.268, -14.937, -5.806], rot: [67.0925, 39.859, 146.6]}}
++  - {place: p76065_1, pose: {pos: [-2.2073, -14.9370, -4.7454], rot: [67.0925, 39.859, 146.6]}}
+   - {insert: p42924_6.a, into: pin_joiner_round_1.hole[1], at: 0.5, flip: false, angle: 270}
+   - {mount: pin_joiner_round_1.hole[2], on: axle_pin_friction_7.pin, at: 0.5, flip: true}
+   - {insert: axle_pin_friction_7.axle, into: p32474_1.hole[1], at: 0.5, flip: false}
+-  - {place: p32474_1, pose: {pos: [0.728, -10.1, -10.808], rot: [45, -0, 90]}}
++  - {place: p32474_1, pose: {pos: [1.7886, -10.1000, -9.7474], rot: [45, -0, 90]}}
+   - {mount: pin_joiner_round_2.hole[1], on: axle_pin_friction_8.pin, at: 0.5, flip: false}
+   - {insert: axle_pin_friction_8.axle, into: p32474_2.hole[1], at: 0.5, flip: false}
+-  - {place: p32474_2, pose: {pos: [-3.462, -10.1, -6.618], rot: [-135, -0, 90]}}
++  - {place: p32474_2, pose: {pos: [-2.4014, -10.1000, -5.5574], rot: [-135, -0, 90]}}
+   - {insert: pin_friction_2_11.b, into: beam_1_4.hole[1], at: 0.5, flip: false, angle: 270}
+-  - {place: beam_1_4, pose: {pos: [4.29, -10.1, -1.642], rot: [-135, -0, 90]}}
++  - {place: beam_1_4, pose: {pos: [5.3506, -10.1000, -0.5814], rot: [-135, -0, 90]}}
+   - {place: p3028_1, pose: {pos: [1.421, -0.4, 9.732], rot: [0, -0, 0]}}
+   - {insert: p4510_1.stud[1], into: p3743_3.antistud[3], at: 0.1, flip: false}
+   - {insert: p4510_1.stud[7], into: p3743_1.antistud[1], at: 0.1, flip: false}
+diff --git a/examples/environments/bioglow-2026/physics.yaml b/examples/environments/bioglow-2026/physics.yaml
+index 26fff0a..780c0ed 100644
+--- a/examples/environments/bioglow-2026/physics.yaml
++++ b/examples/environments/bioglow-2026/physics.yaml
+@@ -155,13 +155,28 @@ models:
+       canopy:
+         range: [0, 95]
+   m07:
++    # The web trap's 15L slides under the web base's 3L liftarm and axle connector (book
++    # 06, steps 87 to 90), and the trap turns on a free tan pin at its end. Pulled by its
++    # red handles, the 15L drags the trap's pivot along and the trap tips over onto the far
++    # side (step 91). The bent arms hang from the trap's 5L liftarms on free pins (steps 82
++    # to 85). The trap assembly sits 12 mm further along the 15L than the import had it,
++    # clear of the web base as in steps 87 to 91. A pull still jams after about 5 mm, so
++    # the trap doesn't flip over yet.
++    slides:
++      lever: {part: beam_15_1, on: beam_3_2, axis: [-0.7071, 0, -0.7071]}
++    moving: [beam_bent_3x7_1, beam_bent_3x7_2]
+     joints:
+-      # The trap turns on a tan pin in the 15L, which FieldWorld holds fixed. 0 is the
+-      # import pose, cocked over the trap base, where the build stops it (book 06, step 91).
+-      # It hangs straight from the model's root, so it doesn't collide with its own base,
+-      # and without a limit it droops to -22 degrees. Flipped north it rests at 127.
++      # mm toward the handles from the built pose. The 16 mm either way is a guess; the
++      # book gives the stops only as a pin and the trap against the base. Friction stands
++      # for the 15L's fit under the base and keeps it put untouched.
++      lever:
++        range: [-16, 16]
++        friction: 0.3
++      # The trap turns on the tan pin at the 15L's end and rests on the web base by
++      # contact, about 4 degrees below its built pose (book 06, step 91: cocked over the
++      # base). Flipped north it rests at 127. The lower end only bounds a wild swing.
+       mycelium:
+-        range: [0, 130]
++        range: [-60, 130]
+   m03:
+     # The flag is a four-bar on each side (book 3, steps 7 and 16 to 20): the base, a 5L
+     # link on a free tan pin, the rotating platform, and the red lever, whose corner pin
+diff --git a/tests/test_field_mechanisms.py b/tests/test_field_mechanisms.py
+index 28399b7..d639c43 100644
+--- a/tests/test_field_mechanisms.py
++++ b/tests/test_field_mechanisms.py
+@@ -326,3 +326,18 @@ def test_m13_insert_slides_down_and_raises_the_trees(bioglow):
+     assert w.field_state().joints["m13.insert"] > 15
+     assert all(a > 20 for a in angles().values())
+     assert w.field_state().joints["m13.young-trees"] > 25
++
++
++@pytest.mark.slow
++@pytest.mark.library
++def test_m07_lever_stays_put_and_the_trap_rests_on_its_base(bioglow):
++    """The web trap's 15L slides under the web base (book 06, steps 87 to 90) and the trap
++    rests on the base, cocked (step 91). Untouched, neither moves. Pulling the 15L doesn't
++    flip the trap yet: a pull jams after about 5 mm."""
++    w = bioglow
++    w.reset(0)
++    w.step(2.0, {})
++    st = w.field_state()
++    assert abs(st.joints["m07.lever"]) < 1
++    assert -8 < st.joints["m07.mycelium"] < 2
++    assert _missions(w)["M07"] == 0
+diff --git a/tests/test_field_scoring.py b/tests/test_field_scoring.py
+index 21dc205..d8d6615 100644
+--- a/tests/test_field_scoring.py
++++ b/tests/test_field_scoring.py
+@@ -84,6 +84,7 @@ def test_bioglow_untouched_field_scores_the_start(bioglow):
+         "m03.flag": 0.0,
+         "m05.root": 0.0,
+         "m06.ant": 0.0,
++        "m07.lever": 0.0,
+         "m07.mycelium": 0.0,
+         "m11.root-cover": 0.0,
+         "m12.cane": 0.0,

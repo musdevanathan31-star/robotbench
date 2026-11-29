@@ -1,0 +1,20 @@
+# Mission 12 Forest Elder: the tree and the post, BIOGLOW 2026-27 field.
+# Built from m12.tdl.yaml and m12-post.tdl.yaml in this folder, which are copies of the
+# files in the BIOGLOW field, examples/fll/bioglow/field. The post sits at x 270.661 mm,
+# y -72.773 mm and heading 183.25 degrees in the tree's frame, from the two fitted poses
+# on the mat.
+# Model coordinates are LDraw (LDU, -Y up). environment.yaml gives the pose on the mat.
+tdl: 0.1
+name: m12-forest-elder
+
+imports:
+  tree: m12.tdl.yaml
+  post: m12-post.tdl.yaml
+
+parts: {}
+
+anchor: tree/p74611_1
+
+connect:
+  - {use: tree, as: tree, pose: {pos: [0.0, -0.4, 0.0], rot: [180.0, 0.0, 180.0]}}
+  - {use: post, as: post, pose: {pos: [21.7275, -0.45, 1.2337], rot: [93.25, 0.0, -90.0]}}

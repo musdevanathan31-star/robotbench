@@ -1,0 +1,219 @@
+# Physics settings for the BIOGLOW models in environment.yaml, read by
+# physics.field_env.read_physics. The format is in that function's docstring.
+
+# Pieces that sit on a held model without being fastened to it. Each becomes a free
+# body that rests on its model and falls off when the robot knocks it. FieldWorld
+# takes each body's parts from its entry in environment.yaml's bodies, so a body
+# with an empty part list stays part of its model.
+#
+# A grip holds a piece where it sits until a push of about 1 N, as a peg holds a
+# seed. The leaves and the katydid lie in the nest, so they have no grip.
+#
+# The M01 scan marker is not on this list: it is the red sled that slides east on the
+# four axles listed under models below, so it stays joined to M01.
+loose_bodies:
+  - m02.seed-1
+  - m02.seed-2
+  - m02.seed-3
+  - {body: m04.leaf-1, grip: none}
+  - {body: m04.leaf-2, grip: none}
+  - {body: m04.katydid, grip: none}
+  - tree.seed
+  - m11.seed
+  # The M06 leaf fragments stand in holes between slope bricks on the nest, and the cams
+  # under them bounce them up as the sled slides (book 06, steps 68 and 69). The grip
+  # stands for the hole that holds each one upright.
+  - m06.fragment-1
+  - m06.fragment-2
+  - m06.fragment-3
+  - m06.fragment-4
+  # The M06 ant's abdomen, eyes, legs and leaf sit on its body by clips and hollow studs,
+  # which TDL doesn't join, so they ride the sled as one gripped piece. The robot pushes
+  # the sled, under the abdomen, so the grip needn't let go of a 1 N touch.
+  - {body: m06.ant-figure, grip: {force_n: 5.0, torque_nm: 0.1}}
+
+models:
+  m01:
+    # The four 32-long axles hinge on pins at the red sled, the drone and the plate at
+    # the east end. environment.yaml names no M01 joints, so without this the axles
+    # are rigid and a push on the sled reaches the Dual Lock 340 mm from its anchor.
+    moving: [axle_32_1, axle_32_2, axle_32_3, axle_32_4]
+    # The Dual Lock holds the east plate, where the far axles hinge. The push bar's
+    # first hit on the sled reaches it as a twist of 0.91 N m after the 10 ms filter,
+    # through the two parallel axles, over the 0.5 N m default, which nobody has
+    # measured. 1.5 N m keeps the model held.
+    hold: {part: p11213_1, torque_nm: 1.5}
+  m06:
+    # The 20-tooth gear on the rack turns the 28-tooth gear on its axle, which turns the
+    # cam shaft's 12-tooth gear (book 06, steps 26 to 38).
+    moving: [gear_20_double_bevel_1, axle_5_1]
+    joints:
+      # The sled slides along its rails. 0 is the start, pulled out 48 mm, an estimate from
+      # the field setup guide's photo (page 8). The import shows it pushed in, where the
+      # corner tile meets the base's 3x3 plate (book 06, step 21).
+      ant:
+        range: [0, 48]
+  m07:
+    joints:
+      # The trap turns on a tan pin in the 15L, which FieldWorld holds fixed. 0 is the
+      # import pose, cocked over the trap base, where the build stops it (book 06, step 91).
+      # It hangs straight from the model's root, so it doesn't collide with its own base,
+      # and without a limit it droops to -22 degrees. Flipped north it rests at 127.
+      mycelium:
+        range: [0, 130]
+  m03:
+    # The flag is a four-bar on each side (book 3, steps 7 and 16 to 20): the base, a 5L
+    # link on a free tan pin, the rotating platform, and the red lever, whose corner pin
+    # runs through a 7L liftarm into a 3x3 square fixed on the base. FieldWorld welds every
+    # group these don't name, so without them the lever is pinned on two axes.
+    # Every group of the rock body moves with the platform, plus the platform panel, the
+    # 5L links and both levers.
+    moving: [p73507_1, pin_friction_2_3, pin_friction_2_4, p89678_1, p89678_2, p89678_3,
+             p89678_4, p42924_5, p42924_6, pin_1, pin_2, p73507_2, p89678_5, p89678_6,
+             p89678_7, p89678_8, p73507_3, p89678_9, p89678_10, p89678_11, p89678_12,
+             p65826_1, p65826_2, beam_5_1, beam_bent_4x6_1, pin_3, beam_3x3_block_1,
+             p89678_13, p24866_1, beam_5_2, beam_bent_4x6_2, pin_4, p3035_1, p59900_1,
+             p4740_1, p33320_1, p32607_1, p32607_2, p24866_2, p29111_1, p89678_14, p3484_1,
+             p11477_1, p11477_2, p11477_3, p11477_4, p32607_3, p32607_4, p64782_2]
+    joints:
+      flag:
+        range: [0, 210]
+  m05:
+    joints:
+      # The root (p32524_1) hangs from the model's root body, so it doesn't collide with its
+      # own tree, and without a limit it droops to -44 degrees. 0 is the import pose, folded
+      # against the tree. The build has no stop at full extension that the import shows, so
+      # 95 is an estimate just past the 85 that scores "completely extended".
+      root:
+        range: [0, 95]
+
+# Dual Lock squares under each held model, from FIRST's wireframe sheet
+# (fll-challenge-bioglow-wireframe-grid.pdf), measured by the Bioglow session.
+# at: the square's center in the model's own LDraw frame, X and Z in LDU, floor at Y = 0.
+# on: the part the square sits under. side_mm: the square's side. The hold welds the
+# model at the squares' center, from the group under most squares, and its limits
+# come from the number of squares and their spread (physics.fieldmodels).
+duallock:
+  m03:
+    side_mm: 16.9
+    squares:
+      - {at: [-141.7, 55.8], on: p2391_1}
+      - {at: [-103.8, -12.7], on: p64782_1}
+      - {at: [-26.2, -39.4], on: p64782_1}
+      - {at: [-13.8, 32.1], on: p64782_1}
+      - {at: [53.3, -42.9], on: p64782_1}
+      - {at: [113.6, 7.5], on: beam_L_2x4_1}
+  m04:
+    side_mm: 16.9
+    squares:
+      - {at: [-171.3, 45.7], on: p3020_1}
+      - {at: [-120.6, 95.9], on: p3032_1}
+      - {at: [-0.5, 45.9], on: p3032_2}
+      - {at: [0.3, -24.2], on: p3020_2}
+      - {at: [119.8, 96.2], on: p3032_3}
+      - {at: [169.5, 47.3], on: p3020_3}
+  m05:
+    side_mm: 17.0
+    squares:
+      - {at: [-27.3, 0.6], on: p39793_2}
+      - {at: [-22.1, -77.3], on: p3298_1}
+      - {at: [27.8, -102.8], on: p3004_1}
+      - {at: [32.6, 0.6], on: p64179_1}
+  tree:
+    side_mm: 16.9
+    squares:
+      - {at: [-87.4, -60.3], on: beam_bent_3x7_2}
+      - {at: [-47.3, 21.3], on: beam_7_2}
+      - {at: [-47.3, 61.7], on: beam_7_2}
+      - {at: [-37.4, -59.7], on: beam_bent_3x7_2}
+      - {at: [12.7, -59.1], on: beam_bent_3x7_2}
+      - {at: [22.5, 62.6], on: beam_11_1}
+      - {at: [52.5, 21.3], on: beam_7_4}
+      - {at: [52.8, -79.1], on: beam_7_4}
+      - {at: [92.7, 62.6], on: beam_11_1}
+  m02:
+    side_mm: 16.2
+    squares:
+      - {at: [-48.5, 32.2], on: frame_5x7_1}
+      - {at: [-48.4, -28.1], on: frame_5x7_1}
+      - {at: [41.6, 22.7], on: frame_5x7_1}
+      - {at: [51.8, -29.1], on: beam_5_1}
+  m10-snail:
+    side_mm: 16.6
+    squares:
+      - {at: [79.8, 4.7], on: beam_5_1}
+      - {at: [120.2, 4.9], on: beam_5_1}
+  m15:
+    side_mm: 17.0
+    squares:
+      - {at: [-152.1, 11.4], on: m15/frame_5x7_2}
+      - {at: [-151.6, 70.7], on: m15/frame_5x7_2}
+      - {at: [-132.1, -89.7], on: m15/frame_11x15_1}
+      - {at: [130.0, -89.3], on: m15/frame_11x15_1}
+      - {at: [149.1, 11.4], on: m15/frame_11x15_1}
+      - {at: [149.5, 70.3], on: m15/frame_11x15_1}
+  m01-stand:
+    side_mm: 16.6
+    squares:
+      - {at: [279.0, 203.7], on: p4304_2}
+      - {at: [310.3, 251.4], on: p4304_1}
+      - {at: [429.6, 276.8], on: p4304_3}
+      - {at: [476.7, 245.8], on: p4304_4}
+  m10-spider:
+    side_mm: 16.8
+    squares:
+      - {at: [-266.4, 30.9], on: beam_2_axle_1}
+      - {at: [-226.2, -29.0], on: beam_L_3x5_2}
+  m01:
+    side_mm: 16.7
+    squares:
+      - {at: [611.6, -235.3], on: p61485_1}
+      - {at: [646.4, -175.4], on: p74611_1}
+      - {at: [680.9, -235.4], on: p61485_1}
+  m14:
+    side_mm: 17.0
+    squares:
+      - {at: [-145.1, 13.7], on: frame_11x15_1}
+      - {at: [-145.1, 73.5], on: frame_11x15_1}
+      - {at: [-126.0, -87.0], on: frame_11x15_1}
+      - {at: [136.2, -87.4], on: frame_11x15_1}
+      - {at: [156.2, 13.7], on: frame_5x7_2}
+      - {at: [156.2, 73.5], on: pin_friction_2_33}
+  m11:
+    side_mm: 16.3
+    squares:
+      - {at: [-75.0, 136.1], on: p3033_2}
+      - {at: [-74.8, -24.5], on: p3033_2}
+      - {at: [-15.8, 55.7], on: p3795_1}
+      - {at: [44.4, 135.5], on: p4477_1}
+      - {at: [44.6, -24.2], on: p4477_1}
+  m06:
+    side_mm: 16.9
+    squares:
+      - {at: [-96.2, 156.8], on: p11212_1}
+      - {at: [-95.9, 87.1], on: p2653_3}
+      - {at: [-81.4, 231.8], on: p3028_1}
+      - {at: [18.8, 192.0], on: p3028_1}
+      - {at: [69.5, 13.9], on: p15706_1}
+      - {at: [98.9, 43.3], on: p15706_1}
+      - {at: [118.9, 91.8], on: p3021_1}
+      - {at: [119.1, 232.0], on: p3028_1}
+      - {at: [126.0, -42.3], on: p3031_1}
+      - {at: [154.2, -12.8], on: p3031_1}
+  m13:
+    side_mm: 16.5
+    squares:
+      - {at: [-160.1, 11.3], on: frame_5x7_1}
+      - {at: [-159.2, 70.8], on: frame_5x7_1}
+      - {at: [-139.5, -89.3], on: frame_11x15_1}
+      - {at: [120.9, -88.5], on: frame_11x15_1}
+      - {at: [141.1, 71.6], on: frame_11x15_1}
+      - {at: [141.8, 12.1], on: frame_11x15_1}
+  m12:
+    side_mm: 16.9
+    squares:
+      - {at: [-38.0, -8.2], on: tree/p74611_1}
+      - {at: [19.9, 28.8], on: tree/p74611_1}
+      - {at: [24.0, -40.4], on: tree/p74611_1}
+      - {at: [523.0, 32.7], on: post/beam_bent_double_1}
+      - {at: [584.3, 16.2], on: post/beam_3_2}

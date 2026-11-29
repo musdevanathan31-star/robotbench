@@ -1,0 +1,14 @@
+# Collision shapes for models/m06-07.tdl.yaml (physics.collision.read_collision).
+#
+# The M07 trap's 5L liftarms and bent arms reach between the web base's upright white
+# 3x5 L-shaped liftarms and their 3L liftarms (book 06, steps 73 to 75). One convex
+# hull per part fills the space inside each L, which overlapped the trap by up to
+# 6.5 mm as built, so FieldWorld kept the trap and the base from touching at all.
+# Split shapes follow the liftarms' holes.
+parts:
+  beam_3_2: split
+  beam_3_3: split
+  p2477_1: split
+  p2477_2: split
+  p2477_3: split
+  p2477_4: split

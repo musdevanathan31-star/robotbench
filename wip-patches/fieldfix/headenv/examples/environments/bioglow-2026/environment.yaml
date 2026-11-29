@@ -1,0 +1,586 @@
+# FLL Challenge BIOGLOW 2026-27 robot game.
+#
+# Sources, all in refs/fll-bioglow/ (not in the repository):
+#   Robot Game Rulebook (fll-challenge-bioglow-rgr.pdf), missions on pages 8 to 12, rules
+#     on pages 13 to 18
+#   Field Setup Reference Guide (fll-challenge-bioglow-field-setup-reference-guide.pdf)
+#   Challenge Updates of October 14, 2026 (fll-challenge-bioglow-updates.pdf)
+#   Table Building Instructions (fll-challenge-bioglow-table-building-instructions.pdf)
+#   Wireframe and path diagram (fll-challenge-bioglow-wireframe-grid.pdf)
+#
+# This file merges two BIOGLOW definitions. The table and mat sizes, the home areas, the
+# mission model files in models/ and their poses come from the field in
+# examples/fll/bioglow/field, whose README says how the poses were fitted to FIRST's
+# wireframe sheet. The scoring, the rules, the launch areas, the scoring areas, the docks'
+# default models and the body and joint names come from this folder's first version.
+#
+# Mat coordinates are mm from the mat's bottom left corner (the corner in the left launch
+# area), x along the bottom wall and y away from it. A model's at: [x, y, heading] puts the
+# origin of its TDL file at (x, y) and turns it heading degrees counterclockwise, seen from
+# above. At heading 0 the model's LDraw +X points along +x, +Z along +y and -Y up, and the
+# model's lowest point rests on the mat.
+#
+# models/m12-forest-elder.tdl.yaml joins the tree (m12.tdl.yaml) and the post
+# (m12-post.tdl.yaml) at their fitted poses, so M12 is one model. models/m15-on-dock.tdl.yaml
+# puts M15 where it sits on a dock. M06 and M07 share models/m06-07.tdl.yaml, and the
+# simulator builds it once.
+#
+# Bodies and joints list TDL part ids, one per rigid group the body covers. They come from
+# the part comments in the fll-sim LDraw files (examples/fll/bioglow/field/README.md). A
+# body called base holds every part no other body names, such as hose segments and chains.
+# A joint's part id may start with "-" to reverse the sign of its reading.
+#
+# Joint readings are 0 at the model's start position and grow in the direction the mission
+# moves the part, in degrees for a hinge and mm for a slide. The limits below ("above: 80")
+# are first values to check against the real models with "Check scoring".
+#
+# The mat image is the one the BIOGLOW mission pages use, cropped from page 2 of FIRST's field
+# setup guide (examples/fll/bioglow/handouts/img/mat.jpg). The artwork belongs to FIRST and
+# LEGO, so keep this repository private, or replace it with a scan or photo of your own mat.
+
+environment: "0.1"
+season: BIOGLOW 2026-27
+version: 1
+update: Update 03, October 14, 2026
+
+# Inside size 2362 x 1143 mm (93 x 45 in), walls 64 mm tall and 38 mm thick, from the table
+# building instructions. The mat is 2000 x 1143 mm, from the wireframe sheet's 200 mm grid.
+# It lies against the bottom wall, centered, with 181 mm of table free on each side.
+table: {inside_mm: [2362, 1143], wall_height_mm: 64, wall_thickness_mm: 38,
+        mat_align: bottom-center}
+mat: {image: ../../fll/bioglow/handouts/img/mat.jpg, size_mm: [2000, 1143]}
+
+areas:
+  # Home is a quarter circle of 483 mm in each bottom corner of the mat, plus the strip of
+  # table beside the mat on that side, wall to wall.
+  home-left: {kind: home, points: [[-181, 0], [483, 0], [482, 31.6], [478.9, 63], [473.7, 94.2],
+    [466.5, 125], [457.4, 155.3], [446.2, 184.8], [433.2, 213.6], [418.3, 241.5], [401.6, 268.3],
+    [383.2, 294], [363.1, 318.5], [341.5, 341.5], [318.5, 363.1], [294, 383.2], [268.3, 401.6],
+    [241.5, 418.3], [213.6, 433.2], [184.8, 446.2], [155.3, 457.4], [125, 466.5], [94.2, 473.7],
+    [63, 478.9], [31.6, 482], [0, 483], [0, 1143], [-181, 1143]]}
+  home-right: {kind: home, points: [[2181, 0], [2181, 1143], [2000, 1143], [2000, 483],
+    [1968.4, 482], [1937, 478.9], [1905.8, 473.7], [1875, 466.5], [1844.7, 457.4],
+    [1815.2, 446.2], [1786.4, 433.2], [1758.5, 418.3], [1731.7, 401.6], [1706, 383.2],
+    [1681.5, 363.1], [1658.5, 341.5], [1636.9, 318.5], [1616.8, 294], [1598.4, 268.3],
+    [1581.7, 241.5], [1566.8, 213.6], [1553.8, 184.8], [1542.6, 155.3], [1533.5, 125],
+    [1526.3, 94.2], [1521.1, 63], [1518, 31.6], [1517, 0]]}
+  # The launch area reaches the outside of the red and blue arcs (483 mm), as the
+  # rulebook's page 6 drawing outlines it.
+  launch-left: {kind: launch, home: home-left,
+                arc: {center: [0, 0], radius: 483, from_deg: 0, to_deg: 90}}
+  launch-right: {kind: launch, home: home-right,
+                 arc: {center: [2000, 0], radius: 483, from_deg: 90, to_deg: 180}}
+  # M01: the bold square printed next to the drone model.
+  m01-survey-area: {kind: scoring, name: Survey area,
+                    points: [[1020, 233], [1074, 258], [1099, 210], [1043, 180]]}
+  # M04: the marked area around the nest. The leaf habitat is this area plus the nest.
+  m04-habitat-mat: {kind: scoring, name: Leaf habitat (marked area),
+                    points: [[106, 954], [187, 954], [187, 1033], [133, 1033], [106, 1006]]}
+  m04-nest-space: {kind: scoring, name: Leaf habitat (the nest), model: m04.nest,
+                   box: {center: [0, 0, 40], size: [110, 70, 80]}}
+  # Boxes fixed to models. Their sizes are first values to set from the transcribed models.
+  m06-nest-inside: {kind: scoring, name: Inside the leafcutter nest, model: m06.nest,
+                    box: {center: [0, 0, 40], size: [80, 60, 80]}}
+  m12-post-space: {kind: scoring, name: Around the post, model: m12.post,
+                   box: {center: [0, 0, 30], size: [24, 24, 60]}}
+  m13-platform: {kind: scoring, name: Restoration platform, model: m13.platform,
+                 box: {center: [0, 0, 60], size: [120, 60, 80]}}
+  m14-station: {kind: scoring, name: Replantation station, model: m14.station,
+                box: {center: [0, 0, 40], size: [140, 90, 80]}}
+
+# Poses fitted to FIRST's wireframe sheet with examples/fll/bioglow/field/fit_poses.py. The
+# mean distance between each model's floor outline and the printed lines is 0.1 to 5 mm, and
+# examples/fll/bioglow/field/README.md says which headings were checked against photos.
+models:
+  - {id: m01, name: M01 Drone Survey, mission: M01, file: models/m01.tdl.yaml,
+     at: [892.7, 143.1, 0],
+     bodies: {drone: [p3020_1, p89678_1, p89678_2, pin_3_smooth_1, pin_3_smooth_2],
+               scan-marker: [p3032_1, pin_1, pin_2],
+               axles: [axle_32_1, axle_32_2, axle_32_3, axle_32_4],
+               base: []}}
+  - {id: m01-stand, name: M01 survey stand, mission: M01, file: models/m01-stand.tdl.yaml,
+     at: [931.9, 105.6, 18], bodies: {base: [],
+               lidar-map: [p32531a_1, p35480_1, p35480_3, p35480_4, pin_friction_2_1,
+                           pin_friction_2_2]},
+     joints: {lidar-map: beam_bent_4x4_1}}
+  - {id: m02, name: M02 Exploding Seeds, mission: M02, file: models/m02.tdl.yaml,
+     at: [635.6, 540.6, 315],
+     bodies: {base: [],
+               stalk: [frame_5x7_1, pin_friction_2_1, pin_friction_2_2, p42924_1,
+                       pin_friction_2_3, pin_friction_2_4,
+                       pin_friction_2_5, pin_friction_2_6,
+                       pin_friction_2_7, pin_friction_2_8,
+                       pin_friction_2_9, pin_friction_2_10,
+                       angle_connector_5_1, p42924_2, p42924_3, p89678_1,
+                       p32607_1, p85861_1, p87994_1, p32607_2, p63965a_1,
+                       beam_7_2, p89678_2, p89678_3, p80674_1, p32607_3,
+                       p33183_1, p32607_4, p33183_2],
+               seed-1: [p3917_1, p87618_1, p85861_2, bush_1, bush_2, p15395_1, p6141_1,
+                        p6141_2, p15469_1, plate_2x2_jumper_1],
+               seed-2: [p3917_2, p78258_1, p15395_2, p6141_3, p6141_4, p15469_2,
+                        plate_2x2_jumper_2, p57539k01_1, p57539k02_1,
+                        p57539k02_2, p57539k02_3, p57539k02_4,
+                        p57539k02_5, p57539k02_6, p57539k02_7,
+                        p57539k02_8, p57539k02_9, p57539k02_10,
+                        p57539k02_11, p57539k02_12, p57539k02_13,
+                        p57539k02_14, p57539k02_15, p57539k02_16,
+                        p57539k02_17, p57539k02_18, p57539k02_19,
+                        p57539k02_20, p57539k02_21, p57539k02_22,
+                        p57539k02_23, p57539k02_24, p57539k02_25,
+                        p57539k02_26, p57539k02_27, p57539k02_28,
+                        p57539k02_29, p57539k02_30, p57539k02_31,
+                        p57539k02_32, p57539k02_33, p57539k02_34,
+                        p57539k02_35, p57539k02_36, p57539k02_37,
+                        p57539k02_38, p57539k02_39, p57539k02_40,
+                        p57539k02_41, p57539k02_42, p57539k02_43,
+                        p57539k02_44, p57539k02_45, p57539k02_46,
+                        p57539k02_47, p57539k02_48, p57539k02_49,
+                        p57539k02_50, p57539k02_51, p57539k02_52,
+                        p57539k02_53, p57539k02_54, p57539k02_55,
+                        p57539k01_2],
+               seed-3: [p3917_3, p78258_2, p15395_3, p6141_5, p6141_6, p15469_3,
+                        plate_2x2_jumper_3, p57539k01_3, p57539k02_56,
+                        p57539k02_57, p57539k02_58, p57539k02_59,
+                        p57539k02_60, p57539k02_61, p57539k02_62,
+                        p57539k02_63, p57539k02_64, p57539k02_65,
+                        p57539k02_66, p57539k02_67, p57539k02_68,
+                        p57539k02_69, p57539k02_70, p57539k02_71,
+                        p57539k02_72, p57539k02_73, p57539k02_74,
+                        p57539k02_75, p57539k02_76, p57539k02_77,
+                        p57539k02_78, p57539k02_79, p57539k02_80,
+                        p57539k02_81, p57539k02_82, p57539k02_83,
+                        p57539k02_84, p57539k02_85, p57539k02_86,
+                        p57539k02_87, p57539k02_88, p57539k02_89,
+                        p57539k02_90, p57539k02_91, p57539k02_92,
+                        p57539k02_93, p57539k02_94, p57539k02_95,
+                        p57539k02_96, p57539k02_97, p57539k02_98,
+                        p57539k02_99, p57539k02_100, p57539k02_101,
+                        p57539k02_102, p57539k02_103, p57539k02_104,
+                        p57539k02_105, p57539k02_106, p57539k02_107,
+                        p57539k02_108, p57539k02_109, p57539k02_110,
+                        p57539k01_4]},
+     notes: Three seeds hang from the stalk in the field setup guide photo.}
+  - {id: m03, name: M03 Flip the Rock, mission: M03, file: models/m03.tdl.yaml,
+     at: [74.5, 661.9, 190.5], bodies: {base: [],
+               rock: [p73507_1, pin_friction_2_3, pin_friction_2_4, p89678_1, p89678_2,
+                      p89678_3, p89678_4, p42924_5, p42924_6, pin_1,
+                      pin_2, p73507_2, p89678_5, p89678_6, p89678_7,
+                      p89678_8, p73507_3, p89678_9, p89678_10, p89678_11,
+                      p89678_12, p65826_1, p65826_2, beam_5_1,
+                      beam_bent_4x6_1, pin_3, beam_3x3_block_1, p89678_13,
+                      p24866_1, beam_5_2, beam_bent_4x6_2, pin_4, p3035_1,
+                      p59900_1, p4740_1, p33320_1, p32607_1, p32607_2,
+                      p24866_2, p29111_1, p89678_14, p3484_1, p11477_1,
+                      p11477_2, p11477_3, p11477_4, p32607_3, p32607_4]}, joints: {flag: beam_bent_4x6_1}}
+  - {id: m04, name: M04 Lucky Leaves, mission: M04, file: models/m04.tdl.yaml,
+     at: [101.3, 1041.6, 225],
+     bodies: {base: [],
+               nest: [p3032_1],
+               leaf-1: [p57906_1, p77845_1, p65509_1, p44567b_1, p2540_1, p2630k01_1,
+                        p2630k01_2, p2630k02_1, p2630k02_2, p2630k02_3,
+                        p2630k02_4, p2630k02_5, p2630k02_6, p2630k02_7,
+                        p2630k02_8, p2630k02_9, p2630k02_10,
+                        p2630k02_11, p2630k02_12, p2630k02_13],
+               leaf-2: [p57906_2, p77845_2, p65509_2, p44567b_2, p2540_2, p2630k01_3,
+                        p2630k01_4, p2630k02_14, p2630k02_15,
+                        p2630k02_16, p2630k02_17, p2630k02_18,
+                        p2630k02_19, p2630k02_20, p2630k02_21,
+                        p2630k02_22, p2630k02_23, p2630k02_24,
+                        p2630k02_25, p2630k02_26],
+               katydid: [p57906_3, p77845_3, p35480_1, p87580_1, p4697b_1, p4697b_2, p44567b_3,
+                         p2540_3, p2630k01_5, p2630k01_6, p2630k02_27,
+                         p2630k02_28, p2630k02_29, p2630k02_30,
+                         p2630k02_31, p2630k02_32, p2630k02_33,
+                         p2630k02_34, p2630k02_35, p2630k02_36,
+                         p2630k02_37, p2630k02_38, p2630k02_39]}}
+  - {id: m05, name: M05 Reaching Roots, mission: M05, file: models/m05.tdl.yaml,
+     at: [403.4, 1119.2, 0], bodies: {base: []}, joints: {root: p32524_1},
+     notes: "The M05 import has no joints yet (examples/fll/bioglow/field/README.md). Heading 0
+       fits the wireframe better than 180 and matches FIRST's setup photo, and at 180 the root
+       reaches 16 mm past the north wall."}
+  - {id: m06, name: M06 Leafcutter Frenzy, mission: M06, file: models/m06-07.tdl.yaml,
+     at: [1559.8, 1025.0, 45],
+     bodies: {base: [],
+               nest: [p60479_2, p54200_4, p16577_1, p54200_5, tile_1x1_round_2, p16577_2,
+                      tile_1x1_round_3, p16577_3, p16577_4,
+                      tile_1x1_round_4, p16577_5, tile_1x1_round_5,
+                      p16577_6, p3832_1, p11477_1, p11477_2, p11477_3,
+                      p11477_4, p15068_2, p3832_2, p50950_3, p3040b_6,
+                      p3040b_7, p3040b_8, p3040b_9, p63864_1, p63864_2,
+                      p63864_3, p63864_4, p63864_5, p63864_6, p3040b_10,
+                      p3040b_11, p3040b_12, p3040b_13, p15068_3, p50950_4,
+                      p50950_5, p50950_6, p35480_2, tile_1x1_round_6,
+                      p59900_1, p30367c_1],
+               ant: [p91988_1, p32028_1, p4510_1, p32028_2, p3039_1, p3623_1, p14719_1,
+                     p3039_2, p3023b_6, p3743_1, p3743_2, p3743_3,
+                     p35480_1, p2654a_1, p2654a_2, p2540_1, p88072_1,
+                     p2540_2, p32828_1, p32828_2, plate_2x2_round_axle_1,
+                     p85861_1, p15395_1, plate_2x2_round_axle_2, p3262_1,
+                     p85861_2, p85861_3, p3484_1, p3484_2, p3484_3,
+                     p3484_4, p3484_5, p3484_6, p3565_1],
+               fragment-1: [beam_7_1, p65826_1, p65826_2, p3565_2],
+               fragment-2: [beam_7_2, p65826_3, p65826_4, p3565_3],
+               fragment-3: [beam_7_3, p65826_5, p65826_6, p3565_4],
+               fragment-4: [beam_7_4, p65826_7, p65826_8, p3565_5]},
+     notes: The number of leaf fragments is to be checked against bags 8 to 10.}
+  - {id: m07, name: M07 Humongous Fungus, mission: M07, file: models/m06-07.tdl.yaml,
+     at: [1559.8, 1025.0, 45], bodies: {base: []}, joints: {mycelium: beam_5_2},
+     notes: M06 and M07 are one model on the field.}
+  - {id: tree, name: M08 and M09 tree, mission: M08, file: models/m08-09.tdl.yaml,
+     at: [577.1, 1069.7, 0],
+     bodies: {base: [],
+               trunk: [panel_curved_3x11_1, pin_connector_3_4pins_square_1,
+                       pin_connector_3_4pins_square_2,
+                       panel_curved_3x11_2, pin_friction_2_1,
+                       pin_friction_2_2, beam_3_1, pin_friction_2_3,
+                       pin_friction_2_4, beam_3_2, p2477_1,
+                       pin_friction_2_5, pin_friction_2_6, beam_1_1,
+                       beam_1_2, pin_3_smooth_1, p89678_1, p89678_2,
+                       p30089b_1, pin_friction_2_7, pin_friction_2_8,
+                       pin_joiner_round_1, pin_joiner_round_2,
+                       pin_friction_2_9, pin_friction_2_10,
+                       panel_curved_3x11_3, p42924_1, pin_friction_2_11,
+                       pin_friction_2_12, beam_3_3, beam_1_3, p42924_2,
+                       p42924_3, p42924_4, beam_1_4, beam_1_5, beam_1_6,
+                       panel_curved_3x11_4, pin_friction_2_13,
+                       pin_friction_2_14],
+               vine: [axle_pin_2, p42195_3, axle_2_5, p42195_4, axle_2_6, p25214_1, axle_2_7,
+                      p42195_5, axle_2_8, p42195_6, axle_2_9, p25214_2,
+                      axle_2_10, p42195_7, axle_2_11, p25214_3, axle_2_12,
+                      p25214_4, axle_2_13, p25214_5, axle_2_14, p25214_6,
+                      axle_2_15, p25214_7, axle_2_16, p25214_8, axle_2_17,
+                      p25214_9, axle_2_18, p25214_10, axle_2_19, p42195_8,
+                      axle_2_20, p25214_11, axle_2_21, p25214_12,
+                      axle_2_22, p25214_13, axle_2_23, p32474_5],
+               seed: [angle_connector_1_1, axle_2_26, p59900_2, p78258_1, p4733_2, p68211_2,
+                      p68211_3, p68211_4, p68211_5]}, joints: {platform: beam_15_3, camera-trap: p2477_1},
+     notes: One model from bags 11 to 15 serves missions 8 and 9.}
+  - {id: m10-spider, name: M10 spider habitat, mission: M10, file: models/m10b.tdl.yaml,
+     at: [1110.1, 787.0, 45], bodies: {habitat: [beam_2_axle_1]}}
+  - {id: m10-snail, name: M10 snail habitat, mission: M10, file: models/m10a.tdl.yaml,
+     at: [769.1, 1085.7, 240.25], bodies: {habitat: [beam_bent_3x7_2]}}
+  - {id: m11, name: M11 Window to the Past, mission: M11, file: models/m11.tdl.yaml,
+     at: [1390.4, 579.2, 315],
+     bodies: {base: [],
+               root-cover: [p3023b_1, p5264_1, p3837_1],
+               seed: [p59900_6, p78258_1, p4733_2, p22388_1, p49668_1, p49668_2, p49668_3,
+                      p49668_4, axle_2_2, angle_connector_1_1]}, joints: {root-cover: p3033_1},
+     notes: The base is a square at 45 degrees. Heading 315 matches FIRST's setup photo.}
+  - {id: m12, name: M12 Forest Elder, mission: M12, file: models/m12-forest-elder.tdl.yaml,
+     at: [1939.1, 758.8, 266.75],
+     bodies: {tree: [tree/p74611_1],
+               cane: [tree/angle_connector_1_1],
+               post: [post/beam_bent_double_1],
+               base: [],
+               support-tie: [tree/p77845_1, tree/p80015_1, tree/p80015_2, tree/p77845_2,
+                             tree/tile_1x1_round_1,
+                             tree/tile_1x1_round_2,
+                             tree/tile_1x1_round_3,
+                             tree/tile_1x1_round_4, tree/p77845_3,
+                             tree/p77845_4, tree/p80015_3,
+                             tree/p80015_4, tree/p35480_1,
+                             tree/p35480_2, tree/p77845_5,
+                             tree/p30043_1]},
+     joints: {cane: tree/angle_connector_1_1}}
+  - {id: dock-mine, name: Mine dock, file: models/dock-mine.tdl.yaml, at: [1888.5, 1036.2, 45],
+     transcribed: false, bodies: {base: []}}
+  - {id: dock-city, name: City dock, file: models/dock-city.tdl.yaml, at: [1280.1, 90.8, 90],
+     transcribed: false, bodies: {base: []}}
+  - {id: dock-farm, name: Farm dock, file: models/dock-farm.tdl.yaml, at: [1000.2, 628.2, 90],
+     transcribed: false, bodies: {base: []}}
+  - {id: m13, name: M13 Keystone Species, mission: M13, file: models/m13.tdl.yaml,
+     mount: dock, bodies: {base: [],
+               platform: [p64782_1, p32002_1, p32002_2, pin_friction_2_33, pin_friction_2_34,
+                          beam_3x3_block_1, beam_3x3_block_2,
+                          pin_friction_2_35, pin_friction_2_36,
+                          pin_friction_2_37, pin_friction_2_38,
+                          frame_7x11_3, p32002_3, p32002_4, p32017_1,
+                          p32017_2]}, joints: {young-trees: beam_7_5}}
+  - {id: m14, name: M14 Seeds of Renewal, mission: M14, file: models/m14.tdl.yaml,
+     mount: dock, bodies: {base: [],
+               station: [frame_7x11_1, pin_friction_2_1, beam_1_1, pin_friction_2_2, beam_1_2,
+                         pin_friction_2_3, pin_friction_2_4,
+                         cross_block_1x3_pins_1, pin_friction_2_5,
+                         pin_friction_2_6, pin_friction_2_7,
+                         pin_friction_2_8, pin_friction_2_9,
+                         pin_friction_2_10, pin_friction_2_11,
+                         pin_friction_2_12, pin_friction_2_13,
+                         beam_1_3, pin_friction_2_14, beam_1_4,
+                         pin_friction_2_15, pin_friction_2_16,
+                         cross_block_1x3_pins_2, pin_friction_2_17,
+                         pin_friction_2_18, pin_friction_2_19,
+                         pin_friction_2_20, pin_friction_2_21,
+                         pin_friction_2_22, pin_friction_2_23,
+                         pin_friction_2_24, pin_friction_2_25,
+                         pin_friction_2_26, pin_1, pin_2, pin_3, pin_4,
+                         pin_5, pin_6, pin_friction_2_27,
+                         pin_friction_2_28, pin_7, pin_8, pin_9,
+                         pin_10, pin_11, pin_12, beam_3_1,
+                         axle_5_stop_3, beam_3_2, beam_3_3,
+                         axle_5_stop_5, beam_3_4, beam_3_5,
+                         axle_5_stop_7, beam_3_6, beam_3_7,
+                         axle_5_stop_9, beam_3_8, beam_3_9,
+                         axle_5_stop_11, beam_3_10, beam_3_11,
+                         axle_5_stop_13, beam_3_12, pin_13, beam_3_13,
+                         axle_5_stop_15, pin_14, beam_3_14, pin_15,
+                         beam_3_15, axle_5_stop_17, pin_16, beam_3_16]}}
+  - {id: m15, name: M15 Biocentric Architecture, mission: M15,
+     file: models/m15-on-dock.tdl.yaml, mount: dock,
+     bodies: {base: [],
+               building: [m15/p60479_1, m15/p25269_1, m15/p25269_2, m15/p15070_1, m15/p6141_1,
+                          m15/p3062b_1, m15/p60601_1, m15/p60601_2,
+                          m15/p32607_1, m15/p95829_1, m15/p24866_1,
+                          m15/p4727_1, m15/p24866_2, m15/p4727_2,
+                          m15/p24866_3, m15/p4727_3, m15/p4367_1,
+                          m15/p32607_2, m15/p32607_3, m15/p32607_4,
+                          m15/p19119_1, m15/p24866_4, m15/p24866_5,
+                          m15/p24866_6, m15/p24866_7, m15/p24866_8,
+                          m15/p24866_9, m15/p60601_3, m15/p60601_4,
+                          m15/p15070_2, m15/p6141_2],
+               hatch: [m15/p32249_1, m15/p32002_1, m15/pin_joiner_round_1,
+                       m15/axle_pin_friction_1, m15/p32002_2,
+                       m15/pin_joiner_round_2, m15/pin_friction_2_1,
+                       m15/pin_joiner_round_3, m15/p32002_3,
+                       m15/pin_joiner_round_4, m15/beam_1_1,
+                       m15/beam_3_1, m15/beam_3_2, m15/beam_3_3,
+                       m15/p42924_1]},
+     joints: {hatch: m15/p32249_1, skylight: m15/p10202_1, canopy: m15/p3030_1}}
+
+# The three docks hold M13 to M15. The team picks which model goes on which dock before
+# each match (rulebook page 7). Dock names come from the mat art in the field setup guide:
+# the mine dock is top right, the farm dock in the middle and the city dock at the bottom.
+docks:
+  - {id: mine, name: Mine dock, model: dock-mine, accepts: [m13, m14, m15], default: m13}
+  - {id: city, name: City dock, model: dock-city, accepts: [m13, m14, m15], default: m14}
+  - {id: farm, name: Farm dock, model: dock-farm, accepts: [m13, m14, m15], default: m15}
+
+referee_setup:
+  - {body: m04.katydid, anywhere_mm: 40, turn_deg: 180,
+     text: Update 01. The katydid's start in the nest is placed at random and not told.}
+  - {body: m04.leaf-1, anywhere_mm: 40, text: Update 01. The leaves are placed at random in
+       the nest.}
+  - {body: m04.leaf-2, anywhere_mm: 40, text: Update 01. The leaves are placed at random in
+       the nest.}
+  - {body: m02.stalk, turn_deg: 180, text: The green tubes can face either way at events.}
+
+variants:
+  - {id: tree-not-taped, name: Tree not taped, default: true}
+  - {id: tree-taped, name: Tree taped, changes: [{model: tree, mount: taped}],
+     text: Update 03. Events may tape the tree to the mat border behind it.}
+
+rules:
+  match_seconds: 150
+  inspection:
+    height_limit_mm: 305
+    all_in_launch_areas: true
+    one_launch_area_points: 20
+    controllers: 1
+    motors: 4
+    sensor_types: [force, color, distance, gyro]
+  launch: {robot_in_launch_area: true, moved_objects_in_launch_area: true}
+  home:
+    sections: [home-left, home-right]
+    no_handing_between_sections: true
+    interruption_costs_token: true
+    stop_in_place_free: true
+    referee_takes_pieces: true
+  precision_tokens:
+    start: 6
+    points: {0: 0, 1: 10, 2: 15, 3: 25, 4: 35, 5: 50, 6: 50}
+  notes:
+    - Equipment can be stored in the areas left and right of the mat, about 181 by 1143 mm.
+    - Equipment that rests partly in home can be removed by hand for one precision token
+      (rule 16).
+    - Teams may not separate the Dual Lock, take models apart or break a model (rule 18).
+
+team_pieces:
+  - {id: keystone-species, name: Keystone species, mission: M13, equipment: true}
+
+# Missions with the No Equipment Constraint symbol on rulebook pages 9 to 12: M01, M04,
+# M05, M07, M10, M12 and M15.
+missions:
+  - id: M01
+    name: Drone Survey
+    models: [m01, m01-stand]
+    no_equipment: true
+    score:
+      - {id: drone, text: Drone no longer touching the mat, touching: m01.drone, other: mat,
+         value: false, points: 20}
+      - text: LiDAR map completely flipped over, scan marker at least partly in the survey area
+        bonus_for: drone
+        points: 10
+        all:
+          - {orientation: m01-stand.lidar-map, axis: z, facing: down, within_deg: 20}
+          - {in_area: m01.scan-marker, area: m01-survey-area, how: partly}
+
+  - id: M02
+    name: Exploding Seeds
+    models: [m02]
+    score:
+      - {text: Seeds no longer touching the stalk, count: m02.seed-*, points_each: 10,
+         where: {touching: $, other: m02.stalk, value: false}}
+
+  - id: M03
+    name: Flip the Rock
+    models: [m03]
+    score:
+      - {id: flag, text: Research flag down, joint: m03.flag, above: 80, points: 20}
+      - {text: Rock back in its original starting position, at_start: m03.rock,
+         within_mm: 10, within_deg: 15, bonus_for: flag, points: 10}
+
+  - id: M04
+    name: Lucky Leaves
+    models: [m04]
+    no_equipment: true
+    notes: Update 01 replaced the katydid rules. Possible scores are 0, 10 and 30.
+    score:
+      - {id: one-leaf, text: One leaf completely removed and not touching the nest,
+         count: m04.leaf-*, at_least: 1, points: 10,
+         where: {touching: $, other: m04.nest, value: false}}
+      - text: Second leaf also removed, katydid in its original starting position
+        bonus_for: one-leaf
+        points: 20
+        all:
+          - {count: m04.leaf-*, at_least: 2,
+             where: {touching: $, other: m04.nest, value: false}}
+          - {at_start: m04.katydid, within_mm: 10, within_deg: 15}
+        unless:
+          text: Katydid completely outside the leaf habitat at some time
+          at_any_time:
+            all:
+              - {in_area: m04.katydid, area: m04-habitat-mat, how: outside}
+              - {in_area: m04.katydid, area: m04-nest-space, how: outside}
+    zero_if:
+      - text: the katydid is completely outside the leaf habitat at the end of the match
+        all:
+          - {in_area: m04.katydid, area: m04-habitat-mat, how: outside}
+          - {in_area: m04.katydid, area: m04-nest-space, how: outside}
+
+  - id: M05
+    name: Reaching Roots
+    models: [m05]
+    no_equipment: true
+    score:
+      - text: Plant root extended
+        one_of:
+          - {text: Plant root partly extended, joint: m05.root, above: 15, points: 10}
+          - {text: Plant root completely extended, joint: m05.root, above: 85, points: 20}
+
+  - id: M06
+    name: Leafcutter Frenzy
+    models: [m06]
+    score:
+      - {id: ant, text: The ant touching the nest, touching: m06.ant, other: m06.nest}
+      - {text: Leaf fragments contained in the nest, count: m06.fragment-*, points_each: 10,
+         bonus_for: ant, where: {in_area: $, area: m06-nest-inside, how: completely}}
+
+  - id: M07
+    name: Humongous Fungus
+    models: [m07]
+    no_equipment: true
+    score:
+      - {id: mycelium, text: Mycelium completely extended, joint: m07.mycelium, above: 85,
+         points: 20}
+      - {text: Connection with the opposing team's fully extended plant root,
+         opposing_team: true, bonus_for: mycelium, points: 10}
+
+  - id: M08
+    name: Tangled
+    models: [tree]
+    score:
+      - {text: The vine touching the mat, touching: tree.vine, other: mat, points: 30}
+
+  - id: M09
+    name: Research Platform
+    models: [tree]
+    score:
+      - {text: Research platform raised, joint: tree.platform, above: 80, points: 10}
+      - {text: Camera trap deployed, joint: tree.camera-trap, above: 60, points: 10}
+      - {text: Seed no longer touching the tree, touching: tree.seed, other: tree,
+         value: false, points: 10}
+
+  - id: M10
+    name: Fragile Microhabitats
+    models: [m10-spider, m10-snail]
+    no_equipment: true
+    score:
+      - {text: Spider habitat in its original starting position, at_start: m10-spider.habitat,
+         within_mm: 10, within_deg: 15, points: 10}
+      - {text: Snail habitat in its original starting position, at_start: m10-snail.habitat,
+         within_mm: 10, within_deg: 15, points: 10}
+
+  - id: M11
+    name: Window to the Past
+    models: [m11]
+    score:
+      - text: Root cover down, touching the mat
+        points: 20
+        all:
+          - {joint: m11.root-cover, above: 80}
+          - {touching: m11.root-cover, other: mat}
+
+  - id: M12
+    name: Forest Elder
+    models: [m12]
+    no_equipment: true
+    score:
+      - text: Cane completely raised, touching the tree
+        points: 20
+        all:
+          - {joint: m12.cane, above: 85}
+          - {touching: m12.cane, other: m12.tree}
+      - {text: Support tie around the post, in_area: m12.support-tie, area: m12-post-space,
+         how: partly, points: 10}
+
+  - id: M13
+    name: Keystone Species
+    models: [m13]
+    score:
+      - text: Keystone species on the restoration platform, young trees raised
+        points: 30
+        all:
+          - {team_piece: keystone-species,
+             where: {in_area: $, area: m13-platform, how: partly}}
+          - {joint: m13.young-trees, above: 60}
+
+  - id: M14
+    name: Seeds of Renewal
+    models: [m14]
+    score:
+      - {id: contained, text: Seeds contained in the replantation station,
+         count: [m02.seed-*, tree.seed, m11.seed], points_each: 5,
+         where: {in_area: $, area: m14-station, how: completely}}
+      - text: Bonus for each contained seed also touching the mat
+        count: [m02.seed-*, tree.seed, m11.seed]
+        points_each: 5
+        bonus_for: contained
+        where:
+          all:
+            - {in_area: $, area: m14-station, how: completely}
+            - {touching: $, other: mat}
+
+  - id: M15
+    name: Biocentric Architecture
+    models: [m15]
+    no_equipment: true
+    score:
+      - {text: Nesting canopy raised, joint: m15.canopy, above: 60, points: 10}
+      - {text: Garden skylight completely in, joint: m15.skylight, above: 28, unit: mm,
+         points: 10}
+      - text: Compost hatch completely opened, touching the mat
+        points: 10
+        all:
+          - {joint: m15.hatch, above: 85}
+          - {touching: m15.hatch, other: mat}
+      - text: Environmental bonus for the need of the dock the model is on
+        model: m15
+        points: 10
+        by_dock:
+          mine: {text: "Mine dock, nesting canopy raised", joint: m15.canopy, above: 60}
+          city: {text: "City dock, garden skylight completely in", joint: m15.skylight,
+                 above: 28, unit: mm}
+          farm:
+            text: Farm dock, compost hatch completely opened and touching the mat
+            all:
+              - {joint: m15.hatch, above: 85}
+              - {touching: m15.hatch, other: mat}
