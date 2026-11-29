@@ -34,9 +34,9 @@
 # moves the part, in degrees for a hinge and mm for a slide. The limits below ("above: 80")
 # are first values to check against the real models with "Check scoring".
 #
-# The mat image is the one the BIOGLOW mission pages use, cropped from page 2 of FIRST's field
-# setup guide (examples/fll/bioglow/handouts/img/mat.jpg). The artwork belongs to FIRST and
-# LEGO, so keep this repository private, or replace it with a scan or photo of your own mat.
+# The mat picture isn't in the repository, because the artwork belongs to FIRST and LEGO. Put a
+# scan or a photo of your own mat at examples/fll/bioglow/handouts/img/mat.jpg. Without it the
+# field shows a plain mat.
 
 environment: "0.1"
 season: BIOGLOW 2026-27

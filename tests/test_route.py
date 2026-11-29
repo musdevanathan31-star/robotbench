@@ -15,6 +15,8 @@ import pytest
 from robotbench.spike.blocks import route as rt
 from robotbench.spike.blocks import text
 
+from .conftest import needs_attachments
+
 HEAD = [
     "when program starts",
     "  set movement motors to A+E",
@@ -260,6 +262,7 @@ def _preview_misses(bioglow, msg):
 ROUTE = [{"x": 600, "y": 300}, {"x": 900, "y": 250}, {"x": 650, "y": 420, "back": True}]
 
 
+@needs_attachments
 @pytest.mark.library
 def test_a_3_leg_route_from_home_ends_within_20_mm(bioglow):
     plan, out = _preview_misses(bioglow, {"steer": "middle", "points": ROUTE})
@@ -268,6 +271,7 @@ def test_a_3_leg_route_from_home_ends_within_20_mm(bioglow):
     assert all(m < 20.0 for m in out["misses"]), out["misses"]
 
 
+@needs_attachments
 @pytest.mark.library
 def test_the_front_of_the_robot_reaches_each_point_within_20_mm(bioglow):
     plan, out = _preview_misses(bioglow, {"steer": "front", "points": ROUTE})
@@ -275,6 +279,7 @@ def test_the_front_of_the_robot_reaches_each_point_within_20_mm(bioglow):
     assert all(m < 20.0 for m in out["misses"]), out["misses"]
 
 
+@needs_attachments
 @pytest.mark.library
 def test_a_spot_to_the_side_and_a_turned_ghost_reach_each_point_within_20_mm(bioglow):
     pts = [dict(ROUTE[0], facing=90.0), ROUTE[1], ROUTE[2]]

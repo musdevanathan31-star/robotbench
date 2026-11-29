@@ -162,7 +162,12 @@ def check(loaded: Loaded, validate_models: bool = False) -> list[Problem]:
     if env.mat.image:
         img = folder / env.mat.image
         if not img.exists():
-            err(f"{env.mat.image} is listed in environment.yaml but isn't in the folder.", "mat")
+            # The mat picture is often FIRST's artwork, which a shared copy leaves out.
+            warn(
+                f"{env.mat.image} isn't in the folder. Add a scan or a photo of your own "
+                "printed mat there.",
+                "mat",
+            )
         else:
             try:
                 from PIL import Image

@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from .conftest import DATA
+from .conftest import DATA, needs_attachments
 
 EXAMPLES = DATA.parent.parent / "examples"
 BIOGLOW = EXAMPLES / "environments" / "bioglow-2026"
@@ -130,6 +130,7 @@ def test_video_renders_one_second_of_a_run(short_runs, gpu, tmp_path):
     assert 40 <= frames <= 50  # 31 frames of the run and 15 of the held end
 
 
+@needs_attachments
 def test_arm_start_comes_from_the_run_in_missions_yaml():
     from robotbench.studio import missionrun as mr
 
@@ -253,6 +254,7 @@ def test_the_arm_starts_at_arm_start_when_the_program_starts(tmp_path, ldraw):
     assert abs(first["ports"]["D"]["angle"]) < 2.0
 
 
+@needs_attachments
 def test_spread_runs_move_the_start_within_the_limits(short_runs, tmp_path):
     """Two hand placement runs after the run itself: each from the start moved by at most
     5 mm and 2 degrees, drawn from the seed, saved in their own folders."""

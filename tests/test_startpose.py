@@ -10,7 +10,10 @@ import time
 import numpy as np
 import pytest
 
-from .conftest import DATA
+from .conftest import DATA, HAS_ATTACHMENTS, NO_ATTACHMENTS
+
+if not HAS_ATTACHMENTS:
+    pytest.skip(NO_ATTACHMENTS, allow_module_level=True)
 
 EXAMPLES = DATA.parent.parent / "examples"
 BIOGLOW = EXAMPLES / "environments" / "bioglow-2026"

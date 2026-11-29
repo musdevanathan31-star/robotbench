@@ -260,7 +260,12 @@ def _seed_bioglow(root: Path, settings: dict) -> None:
     from robotbench.studio.tests_tab import seed_examples
 
     seed_examples(root, field.resolve())
-    missions = _yaml().load((src / "handouts" / "missions.yaml").read_text(encoding="utf-8"))
+    # The mission attachments and their routes aren't in the repository, so a copy of the app
+    # without them starts with no positions.
+    missions_file = src / "handouts" / "missions.yaml"
+    missions = (
+        _yaml().load(missions_file.read_text(encoding="utf-8")) if missions_file.exists() else {}
+    )
     positions = []
     for key, m in (missions or {}).items():
         runs = m.get("runs") or []

@@ -9,6 +9,8 @@ import asyncio
 import numpy as np
 import pytest
 
+from .conftest import needs_attachments
+
 M03 = "M03 push frame"
 M13 = "M13 short arm"
 FRAME = "m03-flip-the-rock"
@@ -64,6 +66,7 @@ def project(tmp_path_factory):
     return mr.new_bioglow_project(tmp_path_factory.mktemp("team-bodies"))
 
 
+@needs_attachments
 def test_bioglow_positions_carry_the_frame_and_the_keystone_species(project):
     from robotbench.studio import live
     from robotbench.studio import missionrun as mr
@@ -88,6 +91,7 @@ def _robot(tab, root, name):
     return pos, asyncio.run(tab.run_robot(key))
 
 
+@needs_attachments
 @pytest.mark.library
 def test_frame_isnt_part_of_the_robot_and_the_piece_rests_on_the_arm(project, ldraw):
     from robotbench.studio import missionrun as mr

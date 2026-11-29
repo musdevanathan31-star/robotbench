@@ -8,7 +8,7 @@ import re
 import numpy as np
 import pytest
 
-from .conftest import DATA
+from .conftest import DATA, needs_attachments
 
 EXAMPLES = DATA.parent.parent / "examples"
 FIELD = EXAMPLES / "environments" / "bioglow-2026"
@@ -30,6 +30,7 @@ def recent_list(tmp_path, monkeypatch):
 # --- reading the environment ------------------------------------------------------------
 
 
+@needs_attachments
 def test_read_field_bioglow():
     from robotbench.studio import field
 
@@ -110,6 +111,7 @@ def test_project_docks():
     assert field.physics_folder(FIELD) == FIELD
 
 
+@needs_attachments
 def test_mat_placement_in_mujoco():
     """The mat's south-west corner is the MuJoCo origin, so mat mm are world mm."""
     from PIL import Image
@@ -255,6 +257,7 @@ def test_field_scene_matches_field_tdl(bioglow_scene):
 # --- the BIOGLOW starting project ---------------------------------------------------------
 
 
+@needs_attachments
 def test_bioglow_project(tmp_path):
     from ruamel.yaml import YAML
 

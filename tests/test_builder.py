@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from .conftest import DATA
+from .conftest import DATA, needs_attachments
 
 EXAMPLES = DATA.parent.parent / "examples"
 SIMPLE = EXAMPLES / "spike" / "driving-base-simple.tdl.yaml"
@@ -399,6 +399,7 @@ def test_put_an_attachment_on_the_robot(cat, tmp_path):
     assert not b.take_off_robot().ok
 
 
+@needs_attachments
 def test_a_new_attachment_part_starts_above_the_wheels(cat, tmp_path):
     """On the M01 drone survey attachment, Beam 9 on the white block's middle hole used to
     start hanging 4 cm below the wheels, so the robot sat on it. The first fit above the
@@ -613,6 +614,7 @@ def test_free_connectors_list_the_free_half_of_a_long_pin(cat, place):
     assert rows == buildinfo.checks(asm)
 
 
+@needs_attachments
 def test_library_import_and_attachment(server):
     client, tok, proj = server
     with client.websocket_connect(f"/ws?p={tok}&tab=one") as ws:

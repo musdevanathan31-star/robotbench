@@ -17,6 +17,8 @@ from robotbench.environment.scoring import score
 from robotbench.environment.state import FieldState
 from robotbench.physics.field_env import load_field_environment
 
+from .conftest import needs_attachments
+
 ROOT = Path(__file__).resolve().parents[1]
 FIELDS = ROOT / "examples" / "environments"
 PAST = {
@@ -161,6 +163,7 @@ def bioglow_copy(tmp_path):
     return edit.copy_field(FIELDS / "bioglow-2026", tmp_path / "field")
 
 
+@needs_attachments
 def test_copy_brings_the_mat_picture_along(bioglow_copy):
     data = safe(bioglow_copy / "environment.yaml")
     image = data["mat"]["image"]

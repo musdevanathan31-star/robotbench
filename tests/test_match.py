@@ -15,7 +15,7 @@ from robotbench.environment.geometry import Box
 from robotbench.studio import match as plans
 from robotbench.studio import matchrun
 
-from .conftest import DATA
+from .conftest import DATA, needs_attachments
 
 EXAMPLES = DATA.parent.parent / "examples"
 BIOGLOW = EXAMPLES / "environments" / "bioglow-2026"
@@ -114,6 +114,7 @@ def test_timeline_totals_and_over_time(env):
     assert "The plan is 162 s, 12 s over the match length." in texts
 
 
+@needs_attachments
 def test_plan_file_round_trip_and_starter(tmp_path):
     from ruamel.yaml import YAML
 
@@ -155,6 +156,7 @@ def test_plan_file_round_trip_and_starter(tmp_path):
     assert sum(r.seconds for r in starter.launches) + 16 < 150
 
 
+@needs_attachments
 def test_new_bioglow_project_gets_the_starter_plan(tmp_path):
     from robotbench.studio.project import new_project
 

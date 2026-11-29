@@ -13,6 +13,8 @@ import time
 
 import pytest
 
+from .conftest import needs_attachments
+
 M01 = "M01 push bar"
 WHEEL_MM = 88.0
 TRACK_MM = 144.0
@@ -47,6 +49,7 @@ def m01(ldraw, tmp_path_factory):
     }
 
 
+@needs_attachments
 @pytest.mark.library
 def test_the_wheel_numbers_come_from_the_robot(m01):
     geo = m01["geo"]
@@ -56,6 +59,7 @@ def test_the_wheel_numbers_come_from_the_robot(m01):
     assert geo.k_left == pytest.approx(-geo.k_right)
 
 
+@needs_attachments
 @pytest.mark.library
 def test_m01_preview_drives_east_then_straight_back(m01):
     from robotbench.studio import preview
@@ -80,6 +84,7 @@ def test_m01_preview_drives_east_then_straight_back(m01):
     assert len(out["end"]) >= 3
 
 
+@needs_attachments
 @pytest.mark.library
 def test_a_6_second_program_previews_in_under_200_ms(m01):
     from robotbench.studio import preview
@@ -93,6 +98,7 @@ def test_a_6_second_program_previews_in_under_200_ms(m01):
     assert statistics.median(times) < 200, times
 
 
+@needs_attachments
 @pytest.mark.library
 def test_a_program_that_never_ends_previews_30_seconds(m01):
     from robotbench.studio import live, preview
@@ -112,6 +118,7 @@ def test_a_program_that_never_ends_previews_30_seconds(m01):
     assert out["ms"] < 1500
 
 
+@needs_attachments
 @pytest.mark.library
 def test_arm_moves_take_time_but_dont_move_the_robot(m01):
     from robotbench.studio import live, preview

@@ -10,6 +10,13 @@ DATA = Path(__file__).parent / "data"
 GOLDEN = DATA / "golden"
 OUTPUT = Path(__file__).parent / "output"
 
+# The BIOGLOW mission attachments and their mission pages (examples/fll/bioglow/m01-*.tdl.yaml
+# and handouts/) aren't in the repository. Tests that use them run only where they're present.
+BIOGLOW_ATTACHMENTS = DATA.parent.parent / "examples" / "fll" / "bioglow"
+HAS_ATTACHMENTS = (BIOGLOW_ATTACHMENTS / "handouts" / "missions.yaml").exists()
+NO_ATTACHMENTS = "needs the BIOGLOW mission attachments, which aren't in the repository"
+needs_attachments = pytest.mark.skipif(not HAS_ATTACHMENTS, reason=NO_ATTACHMENTS)
+
 
 @pytest.fixture
 def minilib(tmp_path, monkeypatch):
